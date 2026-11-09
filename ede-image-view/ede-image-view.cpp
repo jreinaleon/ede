@@ -67,10 +67,11 @@ void prev_cb(Fl_Widget*,void*) { prevpic(); }
 void open_cb(Fl_Widget*,void*) {
 	// construct filename filter
 	char filter[FL_PATH_MAX];
-	snprintf(filter, FL_PATH_MAX, "%s(*.{%s", _("Image files"), supported[0]); // splitted for easier localization
-	for (int i=1; supported[i]; i++)
-		snprintf(filter, FL_PATH_MAX, "%s,%s", filter, supported[i]);
-	snprintf(filter, FL_PATH_MAX, "%s})", filter);
+	int n = snprintf(filter, FL_PATH_MAX, "%s(*.{%s", _("Image files"), supported[0]); // splitted for easier localization
+	for (int i=1; supported[i] && n >= 0 && n < FL_PATH_MAX; i++)
+		n += snprintf(filter + n, FL_PATH_MAX - n, ",%s", supported[i]);
+	if (n >= 0 && n < FL_PATH_MAX)
+		snprintf(filter + n, FL_PATH_MAX - n, "})");
 
 	const char* f = fl_file_chooser(_("Choose image or directory"),filter,directory);
 	if (!f) return;
