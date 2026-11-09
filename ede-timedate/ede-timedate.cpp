@@ -11,6 +11,9 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <algorithm>
+#include <string>
+#include <vector>
 #include <config.h>
 #endif
 
@@ -114,37 +117,53 @@ const char* get_current_timezone() {
 // Fill timeZonesList widget with time zones
 
 void fill_timezones(const char* current) {
-	FILE *f;
-	char tempstring[101] = "";
-	
 	struct stat s;
-	if(stat("/usr/share/zoneinfo/zone.tab",&s)==0) {
-		edelib::run_sync("cat /usr/share/zoneinfo/zone.tab | grep -e  ^[^#] | cut -f 3 |sort > /tmp/_tzone_.txt");
+	const char* zonetab = NULL;
+
+	// zone.tab se lee directamente: sin shell y sin ficheros temporales en /tmp
+	if(stat("/usr/share/zoneinfo/zone.tab", &s) == 0) {
+		zonetab = "/usr/share/zoneinfo/zone.tab";
 		zonetab_dir = "/usr/share/zoneinfo/";
-	}
-	else if(stat("/usr/local/share/zoneinfo/zone.tab",&s)==0) {
-		edelib::run_sync("cat /usr/local/share/zoneinfo/zone.tab | grep -e  ^[^#] | cut -f 3 | sort > /tmp/_tzone_.txt");
+	} else if(stat("/usr/local/share/zoneinfo/zone.tab", &s) == 0) {
+		zonetab = "/usr/local/share/zoneinfo/zone.tab";
 		zonetab_dir = "/usr/local/share/zoneinfo/";
 	} else {
 		timeZonesList->add(_("Zone information not found."));
 		return;
 	}
-	
-	if((f = fopen("/tmp/_tzone_.txt", "r")) != NULL)
-	{
-		timeZonesList->clear();
-		while(fgets(tempstring, 100, f) != NULL)
-		{
-			
-			timeZonesList->add(edelib::str_trim(tempstring));
-		}
-		fclose(f);
-		timeZonesList->value(timeZonesList->find_item(current));
-	} else {
+
+	FILE *f = fopen(zonetab, "r");
+	if(!f) {
 		timeZonesList->add(_("Zone information not found."));
+		return;
 	}
-	remove("/tmp/_tzone_.txt");
-// TODO:    Group::current()->array().sort(sort_f);
+
+	// formato: codigo de pais, coordenadas, zona y comentario, separados por tabuladores
+	std::vector<std::string> zones;
+	char line[512];
+	while(fgets(line, sizeof(line), f) != NULL) {
+		if(line[0] == '#')
+			continue;
+		char* col = strchr(line, '\t');
+		if(col)
+			col = strchr(col + 1, '\t');
+		if(!col)
+			continue;
+		col++;
+		char* end = strpbrk(col, "\t\r\n");
+		if(end)
+			*end = '\0';
+		if(*col)
+			zones.push_back(col);
+	}
+	fclose(f);
+
+	std::sort(zones.begin(), zones.end());
+
+	timeZonesList->clear();
+	for(size_t i = 0; i < zones.size(); i++)
+		timeZonesList->add(zones[i].c_str());
+	timeZonesList->value(timeZonesList->find_item(current));
 }
 
 
