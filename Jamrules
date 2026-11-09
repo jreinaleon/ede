@@ -17,7 +17,7 @@ if ! $(JAMCONFIG_READ) {
 # by default all flags that jam uses directly are cleared
 # here should _not_ be set anything since they are filled per target
 CCFLAGS = ;
-C++FLAGS = ;
+C++FLAGS = -std=gnu++23 ;
 OPTIM = ;
 
 # only haiku jam

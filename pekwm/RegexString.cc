@@ -122,7 +122,7 @@ RegexString::parse_match(const std::wstring &match, bool full)
                     _reg_inverted = true;
                     break;
                 default:
-                    cerr << "Invalid flag \"" << match[i] << "\" for regular expression." << endl;
+                    cerr << "Invalid flag \"" << static_cast<char>(match[i]) << "\" for regular expression." << endl;
                     break;
                 }
             }

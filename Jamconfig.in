@@ -86,7 +86,7 @@ if $(SUN_COMPILER) {
 
 # global flags used to be passed to every target
 GLOBALFLAGS ?= $(WALL) $(PEDANTIC) -DHAVE_CONFIG_H -I$(TOP) $(OPTIMFLAGS) $(DEBUGFLAGS) $(LARGEFILEFLAGS) ;
-STDLIB      ?= -lstdc++ ;
+STDLIB      ?= -lstdc++ -lm ;
 LIBM        ?= -lm ;
 
 # Note that REMOVE_UNUSED_DEPENDENCIES_TRICK _does not_ works when
