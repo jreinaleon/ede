@@ -161,10 +161,17 @@ char* apply_timezone() {
 	}
 
 	timeZonesList->item_pathname(cmd, sizeof(cmd)-1);
+	for (const char* p = cmd; *p; p++) {
+		char c = *p;
+		if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '/' || c == '_' || c == '-' || c == '+')) {
+			edelib::alert(_("Invalid time zone name."));
+			return 0;
+		}
+	}
 	snprintf(tz, sizeof(tz)-1, "%s%s", zonetab_dir, cmd);
-	snprintf(cmd, sizeof(cmd)-1, "rm /etc/localtime; ln -s %s /etc/localtime; ", tz);
+	snprintf(cmd, sizeof(cmd)-1, "rm /etc/localtime; ln -s '%s' /etc/localtime; ", tz);
 
-	char val[FL_PATH_MAX];
+	static char val[FL_PATH_MAX]; /* putenv guarda el puntero, no una copia */
 	snprintf(val, sizeof(val)-1, "TZ=%s", tz);
 	putenv(val);
 
