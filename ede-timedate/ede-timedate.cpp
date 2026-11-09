@@ -84,8 +84,11 @@ const char* get_current_timezone() {
 	char tmp[100];
 	FILE *f;
 
-	if(readlink("/etc/localtime", tmp, sizeof(tmp)-1)>0) {
-		char *tz = strstr(tmp, "/zoneinfo/") + strlen("/zoneinfo/");
+	ssize_t len = readlink("/etc/localtime", tmp, sizeof(tmp)-1);
+	if(len > 0) {
+		tmp[len] = '\0'; /* readlink no termina la cadena */
+		const char *marker = strstr(tmp, "/zoneinfo/");
+		const char *tz = marker ? marker + strlen("/zoneinfo/") : "";
 		strncpy(current_tz, tz, 99);
 		current_tz[99]='\0';
 //		timeZonesList->value(tz);
