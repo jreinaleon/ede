@@ -244,18 +244,15 @@ static int start_child_process(const char* cmd) {
 	switch(pid) {
 		case 0:
 			/* child process */
-			close(0);
-			dup(in[0]);
+			dup2(in[0], 0);
 			close(in[0]);
 			close(in[1]);
 
-			close(1);
-			dup(out[1]);
+			dup2(out[1], 1);
 			close(out[0]);
 			close(out[1]);
 
-			close(2);
-			dup(err[1]);
+			dup2(err[1], 2);
 			close(err[0]);
 			close(err[1]);
 
