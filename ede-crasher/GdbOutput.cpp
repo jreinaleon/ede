@@ -10,6 +10,7 @@
  * See COPYING for details.
  */
 
+#include <stdio.h>
 #include <string.h>
 #include <unistd.h>
 #include <sys/types.h>
@@ -57,7 +58,8 @@ bool gdb_output_generate(const char *path, TempFile &t, int pid) {
 	tfd = t.handle();
 
 	/* write script */
-	::write(scr.handle(), "bt\nquit\n", 8);
+	if(::write(scr.handle(), "bt\nquit\n", 8) != 8)
+		fprintf(stderr, "ede-crasher: could not write the gdb script\n");
 	scr.set_auto_delete(true);
 	scr.close();
 
@@ -105,7 +107,7 @@ bool gdb_output_generate(const char *path, TempFile &t, int pid) {
         dup2(tfd, 1);
 		t.close();
 
-		::write(1, " ", 1);
+		{ ssize_t r = ::write(1, " ", 1); (void) r; }
 
         char* argv[8];
         argv[0] = (char*)gdb_path.c_str();
