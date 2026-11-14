@@ -1,0 +1,68 @@
+# Helpers that replace the rules of build/*.jam
+
+# ede_program(<name> [KIND edelib|edelib-bare|fltk|fltk-bare|bare] SOURCES <files>...
+#             [LIBS <libs>...] [DEFINITIONS <defs>...] [NOINSTALL])
+# Mirrors EdeProgram, EdeProgramAsFltkBare, FltkProgram, FltkProgramBare and ProgramBare.
+function(ede_program name)
+  cmake_parse_arguments(P "NOINSTALL" "KIND" "SOURCES;LIBS;DEFINITIONS" ${ARGN})
+  if(NOT P_KIND)
+    set(P_KIND edelib)
+  endif()
+  add_executable(${name} ${P_SOURCES})
+  target_compile_definitions(${name} PRIVATE "E_LOG_DOMAIN=\"${name}\"" ${P_DEFINITIONS})
+  set(_base "")
+  if(P_KIND STREQUAL "edelib")
+    set(_base ede_edelib_gui)
+  elseif(P_KIND STREQUAL "edelib-bare")
+    set(_base ede_edelib_gui_no_images)
+  elseif(P_KIND STREQUAL "fltk")
+    set(_base ede_fltk)
+  elseif(P_KIND STREQUAL "fltk-bare")
+    set(_base ede_fltk_bare)
+  endif()
+  # Extra libraries go first so static libraries that depend on the base ones link correctly
+  target_link_libraries(${name} PRIVATE ${P_LIBS} ${_base})
+  if(NOT P_NOINSTALL)
+    install(TARGETS ${name} RUNTIME DESTINATION ${EDE_BIN_DIR})
+  endif()
+endfunction()
+
+# ede_translation_strings(<sources>...)
+# Mirrors TranslationStrings: extracts strings to locale/messages.pot of the current directory.
+# Unlike Jam it only runs with the "potfile" target, not with a normal build.
+function(ede_translation_strings)
+  if(NOT XGETTEXT_EXECUTABLE)
+    return()
+  endif()
+  set(_srcs "")
+  foreach(_s IN LISTS ARGN)
+    file(RELATIVE_PATH _rel ${PROJECT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/${_s})
+    list(APPEND _srcs ${_rel})
+  endforeach()
+  file(RELATIVE_PATH _dir ${PROJECT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
+  string(REPLACE "/" "_" _tgt "potfile_${_dir}")
+  add_custom_target(${_tgt}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${_dir}/locale
+    COMMAND ${XGETTEXT_EXECUTABLE} -k_ ${_srcs} -o ${_dir}/locale/messages.pot
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+    COMMENT "Extracting strings for ${_dir}" VERBATIM)
+  add_dependencies(potfile ${_tgt})
+endfunction()
+
+# INTERFACE targets built from the raw pkg-config flags, as Jam did. IMPORTED_TARGET would
+# reject include directories that do not exist (e.g. -I/usr/include/cairo coming from fltk-config).
+function(ede_pkg_target tgt prefix)
+  add_library(${tgt} INTERFACE)
+  target_compile_options(${tgt} INTERFACE ${${prefix}_CFLAGS})
+  target_link_libraries(${tgt} INTERFACE ${${prefix}_LDFLAGS})
+endfunction()
+
+ede_pkg_target(ede_edelib EDELIB)
+ede_pkg_target(ede_edelib_gui EDELIB_GUI)
+ede_pkg_target(ede_edelib_gui_no_images EDELIB_GUI_NO_IMAGES)
+if(EDELIB_DBUS_FOUND)
+  ede_pkg_target(ede_edelib_dbus EDELIB_DBUS)
+endif()
+if(LIBSTARTUP_NOTIFICATION_FOUND)
+  ede_pkg_target(ede_startup_notification LIBSTARTUP_NOTIFICATION)
+endif()
