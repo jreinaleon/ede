@@ -1,0 +1,5 @@
+# ede-conf (mirrors ede-conf/Jamfile)
+set(_src ede-conf.cpp)
+ede_program(ede-conf SOURCES ${_src})
+ede_translation_strings(${_src})
+install(FILES ede-conf.conf DESTINATION ${EDE_CONFIG_DIR})
