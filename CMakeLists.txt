@@ -1,8 +1,8 @@
 # ede-desktop (mirrors ede-desktop/Jamfile)
 set(_src ede-desktop.cpp Wallpaper.cpp DesktopIcon.cpp MovableIcon.cpp Utils.cpp IconDialog.cpp Desktop.cpp)
-set_source_files_properties(ede-desktop.cpp PROPERTIES COMPILE_DEFINITIONS USE_EDELIB_WINDOW)
 set(_libs ${XSHAPE_LIBS})
 if(TARGET ede_edelib_dbus)
   list(PREPEND _libs ede_edelib_dbus)
 endif()
-ede_program(ede-desktop SOURCES ${_src} LIBS ${_libs})
+# USE_EDELIB_WINDOW is tested in Desktop.h, which several sources include, so it applies to all of them
+ede_program(ede-desktop SOURCES ${_src} LIBS ${_libs} DEFINITIONS USE_EDELIB_WINDOW)
