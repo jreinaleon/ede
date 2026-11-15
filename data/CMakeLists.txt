@@ -1,0 +1,17 @@
+# data (mirrors data/Jamfile)
+set(prefix "${CMAKE_INSTALL_PREFIX}")
+set(my_sysconfdir "${CMAKE_INSTALL_PREFIX}/${EDE_SYSCONF_DIR}")
+configure_file(startede.in ${CMAKE_CURRENT_BINARY_DIR}/startede @ONLY)
+configure_file(ede.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/ede.desktop @ONLY)
+install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/startede DESTINATION ${EDE_BIN_DIR})
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ede.desktop DESTINATION ${XSESSIONS_DIR})
+
+file(GLOB _conf CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.conf)
+if(_conf)
+  install(FILES ${_conf} DESTINATION ${EDE_CONFIG_DIR})
+endif()
+
+add_subdirectory(mime-types)
+add_subdirectory(icon-themes)
+add_subdirectory(menu)
+add_subdirectory(wallpapers)
