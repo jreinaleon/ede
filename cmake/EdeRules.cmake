@@ -66,3 +66,45 @@ endif()
 if(LIBSTARTUP_NOTIFICATION_FOUND)
   ede_pkg_target(ede_startup_notification LIBSTARTUP_NOTIFICATION)
 endif()
+
+# ede_manual(<file.txt>... [IMAGES <file>...] [TOC])
+# Mirrors EdeManual/EdeManualWithToc: HTML is generated with the bundled asciidoc.py into
+# <build>/doc/manual. The bundled asciidoc needs "python" (Python 2); without it nothing is built.
+function(ede_manual)
+  cmake_parse_arguments(M "TOC" "" "IMAGES" ${ARGN})
+  if(NOT PYTHON_EXECUTABLE)
+    return()
+  endif()
+  set(_outdir ${PROJECT_BINARY_DIR}/doc/manual)
+  set(_toc "")
+  if(M_TOC)
+    set(_toc -a toc)
+  endif()
+  set(_cmd ${PYTHON_EXECUTABLE} ${EDE_ASCIIDOC} ${_toc} -a icons -a iconsdir=images
+           -a "edeversion=EDE ${PROJECT_VERSION}")
+  foreach(_txt IN LISTS M_UNPARSED_ARGUMENTS)
+    get_filename_component(_name ${_txt} NAME_WE)
+    set(_out ${_outdir}/${_name}.html)
+    if(TIDY_EXECUTABLE)
+      add_custom_command(OUTPUT ${_out}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${_outdir}
+        COMMAND ${_cmd} -o ${_out}.tmp ${CMAKE_CURRENT_SOURCE_DIR}/${_txt}
+        COMMAND /bin/sh -c "'${TIDY_EXECUTABLE}' -q -i '${_out}.tmp' > '${_out}'; rm -f '${_out}.tmp'"
+        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${_txt} VERBATIM)
+    else()
+      add_custom_command(OUTPUT ${_out}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${_outdir}
+        COMMAND ${_cmd} -o ${_out} ${CMAKE_CURRENT_SOURCE_DIR}/${_txt}
+        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${_txt} VERBATIM)
+    endif()
+    set_property(GLOBAL APPEND PROPERTY EDE_MANUAL_FILES ${_out})
+  endforeach()
+  foreach(_img IN LISTS M_IMAGES)
+    get_filename_component(_iname ${_img} NAME)
+    add_custom_command(OUTPUT ${_outdir}/images/${_iname}
+      COMMAND ${CMAKE_COMMAND} -E make_directory ${_outdir}/images
+      COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/${_img} ${_outdir}/images/${_iname}
+      DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${_img} VERBATIM)
+    set_property(GLOBAL APPEND PROPERTY EDE_MANUAL_FILES ${_outdir}/images/${_iname})
+  endforeach()
+endfunction()

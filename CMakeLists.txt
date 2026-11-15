@@ -128,6 +128,9 @@ if(LIBSTARTUP_NOTIFICATION_FOUND)
 endif()
 
 find_program(XGETTEXT_EXECUTABLE xgettext)
+find_program(PYTHON_EXECUTABLE NAMES python python2)
+find_program(TIDY_EXECUTABLE tidy)
+set(EDE_ASCIIDOC ${PROJECT_SOURCE_DIR}/doc/asciidoc/asciidoc.py)
 
 configure_file(cmake/config.h.cmake.in ${PROJECT_BINARY_DIR}/config.h)
 
@@ -144,5 +147,21 @@ add_subdirectory(ede-image-view)
 add_subdirectory(ede-preferred-applications)
 add_subdirectory(ede-screensaver-conf)
 add_subdirectory(ede-timedate)
+
+add_subdirectory(ede-calc)
+add_subdirectory(ede-desktop)
+add_subdirectory(ede-help)
+add_subdirectory(ede-keyboard-conf)
+add_subdirectory(ede-launch)
+add_subdirectory(ede-notify-daemon)
+add_subdirectory(ede-screen-lock)
+add_subdirectory(ede-tip)
+
+# Manuals (only when python is available, as with Jam)
+get_property(_manuals GLOBAL PROPERTY EDE_MANUAL_FILES)
+if(_manuals)
+  add_custom_target(doc ALL DEPENDS ${_manuals})
+  install(DIRECTORY ${PROJECT_BINARY_DIR}/doc/manual DESTINATION ${EDE_DOC_DIR})
+endif()
 
 message(STATUS "EDE ${PROJECT_VERSION}: dbus=${EDELIB_DBUS_FOUND} shape=${HAVE_SHAPE} xkb=${HAVE_XKBRULES} startup-notification=${LIBSTARTUP_NOTIFICATION_FOUND} xpm=${HAVE_LIBXPM}")
