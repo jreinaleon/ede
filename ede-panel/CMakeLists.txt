@@ -1,0 +1,5 @@
+# ede-panel (mirrors ede-panel/Jamfile)
+ede_program(ede-panel SOURCES Hider.cpp Panel.cpp AppletManager.cpp ede-panel.cpp LIBS dl)
+# The panel loads applets that use its symbols, so they must be exported (-rdynamic in Jam)
+set_target_properties(ede-panel PROPERTIES ENABLE_EXPORTS ON)
+add_subdirectory(applets)

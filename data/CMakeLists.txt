@@ -11,6 +11,7 @@ if(_conf)
   install(FILES ${_conf} DESTINATION ${EDE_CONFIG_DIR})
 endif()
 
+add_subdirectory(desktop-links)
 add_subdirectory(mime-types)
 add_subdirectory(icon-themes)
 add_subdirectory(menu)

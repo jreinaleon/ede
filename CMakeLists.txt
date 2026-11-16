@@ -158,6 +158,7 @@ add_subdirectory(ede-notify-daemon)
 add_subdirectory(ede-screen-lock)
 add_subdirectory(ede-tip)
 add_subdirectory(evoke)
+add_subdirectory(ede-panel)
 add_subdirectory(data)
 add_subdirectory(services)
 

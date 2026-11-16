@@ -108,3 +108,15 @@ function(ede_manual)
     set_property(GLOBAL APPEND PROPERTY EDE_MANUAL_FILES ${_outdir}/images/${_iname})
   endforeach()
 endfunction()
+
+# ede_panel_applet(<name> SOURCES <files>... [LIBS <libs>...])
+# Mirrors PanelApplet from ede-panel/Jamfile: <name>.so loaded by the panel, installed with mode 755.
+function(ede_panel_applet name)
+  cmake_parse_arguments(A "" "" "SOURCES;LIBS" ${ARGN})
+  add_library(${name} MODULE ${A_SOURCES})
+  set_target_properties(${name} PROPERTIES PREFIX "" SUFFIX ".so")
+  target_include_directories(${name} PRIVATE ${PROJECT_SOURCE_DIR}/ede-panel)
+  target_link_libraries(${name} PRIVATE ${A_LIBS} ede_edelib ede_edelib_gui ede_fltk)
+  install(TARGETS ${name} LIBRARY DESTINATION ${EDE_PANEL_APPLETS_DIR}
+          PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+endfunction()
