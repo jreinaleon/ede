@@ -19,6 +19,7 @@
 #cmakedefine HAVE_KSTAT 1
 #cmakedefine HAVE_LIBSTARTUP_NOTIFICATION 1
 #cmakedefine HAVE_LIBXPM 1
+#cmakedefine HAVE_LIMITS 1
 #cmakedefine HAVE_LOCALTIME_R 1
 #cmakedefine HAVE_PSELECT 1
 #cmakedefine HAVE_PTHREAD 1
