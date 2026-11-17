@@ -142,6 +142,20 @@ if(CURL_CONFIG)
 endif()
 find_package(Threads REQUIRED)
 find_program(PYTHON_EXECUTABLE NAMES python python2)
+find_program(ASCIIDOC_EXECUTABLE asciidoc)
+# The manuals are built with the asciidoc.py shipped in doc/asciidoc, which is Python 2 code: it is used (as in
+# Jam) when "python" is Python 2; otherwise the asciidoc of the system (the Python 3 version) is used if it exists.
+set(EDE_ASCIIDOC_COMMAND "")
+if(PYTHON_EXECUTABLE)
+  execute_process(COMMAND ${PYTHON_EXECUTABLE} -c "import sys; print(sys.version_info[0])"
+                  OUTPUT_VARIABLE _pyver OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  if(_pyver EQUAL 2)
+    set(EDE_ASCIIDOC_COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/doc/asciidoc/asciidoc.py)
+  endif()
+endif()
+if(NOT EDE_ASCIIDOC_COMMAND AND ASCIIDOC_EXECUTABLE)
+  set(EDE_ASCIIDOC_COMMAND ${ASCIIDOC_EXECUTABLE})
+endif()
 find_program(TIDY_EXECUTABLE tidy)
 set(EDE_ASCIIDOC ${PROJECT_SOURCE_DIR}/doc/asciidoc/asciidoc.py)
 

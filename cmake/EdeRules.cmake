@@ -72,7 +72,7 @@ endif()
 # <build>/doc/manual. The bundled asciidoc needs "python" (Python 2); without it nothing is built.
 function(ede_manual)
   cmake_parse_arguments(M "TOC" "" "IMAGES" ${ARGN})
-  if(NOT PYTHON_EXECUTABLE)
+  if(NOT EDE_ASCIIDOC_COMMAND)
     return()
   endif()
   set(_outdir ${PROJECT_BINARY_DIR}/doc/manual)
@@ -80,7 +80,7 @@ function(ede_manual)
   if(M_TOC)
     set(_toc -a toc)
   endif()
-  set(_cmd ${PYTHON_EXECUTABLE} ${EDE_ASCIIDOC} ${_toc} -a icons -a iconsdir=images
+  set(_cmd ${EDE_ASCIIDOC_COMMAND} ${_toc} -a icons -a iconsdir=images
            -a "edeversion=EDE ${PROJECT_VERSION}")
   set(_outputs "")
   foreach(_txt IN LISTS M_UNPARSED_ARGUMENTS)

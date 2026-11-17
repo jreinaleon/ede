@@ -7,7 +7,7 @@ ede_manual(${CMAKE_CURRENT_BINARY_DIR}/index.txt introduction.txt hacking.txt)
 ede_manual(dbus-usage.txt TOC)
 
 # Icons used by the generated HTML (iconsdir=images); they are installed together with the manuals
-if(PYTHON_EXECUTABLE)
+if(EDE_ASCIIDOC_COMMAND)
   add_custom_target(ede-manual-icons ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/manual/images ${PROJECT_BINARY_DIR}/doc/manual/images
     COMMENT "Copying the manual icons" VERBATIM)
