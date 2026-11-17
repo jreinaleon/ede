@@ -82,22 +82,28 @@ function(ede_manual)
   endif()
   set(_cmd ${PYTHON_EXECUTABLE} ${EDE_ASCIIDOC} ${_toc} -a icons -a iconsdir=images
            -a "edeversion=EDE ${PROJECT_VERSION}")
+  set(_outputs "")
   foreach(_txt IN LISTS M_UNPARSED_ARGUMENTS)
     get_filename_component(_name ${_txt} NAME_WE)
+    if(IS_ABSOLUTE ${_txt})
+      set(_srcfile ${_txt})
+    else()
+      set(_srcfile ${CMAKE_CURRENT_SOURCE_DIR}/${_txt})
+    endif()
     set(_out ${_outdir}/${_name}.html)
     if(TIDY_EXECUTABLE)
       add_custom_command(OUTPUT ${_out}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${_outdir}
-        COMMAND ${_cmd} -o ${_out}.tmp ${CMAKE_CURRENT_SOURCE_DIR}/${_txt}
+        COMMAND ${_cmd} -o ${_out}.tmp ${_srcfile}
         COMMAND /bin/sh -c "'${TIDY_EXECUTABLE}' -q -i '${_out}.tmp' > '${_out}'; rm -f '${_out}.tmp'"
-        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${_txt} VERBATIM)
+        DEPENDS ${_srcfile} VERBATIM)
     else()
       add_custom_command(OUTPUT ${_out}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${_outdir}
-        COMMAND ${_cmd} -o ${_out} ${CMAKE_CURRENT_SOURCE_DIR}/${_txt}
-        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${_txt} VERBATIM)
+        COMMAND ${_cmd} -o ${_out} ${_srcfile}
+        DEPENDS ${_srcfile} VERBATIM)
     endif()
-    set_property(GLOBAL APPEND PROPERTY EDE_MANUAL_FILES ${_out})
+    list(APPEND _outputs ${_out})
   endforeach()
   foreach(_img IN LISTS M_IMAGES)
     get_filename_component(_iname ${_img} NAME)
@@ -105,8 +111,14 @@ function(ede_manual)
       COMMAND ${CMAKE_COMMAND} -E make_directory ${_outdir}/images
       COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/${_img} ${_outdir}/images/${_iname}
       DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${_img} VERBATIM)
-    set_property(GLOBAL APPEND PROPERTY EDE_MANUAL_FILES ${_outdir}/images/${_iname})
+    list(APPEND _outputs ${_outdir}/images/${_iname})
   endforeach()
+  # The output of a custom command can only be a dependency inside its own directory, so each call gets
+  # its own target here and the top level "doc" target depends on these targets.
+  list(GET M_UNPARSED_ARGUMENTS 0 _first)
+  get_filename_component(_tname ${_first} NAME_WE)
+  add_custom_target(manual-${_tname} DEPENDS ${_outputs})
+  set_property(GLOBAL APPEND PROPERTY EDE_MANUAL_TARGETS manual-${_tname})
 endfunction()
 
 # ede_panel_applet(<name> SOURCES <files>... [LIBS <libs>...])
