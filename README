@@ -21,38 +21,37 @@ We *strongly* recommend that you use matching versions of EDE and
 edelib (e.g. released at the same time) or you make repository checkout at the same time due
 their frequent changes.
 
-Also you will need a 'jam' tool. Jam is a make replacement and you will find it on our repository.
-
-Downloading the code
---------------------
-
-The best way to download latest code is checking it out from our repository. These modules
-you should checkout (with their paths):
-
-- jam : 'svn co https://ede.svn.sourceforge.net/svnroot/ede/trunk/jam'
-- edelib : 'svn co https://ede.svn.sourceforge.net/svnroot/ede/trunk/edelib'
-- ede : 'svn co https://ede.svn.sourceforge.net/svnroot/ede/trunk/ede2'
-
-If you already have Jam installed, there is no need to download it.
+Besides edelib and FLTK, you will need CMake, a C++ compiler with C++23 support (tested with
+GCC 13), pkg-config and the development files of D-Bus, libstartup-notification, Xft, Xrandr,
+Xinerama, libpng, libjpeg, libXpm and libcurl. The configuration step reports anything missing.
+The manuals are built only if asciidoc and tidy are installed.
 
 Compiling and installing
 ------------------------
 
 In order to build and install EDE do the following steps:
 
-1. compile and install jam first; going to jam source directory and running 'make' will do
-   the job; after that you should get 'bin.YOUR_PLATFORM' directory (on Linux it will be
-   bin.linux) and copy 'jam' executable in your $PATH, e.g. /usr/local/bin
+1. compile and install edelib first; please read the INSTALL file in the edelib directory
 
-2. compile and install edelib; please read README file in edelib directory
+2. in the EDE directory, configure the build in a separate directory:
 
-3. go in ede2 directory and run './autogen.sh'
+     cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr/local
 
-4. after that, goes './configure --enable-debug'
+   If edelib is installed in a non standard directory, add -DEDELIB_PATH=/path/to/that/prefix
 
-5. jam
+3. compile the code:
 
-6. jam install
+     cmake --build build -j$(nproc)
 
-Please note how this document is quick and short tutorial about EDE installation. For more details,
-please check http://equinox-project.org/wiki/InstallationHowTo[Installation Howto] on our wiki.
+4. install it:
+
+     cmake --install build
+
+Build options are given to the first cmake command as -DNAME=VALUE:
+
+- EDE_ENABLE_DEBUG (default OFF): turn on debugging support.
+- EDE_ENABLE_SHAPE (default ON): enable the XShape extension.
+- EDELIB_PATH: alternative directory where edelib is installed.
+
+If you install EDE in a directory that is not a standard one, the session needs XDG_CONFIG_DIRS
+and XDG_DATA_DIRS to include it, for example PREFIX/etc/xdg and PREFIX/share.
