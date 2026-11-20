@@ -159,7 +159,7 @@ TextureHandler::parse(const std::string &texture)
             ptexture = parseSolidRaised(tok);
             break;
         case PTexture::TYPE_IMAGE:
-            ptexture = new PTextureImage(PScreen::instance()->getDpy(), tok[1]);
+            ptexture = new PTextureImage(PScreen::instance()->getDpy(), tok[0]);
             break;
         case PTexture::TYPE_NO:
         default:
