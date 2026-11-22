@@ -10,6 +10,7 @@
  * See COPYING for details.
  */
 
+#include <edelib/StrUtil.h>
 #include <string.h>
 #include <stdio.h>
 #include <limits.h>
@@ -452,7 +453,7 @@ void Xsm::xresource_replace(void) {
 
 		/* and save it */
 		tmp.clear();
-		tmp.printf("%s.%s: %s", resource_map[i].xresource_klass, resource_map[i].xresource_key, color_val);
+		tmp = edelib::str_format("%s.%s: %s", resource_map[i].xresource_klass, resource_map[i].xresource_key, color_val);
 		XrmPutLineResource(&db, tmp.c_str());
 	}
 

@@ -12,6 +12,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/StrUtil.h>
 #include <config.h>
 #endif
 
@@ -626,7 +627,7 @@ void xscreensaver_preview(int id, const char* name) {
 		xscreensaver_kill_preview();
 
 	String cmd;
-	cmd.printf("%s%s -window-id 0x%X", hacks_folder, name, id);
+	cmd = edelib::str_format("%s%s -window-id 0x%X", hacks_folder, name, id);
 
 	pid_t f = fork();
 	switch((int)f) {

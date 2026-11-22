@@ -10,6 +10,7 @@
  * See COPYING for details.
  */
 
+#include <edelib/StrUtil.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
@@ -80,7 +81,7 @@ bool gdb_output_generate(const char *path, TempFile &t, int pid) {
 	bool   core_found = false;
 	String core_path;
 	if(pid > -1) {
-		core_path.printf("%s.%i", CORE_FILE, pid);
+		core_path = edelib::str_format("%s.%i", CORE_FILE, pid);
 		if(file_test(core_path.c_str(), FILE_TEST_IS_REGULAR))
 			core_found = true;
 	}
