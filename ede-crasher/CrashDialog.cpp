@@ -11,6 +11,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/StrUtil.h>
 #include <config.h>
 #endif
 
@@ -204,7 +205,7 @@ int crash_dialog_show(const ProgramDetails& p) {
 
 		String s;
 		if(p.name)
-			s.printf(_("Program '%s' quit unexpectedly."), p.name);
+			s = edelib::str_format(_("Program '%s' quit unexpectedly."), p.name);
 		else
 			s = _("Program quit unexpectedly.");
 		s += _("\n\nYou can inspect the details about this crash by clicking on \'Show details\' below");
