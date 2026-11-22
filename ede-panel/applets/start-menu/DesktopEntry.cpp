@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <edelib/StrUtil.h>
 #include <string.h>
 
 #include <edelib/Util.h>
@@ -108,7 +110,7 @@ void DesktopEntry::assign_path(const char *dir, const char *p, const char *based
 	sid = new String(ptr);
 
 	/* replace existing separators; this is in the spec */
-	sid->replace(E_DIR_SEPARATOR, '-');
+	std::replace(sid->begin(), sid->end(), E_DIR_SEPARATOR, '-');
 
 	path = spath;
 	id   = sid;
@@ -186,7 +188,7 @@ bool DesktopEntry::in_category(const char *cat) {
 		it = category_list.begin();
 		it_end = category_list.end();
 		for(; it != it_end; ++it)
-			(*it).trim();
+			edelib::str_trim(*it);
 	}
 
 	it = category_list.begin();
