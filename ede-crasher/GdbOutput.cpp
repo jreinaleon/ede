@@ -26,7 +26,7 @@
 
 #define CORE_FILE "core"
 
-EDELIB_NS_USING(String)
+using std::string;
 EDELIB_NS_USING(TempFile)
 EDELIB_NS_USING(file_path)
 EDELIB_NS_USING(file_test)
@@ -64,7 +64,7 @@ bool gdb_output_generate(const char *path, TempFile &t, int pid) {
 	scr.set_auto_delete(true);
 	scr.close();
 
-	String gdb_path = file_path("gdb");
+	std::string gdb_path = file_path("gdb");
 	if(gdb_path.empty()) {
 		/* write straight to the file, so dialog could show it */
 		write_str(tfd, "Unable to find gdb. Please install it first");
@@ -79,7 +79,7 @@ bool gdb_output_generate(const char *path, TempFile &t, int pid) {
 	 * assumed current folder, whatever it was set
 	 */
 	bool   core_found = false;
-	String core_path;
+	std::string core_path;
 	if(pid > -1) {
 		core_path = edelib::str_format("%s.%i", CORE_FILE, pid);
 		if(file_test(core_path.c_str(), FILE_TEST_IS_REGULAR))

@@ -14,11 +14,13 @@
 #include <xmlrpc-c/base.h>
 #include <xmlrpc-c/client.h>
 #include <edelib/Debug.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 
 #include "Bugzilla.h"
 
-EDELIB_NS_USING(String)
+using std::string;
 
 /* must be static; don't ask me why */
 static struct xmlrpc_clientparms     gparms;
@@ -27,7 +29,7 @@ static struct xmlrpc_curl_xportparms gparms_curl;
 struct BugzillaData {
 	xmlrpc_env      xenv;
 	xmlrpc_client  *xcli;
-	String          url;
+	std::string          url;
 
 	BugzillaErrorCallback cb;
 	void                  *cb_data;
