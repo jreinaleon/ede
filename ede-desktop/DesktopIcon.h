@@ -24,7 +24,9 @@
 #include <FL/Fl_Widget.H>
 #include <FL/Fl_Image.H>
 #include <edelib/MenuButton.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 
 #include "Globals.h"
 
@@ -87,11 +89,11 @@ private:
 	MovableIcon *micon;
 
 	/* location of .desktop file */
-	EDELIB_NS_PREPEND(String) path;
+	std::string path;
 	EDELIB_NS_PREPEND(MenuButton) *imenu;
 
 #if !((FL_MAJOR_VERSION >= 1) && (FL_MINOR_VERSION >= 3))
-	EDELIB_NS_PREPEND(String) ttip;
+	std::string ttip;
 #endif
 
 public:

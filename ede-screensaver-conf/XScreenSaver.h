@@ -14,12 +14,16 @@
 #define __XSCREENSAVER_H__
 
 #include <X11/Xproto.h>
-#include <edelib/List.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <edelib/Debug.h>
+#include <list>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 
 struct SaverHack {
-	edelib::String name;
-	edelib::String exec;
+	std::string name;
+	std::string exec;
 	unsigned int   sindex;
 };
 
@@ -27,8 +31,8 @@ struct SaverHack {
 inline bool saver_hack_cmp(SaverHack* const& s1, SaverHack* const& s2) 
 { return s1->name < s2->name; }
 
-typedef edelib::list<SaverHack*>           HackList;
-typedef edelib::list<SaverHack*>::iterator HackListIter;
+typedef std::list<SaverHack*>           HackList;
+typedef std::list<SaverHack*>::iterator HackListIter;
 
 enum SaverMode {
 	SAVER_OFF,

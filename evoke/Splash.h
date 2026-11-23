@@ -22,7 +22,7 @@ class Splash : public Fl_Double_Window {
 private:
 	StartupItemList*     slist;
 	StartupItemListIter  slist_it;
-	edelib::String*      splash_theme;      
+	std::string*      splash_theme;      
 
 	unsigned int counter;
 	bool         show_splash;
@@ -32,7 +32,7 @@ private:
 	Fl_Box**     icons;
 
 public:
-	Splash(StartupItemList& s, edelib::String& theme, bool show_it, bool dr);
+	Splash(StartupItemList& s, std::string& theme, bool show_it, bool dr);
 	~Splash();
 
 	bool next_client(void);

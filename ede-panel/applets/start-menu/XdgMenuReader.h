@@ -22,15 +22,19 @@
 #define __XDGMENUREADER_H__
 
 #include <edelib/MenuItem.h>
-#include <edelib/List.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <edelib/Debug.h>
+#include <list>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 
 EDELIB_NS_USING(MenuItem)
-EDELIB_NS_USING(String)
-EDELIB_NS_USING(list)
+using std::string;
+using std::list;
 
-typedef list<String> StrList;
-typedef list<String>::iterator StrListIt;
+typedef std::list<std::string> StrList;
+typedef std::list<std::string>::iterator StrListIt;
 
 void xdg_menu_dump_for_test_suite(void);
 /* all locations where menu files are stored */

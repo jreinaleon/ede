@@ -14,11 +14,13 @@
 #include <xmlrpc-c/base.h>
 #include <xmlrpc-c/client.h>
 #include <edelib/Debug.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 
 #include "Bugzilla.h"
 
-EDELIB_NS_USING(String)
+using std::string;
 
 #define CLIENT_NAME    "ede-bug-report"
 #define CLIENT_VERSION "0.1"
@@ -29,7 +31,7 @@ static struct xmlrpc_clientparms gparms;
 struct BugzillaData {
 	xmlrpc_env      xenv;
 	xmlrpc_client  *xcli;
-	String          url;
+	std::string          url;
 
 	IdResponseCallback    id_response_cb;
 	VersionResponseCallback version_response_cb;

@@ -49,7 +49,7 @@
 
 EDELIB_NS_USING(MenuButton)
 EDELIB_NS_USING(MenuItem)
-EDELIB_NS_USING(String)
+using std::string;
 EDELIB_NS_USING(DesktopFile)
 EDELIB_NS_USING(IconLoader)
 EDELIB_NS_USING(window_xid_create)
@@ -308,7 +308,7 @@ void Desktop::read_config(void) {
 
 void Desktop::read_desktop_folder(const char *dpath) {
 	E_RETURN_IF_FAIL(dpath != NULL);
-	String path;
+	std::string path;
 
 	DIR *dir = opendir(dpath);
 	E_RETURN_IF_FAIL(dir != NULL);
@@ -479,7 +479,7 @@ bool Desktop::save_icons_positions(void) {
 }
 
 bool Desktop::create_folder(const char *name) {
-	String path = desktop_path();
+	std::string path = desktop_path();
 	path += E_DIR_SEPARATOR;
 	path += name;
 

@@ -49,7 +49,7 @@
 #define OFFSET_H 16
 
 EDELIB_NS_USING(IconLoader)
-EDELIB_NS_USING(String)
+using std::string;
 EDELIB_NS_USING(MenuButton)
 EDELIB_NS_USING(MenuItem)
 EDELIB_NS_USING(run_async)

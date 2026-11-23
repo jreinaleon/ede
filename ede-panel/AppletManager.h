@@ -21,16 +21,20 @@
 #ifndef __APPLETMANAGER_H__
 #define __APPLETMANAGER_H__
 
-#include <edelib/List.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <edelib/Debug.h>
+#include <list>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 #include "Applet.h"
 
 class  Panel;
 class  Fl_Widget;
 struct AppletData;
 
-typedef edelib::list<AppletData*> AList;
-typedef edelib::list<AppletData*>::iterator AListIter;
+typedef std::list<AppletData*> AList;
+typedef std::list<AppletData*>::iterator AListIter;
 
 class AppletManager {
 private:

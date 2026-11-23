@@ -15,17 +15,21 @@
 #define __EVOKESERVICE_H__
 
 #include <FL/x.H>
-#include <edelib/List.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <edelib/Debug.h>
+#include <list>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 
 struct StartupItem {
-	edelib::String exec;
-	edelib::String icon;
-	edelib::String description;
+	std::string exec;
+	std::string icon;
+	std::string description;
 };
 
-typedef edelib::list<StartupItem*>           StartupItemList;
-typedef edelib::list<StartupItem*>::iterator StartupItemListIter;
+typedef std::list<StartupItem*>           StartupItemList;
+typedef std::list<StartupItem*>::iterator StartupItemListIter;
 
 class Xsm;
 
@@ -35,7 +39,7 @@ private:
 	Xsm*            xsm;
 	bool            is_running;
 	StartupItemList startup_items;
-	edelib::String  splash_theme;
+	std::string  splash_theme;
 
 	void clear_startup_items(void);
 public:

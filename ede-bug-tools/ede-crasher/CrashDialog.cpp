@@ -32,7 +32,9 @@
 
 #include <edelib/Nls.h>
 #include <edelib/Window.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 #include <edelib/Version.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Run.h>
@@ -53,7 +55,7 @@
 
 #define FLTK_VERSION BUILD_VERSION_STR(FL_MAJOR_VERSION, FL_MINOR_VERSION, FL_PATCH_VERSION)
 
-EDELIB_NS_USING(String)
+using std::string;
 EDELIB_NS_USING(TempFile)
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(run_async)
@@ -166,7 +168,7 @@ static void show_details_cb(Fl_Widget*, void*) {
 }
 
 static void report_cb(Fl_Widget*, void*) {
-	String bug_tool = file_path("ede-bug-report");
+	std::string bug_tool = file_path("ede-bug-report");
 	if(bug_tool.empty()) {
 		alert(_("Unable to find ede-bug-report tool."
 				" Please check if PATH variable contains directory where this tool was installed"));
@@ -203,7 +205,7 @@ int crash_dialog_show(const ProgramDetails& p) {
 		Fl_Box* image_box = new Fl_Box(10, 10, 65, 60);
 		image_box->image(image_core);
 
-		String s;
+		std::string s;
 		if(p.name)
 			s = edelib::str_format(_("Program '%s' quit unexpectedly."), p.name);
 		else

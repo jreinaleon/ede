@@ -20,7 +20,9 @@
 #include <edelib/Debug.h>
 #include <edelib/TiXml.h>
 #include <edelib/Color.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 #include <edelib/Util.h>
 #include <edelib/Directory.h>
 #include <edelib/XSettingsCommon.h>
@@ -40,7 +42,7 @@
 
 #define SETTINGS_FILENAME    "ede-settings"
 
-EDELIB_NS_USING(String)
+using std::string;
 EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(XSettingsSetting)
 EDELIB_NS_USING(XSettingsList)
@@ -300,7 +302,7 @@ static int xsettings_dbus_cb(const EdbusMessage* m, void* data) {
 	   STR_CMP(m->interface(), "org.freedesktop.DBus.Introspectable") &&
 	   STR_CMP(m->destination(), "org.equinoxproject.Xsettings"))
 	{
-		String ret = EDBUS_INTROSPECTION_DTD;
+		std::string ret = EDBUS_INTROSPECTION_DTD;
 		
 		if(STR_CMP(m->path(), XSM_OBJECT_PATH)) {
 			ret += XSM_INTROSPECTION_XML;
@@ -402,10 +404,10 @@ void Xsm::xresource_replace(void) {
 	if(!manager_data->settings)
 		return;
 
-	String home = dir_home();
+	std::string home = dir_home();
 
 	/* try to open ~/.Xdefaults; if failed, X Resource will not complain */
-	String db_file = build_filename(home.c_str(), USER_XRESOURCE);
+	std::string db_file = build_filename(home.c_str(), USER_XRESOURCE);
 
 	/* initialize XResource manager */
 	XrmInitialize();
@@ -418,7 +420,7 @@ void Xsm::xresource_replace(void) {
 	XrmValue xrmv;
 	char color_val[8], *type;
 
-	String tmp;
+	std::string tmp;
 
 	/* 
 	 * XSETTINGS does not contains duplicate entries so there is no need to 
@@ -457,7 +459,7 @@ void Xsm::xresource_replace(void) {
 		XrmPutLineResource(&db, tmp.c_str());
 	}
 
-	String tmp_db_file = build_filename(home.c_str(), USER_XRESOURCE_TMP);
+	std::string tmp_db_file = build_filename(home.c_str(), USER_XRESOURCE_TMP);
 
 	/*
 	 * Try to merge existing ~/.Xdefaults (if present) with our changes. If there is existing
@@ -470,7 +472,7 @@ void Xsm::xresource_replace(void) {
 	XrmDestroyDatabase(db);
 
 	if(status) {
-		String db_backup = build_filename(home.c_str(), USER_XRESOURCE_SAVED);
+		std::string db_backup = build_filename(home.c_str(), USER_XRESOURCE_SAVED);
 		file_rename(db_file.c_str(), db_backup.c_str());
 	} 
 
@@ -478,7 +480,7 @@ void Xsm::xresource_replace(void) {
 }
 
 void Xsm::xresource_undo(void) {
-	String home, db_file_backup, db_file;
+	std::string home, db_file_backup, db_file;
 
 	home = dir_home();
 	db_file_backup = build_filename(home.c_str(), USER_XRESOURCE_SAVED);
@@ -524,10 +526,10 @@ bool Xsm::load_serialized(void) {
 	 * this will load SETTINGS_FILENAME only from local directory;
 	 * intended for development and testing only
 	 */
-	String file = SETTINGS_FILENAME".conf";
+	std::string file = SETTINGS_FILENAME".conf";
 #else
 	/* try to find it in home directory, then will scan for the system one */
-	String file = Resource::find_config(SETTINGS_FILENAME);
+	std::string file = Resource::find_config(SETTINGS_FILENAME);
 	if(file.empty()) {
 		E_WARNING(E_STRLOC ": Unable to load XSETTINGS data from '%s'\n", file.c_str());
 		return false;
@@ -648,9 +650,9 @@ bool Xsm::save_serialized(void) {
 	 * this will load SETTINGS_FILENAME only from local directory;
 	 * intended for development and testing only
 	 */
-	String file = SETTINGS_FILENAME".conf";
+	std::string file = SETTINGS_FILENAME".conf";
 #else
-	String file = user_config_dir();
+	std::string file = user_config_dir();
 	file += "/ede/"SETTINGS_FILENAME".conf";
 #endif
 

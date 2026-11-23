@@ -2,10 +2,12 @@
 #define __APPCHOICE_H__
 
 #include <FL/Fl_Choice.H>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 #include "PredefApps.h"
 
-EDELIB_NS_USING(String)
+using std::string;
 
 /* choices with name/value pair */
 class AppChoice : public Fl_Choice {
@@ -14,7 +16,7 @@ private:
 	/* previous selected val */
 	int       pvalue; 
 	/* user selected program; for now allow only one */
-	String    user_val; 
+	std::string    user_val; 
 public:
 	AppChoice(int X, int Y, int W, int H, const char *l = 0);
 	void add_programs(KnownApp *lst);

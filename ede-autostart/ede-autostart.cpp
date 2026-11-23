@@ -26,9 +26,13 @@
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Box.H>
 
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 #include <edelib/StrUtil.h>
-#include <edelib/List.h>
+#include <edelib/edelib-global.h>
+#include <edelib/Debug.h>
+#include <list>
 #include <edelib/Util.h>
 #include <edelib/DesktopFile.h>
 #include <edelib/Directory.h>
@@ -42,10 +46,10 @@
 #include <edelib/Ede.h>
 
 EDELIB_NS_USING_AS(Window, AppWindow)
-EDELIB_NS_USING_LIST(17, (String,
-						  DesktopFile,
+using std::string;
+using std::list;
+EDELIB_NS_USING_LIST(15, (DesktopFile,
 						  IconLoader,
-						  list,
 						  dir_list,
 						  system_config_dirs,
 						  user_config_dir,
@@ -55,10 +59,10 @@ EDELIB_NS_USING_LIST(17, (String,
 						  ask,
 						  alert,
 						  file_test,
-                          window_center_on_screen,
+						  window_center_on_screen,
 						  FILE_TEST_IS_REGULAR,
 						  FILE_TEST_IS_EXECUTABLE,
-						  ICON_SIZE_MEDIUM ))
+						  ICON_SIZE_MEDIUM))
 
 #define CHECK_ARGV(argv, pshort, plong) ((strcmp(argv, pshort) == 0) || (strcmp(argv, plong) == 0))
 
@@ -79,16 +83,16 @@ static const char* autostart_names[] = {
 };
 
 struct DialogEntry {
-	String name;
-	String exec;
-	String comment;
+	std::string name;
+	std::string exec;
+	std::string comment;
 };
 
-typedef list<String>           StringList;
-typedef list<String>::iterator StringListIter;
+typedef std::list<std::string>           StringList;
+typedef std::list<std::string>::iterator StringListIter;
 
-typedef list<DialogEntry*>                 DialogEntryList;
-typedef list<DialogEntry*>::iterator       DialogEntryListIter;
+typedef std::list<DialogEntry*>                 DialogEntryList;
+typedef std::list<DialogEntry*>::iterator       DialogEntryListIter;
 
 static AppWindow*        dialog_win;
 static Fl_Check_Browser* cbrowser;
@@ -221,7 +225,7 @@ static void run_autostart_dialog(DialogEntryList& l) {
 }
 
 static void perform_autostart(bool safe) {
-	String adir = edelib::user_config_dir();
+	std::string adir = edelib::user_config_dir();
 	adir += AUTOSTART_DIRNAME;
 
 	StringList dfiles, sysdirs, tmp;

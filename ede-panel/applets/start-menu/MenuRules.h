@@ -21,17 +21,21 @@
 #ifndef __MENURULES_H__
 #define __MENURULES_H__
 
-#include <edelib/List.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <edelib/Debug.h>
+#include <list>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 
-EDELIB_NS_USING(list)
-EDELIB_NS_USING(String)
+using std::list;
+using std::string;
 
 struct MenuRules;
 class DesktopEntry;
 
-typedef list<MenuRules*> MenuRulesList;
-typedef list<MenuRules*>::iterator MenuRulesListIt;
+typedef std::list<MenuRules*> MenuRulesList;
+typedef std::list<MenuRules*>::iterator MenuRulesListIt;
 
 enum {
 	MENU_RULES_OPERATOR_NONE,
@@ -45,7 +49,7 @@ enum {
 
 struct MenuRules {
 	short  rule_operator;
-	String data;
+	std::string data;
 
 	MenuRulesList subrules;
 };

@@ -24,7 +24,9 @@
 
 #include <edelib/Nls.h>
 #include <edelib/MessageBox.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 
 #include "PulseProgress.h"
 #include "Bugzilla.h"
@@ -43,7 +45,7 @@
 
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(message)
-EDELIB_NS_USING(String)
+using std::string;
 
 /* for easier passing it to the thread */
 struct BugContent {
@@ -88,7 +90,7 @@ static void write_string_fail(int fd, const char *str) {
 	::write(fd, "\n", 1);
 }
 
-static int read_string(int fd, String& ret) {
+static int read_string(int fd, std::string& ret) {
 	char c;
 	char buf[REPORT_STR_LEN];
 	int  i, nc;
@@ -135,7 +137,7 @@ static void clear_timeouts(void) {
 }
 
 static void report_pipe_cb(int fd, void *) {
-	String s;
+	std::string s;
 	if(read_string(report_pipe[0], s) <= 0)
 		return;
 

@@ -25,8 +25,8 @@
 #include "AppletManager.h"
 #include "Panel.h"
 
-EDELIB_NS_USING(String)
-EDELIB_NS_USING(list)
+using std::string;
+using std::list;
 
 struct AppletData {
 	void                  *dl;

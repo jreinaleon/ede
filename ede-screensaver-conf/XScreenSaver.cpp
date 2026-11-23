@@ -38,7 +38,7 @@
 
 #include "XScreenSaver.h"
 
-EDELIB_NS_USING(String)
+using std::string;
 EDELIB_NS_USING(file_path)
 EDELIB_NS_USING(file_remove)
 EDELIB_NS_USING(file_rename)
@@ -126,7 +126,7 @@ static int time_to_min(const char *t) {
 	return ret;
 }
 
-static void min_to_time(unsigned int t, String& ret) {
+static void min_to_time(unsigned int t, std::string& ret) {
 	ret.clear(); /* so we can re-use it again */
 
 	unsigned int hour = 0, min = 0;
@@ -360,7 +360,7 @@ bool xscreensaver_run_daemon(Display *dpy) {
 	if(id == 0) { 
 		E_DEBUG(E_STRLOC ": xscreensaver daemon not running, starting it...\n");
 
-		String p = file_path("xscreensaver");
+		std::string p = file_path("xscreensaver");
 		if(p.empty())
 			return false;
  
@@ -386,7 +386,7 @@ SaverPrefs *xscreensaver_read_config(void) {
 	 * Luckily, xscreensaver uses X resource for storage
 	 * which saves me from parsing... jwz thanx !!!
 	 */
-	String path = dir_home();
+	std::string path = dir_home();
 	path += "/.xscreensaver";
 
 	XrmInitialize();
@@ -526,8 +526,8 @@ SaverPrefs *xscreensaver_read_config(void) {
 }
 
 void xscreensaver_save_config(SaverPrefs *sp) {
-	String tmp_path = dir_home();
-	String path = tmp_path;
+	std::string tmp_path = dir_home();
+	std::string path = tmp_path;
 
 	tmp_path += "/.xscreensaver.tmp";
 	path +="/.xscreensaver";
@@ -558,7 +558,7 @@ void xscreensaver_save_config(SaverPrefs *sp) {
 			break;
 	}
 
-	String tm;
+	std::string tm;
 
 	fprintf(fd, "mode: %s\n", val);
 	fprintf(fd, "selected: %i\n", sp->curr_hack);
@@ -626,7 +626,7 @@ void xscreensaver_preview(int id, const char* name) {
 	if(xscr_preview_pid)
 		xscreensaver_kill_preview();
 
-	String cmd;
+	std::string cmd;
 	cmd = edelib::str_format("%s%s -window-id 0x%X", hacks_folder, name, id);
 
 	pid_t f = fork();

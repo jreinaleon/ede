@@ -23,7 +23,9 @@
 
 #include <FL/Fl_Box.H>
 #include <FL/x.H>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 
 enum {
 	WALLPAPER_CENTER,
@@ -39,7 +41,7 @@ private:
 	int       state;
 	Fl_Image* stretched_alloc; /* FLTK issue */
 	bool      use_rootpmap;
-	EDELIB_NS_PREPEND(String) wpath;
+	std::string wpath;
 
 	void set_rootpmap(void);
 public:

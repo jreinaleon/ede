@@ -28,7 +28,9 @@
 #include <X11/Xproto.h>
 
 #include <edelib/Debug.h>
-#include <edelib/List.h>
+#include <edelib/edelib-global.h>
+#include <edelib/Debug.h>
+#include <list>
 #include <edelib/WindowXid.h>
 #include <edelib/Resource.h>
 #include <edelib/Util.h>
@@ -55,9 +57,9 @@
 #define MIN(x,y)  ((x) < (y) ? (x) : (y))
 #define MAX(x,y)  ((x) > (y) ? (x) : (y))
 
-EDELIB_NS_USING_LIST(10, (list,
-						  Resource,
-						  String,
+using std::string;
+using std::list;
+EDELIB_NS_USING_LIST(8, (Resource,
 						  window_xid_create,
 						  str_trim,
 						  netwm_window_set_strut,
@@ -66,8 +68,8 @@ EDELIB_NS_USING_LIST(10, (list,
 						  netwm_workarea_get_size,
 						  NETWM_WINDOW_TYPE_DOCK)) 
 
-typedef list<Fl_Widget*> WidgetList;
-typedef list<Fl_Widget*>::iterator WidgetListIt;
+typedef std::list<Fl_Widget*> WidgetList;
+typedef std::list<Fl_Widget*>::iterator WidgetListIt;
 
 /* used only insid x_events */
 static Panel *gpanel;
@@ -562,7 +564,7 @@ void Panel::load_applets(const char *applets) {
 #endif
 		"system_tray";
 	
-	String dir = Resource::find_data("panel-applets");
+	std::string dir = Resource::find_data("panel-applets");
 	E_RETURN_IF_FAIL(!dir.empty());
 	
 	char *dup = strdup(applets ? applets : fallback);

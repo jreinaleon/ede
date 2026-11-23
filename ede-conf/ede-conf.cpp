@@ -24,17 +24,19 @@
 #include <edelib/StrUtil.h>
 #include <edelib/Debug.h>
 #include <edelib/ExpandableGroup.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 #include <edelib/IconLoader.h>
 #include <edelib/Window.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Run.h>
 #include <edelib/Ede.h>
 
-EDELIB_NS_USING(list)
+using std::list;
 EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(ExpandableGroup)
-EDELIB_NS_USING(String)
+using std::string;
 EDELIB_NS_USING(IconLoader)
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(run_async)
@@ -42,19 +44,19 @@ EDELIB_NS_USING(stringtok)
 EDELIB_NS_USING(str_trim)
 EDELIB_NS_USING(ICON_SIZE_LARGE)
 
-typedef list<String> StrList;
-typedef list<String>::iterator StrListIter;
+typedef std::list<std::string> StrList;
+typedef std::list<std::string>::iterator StrListIter;
 
 class ControlButton : public Fl_Button {
 private:
-	String tipstr;
-	String exec;
+	std::string tipstr;
+	std::string exec;
 public:
-	ControlButton(const String& ts, const String& e, int x, int y, int w, int h, const char* l = 0);
+	ControlButton(const std::string& ts, const std::string& e, int x, int y, int w, int h, const char* l = 0);
 	int handle(int event);
 };
 
-ControlButton::ControlButton(const String& ts, const String& e, int x, int y, int w, int h, const char* l) : 
+ControlButton::ControlButton(const std::string& ts, const std::string& e, int x, int y, int w, int h, const char* l) : 
 	Fl_Button(x, y, w, h, l), 
 	tipstr(ts), 
 	exec(e) 
@@ -121,7 +123,7 @@ static void load_buttons(Fl_Group* g) {
 
 	const char* section;
 	StrListIter it = spl.begin(), it_end = spl.end();
-	edelib::String name, tip, exec;
+	std::string name, tip, exec;
 
 	for(; it != it_end; ++it) {
 		section = (*it).c_str();

@@ -26,7 +26,7 @@
 #define TIMEOUT_START    0.5  /* timeout when splash is first time shown (also for first client) */
 #define TIMEOUT_CONTINUE 0.4  /* timeout between starting rest of the cliens */
 
-EDELIB_NS_USING(String)
+using std::string;
 EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(build_filename)
 EDELIB_NS_USING(file_test)
@@ -62,7 +62,7 @@ static void runner_cb(void* s) {
 	sp->next_client() ? Fl::repeat_timeout(TIMEOUT_CONTINUE, runner_cb, sp) : sp->hide();
 }
 
-Splash::Splash(StartupItemList& s, String& theme, bool show_it, bool dr) : Fl_Double_Window(480, 365) {
+Splash::Splash(StartupItemList& s, std::string& theme, bool show_it, bool dr) : Fl_Double_Window(480, 365) {
 	slist = &s;
 	splash_theme = &theme;
 	show_splash = show_it;
@@ -101,7 +101,7 @@ void Splash::run(void) {
 	}
 
 	fl_register_images();
-	String path, splash_theme_path;
+	std::string path, splash_theme_path;
 
 #ifdef USE_LOCAL_CONFIG
 	splash_theme_path = "splash-themes/";

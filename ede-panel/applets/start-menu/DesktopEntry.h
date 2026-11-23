@@ -1,20 +1,24 @@
 #ifndef __DESKTOPENTRY_H__
 #define __DESKTOPENTRY_H__
 
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 #include <edelib/Debug.h>
-#include <edelib/List.h>
+#include <edelib/edelib-global.h>
+#include <edelib/Debug.h>
+#include <list>
 
-EDELIB_NS_USING(String)
-EDELIB_NS_USING(list)
+using std::string;
+using std::list;
 
 class DesktopEntry;
 
-typedef list<DesktopEntry*> DesktopEntryList;
-typedef list<DesktopEntry*>::iterator DesktopEntryListIt;
+typedef std::list<DesktopEntry*> DesktopEntryList;
+typedef std::list<DesktopEntry*>::iterator DesktopEntryListIt;
 
-typedef list<String> StrList;
-typedef list<String>::iterator StrListIt;
+typedef std::list<std::string> StrList;
+typedef std::list<std::string>::iterator StrListIt;
 
 /* Represents entry for a menu. Do not confuse it with DesktopFile from edelib */
 class DesktopEntry {
@@ -26,28 +30,28 @@ private:
 	bool allocated;
 
 	/* absolute path to .desktop file */
-	String *path;
+	std::string *path;
 
 	/* Desktop File Id */
-	String *id;
+	std::string *id;
 
 	/* Categories value from .desktop file; filled with load() */
-	String *categories;
+	std::string *categories;
 
 	/* Localized Name value from .desktop file; filled with load() */
-	String *name;
+	std::string *name;
 
 	/* GenericName value from .desktop file; filled with load() */
-	String *generic_name;
+	std::string *generic_name;
 
 	/* Comment value from .desktop file; filled with load() */
-	String *comment;
+	std::string *comment;
 
 	/* Icon value from .desktop file; filled with load() */
-	String *icon;
+	std::string *icon;
 
 	/* Exec value from .desktop file; filled with load() */
-	String *exec_cmd;
+	std::string *exec_cmd;
 
 	/* tokenized 'categories' */
 	StrList category_list;

@@ -28,7 +28,9 @@
 #include <edelib/Window.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/MessageBox.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 #include <edelib/Regex.h>
 #include <edelib/Debug.h>
 #include <edelib/Ede.h>
@@ -39,7 +41,7 @@
 # include "icons/bug.xpm"
 #endif
 
-EDELIB_NS_USING(String)
+using std::string;
 EDELIB_NS_USING(Regex)
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(message)
@@ -84,7 +86,7 @@ static void close_cb(Fl_Widget*, void *w) {
 
 static void send_cb(Fl_Widget*, void *w) {
 	const char *txt, *cc = NULL;
-	String     title, content;
+	std::string     title, content;
 
 	if(empty_entry(bug_title_input->value())) {
 		alert(_("Report title is missing"));

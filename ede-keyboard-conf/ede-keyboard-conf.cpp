@@ -36,7 +36,9 @@ EDELIB_NS_USING(alert)
 #include <edelib/Window.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/Debug.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 #include <edelib/Resource.h>
 #include <edelib/File.h>
 #include <edelib/Run.h>
@@ -48,7 +50,7 @@ EDELIB_NS_USING(alert)
 #define DEFAULT_X_LAYOUT "us"
 
 EDELIB_NS_USING_AS(Window, AppWindow)
-EDELIB_NS_USING(String)
+using std::string;
 EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(file_path)
 EDELIB_NS_USING(run_sync)
@@ -105,7 +107,7 @@ static void repeat_press_cb(Fl_Widget*, void*) {
 	repeat_press_value = (bool)repeat_press->value();
 }
 
-static void fetch_current_layout(String &current) {
+static void fetch_current_layout(std::string &current) {
 	char             *rules_file;
 	XkbRF_VarDefsRec vd;
 
@@ -125,7 +127,7 @@ static void fetch_current_layout(String &current) {
 	XFree(vd.variant);
 }
 
-static XkbRF_RulesPtr fetch_all_layouts(const String &current) {
+static XkbRF_RulesPtr fetch_all_layouts(const std::string &current) {
 	char		   buf[256];
 	XkbRF_RulesPtr xkb_rules = NULL;
 
@@ -159,7 +161,7 @@ done:
 	return xkb_rules;
 }
 
-static void read_config(String *ret_layout) {
+static void read_config(std::string *ret_layout) {
 	Resource r;
 	if(!r.load(CONFIG_NAME)) {
 		/* setup some default values */
@@ -187,7 +189,7 @@ static void read_config(String *ret_layout) {
 	}
 }
 
-static void save_config(const String &layout) {
+static void save_config(const std::string &layout) {
 	Resource r;
 
 	r.set("Keyboard", "show_country_flag", show_flag_value);
@@ -197,7 +199,7 @@ static void save_config(const String &layout) {
 	r.save(CONFIG_NAME);
 }
 
-static void apply_changes_on_x(const char *current, const String *previous) {
+static void apply_changes_on_x(const char *current, const std::string *previous) {
 	if(repeat_press_value)
 		XAutoRepeatOn(fl_display);
 	else
@@ -209,7 +211,7 @@ static void apply_changes_on_x(const char *current, const String *previous) {
 		 * believe me, it is easier to call this command than to reimplmement a mess for 
 		 * uploading keyboard layout on X server! 
 		 */
-		String setxkbmap = file_path("setxkbmap");
+		std::string setxkbmap = file_path("setxkbmap");
 
 		if(setxkbmap.empty()) {
 			alert(_("Unable to find 'setxkbmap' tool.\n\nThis tool is used as helper tool for "
@@ -235,7 +237,7 @@ int main(int argc, char **argv) {
 
 	/* only apply what was written in config */
 	if(argc > 1 && strcmp(argv[1], "--apply") == 0) {
-		String layout;
+		std::string layout;
 
 		read_config(&layout);
 		apply_changes_on_x(layout.c_str(), NULL);
@@ -246,7 +248,7 @@ int main(int argc, char **argv) {
 
 	EDE_APPLICATION("ede-keyboard-conf");
 
-	String cl;
+	std::string cl;
 	dialog_canceled = false;
 
 	/* get layout X holds */
