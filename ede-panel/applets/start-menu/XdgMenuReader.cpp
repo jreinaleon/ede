@@ -68,11 +68,11 @@ extern int FL_NORMAL_SIZE;
 struct MenuParseContext;
 struct MenuContext;
 
-typedef list<MenuParseContext*> MenuParseList;
-typedef list<MenuParseContext*>::iterator MenuParseListIt;
+typedef std::list<MenuParseContext*> MenuParseList;
+typedef std::list<MenuParseContext*>::iterator MenuParseListIt;
 
-typedef list<MenuContext*> MenuContextList;
-typedef list<MenuContext*>::iterator MenuContextListIt;
+typedef std::list<MenuContext*> MenuContextList;
+typedef std::list<MenuContext*>::iterator MenuContextListIt;
 
 struct MenuParseContext {
 	/* for <Deleted> <NotDeled> tags */
@@ -82,7 +82,7 @@ struct MenuParseContext {
 	bool only_unallocated;
 
 	/* menu tag content */
-	String *name;
+	std::string *name;
 
 	/* a stack of .directory names; the top one is used */
 	StrList dir_files;
@@ -105,13 +105,13 @@ struct MenuParseContext {
 
 struct MenuContext {
 	/* menu label */
-	String *name;
+	std::string *name;
 
 	/* should this entry be displayed */
 	bool display_it;
 
 	/* menu icon */
-	String *icon;
+	std::string *icon;
 
 	/* a list of .desktop files; at the same time also items in menu list */
 	DesktopEntryList items;
@@ -296,7 +296,7 @@ static void scan_menu_tag(TiXmlNode *elem, MenuParseList &parse_list) {
 		if(ELEMENT_IS(elem, "Name")) {
 			txt = ELEMENT_GET_TEXT(elem);
 			if(txt && !ctx->name)
-				ctx->name = new String(txt->Value());
+				ctx->name = new std::string(txt->Value());
 
 			continue;
 		}
@@ -386,8 +386,8 @@ static void scan_menu_tag(TiXmlNode *elem, MenuParseList &parse_list) {
 
 static bool menu_context_construct_name_and_get_icon(MenuParseContext *m, 
 													 MenuParseContext *top, 
-													 String **ret_name, 
-													 String **ret_icon,
+													 std::string **ret_name, 
+													 std::string **ret_icon,
 													 bool *should_be_displayed)
 {
 	E_RETURN_VAL_IF_FAIL(m != NULL, false);
@@ -407,7 +407,7 @@ static bool menu_context_construct_name_and_get_icon(MenuParseContext *m,
 		StrListIt file_it, file_it_end = m->dir_files.end();
 
 		DesktopFile df;
-		String      tmp;
+		std::string      tmp;
 
 		/* first try specific directory list */
 		for(; dir_it != dir_it_end; ++dir_it) {
@@ -427,11 +427,11 @@ static bool menu_context_construct_name_and_get_icon(MenuParseContext *m,
 
 					/* try icon first */
 					if(!(*ret_icon) && df.icon(buf, NAME_BUFSZ))
-						*ret_icon = new String(buf);
+						*ret_icon = new std::string(buf);
 
 					/* then name, so we can quit nicely */
 					if(!(*ret_name) && df.name(buf, NAME_BUFSZ)) {
-						*ret_name = new String(buf);
+						*ret_name = new std::string(buf);
 						return true;
 					}
 				}
@@ -457,11 +457,11 @@ static bool menu_context_construct_name_and_get_icon(MenuParseContext *m,
 
 					/* try icon first */
 					if(!(*ret_icon) && df.icon(buf, NAME_BUFSZ))
-						*ret_icon = new String(buf);
+						*ret_icon = new std::string(buf);
 
 					/* then name, so we can quit nicely */
 					if(!(*ret_name) && df.name(buf, NAME_BUFSZ)) {
-						*ret_name = new String(buf);
+						*ret_name = new std::string(buf);
 						return true;
 					}
 				}
@@ -472,7 +472,7 @@ static bool menu_context_construct_name_and_get_icon(MenuParseContext *m,
 	E_RETURN_VAL_IF_FAIL(m->name != NULL, false);
 
 	/* if there are no files and can be displayed, use context name; let icon name be NULL */
-	*ret_name = new String(*(m->name));
+	*ret_name = new std::string(*(m->name));
 	return true;
 }
 
@@ -549,7 +549,7 @@ static MenuContext *menu_parse_context_to_menu_context(MenuParseContext *m,
 	 * figure out the name first; if returns false, either menu should not be displayed, or something
 	 * went wrong
 	 */
-	String *n = NULL, *ic = NULL;
+	std::string *n = NULL, *ic = NULL;
 	bool   should_be_displayed = false;
 
 	if(!menu_context_construct_name_and_get_icon(m, top, &n, &ic, &should_be_displayed))
@@ -784,7 +784,7 @@ static void menu_all_parse_lists_clear(MenuParseList &parse_list, MenuContextLis
 
 static TiXmlNode *load_menu_file(TiXmlDocument &doc) {
 	char   *menu_prefix = getenv("XDG_MENU_PREFIX");
-	String  menu_file;
+	std::string  menu_file;
 
 	if(menu_prefix) {
 		menu_file = menu_prefix;
@@ -797,7 +797,7 @@ static TiXmlNode *load_menu_file(TiXmlDocument &doc) {
 	if(system_config_dirs(paths) < 1)
 		return NULL;
 
-	String    tmp;
+	std::string    tmp;
 	StrListIt it = paths.begin(), it_end = paths.end();
 
 	for(; it != it_end; ++it) {
@@ -1034,7 +1034,7 @@ void xdg_menu_applications_location(StrList &lst) {
 	 * Add user directory too; the spec is unclear about this, but official menu spec tests
 	 * requires it. Also, users will be able to add menu items without superuser permissions.
 	 */
-	String user_dir = user_data_dir();
+	std::string user_dir = user_data_dir();
 	lst.push_back(build_filename(user_dir.c_str(), "applications"));
 }
 
