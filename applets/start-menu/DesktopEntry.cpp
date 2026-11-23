@@ -22,14 +22,14 @@ static int age_counter = 1;
  *
  * TODO: this should be in edelib
  */
-static String *expand_exec(const char *cmd, DesktopEntry *en) {
+static std::string *expand_exec(const char *cmd, DesktopEntry *en) {
 	E_RETURN_VAL_IF_FAIL(cmd != NULL, NULL);
 	E_RETURN_VAL_IF_FAIL(en != NULL, NULL);
 
 	int len = strlen(cmd);
 	E_RETURN_VAL_IF_FAIL(len > 1, NULL);
 
-	String     *tmp = new String;
+	std::string     *tmp = new std::string;
 	const char *ptr = cmd;
 
 	tmp->reserve(len);
@@ -92,10 +92,10 @@ void DesktopEntry::assign_path(const char *dir, const char *p, const char *based
 	E_RETURN_IF_FAIL(id == NULL);
 
 	const char *ptr;
-	String *spath, *sid;
+	std::string *spath, *sid;
 
 	/* full path */
-	spath = new String(build_filename(dir, p));
+	spath = new std::string(build_filename(dir, p));
 	ptr = spath->c_str();
 
 	/* if we have basedir, skip directory path by jumping the size of basedir */
@@ -107,7 +107,7 @@ void DesktopEntry::assign_path(const char *dir, const char *p, const char *based
 			ptr++;
 	}
 
-	sid = new String(ptr);
+	sid = new std::string(ptr);
 
 	/* replace existing separators; this is in the spec */
 	std::replace(sid->begin(), sid->end(), E_DIR_SEPARATOR, '-');
@@ -148,20 +148,20 @@ bool DesktopEntry::load(void) {
 
 	/* name must be present too */
 	E_RETURN_VAL_IF_FAIL(df.name(buf, sizeof(buf)) == true, false);
-	name = new String(buf);
+	name = new std::string(buf);
 
 	/* optional */
 	if(df.get("Desktop Entry", "Categories", buf, sizeof(buf)))
-		categories = new String(buf);
+		categories = new std::string(buf);
 
 	if(df.generic_name(buf, sizeof(buf)))
-		generic_name = new String(buf);
+		generic_name = new std::string(buf);
 
 	if(df.comment(buf, sizeof(buf)))
-		comment = new String(buf);
+		comment = new std::string(buf);
 
 	if(df.icon(buf, sizeof(buf)))
-		icon = new String(buf);
+		icon = new std::string(buf);
 
 	if(df.exec(buf, sizeof(buf)))
 		exec_cmd = expand_exec(buf, this);

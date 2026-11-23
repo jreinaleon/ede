@@ -40,7 +40,9 @@
 
 #include <edelib/Resource.h>
 #include <edelib/Debug.h>
-#include <edelib/List.h>
+#include <edelib/edelib-global.h>
+#include <edelib/Debug.h>
+#include <list>
 #include <edelib/Directory.h>
 #include <edelib/Nls.h>
 #include <edelib/Run.h>
@@ -52,8 +54,8 @@
 #define CONFIG_NAME     "ede-keyboard"
 
 EDELIB_NS_USING(Resource)
-EDELIB_NS_USING(String)
-EDELIB_NS_USING(list)
+using std::string;
+using std::list;
 EDELIB_NS_USING(run_async)
 EDELIB_NS_USING(foreign_callback_add)
 EDELIB_NS_USING(foreign_callback_remove)
@@ -65,7 +67,7 @@ static Atom _XA_XKB_RF_NAMES_PROP_ATOM = 0;
 class KeyLayout : public Fl_Button {
 private:
 	bool      should_show_flag;
-	String    path, curr_layout;
+	std::string    path, curr_layout;
 	Fl_Image *img;
 
 public:
@@ -76,7 +78,7 @@ public:
 	int  handle(int e);
 };
 
-typedef list<KeyLayout*> KeyLayoutList;
+typedef std::list<KeyLayout*> KeyLayoutList;
 static  KeyLayoutList    keylayout_objects;
 
 #ifdef HAVE_XKBRULES
@@ -169,7 +171,7 @@ void KeyLayout::update_flag(bool read_config) {
 
 	if(should_show_flag && !path.empty()) {
 		/* construct image path that has the same name as layout */
-		String full_path = path;
+		std::string full_path = path;
 
 		full_path += E_DIR_SEPARATOR_STR;
 		full_path += curr_layout;

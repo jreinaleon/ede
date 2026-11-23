@@ -3,8 +3,8 @@
 #include "MenuRules.h"
 #include "DesktopEntry.h"
 
-typedef list<bool> Stack;
-typedef list<bool>::iterator StackIt;
+typedef std::list<bool> Stack;
+typedef std::list<bool>::iterator StackIt;
 
 #if 0
 static char *rules_str[] = {

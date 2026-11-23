@@ -33,7 +33,9 @@
 #include <edelib/EdbusList.h>
 #include <edelib/EdbusObjectPath.h>
 #include <edelib/EdbusData.h>
-#include <edelib/List.h>
+#include <edelib/edelib-global.h>
+#include <edelib/Debug.h>
+#include <list>
 #include <edelib/Debug.h>
 #include <edelib/IconLoader.h>
 
@@ -45,7 +47,7 @@ EDELIB_NS_USING(EdbusData)
 EDELIB_NS_USING(EdbusVariant)
 EDELIB_NS_USING(IconLoader)
 EDELIB_NS_USING(ICON_SIZE_SMALL)
-EDELIB_NS_USING(list)
+using std::list;
 EDELIB_NS_USING(EDBUS_SYSTEM)
 
 #define UPOWER_TYPE_BATTERY 2
@@ -63,8 +65,8 @@ EDELIB_NS_USING(EDBUS_SYSTEM)
 #define BATTERY_IMG         "battery"
 #define BATTERY_CAUTION_IMG "battery-caution"
 
-typedef list<EdbusObjectPath> BatteryList;
-typedef list<EdbusObjectPath>::iterator BatteryListIt;
+typedef std::list<EdbusObjectPath> BatteryList;
+typedef std::list<EdbusObjectPath>::iterator BatteryListIt;
 
 /*
  * For now all query-ing is done via UPower. Applet is support multiple batteries, but
