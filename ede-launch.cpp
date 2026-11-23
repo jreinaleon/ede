@@ -48,7 +48,9 @@
 #include <edelib/Debug.h>
 #include <edelib/Missing.h>
 #include <edelib/MessageBox.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 #include <edelib/File.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/DesktopFile.h>
@@ -89,14 +91,20 @@ static const char *known_terminals[] = {
 };
 
 EDELIB_NS_USING_AS(Window, LaunchWindow)
-EDELIB_NS_USING_LIST(14, (Resource,
+using std::string;
+using std::list;
+EDELIB_NS_USING_LIST(12, (Resource,
 						  Regex,
-						  String,
-						  list,
 						  DesktopFile,
-					  	  RES_USER_ONLY,
+						  RES_USER_ONLY,
 						  DESK_FILE_TYPE_APPLICATION,
-						  run_sync, run_async, alert, file_path, window_center_on_screen, str_ends, system_data_dirs))
+						  run_sync,
+						  run_async,
+						  alert,
+						  file_path,
+						  window_center_on_screen,
+						  str_ends,
+						  system_data_dirs))
 
 static Fl_Pixmap        image_run((const char**)run_xpm);
 static Fl_Input*        dialog_input;
@@ -195,7 +203,7 @@ do { \
 	} \
 } while(0)
 
-static bool find_terminal(String &ret) {
+static bool find_terminal(std::string &ret) {
 	const char *term = resource_get(KEY_PREFERRED, "terminal");
 	if(term) {
 		ret = term;
@@ -377,7 +385,7 @@ static bool start_child(const char *cmd, bool notify = false) {
 }
 
 static bool start_child_in_term(const char *cmd, bool notify = false) {
-	String term;
+	std::string term;
 
 	if(!find_terminal(term)) {
 		E_WARNING(E_STRLOC ": unable to find any suitable terminal\n");
@@ -429,8 +437,8 @@ static bool start_desktop_file(const char *cmd) {
 }
 
 /* concat all arguments preparing it for start_child() */
-static void join_args(int start, int argc, char **argv, const char *program, String &ret, bool is_mailto = false) {
-	String       args;
+static void join_args(int start, int argc, char **argv, const char *program, std::string &ret, bool is_mailto = false) {
+	std::string       args;
 	unsigned int alen;
 	char         sep = ' ';
 
@@ -627,7 +635,7 @@ int main(int argc, char** argv) {
 		return RETURN_FROM_BOOL(start_desktop_file(argv[ca]));
 
 	/* make arguments and exec program */
-	String     args;
+	std::string     args;
 	const char *prog = NULL;
 
 	if(launch_type) {
