@@ -7,7 +7,7 @@
 #define STR_CMP(s1, s2) (strcmp(s1, s2) == 0)
 
 EDELIB_NS_USING(file_path)
-EDELIB_NS_USING(String)
+using std::string;
 
 /* TODO: move to edelib */
 static char* get_basename(const char* path) {
@@ -30,7 +30,7 @@ AppChoice::AppChoice(int X, int Y, int W, int H, const char *l) : Fl_Choice(X, Y
 
 void AppChoice::add_programs(KnownApp *lst) {
 	E_RETURN_IF_FAIL(lst != 0);
-	String path;
+	std::string path;
 
 	add(_("None"));
 
