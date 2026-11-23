@@ -24,8 +24,12 @@
 #include <edelib/MenuButton.h>
 #include <edelib/DesktopFile.h>
 #include <edelib/Config.h>
-#include <edelib/List.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <edelib/Debug.h>
+#include <list>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 
 #ifdef USE_EDELIB_WINDOW
 # include <edelib/Window.h>
@@ -44,8 +48,8 @@ struct IconOptions;
 class  DesktopIcon;
 class  Wallpaper;
 
-typedef EDELIB_NS_PREPEND(list)<DesktopIcon*> DesktopIconList;
-typedef EDELIB_NS_PREPEND(list)<DesktopIcon*>::iterator DesktopIconListIt;
+typedef std::list<DesktopIcon*> DesktopIconList;
+typedef std::list<DesktopIcon*>::iterator DesktopIconListIt;
 
 class Desktop : public EDE_DESKTOP_WINDOW {
 private:
@@ -53,7 +57,7 @@ private:
 	DesktopConfig    *conf;
 	IconOptions      *icon_opts;
 
-	EDELIB_NS_PREPEND(String) dpath;
+	std::string dpath;
 	EDELIB_NS_PREPEND(MenuButton) *dmenu;
 	Wallpaper                     *wallpaper;
 	

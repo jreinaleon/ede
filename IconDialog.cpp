@@ -34,7 +34,9 @@
 #include <FL/Fl_Check_Button.H>
 
 #include <edelib/Nls.h>
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 #include <edelib/IconChooser.h>
 #include <edelib/DesktopFile.h>
 #include <edelib/Debug.h>
@@ -50,8 +52,18 @@
 #include "Desktop.h"
 #include "Globals.h"
 
-EDELIB_NS_USING_LIST(12, (str_tolower, icon_chooser, dir_home, build_filename, alert, ask, file_remove,
-						  ICON_SIZE_HUGE, String, IconLoader, DesktopFile, DESK_FILE_TYPE_APPLICATION))
+using std::string;
+EDELIB_NS_USING_LIST(11, (str_tolower,
+						  icon_chooser,
+						  dir_home,
+						  build_filename,
+						  alert,
+						  ask,
+						  file_remove,
+						  ICON_SIZE_HUGE,
+						  IconLoader,
+						  DesktopFile,
+						  DESK_FILE_TYPE_APPLICATION))
 
 #define DEFAULT_ICON "empty"
 
@@ -61,7 +73,7 @@ static Fl_Button       *img, *browse, *ok, *cancel;
 static Fl_Input        *name, *comment, *execute, *workdir;
 static Fl_Choice       *icon_type;
 static Fl_Check_Button *run_in_terminal, *start_notify;
-static String          img_path, old_desktop_path;
+static std::string          img_path, old_desktop_path;
 static DesktopIcon     *curr_icon;
 
 /* the only supported type for now is application */
@@ -115,17 +127,17 @@ static void ok_cb(Fl_Widget*, void *d) {
 	df.set_terminal(run_in_terminal->value());
 
 	/* determine filename and save it */
-	String file = name->value();
+	std::string file = name->value();
 	const char *fp = file.c_str();
 
 	str_tolower((unsigned char*)fp);
 	file += EDE_DESKTOP_DESKTOP_EXT;
 
 	/* go through the file and replace spaces with '_' */
-	for(String::size_type i = 0; i < file.length(); i++)
+	for(std::string::size_type i = 0; i < file.length(); i++)
 		if(isspace(file[i])) file[i] = '_';
 
-	String path = build_filename(self->desktop_path(), file.c_str());
+	std::string path = build_filename(self->desktop_path(), file.c_str());
 	
 	int  X = 0, Y = 0;
 	if(curr_icon) {
