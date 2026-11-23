@@ -13,7 +13,9 @@
 #ifndef __FORTUNE_H__
 #define __FORTUNE_H__
 
-#include <edelib/String.h>
+#include <edelib/edelib-global.h>
+#include <string.h>
+#include <string>
 
 /*
  * This is a reader for fortune plain and their corresponding binary .dat files.
@@ -44,6 +46,6 @@ void         fortune_close(FortuneFile* f);
 unsigned int fortune_num_items(FortuneFile* f);
 
 // gets strings at num; first is at 0 and last at fortune_num_items() - 1
-bool         fortune_get(FortuneFile* f, unsigned int num, edelib::String& ret);
+bool         fortune_get(FortuneFile* f, unsigned int num, std::string& ret);
 
 #endif

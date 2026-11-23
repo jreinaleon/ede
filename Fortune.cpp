@@ -62,7 +62,7 @@ unsigned int fortune_num_items(FortuneFile* f) {
 	return f->data.str_numstr; 
 }
 
-bool fortune_get(FortuneFile* f, unsigned int num, edelib::String& ret) {
+bool fortune_get(FortuneFile* f, unsigned int num, std::string& ret) {
 	if(num >= fortune_num_items(f))
 		return false;
 

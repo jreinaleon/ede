@@ -39,7 +39,7 @@
 #include "icons/hint.xpm"
 #include "Fortune.h"
 
-EDELIB_NS_USING(String)
+using std::string;
 EDELIB_NS_USING(DesktopFile)
 EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(dir_create_with_parents)
@@ -57,7 +57,7 @@ Fl_Box* tip_box;
 int curr_tip = 0;
 
 FortuneFile* ffile = 0;
-String fstring;
+std::string fstring;
 
 #define TITLE_TIPS_NUM 3
 const char* title_tips[TITLE_TIPS_NUM] = {
@@ -79,12 +79,12 @@ const char* random_fortune(void) {
 }
 
 FortuneFile* load_fortune_file(void) {
-	String path = Resource::find_data("tips");
+	std::string path = Resource::find_data("tips");
 	if(path.empty())
 		return NULL;
 
 	path += "/ede";
-	String dat = path;
+	std::string dat = path;
 	dat += ".dat";
 
 	return fortune_open(path.c_str(), dat.c_str());
@@ -100,7 +100,7 @@ FortuneFile* load_fortune_file(void) {
  * application will be looked there first.
  */
 void write_autostart_stuff(void) {
-	String path = user_config_dir();
+	std::string path = user_config_dir();
 	path += "/autostart";
 	dir_create_with_parents(path.c_str());
 
@@ -123,7 +123,7 @@ void write_autostart_stuff(void) {
 }
 
 void read_autostart_stuff(void) {
-	String path = user_config_dir();
+	std::string path = user_config_dir();
 	path += "/autostart/ede-tip.desktop";
 
 	DesktopFile conf;
