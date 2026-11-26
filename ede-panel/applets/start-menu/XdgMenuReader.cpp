@@ -82,7 +82,7 @@ struct MenuParseContext {
 	bool only_unallocated;
 
 	/* menu tag content */
-	std::string *name;
+	std::unique_ptr<std::string> name;
 
 	/* a stack of .directory names; the top one is used */
 	StrList dir_files;
@@ -105,13 +105,13 @@ struct MenuParseContext {
 
 struct MenuContext {
 	/* menu label */
-	std::string *name;
+	std::unique_ptr<std::string> name;
 
 	/* should this entry be displayed */
 	bool display_it;
 
 	/* menu icon */
-	std::string *icon;
+	std::unique_ptr<std::string> icon;
 
 	/* a list of .desktop files; at the same time also items in menu list */
 	DesktopEntryList items;
@@ -127,7 +127,6 @@ static bool menu_context_sorter(MenuContext* const& c1, MenuContext* const& c2) 
 
 static MenuParseContext *menu_parse_context_new(void) {
 	MenuParseContext *m = new MenuParseContext;
-	m->name = NULL;
 	m->deleted = false;
 	m->only_unallocated = false;
 	return m;
@@ -135,8 +134,6 @@ static MenuParseContext *menu_parse_context_new(void) {
 
 static void menu_parse_context_delete(MenuParseContext *m) {
 	E_RETURN_IF_FAIL(m != NULL);
-
-	delete m->name;
 
 	/* delete rules */
 	if(!m->include_rules.empty()) {
@@ -296,7 +293,7 @@ static void scan_menu_tag(TiXmlNode *elem, MenuParseList &parse_list) {
 		if(ELEMENT_IS(elem, "Name")) {
 			txt = ELEMENT_GET_TEXT(elem);
 			if(txt && !ctx->name)
-				ctx->name = new std::string(txt->Value());
+				ctx->name = std::make_unique<std::string>(txt->Value());
 
 			continue;
 		}
@@ -386,13 +383,14 @@ static void scan_menu_tag(TiXmlNode *elem, MenuParseList &parse_list) {
 
 static bool menu_context_construct_name_and_get_icon(MenuParseContext *m, 
 													 MenuParseContext *top, 
-													 std::string **ret_name, 
-													 std::string **ret_icon,
+													 std::unique_ptr<std::string> &ret_name, 
+													 std::unique_ptr<std::string> &ret_icon,
 													 bool *should_be_displayed)
 {
 	E_RETURN_VAL_IF_FAIL(m != NULL, false);
 
-	*ret_name = *ret_icon = NULL;
+	ret_name.reset();
+	ret_icon.reset();
 	*should_be_displayed = true;
 
 	if(!m->dir_files.empty()) {
@@ -426,12 +424,12 @@ static bool menu_context_construct_name_and_get_icon(MenuParseContext *m,
 					char buf[NAME_BUFSZ];
 
 					/* try icon first */
-					if(!(*ret_icon) && df.icon(buf, NAME_BUFSZ))
-						*ret_icon = new std::string(buf);
+					if(!ret_icon && df.icon(buf, NAME_BUFSZ))
+						ret_icon = std::make_unique<std::string>(buf);
 
 					/* then name, so we can quit nicely */
-					if(!(*ret_name) && df.name(buf, NAME_BUFSZ)) {
-						*ret_name = new std::string(buf);
+					if(!ret_name && df.name(buf, NAME_BUFSZ)) {
+						ret_name = std::make_unique<std::string>(buf);
 						return true;
 					}
 				}
@@ -456,12 +454,12 @@ static bool menu_context_construct_name_and_get_icon(MenuParseContext *m,
 					char buf[NAME_BUFSZ];
 
 					/* try icon first */
-					if(!(*ret_icon) && df.icon(buf, NAME_BUFSZ))
-						*ret_icon = new std::string(buf);
+					if(!ret_icon && df.icon(buf, NAME_BUFSZ))
+						ret_icon = std::make_unique<std::string>(buf);
 
 					/* then name, so we can quit nicely */
-					if(!(*ret_name) && df.name(buf, NAME_BUFSZ)) {
-						*ret_name = new std::string(buf);
+					if(!ret_name && df.name(buf, NAME_BUFSZ)) {
+						ret_name = std::make_unique<std::string>(buf);
 						return true;
 					}
 				}
@@ -469,10 +467,10 @@ static bool menu_context_construct_name_and_get_icon(MenuParseContext *m,
 		}
 	}	
 
-	E_RETURN_VAL_IF_FAIL(m->name != NULL, false);
+	E_RETURN_VAL_IF_FAIL(m->name != nullptr, false);
 
 	/* if there are no files and can be displayed, use context name; let icon name be NULL */
-	*ret_name = new std::string(*(m->name));
+	ret_name = std::make_unique<std::string>(*(m->name));
 	return true;
 }
 
@@ -549,10 +547,10 @@ static MenuContext *menu_parse_context_to_menu_context(MenuParseContext *m,
 	 * figure out the name first; if returns false, either menu should not be displayed, or something
 	 * went wrong
 	 */
-	std::string *n = NULL, *ic = NULL;
+	std::unique_ptr<std::string> n, ic;
 	bool   should_be_displayed = false;
 
-	if(!menu_context_construct_name_and_get_icon(m, top, &n, &ic, &should_be_displayed))
+	if(!menu_context_construct_name_and_get_icon(m, top, n, ic, &should_be_displayed))
 		return NULL;
 
 	/* 
@@ -564,11 +562,11 @@ static MenuContext *menu_parse_context_to_menu_context(MenuParseContext *m,
 		should_be_displayed = false;
 
 	/* assure we got name here; icon can be NULL */
-	E_RETURN_VAL_IF_FAIL(n != NULL, NULL);
+	E_RETURN_VAL_IF_FAIL(n != nullptr, NULL);
 
 	MenuContext *ctx = new MenuContext;
-	ctx->name = n;
-	ctx->icon = ic;
+	ctx->name = std::move(n);
+	ctx->icon = std::move(ic);
 	ctx->display_it = should_be_displayed;
 	//E_DEBUG("+ Menu: %s %i\n", ctx->name->c_str(), m->include_rules.size());
 
@@ -624,8 +622,6 @@ static void menu_context_delete(MenuContext *c) {
 	}
 
 	c->items.clear();
-	delete c->name;
-	delete c->icon;
 	delete c;
 }
 
@@ -872,7 +868,7 @@ void xdg_menu_dump_for_test_suite(void) {
 /* public API */
 
 struct XdgMenuContent {
-	MenuItem *fltk_menu;
+	std::unique_ptr<MenuItem[]> fltk_menu;
 
 	/*
 	 * We are keeping them as fltk_menu references some objects, like text.
@@ -1045,11 +1041,16 @@ XdgMenuContent *xdg_menu_load(void) {
 	menu_all_parse_lists_load(content->parse_list, content->context_list);
 
 	unsigned int sz = menu_context_list_count(content->context_list);
-	E_RETURN_VAL_IF_FAIL(sz > 0, NULL);
+	if(sz == 0) {
+		/* nothing to show; release what was loaded so it does not leak */
+		E_WARNING(E_STRLOC ": Menu is empty (%u items counted)\n", sz);
+		xdg_menu_delete(content);
+		return NULL;
+	}
 
-	MenuItem *mi = new MenuItem[sz + 2]; /* plus logout + ending NULL */
+	std::unique_ptr<MenuItem[]> mi(new MenuItem[sz + 2]); /* plus logout + ending NULL */
 
-	unsigned int pos = construct_edelib_menu(content->context_list, mi, 0);
+	unsigned int pos = construct_edelib_menu(content->context_list, mi.get(), 0);
 	mi[pos].text = NULL;
 
 	/* 
@@ -1060,19 +1061,19 @@ XdgMenuContent *xdg_menu_load(void) {
 
 	E_ASSERT(pos <= sz + 2);
 
-	content->fltk_menu = mi;
+	content->fltk_menu = std::move(mi);
 	return content;
 }
 
 void xdg_menu_delete(XdgMenuContent *m) {
 	E_RETURN_IF_FAIL(m != NULL);
 
-	delete [] m->fltk_menu;
+	m->fltk_menu.reset();
 	menu_all_parse_lists_clear(m->parse_list, m->context_list);
 	delete m;
 }
 
 MenuItem *xdg_menu_to_fltk_menu(XdgMenuContent *m) {
 	E_RETURN_VAL_IF_FAIL(m != NULL, NULL);
-	return m->fltk_menu;
+	return m->fltk_menu.get();
 }
