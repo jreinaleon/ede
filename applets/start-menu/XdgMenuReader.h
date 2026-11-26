@@ -28,6 +28,7 @@
 #include <edelib/edelib-global.h>
 #include <string.h>
 #include <string>
+#include <memory>
 
 EDELIB_NS_USING(MenuItem)
 using std::string;
