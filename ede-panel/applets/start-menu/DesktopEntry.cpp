@@ -22,14 +22,14 @@ static int age_counter = 1;
  *
  * TODO: this should be in edelib
  */
-static std::string *expand_exec(const char *cmd, DesktopEntry *en) {
-	E_RETURN_VAL_IF_FAIL(cmd != NULL, NULL);
-	E_RETURN_VAL_IF_FAIL(en != NULL, NULL);
+static std::unique_ptr<std::string> expand_exec(const char *cmd, DesktopEntry *en) {
+	E_RETURN_VAL_IF_FAIL(cmd != NULL, nullptr);
+	E_RETURN_VAL_IF_FAIL(en != NULL, nullptr);
 
 	int len = strlen(cmd);
-	E_RETURN_VAL_IF_FAIL(len > 1, NULL);
+	E_RETURN_VAL_IF_FAIL(len > 1, nullptr);
 
-	std::string     *tmp = new std::string;
+	std::unique_ptr<std::string> tmp = std::make_unique<std::string>();
 	const char *ptr = cmd;
 
 	tmp->reserve(len);
@@ -71,32 +71,19 @@ done:
 	return tmp;
 }
 
-DesktopEntry::~DesktopEntry() {
-	delete path;
-	delete id;
-
-	delete categories;
-	delete name;
-	delete generic_name;
-	delete comment;
-	delete icon;
-	delete exec_cmd;
-}
-
 void DesktopEntry::assign_path(const char *dir, const char *p, const char *basedir) {
 	E_ASSERT(dir != NULL);
 	E_ASSERT(p != NULL);
 
 	/* make sure we do not assign things twice */
-	E_RETURN_IF_FAIL(path == NULL);
-	E_RETURN_IF_FAIL(id == NULL);
+	E_RETURN_IF_FAIL(path == nullptr);
+	E_RETURN_IF_FAIL(id == nullptr);
 
 	const char *ptr;
-	std::string *spath, *sid;
 
 	/* full path */
-	spath = new std::string(build_filename(dir, p));
-	ptr = spath->c_str();
+	path = std::make_unique<std::string>(build_filename(dir, p));
+	ptr = path->c_str();
 
 	/* if we have basedir, skip directory path by jumping the size of basedir */
 	if(basedir) {
@@ -107,18 +94,16 @@ void DesktopEntry::assign_path(const char *dir, const char *p, const char *based
 			ptr++;
 	}
 
-	sid = new std::string(ptr);
+	id = std::make_unique<std::string>(ptr);
 
 	/* replace existing separators; this is in the spec */
-	std::replace(sid->begin(), sid->end(), E_DIR_SEPARATOR, '-');
+	std::replace(id->begin(), id->end(), E_DIR_SEPARATOR, '-');
 
-	path = spath;
-	id   = sid;
 	age  = age_counter++;
 }
 
 bool DesktopEntry::load(void) {
-	E_RETURN_VAL_IF_FAIL(path != NULL, false);
+	E_RETURN_VAL_IF_FAIL(path != nullptr, false);
 
 	DesktopFile df;
 	if(!df.load(path->c_str())) {
@@ -148,20 +133,20 @@ bool DesktopEntry::load(void) {
 
 	/* name must be present too */
 	E_RETURN_VAL_IF_FAIL(df.name(buf, sizeof(buf)) == true, false);
-	name = new std::string(buf);
+	name = std::make_unique<std::string>(buf);
 
 	/* optional */
 	if(df.get("Desktop Entry", "Categories", buf, sizeof(buf)))
-		categories = new std::string(buf);
+		categories = std::make_unique<std::string>(buf);
 
 	if(df.generic_name(buf, sizeof(buf)))
-		generic_name = new std::string(buf);
+		generic_name = std::make_unique<std::string>(buf);
 
 	if(df.comment(buf, sizeof(buf)))
-		comment = new std::string(buf);
+		comment = std::make_unique<std::string>(buf);
 
 	if(df.icon(buf, sizeof(buf)))
-		icon = new std::string(buf);
+		icon = std::make_unique<std::string>(buf);
 
 	if(df.exec(buf, sizeof(buf)))
 		exec_cmd = expand_exec(buf, this);

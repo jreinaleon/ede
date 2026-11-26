@@ -8,6 +8,7 @@
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
 #include <list>
+#include <memory>
 
 using std::string;
 using std::list;
@@ -30,38 +31,36 @@ private:
 	bool allocated;
 
 	/* absolute path to .desktop file */
-	std::string *path;
+	std::unique_ptr<std::string> path;
 
 	/* Desktop File Id */
-	std::string *id;
+	std::unique_ptr<std::string> id;
 
 	/* Categories value from .desktop file; filled with load() */
-	std::string *categories;
+	std::unique_ptr<std::string> categories;
 
 	/* Localized Name value from .desktop file; filled with load() */
-	std::string *name;
+	std::unique_ptr<std::string> name;
 
 	/* GenericName value from .desktop file; filled with load() */
-	std::string *generic_name;
+	std::unique_ptr<std::string> generic_name;
 
 	/* Comment value from .desktop file; filled with load() */
-	std::string *comment;
+	std::unique_ptr<std::string> comment;
 
 	/* Icon value from .desktop file; filled with load() */
-	std::string *icon;
+	std::unique_ptr<std::string> icon;
 
 	/* Exec value from .desktop file; filled with load() */
-	std::string *exec_cmd;
+	std::unique_ptr<std::string> exec_cmd;
 
 	/* tokenized 'categories' */
 	StrList category_list;
 
 	E_DISABLE_CLASS_COPY(DesktopEntry)
 public:
-	DesktopEntry() : age(0), allocated(false), path(NULL), id(NULL),
-	categories(NULL), name(NULL), generic_name(NULL), comment(NULL), icon(NULL), exec_cmd(NULL) { }
+	DesktopEntry() : age(0), allocated(false) { }
 
-	~DesktopEntry();
 
 	/*
 	 * Construct full path by using 'dir/p' and construct desktop file id according
