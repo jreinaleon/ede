@@ -86,7 +86,7 @@ const char* get_current_timezone() {
 
 	ssize_t len = readlink("/etc/localtime", tmp, sizeof(tmp)-1);
 	if(len > 0) {
-		tmp[len] = '\0'; /* readlink no termina la cadena */
+		tmp[len] = '\0'; /* readlink does not terminate the string */
 		const char *marker = strstr(tmp, "/zoneinfo/");
 		const char *tz = marker ? marker + strlen("/zoneinfo/") : "";
 		strncpy(current_tz, tz, 99);
@@ -123,7 +123,7 @@ void fill_timezones(const char* current) {
 	struct stat s;
 	const char* zonetab = NULL;
 
-	// zone.tab se lee directamente: sin shell y sin ficheros temporales en /tmp
+	// zone.tab is read directly: no shell and no temporary files in /tmp
 	if(stat("/usr/share/zoneinfo/zone.tab", &s) == 0) {
 		zonetab = "/usr/share/zoneinfo/zone.tab";
 		zonetab_dir = "/usr/share/zoneinfo/";
@@ -141,7 +141,7 @@ void fill_timezones(const char* current) {
 		return;
 	}
 
-	// formato: codigo de pais, coordenadas, zona y comentario, separados por tabuladores
+	// format: country code, coordinates, zone and comment, separated by tabs
 	std::vector<std::string> zones;
 	char line[512];
 	while(fgets(line, sizeof(line), f) != NULL) {
@@ -193,7 +193,7 @@ char* apply_timezone() {
 	snprintf(tz, sizeof(tz)-1, "%s%s", zonetab_dir, cmd);
 	snprintf(cmd, sizeof(cmd)-1, "rm /etc/localtime; ln -s '%s' /etc/localtime; ", tz);
 
-	static char val[FL_PATH_MAX]; /* putenv guarda el puntero, no una copia */
+	static char val[FL_PATH_MAX]; /* putenv keeps the pointer, not a copy */
 	snprintf(val, sizeof(val)-1, "TZ=%s", tz);
 	putenv(val);
 
