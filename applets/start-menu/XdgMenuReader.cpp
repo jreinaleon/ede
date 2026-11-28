@@ -602,8 +602,8 @@ static MenuContext *menu_parse_context_to_menu_context(MenuParseContext *m,
 	}
 
 #if NO_EMPTY_MENUS
-	/* do not allow empty menus */
-	if(ctx->items.empty() && ctx->submenus.empty()) {
+	/* do not allow empty menus, except the root node during the unallocated second pass */
+	if(ctx->items.empty() && ctx->submenus.empty() && !(all_unallocated && m == top)) {
 		menu_context_delete(ctx);
 		ctx = NULL;
 	}
