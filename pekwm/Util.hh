@@ -145,7 +145,7 @@ namespace Util {
     }
 
     //! @brief for_each delete utility.
-    template<class T> struct Free : public std::unary_function<T, void> {
+    template<class T> struct Free {
         void operator ()(T t) { delete t; }
 
     };

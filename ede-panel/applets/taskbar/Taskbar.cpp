@@ -178,7 +178,7 @@ void Taskbar::update_task_buttons(void) {
 		 * see if it has WM_TRANSIENT_FOR hint set; transient_prop_win would point to parent window, but
 		 * parent should not be root window for this screen
 		 */
-		if(XGetTransientForHint(fl_display, wins[i], &transient_prop_win) 
+		if(fl_display && XGetTransientForHint(fl_display, wins[i], &transient_prop_win) 
 		   && (transient_prop_win != None)
 		   && (transient_prop_win != RootWindow(fl_display, fl_screen)))
 		{
@@ -195,7 +195,7 @@ void Taskbar::update_task_buttons(void) {
 			b->set_workspace(ws);
 
 			/* catch the name changes */
-			XSelectInput(fl_display, wins[i], PropertyChangeMask | StructureNotifyMask);
+			if(fl_display) XSelectInput(fl_display, wins[i], PropertyChangeMask | StructureNotifyMask);
 			b->callback((Fl_Callback*)button_cb, this);
 			add(b);
 

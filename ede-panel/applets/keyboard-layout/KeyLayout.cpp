@@ -147,7 +147,7 @@ KeyLayout::KeyLayout() : Fl_Button(0, 0, 30, 25) {
 	/* with this, kb layout chages will be catched */
 #if HAVE_XKBRULES
 	if(!_XA_XKB_RF_NAMES_PROP_ATOM)
-		_XA_XKB_RF_NAMES_PROP_ATOM = XInternAtom(fl_display, _XKB_RF_NAMES_PROP_ATOM, False);
+		if(fl_display) _XA_XKB_RF_NAMES_PROP_ATOM = XInternAtom(fl_display, _XKB_RF_NAMES_PROP_ATOM, False);
 #endif
 
 	Fl::add_handler(xkb_events);
@@ -191,6 +191,8 @@ void KeyLayout::update_flag(bool read_config) {
 
 void KeyLayout::do_key_layout(void) {
 #ifdef HAVE_XKBRULES
+	if(!fl_display) return;
+
 	char             *tmp = NULL;
 	XkbRF_VarDefsRec  vd;
 
