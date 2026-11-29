@@ -161,7 +161,6 @@ endif()
 find_program(TIDY_EXECUTABLE tidy)
 set(EDE_ASCIIDOC ${PROJECT_SOURCE_DIR}/doc/asciidoc/asciidoc.py)
 
-include(cmake/PekwmChecks.cmake)
 configure_file(cmake/config.h.cmake.in ${PROJECT_BINARY_DIR}/config.h)
 
 # ---------------------------------------------------------------- targets
@@ -190,7 +189,6 @@ add_subdirectory(ede-tip)
 add_subdirectory(evoke)
 add_subdirectory(ede-panel)
 add_subdirectory(ede-bug-tools)
-add_subdirectory(pekwm)
 add_subdirectory(doc)
 add_subdirectory(tools)
 add_subdirectory(data)
