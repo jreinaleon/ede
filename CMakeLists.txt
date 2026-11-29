@@ -28,8 +28,6 @@ set(EDE_TIPS_DIR          ${EDE_DATA_DIR}/ede/tips)
 set(EDE_PANEL_APPLETS_DIR ${EDE_DATA_DIR}/ede/panel-applets)
 set(DBUS_SERVICE_DIR      ${EDE_DATA_DIR}/dbus-1/services)
 set(XSESSIONS_DIR         ${EDE_DATA_DIR}/xsessions)
-set(PEKWM_CONFIG_DIR      ${EDE_SYSCONF_DIR}/pekwm)
-set(PEKWM_DATA_DIR        ${EDE_DATA_DIR}/pekwm)
 
 # ---------------------------------------------------------------- compiler flags (as GLOBALFLAGS in Jamconfig)
 add_compile_options(-Wall -Wno-long-long)

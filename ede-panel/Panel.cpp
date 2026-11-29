@@ -477,7 +477,7 @@ void Panel::update_size_and_pos(bool create_xid, bool update_strut, int X, int Y
 		if(width_perc >= 100 && update_strut)
 			set_strut(PANEL_STRUT_REMOVE | PANEL_STRUT_BOTTOM);
 	} else {
-		/* FIXME: this does not work well with edewm (nor pekwm). kwin do it correctly. */
+		/* FIXME: this does not work well with edewm. kwin do it correctly. */
 		position(X, Y);
 		if(width_perc >= 100 && update_strut)
 			set_strut(PANEL_STRUT_REMOVE | PANEL_STRUT_TOP);
