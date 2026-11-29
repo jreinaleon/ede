@@ -1048,7 +1048,7 @@ XdgMenuContent *xdg_menu_load(void) {
 		return NULL;
 	}
 
-	std::unique_ptr<MenuItem[]> mi(new MenuItem[sz + 2]); /* plus logout + ending NULL */
+	std::unique_ptr<MenuItem[]> mi(new MenuItem[sz + 2]()); /* plus logout + ending NULL; () zeroes unset fields */
 
 	unsigned int pos = construct_edelib_menu(content->context_list, mi.get(), 0);
 	mi[pos].text = NULL;
