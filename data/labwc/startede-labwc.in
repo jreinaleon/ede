@@ -1,0 +1,24 @@
+#!/bin/sh
+# Start an EDE session on the labwc Wayland compositor.
+# EDE programs use the FLTK X11 backend and run under XWayland.
+# Configured by CMake; run it from a text console (tty) after logging in.
+
+prefix="@CMAKE_INSTALL_PREFIX@"
+
+export PATH="$prefix/bin:$PATH"
+export XDG_DATA_DIRS="$prefix/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export XDG_CONFIG_DIRS="$prefix/etc/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
+export XDG_CURRENT_DESKTOP="EDE"
+export XDG_MENU_PREFIX="ede-"
+export FLTK_BACKEND=x11
+
+# Virtual machines often lack working GPU acceleration: use software rendering
+if [ -z "$WLR_RENDERER" ] && command -v systemd-detect-virt >/dev/null 2>&1 &&
+   systemd-detect-virt -q; then
+    export WLR_RENDERER=pixman
+fi
+
+# With DISPLAY set, wlroots would start nested inside an X server
+unset DISPLAY WAYLAND_DISPLAY
+
+exec labwc "$@"
