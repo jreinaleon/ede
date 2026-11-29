@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<!--
+  EDE configuration for labwc.
+  Ported from the former pekwm configuration (data/pekwm).
+  Installed in <prefix>/etc/xdg/labwc.
+-->
+<labwc_config>
+
+  <!-- Four workspaces, named as in the former pekwm configuration -->
+  <desktops number="4">
+    <names>
+      <name>Main</name>
+      <name>Web</name>
+      <name>E-mail</name>
+      <name>Music</name>
+    </names>
+  </desktops>
+
+  <!-- Smart placement of new windows -->
+  <placement>
+    <policy>automatic</policy>
+  </placement>
+
+  <!-- Windows snap to edges within 10 pixels -->
+  <snapping>
+    <range>10</range>
+  </snapping>
+
+  <keyboard>
+    <default />
+    <keybind key="W-Tab"><action name="NextWindow" /></keybind>
+    <keybind key="W-S-Tab"><action name="PreviousWindow" /></keybind>
+    <keybind key="C-A-Left"><action name="GoToDesktop" to="left" /></keybind>
+    <keybind key="C-A-Right"><action name="GoToDesktop" to="right" /></keybind>
+    <keybind key="W-1"><action name="GoToDesktop" to="1" /></keybind>
+    <keybind key="W-2"><action name="GoToDesktop" to="2" /></keybind>
+    <keybind key="W-3"><action name="GoToDesktop" to="3" /></keybind>
+    <keybind key="W-4"><action name="GoToDesktop" to="4" /></keybind>
+    <keybind key="W-F1"><action name="SendToDesktop" to="1" follow="no" /></keybind>
+    <keybind key="W-F2"><action name="SendToDesktop" to="2" follow="no" /></keybind>
+    <keybind key="W-F3"><action name="SendToDesktop" to="3" follow="no" /></keybind>
+    <keybind key="W-F4"><action name="SendToDesktop" to="4" follow="no" /></keybind>
+    <keybind key="C-A-S-Left"><action name="SendToDesktop" to="left" follow="yes" /></keybind>
+    <keybind key="C-A-S-Right"><action name="SendToDesktop" to="right" follow="yes" /></keybind>
+    <keybind key="W-m"><action name="ToggleMaximize" /></keybind>
+    <keybind key="W-f"><action name="ToggleFullscreen" /></keybind>
+    <keybind key="W-q"><action name="Close" /></keybind>
+    <keybind key="W-s"><action name="ToggleShade" /></keybind>
+    <keybind key="W-i"><action name="Iconify" /></keybind>
+    <keybind key="W-o"><action name="ToggleAlwaysOnTop" /></keybind>
+    <keybind key="W-b"><action name="ToggleAlwaysOnBottom" /></keybind>
+    <keybind key="W-r"><action name="ShowMenu" menu="root-menu" /></keybind>
+    <keybind key="W-w"><action name="ShowMenu" menu="client-menu" /></keybind>
+    <keybind key="W-e"><action name="Execute" command="ede-launch --launch terminal" /></keybind>
+    <keybind key="W-d"><action name="Execute" command="ede-launch" /></keybind>
+    <keybind key="C-A-Delete"><action name="Reconfigure" /></keybind>
+  </keyboard>
+
+  <mouse>
+    <default />
+    <doubleClickTime>250</doubleClickTime>
+    <context name="Titlebar">
+      <mousebind button="Middle" action="DoubleClick"><action name="ToggleShade" /></mousebind>
+    </context>
+  </mouse>
+
+  <windowRules>
+    <!-- Desktop window: undecorated, below everything -->
+    <windowRule type="desktop">
+      <serverDecoration>no</serverDecoration>
+      <skipWindowSwitcher>yes</skipWindowSwitcher>
+      <ignoreFocusRequest>yes</ignoreFocusRequest>
+      <action name="MoveTo" x="0" y="0" />
+      <action name="ToggleAlwaysOnBottom" />
+    </windowRule>
+    <!-- Panel (dock): undecorated, above everything, at the bottom edge of the screen -->
+    <windowRule type="dock">
+      <serverDecoration>no</serverDecoration>
+      <skipWindowSwitcher>yes</skipWindowSwitcher>
+      <ignoreFocusRequest>yes</ignoreFocusRequest>
+      <action name="MoveTo" x="0" y="0" />
+      <action name="MoveToEdge" direction="down" snapWindows="no" />
+      <action name="ToggleAlwaysOnTop" />
+    </windowRule>
+    <windowRule type="splash">
+      <serverDecoration>no</serverDecoration>
+      <action name="ToggleAlwaysOnTop" />
+    </windowRule>
+    <windowRule type="menu">
+      <serverDecoration>no</serverDecoration>
+      <skipWindowSwitcher>yes</skipWindowSwitcher>
+    </windowRule>
+    <windowRule type="toolbar">
+      <skipWindowSwitcher>yes</skipWindowSwitcher>
+    </windowRule>
+    <!-- Customize Toolbar window of Firefox -->
+    <windowRule identifier="firefox" title="Customize Toolbar">
+      <serverDecoration>no</serverDecoration>
+    </windowRule>
+  </windowRules>
+
+</labwc_config>
