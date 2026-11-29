@@ -99,4 +99,13 @@
     </windowRule>
   </windowRules>
 
+  <!-- Colors and metrics ported from the former pekwm "default" theme -->
+  <theme>
+    <name>EDE</name>
+    <cornerRadius>0</cornerRadius>
+    <font>
+      <name>Sans</name>
+      <size>9</size>
+    </font>
+  </theme>
 </labwc_config>
