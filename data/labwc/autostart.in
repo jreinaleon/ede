@@ -1,0 +1,13 @@
+# EDE session start for labwc; configured by CMake, run by labwc with sh.
+export XDG_MENU_PREFIX="ede-"
+export XDG_CURRENT_DESKTOP="EDE"
+export FLTK_BACKEND=x11
+export PATH="@CMAKE_INSTALL_PREFIX@/bin:$PATH"
+export LD_LIBRARY_PATH="@CMAKE_INSTALL_PREFIX@/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export XDG_DATA_DIRS="@CMAKE_INSTALL_PREFIX@/share:/usr/local/share:/usr/share"
+export XDG_CONFIG_DIRS="@CMAKE_INSTALL_PREFIX@/etc/xdg:/etc/xdg"
+
+rm -f /tmp/.evoke.lock
+
+ede-desktop >/tmp/ede-desktop.log 2>&1 &
+ede-panel >/tmp/ede-panel.log 2>&1 &
