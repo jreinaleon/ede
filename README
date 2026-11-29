@@ -10,8 +10,8 @@ As every software project, EDE is always in development so your contribution is 
 Build requirements
 ------------------
 
-EDE is using FLTK toolkit from http://www.fltk.org[www.fltk.org]. At the time
-of this writing, latest stable tree is 1.3.x.
+EDE is using FLTK toolkit from http://www.fltk.org[www.fltk.org] and requires
+FLTK 1.4.
 
 Since FLTK lacks many things needed for developing a full *nix desktop
 environment, we have developed a small add-on library called 'edelib'. This
@@ -22,9 +22,25 @@ edelib (e.g. released at the same time) or you make repository checkout at the s
 their frequent changes.
 
 Besides edelib and FLTK, you will need CMake, a C++ compiler with C++23 support (tested with
-GCC 13), pkg-config and the development files of D-Bus, libstartup-notification, Xft, Xrandr,
-Xinerama, libpng, libjpeg, libXpm and libcurl. The configuration step reports anything missing.
-The manuals are built only if asciidoc and tidy are installed.
+GCC 13 and 14), pkg-config and the development files of D-Bus, PCRE2, libstartup-notification,
+Xft, Xrandr, Xinerama, libpng, libjpeg, libXpm and, optionally, libcurl. The configuration step
+reports anything missing. The manuals are built only if asciidoc and tidy are installed.
+
+At run time EDE needs the labwc Wayland compositor and Xwayland: labwc manages the windows and
+EDE programs use the X11 backend of FLTK, running under Xwayland. 'tools/build-ede.sh --list-deps'
+prints the complete list of Debian packages.
+
+Quick start on Debian 13
+------------------------
+
+With the edelib sources next to this directory (as edelib-2.1), one script installs the
+dependencies, then builds and installs edelib and EDE:
+
+  tools/build-ede.sh --deps --tests --prefix /usr/local
+
+It uses sudo for apt and, only when the prefix is not writable, for installing. Run
+'tools/build-ede.sh --help' for the other options, then start the session as described in
+"Running EDE" below.
 
 Compiling and installing
 ------------------------
@@ -53,5 +69,19 @@ Build options are given to the first cmake command as -DNAME=VALUE:
 - EDE_ENABLE_SHAPE (default ON): enable the XShape extension.
 - EDELIB_PATH: alternative directory where edelib is installed.
 
-If you install EDE in a directory that is not a standard one, the session needs XDG_CONFIG_DIRS
-and XDG_DATA_DIRS to include it, for example PREFIX/etc/xdg and PREFIX/share.
+Running EDE
+-----------
+
+Log in on a text console and run:
+
+  PREFIX/bin/startede-labwc
+
+It sets PATH, XDG_CONFIG_DIRS and XDG_DATA_DIRS for the installation prefix, so it also works
+when EDE is installed in a non standard directory, and starts labwc, which runs the EDE desktop
+and panel from PREFIX/etc/xdg/labwc/autostart. In a virtual machine it selects software
+rendering (WLR_RENDERER=pixman).
+
+The labwc configuration (keyboard bindings, window rules and the EDE theme) is installed in
+PREFIX/etc/xdg/labwc; copy that directory to ~/.config/labwc to customize it. Preferred
+applications for ede-launch default to the Debian x-terminal-emulator and x-www-browser
+alternatives and can be changed in ~/.config/ede/ede-launch.conf.
