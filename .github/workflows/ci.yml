@@ -1,0 +1,59 @@
+# Build edelib and EDE with tools/build-ede.sh on Debian 13 (the distribution of the
+# development VM) and run the edelib test suite (plan point 9.2).
+#
+# edelib lives in its own repository. While that repository is private, add a secret named
+# EDELIB_TOKEN (a fine-grained token with read access to its contents) to this repository;
+# without it the default token is used, which only works if edelib is public.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Install git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+
+      - uses: actions/checkout@v4
+        with:
+          path: ede-2.1
+
+      - name: Install dependencies
+        run: apt-get install -y --no-install-recommends $(ede-2.1/tools/build-ede.sh --list-deps)
+
+      - name: Get edelib
+        # Use the edelib branch with the same name as this one if it exists, otherwise cmake
+        env:
+          TOKEN: ${{ secrets.EDELIB_TOKEN || github.token }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY_OWNER}/edelib.git"
+          if git ls-remote --exit-code --heads "$url" "$BRANCH" >/dev/null; then
+            ref=$BRANCH
+          else
+            ref=cmake
+          fi
+          echo "Using edelib branch $ref"
+          git clone --depth 1 --branch "$ref" "$url" edelib-2.1
+
+      - name: Build, test and install
+        # HOME is a scratch directory because installing EDE copies links into ~/Desktop
+        env:
+          HOME: /tmp/ci-home
+        run: |
+          mkdir -p "$HOME"
+          ede-2.1/tools/build-ede.sh --tests --prefix /tmp/ede-prefix
+
+      - name: Check the installation
+        run: |
+          test -x /tmp/ede-prefix/bin/startede-labwc
+          test -f /tmp/ede-prefix/etc/xdg/ede/ede-desktop.conf
+          echo "programs: $(ls /tmp/ede-prefix/bin | wc -l)"
+          echo "files: $(find /tmp/ede-prefix -type f | wc -l)"
