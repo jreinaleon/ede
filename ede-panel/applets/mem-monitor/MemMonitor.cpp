@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
 #include <edelib/Color.h>
@@ -82,7 +83,7 @@ static long mem_available_kb(void) {
 static int used_percent(double total, double free) {
 	if(total <= 0) return 0; /* e.g. no swap at all */
 
-	int p = 100 - (int)((free / total) * 100.0 + 0.5);
+	int p = 100 - (int)lround((free / total) * 100.0);
 	return p < 0 ? 0 : (p > 100 ? 100 : p);
 }
 

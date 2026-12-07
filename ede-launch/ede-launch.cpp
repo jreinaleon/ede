@@ -160,10 +160,18 @@ static char **cmd_split(const char* cmd) {
 
 	char **arr = (char**)malloc(sizeof(char*) * sz);
 
+	if(!arr) {
+		free(c);
+		return NULL;
+	}
+
 	for(char *p = strtok(c, " "); p; p = strtok(NULL, " ")) {
-		if(i >= sz) {
+		/* keep room for the terminating NULL: with exactly 'sz' words it was written past the end */
+		if(i + 1 >= sz) {
+			char **tmp = (char**)realloc(arr, sizeof(char*) * sz * 2);
+			if(!tmp) break;
+			arr = tmp;
 			sz *= 2;
-			arr = (char**)realloc(arr, sizeof(char*) * sz);
 		}
 		arr[i++] = strdup(p);
 	}
@@ -241,6 +249,12 @@ static void start_crasher(const char* cmd, int sig, int pid) {
 static int start_child_process(const char* cmd) {
 	int pid;
 	char** params = cmd_split(cmd);
+
+	/* an empty command has nothing to execute (execvp(NULL) would crash the child) */
+	if(!params || !params[0]) {
+		free(params);
+		return 199;
+	}
 
 	signal(SIGCHLD, SIG_DFL);
 

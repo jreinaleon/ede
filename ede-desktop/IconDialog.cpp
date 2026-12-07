@@ -279,7 +279,7 @@ void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
 	win->set_modal();
 	
 	delete df;
-	delete buf;
+	delete [] buf;
 
 	Fl::focus(name);
 	win->show();
