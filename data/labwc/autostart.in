@@ -9,3 +9,4 @@ export XDG_CONFIG_DIRS="@CMAKE_INSTALL_PREFIX@/etc/xdg:/etc/xdg"
 
 ede-desktop >/tmp/ede-desktop.log 2>&1 &
 ede-panel >/tmp/ede-panel.log 2>&1 &
+ede-notify-daemon --no-daemon >/tmp/ede-notify-daemon.log 2>&1 &

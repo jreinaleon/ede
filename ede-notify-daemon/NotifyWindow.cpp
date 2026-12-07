@@ -39,18 +39,21 @@ EDELIB_NS_USING(NETWM_WINDOW_TYPE_NOTIFICATION)
 
 extern int FL_NORMAL_SIZE;
 
+void (*NotifyWindow::closed_callback)(unsigned int id, int reason) = 0;
+
 static void close_cb(Fl_Widget*, void *w) {
-	NotifyWindow *win = (NotifyWindow*)w;
-	win->hide();
+	((NotifyWindow*)w)->close(NOTIFY_CLOSED_DISMISSED);
 }
 
 static void timeout_cb(void *w) {
-	close_cb(0, w);
+	((NotifyWindow*)w)->close(NOTIFY_CLOSED_EXPIRED);
 }
 
 NotifyWindow::NotifyWindow() : Fl_Window(DEFAULT_W, DEFAULT_H) {
 	FL_NORMAL_SIZE = 12;
 
+	id = 0;
+	exp = -1;
 	timer_set = 0;
 
 	type(NOTIFYWINDOW_TYPE);
@@ -103,8 +106,20 @@ void NotifyWindow::remove_timeout(void) {
 	E_DEBUG(E_STRLOC ": removing timer\n");
 	if(!timer_set) return;
 
-	Fl::remove_timeout(timeout_cb);
+	/* only this window's timer; without 'this' every notification lost its timeout */
+	Fl::remove_timeout(timeout_cb, this);
 	timer_set = 0;
+}
+
+void NotifyWindow::close(int reason) {
+	remove_timeout();
+	hide();
+
+	if(reason && closed_callback)
+		closed_callback(id, reason);
+
+	/* closed windows were only hidden and never freed */
+	Fl::delete_widget(this);
 }
 
 void NotifyWindow::set_icon(const char *img) {
