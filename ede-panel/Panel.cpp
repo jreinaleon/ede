@@ -565,6 +565,7 @@ void Panel::load_applets(const char *applets) {
 		"clock,"
 		"taskbar,"
 		"keyboard_layout,"
+		"volume,"
 		"battery_monitor,"
 		"cpu_monitor,"
 #ifdef __linux__

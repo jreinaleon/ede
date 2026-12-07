@@ -14,3 +14,4 @@ ede_panel_applet(start_menu SOURCES start-menu/StartMenu.cpp start-menu/XdgMenuR
                                     start-menu/DesktopEntry.cpp start-menu/MenuRules.cpp)
 ede_panel_applet(system_tray SOURCES system-tray/Tray.cpp)
 ede_panel_applet(taskbar SOURCES taskbar/TaskButton.cpp taskbar/Taskbar.cpp)
+ede_panel_applet(volume SOURCES volume/Volume.cpp)
