@@ -45,6 +45,28 @@ std::string write_temp(const std::string &text) {
     return name;
 }
 
+// True if the first word of command is a program that can be run.
+bool program_exists(const std::string &command) {
+    std::string prog = command.substr(0, command.find_first_of(" \t"));
+    if (prog.empty())
+        return false;
+    if (prog.find('/') != std::string::npos)
+        return ::access(prog.c_str(), X_OK) == 0;
+    const char *path = std::getenv("PATH");
+    std::string p = path ? path : "/usr/bin:/bin";
+    size_t a = 0;
+    while (a <= p.size()) {
+        size_t e = p.find(':', a);
+        std::string dir = p.substr(a, e == std::string::npos ? std::string::npos : e - a);
+        if (!dir.empty() && ::access((dir + "/" + prog).c_str(), X_OK) == 0)
+            return true;
+        if (e == std::string::npos)
+            break;
+        a = e + 1;
+    }
+    return false;
+}
+
 bool parse_hex_color(const std::string &s, uchar &r, uchar &g, uchar &b) {
     std::string t = s;
     if (!t.empty() && t[0] == '#')
@@ -296,7 +318,7 @@ void EditorWindow::cmd_build(const std::string &which) {
     std::string dir = fs::path(d->path()).parent_path().string();
     if (in_terminal) {
         std::string full = wrap_in_terminal(app.settings().terminal, cmd);
-        if (!Process::spawn_detached(full, dir))
+        if (!program_exists(app.settings().terminal) || !Process::spawn_detached(full, dir))
             fl_alert("Could not start the terminal \"%s\".\n"
                      "Set the terminal in Settings > Preferences.",
                      app.settings().terminal.c_str());
