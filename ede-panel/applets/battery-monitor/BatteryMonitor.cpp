@@ -172,9 +172,18 @@ static const char *get_state_str(EdbusConnection &con, const char *path) {
 }
 
 static int signal_cb(const EdbusMessage *msg, void *data) {
-	/* in case some org.freedesktop.DBus (like NameAcquired) received */
-	if(strcmp(msg->interface(), UPOWER_INTERFACE) != 0)
+	/*
+	 * UPower (since 0.99) reports device changes with the standard PropertiesChanged signal,
+	 * whose first argument is the interface whose properties changed
+	 */
+	if(!msg->interface() || strcmp(msg->interface(), "org.freedesktop.DBus.Properties") != 0 ||
+	   !msg->member() || strcmp(msg->member(), "PropertiesChanged") != 0)
 		return 0;
+
+	EdbusMessage::const_iterator it = msg->begin();
+	if(it == msg->end() || !it->is_string() || strcmp(it->to_string(), UPOWER_INTERFACE) != 0)
+		return 0;
+
 	BatteryMonitor *self = (BatteryMonitor*)data;
 	return self->update_icon_and_tooltip();
 }
@@ -190,7 +199,11 @@ void BatteryMonitor::tooltip_printf(const char *fmt, ...) {
 
 void BatteryMonitor::scan_and_init(void) {
 	if(con.connected()) return;
-	E_RETURN_IF_FAIL(con.connect(EDBUS_SYSTEM));
+
+	/* without a system bus or UPower there is nothing to show; take no room in the panel */
+	hide();
+	if(!con.connect(EDBUS_SYSTEM))
+		return;
 	
 	/* get battery devices */
 	EdbusMessage msg, reply;
@@ -213,12 +226,16 @@ void BatteryMonitor::scan_and_init(void) {
 
 		if(is_battery(con, p.path())) {
 			/* filters so signal_cb() doesn't get clobbered with uninterested dbus signals */
-			con.add_signal_match(p.path(), UPOWER_INTERFACE, "Changed");
-			//con.add_signal_match(p.path(), UPOWER_SERVICE, "DeviceChanged");
+			con.add_signal_match(p.path(), "org.freedesktop.DBus.Properties", "PropertiesChanged");
 			batts.push_back(p);
 		}
 	}
-	
+
+	/* desktops and virtual machines have no battery */
+	if(batts.empty())
+		return;
+
+	show();
 	update_icon_and_tooltip();
 
 	/* ready to receive signals */
