@@ -193,27 +193,27 @@ void CPUMonitor::draw()
 
 		if (total > 0) {
 			if (sys) {
-				n = (H * (total - sys)) / total; // check rounding
+				n = Y + (H * (total - sys)) / total; // check rounding
 				if (n >= y) n = y;
-				if (n < 1) n = 1;
+				if (n < Y) n = Y;
 				fl_color(colors[IWM_SYS]);
 				fl_line(i, y, i, n);
 				y = n - 1;
 			}
 
 			if (nice) {
-				n = (H * (total - sys - nice)) / total;
+				n = Y + (H * (total - sys - nice)) / total;
 				if (n >= y) n = y;
-				if (n < 1) n = 1;
+				if (n < Y) n = Y;
 				fl_color(colors[IWM_NICE]);
 				fl_line(i, y, i, n);
 				y = n - 1;
 			}
 
 			if (user) {
-				n = (H * (total - sys - nice - user)) / total;
+				n = Y + (H * (total - sys - nice - user)) / total;
 				if (n >= y) n = y;
-				if (n < 1) n = 1;
+				if (n < Y) n = Y;
 				fl_color(colors[IWM_USER]);
 				fl_line(i, y, i, n);
 				y = n - 1;
@@ -223,7 +223,7 @@ void CPUMonitor::draw()
 		if (idle) {
 			if(colors[IWM_IDLE] != FL_BACKGROUND_COLOR) {
 				fl_color(colors[IWM_IDLE]);
-				fl_line(i, Fl::box_dy(box()), i, y);
+				fl_line(i, Y, i, y);
 			}
 		}
 	}
@@ -279,6 +279,16 @@ void CPUMonitor::update_status() {
 
 	get_cpu_info();
 
+	/*
+	 * The samples are /proc/stat jiffies since the last update, summed over all CPUs; turn them
+	 * into shares of the total (they were multiplied by 2, so idle reached 196% on several CPUs)
+	 */
+	int *last = cpu[samples()-1];
+	long total = (long)last[IWM_USER] + last[IWM_NICE] + last[IWM_SYS] + last[IWM_IDLE];
+	int pct[IWM_STATES];
+	for(int i = 0; i < IWM_STATES; i++)
+		pct[i] = total > 0 ? (int)((last[i] * 100L + total / 2) / total) : 0;
+
 	// Update tooltip
 	static char load[255];
 	snprintf(load, sizeof(load)-1,
@@ -287,12 +297,11 @@ void CPUMonitor::update_status() {
 			 "Nice: %d%%\n"
 			 "Sys:   %d%%\n"
 			 "Idle: %d%%"),
-			 cpu[samples()-1][0]*2, cpu[samples()-1][1]*2,
-			 cpu[samples()-1][2]*2, cpu[samples()-1][3]*2);
+			 pct[IWM_USER], pct[IWM_NICE], pct[IWM_SYS], pct[IWM_IDLE]);
 
-	// Update label
-	int cpu_percent = cpu[samples()-1][0]*2;
-	if(m_draw_label && cpu_percent<=100) {
+	// Update label: everything that is not idle
+	int cpu_percent = total > 0 ? 100 - pct[IWM_IDLE] : 0;
+	if(m_draw_label) {
 		static char buf[16];
 		snprintf(buf, sizeof(buf), "%i%%", cpu_percent);
 		label(buf);
