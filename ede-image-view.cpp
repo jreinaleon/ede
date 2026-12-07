@@ -76,7 +76,8 @@ void open_cb(Fl_Widget*,void*) {
 	const char* f = fl_file_chooser(_("Choose image or directory"),filter,directory);
 	if (!f) return;
 
-	strncpy(filename,f,FL_PATH_MAX);
+	strncpy(filename,f,FL_PATH_MAX-1);
+	filename[FL_PATH_MAX-1] = '\0';
 	newdir();
 	loadimage();
 }
