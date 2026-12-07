@@ -27,6 +27,7 @@
 #include <edelib/edelib-global.h>
 #include <string.h>
 #include <string>
+#include <memory>
 
 #include "Globals.h"
 
@@ -84,13 +85,13 @@ private:
 	int  lwidth, lheight;
 	bool focused;
 
-	Fl_Image    *darker_img;
+	std::unique_ptr<Fl_Image> darker_img;
 	IconOptions *opts;
-	MovableIcon *micon;
+	std::unique_ptr<MovableIcon> micon; /* complete only in DesktopIcon.cpp */
 
 	/* location of .desktop file */
 	std::string path;
-	EDELIB_NS_PREPEND(MenuButton) *imenu;
+	std::unique_ptr<EDELIB_NS_PREPEND(MenuButton)> imenu;
 
 #if !((FL_MAJOR_VERSION >= 1) && (FL_MINOR_VERSION >= 3))
 	std::string ttip;

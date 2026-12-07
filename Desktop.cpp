@@ -171,9 +171,7 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 	/* use nice darker blue color as default for background */
 	color(fl_rgb_color(73, 64, 102));
 
-	conf = NULL;
-	selbox = new SelectionOverlay;
-	icon_opts = NULL;
+	selbox.reset(new SelectionOverlay);
 
 	wallpaper = NULL;
 	dmenu = NULL;
@@ -204,10 +202,6 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 
 Desktop::~Desktop() {
 	E_DEBUG("Desktop::~Desktop()\n");
-
-	delete conf;
-	delete icon_opts;
-	delete selbox;
 }
 
 const char *Desktop::desktop_path(void) {
@@ -243,7 +237,7 @@ void Desktop::update_workarea(void) {
 void Desktop::read_config(void) {
 	E_DEBUG(E_STRLOC ": Reading desktop config...\n");
 
-	if(!conf) conf = new DesktopConfig();
+	if(!conf) conf.reset(new DesktopConfig());
 	conf->load(EDE_DESKTOP_APP);
 
 	char buf[PATH_MAX];
@@ -281,7 +275,7 @@ void Desktop::read_config(void) {
 		if(wallpaper) wallpaper->hide();
 	}
 
-	if(!icon_opts) icon_opts = new IconOptions;
+	if(!icon_opts) icon_opts.reset(new IconOptions);
 
 #define ICON_CONF_GET(var) conf->get("Icons", #var, icon_opts->var, icon_opts->var)
 	ICON_CONF_GET(label_background);
@@ -397,7 +391,7 @@ DesktopIcon *Desktop::read_desktop_file(const char *path, const char *base, Desk
 	ret->position(X, Y);
 
 	/* use loaded icon options */
-	ret->set_options(icon_opts);
+	ret->set_options(icon_opts.get());
 	ret->set_path(path);
 	return ret;
 }
