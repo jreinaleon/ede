@@ -16,6 +16,7 @@
 #include <edelib/XSettingsManager.h>
 
 #ifdef EDELIB_HAVE_DBUS
+# include <memory>
 # include <edelib/EdbusConnection.h>
 EDELIB_NS_USING(EdbusConnection)
 #endif
@@ -26,7 +27,7 @@ EDELIB_NS_USING(XSettingsData)
 class Xsm : public edelib::XSettingsManager {
 private:
 #ifdef EDELIB_HAVE_DBUS
-	EdbusConnection* dbus_conn;
+	std::unique_ptr<EdbusConnection> dbus_conn;
 #endif
 
 	/* replace XResource values from one from XSETTINGS */
@@ -39,12 +40,8 @@ private:
 	void xsettings_dbus_serve(void);
 public:
 #ifdef EDELIB_HAVE_DBUS
-	Xsm() { dbus_conn = NULL; }
-
-	~Xsm() { delete dbus_conn; }
-
 	/* return loaded D-Bus connection */
-	EdbusConnection* get_dbus_connection(void) { return dbus_conn; }
+	EdbusConnection* get_dbus_connection(void) { return dbus_conn.get(); }
 #endif
 
 	/* access to manager content */

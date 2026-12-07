@@ -498,17 +498,15 @@ void Xsm::xsettings_dbus_serve(void) {
 #ifdef EDELIB_HAVE_DBUS
 	E_RETURN_IF_FAIL(!dbus_conn);
 
-	EdbusConnection* d = new EdbusConnection;
+	std::unique_ptr<EdbusConnection> d(new EdbusConnection);
 
 	if(!d->connect(EDBUS_SESSION)) {
-		E_WARNING(E_STRLOC ": Unable to connecto to session bus. XSETTINGS will not be served via D-Bus\n");
-		delete d;
+		E_WARNING(E_STRLOC ": Unable to connect to session bus. XSETTINGS will not be served via D-Bus\n");
 		return;
 	}
 
 	if(!d->request_name("org.equinoxproject.Xsettings")) {
 		E_WARNING(E_STRLOC ": Unable to request 'org.equinoxproject.Xsettings' name\n");
-		delete d;
 		return;
 	}
 
@@ -516,7 +514,7 @@ void Xsm::xsettings_dbus_serve(void) {
 	d->method_callback(xsettings_dbus_cb, this);
 
 	d->setup_listener_with_fltk();
-	dbus_conn = d;
+	dbus_conn = std::move(d);
 #endif /* EDELIB_HAVE_DBUS */
 }
 

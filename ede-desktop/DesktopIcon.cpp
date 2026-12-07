@@ -120,19 +120,13 @@ DesktopIcon::DesktopIcon(const char *l, int W, int H) : Fl_Widget(1, 1, W, H, l)
 	labelfont(FL_HELVETICA);
 	labelsize(12);
 	
-	darker_img = 0;
-	micon = 0;
 	lwidth = lheight = 0;
 	focused = false;
-	imenu = 0;
 
 	icon_menu[2].image((Fl_Image*)IconLoader::get("edit-delete", ICON_SIZE_TINY));
 }
 
 DesktopIcon::~DesktopIcon() {
-	delete darker_img;
-	delete micon;
-	delete imenu;
 }
 
 void DesktopIcon::set_image(const char *name) {
@@ -208,7 +202,7 @@ void DesktopIcon::fix_position(int X, int Y) {
 
 void DesktopIcon::drag(int x, int y, bool apply) {
 	if(!micon) {
-		micon = new MovableIcon(this);
+		micon.reset(new MovableIcon(this));
 #if HAVE_SHAPE
 		/* 
 		 * This is used to calculate correct window startup/ending
@@ -252,8 +246,7 @@ void DesktopIcon::drag(int x, int y, bool apply) {
 #else
 		fix_position(micon->x(), micon->y());
 #endif
-		delete micon;
-		micon = NULL;
+		micon.reset();
 	}
 }
 
@@ -299,7 +292,7 @@ void DesktopIcon::draw(void) {
 		if(is_focused()) {
 			/* create darker image only when needed */
 			if(!darker_img) {
-				darker_img = im->copy(im->w(), im->h());
+				darker_img.reset(im->copy(im->w(), im->h()));
 				darker_img->color_average(FL_BLUE, 0.6);
 			}
 
@@ -378,7 +371,7 @@ int DesktopIcon::handle(int event) {
 				 * have menu instance seeded to all icons
 				 */
 				if(!imenu) {
-					imenu = new MenuButton(0, 0, 0, 0);
+					imenu.reset(new MenuButton(0, 0, 0, 0));
 					imenu->menu(icon_menu);
 				}
 

@@ -30,6 +30,7 @@
 #include <edelib/edelib-global.h>
 #include <string.h>
 #include <string>
+#include <memory>
 
 #ifdef USE_EDELIB_WINDOW
 # include <edelib/Window.h>
@@ -53,9 +54,10 @@ typedef std::list<DesktopIcon*>::iterator DesktopIconListIt;
 
 class Desktop : public EDE_DESKTOP_WINDOW {
 private:
-	SelectionOverlay *selbox;
-	DesktopConfig    *conf;
-	IconOptions      *icon_opts;
+	/* SelectionOverlay is complete only in Desktop.cpp, where ~Desktop() is defined */
+	std::unique_ptr<SelectionOverlay> selbox;
+	std::unique_ptr<DesktopConfig>    conf;
+	std::unique_ptr<IconOptions>      icon_opts;
 
 	std::string dpath;
 	EDELIB_NS_PREPEND(MenuButton) *dmenu;
