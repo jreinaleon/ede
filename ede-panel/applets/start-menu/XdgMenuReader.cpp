@@ -825,9 +825,9 @@ static void menu_context_list_dump(MenuContextList &lst) {
 
 		/* print each desktop entry with menu name */
 		for(; ds != de; ++ds) {
-			printf("%s/\t%s\t%s\n", (*it)->name->c_str(),
-								    (*ds)->get_id(),
-								    (*ds)->get_path());
+			/* get_id() and get_path() return NULL when unset, which printf must not get */
+			const char *id = (*ds)->get_id(), *path = (*ds)->get_path();
+			printf("%s/\t%s\t%s\n", (*it)->name->c_str(), id ? id : "", path ? path : "");
 		}
 
 		menu_context_list_dump((*it)->submenus);

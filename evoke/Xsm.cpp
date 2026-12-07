@@ -526,7 +526,7 @@ bool Xsm::load_serialized(void) {
 	 * this will load SETTINGS_FILENAME only from local directory;
 	 * intended for development and testing only
 	 */
-	std::string file = SETTINGS_FILENAME".conf";
+	std::string file = SETTINGS_FILENAME ".conf";
 #else
 	/* try to find it in home directory, then will scan for the system one */
 	std::string file = Resource::find_config(SETTINGS_FILENAME);
@@ -650,10 +650,10 @@ bool Xsm::save_serialized(void) {
 	 * this will load SETTINGS_FILENAME only from local directory;
 	 * intended for development and testing only
 	 */
-	std::string file = SETTINGS_FILENAME".conf";
+	std::string file = SETTINGS_FILENAME ".conf";
 #else
 	std::string file = user_config_dir();
-	file += "/ede/"SETTINGS_FILENAME".conf";
+	file += "/ede/" SETTINGS_FILENAME ".conf";
 #endif
 
 	FILE* setting_file = fopen(file.c_str(), "w");

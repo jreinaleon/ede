@@ -53,10 +53,10 @@ public:
 	Fl_Time_Input(int x, int y, int w, int h, const char *l = 0) : Fl_Input(x,y,w,h,l) { value("00:00:00"); }
 
 	void value(const char* l) {
-		int p = position(), m = mark();
+		int p = insert_position(), m = mark();
 		if (parse_time(l)) Fl_Input::value(l);
 		else Fl_Input::value("00:00:00");
-		position(p,m);
+		insert_position(p,m);
 	}
 	const char* value() { return Fl_Input::value(); }
 
@@ -74,27 +74,27 @@ public:
 
 	void hour(int val) { 
 		parse_time(value()); 
-		char tmp[10]; 
-		snprintf(tmp, 10, "%02d:%02d:%02d", val, m, s); 
+		char tmp[40]; 
+		snprintf(tmp, sizeof(tmp), "%02d:%02d:%02d", val, m, s); 
 		value(tmp); 
 	}
 	void minute(int val) { 
 		parse_time(value()); 
-		char tmp[10]; 
-		snprintf(tmp, 10, "%02d:%02d:%02d", h, val, s); 
+		char tmp[40]; 
+		snprintf(tmp, sizeof(tmp), "%02d:%02d:%02d", h, val, s); 
 		value(tmp); 
 	}
 	void second(int val) { 
 		parse_time(value()); 
-		char tmp[10]; 
-		snprintf(tmp, 10, "%02d:%02d:%02d", h, m, val); 
+		char tmp[40]; 
+		snprintf(tmp, sizeof(tmp), "%02d:%02d:%02d", h, m, val); 
 		value(tmp); 
 	}
 
 	void epoch(time_t val) {
 		struct tm* t = localtime(&val);
-		char tmp[10]; 
-		snprintf(tmp, 10, "%02d:%02d:%02d", t->tm_hour, t->tm_min, t->tm_sec);
+		char tmp[40]; 
+		snprintf(tmp, sizeof(tmp), "%02d:%02d:%02d", t->tm_hour, t->tm_min, t->tm_sec);
 		value(tmp);
 	}
 	time_t epoch() {
