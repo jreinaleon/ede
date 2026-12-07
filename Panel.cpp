@@ -144,6 +144,14 @@ static void add_from_list(WidgetList &lst, Panel *self, int &X, bool inc) {
 	while(it != ite) {
 		o = *it;
 
+		/* an applet with nothing to show (e.g. the pager without workspaces) takes no room */
+		if(!o->visible() || o->w() <= 0) {
+			o->position(X, o->y());
+			self->add(o);
+			it = lst.erase(it);
+			continue;
+		}
+
 		/* 'inc == false' means we are going from right to left */
 		if(!inc)
 			X -= o->w();
