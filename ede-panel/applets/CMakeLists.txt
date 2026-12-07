@@ -13,5 +13,29 @@ ede_panel_applet(quick_launch SOURCES quick-launch/QuickLaunch.cpp)
 ede_panel_applet(start_menu SOURCES start-menu/StartMenu.cpp start-menu/XdgMenuReader.cpp
                                     start-menu/DesktopEntry.cpp start-menu/MenuRules.cpp)
 ede_panel_applet(system_tray SOURCES system-tray/Tray.cpp system-tray/StatusNotifier.cpp LIBS ${_dbus})
-ede_panel_applet(taskbar SOURCES taskbar/TaskButton.cpp taskbar/Taskbar.cpp)
+# The taskbar follows the Wayland compositor's window list (wlr-foreign-toplevel-management) when
+# wayland-scanner and wayland-client are available; otherwise it only uses EWMH (X11).
+find_program(WAYLAND_SCANNER wayland-scanner)
+pkg_check_modules(WAYLAND_CLIENT wayland-client)
+set(_taskbar_src taskbar/TaskButton.cpp taskbar/Taskbar.cpp taskbar/WaylandToplevels.cpp)
+if(WAYLAND_SCANNER AND WAYLAND_CLIENT_FOUND)
+  set(_proto ${CMAKE_CURRENT_SOURCE_DIR}/taskbar/protocols/wlr-foreign-toplevel-management-unstable-v1.xml)
+  set(_gen ${CMAKE_CURRENT_BINARY_DIR}/taskbar-protocols)
+  set(_proto_h ${_gen}/wlr-foreign-toplevel-management-unstable-v1-client-protocol.h)
+  set(_proto_c ${_gen}/wlr-foreign-toplevel-management-unstable-v1-protocol.c)
+  add_custom_command(
+    OUTPUT ${_proto_h} ${_proto_c}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${_gen}
+    COMMAND ${WAYLAND_SCANNER} client-header ${_proto} ${_proto_h}
+    COMMAND ${WAYLAND_SCANNER} private-code ${_proto} ${_proto_c}
+    DEPENDS ${_proto}
+    COMMENT "Generating the wlr-foreign-toplevel-management protocol code")
+  ede_panel_applet(taskbar SOURCES ${_taskbar_src} ${_proto_c} ${_proto_h} LIBS ${WAYLAND_CLIENT_LDFLAGS})
+  target_include_directories(taskbar PRIVATE ${_gen} ${WAYLAND_CLIENT_INCLUDE_DIRS})
+  target_compile_definitions(taskbar PRIVATE EDE_HAVE_FOREIGN_TOPLEVEL)
+  message(STATUS "Taskbar: Wayland window list (wlr-foreign-toplevel-management) enabled")
+else()
+  ede_panel_applet(taskbar SOURCES ${_taskbar_src})
+  message(STATUS "Taskbar: wayland-scanner or wayland-client not found, EWMH only")
+endif()
 ede_panel_applet(volume SOURCES volume/Volume.cpp)

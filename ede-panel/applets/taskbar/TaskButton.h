@@ -28,6 +28,8 @@ class TaskButton : public Fl_Button {
 private:
 	/* window ID this button handles */
 	Window xid;
+	/* or the Wayland toplevel handle, when the taskbar follows the compositor's window list */
+	void  *toplevel;
 	int    wspace;
 	bool   image_alloc;    
 	Atom   net_wm_icon;
@@ -45,6 +47,10 @@ public:
 
 	void update_title_from_xid(void);
 	void update_image_from_xid(void);
+
+	void  set_toplevel(void *t) { toplevel = t; }
+	void *get_toplevel(void) { return toplevel; }
+	void  update_from_toplevel(const char *title, const char *app_id);
 
 	void set_workspace(int s) { wspace = s; }
 	int  get_workspace(void) { return wspace; }

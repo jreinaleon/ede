@@ -19,12 +19,15 @@
  */
 
 #include <stdlib.h>
+#include <ctype.h>
+#include <string>
 
 #include <FL/Fl.H>
 #include <FL/Fl_Pixmap.H>
 #include <FL/fl_draw.H>
 #include <FL/x.H>
 #include <FL/Fl_RGB_Image.H>
+#include <FL/Fl_Shared_Image.H>
 
 #include <edelib/Debug.h>
 #include <edelib/Nls.h>
@@ -33,6 +36,7 @@
 #include <edelib/Netwm.h>
 
 #include "TaskButton.h"
+#include "WaylandToplevels.h"
 #include "Taskbar.h"
 #include "icons/window.xpm"
 
@@ -76,6 +80,12 @@ static void redraw_whole_panel(TaskButton *b) {
 
 static void close_cb(Fl_Widget*, void *b) {
 	TaskButton *bb = (TaskButton*)b;
+
+	if(bb->get_toplevel()) {
+		wl_toplevel_close(bb->get_toplevel());
+		return;
+	}
+
 	netwm_window_close(bb->get_window_xid());
 	/* no need to redraw whole panel since taskbar elements are recreated again */
 }
@@ -83,12 +93,20 @@ static void close_cb(Fl_Widget*, void *b) {
 static void restore_cb(Fl_Widget*, void *b) {
 	TaskButton *bb = (TaskButton*)b;
 
-	netwm_window_set_active(bb->get_window_xid(), 1);
+	if(bb->get_toplevel())
+		wl_toplevel_activate(bb->get_toplevel());
+	else
+		netwm_window_set_active(bb->get_window_xid(), 1);
 	redraw_whole_panel(bb);
 }
 
 static void minimize_cb(Fl_Widget*, void *b) {
 	TaskButton *bb = (TaskButton*)b;
+
+	if(bb->get_toplevel()) {
+		wl_toplevel_minimize(bb->get_toplevel());
+		return;
+	}
 
 	/* WM_WINDOW_STATE_ICONIC is safer on other window managers than NETWM_STATE_HIDDEN */
 	wm_window_set_state(bb->get_window_xid(), WM_WINDOW_STATE_ICONIC);
@@ -97,6 +115,12 @@ static void minimize_cb(Fl_Widget*, void *b) {
 static void maximize_cb(Fl_Widget*, void *b) {
 	TaskButton *bb = (TaskButton*)b;
 
+	if(bb->get_toplevel()) {
+		wl_toplevel_toggle_maximize(bb->get_toplevel());
+		redraw_whole_panel(bb);
+		return;
+	}
+
 	netwm_window_set_active(bb->get_window_xid(), 1);
 	netwm_window_set_state(bb->get_window_xid(), NETWM_STATE_MAXIMIZED, NETWM_STATE_ACTION_TOGGLE);
 
@@ -104,7 +128,7 @@ static void maximize_cb(Fl_Widget*, void *b) {
 }
 
 TaskButton::TaskButton(int X, int Y, int W, int H, const char *l) : Fl_Button(X, Y, W, H, l),
-																	xid(0), wspace(0), image_alloc(false), net_wm_icon(0)
+																	xid(0), toplevel(NULL), wspace(0), image_alloc(false), net_wm_icon(0)
 { 
 	box(FL_UP_BOX);
 	align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_CLIP);
@@ -225,4 +249,30 @@ void TaskButton::update_image_from_xid(void) {
 	clear_image();
 	image(img);
 	image_alloc = true;
+}
+
+/* Wayland toplevels have a title and an application id; the icon comes from the icon theme */
+void TaskButton::update_from_toplevel(const char *title, const char *app_id) {
+	copy_label(title && *title ? title : app_id);
+	tooltip(label());
+
+	if(!IconLoader::inited() || !app_id || !*app_id)
+		return;
+
+	/* try the id as given, then in lower case ("org.gnome.Nautilus", "XTerm" -> "xterm") */
+	std::string name(app_id), lower(app_id);
+	for(size_t i = 0; i < lower.size(); i++)
+		lower[i] = (char)tolower((unsigned char)lower[i]);
+
+	/* get() would give the fallback icon for unknown names; keep the default window icon then */
+	Fl_Shared_Image *img = NULL;
+	if(!IconLoader::get_path(name.c_str(), ICON_SIZE_TINY).empty())
+		img = IconLoader::get(name.c_str(), ICON_SIZE_TINY);
+	else if(!IconLoader::get_path(lower.c_str(), ICON_SIZE_TINY).empty())
+		img = IconLoader::get(lower.c_str(), ICON_SIZE_TINY);
+
+	if(img) {
+		clear_image();
+		image((Fl_Image*)img);
+	}
 }

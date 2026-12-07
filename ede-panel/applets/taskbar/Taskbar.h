@@ -37,6 +37,9 @@ public:
 
 	int  current_workspace;
 
+	/* windows come from the Wayland compositor (see WaylandToplevels.h) instead of EWMH */
+	bool wayland_mode;
+
 	bool visible_on_current_workspace(int ws) {
 		return ignore_workspace_value || (ws == ALL_WORKSPACES) || (ws == current_workspace);
 	}
@@ -58,6 +61,11 @@ public:
 	void update_child_workspace(Window xid);
 
 	void panel_redraw(void);
+
+	/* used in wayland_mode */
+	TaskButton *add_toplevel_button(void *toplevel);
+	void remove_toplevel_button(TaskButton *b);
+	void toplevel_state_changed(TaskButton *b, bool activated);
 };
 
 #endif
