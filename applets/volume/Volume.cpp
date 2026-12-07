@@ -32,6 +32,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #include <edelib/IconLoader.h>
 #include <edelib/Nls.h>
@@ -123,7 +124,7 @@ void Volume::query(void) {
 		const char *p = strstr(buf, "Volume:");
 		if(!p) return;
 
-		level = (int)(strtod(p + 7, NULL) * 100.0 + 0.5);
+		level = (int)lround(strtod(p + 7, NULL) * 100.0);
 		muted = strstr(buf, "[MUTED]") != NULL;
 	} else if(backend == BACKEND_PACTL) {
 		/* "Volume: front-left: 29491 /  45% / -20.81 dB,   front-right: ..." */
