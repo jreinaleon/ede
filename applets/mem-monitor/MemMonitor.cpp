@@ -26,6 +26,7 @@
 #include <sys/sysinfo.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
 #include <edelib/Color.h>
@@ -59,18 +60,46 @@ static void mem_timeout_cb(void *d) {
 	Fl::repeat_timeout(UPDATE_INTERVAL, mem_timeout_cb, d);
 }
 
+/* kB of memory the kernel says is available to programs (free plus reclaimable cache), or -1 */
+static long mem_available_kb(void) {
+	FILE *f = fopen("/proc/meminfo", "r");
+	if(!f) return -1;
+
+	char line[128];
+	long val = -1;
+
+	while(fgets(line, sizeof(line), f)) {
+		if(STR_CMP(line, "MemAvailable:", 13)) {
+			val = strtol(line + 13, NULL, 10);
+			break;
+		}
+	}
+
+	fclose(f);
+	return val;
+}
+
+static int used_percent(double total, double free) {
+	if(total <= 0) return 0; /* e.g. no swap at all */
+
+	int p = 100 - (int)((free / total) * 100.0 + 0.5);
+	return p < 0 ? 0 : (p > 100 ? 100 : p);
+}
+
 void MemMonitor::update_status(void) {
 	struct sysinfo sys;
 	if(sysinfo(&sys) != 0) return;
 
-	long mem_total, mem_free, swap_total, swap_free;
-	mem_total = (float)sys.totalram * (float)sys.mem_unit / 1048576.0f;
-	mem_free  = (float)sys.freeram * (float)sys.mem_unit / 1048576.0f;
-	swap_total = (float)sys.totalswap * (float)sys.mem_unit / 1048576.0f;
-	swap_free  = (float)sys.freeswap * (float)sys.mem_unit / 1048576.0f;
+	double unit = (double)sys.mem_unit;
+	double mem_total = sys.totalram * unit, swap_total = sys.totalswap * unit;
+	double swap_free = sys.freeswap * unit;
 
-	mem_usedp  = 100 - (int)(((float)mem_free / (float)mem_total) * 100);
-	swap_usedp = 100 - (int)(((float)swap_free / (float)swap_total) * 100);
+	/* freeram leaves out the page cache, so memory looked almost full all the time */
+	long avail_kb = mem_available_kb();
+	double mem_free = avail_kb >= 0 ? avail_kb * 1024.0 : (sys.freeram + sys.bufferram) * unit;
+
+	mem_usedp  = used_percent(mem_total, mem_free);
+	swap_usedp = used_percent(swap_total, swap_free);
 
 	static char tip[100];
 	snprintf(tip, sizeof(tip), _("Memory used: %i%%\nSwap used: %i%%"), mem_usedp, swap_usedp);
