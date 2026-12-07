@@ -7,7 +7,5 @@ export LD_LIBRARY_PATH="@CMAKE_INSTALL_PREFIX@/lib${LD_LIBRARY_PATH:+:$LD_LIBRAR
 export XDG_DATA_DIRS="@CMAKE_INSTALL_PREFIX@/share:/usr/local/share:/usr/share"
 export XDG_CONFIG_DIRS="@CMAKE_INSTALL_PREFIX@/etc/xdg:/etc/xdg"
 
-rm -f /tmp/.evoke.lock
-
 ede-desktop >/tmp/ede-desktop.log 2>&1 &
 ede-panel >/tmp/ede-panel.log 2>&1 &

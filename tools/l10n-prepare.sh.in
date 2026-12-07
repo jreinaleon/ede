@@ -27,10 +27,6 @@ ede-panel
 ede-screensaver-conf
 ede-timedate
 ede-tip
-edewm
-efiler
-elma
-emountd
 evoke"
 
 [ -d $pots ] && rm -R $pots
