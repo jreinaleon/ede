@@ -11,6 +11,7 @@
  */
 
 #include <arpa/inet.h>
+#include <stdint.h>
 #include <ctype.h>
 #include <stdio.h>
 
@@ -41,7 +42,11 @@ FortuneFile* fortune_open(const char* str_path, const char* dat_path) {
 	f->str_file = sp;
 	f->dat_file = dp;
 
-	fread((char*)&f->data, sizeof(StrFile), 1, f->dat_file);
+	if(fread((char*)&f->data, sizeof(StrFile), 1, f->dat_file) != 1) {
+		fortune_close(f);
+		return NULL;
+	}
+
 	f->data.str_version = ntohl(f->data.str_version);
 	f->data.str_numstr = ntohl(f->data.str_numstr);
 	f->data.str_longlen = ntohl(f->data.str_longlen);
@@ -66,11 +71,16 @@ bool fortune_get(FortuneFile* f, unsigned int num, std::string& ret) {
 	if(num >= fortune_num_items(f))
 		return false;
 
-	// read position from .dat file
-	off_t seek_pts[2];
+	/*
+	 * read position from .dat file; ede-tip-compiler writes each offset as a 32-bit value in
+	 * network byte order, so off_t (64-bit) would read the wrong slot
+	 */
+	uint32_t seek_pts[2];
 
 	fseek(f->dat_file, (long)(sizeof(StrFile) + num * sizeof(seek_pts[0])), 0);
-	fread(seek_pts, sizeof(seek_pts), 1, f->dat_file);
+	if(fread(seek_pts, sizeof(seek_pts), 1, f->dat_file) != 1)
+		return false;
+
 	seek_pts[0] = ntohl(seek_pts[0]);
 	seek_pts[1] = ntohl(seek_pts[1]);
 
