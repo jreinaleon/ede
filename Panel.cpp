@@ -294,7 +294,7 @@ void Panel::do_layout(void) {
 
 	Fl_Widget     *o;
 	unsigned long  opts;
-	unsigned int   lsz;
+	[[maybe_unused]] unsigned int lsz; /* only checked by E_ASSERT */
 	int            X, W, free_w;
 
 	WidgetList left, right, center, unmanaged, resizable_h;
