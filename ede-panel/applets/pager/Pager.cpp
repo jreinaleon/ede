@@ -67,7 +67,21 @@ void Pager::init_workspace_boxes(void) {
 
 	nworkspaces    = netwm_workspace_get_count();
 	curr_workspace = netwm_workspace_get_current();
-	netwm_workspace_get_names(names);
+	int nnames     = netwm_workspace_get_names(names);
+
+	/*
+	 * Without a window manager that publishes _NET_NUMBER_OF_DESKTOPS (labwc does not do it
+	 * for XWayland) the count is -1; show nothing instead of a negative width, which made the
+	 * panel layout put the next applet over the previous one.
+	 */
+	if(nworkspaces <= 0) {
+		netwm_workspace_free_names(names);
+		size(0, h());
+		hide();
+		return;
+	}
+
+	show();
 
 	/* 
 	 * Resize group before childs, or they will be resized too, messing things up.
@@ -93,7 +107,8 @@ void Pager::init_workspace_boxes(void) {
 		/* workspaces are started from 0 */
 		bx->set_workspace_label(i + 1);
 
-		if(names)
+		/* the window manager may name fewer workspaces than it has */
+		if(names && i < nnames)
 			bx->copy_tooltip(names[i]);
 
 		bx->callback((Fl_Callback*)box_cb, this);
