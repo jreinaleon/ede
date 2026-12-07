@@ -69,6 +69,7 @@
     <windowRule type="desktop">
       <serverDecoration>no</serverDecoration>
       <skipWindowSwitcher>yes</skipWindowSwitcher>
+      <skipTaskbar>yes</skipTaskbar>
       <ignoreFocusRequest>yes</ignoreFocusRequest>
       <action name="MoveTo" x="0" y="0" />
       <action name="ToggleAlwaysOnBottom" />
@@ -77,6 +78,7 @@
     <windowRule type="dock">
       <serverDecoration>no</serverDecoration>
       <skipWindowSwitcher>yes</skipWindowSwitcher>
+      <skipTaskbar>yes</skipTaskbar>
       <ignoreFocusRequest>yes</ignoreFocusRequest>
       <action name="MoveTo" x="0" y="0" />
       <action name="MoveToEdge" direction="down" snapWindows="no" />
@@ -89,9 +91,11 @@
     <windowRule type="menu">
       <serverDecoration>no</serverDecoration>
       <skipWindowSwitcher>yes</skipWindowSwitcher>
+      <skipTaskbar>yes</skipTaskbar>
     </windowRule>
     <windowRule type="toolbar">
       <skipWindowSwitcher>yes</skipWindowSwitcher>
+      <skipTaskbar>yes</skipTaskbar>
     </windowRule>
     <!-- Customize Toolbar window of Firefox -->
     <windowRule identifier="firefox" title="Customize Toolbar">
