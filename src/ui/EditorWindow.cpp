@@ -232,23 +232,23 @@ void EditorWindow::build_statusbar() {
     statusbar_ = new Fl_Group(0, 0, w(), kStatusH);
     statusbar_->box(FL_FLAT_BOX);
     int W = w();
-    status_msg_ = new Fl_Box(0, 0, W - 420, kStatusH);
+    status_msg_ = new Fl_Box(0, 0, W - 450, kStatusH);
     status_msg_->box(FL_FLAT_BOX);
     status_msg_->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_CLIP);
     status_msg_->labelsize(12);
-    status_pos_ = new Fl_Box(W - 420, 0, 130, kStatusH);
+    status_pos_ = new Fl_Box(W - 450, 0, 130, kStatusH);
     status_pos_->box(FL_THIN_DOWN_BOX);
     status_pos_->labelsize(12);
-    status_mode_ = new Fl_Box(W - 290, 0, 40, kStatusH);
+    status_mode_ = new Fl_Box(W - 320, 0, 40, kStatusH);
     status_mode_->box(FL_THIN_DOWN_BOX);
     status_mode_->labelsize(12);
     status_mode_->tooltip("Insert or overwrite mode (Insert key)");
-    status_lang_ = new Fl_Menu_Button(W - 250, 0, 130, kStatusH);
+    status_lang_ = new Fl_Menu_Button(W - 280, 0, 130, kStatusH);
     status_lang_->box(FL_THIN_DOWN_BOX);
     status_lang_->labelsize(12);
     status_lang_->textsize(12);
     status_lang_->tooltip("Language of the document (click to change)");
-    status_enc_ = new Fl_Box(W - 120, 0, 120, kStatusH);
+    status_enc_ = new Fl_Box(W - 150, 0, 150, kStatusH);
     status_enc_->box(FL_THIN_DOWN_BOX);
     status_enc_->labelsize(12);
     status_enc_->tooltip("Encoding and line endings (change them in Properties, Alt+Enter)");
@@ -837,6 +837,8 @@ void EditorWindow::configure_editor(Page *p) {
     e->set_line_numbers(s.line_numbers);
     e->wrap_mode(s.wrap_lines ? Fl_Text_Display::WRAP_AT_BOUNDS : Fl_Text_Display::WRAP_NONE, 0);
     e->margin_color = cs.margin;
+    e->highlight_current_line = s.highlight_line;
+    e->current_line_color = cs.current_line;
     e->show_margin = s.show_right_margin;
     e->margin_column = s.right_margin;
     e->bracket_match = s.bracket_match;
@@ -863,7 +865,11 @@ void EditorWindow::configure_editor(Page *p) {
 void EditorWindow::apply_settings() {
     Settings &s = App::instance().settings();
     const ColorScheme &cs = App::instance().scheme();
-    tabs_->selection_color(cs.background);
+    // The selected tab takes the editor colour, unless that is too dark
+    // for the black tab labels.
+    uchar r, g, b;
+    Fl::get_color(cs.background, r, g, b);
+    tabs_->selection_color(r + g + b > 3 * 128 ? cs.background : FL_BACKGROUND2_COLOR);
     for (auto &p : pages_)
         configure_editor(p.get());
     set_toggle("&View/&Toolbar", s.show_toolbar);

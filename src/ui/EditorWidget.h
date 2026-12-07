@@ -28,6 +28,9 @@ public:
     bool show_margin = false;
     int margin_column = 80;
     Fl_Color margin_color = FL_GRAY;
+    // Current line band; FLTK cannot colour an empty line through styles.
+    bool highlight_current_line = true;
+    Fl_Color current_line_color = FL_WHITE;
     const std::optional<Regex> *indent_after = nullptr;
 
     // Called when the cursor or the text changed (status bar, etc.).

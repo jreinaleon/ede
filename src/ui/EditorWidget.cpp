@@ -130,6 +130,20 @@ void EditorWidget::resize(int x, int y, int w, int h) {
 
 void EditorWidget::draw() {
     Fl_Text_Editor::draw();
+    Fl_Text_Buffer *b = buffer();
+    if (highlight_current_line && b) {
+        int pos = insert_position();
+        int X = 0, Y = 0;
+        if (b->line_start(pos) == b->line_end(pos) && !b->selected() &&
+            position_to_xy(pos, &X, &Y)) {
+            fl_push_clip(text_area.x, text_area.y, text_area.w, text_area.h);
+            fl_color(current_line_color);
+            fl_rectf(text_area.x, Y, text_area.w, mMaxsize);
+            if (mCursorOn && Fl::focus() == this)
+                draw_cursor(X, Y);
+            fl_pop_clip();
+        }
+    }
     if (!show_margin || margin_column <= 0)
         return;
     fl_font(textfont(), textsize());
