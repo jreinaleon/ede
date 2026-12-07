@@ -239,31 +239,19 @@ static void start_crasher(const char* cmd, int sig, int pid) {
 }
 
 static int start_child_process(const char* cmd) {
-	int pid, in[2], out[2], err[2];
+	int pid;
 	char** params = cmd_split(cmd);
-
-	pipe(in);
-	pipe(out);
-	pipe(err);
 
 	signal(SIGCHLD, SIG_DFL);
 
+	/*
+	 * The child inherits our stdin, stdout and stderr. It used to get pipes that nobody read
+	 * while we wait for it below, so a program that wrote more than a pipe buffer blocked forever.
+	 */
 	pid = fork();
 	switch(pid) {
 		case 0:
 			/* child process */
-			dup2(in[0], 0);
-			close(in[0]);
-			close(in[1]);
-
-			dup2(out[1], 1);
-			close(out[0]);
-			close(out[1]);
-
-			dup2(err[1], 2);
-			close(err[0]);
-			close(err[1]);
-
 			errno = 0;
 
 			/* start it */
@@ -276,22 +264,14 @@ static int start_child_process(const char* cmd) {
 				_exit(errno);
 			break;
 		case -1:
-			E_WARNING(E_STRLOC ": fork() failed\n");
-			/* close the pipes */
-			close(in[0]);
-			close(in[1]);
-
-			close(out[0]);
-			close(out[1]);
-
-			close(err[0]);
-			close(err[1]);
-			break;
+			E_WARNING(E_STRLOC ": fork() failed with '%s'\n", strerror(errno));
+			for(int i = 0; params[i]; i++)
+				free(params[i]);
+			free(params);
+			/* there is no child to wait for */
+			return 1;
 		default:
 			/* parent */
-			close(in[0]);
-			close(out[1]);
-			close(err[1]);
 			break;
 	}
 
@@ -355,7 +335,7 @@ static int start_child_process_with_core(const char* cmd) {
 
 static bool start_child(const char *cmd, bool notify = false) {
 	E_DEBUG(E_STRLOC ": Starting '%s'\n", cmd);
-	StartupNotify *n;
+	StartupNotify *n = NULL;
 
 	if(notify) n = startup_notify_start(cmd, "applications-order");
 
@@ -504,7 +484,7 @@ static void ok_cb(Fl_Widget*, void* w) {
 		win->show();
 
 		if(cmd) 
-			dialog_input->position(0, dialog_input->size());
+			dialog_input->insert_position(0, dialog_input->size());
 	} else {
 		Resource rc;
 
@@ -530,7 +510,7 @@ static int start_dialog(int argc, char** argv) {
 		if(cmd) {
 			dialog_input->value(cmd);
 			/* make text appear selected */
-			dialog_input->position(0, dialog_input->size());
+			dialog_input->insert_position(0, dialog_input->size());
 		}
 
 		in_term = new Fl_Check_Button(70, 125, 290, 25, _("Run in terminal"));
