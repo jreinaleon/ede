@@ -29,9 +29,15 @@
 /* just keep it greater than FL_WINDOW or FL_DOUBLE_WINDOW */
 #define NOTIFYWINDOW_TYPE 0xF9
 
+/* reasons for NotificationClosed, from the Desktop Notifications specification */
+#define NOTIFY_CLOSED_EXPIRED   1
+#define NOTIFY_CLOSED_DISMISSED 2
+#define NOTIFY_CLOSED_BY_CALL   3
+
 class NotifyWindow : public Fl_Window {
 private:
-	int       id, exp, timer_set;
+	unsigned int id;
+	int       exp, timer_set;
 	Fl_Button *closeb;
 	Fl_Box    *imgbox;
 	Fl_Multiline_Output *summary, *body;
@@ -41,8 +47,14 @@ private:
 public:
 	NotifyWindow();
 
-	void set_id(int i) { id = i; }
-	int  get_id(void) { return id; }
+	/* called with the id and the reason whenever a notification window is closed */
+	static void (*closed_callback)(unsigned int id, int reason);
+
+	void set_id(unsigned int i) { id = i; }
+	unsigned int get_id(void) { return id; }
+
+	/* hide and destroy the window; 'reason' is reported through closed_callback, 0 reports nothing */
+	void close(int reason);
 
 	void set_icon(const char *img);
 	void set_summary(const char *s) { summary->value(s); }

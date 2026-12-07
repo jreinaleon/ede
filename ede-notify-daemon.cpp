@@ -83,10 +83,31 @@ static bool server_running;
  * list of server capabilities
  * check all available on: http://people.gnome.org/~mccann/docs/notification-spec/notification-spec-latest.html
  */
-static const char *server_caps[] = {"actions", "body", "icon-static", 0};
+static const char *server_caps[] = {"body", "icon-static", 0}; /* "actions" is not implemented */
+
+/* used to emit NotificationClosed when a window closes */
+static EdbusConnection *signal_conn;
 
 /* increased every time new notification window is shown; must be less than UINT_MAX */
 static unsigned int notify_id;
+
+static void notification_closed(unsigned int id, int reason) {
+	E_RETURN_IF_FAIL(signal_conn != NULL);
+
+	EdbusMessage sig;
+	sig.create_signal(NOTIFICATIONS_DBUS_PATH, NOTIFICATIONS_DBUS_SERVICE_NAME, "NotificationClosed");
+	sig << EdbusData::from_uint32(id) << EdbusData::from_uint32((unsigned int)reason);
+	signal_conn->send(sig);
+}
+
+static NotifyWindow *find_window(unsigned int id) {
+	for(Fl_Window *wi = Fl::first_window(); wi; wi = Fl::next_window(wi)) {
+		if(wi->type() == NOTIFYWINDOW_TYPE && ((NotifyWindow*)wi)->get_id() == id)
+			return (NotifyWindow*)wi;
+	}
+
+	return NULL;
+}
 
 static bool empty_str(const char *s) {
 	if(!s || !strlen(s))
@@ -246,19 +267,25 @@ static int handle_notify(EdbusConnection *dbus, const EdbusMessage *m) {
 	E_RETURN_VAL_IF_FAIL(it->is_int32(), 0);
 	expire_timeout = it->to_int32();
 
-	/* specification dumb stuff: what if we got UINT_MAX?? here we will reverse to first ID */
-	if(++notify_id == UINT_MAX) notify_id = 1;
+	unsigned int id;
+	NotifyWindow *old = replaces_id ? find_window(replaces_id) : NULL;
 
-	if(replaces_id) {
-		//replaces_id == notify_id;
+	if(old) {
+		/* the new notification takes the place and the id of the one it replaces, without NotificationClosed */
+		id = replaces_id;
+		old->close(0);
 	} else {
-		show_window(notify_id, app_name, app_icon, summary, body, expire_timeout, hints);
+		/* ids are never 0; wrap around before UINT_MAX */
+		if(++notify_id == UINT_MAX) notify_id = 1;
+		id = notify_id;
 	}
 
-	/* reply sent to client */
+	show_window(id, app_name, app_icon, summary, body, expire_timeout, hints);
+
+	/* the client needs the id to replace or close the notification later */
 	EdbusMessage reply;
 	reply.create_reply(*m);
-	reply << EdbusData::from_uint32(replaces_id);
+	reply << EdbusData::from_uint32(id);
 	dbus->send(reply);
 
 	return 1;
@@ -296,6 +323,32 @@ static int notifications_dbus_method_cb(const EdbusMessage *m, void *d) {
 	/* UINT32 org.freedesktop.Notifications.Notify (STRING app_name, UINT32 replaces_id, STRING app_icon, STRING summary, STRING body, ARRAY actions, DICT hints, INT32 expire_timeout) */
 	if(IS_MEMBER(m, "Notify"))
 		return handle_notify(dbus, m);
+
+	/* void org.freedesktop.Notifications.CloseNotification (UINT32 id) */
+	if(IS_MEMBER(m, "CloseNotification")) {
+		EdbusMessage reply;
+		EdbusMessage::const_iterator it = m->begin();
+		NotifyWindow *win = NULL;
+
+		if(m->size() == 1 && it->is_uint32())
+			win = find_window(it->to_uint32());
+
+		if(win) {
+			win->close(NOTIFY_CLOSED_BY_CALL);
+			reply.create_reply(*m);
+		} else {
+			/* the spec asks for an error when the notification does not exist */
+			reply.create_error_reply(*m, "No such notification");
+		}
+
+		dbus->send(reply);
+		return 1;
+	}
+
+	/* every method call needs a reply, or the caller waits until its timeout */
+	EdbusMessage reply;
+	reply.create_error_reply(*m, "Unknown method");
+	dbus->send(reply);
 	return 1;
 }
 
@@ -357,6 +410,9 @@ int main(int argc, char **argv) {
 
 	dbus.register_object(NOTIFICATIONS_DBUS_PATH);
 	dbus.method_callback(notifications_dbus_method_cb, &dbus);
+
+	signal_conn = &dbus;
+	NotifyWindow::closed_callback = notification_closed;
 	//dbus.signal_callback(notifications_dbus_signal_cb, &dbus);
 	dbus.setup_listener_with_fltk();
 	server_running = true;
