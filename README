@@ -26,9 +26,14 @@ GCC 13 and 14), pkg-config and the development files of D-Bus, PCRE2, libstartup
 Xft, Xrandr, Xinerama, libpng, libjpeg, libXpm and, optionally, libcurl. The configuration step
 reports anything missing. The manuals are built only if asciidoc and tidy are installed.
 
-At run time EDE needs the labwc Wayland compositor and Xwayland: labwc manages the windows and
-EDE programs use the X11 backend of FLTK, running under Xwayland. 'tools/build-ede.sh --list-deps'
-prints the complete list of Debian packages.
+At run time EDE needs the labwc Wayland compositor (0.8 or newer, for the window rules in
+data/labwc/rc.xml) and Xwayland: labwc manages the windows and EDE programs use the X11 backend
+of FLTK, running under Xwayland. 'tools/build-ede.sh --list-deps' prints the complete list of
+Debian packages. Optional at run time: swaylock (screen lock), wireplumber or pulseaudio-utils
+(volume applet), pavucontrol (mixer) and dbus-user-session (notifications and tray icons).
+
+For the taskbar to list native Wayland windows, wayland-scanner and the wayland-client
+development files are needed at build time (libwayland-dev on Debian).
 
 Quick start on Debian 13
 ------------------------
@@ -63,6 +68,14 @@ In order to build and install EDE do the following steps:
 
      cmake --install build
 
+Debian package
+--------------
+
+'tools/make-deb.sh' builds edelib and EDE for the /opt/ede prefix and produces a .deb with the
+shared library dependencies filled in, a /usr/bin/startede-labwc link and an "EDE" entry for
+display managers (/usr/share/wayland-sessions/ede.desktop). The continuous integration builds
+the same package and keeps it as the "ede-deb" artifact of each run.
+
 Build options are given to the first cmake command as -DNAME=VALUE:
 
 - EDE_ENABLE_DEBUG (default OFF): turn on debugging support.
@@ -85,3 +98,31 @@ The labwc configuration (keyboard bindings, window rules and the EDE theme) is i
 PREFIX/etc/xdg/labwc; copy that directory to ~/.config/labwc to customize it. Preferred
 applications for ede-launch default to the Debian x-terminal-emulator and x-www-browser
 alternatives and can be changed in ~/.config/ede/ede-launch.conf.
+
+The keyboard layout comes from XKB_DEFAULT_LAYOUT (and the other XKB_DEFAULT_* variables) or,
+when that is not set, from /etc/default/keyboard.
+
+What works in the labwc session
+-------------------------------
+
+- desktop with icons and wallpaper (default settings in PREFIX/etc/xdg/ede/ede-desktop.conf);
+- panel: start menu, quick launch, taskbar (all windows, native Wayland ones included, when the
+  compositor offers wlr-foreign-toplevel-management), keyboard layout, volume (PipeWire or
+  PulseAudio), battery (UPower), CPU and memory monitors, clock, and a system tray that shows both
+  XEmbed icons and D-Bus StatusNotifierItem icons with their menus;
+- notifications (ede-notify-daemon, org.freedesktop.Notifications);
+- Logout from the start menu: ede-shutdown shows the logout dialog and ends labwc, or restarts /
+  shuts down the computer through systemd-logind; Screen Lock uses swaylock;
+- the configuration tools (ede-desktop-conf, ede-keyboard-conf, ede-launch...).
+
+evoke, the X11 session manager, is still used by the X11 session (startede); the labwc session
+does not run it.
+
+Development
+-----------
+
+The continuous integration (.github/workflows/ci.yml) builds edelib and EDE on Debian 13 with
+tools/build-ede.sh, runs the edelib tests and builds the Debian package. While edelib is a private
+repository it needs an EDELIB_TOKEN secret with read access to it. '.clang-tidy' holds the checks
+used to look for bugs; run them with run-clang-tidy on a build configured with
+-DCMAKE_EXPORT_COMPILE_COMMANDS=ON.
