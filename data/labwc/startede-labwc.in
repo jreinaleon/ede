@@ -18,6 +18,18 @@ if [ -z "$WLR_RENDERER" ] && command -v systemd-detect-virt >/dev/null 2>&1 &&
     export WLR_RENDERER=pixman
 fi
 
+# labwc takes the keyboard layout only from the XKB_DEFAULT_* variables (or
+# ~/.config/labwc/environment) and falls back to "us". Use the system layout
+# from /etc/default/keyboard (Debian, Ubuntu, Mint) when none is set.
+if [ -z "$XKB_DEFAULT_LAYOUT" ] && [ -r /etc/default/keyboard ]; then
+    XKBMODEL= XKBLAYOUT= XKBVARIANT= XKBOPTIONS=
+    . /etc/default/keyboard
+    [ -n "$XKBMODEL" ]   && export XKB_DEFAULT_MODEL="$XKBMODEL"
+    [ -n "$XKBLAYOUT" ]  && export XKB_DEFAULT_LAYOUT="$XKBLAYOUT"
+    [ -n "$XKBVARIANT" ] && export XKB_DEFAULT_VARIANT="$XKBVARIANT"
+    [ -n "$XKBOPTIONS" ] && export XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
+fi
+
 # With DISPLAY set, wlroots would start nested inside an X server
 unset DISPLAY WAYLAND_DISPLAY
 
