@@ -12,6 +12,6 @@ ede_panel_applet(pager SOURCES pager/Pager.cpp pager/PagerButton.cpp)
 ede_panel_applet(quick_launch SOURCES quick-launch/QuickLaunch.cpp)
 ede_panel_applet(start_menu SOURCES start-menu/StartMenu.cpp start-menu/XdgMenuReader.cpp
                                     start-menu/DesktopEntry.cpp start-menu/MenuRules.cpp)
-ede_panel_applet(system_tray SOURCES system-tray/Tray.cpp)
+ede_panel_applet(system_tray SOURCES system-tray/Tray.cpp system-tray/StatusNotifier.cpp LIBS ${_dbus})
 ede_panel_applet(taskbar SOURCES taskbar/TaskButton.cpp taskbar/Taskbar.cpp)
 ede_panel_applet(volume SOURCES volume/Volume.cpp)
