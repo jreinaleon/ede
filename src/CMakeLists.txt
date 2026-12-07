@@ -1,10 +1,28 @@
+# Core: text logic without windows (tested by tests/).
+add_library(glimmer_core STATIC
+  core/BuildCommand.cpp
+  core/FileText.cpp
+  core/Highlighter.cpp
+  core/IniFile.cpp
+  core/InsertText.cpp
+  core/Language.cpp
+  core/Paths.cpp
+  core/RegexConvert.cpp
+  core/Search.cpp
+  core/TextOps.cpp
+  core/Xml.cpp
+)
+target_include_directories(glimmer_core PUBLIC
+  "${CMAKE_CURRENT_SOURCE_DIR}/core" "${CMAKE_BINARY_DIR}")
+target_link_libraries(glimmer_core PUBLIC glimmer_fltk)
+target_compile_options(glimmer_core PRIVATE -Wall -Wextra)
+
 add_executable(ede-glimmer
   main.cpp
   EditorWidget.cpp
   EditorWindow.cpp
 )
-target_include_directories(ede-glimmer PRIVATE "${CMAKE_BINARY_DIR}")
-target_link_libraries(ede-glimmer PRIVATE glimmer_fltk)
+target_link_libraries(ede-glimmer PRIVATE glimmer_core)
 if(HAVE_EDELIB)
   target_link_libraries(ede-glimmer PRIVATE glimmer_edelib)
 endif()
