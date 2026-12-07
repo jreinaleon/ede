@@ -1,0 +1,23 @@
+# Checks used to look for bugs (plan point 9.1). Run with, for example:
+#   cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && run-clang-tidy -p build -quiet
+# Several clang-analyzer leak reports are FLTK widgets owned by their parent group.
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-reserved-identifier,
+  -bugprone-macro-parentheses,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-branch-clone,
+  -bugprone-assignment-in-if-condition,
+  -bugprone-suspicious-include,
+  -bugprone-signed-char-misuse,
+  -bugprone-switch-missing-default-case,
+  -bugprone-multi-level-implicit-pointer-conversion,
+  -bugprone-casting-through-void,
+  -bugprone-not-null-terminated-result,
+  -clang-analyzer-security.insecureAPI.*,
+  -clang-analyzer-optin.*
+HeaderFilterRegex: ''
