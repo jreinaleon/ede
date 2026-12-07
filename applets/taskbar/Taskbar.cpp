@@ -25,6 +25,7 @@
 
 #include "TaskButton.h"
 #include "Taskbar.h"
+#include "WaylandToplevels.h"
 
 #define DEFAULT_CHILD_W 175
 #define DEFAULT_SPACING 5
@@ -111,12 +112,64 @@ Taskbar::Taskbar() : Fl_Group(0, 0, 40, 25), curr_active(NULL), prev_active(NULL
 
 	current_workspace = netwm_workspace_get_current();
 
+	/* in a Wayland session list every window, native or XWayland, from the compositor */
+	wayland_mode = wl_toplevels_start(this);
+	if(wayland_mode)
+		return;
+
 	update_task_buttons();
 	netwm_callback_add(net_event_cb, this);
 }
 
 Taskbar::~Taskbar() {
+	if(wayland_mode) {
+		wl_toplevels_stop();
+		return;
+	}
+
 	netwm_callback_remove(net_event_cb);
+}
+
+TaskButton *Taskbar::add_toplevel_button(void *toplevel) {
+	TaskButton *b = new TaskButton(0, 0, DEFAULT_CHILD_W, 25);
+	b->set_toplevel(toplevel);
+	b->set_workspace(ALL_WORKSPACES);
+	b->callback((Fl_Callback*)button_cb, this);
+	add(b);
+
+	layout_children();
+	panel_redraw();
+	return b;
+}
+
+void Taskbar::remove_toplevel_button(TaskButton *b) {
+	if(curr_active == b) curr_active = NULL;
+	if(prev_active == b) prev_active = NULL;
+
+	remove(b);
+	/* may be called from inside the button's own callback (close from its menu) */
+	Fl::delete_widget(b);
+
+	layout_children();
+	panel_redraw();
+}
+
+void Taskbar::toplevel_state_changed(TaskButton *b, bool activated) {
+	if(activated) {
+		if(curr_active != b) {
+			prev_active = curr_active;
+			curr_active = b;
+		}
+	} else if(curr_active == b) {
+		curr_active = NULL;
+	}
+
+	for(int i = 0; i < children(); i++) {
+		TaskButton *o = (TaskButton*)child(i);
+		o->box(o == curr_active ? FL_DOWN_BOX : FL_UP_BOX);
+	}
+
+	redraw();
 }
 
 void Taskbar::update_task_buttons(void) {
@@ -300,6 +353,15 @@ void Taskbar::update_active_button(bool do_redraw, int xid) {
 
 void Taskbar::activate_window(TaskButton *b) {
 	E_RETURN_IF_FAIL(b != NULL);
+
+	if(b->get_toplevel()) {
+		/* clicking the active window minimizes it, like below; the compositor reports the new states */
+		if(b == curr_active && !wl_toplevel_is_minimized(b->get_toplevel()))
+			wl_toplevel_minimize(b->get_toplevel());
+		else
+			wl_toplevel_activate(b->get_toplevel());
+		return;
+	}
 
 	Window xid = b->get_window_xid();
 
