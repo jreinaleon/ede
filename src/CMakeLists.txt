@@ -21,12 +21,29 @@ if(HAVE_PCRE2)
 endif()
 target_compile_options(glimmer_core PRIVATE -Wall -Wextra)
 
-add_executable(ede-glimmer
-  main.cpp
-  EditorWidget.cpp
-  EditorWindow.cpp
+# User interface.
+add_library(glimmer_ui STATIC
+  ui/App.cpp
+  ui/Dialogs.cpp
+  ui/Document.cpp
+  ui/EditorWidget.cpp
+  ui/EditorWindow.cpp
+  ui/EditorWindowEdit.cpp
+  ui/EditorWindowTools.cpp
+  ui/FindBar.cpp
+  ui/OutputPanel.cpp
+  ui/Printer.cpp
+  ui/Process.cpp
+  ui/Scripts.cpp
+  ui/Settings.cpp
+  ui/Theme.cpp
 )
-target_link_libraries(ede-glimmer PRIVATE glimmer_core)
+target_include_directories(glimmer_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/ui")
+target_link_libraries(glimmer_ui PUBLIC glimmer_core)
+target_compile_options(glimmer_ui PRIVATE -Wall -Wextra)
+
+add_executable(ede-glimmer main.cpp)
+target_link_libraries(ede-glimmer PRIVATE glimmer_ui)
 if(HAVE_EDELIB)
   target_link_libraries(ede-glimmer PRIVATE glimmer_edelib)
 endif()
