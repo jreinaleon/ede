@@ -542,7 +542,11 @@ int Panel::handle(int e) {
 			return 1;
 
 		case FL_KEYBOARD:
-			/* do not quit on Esc key */
+		case FL_SHORTCUT:
+			/*
+			 * do not quit on Esc key; FLTK sends an unused Esc as FL_SHORTCUT and then closes the
+			 * window, which ended the whole panel when Esc was pressed with the panel focused
+			 */
 			if(Fl::event_key() == FL_Escape)
 				return 1;
 			/* fallthrough */
