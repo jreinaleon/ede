@@ -14,7 +14,7 @@
 set -euo pipefail
 
 DEPS=(
-  build-essential cmake ninja-build pkg-config git
+  build-essential cmake ninja-build pkg-config git dpkg-dev
   labwc xwayland x11-utils xterm swaylock
   libfltk1.4-dev libdbus-1-dev libpcre2-dev
   libx11-dev libxext-dev libxfixes-dev libxft-dev libxinerama-dev

@@ -57,3 +57,15 @@ jobs:
           test -f /tmp/ede-prefix/etc/xdg/ede/ede-desktop.conf
           echo "programs: $(ls /tmp/ede-prefix/bin | wc -l)"
           echo "files: $(find /tmp/ede-prefix -type f | wc -l)"
+
+      - name: Build the Debian package
+        env:
+          HOME: /tmp/ci-home
+        run: |
+          mkdir -p "$HOME" deb
+          EDELIB_SRC=$PWD/edelib-2.1 BUILD_DIR=$PWD/build-deb ede-2.1/tools/make-deb.sh --out deb
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ede-deb
+          path: deb/*.deb
