@@ -25,20 +25,15 @@
 #include <edelib/StrUtil.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
-#include <edelib/Run.h>
 
 #include <FL/Fl.H>
-
-#if EDELIB_HAVE_DBUS
-#include <edelib/EdbusMessage.h>
-#include <edelib/EdbusConnection.h>
-#endif
 
 #include "EvokeService.h"
 #include "Splash.h"
 #include "Logout.h"
 #include "Xsm.h"
 #include "Xshutdown.h"
+#include "SystemPower.h"
 
 EDELIB_NS_USING(Config)
 EDELIB_NS_USING(Resource)
@@ -46,35 +41,14 @@ EDELIB_NS_USING(RES_SYS_ONLY)
 EDELIB_NS_USING(file_remove)
 EDELIB_NS_USING(file_test)
 EDELIB_NS_USING(str_trim)
-EDELIB_NS_USING(run_sync)
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(ask)
 EDELIB_NS_USING(FILE_TEST_IS_REGULAR)
-
-#if EDELIB_HAVE_DBUS
-EDELIB_NS_USING(EdbusMessage)
-EDELIB_NS_USING(EdbusConnection)
-EDELIB_NS_USING(EdbusError)
-EDELIB_NS_USING(EDBUS_SESSION)
-EDELIB_NS_USING(EDBUS_SYSTEM)
-#endif
 
 #ifdef USE_LOCAL_CONFIG
 # define CONFIG_GET_STRVAL(object, section, key, buff) object.get(section, key, buff, sizeof(buff))
 #else
 # define CONFIG_GET_STRVAL(object, section, key, buff) object.get(section, key, buff, sizeof(buff), RES_SYS_ONLY)
-#endif
-
-/* stolen from xfce's xfsm-shutdown-helper */
-#if defined(__DragonFly__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__)
-# define POWEROFF_CMD  "/sbin/shutdown -p now"
-# define REBOOT_CMD    "/sbin/shutdown -r now"
-#elif defined(sun) || defined(__sun)
-# define POWEROFF_CMD  "/usr/sbin/shutdown -i 5 -g 0 -y"
-# define REBOOT_CMD    "/usr/sbin/shutdown -i 6 -g 0 -y"
-#else
-# define POWEROFF_CMD  "/sbin/shutdown -h now"
-# define REBOOT_CMD    "/sbin/shutdown -r now"
 #endif
 
 static Atom XA_EDE_EVOKE_SHUTDOWN_ALL;
@@ -95,92 +69,6 @@ static int get_int_property_value(Atom at) {
 	ret = int(*(long*)prop);
 	XFree(prop);
 	return ret;
-}
-
-static void send_dbus_ede_quit(void) {
-#ifdef EDELIB_HAVE_DBUS
-	EdbusConnection c;
-	E_RETURN_IF_FAIL(c.connect(EDBUS_SESSION));
-
-	EdbusMessage msg;
-	msg.create_signal("/org/equinoxproject/Shutdown", "org.equinoxproject.Shutdown", "Shutdown");
-	c.send(msg);
-#endif
-}
-
-#define CONSOLEKIT_SERVICE   "org.freedesktop.ConsoleKit"
-#define CONSOLEKIT_PATH      "/org/freedesktop/ConsoleKit/Manager"
-#define CONSOLEKIT_INTERFACE "org.freedesktop.ConsoleKit.Manager"
-
-static bool do_shutdown_or_restart(bool restart, void (*x_shutdown_func)(void)) {
-	const char *action;
-	int r = 1;
-
-#ifdef EDELIB_HAVE_DBUS
-	const char *can_do_action;
-
-	EdbusConnection c;
-	if(!c.connect(EDBUS_SYSTEM)) {
-		alert(_("Unable to connect to DBus daemon. Make sure system DBus daemon is running and have permissions to access it"));
-		return false;
-	}
-
-	/* determine what to check first; ConsoleKit shutdown action calls 'Stop' */
-	can_do_action = restart ? "CanRestart" : "CanStop";
-	action        = restart ? "Restart" : "Stop";
-
-	EdbusMessage msg, ret;
-	msg.create_method_call(CONSOLEKIT_SERVICE,
-						   CONSOLEKIT_PATH,
-						   CONSOLEKIT_INTERFACE,
-						   can_do_action);
-
-	if(!c.send_with_reply_and_block(msg, 100, ret)) {
-		EdbusError *err = c.error();
-		alert(_("Unable to communicate with DBus properly. Got '%s' (%s)"), err->name(), err->message());
-		return false;
-	}
-
-	if(ret.size() != 1) {
-		alert(_("Bad reply size. Expected '1' element, but got '%i' instead"), ret.size());
-		return false;
-	}
-
-	EdbusMessage::iterator it = ret.begin();
-	if(it->is_bool() && it->to_bool() == true) {
-		/* first close all X children */
-		x_shutdown_func();
-
-		/* call action */
-		msg.create_method_call(CONSOLEKIT_SERVICE,
-							   CONSOLEKIT_PATH,
-							   CONSOLEKIT_INTERFACE,
-							   action);
-		c.send(msg);
-		return true;
-	}
-
-	r = ask(_("You are not allowed to execute this command. Please consult ConsoleKit documentation on how to allow privileged actions. "
-			  "Would you like to try to execute system commands?"));
-#endif /* EDELIB_HAVE_DBUS */
-
-	/* try to do things manually */
-	if(!r) return false;
-	action = _("restart");
-
-	if(restart) {
-		r = run_sync(REBOOT_CMD);
-	} else {
-		r = run_sync(POWEROFF_CMD);
-		action = _("shutdown");
-	}
-
-	if(r) {
-		alert(_("Unable to %s the computer. Probably you do not have enough permissions to do that"), action);
-		return false;
-	}
-
-	return true;
 }
 
 EvokeService::EvokeService() : lock_name(NULL), xsm(NULL), is_running(false) { 
@@ -340,14 +228,14 @@ int EvokeService::handle(const XEvent* xev) {
 			if(ret == LOGOUT_RET_CANCEL)
 				return 1;
 
-			send_dbus_ede_quit();
+			send_ede_quit_signal();
 
 			switch(ret) {
 				case LOGOUT_RET_RESTART:
-					if(!do_shutdown_or_restart(true, x_shutdown)) return 1;
+					if(!system_power_action(true, x_shutdown)) return 1;
 					break;
 				case LOGOUT_RET_SHUTDOWN:
-					if(!do_shutdown_or_restart(false, x_shutdown)) return 1;
+					if(!system_power_action(false, x_shutdown)) return 1;
 					break;
 				case LOGOUT_RET_LOGOUT:
 				default:
