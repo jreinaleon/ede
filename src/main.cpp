@@ -2,9 +2,12 @@
 
 #include "App.h"
 #include "EditorWindow.h"
+#include "Paths.h"
 #include "config.h"
 
 #include <FL/Fl.H>
+#include <FL/Fl_PNG_Image.H>
+#include <FL/Fl_Window.H>
 
 #if HAVE_EDELIB
 #include <edelib/Version.h>
@@ -141,6 +144,13 @@ int main(int argc, char **argv) {
 
     glimmer::App &app = glimmer::App::instance();
     app.init();
+    for (const auto &dir : glimmer::data_dirs("icons")) {
+        Fl_PNG_Image icon((dir + "/ede-glimmer-48.png").c_str());
+        if (icon.w() > 0) {
+            Fl_Window::default_icon(&icon);  // FLTK keeps a copy
+            break;
+        }
+    }
     for (const auto &e : app.language_errors())
         std::fprintf(stderr, "ede-glimmer: %s\n", e.c_str());
 

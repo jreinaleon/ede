@@ -1,5 +1,7 @@
 #include "App.h"
 
+#include "EdeIntegration.h"
+
 #include "EditorWindow.h"
 #include "Paths.h"
 
@@ -23,6 +25,12 @@ App &App::instance() {
 void App::init() {
     ini_.load(config_file());
     settings_.load(ini_);
+    // Without a terminal of its own, use the one EDE prefers.
+    if (!ini_.has("general", "terminal")) {
+        std::string t = ede_preferred_terminal();
+        if (!t.empty())
+            settings_.terminal = t;
+    }
     reload_languages();
     rebuild_style_table();
     load_recent();

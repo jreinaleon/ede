@@ -119,7 +119,8 @@ void EditorWindow::cmd_insert_color() {
 }
 
 void EditorWindow::run_tool(const std::string &command, const std::string &stdin_text,
-                            std::function<void(int, const std::string &, const std::string &)> done) {
+                            std::function<void(int, const std::string &, const std::string &)> done,
+                            const std::string &label) {
     if (tool_process_ && tool_process_->running()) {
         flash("Another command is still running", true);
         return;
@@ -157,7 +158,7 @@ void EditorWindow::run_tool(const std::string &command, const std::string &stdin
         fl_alert("Could not run the command.");
         return;
     }
-    flash("Running: " + command);
+    flash("Running: " + (label.empty() ? command : label));
 }
 
 void EditorWindow::cmd_filter(bool shell_output) {
@@ -258,7 +259,7 @@ void EditorWindow::cmd_man_page() {
         update_tab_label(p);
         update_title();
         p->editor->go_to(0);
-    });
+    }, "man " + topic);
 }
 
 // ---------------------------------------------------------------------
@@ -424,7 +425,8 @@ void EditorWindow::cmd_run_script(const std::string &path) {
             cur->editor->show_insert_position();
             cur->editor->update_cursor_state(true);
         }
-    });
+        flash("Done: " + info.title);
+    }, "script " + info.title);
 }
 
 void EditorWindow::cmd_open_scripts_folder() {

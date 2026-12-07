@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=ede-glimmer
+GenericName=Code Editor
+Comment=Edit source code with syntax highlighting and build it
+Exec=ede-glimmer %F
+Icon=ede-glimmer
+Terminal=false
+Categories=Development;TextEditor;
+Keywords=editor;code;programming;glimmer;
+MimeType=text/plain;text/x-csrc;text/x-chdr;text/x-c++src;text/x-c++hdr;text/x-python;text/x-shellscript;text/x-makefile;text/x-cmake;text/x-java;text/javascript;text/x-perl;text/x-ruby;text/x-php;text/x-tex;text/x-sql;text/x-lua;text/x-go;text/rust;text/x-diff;text/x-patch;text/markdown;text/html;text/css;application/xml;application/json;text/x-yaml;text/x-gettext-translation;
+StartupNotify=true

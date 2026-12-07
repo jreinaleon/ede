@@ -26,6 +26,7 @@ add_library(glimmer_ui STATIC
   ui/App.cpp
   ui/Dialogs.cpp
   ui/Document.cpp
+  ui/EdeIntegration.cpp
   ui/EditorWidget.cpp
   ui/EditorWindow.cpp
   ui/EditorWindowEdit.cpp
@@ -40,13 +41,13 @@ add_library(glimmer_ui STATIC
 )
 target_include_directories(glimmer_ui PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/ui")
 target_link_libraries(glimmer_ui PUBLIC glimmer_core)
+if(HAVE_EDELIB)
+  target_link_libraries(glimmer_ui PUBLIC glimmer_edelib)
+endif()
 target_compile_options(glimmer_ui PRIVATE -Wall -Wextra)
 
 add_executable(ede-glimmer main.cpp)
 target_link_libraries(ede-glimmer PRIVATE glimmer_ui)
-if(HAVE_EDELIB)
-  target_link_libraries(ede-glimmer PRIVATE glimmer_edelib)
-endif()
 target_compile_options(ede-glimmer PRIVATE -Wall -Wextra)
 
 install(TARGETS ede-glimmer RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

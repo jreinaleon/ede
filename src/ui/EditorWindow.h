@@ -167,7 +167,8 @@ private:
     void cmd_open_scripts_folder();
     void run_tool(const std::string &command, const std::string &stdin_text,
                   std::function<void(int status, const std::string &out,
-                                     const std::string &err)> done);
+                                     const std::string &err)> done,
+                  const std::string &label = {});
     void goto_output_location(const std::string &file, int line, int column,
                               const std::string &dir);
     void show_output(bool on);
