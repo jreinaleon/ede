@@ -1,5 +1,7 @@
 add_executable(ede-glimmer
   main.cpp
+  EditorWidget.cpp
+  EditorWindow.cpp
 )
 target_include_directories(ede-glimmer PRIVATE "${CMAKE_BINARY_DIR}")
 target_link_libraries(ede-glimmer PRIVATE glimmer_fltk)

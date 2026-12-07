@@ -1,12 +1,9 @@
 // ede-glimmer: code editor for EDE, inspired by Glimmer.
-// 1.1 skeleton: --version and a bare editor window.
 
+#include "EditorWindow.h"
 #include "config.h"
 
 #include <FL/Fl.H>
-#include <FL/Fl_Double_Window.H>
-#include <FL/Fl_Text_Buffer.H>
-#include <FL/Fl_Text_Editor.H>
 
 #if HAVE_EDELIB
 #include <edelib/Version.h>
@@ -34,13 +31,7 @@ int main(int argc, char **argv) {
         }
     }
 
-    Fl_Double_Window win(800, 600, "ede-glimmer");
-    Fl_Text_Buffer buf;
-    Fl_Text_Editor editor(0, 0, win.w(), win.h());
-    editor.buffer(&buf);
-    editor.textfont(FL_COURIER);
-    win.resizable(editor);
-    win.end();
+    EditorWindow win(800, 600);
     win.show(argc, argv);
     return Fl::run();
 }
