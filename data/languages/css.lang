@@ -1,0 +1,73 @@
+<glimmer-definition>
+   <settings>
+      <language>CSS</language>
+      <block-comment-start>/*</block-comment-start>
+      <block-comment-end>*/</block-comment-end>
+      <indent-after>{[ \t]*$</indent-after>
+   </settings>
+
+   <mime-types>
+      <extension>css</extension>
+      <extension>scss</extension>
+      <extension>less</extension>
+   </mime-types>
+
+   <syntax-items>
+      <syntax-item>
+         <name>comment</name>
+         <start-regex>/\*</start-regex>
+         <end-regex>\*/</end-regex>
+         <style>comment</style>
+      </syntax-item>
+      <syntax-item>
+         <name>string</name>
+         <start-regex>&quot;</start-regex>
+         <end-regex>\(\\.\|[^\\&quot;\n]\)*\(&quot;\|\n\)</end-regex>
+         <style>string</style>
+      </syntax-item>
+      <syntax-item>
+         <name>string1</name>
+         <start-regex>'</start-regex>
+         <end-regex>\(\\.\|[^\\'\n]\)*\('\|\n\)</end-regex>
+         <style>string</style>
+      </syntax-item>
+   </syntax-items>
+
+   <pattern-items>
+      <pattern-item>
+         <name>at-rules</name>
+         <regex>@[a-zA-Z-]+</regex>
+         <style>preprocessor</style>
+      </pattern-item>
+      <pattern-item>
+         <name>properties</name>
+         <regex>\b[a-z-]+[ \t]*:</regex>
+         <style>data_type</style>
+      </pattern-item>
+      <pattern-item>
+         <name>colors</name>
+         <regex>#[0-9a-fA-F]\{3,8\}\b</regex>
+         <style>hexadecimal</style>
+      </pattern-item>
+      <pattern-item>
+         <name>numbers</name>
+         <regex>-?\b[0-9]+\(\.[0-9]+\)?\(px\|em\|rem\|%\|pt\|vh\|vw\|s\|ms\|deg\)?</regex>
+         <style>decimal</style>
+      </pattern-item>
+      <pattern-item>
+         <name>important</name>
+         <regex>!important</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>selectors</name>
+         <regex>[.#][a-zA-Z_-][a-zA-Z0-9_-]*</regex>
+         <style>function</style>
+      </pattern-item>
+      <pattern-item>
+         <name>punctuation</name>
+         <regex>[{};]</regex>
+         <style>punctuation</style>
+      </pattern-item>
+   </pattern-items>
+</glimmer-definition>

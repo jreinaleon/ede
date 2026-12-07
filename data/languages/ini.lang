@@ -1,0 +1,39 @@
+<glimmer-definition>
+   <settings>
+      <language>INI / Desktop Entry</language>
+      <line-comment>#</line-comment>
+   </settings>
+
+   <mime-types>
+      <extension>ini</extension>
+      <extension>desktop</extension>
+      <extension>conf</extension>
+      <extension>cfg</extension>
+      <extension>service</extension>
+      <extension>theme</extension>
+      <extension>directory</extension>
+   </mime-types>
+
+   <pattern-items>
+      <pattern-item>
+         <name>comments</name>
+         <regex>^[ \t]*[#;].*$</regex>
+         <style>comment</style>
+      </pattern-item>
+      <pattern-item>
+         <name>groups</name>
+         <regex>^[ \t]*\[[^]\n]*\]</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>keys</name>
+         <regex>^[ \t]*[^=#;\n[][^=\n]*=</regex>
+         <style>data_type</style>
+      </pattern-item>
+      <pattern-item>
+         <name>constants</name>
+         <regex>\b\(true\|false\|yes\|no\|on\|off\)\b</regex>
+         <style>decimal</style>
+      </pattern-item>
+   </pattern-items>
+</glimmer-definition>

@@ -1,0 +1,87 @@
+<glimmer-definition>
+   <settings>
+      <language>Rust</language>
+      <compiler>rustc -g &quot;%f&quot;</compiler>
+      <debugger>%term% rust-gdb &quot;./%n&quot;</debugger>
+      <execution>%term% &quot;./%n&quot;</execution>
+      <use-spaces>1</use-spaces>
+      <tab-stop>4</tab-stop>
+      <line-comment>//</line-comment>
+      <block-comment-start>/*</block-comment-start>
+      <block-comment-end>*/</block-comment-end>
+      <indent-after>{[ \t]*$</indent-after>
+   </settings>
+
+   <mime-types>
+      <extension>rs</extension>
+   </mime-types>
+
+   <syntax-items>
+      <syntax-item>
+         <name>comment</name>
+         <start-regex>//</start-regex>
+         <end-regex>\n</end-regex>
+         <style>comment</style>
+      </syntax-item>
+      <syntax-item>
+         <name>block-comment</name>
+         <start-regex>/\*</start-regex>
+         <end-regex>\*/</end-regex>
+         <style>comment</style>
+      </syntax-item>
+      <syntax-item>
+         <name>string</name>
+         <start-regex>&quot;</start-regex>
+         <end-regex>\(\\.\|[^\\&quot;]\)*&quot;</end-regex>
+         <style>string</style>
+      </syntax-item>
+   </syntax-items>
+
+   <pattern-items>
+      <pattern-item>
+         <name>chars</name>
+         <regex>'\(\\.\|[^\\'\n]\)'</regex>
+         <style>character</style>
+      </pattern-item>
+      <pattern-item>
+         <name>lifetimes</name>
+         <regex>'[a-z_][a-z0-9_]*\b</regex>
+         <style>variable</style>
+      </pattern-item>
+      <pattern-item>
+         <name>attributes</name>
+         <regex>#!?\[[^]\n]*\]</regex>
+         <style>preprocessor</style>
+      </pattern-item>
+      <pattern-item>
+         <name>macros</name>
+         <regex>\b[a-z_][a-z0-9_]*!</regex>
+         <style>function</style>
+      </pattern-item>
+      <pattern-item>
+         <name>keywords</name>
+         <regex>\b\(as\|async\|await\|break\|const\|continue\|crate\|dyn\|else\|enum\|extern\|fn\|for\|if\|impl\|in\|let\|loop\|match\|mod\|move\|mut\|pub\|ref\|return\|self\|Self\|static\|struct\|super\|trait\|type\|unsafe\|use\|where\|while\)\b</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>types</name>
+         <regex>\b\(bool\|char\|f32\|f64\|i8\|i16\|i32\|i64\|i128\|isize\|str\|u8\|u16\|u32\|u64\|u128\|usize\|String\|Vec\|Option\|Result\|Box\)\b</regex>
+         <style>data_type</style>
+      </pattern-item>
+      <pattern-item>
+         <name>constants</name>
+         <regex>\b\(true\|false\|None\|Some\|Ok\|Err\)\b</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>numbers</name>
+         <regex>\b[0-9][0-9_]*\(\.[0-9_]+\)?\([eE][-+]?[0-9]+\)?\b</regex>
+         <style>decimal</style>
+      </pattern-item>
+      <pattern-item>
+         <name>hex</name>
+         <regex>\b0[xX][0-9a-fA-F_]+\b</regex>
+         <style>hexadecimal</style>
+      </pattern-item>
+   </pattern-items>
+</glimmer-definition>

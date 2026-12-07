@@ -1,0 +1,76 @@
+<glimmer-definition>
+   <settings>
+      <language>Lua</language>
+      <compiler>luac -p &quot;%f&quot;</compiler>
+      <execution>%term% lua &quot;%f&quot;</execution>
+      <line-comment>--</line-comment>
+      <block-comment-start>--[[</block-comment-start>
+      <block-comment-end>]]</block-comment-end>
+      <indent-after>\(\bthen\|\bdo\|\bfunction\b.*)\|\brepeat\|{\)[ \t]*$</indent-after>
+   </settings>
+
+   <mime-types>
+      <extension>lua</extension>
+   </mime-types>
+
+   <syntax-items>
+      <syntax-item>
+         <name>block-comment</name>
+         <start-regex>--\[\[</start-regex>
+         <end-regex>\]\]</end-regex>
+         <style>comment</style>
+      </syntax-item>
+      <syntax-item>
+         <name>comment</name>
+         <start-regex>--</start-regex>
+         <end-regex>\n</end-regex>
+         <style>comment</style>
+      </syntax-item>
+      <syntax-item>
+         <name>string</name>
+         <start-regex>&quot;</start-regex>
+         <end-regex>\(\\.\|[^\\&quot;\n]\)*\(&quot;\|\n\)</end-regex>
+         <style>string</style>
+      </syntax-item>
+      <syntax-item>
+         <name>string1</name>
+         <start-regex>'</start-regex>
+         <end-regex>\(\\.\|[^\\'\n]\)*\('\|\n\)</end-regex>
+         <style>string</style>
+      </syntax-item>
+      <syntax-item>
+         <name>long-string</name>
+         <start-regex>\[\[</start-regex>
+         <end-regex>\]\]</end-regex>
+         <style>string</style>
+      </syntax-item>
+   </syntax-items>
+
+   <pattern-items>
+      <pattern-item>
+         <name>keywords</name>
+         <regex>\b\(and\|break\|do\|else\|elseif\|end\|for\|function\|goto\|if\|in\|local\|not\|or\|repeat\|return\|then\|until\|while\)\b</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>constants</name>
+         <regex>\b\(true\|false\|nil\)\b</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>builtins</name>
+         <regex>\b\(assert\|error\|ipairs\|next\|pairs\|pcall\|print\|require\|select\|setmetatable\|getmetatable\|tonumber\|tostring\|type\|unpack\|xpcall\)\b</regex>
+         <style>function</style>
+      </pattern-item>
+      <pattern-item>
+         <name>numbers</name>
+         <regex>\b[0-9][0-9_]*\(\.[0-9_]+\)?\([eE][-+]?[0-9]+\)?\b</regex>
+         <style>decimal</style>
+      </pattern-item>
+      <pattern-item>
+         <name>hex</name>
+         <regex>\b0[xX][0-9a-fA-F_]+\b</regex>
+         <style>hexadecimal</style>
+      </pattern-item>
+   </pattern-items>
+</glimmer-definition>

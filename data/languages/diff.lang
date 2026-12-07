@@ -1,0 +1,39 @@
+<glimmer-definition>
+   <settings>
+      <language>Diff</language>
+   </settings>
+
+   <mime-types>
+      <extension>diff</extension>
+      <extension>patch</extension>
+      <extension>rej</extension>
+   </mime-types>
+
+   <pattern-items>
+      <pattern-item>
+         <name>header</name>
+         <regex>^\(diff\|index\|---\|+++\|new file\|deleted file\|similarity\|rename\) .*$</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>hunk</name>
+         <regex>^@@.*$</regex>
+         <style>preprocessor</style>
+      </pattern-item>
+      <pattern-item>
+         <name>added</name>
+         <regex>^+.*$</regex>
+         <style>string</style>
+      </pattern-item>
+      <pattern-item>
+         <name>removed</name>
+         <regex>^-.*$</regex>
+         <style>comment</style>
+      </pattern-item>
+      <pattern-item>
+         <name>changed</name>
+         <regex>^!.*$</regex>
+         <style>function</style>
+      </pattern-item>
+   </pattern-items>
+</glimmer-definition>

@@ -1,0 +1,72 @@
+<glimmer-definition>
+   <settings>
+      <language>Markdown</language>
+      <execution>xdg-open &quot;%f&quot;</execution>
+      <block-comment-start>&lt;!--</block-comment-start>
+      <block-comment-end>--&gt;</block-comment-end>
+   </settings>
+
+   <mime-types>
+      <extension>md</extension>
+      <extension>markdown</extension>
+      <extension>mkd</extension>
+   </mime-types>
+
+   <syntax-items>
+      <syntax-item>
+         <name>code-block</name>
+         <start-regex>^```</start-regex>
+         <end-regex>^```</end-regex>
+         <style>string</style>
+      </syntax-item>
+      <syntax-item>
+         <name>html-comment</name>
+         <start-regex>&lt;!--</start-regex>
+         <end-regex>--&gt;</end-regex>
+         <style>comment</style>
+      </syntax-item>
+   </syntax-items>
+
+   <pattern-items>
+      <pattern-item>
+         <name>headings</name>
+         <regex>^#+[ \t].*$</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>setext</name>
+         <regex>^\(=+\|-+\)[ \t]*$</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>code</name>
+         <regex>`[^`\n]+`</regex>
+         <style>string</style>
+      </pattern-item>
+      <pattern-item>
+         <name>bold</name>
+         <regex>\*\*[^*\n]+\*\*\|__[^_\n]+__</regex>
+         <style>data_type</style>
+      </pattern-item>
+      <pattern-item>
+         <name>italic</name>
+         <regex>\*[^*\n]+\*\|\b_[^_\n]+_\b</regex>
+         <style>function</style>
+      </pattern-item>
+      <pattern-item>
+         <name>links</name>
+         <regex>!?\[[^]\n]*\]([^)\n]*)</regex>
+         <style>variable</style>
+      </pattern-item>
+      <pattern-item>
+         <name>lists</name>
+         <regex>^[ \t]*\([-*+]\|[0-9]+\.\)[ \t]</regex>
+         <style>operator</style>
+      </pattern-item>
+      <pattern-item>
+         <name>quotes</name>
+         <regex>^[ \t]*&gt;.*$</regex>
+         <style>comment</style>
+      </pattern-item>
+   </pattern-items>
+</glimmer-definition>
