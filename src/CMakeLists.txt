@@ -7,6 +7,7 @@ add_library(glimmer_core STATIC
   core/InsertText.cpp
   core/Language.cpp
   core/Paths.cpp
+  core/Regex.cpp
   core/RegexConvert.cpp
   core/Search.cpp
   core/TextOps.cpp
@@ -15,6 +16,9 @@ add_library(glimmer_core STATIC
 target_include_directories(glimmer_core PUBLIC
   "${CMAKE_CURRENT_SOURCE_DIR}/core" "${CMAKE_BINARY_DIR}")
 target_link_libraries(glimmer_core PUBLIC glimmer_fltk)
+if(HAVE_PCRE2)
+  target_link_libraries(glimmer_core PUBLIC glimmer_pcre2)
+endif()
 target_compile_options(glimmer_core PRIVATE -Wall -Wextra)
 
 add_executable(ede-glimmer

@@ -3,7 +3,8 @@
 
 #include <memory>
 #include <optional>
-#include <regex>
+#include "Regex.h"
+
 #include <string>
 #include <vector>
 
@@ -39,21 +40,27 @@ const char *style_name(Style s);
 
 struct SyntaxItem {
     std::string name;
-    std::regex start;
-    std::regex end;
+    Regex start;
+    Regex end;
     Style style = Style::Default;
 };
 
 struct PatternItem {
     std::string name;
-    std::regex regex;
+    Regex regex;
     Style style = Style::Default;
+    // Fast path for word lists ("\\b\\(if\\|else\\)\\b"): the words, sorted,
+    // searched without the regex engine. Empty for other patterns.
+    std::vector<std::string> words;
 };
+
+// The words of a Glimmer word-list pattern, or an empty list.
+std::vector<std::string> word_list_of(const std::string &glimmer_regex);
 
 struct EmbeddedItem {
     std::string name;
-    std::regex outside;
-    std::regex inside;
+    Regex outside;
+    Regex inside;
     Style style = Style::Default;
 };
 
@@ -81,7 +88,7 @@ struct LanguageDef {
     std::string block_comment_end;    // e.g. "*/"
 
     // Extra indentation after a line matching this (e.g. "\{\s*$").
-    std::optional<std::regex> indent_after;
+    std::optional<Regex> indent_after;
     std::string indent_after_source;
 
     std::vector<SyntaxItem> syntax_items;
@@ -97,8 +104,8 @@ struct LanguageDef {
 std::unique_ptr<LanguageDef> load_language(const std::string &path,
                                            std::string *error = nullptr);
 
-// Compile a Glimmer regular expression; throws std::regex_error.
-std::regex compile_glimmer_regex(const std::string &re);
+// Compile a Glimmer regular expression; throws RegexError.
+Regex compile_glimmer_regex(const std::string &re);
 
 class LanguageManager {
 public:

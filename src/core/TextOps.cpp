@@ -248,7 +248,7 @@ bool toggle_comment(Fl_Text_Buffer *buf, int &start, int &end,
 }
 
 int matching_bracket(Fl_Text_Buffer *buf, Fl_Text_Buffer *style, int pos,
-                     int *bracket_pos) {
+                     int *bracket_pos, int limit) {
     static const char open[] = "([{";
     static const char close[] = ")]}";
     int len = buf->length();
@@ -282,7 +282,8 @@ int matching_bracket(Fl_Text_Buffer *buf, Fl_Text_Buffer *style, int pos,
     int my_style = base_at(at);
     int depth = 0;
     int step = is_open ? 1 : -1;
-    for (int p = at; p >= 0 && p < len; p += step) {
+    int stop = is_open ? (limit < len - at ? at + limit : len) : (at - limit > 0 ? at - limit : -1);
+    for (int p = at; p >= 0 && p < len && p != stop; p += step) {
         char c = char(buf->byte_at(p));
         if (c != open[kind] && c != close[kind])
             continue;
@@ -299,17 +300,12 @@ int matching_bracket(Fl_Text_Buffer *buf, Fl_Text_Buffer *style, int pos,
 }
 
 std::string newline_indent(const std::string &before_cursor, const IndentSettings &s,
-                           const std::optional<std::regex> &indent_after) {
+                           const std::optional<Regex> &indent_after) {
     std::string out = "\n";
     size_t i = indent_len(before_cursor);
     out += before_cursor.substr(0, i);
-    if (indent_after && !before_cursor.empty()) {
-        try {
-            if (std::regex_search(before_cursor, *indent_after))
-                out += s.unit();
-        } catch (const std::regex_error &) {
-        }
-    }
+    if (indent_after && !before_cursor.empty() && indent_after->search(before_cursor))
+        out += s.unit();
     return out;
 }
 

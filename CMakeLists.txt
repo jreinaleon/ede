@@ -39,4 +39,4 @@ if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
 
-message(STATUS "ede-glimmer ${PROJECT_VERSION}: FLTK ${FLTK_VERSION}, edelib: ${EDE_GLIMMER_EDELIB_STATUS}")
+message(STATUS "ede-glimmer ${PROJECT_VERSION}: FLTK ${FLTK_VERSION}, edelib: ${EDE_GLIMMER_EDELIB_STATUS}, regex: ${EDE_GLIMMER_REGEX_STATUS}")

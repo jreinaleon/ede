@@ -5,7 +5,8 @@
 #pragma once
 
 #include <optional>
-#include <regex>
+#include "Regex.h"
+
 #include <string>
 
 class Fl_Text_Buffer;
@@ -57,13 +58,14 @@ bool toggle_comment(Fl_Text_Buffer *buf, int &start, int &end,
 // or -1. If style is not null, brackets with a different base style (in
 // strings or comments) are ignored. bracket_pos receives the position of
 // the bracket that was used.
+// The search stops after limit characters.
 int matching_bracket(Fl_Text_Buffer *buf, Fl_Text_Buffer *style, int pos,
-                     int *bracket_pos = nullptr);
+                     int *bracket_pos = nullptr, int limit = 1 << 30);
 
 // Text to insert for a newline with automatic indentation, given the
 // text of the line before the cursor.
 std::string newline_indent(const std::string &before_cursor, const IndentSettings &s,
-                           const std::optional<std::regex> &indent_after);
+                           const std::optional<Regex> &indent_after);
 
 // Smart Home: first non-blank character of the line, or the line start if
 // already there.

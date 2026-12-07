@@ -73,9 +73,11 @@ public:
     // Overlay a single character (matching bracket); pos < 0 clears.
     void set_bracket_positions(int a, int b);
 
-    // Called after a slice of work changed styles (for redraw scheduling;
-    // the display normally redraws by itself).
+    // Called after a slice of work.
     std::function<void()> on_progress;
+    // Called when the styles of [start, end) changed: Fl_Text_Display does
+    // not watch the style buffer, so the owner must redraw that range.
+    std::function<void(int start, int end)> on_restyle;
 
 private:
     Fl_Text_Buffer *text_;

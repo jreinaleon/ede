@@ -112,10 +112,32 @@ const char *style_name(Style s) {
     return "default";
 }
 
-std::regex compile_glimmer_regex(const std::string &re) {
-    return std::regex(glimmer_regex_to_ecma(re),
-                      std::regex::ECMAScript | std::regex::multiline);
+std::vector<std::string> word_list_of(const std::string &re) {
+    const std::string head = "\\b\\(", tail = "\\)\\b";
+    std::vector<std::string> words;
+    if (re.size() <= head.size() + tail.size() || re.compare(0, head.size(), head) != 0 ||
+        re.compare(re.size() - tail.size(), tail.size(), tail) != 0)
+        return {};
+    std::string body = re.substr(head.size(), re.size() - head.size() - tail.size());
+    size_t a = 0;
+    for (;;) {
+        size_t b = body.find("\\|", a);
+        std::string w = body.substr(a, b == std::string::npos ? std::string::npos : b - a);
+        if (w.empty())
+            return {};
+        for (char c : w)
+            if (!(std::isalnum((unsigned char)c) || c == '_'))
+                return {};
+        words.push_back(w);
+        if (b == std::string::npos)
+            break;
+        a = b + 2;
+    }
+    std::sort(words.begin(), words.end());
+    return words;
 }
+
+Regex compile_glimmer_regex(const std::string &re) { return Regex(glimmer_regex_to_ecma(re)); }
 
 std::unique_ptr<LanguageDef> load_language(const std::string &path, std::string *error) {
     std::string xml_error;
@@ -152,7 +174,7 @@ std::unique_ptr<LanguageDef> load_language(const std::string &path, std::string 
             try {
                 lang->indent_after = compile_glimmer_regex(ia);
                 lang->indent_after_source = ia;
-            } catch (const std::regex_error &e) {
+            } catch (const RegexError &e) {
                 lang->warnings.push_back("indent-after: " + std::string(e.what()));
             }
         }
@@ -184,7 +206,7 @@ std::unique_ptr<LanguageDef> load_language(const std::string &path, std::string 
                 item.start = compile_glimmer_regex(n->child_text("start-regex"));
                 item.end = compile_glimmer_regex(n->child_text("end-regex"));
                 lang->syntax_items.push_back(std::move(item));
-            } catch (const std::regex_error &e) {
+            } catch (const RegexError &e) {
                 lang->warnings.push_back("syntax-item " + item.name + ": " + e.what());
             }
         }
@@ -195,9 +217,11 @@ std::unique_ptr<LanguageDef> load_language(const std::string &path, std::string 
             item.name = trim(n->child_text("name"));
             item.style = node_style(n);
             try {
-                item.regex = compile_glimmer_regex(n->child_text("regex"));
+                std::string re = n->child_text("regex");
+                item.regex = compile_glimmer_regex(re);
+                item.words = word_list_of(re);
                 lang->pattern_items.push_back(std::move(item));
-            } catch (const std::regex_error &e) {
+            } catch (const RegexError &e) {
                 lang->warnings.push_back("pattern-item " + item.name + ": " + e.what());
             }
         }
@@ -211,7 +235,7 @@ std::unique_ptr<LanguageDef> load_language(const std::string &path, std::string 
                 item.outside = compile_glimmer_regex(n->child_text("outside-regex"));
                 item.inside = compile_glimmer_regex(n->child_text("inside-regex"));
                 lang->embedded_items.push_back(std::move(item));
-            } catch (const std::regex_error &e) {
+            } catch (const RegexError &e) {
                 lang->warnings.push_back("embedded-item " + item.name + ": " + e.what());
             }
         }

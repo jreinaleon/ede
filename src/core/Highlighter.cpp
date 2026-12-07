@@ -3,6 +3,8 @@
 #include <FL/Fl_Text_Buffer.H>
 
 #include <algorithm>
+#include <cctype>
+#include <string_view>
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -32,20 +34,39 @@ struct Match {
 };
 
 // First match of re in line at or after pos.
-Match search(const std::regex &re, const std::string &line, int pos) {
+Match search(const Regex &re, const std::string &line, int pos) {
     Match m;
-    if (pos > int(line.size()))
-        return m;
-    std::smatch sm;
-    auto flags = pos > 0 ? std::regex_constants::match_prev_avail
-                         : std::regex_constants::match_default;
-    try {
-        if (std::regex_search(line.cbegin() + pos, line.cend(), sm, re, flags)) {
-            m.start = pos + int(sm.position(0));
-            m.end = m.start + int(sm.length(0));
+    if (!re.search(line, pos, m.start, m.end))
+        m.start = m.end = -1;
+    return m;
+}
+
+bool is_word(char c) {
+    return std::isalnum((unsigned char)c) || c == '_';
+}
+
+// First word of the sorted list at or after pos, as "\b(...)\b" would find.
+Match search_words(const std::vector<std::string> &words, const std::string &line, int pos) {
+    Match m;
+    int n = int(line.size());
+    int i = pos;
+    // A match must start at a word start.
+    if (i > 0 && i < n && is_word(line[i - 1]) && is_word(line[i]))
+        while (i < n && is_word(line[i]))
+            i++;
+    while (i < n) {
+        while (i < n && !is_word(line[i]))
+            i++;
+        int st = i;
+        while (i < n && is_word(line[i]))
+            i++;
+        if (i > st &&
+            std::binary_search(words.begin(), words.end(), std::string_view(line).substr(st, i - st),
+                               [](auto a, auto b) { return std::string_view(a) < std::string_view(b); })) {
+            m.start = st;
+            m.end = i;
+            return m;
         }
-    } catch (const std::regex_error &) {
-        // Complexity limits: treat as no match.
     }
     return m;
 }
@@ -208,10 +229,14 @@ int Highlighter::highlight_line(const std::string &line, int state,
         Match best_m;
         for (int i = 0; i < n_all; i++) {
             if (!valid[i] || cache[i].start < pos) {
-                const std::regex &re = i < n_syn   ? syn[i].start
-                                       : i < n_syn + n_pat ? pat[i - n_syn].regex
-                                                           : emb[i - n_syn - n_pat].outside;
-                cache[i] = search(re, line, pos);
+                if (i >= n_syn && i < n_syn + n_pat && !pat[i - n_syn].words.empty()) {
+                    cache[i] = search_words(pat[i - n_syn].words, line, pos);
+                } else {
+                    const Regex &re = i < n_syn   ? syn[i].start
+                                           : i < n_syn + n_pat ? pat[i - n_syn].regex
+                                                               : emb[i - n_syn - n_pat].outside;
+                    cache[i] = search(re, line, pos);
+                }
                 valid[i] = 1;
             }
             const Match &m = cache[i];
@@ -284,8 +309,11 @@ void Highlighter::write_styles(int start, const std::string &base, int line) {
     if (out.empty())
         return;
     std::string cur = buffer_range(style_, start, start + int(out.size()));
-    if (cur != out)
+    if (cur != out) {
         style_->replace(start, start + int(out.size()), out.c_str());
+        if (on_restyle)
+            on_restyle(start, start + int(out.size()));
+    }
 }
 
 bool Highlighter::run(int max_lines) {

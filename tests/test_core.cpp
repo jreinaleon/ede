@@ -85,8 +85,11 @@ TEST(regex_convert) {
     CHECK_EQ(glimmer_regex_to_ecma("\\(++\\|--\\)"), std::string("(\\++|--)"));
     CHECK_EQ(glimmer_regex_to_ecma("\\<w\\>"), std::string("\\bw\\b"));
     // Every converted expression must compile.
-    std::regex r = compile_glimmer_regex("\\(\\*\\|\\*\\*\\|->\\|++\\|+\\|||\\)");
-    CHECK(std::regex_search("a ++ b", r));
+    Regex r = compile_glimmer_regex("\\(\\*\\|\\*\\*\\|->\\|++\\|+\\|||\\)");
+    CHECK(r.search("a ++ b"));
+    int a = 0, b = 0;
+    CHECK(compile_glimmer_regex("\\bfoo").search("xfoo foo", 1, a, b));
+    CHECK_EQ(a, 5);  // "\\b" sees the 'x' before the start position
 }
 
 TEST(languages_load) {
@@ -260,7 +263,7 @@ TEST(textops_brackets_goto) {
 
 TEST(textops_newline_indent) {
     IndentSettings is{4, true};
-    std::optional<std::regex> after = compile_glimmer_regex("[{:]\\s*$");
+    std::optional<Regex> after = compile_glimmer_regex("[{:]\\s*$");
     CHECK_EQ(newline_indent("  if (x) {", is, after), std::string("\n      "));
     CHECK_EQ(newline_indent("\tfoo();", is, after), std::string("\n\t"));
     CHECK_EQ(newline_indent("x", is, std::nullopt), std::string("\n"));
