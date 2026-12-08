@@ -201,6 +201,17 @@ void DesktopIcon::fix_position(int X, int Y) {
 }
 
 void DesktopIcon::drag(int x, int y, bool apply) {
+	/*
+	 * Under Wayland a client cannot place a window on screen, so the separate
+	 * shaped MovableIcon window cannot follow the pointer: move the icon itself.
+	 */
+	if(!fl_display) {
+		if(apply) fix_position(x, y);
+		else      position(x, y);
+		if(parent()) parent()->redraw();
+		return;
+	}
+
 	if(!micon) {
 		micon.reset(new MovableIcon(this));
 #if HAVE_SHAPE

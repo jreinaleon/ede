@@ -345,7 +345,7 @@ static void create_tile(Fl_Image* orig, Fl_RGB_Image** copied, int X, int Y, int
 }
 
 Wallpaper::~Wallpaper() { 
-	if(rootpmap_pixmap) XFreePixmap(fl_display, rootpmap_pixmap);
+	if(rootpmap_pixmap && fl_display) XFreePixmap(fl_display, rootpmap_pixmap);
 	delete stretched_alloc;
 }
 
@@ -406,7 +406,7 @@ bool Wallpaper::load(const char *path, int s, bool rootpmap) {
 	}
 
 	/* set root pixmap for pseudo transparency */
-	if(rootpmap) set_rootpmap();
+	if(rootpmap && fl_display) set_rootpmap();
 	
 	state = s;
 	use_rootpmap = rootpmap;
