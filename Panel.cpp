@@ -128,6 +128,12 @@ static int x_events(int ev) {
 	return 0;
 }
 
+static void geometry_check_cb(void *data) {
+	Panel *self = (Panel*)data;
+	if(self->recheck_geometry() && self->geometry_checks_left())
+		Fl::repeat_timeout(0.5, geometry_check_cb, data);
+}
+
 /* horizontaly centers widget in the panel */
 static void fix_widget_h(Fl_Widget *o, Panel *self) {
 	int ph, wy, H = self->h() - 10;
@@ -242,6 +248,7 @@ Panel::Panel() : PanelWindow(300, 30, "ede-panel") {
 	vpos = PANEL_POSITION_BOTTOM;
 	screen_x = screen_y = screen_w = screen_h = screen_h_half = 0;
 	width_perc = 100;
+	geometry_checks = 0;
 	can_move_widgets = false;
 	can_drag = true;
 
@@ -429,6 +436,41 @@ void Panel::show(void) {
 
 	/* collect messages */
 	Fl::add_handler(x_events);
+
+	/*
+	 * Under Xwayland, labwc can handle our first configure request before it has
+	 * read WM_NORMAL_HINTS; it then applies its default minimum height (60 px) and
+	 * the panel ends up taller than requested. Ask again once the window is mapped.
+	 */
+	geometry_checks = 5;
+	Fl::add_timeout(0.3, geometry_check_cb, this);
+}
+
+bool Panel::recheck_geometry(void) {
+	if(!shown() || !fl_display) return false;
+
+	int want_y = (vpos == PANEL_POSITION_BOTTOM) ? screen_h - DEFAULT_PANEL_H : screen_y;
+
+	::Window root, child;
+	int gx, gy, rx, ry;
+	unsigned int gw, gh, border, depth;
+
+	if(!XGetGeometry(fl_display, fl_xid(this), &root, &gx, &gy, &gw, &gh, &border, &depth))
+		return false;
+	XTranslateCoordinates(fl_display, fl_xid(this), root, 0, 0, &rx, &ry, &child);
+
+	if((int)gh == DEFAULT_PANEL_H && ry == want_y)
+		return false;
+
+	E_DEBUG(E_STRLOC ": window manager gave us %ux%u+%i+%i, asking again\n", gw, gh, rx, ry);
+
+	/* keep FLTK's idea of the geometry in sync, then ask the window manager directly */
+	Fl_Window::resize(x(), want_y, w(), DEFAULT_PANEL_H);
+	XMoveResizeWindow(fl_display, fl_xid(this), x(), want_y, w(), DEFAULT_PANEL_H);
+	XFlush(fl_display);
+	do_layout();
+	redraw();
+	return true;
 }
 
 void Panel::hide(void) {
