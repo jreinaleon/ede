@@ -31,7 +31,6 @@
 #include <FL/fl_draw.H>
 #include <FL/platform.H>
 #include <edelib/Debug.h>
-#include <edelib/Netwm.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/MenuItem.h>
@@ -57,10 +56,6 @@ EDELIB_NS_USING(MenuItem)
 using std::string;
 EDELIB_NS_USING(DesktopFile)
 EDELIB_NS_USING(IconLoader)
-EDELIB_NS_USING(window_xid_create)
-EDELIB_NS_USING(netwm_window_set_type)
-EDELIB_NS_USING(netwm_workarea_get_size)
-EDELIB_NS_USING(netwm_callback_add)
 EDELIB_NS_USING(foreign_callback_add)
 EDELIB_NS_USING(str_ends)
 EDELIB_NS_USING(dir_home)
@@ -77,8 +72,6 @@ EDELIB_NS_USING(font_cache_find)
 EDELIB_NS_USING(FILE_TEST_IS_DIR)
 EDELIB_NS_USING(FILE_TEST_IS_REGULAR)
 EDELIB_NS_USING(FILE_TEST_IS_SYMLINK)
-EDELIB_NS_USING(NETWM_WINDOW_TYPE_DESKTOP)
-EDELIB_NS_USING(NETWM_CHANGED_CURRENT_WORKAREA)
 EDELIB_NS_USING(DESK_FILE_TYPE_UNKNOWN)
 EDELIB_NS_USING(ICON_SIZE_TINY)
 
@@ -121,23 +114,9 @@ inline bool intersects(int x1, int y1, int w1, int h1, int x2, int y2, int w2, i
 			MAX(y1, y2) <= MIN(h1, h2));
 }
 
-static void make_me_desktop(Fl_Window *win) {
-	netwm_window_set_type(fl_xid(win), NETWM_WINDOW_TYPE_DESKTOP);
-}
-
 static void settings_changed_cb(Fl_Window *win, void *data) {
 	Desktop *d = (Desktop*)win;
 	d->read_config();
-}
-
-static void desktop_message_handler(int action, Window xid, void *data) {
-	Desktop *d = (Desktop*)data;
-
-	switch(action) {
-		case NETWM_CHANGED_CURRENT_WORKAREA:
-			d->update_workarea();
-			break;
-	}
 }
 
 static void background_conf_cb(Fl_Widget*, void*) {
@@ -227,28 +206,21 @@ void Desktop::show(void) {
 		return;
 	}
 
-#ifdef HAVE_FLTK_LAYER_SHELL
 	/*
-	 * Wayland: a background layer surface over the whole output. It ignores the
-	 * panel's exclusive zone (-1) so its size is the screen size we already laid
-	 * out for; the panel stays above it in the top layer.
+	 * A background layer surface over the whole output. It ignores the panel's
+	 * exclusive zone (-1) so its size is the screen size we already laid out for;
+	 * the panel stays above it in the top layer. Without layer-shell in the
+	 * compositor it is an ordinary window.
 	 */
-	if(!fl_display && fl_wl_layer_shell_available()) {
-		fl_wl_layer_window(this, FL_WL_LAYER_BACKGROUND,
-						   FL_WL_ANCHOR_TOP | FL_WL_ANCHOR_BOTTOM | FL_WL_ANCHOR_LEFT | FL_WL_ANCHOR_RIGHT,
-						   -1, FL_WL_KEYBOARD_ON_DEMAND, "ede-desktop");
-		EDE_DESKTOP_WINDOW::show();
-		return;
-	}
-#endif
-
-	window_xid_create(this, make_me_desktop);
-	netwm_callback_add(desktop_message_handler, this);
+	fl_wl_layer_window(this, FL_WL_LAYER_BACKGROUND,
+					   FL_WL_ANCHOR_TOP | FL_WL_ANCHOR_BOTTOM | FL_WL_ANCHOR_LEFT | FL_WL_ANCHOR_RIGHT,
+					   -1, FL_WL_KEYBOARD_ON_DEMAND, "ede-desktop");
+	EDE_DESKTOP_WINDOW::show();
 }
 
 /*
- * The desktop gets a new size when the screen resolution changes (the X workarea, or the
- * configure event of the Wayland layer surface). Icons keep their place instead of being
+ * The desktop gets a new size when the screen resolution changes (configure event of
+ * the layer surface). Icons keep their place instead of being
  * scaled like ordinary children, but are kept inside the new area; the wallpaper follows.
  */
 void Desktop::resize(int X, int Y, int W, int H) {
@@ -275,8 +247,7 @@ void Desktop::resize(int X, int Y, int W, int H) {
 void Desktop::update_workarea(void) {
 	int X, Y, W, H;
 
-	if(!netwm_workarea_get_size(X, Y, W, H))
-		Fl::screen_xywh(X, Y, W, H);
+	Fl::screen_xywh(X, Y, W, H);
 
 	E_DEBUG(E_STRLOC ": resizing to %i %i %i %i\n", X, Y, W, H);
 	/* resize() also takes care of the wallpaper and the icons */
@@ -305,10 +276,8 @@ void Desktop::read_config(void) {
 				wallpaper = new Wallpaper(0, 0, w(), h());
 
 			int s;
-			bool rootpmap_use;
 			conf->get("Desktop", "wallpaper_mode", s, WALLPAPER_CENTER);
-			conf->get("Desktop", "wallpaper_rootpmap", rootpmap_use, true);
-			wallpaper->load(buf, s, rootpmap_use);
+			wallpaper->load(buf, s);
 
 			/*
 			 * wallpaper is another widget, but we add it to the bottom of the list
