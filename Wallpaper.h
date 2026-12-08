@@ -22,7 +22,6 @@
 #define __WALLPAPER_H__
 
 #include <FL/Fl_Box.H>
-#include <FL/x.H>
 #include <edelib/edelib-global.h>
 #include <string.h>
 #include <string>
@@ -37,19 +36,16 @@ class Fl_Image;
 
 class Wallpaper : public Fl_Box { 
 private:
-	Pixmap    rootpmap_pixmap;
 	int       state;
 	Fl_Image* stretched_alloc; /* FLTK issue */
-	bool      use_rootpmap;
 	std::string wpath;
 
-	void set_rootpmap(void);
 public:
 	Wallpaper(int X, int Y, int W, int H) : Fl_Box(X, Y, W, H),
-		rootpmap_pixmap(0), state(WALLPAPER_CENTER), stretched_alloc(NULL), use_rootpmap(false) { }
+		state(WALLPAPER_CENTER), stretched_alloc(NULL) { }
 	~Wallpaper();
 
-	bool load(const char *path, int s, bool do_rootpmap = true);
+	bool load(const char *path, int s);
 
 	void draw(void);
 	int handle(int event);

@@ -1,6 +1,6 @@
-# ede-desktop (mirrors ede-desktop/Jamfile)
-set(_src ede-desktop.cpp Wallpaper.cpp DesktopIcon.cpp MovableIcon.cpp Utils.cpp IconDialog.cpp Desktop.cpp)
-set(_libs ${XSHAPE_LIBS})
+# ede-desktop: wallpaper and icons on a background layer surface
+set(_src ede-desktop.cpp Wallpaper.cpp DesktopIcon.cpp Utils.cpp IconDialog.cpp Desktop.cpp)
+set(_libs "")
 if(TARGET ede_edelib_dbus)
   list(PREPEND _libs ede_edelib_dbus)
 endif()

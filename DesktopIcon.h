@@ -77,7 +77,6 @@ struct IconOptions {
 	}
 };
 
-class MovableIcon;
 
 class DesktopIcon : public Fl_Widget {
 private:
@@ -87,7 +86,6 @@ private:
 
 	std::unique_ptr<Fl_Image> darker_img;
 	IconOptions *opts;
-	std::unique_ptr<MovableIcon> micon; /* complete only in DesktopIcon.cpp */
 
 	/* location of .desktop file */
 	std::string path;

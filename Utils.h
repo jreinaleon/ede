@@ -21,11 +21,6 @@
 #ifndef __UTILS_H__
 #define __UTILS_H__
 
-#include <FL/Fl_Image.H>
-#include <FL/x.H>
-
-Pixmap create_mask(Fl_Image* img);
-
 char* get_basename(const char* path);
 bool  is_temp_filename(const char* path);
 

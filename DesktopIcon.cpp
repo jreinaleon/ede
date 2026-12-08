@@ -35,7 +35,6 @@
 #include <edelib/Run.h>
 
 #include "DesktopIcon.h"
-#include "MovableIcon.h"
 #include "Desktop.h"
 
 /* label offset from icon y() + h(), so selection box can be drawn nicely */
@@ -201,81 +200,20 @@ void DesktopIcon::fix_position(int X, int Y) {
 	position(X, Y);
 }
 
+/* the icon itself follows the pointer (a Wayland client cannot place a separate window) */
 void DesktopIcon::drag(int x, int y, bool apply) {
-	/*
-	 * Under Wayland a client cannot place a window on screen, so the separate
-	 * shaped MovableIcon window cannot follow the pointer: move the icon itself.
-	 */
-	if(!fl_display) {
-		if(apply) fix_position(x, y);
-		else      position(x, y);
-		if(parent()) parent()->redraw();
-		return;
-	}
-
-	if(!micon) {
-		micon.reset(new MovableIcon(this));
-#if HAVE_SHAPE
-		/* 
-		 * This is used to calculate correct window startup/ending
-		 * position since icon is placed in the middle of the box.
-		 */
-		int ix = 0, iy = 0;
-		if(image()) {
-			ix = (w()/2) - (image()->w()/2);
-			iy = (h()/2) - (image()->h()/2);
-			
-			/* include parent offset since x/y are absolute locations */
-			if(parent()) {
-				ix += parent()->x();
-				iy += parent()->y();
-			}
-		}
-
-		micon->position(micon->x() + ix, micon->y() + iy);
-#endif
-		micon->show();
-	} else {
-		E_ASSERT(micon != NULL);
-		micon->position(x, y);
-	}
-
-	if(apply) {
-#if HAVE_SHAPE
-		int ix = 0, iy = 0;
-		if(image()) {
-			ix = (w()/2) - (image()->w()/2);
-			iy = (h()/2) - (image()->h()/2);
-
-			/* also take into account offsets, as below we subtract it */
-			if(parent()) {
-				ix += parent()->x();
-				iy += parent()->y();
-			}
-		}
-
-		fix_position(micon->x() - ix, micon->y() - iy);
-#else
-		fix_position(micon->x(), micon->y());
-#endif
-		micon.reset();
-	}
+	if(apply) fix_position(x, y);
+	else      position(x, y);
+	if(parent()) parent()->redraw();
 }
 
 /* used only in Desktop::move_selection */
 int DesktopIcon::drag_icon_x(void) {
-	if(!micon)
-		return x();
-	else 
-		return micon->x();
+	return x();
 }
 
-/* used only in Desktop::move_selection */
 int DesktopIcon::drag_icon_y(void) {
-	if(!micon)
-		return y();
-	else
-		return micon->y();
+	return y();
 }
 	
 void DesktopIcon::fast_redraw(void) {
