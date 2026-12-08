@@ -118,7 +118,8 @@ What works
 - screen locking and blanking when idle (ede-idle; settings in ede-screensaver-conf);
 - Logout from the start menu: ede-shutdown shows the logout dialog and ends labwc, or restarts /
   shuts down the computer through systemd-logind; Screen Lock uses swaylock;
-- the configuration tools (ede-desktop-conf, ede-keyboard-conf, ede-launch...).
+- the configuration tools (ede-appearance, ede-desktop-conf, ede-keyboard-conf, ede-launch...);
+  ede-appearance changes colors, widget style, font size and icon theme of running EDE programs.
 
 Development
 -----------

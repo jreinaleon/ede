@@ -147,6 +147,7 @@ include(cmake/EdeRules.cmake)
 add_custom_target(potfile)
 
 add_subdirectory(ede-about)
+add_subdirectory(ede-appearance)
 add_subdirectory(ede-autostart)
 add_subdirectory(ede-conf)
 add_subdirectory(ede-desktop-conf)
