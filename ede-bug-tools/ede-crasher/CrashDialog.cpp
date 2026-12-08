@@ -43,7 +43,6 @@
 #include "CrashDialog.h"
 #include "GdbOutput.h"
 #include "CoreIcon.h"
-#include "icons/core.xpm"
 
 #define WIN_H_NORMAL   130
 #define WIN_H_EXPANDED 340
