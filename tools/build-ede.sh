@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
 # Build and install edelib and EDE with CMake.
 #
-# Usage: tools/build-ede.sh [--deps] [--tests] [--prefix DIR] [--system-fltk] [--list-deps]
+# Usage: tools/build-ede.sh [--deps] [--tests] [--prefix DIR] [--list-deps]
 #   --deps         install the build and runtime dependencies with apt (Debian 13)
 #   --tests        run the edelib test suite before installing
 #   --prefix DIR   installation prefix (default: /usr/local)
-#   --system-fltk  use the distribution's FLTK instead of building FLTK with
-#                  the patches in fltk/patches (layer-shell for the Wayland panel)
 #   --list-deps    print the apt packages and exit
 #
 # Environment: EDELIB_SRC (default: edelib-2.1 next to this repository),
@@ -16,16 +14,15 @@
 # <prefix>/bin/startede-labwc.
 set -euo pipefail
 
+# Build dependencies (FLTK is built here, Wayland only, with EDE's patches) and the
+# programs the session uses; xwayland is only for X11 applications
 DEPS=(
   build-essential cmake ninja-build pkg-config git dpkg-dev
-  labwc xwayland x11-utils foot xterm swaylock swayidle wlopm
-  libfltk1.4-dev libdbus-1-dev libpcre2-dev
-  libx11-dev libxext-dev libxfixes-dev libxft-dev libxinerama-dev
-  libxcursor-dev libxrender-dev libxpm-dev libxkbfile-dev
-  libfontconfig1-dev libharfbuzz-dev libpango1.0-dev
-  libjpeg-dev libpng-dev zlib1g-dev libgl-dev libglu1-mesa-dev
-  wayland-protocols libwayland-dev libdecor-0-dev libxkbcommon-dev
-  libstartup-notification0-dev libegl-dev libwayland-bin
+  labwc foot swaylock swayidle wlopm xwayland xkb-data
+  libdbus-1-dev libpcre2-dev
+  libfontconfig1-dev libharfbuzz-dev libpango1.0-dev libcairo2-dev
+  libjpeg-dev libpng-dev zlib1g-dev
+  wayland-protocols libwayland-dev libwayland-bin libxkbcommon-dev
 )
 
 ede_src=$(cd "$(dirname "$0")/.." && pwd)
@@ -35,16 +32,14 @@ BUILD_DIR=${BUILD_DIR:-$src_parent/build}
 prefix=/usr/local
 deps=0
 tests=0
-system_fltk=0
 
 while [ $# -gt 0 ]; do
   case $1 in
     --deps) deps=1 ;;
     --tests) tests=1 ;;
     --prefix) prefix=$2; shift ;;
-    --system-fltk) system_fltk=1 ;;
     --list-deps) printf '%s\n' "${DEPS[@]}"; exit 0 ;;
-    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
   esac
   shift
@@ -67,10 +62,8 @@ SUDO=""
 # Programs and applets find the FLTK, edelib and EDE libraries of the prefix at run time
 RPATH_ARGS=(-DCMAKE_INSTALL_RPATH="$prefix/lib")
 
-if [ "$system_fltk" = 0 ]; then
-  "$ede_src/tools/build-fltk.sh" "$BUILD_DIR" "$prefix"
-  $SUDO cmake --install "$BUILD_DIR/fltk"
-fi
+"$ede_src/tools/build-fltk.sh" "$BUILD_DIR" "$prefix"
+$SUDO cmake --install "$BUILD_DIR/fltk"
 
 echo ">>> edelib"
 cmake -S "$EDELIB_SRC" -B "$BUILD_DIR/edelib" -G Ninja \

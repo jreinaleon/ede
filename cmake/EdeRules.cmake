@@ -63,9 +63,6 @@ ede_pkg_target(ede_edelib_gui_no_images EDELIB_GUI_NO_IMAGES)
 if(EDELIB_DBUS_FOUND)
   ede_pkg_target(ede_edelib_dbus EDELIB_DBUS)
 endif()
-if(LIBSTARTUP_NOTIFICATION_FOUND)
-  ede_pkg_target(ede_startup_notification LIBSTARTUP_NOTIFICATION)
-endif()
 
 # ede_manual(<file.txt>... [IMAGES <file>...] [TOC])
 # Mirrors EdeManual/EdeManualWithToc: HTML is generated with the bundled asciidoc.py into

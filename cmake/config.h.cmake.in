@@ -2,7 +2,6 @@
 
 
 #cmakedefine HAVE_ASPRINTF 1
-#cmakedefine HAVE_COMPOSITE 1
 #cmakedefine HAVE_CURL 1
 #cmakedefine HAVE_CURLTYPES_H 1
 #cmakedefine HAVE_EXT_SLIST 1
@@ -11,17 +10,13 @@
 #cmakedefine HAVE_ICONVCTL 1
 #cmakedefine HAVE_IMAGE_JPEG 1
 #cmakedefine HAVE_IMAGE_PNG 1
-#cmakedefine HAVE_IMAGE_XPM 1
 #cmakedefine HAVE_KSTAT 1
-#cmakedefine HAVE_LIBSTARTUP_NOTIFICATION 1
-#cmakedefine HAVE_LIBXPM 1
 #cmakedefine HAVE_LIMITS 1
 #cmakedefine HAVE_LOCALTIME_R 1
 #cmakedefine HAVE_PSELECT 1
 #cmakedefine HAVE_PTHREAD 1
 #cmakedefine HAVE_SETENV 1
 #cmakedefine HAVE_SETGROUPS 1
-#cmakedefine HAVE_SHAPE 1
 
 /* FLTK has fl_wl_layer_window() (EDE's FLTK patch) */
 #cmakedefine HAVE_FLTK_LAYER_SHELL 1
@@ -32,12 +27,7 @@
 #cmakedefine HAVE_TIMERSUB 1
 #cmakedefine HAVE_UNSETENV 1
 #cmakedefine HAVE_WCSNCMP 1
-#cmakedefine HAVE_XFT 1
-#cmakedefine HAVE_XINERAMA 1
-#cmakedefine HAVE_XKBRULES 1
-#cmakedefine HAVE_XRANDR 1
 #cmakedefine ICONV_CONST 1
-#cmakedefine OPACITY 1
 #define PACKAGE_BUGREPORT "@PACKAGE_BUGREPORT@"
 #define PACKAGE_NAME "@PACKAGE_NAME@"
 #define PACKAGE_STRING "@PACKAGE_NAME@ @PROJECT_VERSION@"
@@ -47,4 +37,3 @@
 #define PREFIX "@CMAKE_INSTALL_PREFIX@"
 #cmakedefine SLIST_NAMESPACE @SLIST_NAMESPACE@
 #cmakedefine VA_LIST_IS_ARRAY 1
-#cmakedefine X_DISPLAY_MISSING 1

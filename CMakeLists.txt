@@ -10,7 +10,6 @@ set(PACKAGE_NAME "EDE")
 set(PACKAGE_BUGREPORT "karijes@users.sourceforge.net")
 
 option(EDE_ENABLE_DEBUG "Turn on debugging support" OFF)
-option(EDE_ENABLE_SHAPE "Enable the XShape extension" ON)
 set(EDELIB_PATH "" CACHE PATH "Alternative directory where edelib is installed")
 
 # ---------------------------------------------------------------- install directories (relative to the prefix)
@@ -27,7 +26,6 @@ set(EDE_THEMES_DIR        ${EDE_DATA_DIR}/ede/themes)
 set(EDE_TIPS_DIR          ${EDE_DATA_DIR}/ede/tips)
 set(EDE_PANEL_APPLETS_DIR ${EDE_DATA_DIR}/ede/panel-applets)
 set(DBUS_SERVICE_DIR      ${EDE_DATA_DIR}/dbus-1/services)
-set(XSESSIONS_DIR         ${EDE_DATA_DIR}/xsessions)
 
 # ---------------------------------------------------------------- compiler flags (as GLOBALFLAGS in Jamconfig)
 add_compile_options(-Wall -Wno-long-long)
@@ -84,13 +82,9 @@ check_cxx_source_compiles("#include <FL/Fl.H>
 int main() { Fl_Window *w = 0; fl_wl_layer_window(w, FL_WL_LAYER_TOP, FL_WL_ANCHOR_BOTTOM, 0, FL_WL_KEYBOARD_NONE, 0); return fl_wl_layer_shell_available(); }" HAVE_FLTK_LAYER_SHELL)
 unset(CMAKE_REQUIRED_FLAGS)
 unset(CMAKE_REQUIRED_LIBRARIES)
-
-find_library(XPM_LIBRARY Xpm)
-check_include_file(X11/xpm.h HAVE_X11_XPM_H)
-if(XPM_LIBRARY AND HAVE_X11_XPM_H)
-  set(HAVE_LIBXPM 1)
-  list(APPEND _fl_ld_bare_list -lXpm)
-  list(APPEND _fl_ld_list -lXpm)
+if(NOT HAVE_FLTK_LAYER_SHELL)
+  message(FATAL_ERROR "EDE needs FLTK with the layer-shell patch (fltk/patches); "
+                      "tools/build-ede.sh builds it, or see tools/build-fltk.sh")
 endif()
 
 add_library(ede_fltk_bare INTERFACE)
@@ -112,30 +106,6 @@ check_c_source_compiles("#include <stdarg.h>
 int main(void) { va_list l1, l2; l1 = l2; return 0; }" VA_LIST_IS_ASSIGNABLE)
 if(NOT VA_LIST_IS_ASSIGNABLE)
   set(VA_LIST_IS_ARRAY 1)
-endif()
-
-if(EDE_ENABLE_SHAPE)
-  check_include_file(X11/extensions/shape.h HAVE_X11_SHAPE_H)
-  check_library_exists(Xext XShapeInputSelected "" HAVE_XEXT_SHAPE)
-  if(HAVE_X11_SHAPE_H AND HAVE_XEXT_SHAPE)
-    set(HAVE_SHAPE 1)
-    set(XSHAPE_LIBS Xext)
-  endif()
-endif()
-
-set(CMAKE_REQUIRED_LIBRARIES xkbfile X11)
-check_c_source_compiles("#include <stdio.h>
-#include <X11/XKBlib.h>
-#include <X11/extensions/XKBrules.h>
-int main(void) { FILE *fd = fopen(\"/some/file\", \"r\"); XkbRF_RulesPtr ptr = 0; XkbRF_LoadRules(fd, ptr); return 0; }" HAVE_XKBRULES)
-unset(CMAKE_REQUIRED_LIBRARIES)
-if(HAVE_XKBRULES)
-  set(XKB_LIBS xkbfile)
-endif()
-
-pkg_check_modules(LIBSTARTUP_NOTIFICATION libstartup-notification-1.0)
-if(LIBSTARTUP_NOTIFICATION_FOUND)
-  set(HAVE_LIBSTARTUP_NOTIFICATION 1)
 endif()
 
 find_program(XGETTEXT_EXECUTABLE xgettext)
@@ -178,7 +148,6 @@ add_custom_target(potfile)
 
 add_subdirectory(ede-about)
 add_subdirectory(ede-autostart)
-add_subdirectory(ede-bell-conf)
 add_subdirectory(ede-conf)
 add_subdirectory(ede-desktop-conf)
 add_subdirectory(ede-dialog)
@@ -195,7 +164,7 @@ add_subdirectory(ede-launch)
 add_subdirectory(ede-notify-daemon)
 add_subdirectory(ede-screen-lock)
 add_subdirectory(ede-tip)
-add_subdirectory(evoke)
+add_subdirectory(ede-shutdown)
 add_subdirectory(ede-panel)
 add_subdirectory(ede-bug-tools)
 add_subdirectory(doc)
@@ -211,4 +180,4 @@ if(_manuals)
   install(DIRECTORY ${PROJECT_BINARY_DIR}/doc/manual DESTINATION ${EDE_DOC_DIR})
 endif()
 
-message(STATUS "EDE ${PROJECT_VERSION}: dbus=${EDELIB_DBUS_FOUND} layer-shell=${HAVE_FLTK_LAYER_SHELL} shape=${HAVE_SHAPE} xkb=${HAVE_XKBRULES} startup-notification=${LIBSTARTUP_NOTIFICATION_FOUND} xpm=${HAVE_LIBXPM}")
+message(STATUS "EDE ${PROJECT_VERSION}: dbus=${EDELIB_DBUS_FOUND} layer-shell=${HAVE_FLTK_LAYER_SHELL}")
