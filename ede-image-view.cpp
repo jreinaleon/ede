@@ -21,6 +21,7 @@
 #include <errno.h>
 
 #include <FL/Fl.H>
+#include <FL/platform.H>
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Shared_Image.H>
@@ -28,7 +29,6 @@
 #include <FL/Fl_Widget.H>
 #include <FL/Fl_File_Chooser.H>
 #include <FL/filename.H>
-#include <FL/x.H>
 #include <edelib/Ede.h>
 
 #define DEBUG 1
