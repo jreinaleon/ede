@@ -18,9 +18,7 @@
 #include <sys/types.h>
 
 #include <FL/Fl.H>
-#include <FL/x.H>
-#include <X11/Xlib.h>
-#include <X11/Xatom.h>
+#include <FL/platform.H>
 #include <edelib/Nls.h>
 #include <edelib/MessageBox.h>
 
@@ -29,24 +27,7 @@
 
 EDELIB_NS_USING(alert)
 
-/* X11 session: evoke shows the dialog and closes the session when this root property is set */
-static int ask_evoke(void) {
-	fl_open_display();
-	if(!fl_display) {
-		puts("Unable to open default display");
-		return 1;
-	}
-
-	Atom ede_quit = XInternAtom(fl_display, "_EDE_EVOKE_SHUTDOWN_ALL", False);
-	long dummy = 1;
-
-	XChangeProperty(fl_display, RootWindow(fl_display, fl_screen),
-            ede_quit, XA_CARDINAL, 32, PropModeReplace, (unsigned char*)&dummy, 1);
-	XSync(fl_display, False);
-	return 0;
-}
-
-/* labwc session (no evoke): show the dialog here and end the session through labwc */
+/* show the logout dialog and end the labwc session, restart or shut down */
 static int quit_labwc_session(pid_t labwc_pid) {
 	fl_open_display();
 
@@ -75,11 +56,11 @@ static int quit_labwc_session(pid_t labwc_pid) {
 int main(int argc, char** argv) {
 	/* labwc exports its process id to the programs it starts (the EDE autostart included) */
 	const char *labwc_pid = getenv("LABWC_PID");
-	if(labwc_pid) {
-		pid_t pid = (pid_t)strtol(labwc_pid, NULL, 10);
-		if(pid > 1)
-			return quit_labwc_session(pid);
+	pid_t pid = labwc_pid ? (pid_t)strtol(labwc_pid, NULL, 10) : 0;
+	if(pid <= 1) {
+		fputs("ede-shutdown: not running in an EDE (labwc) session\n", stderr);
+		return 1;
 	}
 
-	return ask_evoke();
+	return quit_labwc_session(pid);
 }
