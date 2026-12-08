@@ -11,7 +11,7 @@
 #
 # Environment: EDELIB_SRC (default: edelib-2.1 next to this repository),
 #              BUILD_DIR (default: build next to this repository),
-#              FLTK_TAG (default: release-1.4.3).
+#              FLTK_TAG (default: release-1.4.3, see tools/build-fltk.sh).
 # After installing, start the session from a text console with
 # <prefix>/bin/startede-labwc.
 set -euo pipefail
@@ -36,7 +36,6 @@ prefix=/usr/local
 deps=0
 tests=0
 system_fltk=0
-FLTK_TAG=${FLTK_TAG:-release-1.4.3}
 
 while [ $# -gt 0 ]; do
   case $1 in
@@ -69,19 +68,7 @@ SUDO=""
 RPATH_ARGS=(-DCMAKE_INSTALL_RPATH="$prefix/lib")
 
 if [ "$system_fltk" = 0 ]; then
-  echo ">>> FLTK $FLTK_TAG with the patches in fltk/patches"
-  fltk_src="$BUILD_DIR/fltk-src"
-  rm -rf "$fltk_src"
-  git clone -q --depth 1 -b "$FLTK_TAG" https://github.com/fltk/fltk "$fltk_src"
-  for p in "$ede_src"/fltk/patches/*.patch; do
-    git -C "$fltk_src" -c user.name=build -c user.email=build@localhost am -q "$p"
-  done
-  cmake -S "$fltk_src" -B "$BUILD_DIR/fltk" -G Ninja \
-    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" "${RPATH_ARGS[@]}" \
-    -DFLTK_BUILD_SHARED_LIBS=ON -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-    -DFLTK_BACKEND_WAYLAND=ON -DFLTK_BACKEND_X11=ON -DFLTK_USE_LIBDECOR_GTK=OFF \
-    -DFLTK_BUILD_TEST=OFF -DFLTK_BUILD_EXAMPLES=OFF -DFLTK_BUILD_FLUID=OFF -DFLTK_BUILD_FLTK_OPTIONS=OFF
-  cmake --build "$BUILD_DIR/fltk"
+  "$ede_src/tools/build-fltk.sh" "$BUILD_DIR" "$prefix"
   $SUDO cmake --install "$BUILD_DIR/fltk"
 fi
 

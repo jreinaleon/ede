@@ -9,7 +9,8 @@
 # Needs the build dependencies (tools/build-ede.sh --list-deps) and dpkg-dev.
 #
 # The package installs everything under /opt/ede (edelib is linked statically,
-# only its runtime data is kept), a /usr/bin/startede-labwc link and a
+# only its runtime data is kept; FLTK with the patches in fltk/patches is
+# included as shared libraries), a /usr/bin/startede-labwc link and a
 # wayland-sessions entry so display managers offer an "EDE" session.
 set -euo pipefail
 
@@ -40,9 +41,20 @@ arch=$(dpkg --print-architecture)
 stage=$BUILD_DIR/stage
 rm -rf "$stage"
 
+# FLTK with EDE's patches: built against a private root, only its shared libraries go
+# into the package; programs find them in $PREFIX/lib through their RPATH
+fltk_root=$BUILD_DIR/fltk-root
+rm -rf "$fltk_root"
+"$ede_src/tools/build-fltk.sh" "$BUILD_DIR" "$fltk_root"
+cmake --install "$BUILD_DIR/fltk" >/dev/null
+mkdir -p "$stage$PREFIX/lib"
+cp -a "$fltk_root"/lib/libfltk*.so.* "$stage$PREFIX/lib/"
+RPATH_ARGS=(-DCMAKE_INSTALL_RPATH="$PREFIX/lib")
+
 echo ">>> edelib"
 cmake -S "$EDELIB_SRC" -B "$BUILD_DIR/edelib" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_INSTALL_PREFIX=$PREFIX -DEDELIB_BUILD_TESTS=OFF -DEDELIB_BUILD_EXAMPLES=OFF
+  -DCMAKE_INSTALL_PREFIX=$PREFIX -DEDELIB_BUILD_TESTS=OFF -DEDELIB_BUILD_EXAMPLES=OFF \
+  -DCMAKE_PREFIX_PATH="$fltk_root" "${RPATH_ARGS[@]}"
 cmake --build "$BUILD_DIR/edelib"
 # EDE is built against a private copy of edelib, which is also the one that goes into the package
 rm -rf "$BUILD_DIR/edelib-root"
@@ -55,7 +67,7 @@ edelib_root=$BUILD_DIR/edelib-root$PREFIX
 sed -i "s|^prefix=.*|prefix=$edelib_root|" "$edelib_root"/lib/pkgconfig/*.pc
 export PKG_CONFIG_PATH="$edelib_root/lib/pkgconfig"
 cmake -S "$ede_src" -B "$BUILD_DIR/ede" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_PREFIX_PATH="$edelib_root"
+  -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_PREFIX_PATH="$edelib_root;$fltk_root" "${RPATH_ARGS[@]}"
 cmake --build "$BUILD_DIR/ede" --clean-first
 # with DESTDIR set, the install does not copy desktop links into ~/Desktop
 DESTDIR="$stage" cmake --install "$BUILD_DIR/ede"
@@ -83,7 +95,8 @@ rm -rf "$shlib_dir" && mkdir -p "$shlib_dir/debian"
 printf 'Source: ede\n\nPackage: ede\nArchitecture: any\n' > "$shlib_dir/debian/control"
 # shellcheck disable=SC2086
 # --ignore-missing-info: a library built by hand (e.g. FLTK in /usr/local) has no package to depend on
-shlibs=$(cd "$shlib_dir" && dpkg-shlibdeps --ignore-missing-info -O $elfs | sed -n 's/^shlibs:Depends=//p')
+# -l: the FLTK libraries are part of the package itself
+shlibs=$(cd "$shlib_dir" && dpkg-shlibdeps --ignore-missing-info -l"$stage$PREFIX/lib" -O $elfs | sed -n 's/^shlibs:Depends=//p')
 
 mkdir -p "$stage/DEBIAN"
 cat > "$stage/DEBIAN/control" <<EOF
@@ -92,15 +105,16 @@ Version: $version
 Architecture: $arch
 Maintainer: Jose Reina Leon <jreinaleon@gmail.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$stage" | cut -f1)
-Depends: $shlibs, labwc (>= 0.8), xwayland
-Recommends: swaylock, xterm, dbus-user-session, wireplumber | pulseaudio-utils, pavucontrol
+Depends: $shlibs, labwc (>= 0.8)
+Recommends: swaylock, foot | xterm, dbus-user-session, wireplumber | pulseaudio-utils, pavucontrol, xwayland
 Section: x11
 Priority: optional
 Homepage: https://github.com/jreinaleon/ede
 Description: Equinox Desktop Environment (EDE) on Wayland
  EDE is a small desktop environment built with FLTK: desktop, panel with
  applets, start menu, notifications and configuration tools. This build runs
- on the labwc Wayland compositor, with the EDE programs under XWayland.
+ on the labwc Wayland compositor as native Wayland clients (panel and desktop
+ are layer-shell surfaces); xwayland is only needed for X11 applications.
  .
  Everything is installed under /opt/ede; start the session from a display
  manager ("EDE") or a text console with startede-labwc.

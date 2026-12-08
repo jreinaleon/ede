@@ -55,6 +55,9 @@ jobs:
         run: |
           test -x /tmp/ede-prefix/bin/startede-labwc
           test -f /tmp/ede-prefix/etc/xdg/ede/ede-desktop.conf
+          # FLTK with the layer-shell patch, needed by the Wayland panel and desktop
+          test -f /tmp/ede-prefix/lib/libfltk.so.1.4
+          grep -q "define HAVE_FLTK_LAYER_SHELL 1" build/ede/config.h
           echo "programs: $(ls /tmp/ede-prefix/bin | wc -l)"
           echo "files: $(find /tmp/ede-prefix -type f | wc -l)"
 
