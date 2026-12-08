@@ -65,25 +65,7 @@
   </mouse>
 
   <windowRules>
-    <!-- Desktop window: undecorated, below everything -->
-    <windowRule type="desktop">
-      <serverDecoration>no</serverDecoration>
-      <skipWindowSwitcher>yes</skipWindowSwitcher>
-      <skipTaskbar>yes</skipTaskbar>
-      <ignoreFocusRequest>yes</ignoreFocusRequest>
-      <action name="MoveTo" x="0" y="0" />
-      <action name="ToggleAlwaysOnBottom" />
-    </windowRule>
-    <!-- Panel (dock): undecorated, above everything, at the bottom edge of the screen -->
-    <windowRule type="dock">
-      <serverDecoration>no</serverDecoration>
-      <skipWindowSwitcher>yes</skipWindowSwitcher>
-      <skipTaskbar>yes</skipTaskbar>
-      <ignoreFocusRequest>yes</ignoreFocusRequest>
-      <action name="MoveTo" x="0" y="0" />
-      <action name="MoveToEdge" direction="down" snapWindows="no" />
-      <action name="ToggleAlwaysOnTop" />
-    </windowRule>
+    <!-- EDE's panel, desktop and notifications are layer-shell surfaces: no rules needed -->
     <windowRule type="splash">
       <serverDecoration>no</serverDecoration>
       <action name="ToggleAlwaysOnTop" />
