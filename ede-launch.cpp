@@ -79,6 +79,8 @@
 
 /* list of known terminals */
 static const char *known_terminals[] = {
+	/* foot first: a native Wayland terminal for the labwc session */
+	"foot",
 	"xterm",
 	"rxvt",
 	"urxvt",
