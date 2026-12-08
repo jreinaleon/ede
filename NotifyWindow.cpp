@@ -23,12 +23,11 @@
 #endif
 
 #include <FL/Fl.H>
-#include <FL/x.H>
+#include <FL/platform.H>
 #include <FL/fl_draw.H>
 #include <edelib/Debug.h>
 #include <edelib/IconLoader.h>
 #include <edelib/Nls.h>
-#include <edelib/Netwm.h>
 #include "NotifyWindow.h"
 
 /* default sizes for window */
@@ -37,9 +36,7 @@
 #define DEFAULT_EXPIRE 2000
 
 EDELIB_NS_USING(IconLoader)
-EDELIB_NS_USING(netwm_window_set_type)
 EDELIB_NS_USING(ICON_SIZE_MEDIUM)
-EDELIB_NS_USING(NETWM_WINDOW_TYPE_NOTIFICATION)
 
 extern int FL_NORMAL_SIZE;
 
@@ -146,30 +143,22 @@ void NotifyWindow::show(void) {
 	if(exp != 0)
 		add_timeout();
 
-#ifdef HAVE_FLTK_LAYER_SHELL
 	/*
-	 * Wayland: clients cannot place their windows, so notifications are layer surfaces.
-	 * Anchored to the bottom-right corner they go in the panel's layer (top), where
-	 * labwc keeps them out of the panel's exclusive zone; explicit coordinates use the
-	 * overlay layer anchored to the top-left corner of the screen.
+	 * Clients cannot place their windows under Wayland, so notifications are layer surfaces.
+	 * Anchored to the bottom-right corner they go in the panel's layer (top), where labwc
+	 * keeps them out of the panel's exclusive zone; explicit coordinates use the overlay
+	 * layer anchored to the top-left corner of the screen.
 	 */
-	if(!fl_display && fl_wl_layer_shell_available()) {
-		if(corner_right >= 0 && corner_bottom >= 0) {
-			fl_wl_layer_window(this, FL_WL_LAYER_TOP, FL_WL_ANCHOR_BOTTOM | FL_WL_ANCHOR_RIGHT, 0,
-							   FL_WL_KEYBOARD_NONE, "notification");
-			fl_wl_layer_set_margin(this, 0, corner_right, corner_bottom, 0);
-		} else {
-			fl_wl_layer_window(this, FL_WL_LAYER_OVERLAY, FL_WL_ANCHOR_TOP | FL_WL_ANCHOR_LEFT, -1,
-							   FL_WL_KEYBOARD_NONE, "notification");
-			fl_wl_layer_set_margin(this, y(), 0, 0, x());
-		}
-		Fl_Window::show();
-		return;
+	if(corner_right >= 0 && corner_bottom >= 0) {
+		fl_wl_layer_window(this, FL_WL_LAYER_TOP, FL_WL_ANCHOR_BOTTOM | FL_WL_ANCHOR_RIGHT, 0,
+						   FL_WL_KEYBOARD_NONE, "notification");
+		fl_wl_layer_set_margin(this, 0, corner_right, corner_bottom, 0);
+	} else {
+		fl_wl_layer_window(this, FL_WL_LAYER_OVERLAY, FL_WL_ANCHOR_TOP | FL_WL_ANCHOR_LEFT, -1,
+						   FL_WL_KEYBOARD_NONE, "notification");
+		fl_wl_layer_set_margin(this, y(), 0, 0, x());
 	}
-#endif
-
 	Fl_Window::show();
-	netwm_window_set_type(fl_xid(this), NETWM_WINDOW_TYPE_NOTIFICATION);
 }
 
 #define INPUT_VALID(i) ((i)->visible() && (i)->size() > 0)

@@ -31,6 +31,7 @@
 
 #ifdef EDELIB_HAVE_DBUS
 #include <FL/Fl.H>
+#include <FL/platform.H>
 #include <FL/Fl_Shared_Image.H>
 
 #include <edelib/EdbusConnection.h>
@@ -39,7 +40,6 @@
 #include <edelib/EdbusList.h>
 #include <edelib/EdbusDict.h>
 #include <edelib/IconLoader.h>
-#include <edelib/Netwm.h>
 #include <edelib/Missing.h>
 
 #include "NotifyWindow.h"
@@ -73,7 +73,6 @@ EDELIB_NS_USING(EdbusList)
 EDELIB_NS_USING(EdbusDict)
 EDELIB_NS_USING(EdbusVariant)
 EDELIB_NS_USING(IconLoader)
-EDELIB_NS_USING(netwm_workarea_get_size)
 EDELIB_NS_USING(EDBUS_SESSION)
 EDELIB_NS_USING(EDBUS_TYPE_INVALID)
 
@@ -189,8 +188,7 @@ static void show_window(unsigned int id,
 		win->position(X, Y);
 	} else {
 		int sx, sy, sw, sh;
-		if(!netwm_workarea_get_size(sx, sy, sw, sh))
-			Fl::screen_xywh(sx, sy, sw, sh);
+		Fl::screen_xywh(sx, sy, sw, sh);
 
 		/* default positions */
 		int px, py;
