@@ -17,7 +17,7 @@ wayland-scanner client-header "$xml" ext-workspace-v1-client-protocol.h
 wayland-scanner private-code "$xml" ws-protocol.c
 cc -c ws-protocol.c $(pkg-config --cflags wayland-client)
 cc "$here/ext-workspace-mock.c" ws-protocol.o -I. -o mock $(pkg-config --cflags --libs wayland-server)
-c++ -std=c++20 -DEDE_HAVE_EXT_WORKSPACE -I. -I"$pager" $(pkg-config --cflags edelib) \
+c++ -std=c++20 -I. -I"$pager" $(pkg-config --cflags edelib) \
     "$here/workspaces-test.cpp" "$pager/WaylandWorkspaces.cpp" ws-protocol.o -o test \
     $(pkg-config --libs edelib) $(fltk-config --cxxflags --ldflags) -lwayland-client
 

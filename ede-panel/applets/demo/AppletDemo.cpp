@@ -1,6 +1,5 @@
 #include "Applet.h"
 #include <FL/Fl_Button.H>
-#include <FL/x.H>
 #include <FL/Fl.H>
 #include <stdio.h>
 

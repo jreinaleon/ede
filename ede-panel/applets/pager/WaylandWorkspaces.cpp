@@ -14,8 +14,8 @@
  */
 
 /*
- * A Wayland connection of its own (works with both FLTK backends), read inside the
- * FLTK loop with Fl::add_fd(), like the taskbar's window list.
+ * A Wayland connection of its own, read inside the FLTK loop with Fl::add_fd(), like the
+ * taskbar's window list.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -24,7 +24,6 @@
 
 #include "WaylandWorkspaces.h"
 
-#ifdef EDE_HAVE_EXT_WORKSPACE
 
 #include <string.h>
 #include <list>
@@ -247,12 +246,3 @@ void wl_workspaces_activate(int n) {
 		}
 	}
 }
-
-#else /* EDE_HAVE_EXT_WORKSPACE */
-
-bool wl_workspaces_start(void (*)(void*), void *) { return false; }
-void wl_workspaces_stop(void) { }
-std::vector<WlWorkspace> wl_workspaces_list(void) { return std::vector<WlWorkspace>(); }
-void wl_workspaces_activate(int) { }
-
-#endif

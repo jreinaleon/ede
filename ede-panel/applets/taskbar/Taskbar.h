@@ -24,45 +24,28 @@
 #include <FL/Fl_Group.H>
 #include "Applet.h"
 
-/* if button should be on visible on all workspaces */
-#define ALL_WORKSPACES -1
-
 class TaskButton;
 
+/*
+ * Lists the windows of the Wayland compositor (wlr-foreign-toplevel-management, see
+ * WaylandToplevels.h): native Wayland and Xwayland windows alike.
+ */
 class Taskbar : public Fl_Group {
 public:
 	TaskButton *curr_active, *prev_active;
 	bool fixed_layout;           /* fixed or streched layout of buttons */
-	bool ignore_workspace_value; /* should all windows be shown ignoring workspace value */
-
-	int  current_workspace;
-
-	/* windows come from the Wayland compositor (see WaylandToplevels.h) instead of EWMH */
-	bool wayland_mode;
-
-	bool visible_on_current_workspace(int ws) {
-		return ignore_workspace_value || (ws == ALL_WORKSPACES) || (ws == current_workspace);
-	}
 
 public:
 	Taskbar();
 	~Taskbar();
 
-	void update_task_buttons(void);
-	void update_workspace_change(void);
-
 	void resize(int X, int Y, int W, int H);
 	void layout_children(void);
 
-	void update_active_button(bool do_redraw = true, int xid = -1);
 	void activate_window(TaskButton *b);
-	void update_child_title(Window xid);
-	void update_child_icon(Window xid);
-	void update_child_workspace(Window xid);
-
 	void panel_redraw(void);
 
-	/* used in wayland_mode */
+	/* called from WaylandToplevels.cpp */
 	TaskButton *add_toplevel_button(void *toplevel);
 	void remove_toplevel_button(TaskButton *b);
 	void toplevel_state_changed(TaskButton *b, bool activated);

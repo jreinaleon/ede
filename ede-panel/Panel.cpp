@@ -28,17 +28,14 @@
 #include <limits.h>
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
-#include <FL/x.H>
-#include <X11/Xproto.h>
+#include <FL/platform.H>
 
 #include <edelib/Debug.h>
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
 #include <list>
-#include <edelib/WindowXid.h>
 #include <edelib/Resource.h>
 #include <edelib/Util.h>
-#include <edelib/Netwm.h>
 #include <edelib/Directory.h>
 #include <edelib/StrUtil.h>
 
@@ -63,81 +60,16 @@
 
 using std::string;
 using std::list;
-EDELIB_NS_USING_LIST(8, (Resource,
-						  window_xid_create,
-						  str_trim,
-						  netwm_window_set_strut,
-						  netwm_window_remove_strut,
-						  netwm_window_set_type,
-						  netwm_workarea_get_size,
-						  NETWM_WINDOW_TYPE_DOCK)) 
+EDELIB_NS_USING_LIST(2, (Resource,
+						  str_trim))
 
 typedef std::list<Fl_Widget*> WidgetList;
 typedef std::list<Fl_Widget*>::iterator WidgetListIt;
 
-/* used only insid x_events */
-static Panel *gpanel;
 
 inline bool intersects(Fl_Widget *o1, Fl_Widget *o2) {
 	    return (MAX(o1->x(), o2->x()) <= MIN(o1->x() + o1->w(), o2->x() + o2->w()) &&
 	            MAX(o1->y(), o2->y()) <= MIN(o1->y() + o1->h(), o2->y() + o2->h()));
-}
-
-static int xerror_handler(Display *d, XErrorEvent *e) {
-	if(e->request_code == X_GetImage)
-		return 0;
-
-	char buf[128];
-
-	/* 
-	 * construct the similar message format like X11 is using by default, but again, little
-	 * bit different so we knows it comes from here
-	 */
-	snprintf(buf, sizeof(buf), "%d", e->request_code);
-
-	XGetErrorDatabaseText(d, "XRequest", buf, "%d", buf, sizeof(buf));
-	fprintf(stderr, "%s: ", buf);
-
-	XGetErrorText(d, e->error_code, buf, sizeof(buf));
-	fprintf(stderr, "%s\n", buf);
-
-	XGetErrorDatabaseText(d, "XlibMessage", "ResourceID", "%d", buf, sizeof(buf));
-	fprintf(stderr, " ");
-	fprintf(stderr, buf, e->resourceid);
-	fprintf(stderr, "\n");
-
-	return 0;
-}
-
-static void make_me_dock(Fl_Window *win) {
-	netwm_window_set_type(fl_xid(win), NETWM_WINDOW_TYPE_DOCK);
-}
-
-static int x_events(int ev) {
-	if(!fl_display || !fl_xevent) return 0;
-
-	/*
-	 * This is quite stupid to do, but hopefully very reliable. When screen is resized
-	 * root window was resized too and using those sizes, panel is placed. Tracking workarea changes
-	 * isn't much of use, as setting struts dimensions will affect workarea dimension too.
-	 */
-	if(fl_xevent->type == ConfigureNotify &&
-	   (fl_xevent->xconfigure.window == RootWindow(fl_display, fl_screen))) {
-			gpanel->update_size_and_pos(false, false,
-										fl_xevent->xconfigure.x,
-										fl_xevent->xconfigure.y,
-										fl_xevent->xconfigure.width,
-										fl_xevent->xconfigure.height);
-	}
-
-	/* let others receive the same event */
-	return 0;
-}
-
-static void geometry_check_cb(void *data) {
-	Panel *self = (Panel*)data;
-	if(self->recheck_geometry() && self->geometry_checks_left())
-		Fl::repeat_timeout(0.5, geometry_check_cb, data);
 }
 
 /* horizontaly centers widget in the panel */
@@ -246,17 +178,14 @@ static void move_widget(Panel *self, Fl_Widget *o, int &sx, int &sy) {
 #endif
 
 Panel::Panel() : PanelWindow(300, 30, "ede-panel") {
-	gpanel = this;
 	hider = NULL;
 
 	clicked = 0; 
 	sx = sy = 0;
 	vpos = PANEL_POSITION_BOTTOM;
-	screen_x = screen_y = screen_w = screen_h = screen_h_half = 0;
+	screen_x = screen_y = screen_w = screen_h = 0;
 	width_perc = 100;
-	geometry_checks = 0;
 	can_move_widgets = false;
-	can_drag = true;
 
 	box(FL_UP_BOX); 
 	read_config();
@@ -412,49 +341,14 @@ void Panel::do_layout(void) {
 	}
 }
 
-void Panel::set_strut(short state) {
-	if(state & PANEL_STRUT_REMOVE)
-		netwm_window_remove_strut(fl_xid(this));
-
-	/* no other flags */
-	if(state == PANEL_STRUT_REMOVE) return;
-
-	int sizes[4] = {0, 0, 0, 0};
-
-	if(state & PANEL_STRUT_BOTTOM)
-		sizes[3] = h();
-	else
-		sizes[2] = h();
-
-	/* TODO: netwm_window_set_strut_partial() */
-	netwm_window_set_strut(fl_xid(this), sizes[0], sizes[1], sizes[2], sizes[3]);
-}
-
 void Panel::show(void) {
 	if(shown()) return;
-
-	/* 
-	 * hush known FLTK bug with XGetImage; a lot of errors will be print when menu icons goes
-	 * outside screen; this also make ede-panel, at some point, unresponsible
-	 */
-	XSetErrorHandler((XErrorHandler) xerror_handler);
-	update_size_and_pos(true, true);
-
-	/* collect messages */
-	Fl::add_handler(x_events);
-
-	/*
-	 * Under Xwayland, labwc can handle our first configure request before it has
-	 * read WM_NORMAL_HINTS; it then applies its default minimum height (60 px) and
-	 * the panel ends up taller than requested. Ask again once the window is mapped.
-	 */
-	geometry_checks = 5;
-	Fl::add_timeout(0.3, geometry_check_cb, this);
+	update_size_and_pos(true);
 }
 
 /*
- * A new width comes from the X root window or, under Wayland, from the configure event
- * of the layer surface (screen resolution changed). Applets keep their sizes and are
+ * A new width comes from the configure event of the layer surface (screen resolution
+ * changed). Applets keep their sizes and are
  * laid out again instead of being scaled.
  */
 void Panel::resize(int X, int Y, int W, int H) {
@@ -472,37 +366,7 @@ void Panel::resize(int X, int Y, int W, int H) {
 	}
 }
 
-bool Panel::recheck_geometry(void) {
-	if(!shown() || !fl_display) return false;
-
-	int want_y = (vpos == PANEL_POSITION_BOTTOM) ? screen_h - DEFAULT_PANEL_H : screen_y;
-
-	::Window root, child;
-	int gx, gy, rx, ry;
-	unsigned int gw, gh, border, depth;
-
-	if(!XGetGeometry(fl_display, fl_xid(this), &root, &gx, &gy, &gw, &gh, &border, &depth))
-		return false;
-	XTranslateCoordinates(fl_display, fl_xid(this), root, 0, 0, &rx, &ry, &child);
-
-	if((int)gh == DEFAULT_PANEL_H && ry == want_y)
-		return false;
-
-	E_DEBUG(E_STRLOC ": window manager gave us %ux%u+%i+%i, asking again\n", gw, gh, rx, ry);
-
-	/* keep FLTK's idea of the geometry in sync, then ask the window manager directly */
-	Fl_Window::resize(x(), want_y, w(), DEFAULT_PANEL_H);
-	XMoveResizeWindow(fl_display, fl_xid(this), x(), want_y, w(), DEFAULT_PANEL_H);
-	XFlush(fl_display);
-	do_layout();
-	redraw();
-	return true;
-}
-
 void Panel::hide(void) {
-	Fl::remove_handler(x_events);
-	set_strut(PANEL_STRUT_REMOVE);
-
 	/* clear loaded widgets */
 	mgr.clear(this);
 
@@ -513,67 +377,39 @@ void Panel::hide(void) {
 	Fl_Window::hide();
 }
 
-void Panel::update_size_and_pos(bool create_xid, bool update_strut) {
+/* lays the panel out for the screen size; 'create' also creates and shows the layer surface */
+void Panel::update_size_and_pos(bool create) {
 	int X, Y, W, H;
-
-	/* figure out screen dimensions */
-	if(!netwm_workarea_get_size(X, Y, W, H))
-		Fl::screen_xywh(X, Y, W, H);
-
-	update_size_and_pos(create_xid, update_strut, X, Y, W, H);
-}
-
-void Panel::update_size_and_pos(bool create_xid, bool update_strut, int X, int Y, int W, int H) {
-	/* do not update ourself if we screen sizes are the same */
-	if(screen_x == X && screen_y == Y && screen_w == W && screen_h == H)
-		return;
+	Fl::screen_xywh(X, Y, W, H);
 
 	screen_x = X;
 	screen_y = Y;
 	screen_w = W;
 	screen_h = H;
-	screen_h_half = screen_h / 2;
 
 	/* calculate panel percentage width if given */
-	if(width_perc < 100) {
+	if(width_perc < 100)
 		W = (width_perc * screen_w) / 100;
-		X = (screen_w / 2) - (W / 2);
-	}
 
 	/* set size as soon as possible, since do_layout() depends on it */
 	size(W, DEFAULT_PANEL_H);
-
 	do_layout();
 
-	if(create_xid) {
-#ifdef HAVE_FLTK_LAYER_SHELL
-		/* Wayland: a layer surface anchored to the screen edge, with its space reserved */
-		if(!fl_display && fl_wl_layer_shell_available()) {
-			int anchor = (vpos == PANEL_POSITION_BOTTOM) ? FL_WL_ANCHOR_BOTTOM : FL_WL_ANCHOR_TOP;
-			int zone = 0;
-			if(width_perc >= 100) {
-				anchor |= FL_WL_ANCHOR_LEFT | FL_WL_ANCHOR_RIGHT;
-				zone = DEFAULT_PANEL_H;
-			}
-			fl_wl_layer_window(this, FL_WL_LAYER_TOP, anchor, zone, FL_WL_KEYBOARD_ON_DEMAND, "ede-panel");
-			Fl_Window::show();
-			return;
-		}
-#endif
-		window_xid_create(this, make_me_dock);
-	}
+	if(!create) return;
 
-	/* position it, this is done after XID was created */
-	if(vpos == PANEL_POSITION_BOTTOM) {
-		position(X, screen_h - h());
-		if(width_perc >= 100 && update_strut)
-			set_strut(PANEL_STRUT_REMOVE | PANEL_STRUT_BOTTOM);
-	} else {
-		/* FIXME: this does not work well with edewm. kwin do it correctly. */
-		position(X, Y);
-		if(width_perc >= 100 && update_strut)
-			set_strut(PANEL_STRUT_REMOVE | PANEL_STRUT_TOP);
+	/*
+	 * A layer surface anchored to the top or bottom edge; across the screen it reserves
+	 * its height (exclusive zone), otherwise the compositor centers it. Without
+	 * layer-shell in the compositor it is an ordinary window.
+	 */
+	int anchor = (vpos == PANEL_POSITION_BOTTOM) ? FL_WL_ANCHOR_BOTTOM : FL_WL_ANCHOR_TOP;
+	int zone = 0;
+	if(width_perc >= 100) {
+		anchor |= FL_WL_ANCHOR_LEFT | FL_WL_ANCHOR_RIGHT;
+		zone = DEFAULT_PANEL_H;
 	}
+	fl_wl_layer_window(this, FL_WL_LAYER_TOP, anchor, zone, FL_WL_KEYBOARD_ON_DEMAND, "ede-panel");
+	Fl_Window::show();
 }
 
 int Panel::handle(int e) {
@@ -591,33 +427,7 @@ int Panel::handle(int e) {
 			sy = Fl::event_y();
 			return 1;
 
-		case FL_DRAG: {
-			if(!can_drag || !fl_display) return 1;
-
-			/* are moving the panel; only vertical moving is supported */
-			cursor(FL_CURSOR_MOVE);
-
-			/* snap it to the top or bottom, depending on pressed mouse location */
-			if(Fl::event_y_root() <= screen_h_half && y() > screen_h_half) {
-				position(x(), screen_y);
-				if(width_perc >= 100)
-					set_strut(PANEL_STRUT_TOP);
-				vpos = PANEL_POSITION_TOP;
-			} 
-				
-			if(Fl::event_y_root() > screen_h_half && y() < screen_h_half) {
-				position(x(), screen_h - h());
-				if(width_perc >= 100)
-					set_strut(PANEL_STRUT_BOTTOM);
-				vpos = PANEL_POSITION_BOTTOM;
-			}
-
-			return 1;
-		}
-
 		case FL_RELEASE:
-			cursor(FL_CURSOR_DEFAULT);
-
 			if(clicked && clicked->takesevents()) {
 				clicked->handle(e);
 				clicked = 0;
@@ -685,32 +495,10 @@ void Panel::load_applets(const char *applets) {
 }
 
 void Panel::collapse(bool c, int keep_w) {
-#ifdef HAVE_FLTK_LAYER_SHELL
-	if(fl_display) return;
-
 	/*
 	 * The layer surface is anchored to both sides: a left margin leaves only the
 	 * Hider visible at the right edge; the exclusive zone goes away meanwhile.
 	 */
-	int X, Y, W, H;
-	screen_size(X, Y, W, H);
-	fl_wl_layer_set_margin(this, 0, 0, 0, c ? W - keep_w : 0);
+	fl_wl_layer_set_margin(this, 0, 0, 0, c ? screen_w - keep_w : 0);
 	fl_wl_layer_set_exclusive_zone(this, (c || width_perc < 100) ? 0 : DEFAULT_PANEL_H);
-#else
-	(void)c; (void)keep_w;
-#endif
-}
-
-/* TODO: can be better */
-void Panel::apply_struts(bool apply) {
-	if(!(width_perc >= 100)) return;
-
-	int bottom = 0, top = 0;
-
-	if(vpos == PANEL_POSITION_TOP)
-		top = !apply ? 1 : h();
-	else
-		bottom = !apply ? 1 : h();
-
-	netwm_window_set_strut(fl_xid(this), 0, 0, top, bottom);
 }

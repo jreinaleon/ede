@@ -27,17 +27,9 @@
 
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Shared_Image.H>
-#include <FL/x.H>
 #include <FL/Fl.H>
 
-#include <stdio.h> /* needed for XKBrules.h */
 #include <stdlib.h>
-
-#ifdef HAVE_XKBRULES
-# include <X11/XKBlib.h>
-# include <X11/extensions/XKBgeom.h>
-# include <X11/extensions/XKBrules.h>
-#endif
 
 #include <edelib/Resource.h>
 #include <edelib/Debug.h>
@@ -60,12 +52,8 @@ using std::list;
 EDELIB_NS_USING(run_async)
 EDELIB_NS_USING(foreign_callback_add)
 EDELIB_NS_USING(foreign_callback_remove)
-EDELIB_NS_USING(for_each)
 EDELIB_NS_USING(RES_SYS_ONLY)
-EDELIB_NS_USING(wayland_session)
 EDELIB_NS_USING(session_keyboard_layout)
-
-static Atom _XA_XKB_RF_NAMES_PROP_ATOM = 0;
 
 class KeyLayout : public Fl_Button {
 private:
@@ -82,42 +70,8 @@ public:
 	int  handle(int e);
 };
 
-typedef std::list<KeyLayout*> KeyLayoutList;
-static  KeyLayoutList    keylayout_objects;
-
-#ifdef HAVE_XKBRULES
-/* Xkb does not provide this */
-static void xkbrf_names_prop_free(XkbRF_VarDefsRec &vd, char *tmp) {
-	if(tmp)            free(tmp);
-	if(vd.model)       XFree(vd.model);
-	if(vd.layout)      XFree(vd.layout);
-	if(vd.options)     XFree(vd.options);
-	if(vd.variant)     XFree(vd.variant);
-	if(vd.extra_names) XFree(vd.extra_names);
-}
-#endif
-
-static void update_key_layout(KeyLayout *k) {
-	k->do_key_layout();
-	k->update_flag(false);
-}
-
-/* 
- * any layout changes on X will be reported here, executed either via ede-keyboard-conf or
- * another tool, so there are no needs to read layout from configuration file
- */
-static int xkb_events(int e) {
-	if(!fl_display || !fl_xevent) return 0;
-	if(fl_xevent->xproperty.atom == _XA_XKB_RF_NAMES_PROP_ATOM) {
-		/* TODO: lock this */
-		for_each(update_key_layout, keylayout_objects);
-	}
-
-	return 0;
-}
-
-/* Wayland has no XKB property to watch; check the labwc session layout from time to time */
-static void wayland_poll_cb(void *data) {
+/* ede-keyboard-conf rewrites the labwc environment file: check the session layout from time to time */
+static void layout_poll_cb(void *data) {
 	KeyLayout *k = (KeyLayout*)data;
 	std::string before = k->layout();
 	k->do_key_layout();
@@ -125,7 +79,7 @@ static void wayland_poll_cb(void *data) {
 		k->update_flag(false);
 		k->redraw();
 	}
-	Fl::repeat_timeout(2.0, wayland_poll_cb, data);
+	Fl::repeat_timeout(2.0, layout_poll_cb, data);
 }
 
 static void click_cb(Fl_Widget*, void*) {
@@ -158,23 +112,11 @@ KeyLayout::KeyLayout() : Fl_Button(0, 0, 30, 25) {
 	do_key_layout();
 	update_flag(true);
 
-	if(wayland_session())
-		Fl::add_timeout(2.0, wayland_poll_cb, this);
-
-	/* TODO: lock this */
-	keylayout_objects.push_back(this);
-
-	/* with this, kb layout chages will be catched */
-#if HAVE_XKBRULES
-	if(!_XA_XKB_RF_NAMES_PROP_ATOM)
-		if(fl_display) _XA_XKB_RF_NAMES_PROP_ATOM = XInternAtom(fl_display, _XKB_RF_NAMES_PROP_ATOM, False);
-#endif
-
-	Fl::add_handler(xkb_events);
+	Fl::add_timeout(2.0, layout_poll_cb, this);
 }
 
 KeyLayout::~KeyLayout() {
-	Fl::remove_timeout(wayland_poll_cb, this);
+	Fl::remove_timeout(layout_poll_cb, this);
 	foreign_callback_remove(update_flag_cb);
 }
 
@@ -210,36 +152,10 @@ void KeyLayout::update_flag(bool read_config) {
 	redraw();
 }
 
+/* the compositor owns the keymap: the layout of the labwc session (its environment file, or what startede-labwc exported) */
 void KeyLayout::do_key_layout(void) {
-	/*
-	 * In a Wayland session the compositor owns the keymap; Xwayland keeps reporting
-	 * its built-in default ("us"). Use the layout of the labwc session instead
-	 * (labwc environment file, or what startede-labwc exported).
-	 */
-	if(wayland_session()) {
-		std::string l = session_keyboard_layout();
-		if(!l.empty()) curr_layout = l;
-		return;
-	}
-
-#ifdef HAVE_XKBRULES
-	if(!fl_display) return;
-
-	char             *tmp = NULL;
-	XkbRF_VarDefsRec  vd;
-
-	if(XkbRF_GetNamesProp(fl_display, &tmp, &vd)) {
-		/* do nothing if layout do not exists or the same was catched */
-		if(!vd.layout || (curr_layout == vd.layout)) {
-			xkbrf_names_prop_free(vd, tmp);
-			return;
-		}
-
-		/* just store it, so update_flag() can do the rest */
-		curr_layout = vd.layout;
-		xkbrf_names_prop_free(vd, tmp);
-	}
-#endif
+	std::string l = session_keyboard_layout();
+	if(!l.empty()) curr_layout = l;
 }
 
 int KeyLayout::handle(int e) {

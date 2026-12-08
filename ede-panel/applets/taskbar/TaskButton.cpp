@@ -25,37 +25,22 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Pixmap.H>
 #include <FL/fl_draw.H>
-#include <FL/x.H>
-#include <FL/Fl_RGB_Image.H>
 #include <FL/Fl_Shared_Image.H>
 
 #include <edelib/Debug.h>
 #include <edelib/Nls.h>
 #include <edelib/MenuItem.h>
 #include <edelib/IconLoader.h>
-#include <edelib/Netwm.h>
 
 #include "TaskButton.h"
 #include "WaylandToplevels.h"
 #include "Taskbar.h"
 #include "icons/window.xpm"
 
-#define TASKBUTTON_ICON_W 16
-#define TASKBUTTON_ICON_H 16
-
 EDELIB_NS_USING(MenuItem)
 EDELIB_NS_USING(IconLoader)
 EDELIB_NS_USING(ICON_SIZE_TINY)
-EDELIB_NS_USING(netwm_window_close)
-EDELIB_NS_USING(netwm_window_set_active)
-EDELIB_NS_USING(netwm_window_get_title)
-EDELIB_NS_USING(netwm_window_get_icon)
-EDELIB_NS_USING(netwm_window_set_state)
-EDELIB_NS_USING(NETWM_STATE_ACTION_TOGGLE)
-EDELIB_NS_USING(NETWM_STATE_MAXIMIZED)
 
-EDELIB_NS_USING(wm_window_set_state)
-EDELIB_NS_USING(WM_WINDOW_STATE_ICONIC)
 
 static Fl_Pixmap image_window(window_xpm);
 
@@ -78,58 +63,28 @@ static void redraw_whole_panel(TaskButton *b) {
 	tb->panel_redraw();
 }
 
+/* the compositor reports the window's new state, which updates the buttons */
 static void close_cb(Fl_Widget*, void *b) {
-	TaskButton *bb = (TaskButton*)b;
-
-	if(bb->get_toplevel()) {
-		wl_toplevel_close(bb->get_toplevel());
-		return;
-	}
-
-	netwm_window_close(bb->get_window_xid());
-	/* no need to redraw whole panel since taskbar elements are recreated again */
+	wl_toplevel_close(((TaskButton*)b)->get_toplevel());
 }
 
 static void restore_cb(Fl_Widget*, void *b) {
 	TaskButton *bb = (TaskButton*)b;
-
-	if(bb->get_toplevel())
-		wl_toplevel_activate(bb->get_toplevel());
-	else
-		netwm_window_set_active(bb->get_window_xid(), 1);
+	wl_toplevel_activate(bb->get_toplevel());
 	redraw_whole_panel(bb);
 }
 
 static void minimize_cb(Fl_Widget*, void *b) {
-	TaskButton *bb = (TaskButton*)b;
-
-	if(bb->get_toplevel()) {
-		wl_toplevel_minimize(bb->get_toplevel());
-		return;
-	}
-
-	/* WM_WINDOW_STATE_ICONIC is safer on other window managers than NETWM_STATE_HIDDEN */
-	wm_window_set_state(bb->get_window_xid(), WM_WINDOW_STATE_ICONIC);
+	wl_toplevel_minimize(((TaskButton*)b)->get_toplevel());
 }
 
 static void maximize_cb(Fl_Widget*, void *b) {
 	TaskButton *bb = (TaskButton*)b;
-
-	if(bb->get_toplevel()) {
-		wl_toplevel_toggle_maximize(bb->get_toplevel());
-		redraw_whole_panel(bb);
-		return;
-	}
-
-	netwm_window_set_active(bb->get_window_xid(), 1);
-	netwm_window_set_state(bb->get_window_xid(), NETWM_STATE_MAXIMIZED, NETWM_STATE_ACTION_TOGGLE);
-
+	wl_toplevel_toggle_maximize(bb->get_toplevel());
 	redraw_whole_panel(bb);
 }
 
-TaskButton::TaskButton(int X, int Y, int W, int H, const char *l) : Fl_Button(X, Y, W, H, l),
-																	xid(0), toplevel(NULL), wspace(0), image_alloc(false), net_wm_icon(0)
-{ 
+TaskButton::TaskButton(int X, int Y, int W, int H, const char *l) : Fl_Button(X, Y, W, H, l), toplevel(NULL) {
 	box(FL_UP_BOX);
 	align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_CLIP);
 
@@ -138,7 +93,6 @@ TaskButton::TaskButton(int X, int Y, int W, int H, const char *l) : Fl_Button(X,
 		menu_[3].image((Fl_Image*)img);
 	}
 
-	net_wm_icon = fl_display ? XInternAtom(fl_display, "_NET_WM_ICON", False) : 0;
 	image(image_window);
 }
 
@@ -146,12 +100,9 @@ TaskButton::~TaskButton() {
 	clear_image();
 }
 
+/* images come from the icon theme (shared) or are the built-in one: nothing to free */
 void TaskButton::clear_image(void) {
-	if(image_alloc && image())
-		delete image();
-
 	image(NULL);
-	image_alloc = false;
 }	
 
 void TaskButton::draw(void) {
@@ -210,45 +161,6 @@ void TaskButton::display_menu(void) {
 		item->do_callback(this);
 
 	tooltip(t);
-}
-
-void TaskButton::update_title_from_xid(void) {
-	E_RETURN_IF_FAIL(xid >= 0);
-
-	char *title = netwm_window_get_title(xid);
-	if(!title) {
-		label("...");
-		tooltip("...");
-	} else {
-		copy_label(title);
-		tooltip(label());
-		free(title);
-	}
-}
-
-void TaskButton::update_image_from_xid(void) {
-	E_RETURN_IF_FAIL(xid >= 0);
-
-	Fl_RGB_Image *img = netwm_window_get_icon(xid, TASKBUTTON_ICON_W);
-	if(!img) return;
-	
-	int width = img->w(), height = img->h();
-
-	/* some safety, scale it if needed */
-	if((width  > TASKBUTTON_ICON_W) || (height > TASKBUTTON_ICON_H)) {
-		width  = (width  > TASKBUTTON_ICON_W) ? TASKBUTTON_ICON_W : width;
-		height = (height > TASKBUTTON_ICON_H) ? TASKBUTTON_ICON_H : height;
-
-		/* safe casting */
-		Fl_RGB_Image *scaled = (Fl_RGB_Image*)img->copy(width, height);
-		delete img;
-
-		img = scaled;
-	}
-
-	clear_image();
-	image(img);
-	image_alloc = true;
 }
 
 /* Wayland toplevels have a title and an application id; the icon comes from the icon theme */

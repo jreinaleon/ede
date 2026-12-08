@@ -21,85 +21,33 @@
 #include <unistd.h>
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
-#include <FL/x.H>
 #include <edelib/Nls.h>
 #include <edelib/Debug.h>
 
 #include "Hider.h"
 #include "Panel.h"
 
-/* delay in secs */
-#define PANEL_MOVE_DELAY 0.0015
-/* how fast we will move X axis */
-#define PANEL_ANIM_SPEED 50 
-
 static void hide_cb(Fl_Widget*, void *h) {
 	Hider *hh = (Hider*)h;
 	hh->panel_hidden() ? hh->panel_show() : hh->panel_hide();
 }
 
-static void animate_cb(void *h) {
-	Hider *hh = (Hider*)h;
-	hh->animate();
-}
-
-Hider::Hider() : Fl_Button(0, 0, 10, 25, "@>"), old_x(0), old_y(0), is_hidden(0), old_px(0), stop_x(0) {
+Hider::Hider() : Fl_Button(0, 0, 10, 25, "@>"), old_x(0), old_y(0), is_hidden(0) {
 	labelsize(8);
 	box(FL_FLAT_BOX);
 	tooltip(_("Hide panel"));
 	callback(hide_cb, this);
 }
 
-void Hider::animate(void) {
-	Panel *p = (Panel*)parent();
-
-	if(!panel_hidden()) {
-		/* hide */
-		if(p->x() < stop_x) {
-			int X = p->x() + PANEL_ANIM_SPEED;
-			p->position(X, p->y());
-			Fl::repeat_timeout(PANEL_MOVE_DELAY, animate_cb, this);
-		} else {
-			post_hide();
-		}
-	} else {
-		/* show */
-		if(p->x() > stop_x) {
-			int X = p->x() - PANEL_ANIM_SPEED;
-			p->position(X, p->y());
-			Fl::repeat_timeout(PANEL_MOVE_DELAY, animate_cb, this);
-		} else {
-			post_show();
-		}
-	}
-}	
-
+/* a Wayland client cannot move its window: the panel's layer surface shrinks instead */
 void Hider::panel_hide(void) {
 	Panel *p = (Panel*)parent();
-
-	int X, Y, W, H;
-
-	p->screen_size(X, Y, W, H);
-	stop_x = X + W - w();
-	old_px = p->x();
-
-	/* Wayland: a client cannot move its window; the layer surface shrinks instead */
-	if(!fl_display) {
-		post_hide();
-		p->collapse(true, w() + 2 * Fl::box_dx(p->box()));
-		return;
-	}
-
-	Fl::add_timeout(0.1, animate_cb, this);
+	post_hide();
+	p->collapse(true, w() + 2 * Fl::box_dx(p->box()));
 }
 
 void Hider::post_hide(void) {
 	Panel *p = (Panel*)parent();
-
-	/* align to bounds */
-	p->position(stop_x, p->y());
-	p->allow_drag(false);
-	p->apply_struts(false);
 
 	/* hide all children on panel except us */
 	hidden.clear();
@@ -123,22 +71,12 @@ void Hider::post_hide(void) {
 }
 
 void Hider::panel_show(void) {
-	if(!fl_display) {
-		post_show();
-		((Panel*)parent())->collapse(false, 0);
-		return;
-	}
-
-	Fl::add_timeout(0.1, animate_cb, this);
+	post_show();
+	((Panel*)parent())->collapse(false, 0);
 }
 
 void Hider::post_show(void) {
 	Panel *p = (Panel*)parent();
-
-	/* align to bounds */
-	p->position(old_px, p->y());
-	p->allow_drag(true);
-	p->apply_struts(true);
 
 	/* show again what we hid */
 	for(int i = 0; i < p->children(); i++) {
