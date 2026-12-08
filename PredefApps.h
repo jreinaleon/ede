@@ -38,6 +38,7 @@ static KnownApp app_filemanagers[] = {
 };
 
 static KnownApp app_terminals[] = {
+	{"Foot (Wayland)", "foot"},
 	{"X11 terminal", "xterm"},
 	{"Rxvt", "rxvt"},
 	{"Rxvt Unicode", "urxvt"},
