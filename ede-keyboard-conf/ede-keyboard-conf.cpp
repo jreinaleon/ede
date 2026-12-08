@@ -10,89 +10,102 @@
  * See COPYING for details.
  */
 
+/*
+ * The keyboard layout belongs to the compositor: the chosen one is written to the labwc
+ * environment file (XKB_DEFAULT_LAYOUT) and labwc is asked to reconfigure, which applies
+ * it at once. Layouts are listed from the xkeyboard-config rules (evdev.lst).
+ */
+
 #ifdef HAVE_CONFIG_H
-#include <config.h>
+# include <config.h>
 #endif
 
-#include <edelib/MessageBox.h>
-#include <edelib/Ede.h>
-EDELIB_NS_USING(alert)
-
-#ifdef HAVE_XKBRULES
-#include <stdio.h>
 #include <string.h>
+#include <fstream>
+#include <string>
+#include <vector>
+
 #include <FL/Fl.H>
-#include <FL/x.H>
 #include <FL/Fl_Button.H>
-#include <FL/Fl_Tabs.H>
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Hold_Browser.H>
 #include <FL/Fl_Check_Button.H>
 #include <FL/Fl_Box.H>
 
-#include <X11/XKBlib.h>
-#include <X11/extensions/XKBrules.h> 
-
+#include <edelib/Ede.h>
 #include <edelib/Window.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/Debug.h>
-#include <edelib/edelib-global.h>
-#include <string.h>
-#include <string>
 #include <edelib/Resource.h>
-#include <edelib/File.h>
-#include <edelib/Run.h>
 #include <edelib/MessageBox.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/LabwcSession.h>
 
+/* they should match names in the keyboard layout applet */
 #define CONFIG_NAME      "ede-keyboard"
 #define PANEL_APPLET_ID  "ede-keyboard"
-#define DEFAULT_X_LAYOUT "us"
+#define DEFAULT_LAYOUT   "us"
 
 EDELIB_NS_USING_AS(Window, AppWindow)
-using std::string;
 EDELIB_NS_USING(Resource)
-EDELIB_NS_USING(file_path)
+EDELIB_NS_USING(alert)
 EDELIB_NS_USING(session_keyboard_layout)
 EDELIB_NS_USING(labwc_environment_set)
 EDELIB_NS_USING(labwc_environment_path)
 EDELIB_NS_USING(labwc_reconfigure)
-EDELIB_NS_USING(run_sync)
 EDELIB_NS_USING(foreign_callback_call)
 EDELIB_NS_USING(window_center_on_screen)
 
+struct Layout {
+	std::string name, desc;
+};
+
 static AppWindow       *win;
 static Fl_Hold_Browser *layout_browser;
-static Fl_Check_Button *repeat_press;
 static Fl_Check_Button *show_flag;
-
 static bool             dialog_canceled;
-static bool             show_flag_value;
-static bool             repeat_press_value;
 
-static const char *x11_dirs[] = {
-	"/etc/X11/",
-	"/usr/share/X11/",
-	"/usr/local/share/X11/",
-	"/usr/X11R6/lib/X11/",
-	"/usr/X11R6/lib64/X11/",
-	"/usr/local/X11R6/lib/X11/",
-	"/usr/local/X11R6/lib64/X11/",
-	"/usr/lib/X11/",
-	"/usr/lib64/X11/",
-	"/usr/local/lib/X11/",
-	"/usr/local/lib64/X11/",
-	"/usr/pkg/share/X11/",
-	"/usr/pkg/xorg/lib/X11/",
+/* xkeyboard-config rules: the '! layout' section has "  name   Description" lines */
+static const char *rules_files[] = {
+	"/usr/share/X11/xkb/rules/evdev.lst",
+	"/usr/local/share/X11/xkb/rules/evdev.lst",
+	"/usr/share/X11/xkb/rules/base.lst",
 	0
 };
 
-static const char *x11_rules[] = {
-	"xkb/rules/xorg",
-	"xkb/rules/xfree86",
-	0
-}; 
+static std::vector<Layout> read_layouts(void) {
+	std::vector<Layout> ret;
+
+	for(int i = 0; rules_files[i]; i++) {
+		std::ifstream in(rules_files[i]);
+		if(!in) continue;
+
+		std::string line;
+		bool in_layouts = false;
+		while(std::getline(in, line)) {
+			if(line.compare(0, 1, "!") == 0) {
+				in_layouts = (line.find("layout") != std::string::npos);
+				continue;
+			}
+			if(!in_layouts) continue;
+
+			size_t b = line.find_first_not_of(" \t");
+			if(b == std::string::npos) continue;
+			size_t e = line.find_first_of(" \t", b);
+			if(e == std::string::npos) continue;
+			size_t d = line.find_first_not_of(" \t", e);
+
+			Layout l;
+			l.name = line.substr(b, e - b);
+			l.desc = (d == std::string::npos) ? l.name : line.substr(d);
+			ret.push_back(l);
+		}
+
+		if(!ret.empty()) break;
+	}
+
+	return ret;
+}
 
 static void cancel_cb(Fl_Widget*, void*) {
 	win->hide();
@@ -104,230 +117,79 @@ static void ok_cb(Fl_Widget*, void*) {
 	dialog_canceled = false;
 }
 
-static void show_flag_cb(Fl_Widget*, void*) {
-	show_flag_value = (bool)show_flag->value();
-}
-
-static void repeat_press_cb(Fl_Widget*, void*) {
-	repeat_press_value = (bool)repeat_press->value();
-}
-
-static void fetch_current_layout(std::string &current) {
-	/* in a Wayland session the layout belongs to the compositor (labwc), not to Xwayland */
-	if(!fl_display) {
-		current = session_keyboard_layout();
-		if(current.empty()) current = DEFAULT_X_LAYOUT;
-		return;
-	}
-
-	char             *rules_file;
-	XkbRF_VarDefsRec vd;
-
-	/* get the layout straight from X since the layout can be changed during X session */
-	if(!XkbRF_GetNamesProp(fl_display, &rules_file, &vd)) {
-		/* use some values */
-		current = DEFAULT_X_LAYOUT;
-	} else {
-		current = vd.layout;
-	}
-
-	/* free everything */
-	XFree(rules_file);
-	XFree(vd.layout);
-	XFree(vd.model);
-	XFree(vd.options);
-	XFree(vd.variant);
-}
-
-static XkbRF_RulesPtr fetch_all_layouts(const std::string &current) {
-	char		   buf[256];
-	XkbRF_RulesPtr xkb_rules = NULL;
-
-	/* try to locate rules file */
-	for(int i = 0; x11_dirs[i]; i++) {
-		for(int j = 0; x11_rules[j]; j++) {
-			snprintf(buf, sizeof(buf), "%s%s", x11_dirs[i], x11_rules[j]);
-
-			xkb_rules = XkbRF_Load(buf, (char*)"", True, True);
-			if(xkb_rules) 
-				goto done;
-		}
-	}
-
-	if(!xkb_rules) {
-		E_WARNING(E_STRLOC ": Unable to load keyboard rules file\n");
-		return NULL;
-	}
-
-done:
-	for(int i = 0; i < xkb_rules->layouts.num_desc; i++) {
-		snprintf(buf, sizeof(buf), "%s\t%s", xkb_rules->layouts.desc[i].name, xkb_rules->layouts.desc[i].desc);
-		layout_browser->add(buf);
-
-		if(current == xkb_rules->layouts.desc[i].name) {
-			/* Fl_Browser counts items from 1 */
-			layout_browser->select(i + 1);
-		}
-	}
-
-	return xkb_rules;
-}
-
-static void read_config(std::string *ret_layout) {
+static bool read_show_flag(void) {
+	bool v = true;
 	Resource r;
-	if(!r.load(CONFIG_NAME)) {
-		/* setup some default values */
-		show_flag_value = repeat_press_value = true;
-		if(ret_layout)
-			*ret_layout = DEFAULT_X_LAYOUT;
-		return;
-	}
-
-	/* 
-	 * NOTE: keyboard layout is not read from config file to set applet flag/name;
-	 * this is done using X call. Keyboard layout is only read when '--apply' was given
-	 * to this program, so it can be set when EDE is started
-	 */
-	r.get("Keyboard", "show_country_flag", show_flag_value, true);
-	r.get("Keyboard", "repeat_key_press", repeat_press_value, true);
-
-	if(ret_layout) {
-		char buf[32];
-
-		if(r.get("Keyboard", "layout", buf, sizeof(buf)))
-			*ret_layout = buf;
-		else
-			*ret_layout = DEFAULT_X_LAYOUT;
-	}
+	if(r.load(CONFIG_NAME))
+		r.get("Keyboard", "show_country_flag", v, true);
+	return v;
 }
 
-static void save_config(const std::string &layout) {
+static void save_config(const std::string &layout, bool flag) {
 	Resource r;
-
-	r.set("Keyboard", "show_country_flag", show_flag_value);
-	r.set("Keyboard", "repeat_key_press",  repeat_press_value);
+	r.set("Keyboard", "show_country_flag", flag);
 	r.set("Keyboard", "layout", layout.c_str());
-
 	r.save(CONFIG_NAME);
 }
 
-/*
- * labwc reads XKB_DEFAULT_* from its environment file and applies them again when
- * it reconfigures, so the new layout takes effect without restarting the session.
- */
-static void apply_changes_on_wayland(const char *current, const std::string *previous) {
-	if(!previous || *previous != current) {
-		if(!labwc_environment_set("XKB_DEFAULT_LAYOUT", current)) {
+static void apply_layout(const std::string &layout, const std::string &previous) {
+	if(layout != previous) {
+		if(!labwc_environment_set("XKB_DEFAULT_LAYOUT", layout.c_str())) {
 			alert(_("Unable to write %s"), labwc_environment_path().c_str());
 			return;
 		}
+		/* labwc applies XKB_DEFAULT_* again when it reconfigures */
 		if(!labwc_reconfigure())
 			E_WARNING(E_STRLOC ": not running under labwc; the layout applies at the next login\n");
 	}
-	/* key repeat is configured in labwc's rc.xml (<keyboard><repeatRate>), not here */
-}
 
-static void apply_changes_on_x(const char *current, const std::string *previous) {
-	if(!fl_display) {
-		apply_changes_on_wayland(current, previous);
-		return;
-	}
-
-	if(repeat_press_value)
-		XAutoRepeatOn(fl_display);
-	else
-		XAutoRepeatOff(fl_display);
-
-	/* do not do anything if selected layout is the same as previous */
-	if(!previous || *previous != current) {
-		/* 
-		 * believe me, it is easier to call this command than to reimplmement a mess for 
-		 * uploading keyboard layout on X server! 
-		 */
-		std::string setxkbmap = file_path("setxkbmap");
-
-		if(setxkbmap.empty()) {
-			alert(_("Unable to find 'setxkbmap' tool.\n\nThis tool is used as helper tool for "
-					"easier keyboard setup and is standard tool shipped with every X package. "
-					"Please install it first and run this program again."));
-		} else {
-			int ret = run_sync("%s %s", setxkbmap.c_str(), current);
-			/* do not show dialog since we can fail if config has bad entry when called from apply_chages_from_config() */
-			if(ret != 0) 
-				E_WARNING(E_STRLOC ": 'setxkbmap %s' failed with %i\n", current, ret);
-		}
-	}
-
-	/* force panel applet to re-read config file to see if flag should be displayed or not */
+	/* the panel applet reads the flag setting again */
 	foreign_callback_call(PANEL_APPLET_ID);
 }
-#endif /* HAVE_XKBRULES */
 
 int main(int argc, char **argv) {
-#ifdef HAVE_XKBRULES
-	/* must be opened first */
-	fl_open_display();
-
-	/* only apply what was written in config */
-	if(argc > 1 && strcmp(argv[1], "--apply") == 0) {
-		std::string layout;
-
-		/* labwc already loads its environment file at startup */
-		if(!fl_display) return 0;
-
-		read_config(&layout);
-		apply_changes_on_x(layout.c_str(), NULL);
+	/* labwc loads its environment file at startup: nothing to apply (kept for old scripts) */
+	if(argc > 1 && strcmp(argv[1], "--apply") == 0)
 		return 0;
-	} else {
-		read_config(NULL);
-	}
 
 	EDE_APPLICATION("ede-keyboard-conf");
 
-	std::string cl;
-	dialog_canceled = false;
+	std::string current = session_keyboard_layout();
+	if(current.empty()) current = DEFAULT_LAYOUT;
 
-	/* get layout X holds */
-	fetch_current_layout(cl);
+	std::vector<Layout> layouts = read_layouts();
+	dialog_canceled = true;
 
-	/* construct GUI */
 	win = new AppWindow(340, 320, _("Keyboard configuration tool"));
 	win->begin();
-		Fl_Tabs *tabs = new Fl_Tabs(10, 10, 320, 265);
-		tabs->begin();
-			Fl_Group *layout_group = new Fl_Group(15, 30, 310, 240, _("Layout"));
-			layout_group->begin();
-				layout_browser = new Fl_Hold_Browser(20, 40, 300, 190);
+		Fl_Group *g = new Fl_Group(10, 25, 320, 250, _("Layout"));
+		g->box(FL_ENGRAVED_BOX);
+		g->align(FL_ALIGN_TOP_LEFT);
+		g->begin();
+			layout_browser = new Fl_Hold_Browser(20, 35, 300, 195);
 
-				/* so things can be nicely aligned per column */
-				int cwidths [] = {100, 0};
-				layout_browser->column_widths(cwidths);
-				layout_browser->column_char('\t');
+			/* so things can be nicely aligned per column */
+			static int cwidths[] = {100, 0};
+			layout_browser->column_widths(cwidths);
+			layout_browser->column_char('\t');
 
-				layout_group->resizable(layout_browser);
+			for(size_t i = 0; i < layouts.size(); i++) {
+				std::string row = layouts[i].name + "\t" + layouts[i].desc;
+				layout_browser->add(row.c_str());
+				/* Fl_Browser counts items from 1 */
+				if(layouts[i].name == current)
+					layout_browser->select((int)i + 1);
+			}
+			if(layout_browser->value())
+				layout_browser->middleline(layout_browser->value());
 
-				show_flag = new Fl_Check_Button(20, 240, 300, 25, _("Show country flag"));
-				show_flag->tooltip(_("Display country flag in panel keyboard applet"));
-				show_flag->down_box(FL_DOWN_BOX);
-				show_flag->value(show_flag_value);
-				show_flag->callback(show_flag_cb);
-			layout_group->end();
-			Fl_Group::current()->resizable(layout_group);
-
-			Fl_Group *details_group = new Fl_Group(15, 30, 310, 240, _("Details"));
-			details_group->hide();
-			details_group->begin();
-				repeat_press = new Fl_Check_Button(20, 45, 300, 25, _("Repeat pressed key"));
-				repeat_press->tooltip(_("Allow pressed key to be repeated"));
-				repeat_press->down_box(FL_DOWN_BOX);
-				repeat_press->value(repeat_press_value);
-				repeat_press->callback(repeat_press_cb);
-			details_group->end();
-		tabs->end();
-
-		/* resizable box */
-		Fl_Box *rbox = new Fl_Box(30, 163, 65, 52);
-		Fl_Group::current()->resizable(rbox);
+			show_flag = new Fl_Check_Button(20, 240, 300, 25, _("Show country flag"));
+			show_flag->tooltip(_("Display country flag in panel keyboard applet"));
+			show_flag->down_box(FL_DOWN_BOX);
+			show_flag->value(read_show_flag());
+			g->resizable(layout_browser);
+		g->end();
+		win->resizable(g);
 
 		Fl_Button *ok_button = new Fl_Button(145, 285, 90, 25, _("&OK"));
 		ok_button->callback(ok_cb);
@@ -335,30 +197,21 @@ int main(int argc, char **argv) {
 		Fl_Button *cancel_button = new Fl_Button(240, 285, 90, 25, _("&Cancel"));
 		cancel_button->callback(cancel_cb);
 	win->end();
+	win->callback(cancel_cb);
 
-	/* read all XKB layouts */
-	XkbRF_RulesPtr xkb_rules = fetch_all_layouts(cl);
+	if(layouts.empty())
+		alert(_("Unable to find the list of keyboard layouts (xkeyboard-config)"));
 
 	window_center_on_screen(win);
 	win->show(argc, argv);
 	Fl::run();
 
-	/* do not save configuration if was canceled */
-	if(!dialog_canceled && xkb_rules && layout_browser->value()) {
-		int  i = layout_browser->value();
-		/* get the layout that matches browser row */
-		char *n  = xkb_rules->layouts.desc[i - 1].name;
-
-		save_config(n);
-		apply_changes_on_x(n, &cl);
+	int sel = layout_browser->value();
+	if(!dialog_canceled && sel > 0 && sel <= (int)layouts.size()) {
+		const std::string &chosen = layouts[sel - 1].name;
+		save_config(chosen, show_flag->value() != 0);
+		apply_layout(chosen, current);
 	}
-
-	if(xkb_rules) 
-		XkbRF_Free(xkb_rules, True);
-
-#else
-	alert(_("ede-keyboard-conf was compiled without XKB extension. Please recompile it again"));
-#endif /* HAVE_XKBRULES */
 
 	return 0;
 }

@@ -205,7 +205,6 @@ int main(int argc, char** argv) {
 		close->callback(close_cb, win);
 
 		Fl_Group::current()->resizable(rbox);
-	win->window_icon(bug_xpm);
 
 	window_center_on_screen(win);
 	win->show(argc, argv);

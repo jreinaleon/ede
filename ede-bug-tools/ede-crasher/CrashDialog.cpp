@@ -28,7 +28,6 @@
 #include <FL/Fl_Text_Display.H>
 #include <FL/Fl_Text_Buffer.H>
 #include <FL/Fl_File_Chooser.H>
-#include <FL/x.H>
 
 #include <edelib/Nls.h>
 #include <edelib/Window.h>
@@ -88,15 +87,19 @@ static void save_as_cb(Fl_Widget*, void*) {
 static void write_host_info(void) {
 	txt_buf->append("---------- short summary ----------\n");
 
-	/* make first X version */
-	char buf[256];
-	snprintf(buf, sizeof(buf), "\nX version: %s %i %i.%i", XServerVendor(fl_display), XVendorRelease(fl_display), XProtocolVersion(fl_display), XProtocolRevision(fl_display));
-	txt_buf->append(buf);
+	/* the session: compositor and display */
+	const char *desk = getenv("XDG_CURRENT_DESKTOP");
+	const char *wl = getenv("WAYLAND_DISPLAY");
+	txt_buf->append("\nSession: ");
+	txt_buf->append(desk ? desk : "unknown");
+	txt_buf->append(", Wayland display ");
+	txt_buf->append(wl ? wl : "none");
 
 	txt_buf->append("\nFLTK version: " FLTK_VERSION);
 	txt_buf->append("\nEDE version: " PACKAGE_VERSION);
 	txt_buf->append("\nedelib version: " EDELIB_VERSION);
 
+	char buf[256];
 	struct utsname ut;
 	if(uname(&ut) == 0) {
 		snprintf(buf, sizeof(buf), "%s %s %s %s %s", ut.sysname, ut.nodename, ut.release, ut.version, ut.machine);
@@ -240,7 +243,6 @@ int crash_dialog_show(const ProgramDetails& p) {
 		save_as->callback(save_as_cb);
 	win->end();
 
-	win->window_icon(core_xpm);
 	win->show();
 
 	return Fl::run();

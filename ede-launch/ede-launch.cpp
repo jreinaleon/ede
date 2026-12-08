@@ -34,7 +34,6 @@
 #include <ctype.h>
 #include <limits.h>
 
-#include <FL/x.H>
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Button.H>
@@ -60,7 +59,6 @@
 #include <edelib/Regex.h>
 #include <edelib/Util.h>
 #include <edelib/Ede.h>
-#include "StartupNotify.h"
 
 #include "icons/run.xpm"
 
@@ -349,15 +347,9 @@ static int start_child_process_with_core(const char* cmd) {
 	return ret;
 }
 
-static bool start_child(const char *cmd, bool notify = false) {
+static bool start_child(const char *cmd) {
 	E_DEBUG(E_STRLOC ": Starting '%s'\n", cmd);
-	StartupNotify *n = NULL;
-
-	if(notify) n = startup_notify_start(cmd, "applications-order");
-
 	int ret = start_child_process_with_core(cmd);
-
-	if(notify) startup_notify_end(n);
 
 	if(ret == 199) {
 		alert(_("Program '%s' not found.\n\nPlease check if given path to the "
@@ -380,7 +372,7 @@ static bool start_child(const char *cmd, bool notify = false) {
 	return true;
 }
 
-static bool start_child_in_term(const char *cmd, bool notify = false) {
+static bool start_child_in_term(const char *cmd) {
 	std::string term;
 
 	if(!find_terminal(term)) {
@@ -391,7 +383,7 @@ static bool start_child_in_term(const char *cmd, bool notify = false) {
 	/* construct TERM -e cmd */
 	term += " -e ";
 	term += cmd;
-	return start_child(term.c_str(), notify);
+	return start_child(term.c_str());
 }
 
 static bool start_desktop_file(const char *cmd) {
@@ -425,11 +417,10 @@ static bool start_desktop_file(const char *cmd) {
 		return false;
 	}
 
-	bool notify = d.startup_notify();
 	if(d.terminal())
-		return start_child_in_term(buf, notify);
+		return start_child_in_term(buf);
 
-	return start_child(buf, notify);
+	return start_child(buf);
 }
 
 /* concat all arguments preparing it for start_child() */
@@ -537,7 +528,6 @@ static int start_dialog(int argc, char** argv) {
 		Fl_Button* cancel = new Fl_Button(270, 160, 90, 25, _("&Cancel"));
 		cancel->callback(cancel_cb, win);
 	win->end();
-	win->window_icon(run_xpm);
 
 	window_center_on_screen(win);
 	win->show(argc, argv);

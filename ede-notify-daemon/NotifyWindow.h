@@ -38,7 +38,7 @@ class NotifyWindow : public Fl_Window {
 private:
 	unsigned int id;
 	int       exp, timer_set;
-	/* Wayland: distance from the bottom-right corner of the work area, or -1 to use x(), y() */
+	/* distance from the bottom-right corner of the work area, or -1 to use x(), y() */
 	int       corner_right, corner_bottom;
 	Fl_Button *closeb;
 	Fl_Box    *imgbox;
@@ -67,7 +67,7 @@ public:
 	 * the rest is sender specific
 	 */
 	void set_expire(int t) { exp = t; }
-	/* place the window at this distance from the bottom-right corner (Wayland) */
+	/* place the window at this distance from the bottom-right corner */
 	void set_corner_offset(int right, int bottom) { corner_right = right; corner_bottom = bottom; }
 	void show(void);
 
