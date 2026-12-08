@@ -36,7 +36,6 @@ extern Fl_Choice *timeFormat;
 extern Fl_Choice *timeZonesList;
 extern Fl_Menu_Item menu_timeFormat[];
 extern Fl_Button *applyButton;
-extern Fl_Input_Choice* serverList;
 extern Fl_Clock_Output* clk;
 
 

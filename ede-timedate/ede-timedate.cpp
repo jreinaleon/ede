@@ -36,6 +36,13 @@
 #include <edelib/Debug.h>
 #include <edelib/Window.h>
 #include <edelib/Ede.h>
+#ifdef EDELIB_HAVE_DBUS
+# include <edelib/EdbusConnection.h>
+# include <edelib/EdbusMessage.h>
+# include <edelib/EdbusData.h>
+# include <edelib/EdbusError.h>
+#endif
+#include <string.h>
 
 
 #include "icons/world2.xpm"
@@ -54,7 +61,6 @@ static Fl_Pixmap image_world((const char**)world2_xpm);
 
 Fl_Choice* timeZonesList=(Fl_Choice *)0;
 Fl_Button* applyButton;
-Fl_Input_Choice* serverList;
 Fl_Clock_Output* clk;
 
 // Status variables
@@ -65,8 +71,6 @@ edelib::Config config_file;
 
 const char* zonetab_dir = 0;
 
-// Time servers - all in one string, so that translators can easily add new servers
-const char* time_servers = _("International (pool.ntp.org)\nEurope (europe.pool.ntp.org)\nAsia (asia.pool.ntp.org)\nNorth America (north-america.pool.ntp.org)\nAustralia and Oceania (oceania.pool.ntp.org)");
 
 
 
@@ -172,33 +176,19 @@ void fill_timezones(const char* current) {
 
 // Change time zone
 
-char* apply_timezone() {
-	static char cmd[FL_PATH_MAX] = "";
-	char tz[FL_PATH_MAX];
+/* the selected zone ("Europe/Madrid"), validated, or NULL */
+static const char* selected_timezone() {
+	static char zone[FL_PATH_MAX] = "";
 
-	if(!zonetab_dir) { // this should be set by fill_timezones
-		// although, if there are no timezones, tz_changed should never become true
-		edelib::alert(_("Zone information not found."));
-		return 0;
-	}
+	if(timeZonesList->item_pathname(zone, sizeof(zone)-1) != 0)
+		return NULL;
 
-	timeZonesList->item_pathname(cmd, sizeof(cmd)-1);
-	for (const char* p = cmd; *p; p++) {
+	for (const char* p = zone; *p; p++) {
 		char c = *p;
-		if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '/' || c == '_' || c == '-' || c == '+')) {
-			edelib::alert(_("Invalid time zone name."));
-			return 0;
-		}
+		if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '/' || c == '_' || c == '-' || c == '+'))
+			return NULL;
 	}
-	snprintf(tz, sizeof(tz)-1, "%s%s", zonetab_dir, cmd);
-	snprintf(cmd, sizeof(cmd)-1, "rm /etc/localtime; ln -s '%s' /etc/localtime; ", tz);
-
-	static char val[FL_PATH_MAX]; /* putenv keeps the pointer, not a copy */
-	snprintf(val, sizeof(val)-1, "TZ=%s", tz);
-	putenv(val);
-
-	tz_changed=false;
-	return cmd;
+	return zone[0] ? zone : NULL;
 }
 
 
@@ -242,66 +232,109 @@ void apply_format(int format) {
 // --------------------------------------------
 
 
-char* apply_date_time() {
-	static char cmd2[FL_PATH_MAX] = "";
+/*
+ * Date, time and time zone are changed through systemd-timedated (org.freedesktop.timedate1 on
+ * the system bus), which asks polkit for permission; nothing runs as root here. The old code
+ * built "rm /etc/localtime; ln -s ..." and "date ..." shell commands and was never finished.
+ */
+#define TIMEDATE_SERVICE   "org.freedesktop.timedate1"
+#define TIMEDATE_PATH      "/org/freedesktop/timedate1"
+#define TIMEDATE_INTERFACE "org.freedesktop.timedate1"
 
-	edelib::Date date = calendar->today_date();
-	int mmonth = date.month();
-	int mday = date.day();
-	int myear = date.year();
-	int mhour = 0; //timeBox->hour();
-	int mminute = 0; //timeBox->minute();
+static bool timedate_call(edelib::EdbusMessage &msg, const char *what) {
+#ifdef EDELIB_HAVE_DBUS
+	edelib::EdbusConnection c;
+	if (!c.connect(edelib::EDBUS_SYSTEM)) {
+		edelib::alert(_("Unable to connect to the system D-Bus, so the %s cannot be changed."), what);
+		return false;
+	}
 
-	snprintf(cmd2, sizeof(cmd2)-1, "date %.2d%.2d%.2d%.2d%.2d", mmonth, mday, mhour, mminute, (myear-2000));
-
-	time_changed=false; 
-	date_changed=false;
-	return cmd2;
+	/* long timeout: polkit may ask for a password */
+	edelib::EdbusMessage reply;
+	if (!c.send_with_reply_and_block(msg, 60000, reply)) {
+		edelib::EdbusError *err = c.error();
+		edelib::alert(_("Unable to change the %s: %s"), what,
+					  (err && err->message()) ? err->message() : _("systemd-timedated did not answer"));
+		return false;
+	}
+	return true;
+#else
+	edelib::alert(_("EDE was built without D-Bus, so the %s cannot be changed."), what);
+	return false;
+#endif
 }
 
+static bool apply_timezone() {
+	const char *zone = selected_timezone();
+	if (!zone) {
+		edelib::alert(_("Invalid time zone name."));
+		return false;
+	}
 
+	edelib::EdbusMessage msg;
+	msg.create_method_call(TIMEDATE_SERVICE, TIMEDATE_PATH, TIMEDATE_INTERFACE, "SetTimezone");
+	msg << edelib::EdbusData::from_string(zone) << edelib::EdbusData::from_bool(true);
+	if (!timedate_call(msg, _("time zone")))
+		return false;
 
-// Little helper func
-char* strdupcat(char* dest, char* src) {
-	if (!src) return dest;
-	if (!dest) return strdup(src);
-	dest = (char*)realloc(dest, strlen(dest)+strlen(src)+1);
-	dest = strcat(dest, src);
-	return dest;
+	/* use the new zone from now on in this program too (e.g. for the time set below) */
+	static char val[FL_PATH_MAX + 8]; /* putenv keeps the pointer, not a copy */
+	snprintf(val, sizeof(val), "TZ=:%s", zone);
+	putenv(val);
+	tzset();
+
+	tz_changed = false;
+	return true;
 }
 
+static bool apply_date_time() {
+	edelib::Date date = calendar->active_date();
 
+	struct tm t;
+	memset(&t, 0, sizeof(t));
+	t.tm_year  = date.year() - 1900;
+	t.tm_mon   = date.month() - 1;
+	t.tm_mday  = date.day();
+	t.tm_hour  = timeBox->hour();
+	t.tm_min   = timeBox->minute();
+	t.tm_sec   = timeBox->second();
+	t.tm_isdst = -1;
+
+	time_t when = mktime(&t);
+	if (when == (time_t)-1) {
+		edelib::alert(_("Invalid date or time."));
+		return false;
+	}
+
+	edelib::EdbusMessage msg;
+	msg.create_method_call(TIMEDATE_SERVICE, TIMEDATE_PATH, TIMEDATE_INTERFACE, "SetTime");
+	/* microseconds since the epoch, absolute (not relative), interactive authorization */
+	msg << edelib::EdbusData::from_int64((int64_t)when * 1000000)
+		<< edelib::EdbusData::from_bool(false)
+		<< edelib::EdbusData::from_bool(true);
+
+	/* timedated refuses this while network time synchronization is on */
+	if (!timedate_call(msg, _("date and time")))
+		return false;
+
+	time_changed = false;
+	date_changed = false;
+	return true;
+}
 
 // Apply all changes
 
 void apply_all() {
-	edelib::alert("Not implemented yet");
-#if 0
-	// Combine results into a single string so that we can run all those commands as root
-	char *cmd = 0;
+	bool ok = true;
 
-	if (format_changed) apply_format(timeFormat->value()); // don't need root for this
+	if (format_changed) apply_format(timeFormat->value()); // a user setting, no system change
 
-	if (tz_changed) cmd = strdupcat(cmd, apply_timezone());
+	/* the zone first, so the date and time are read in the new zone */
+	if (tz_changed && !apply_timezone()) ok = false;
+	if (ok && (time_changed || date_changed) && !apply_date_time()) ok = false;
 
-	if (time_changed || date_changed) cmd = strdupcat (cmd, apply_date_time());
-
-	int ret = 0;
-	if (cmd) ret = edelib::run_program(cmd, /*wait=*/true , /*root=*/true );
-
-	if (ret != 0) {
-		edelib::MessageBox mb;
-		mb.set_theme_icon(MSGBOX_ICON_ERROR); // specified in edelib/MessageBox.h
-		mb.set_text(_("Error setting date or time."));
-		mb.add_button(_("&Close"));
-		mb.set_modal();
-		mb.run();
-	}
-
-	// Funcs should reset *_changed to false
-	else if (!time_changed && !format_changed && !tz_changed && !date_changed)
+	if (ok && !time_changed && !format_changed && !tz_changed && !date_changed)
 		applyButton->deactivate();
-#endif
 }
 
 
@@ -311,32 +344,20 @@ void apply_all() {
 //  Synchronize
 // --------------------------------------------
 
-void synchronize(const char* server) {
-	edelib::alert("Not implemented yet");
-#if 0
-	char buffer[1024];
-	snprintf(buffer, 1024, "ntpdate %s", server);
-fprintf(stderr, "run: %s\n", buffer);
-	long ret = edelib::run_program(buffer, /*wait=*/true, /*root=*/true);
-	if (ret == edelib::RUN_NOT_FOUND)
-		edelib::alert(_("Program <b>ntpdate</b> is required for time synchronization feature."));
-	else if (ret>=edelib::RUN_USER_CANCELED)
-		edelib::alert(_("Internal error: %d."), ret);
-	else if (ret != 0)
-		edelib::alert(_("ntpdate failed with the following return value: %d\nPlease consult ntpdate manual for details."), ret);
-#endif
+/*
+ * Turn on network time synchronization (systemd-timesyncd) through timedated; the servers come
+ * from the timesyncd configuration
+ */
+static void synchronize(void) {
+	edelib::EdbusMessage msg;
+	msg.create_method_call(TIMEDATE_SERVICE, TIMEDATE_PATH, TIMEDATE_INTERFACE, "SetNTP");
+	msg << edelib::EdbusData::from_bool(true) << edelib::EdbusData::from_bool(true);
+
+	if (timedate_call(msg, _("network time synchronization")))
+		edelib::message(_("Network time synchronization is on. The system clock will be kept in step "
+						  "with the servers configured for systemd-timesyncd."));
 }
 
-void populate_servers() {
-	char* tmp = strdup(time_servers);
-	char* server = strtok(tmp, "\n");
-	while (server) {
-		serverList->add(server);
-		server = strtok(NULL, "\n");
-	}
-	free(tmp);
-	serverList->value(0);
-}
 
 
 
@@ -391,22 +412,7 @@ static void cb_dateChanged(Fl_Widget*, void*) {
 }
 
 static void cb_sync(Fl_Widget*, void*) {
-	char buffer[1024];
-	strncpy(buffer, serverList->value(), 1024);
-	buffer[1023]='\0';
-
-	// If part of string is in braces (), take just that
-	char* k1 = strchr(buffer,'(');
-	char* k2;
-	if (k1) k2 = strchr(k1, ')');
-	if (k1 && k2) {
-		int i=0;
-		for (char* p=k1+1; p!=k2; p++, i++)
-			buffer[i]=*p;
-		buffer[i]='\0';
-	}
-
-	synchronize(buffer);
+	synchronize();
 }
 
 static void cb_hour(Fl_Widget*, void*) {
@@ -538,14 +544,11 @@ int main(int argc, char **argv) {
       } // Fl_Group* o
       { Fl_Group* o = new Fl_Group(5, 30, 405, 245, _("&Synchronize"));
         o->hide();
-        { Fl_Box* o = new Fl_Box(15, 55, 385, 50, _("Select the server with which you want to synhronize your system clock:"));
+        { Fl_Box* o = new Fl_Box(15, 55, 385, 50, _("Keep the system clock in step with time servers on the Internet (systemd-timesyncd):"));
           o->align(FL_ALIGN_INSIDE|FL_ALIGN_LEFT|FL_ALIGN_WRAP);
           o->box(FL_NO_BOX);
         } // Fl_Box* o
-        { serverList = new Fl_Input_Choice(15, 115, 250, 25, "");
-          populate_servers();
-        } // Fl_Input_Choice* serverList
-        { Fl_Button* o = new Fl_Button(55, 150, 90, 25, _("Synchronize"));
+        { Fl_Button* o = new Fl_Button(15, 115, 120, 25, _("Synchronize"));
           o->callback(cb_sync);
         }
       } // Fl_Group* o
