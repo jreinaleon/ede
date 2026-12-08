@@ -1,13 +1,17 @@
 #include "Applet.h"
 
 #include <string.h>
+#include <vector>
 #include <FL/Fl_Group.H>
 #include <FL/Fl.H>
+#include <FL/platform.H>
 #include <FL/fl_ask.H>
 #include <edelib/Debug.h>
 #include <edelib/Netwm.h>
 
 #include "PagerButton.h"
+#include "WaylandWorkspaces.h"
+#include "Panel.h"
 
 EDELIB_NS_USING(netwm_workspace_change)
 EDELIB_NS_USING(netwm_workspace_get_current)
@@ -19,17 +23,29 @@ EDELIB_NS_USING(netwm_callback_remove)
 EDELIB_NS_USING(NETWM_CHANGED_CURRENT_WORKSPACE)
 
 class Pager : public Fl_Group {
+private:
+	bool wayland; /* workspaces come from ext-workspace-v1 */
 public:
 	Pager();
 	~Pager();
 	void init_workspace_boxes(void);
 	void workspace_changed(void);
+	void wayland_changed(void);
+	bool from_wayland(void) { return wayland; }
 };
 
 static void box_cb(PagerButton *pb, void *p) {
 	/* because workspaces in button labels are increased */
 	int s = pb->get_workspace_label() - 1;
-	netwm_workspace_change(s);
+
+	if(((Pager*)p)->from_wayland())
+		wl_workspaces_activate(s);
+	else
+		netwm_workspace_change(s);
+}
+
+static void wayland_changed_cb(void *p) {
+	((Pager*)p)->wayland_changed();
 }
 
 static void net_event_cb(int action, Window xid, void *data) {
@@ -46,12 +62,28 @@ Pager::Pager() : Fl_Group(0, 0, 25, 25, NULL) {
 	/* we will explicitly add elements */
 	end();
 
+	/* the compositor's workspaces when it has ext-workspace-v1 (Wayland), else EWMH */
+	wayland = wl_workspaces_start(wayland_changed_cb, this);
+
 	init_workspace_boxes();
-	netwm_callback_add(net_event_cb, this);
+	if(!wayland)
+		netwm_callback_add(net_event_cb, this);
 }
 
 Pager::~Pager() {
-	netwm_callback_remove(net_event_cb);
+	if(wayland)
+		wl_workspaces_stop();
+	else
+		netwm_callback_remove(net_event_cb);
+}
+
+/* the compositor added, removed, renamed or switched workspaces */
+void Pager::wayland_changed(void) {
+	clear();
+	init_workspace_boxes();
+	if(parent())
+		EDE_PANEL_GET_PANEL_OBJECT(this)->relayout();
+	redraw();
 }
 
 void Pager::init_workspace_boxes(void) {
@@ -64,10 +96,24 @@ void Pager::init_workspace_boxes(void) {
 
 	int  nworkspaces, curr_workspace;
 	char **names = 0;
+	int nnames = 0;
+	std::vector<WlWorkspace> wlws;
 
-	nworkspaces    = netwm_workspace_get_count();
-	curr_workspace = netwm_workspace_get_current();
-	int nnames     = netwm_workspace_get_names(names);
+	if(wayland) {
+		wlws = wl_workspaces_list();
+		nworkspaces = (int)wlws.size();
+		curr_workspace = -1;
+		for(int i = 0; i < nworkspaces; i++)
+			if(wlws[i].active) curr_workspace = i;
+	} else if(!fl_display) {
+		/* Wayland compositor without ext-workspace-v1: nothing to show */
+		nworkspaces = 0;
+		curr_workspace = -1;
+	} else {
+		nworkspaces    = netwm_workspace_get_count();
+		curr_workspace = netwm_workspace_get_current();
+		nnames         = netwm_workspace_get_names(names);
+	}
 
 	/*
 	 * Without a window manager that publishes _NET_NUMBER_OF_DESKTOPS (labwc does not do it
@@ -108,7 +154,9 @@ void Pager::init_workspace_boxes(void) {
 		bx->set_workspace_label(i + 1);
 
 		/* the window manager may name fewer workspaces than it has */
-		if(names && i < nnames)
+		if(wayland)
+			bx->copy_tooltip(wlws[i].name.c_str());
+		else if(names && i < nnames)
 			bx->copy_tooltip(names[i]);
 
 		bx->callback((Fl_Callback*)box_cb, this);
@@ -123,6 +171,7 @@ void Pager::init_workspace_boxes(void) {
 
 void Pager::workspace_changed(void) {
 	int c = netwm_workspace_get_current();
+	E_RETURN_IF_FAIL(c >= 0);
 	E_RETURN_IF_FAIL(c < children());
 
 	PagerButton *pb;
