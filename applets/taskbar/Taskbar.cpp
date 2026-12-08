@@ -21,7 +21,6 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Button.H>
 #include <edelib/Debug.h>
-#include <edelib/Netwm.h>
 
 #include "TaskButton.h"
 #include "Taskbar.h"
@@ -29,27 +28,6 @@
 
 #define DEFAULT_CHILD_W 175
 #define DEFAULT_SPACING 5
-
-EDELIB_NS_USING(netwm_callback_add)
-EDELIB_NS_USING(netwm_callback_remove)
-EDELIB_NS_USING(netwm_window_get_all_mapped)
-EDELIB_NS_USING(netwm_window_is_manageable)
-EDELIB_NS_USING(netwm_window_get_workspace)
-EDELIB_NS_USING(netwm_window_get_active)
-EDELIB_NS_USING(netwm_window_set_active)
-EDELIB_NS_USING(netwm_window_set_state)
-EDELIB_NS_USING(netwm_workspace_get_current)
-EDELIB_NS_USING(wm_window_set_state)
-EDELIB_NS_USING(wm_window_get_state)
-EDELIB_NS_USING(NETWM_CHANGED_ACTIVE_WINDOW)
-EDELIB_NS_USING(NETWM_CHANGED_CURRENT_WORKSPACE)
-EDELIB_NS_USING(NETWM_CHANGED_WINDOW_LIST)
-EDELIB_NS_USING(NETWM_CHANGED_WINDOW_NAME)
-EDELIB_NS_USING(NETWM_CHANGED_WINDOW_ICON)
-EDELIB_NS_USING(NETWM_CHANGED_WINDOW_DESKTOP)
-EDELIB_NS_USING(WM_WINDOW_STATE_ICONIC)
-EDELIB_NS_USING(NETWM_STATE_ACTION_TOGGLE)
-EDELIB_NS_USING(NETWM_STATE_HIDDEN)
 
 static void button_cb(TaskButton *b, void *t) {
 	Taskbar *tt = (Taskbar*)t;
@@ -60,47 +38,6 @@ static void button_cb(TaskButton *b, void *t) {
 		tt->activate_window(b);
 }
 
-static void net_event_cb(int action, Window xid, void *data) {
-	E_RETURN_IF_FAIL(data != NULL);
-	
-	/* this is a message, so property is not changed and netwm_window_get_active() must be called */
-	if(action == NETWM_CHANGED_ACTIVE_WINDOW) {
-		Taskbar *tt = (Taskbar*)data;
-		tt->update_active_button();
-		return;
-	}
-	
-	if(action == NETWM_CHANGED_CURRENT_WORKSPACE) {
-		Taskbar *tt = (Taskbar*)data;
-		tt->update_workspace_change();
-		return;
-	}
-
-	if(action == NETWM_CHANGED_WINDOW_LIST) {
-		Taskbar *tt = (Taskbar*)data;
-		tt->update_task_buttons();
-		return;
-	}
-
-	if(action == NETWM_CHANGED_WINDOW_NAME) {
-		Taskbar *tt = (Taskbar*)data;
-		tt->update_child_title(xid);
-		return;
-	}
-
-	if(action == NETWM_CHANGED_WINDOW_ICON) {
-		Taskbar *tt = (Taskbar*)data;
-		tt->update_child_icon(xid);
-		return;
-	}
-
-	if(action == NETWM_CHANGED_WINDOW_DESKTOP) {
-		Taskbar *tt = (Taskbar*)data;
-		tt->update_child_workspace(xid);
-		return;
-	}
-}
-
 Taskbar::Taskbar() : Fl_Group(0, 0, 40, 25), curr_active(NULL), prev_active(NULL) {
 	end();
 
@@ -108,32 +45,19 @@ Taskbar::Taskbar() : Fl_Group(0, 0, 40, 25), curr_active(NULL), prev_active(NULL
 	//color(FL_RED);
 
 	fixed_layout = false;
-	ignore_workspace_value = false;
 
-	current_workspace = netwm_workspace_get_current();
-
-	/* in a Wayland session list every window, native or XWayland, from the compositor */
-	wayland_mode = wl_toplevels_start(this);
-	if(wayland_mode)
-		return;
-
-	update_task_buttons();
-	netwm_callback_add(net_event_cb, this);
+	/* without wlr-foreign-toplevel-management in the compositor the taskbar stays empty */
+	if(!wl_toplevels_start(this))
+		E_WARNING(E_STRLOC ": the compositor does not list its windows (wlr-foreign-toplevel-management)\n");
 }
 
 Taskbar::~Taskbar() {
-	if(wayland_mode) {
-		wl_toplevels_stop();
-		return;
-	}
-
-	netwm_callback_remove(net_event_cb);
+	wl_toplevels_stop();
 }
 
 TaskButton *Taskbar::add_toplevel_button(void *toplevel) {
 	TaskButton *b = new TaskButton(0, 0, DEFAULT_CHILD_W, 25);
 	b->set_toplevel(toplevel);
-	b->set_workspace(ALL_WORKSPACES);
 	b->callback((Fl_Callback*)button_cb, this);
 	add(b);
 
@@ -169,111 +93,6 @@ void Taskbar::toplevel_state_changed(TaskButton *b, bool activated) {
 		o->box(o == curr_active ? FL_DOWN_BOX : FL_UP_BOX);
 	}
 
-	redraw();
-}
-
-void Taskbar::update_task_buttons(void) {
-	Window *wins;
-	int ws, nwins = netwm_window_get_all_mapped(&wins);
-
-	if(nwins < 1) {
-		if(children() > 0) clear();
-		return;
-	}
-
-	TaskButton *b;
-	bool need_full_redraw = false;
-
-	for(int i = 0, found; i < children(); i++) {
-		found = 0;
-		b = (TaskButton*)child(i);
-
-		for(int j = 0; j < nwins; j++) {
-			if(b->get_window_xid() == wins[j]) {
-				/* assure this window is on current workspace */
-				found = 1;
-				break;
-			} 
-		}
-
-		if(!found) {
-			/* FLTK since 1.3 optimized Fl_Group::remove() */
-#if (FL_MAJOR_VERSION >= 1) && (FL_MINOR_VERSION >= 3)
-			remove(i);
-#else
-			remove(b);
-#endif
-			/* Fl_Group does not call delete on remove() */
-			delete b;
-			need_full_redraw = true;
-		} 
-	}
-
-	/* now see which one needs to be created */
-	for(int i = 0, found; i < nwins; i++) {
-		found = 0;
-
-		for(int j = 0; j < children(); j++) {
-			b = (TaskButton*)child(j);
-
-			if(b->get_window_xid() == wins[i]) {
-				found = 1;
-				break;
-			}
-		}
-
-		if(found || !netwm_window_is_manageable(wins[i]))
-			continue;
-
-		Window transient_prop_win = None;
-
-		/*
-		 * see if it has WM_TRANSIENT_FOR hint set; transient_prop_win would point to parent window, but
-		 * parent should not be root window for this screen
-		 */
-		if(fl_display && XGetTransientForHint(fl_display, wins[i], &transient_prop_win) 
-		   && (transient_prop_win != None)
-		   && (transient_prop_win != RootWindow(fl_display, fl_screen)))
-		{
-			continue;
-		}
-		
-		/* create button */
-		ws = netwm_window_get_workspace(wins[i]);
-		if(visible_on_current_workspace(ws)) {
-			b = new TaskButton(0, 0, DEFAULT_CHILD_W, 25);
-			b->set_window_xid(wins[i]);
-			b->update_title_from_xid();
-			b->update_image_from_xid();
-			b->set_workspace(ws);
-
-			/* catch the name changes */
-			if(fl_display) XSelectInput(fl_display, wins[i], PropertyChangeMask | StructureNotifyMask);
-			b->callback((Fl_Callback*)button_cb, this);
-			add(b);
-
-			need_full_redraw = true;
-		}
-	}
-
-	XFree(wins);
-	layout_children();
-	update_active_button(!need_full_redraw);
-
-	if(need_full_redraw) panel_redraw();
-}
-
-void Taskbar::update_workspace_change(void) {
-	if(children() < 1) return;
-	current_workspace = netwm_workspace_get_current();
-
-	TaskButton *b;
-	for(int i = 0; i < children(); i++) {
-		b = (TaskButton*)child(i);
-		visible_on_current_workspace(b->get_workspace()) ? b->show() : b->hide();
-	}	
-
-	layout_children();
 	redraw();
 }
 
@@ -326,118 +145,14 @@ void Taskbar::layout_children(void) {
 	}
 }
 
-void Taskbar::update_active_button(bool do_redraw, int xid) {
-	if(!children())
-		return;
-
-	if(xid == -1) {
-		xid = netwm_window_get_active();
-		/* TODO: make sure panel does not get 'active', or all buttons will be FL_UP_BOX */
-	}
-
-	TaskButton *o;
-	for(int i = 0; i < children(); i++) {
-		o = (TaskButton*)child(i);
-		if(!o->visible()) continue;
-
-		if(o->get_window_xid() == (Window)xid) {
-			o->box(FL_DOWN_BOX);
-			curr_active = o;
-		} else {
-			o->box(FL_UP_BOX);
-		}
-	}
-
-	if(do_redraw) redraw();
-}
-
 void Taskbar::activate_window(TaskButton *b) {
 	E_RETURN_IF_FAIL(b != NULL);
 
-	if(b->get_toplevel()) {
-		/* clicking the active window minimizes it, like below; the compositor reports the new states */
-		if(b == curr_active && !wl_toplevel_is_minimized(b->get_toplevel()))
-			wl_toplevel_minimize(b->get_toplevel());
-		else
-			wl_toplevel_activate(b->get_toplevel());
-		return;
-	}
-
-	Window xid = b->get_window_xid();
-
-	/* if clicked on activated button, it will be minimized, then next one will be activated */
-	if(b == curr_active) {
-		if(wm_window_get_state(xid) != WM_WINDOW_STATE_ICONIC) {
-			/* minimize if not so */
-			wm_window_set_state(xid, WM_WINDOW_STATE_ICONIC);
-
-			if(prev_active && 
-			   prev_active != b && 
-			   prev_active->get_workspace() == b->get_workspace() &&
-			   wm_window_get_state(prev_active->get_window_xid()) != WM_WINDOW_STATE_ICONIC) 
-			{
-				xid = prev_active->get_window_xid();
-				b   = prev_active;
-			} else {
-				return;
-			}
-		}
-	} 
-
-	/* active or restore minimized */
-	netwm_window_set_active(xid, 1);
-	update_active_button(false, xid);
-
-	prev_active = curr_active;
-	curr_active = b;
-}
-
-void Taskbar::update_child_title(Window xid) {
-	E_RETURN_IF_FAIL(xid >= 0);
-
-	TaskButton *o;
-	for(int i = 0; i < children(); i++) {
-		o = (TaskButton*)child(i);
-
-		if(o->visible() && o->get_window_xid() == xid) {
-			o->update_title_from_xid();
-			break;
-		}
-	}
-}
-
-void Taskbar::update_child_icon(Window xid) {
-	E_RETURN_IF_FAIL(xid >= 0);
-
-	TaskButton *o;
-	for(int i = 0; i < children(); i++) {
-		o = (TaskButton*)child(i);
-
-		if(o->visible() && o->get_window_xid() == xid) {
-			o->update_image_from_xid();
-			o->redraw();
-			break;
-		}
-	}
-}
-
-void Taskbar::update_child_workspace(Window xid) {
-	if(children() < 0) return;
-
-	TaskButton *o;
-	for(int i = 0; i < children(); i++) {
-		o = (TaskButton*)child(i);
-
-		if(o->get_window_xid() == xid) {
-			int ws = netwm_window_get_workspace(xid);
-			o->set_workspace(ws);
-			visible_on_current_workspace(ws) ? o->show() : o->hide();
-			break;
-		}
-	}
-
-	layout_children();
-	redraw();
+	/* clicking the active window minimizes it; the compositor reports the new states */
+	if(b == curr_active && !wl_toplevel_is_minimized(b->get_toplevel()))
+		wl_toplevel_minimize(b->get_toplevel());
+	else
+		wl_toplevel_activate(b->get_toplevel());
 }
 
 void Taskbar::panel_redraw(void) {

@@ -19,10 +19,9 @@
 class Taskbar;
 
 /*
- * Under a Wayland compositor that offers zwlr_foreign_toplevel_manager_v1 (labwc, sway, wayfire...)
- * the taskbar lists every window, native Wayland and XWayland alike, from that protocol instead
- * of the X11 _NET_CLIENT_LIST, which only knows XWayland windows. Returns false when there is no
- * such compositor; the taskbar then keeps using EWMH.
+ * The taskbar lists every window of the compositor, native Wayland and Xwayland alike, through
+ * zwlr_foreign_toplevel_manager_v1 (labwc, sway, wayfire...). Returns false when the compositor
+ * does not offer it.
  */
 bool wl_toplevels_start(Taskbar *tb);
 void wl_toplevels_stop(void);

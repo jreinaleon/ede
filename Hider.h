@@ -26,7 +26,7 @@
 
 class Hider : public Fl_Button {
 private:
-	int old_x, old_y, is_hidden, old_px, stop_x;
+	int old_x, old_y, is_hidden;
 	/* applets hidden by the Hider; the ones that hid themselves stay hidden */
 	std::vector<Fl_Widget*> hidden;
 public:
@@ -38,7 +38,6 @@ public:
 	void panel_hide(void);
 	void post_show(void);
 	void post_hide(void);
-	void animate(void);
 };
 
 #endif

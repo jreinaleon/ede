@@ -34,13 +34,6 @@ enum {
 	PANEL_POSITION_BOTTOM
 };
 
-/* combination of what to do with strut data */
-enum {
-	PANEL_STRUT_REMOVE = (1 << 1),
-	PANEL_STRUT_BOTTOM = (1 << 2),
-	PANEL_STRUT_TOP    = (1 << 3)
-};
-
 class Hider;
 
 class Panel : public PanelWindow {
@@ -50,24 +43,21 @@ private:
 
 	int        vpos;
 	int        sx, sy;
-	int        screen_x, screen_y, screen_w, screen_h, screen_h_half;
+	int        screen_x, screen_y, screen_w, screen_h;
 	int        width_perc; /* user specified panel width */
-	int        geometry_checks; /* remaining retries of recheck_geometry() */
-	bool       can_move_widgets, can_drag;
+	bool       can_move_widgets;
 
 	AppletManager mgr;
 
 	void read_config(void);
 	void save_config(void);
 	void do_layout(void);
-	void set_strut(short state);
 public:
 	Panel();
 
 	void show(void);
 	void hide(void);
-	void update_size_and_pos(bool create_xid, bool update_strut);
-	void update_size_and_pos(bool create_xid, bool update_strut, int X, int Y, int W, int H);
+	void update_size_and_pos(bool create);
 	int  handle(int e);
 	void resize(int X, int Y, int W, int H);
 	void load_applets(const char *applets = 0);
@@ -82,17 +72,10 @@ public:
 		h = screen_h;
 	}
 
-	/* so applets can do something */
-	void apply_struts(bool apply);
-	/* Wayland: shrink the panel to its first keep_w pixels on the right edge (Hider) */
+	/* Hider: shrink the panel to its last keep_w pixels on the right edge, or restore it */
 	void collapse(bool c, int keep_w);
-	void allow_drag(bool d) { can_drag = d; }
 
 	void relayout(void) { do_layout(); }
-
-	/* re-request our size and position if the window manager changed them */
-	bool recheck_geometry(void);
-	bool geometry_checks_left(void) { return --geometry_checks > 0; }
 };
 
 #endif

@@ -21,7 +21,7 @@
 
 /*
  * Under a compositor that offers ext_workspace_manager_v1 (labwc >= 0.8.3, sway, niri...)
- * the pager takes the workspaces from that protocol; without it, from EWMH (X11).
+ * the pager takes the workspaces from that protocol; without it the pager hides.
  * 'changed' runs in the FLTK loop after each batch of changes from the compositor.
  */
 bool wl_workspaces_start(void (*changed)(void *data), void *data);

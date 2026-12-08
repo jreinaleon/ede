@@ -22,17 +22,12 @@
 #define __TASKBUTTON_H__
 
 #include <FL/Fl_Button.H>
-#include <FL/x.H>
 
+/* a window of the compositor's list (wlr-foreign-toplevel-management, see WaylandToplevels.h) */
 class TaskButton : public Fl_Button {
 private:
-	/* window ID this button handles */
-	Window xid;
-	/* or the Wayland toplevel handle, when the taskbar follows the compositor's window list */
+	/* the Wayland toplevel handle of the window */
 	void  *toplevel;
-	int    wspace;
-	bool   image_alloc;    
-	Atom   net_wm_icon;
 
 	void clear_image(void);
 public:
@@ -42,18 +37,9 @@ public:
 	void draw(void);
 	void display_menu(void);
 
-	void    set_window_xid(Window win) { xid = win; }
-	Window  get_window_xid(void) { return xid; }
-
-	void update_title_from_xid(void);
-	void update_image_from_xid(void);
-
 	void  set_toplevel(void *t) { toplevel = t; }
 	void *get_toplevel(void) { return toplevel; }
 	void  update_from_toplevel(const char *title, const char *app_id);
-
-	void set_workspace(int s) { wspace = s; }
-	int  get_workspace(void) { return wspace; }
 };
 
 #endif

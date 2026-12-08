@@ -14,9 +14,8 @@
  */
 
 /*
- * The panel itself runs under XWayland (FLTK X11 backend), but it can still open its own
- * Wayland connection next to the X one: this file does that only to follow the compositor's
- * window list. Events are read from the Wayland socket inside the FLTK loop (Fl::add_fd).
+ * A Wayland connection of its own, only to follow the compositor's window list; events are
+ * read from its socket inside the FLTK loop (Fl::add_fd).
  */
 
 #ifdef HAVE_CONFIG_H
@@ -25,7 +24,6 @@
 
 #include "WaylandToplevels.h"
 
-#ifdef EDE_HAVE_FOREIGN_TOPLEVEL
 
 #include <stdlib.h>
 #include <string.h>
@@ -39,7 +37,6 @@
 
 #include <edelib/Debug.h>
 
-/* TaskButton.h brings the X11 types Taskbar.h needs */
 #include "TaskButton.h"
 #include "Taskbar.h"
 
@@ -63,9 +60,11 @@ static void flush(void) {
 	if(wl.display) wl_display_flush(wl.display);
 }
 
-/* EDE's own windows are not tasks (labwc also hides them with skipTaskbar in rc.xml) */
+/*
+ * EDE's shell windows are not tasks; they are layer surfaces and never listed, except when
+ * the compositor has no layer-shell and they become ordinary windows
+ */
 static bool is_ede_window(const std::string &app_id) {
-	/* under XWayland the app_id is the capitalized WM_CLASS ("Ede-panel") */
 	std::string id(app_id);
 	for(size_t i = 0; i < id.size(); i++)
 		id[i] = (char)tolower((unsigned char)id[i]);
@@ -220,7 +219,7 @@ bool wl_toplevels_start(Taskbar *tb) {
 	wl_display_roundtrip(wl.display);
 
 	if(!wl.manager) {
-		E_DEBUG(E_STRLOC ": the compositor has no wlr-foreign-toplevel-management, using EWMH\n");
+		E_DEBUG(E_STRLOC ": the compositor has no wlr-foreign-toplevel-management\n");
 		wl_toplevels_stop();
 		return false;
 	}
@@ -303,15 +302,3 @@ bool wl_toplevel_is_minimized(void *h) {
 	Toplevel *t = find((zwlr_foreign_toplevel_handle_v1*)h);
 	return t && t->minimized;
 }
-
-#else /* EDE_HAVE_FOREIGN_TOPLEVEL */
-
-bool wl_toplevels_start(Taskbar *) { return false; }
-void wl_toplevels_stop(void) { }
-void wl_toplevel_activate(void *) { }
-void wl_toplevel_close(void *) { }
-void wl_toplevel_minimize(void *) { }
-void wl_toplevel_toggle_maximize(void *) { }
-bool wl_toplevel_is_minimized(void *) { return false; }
-
-#endif
