@@ -452,6 +452,25 @@ void Panel::show(void) {
 	Fl::add_timeout(0.3, geometry_check_cb, this);
 }
 
+/*
+ * A new width comes from the X root window or, under Wayland, from the configure event
+ * of the layer surface (screen resolution changed). Applets keep their sizes and are
+ * laid out again instead of being scaled.
+ */
+void Panel::resize(int X, int Y, int W, int H) {
+	bool sized = (W != w() || H != h());
+
+	Fl_Widget *r = resizable();
+	resizable(NULL);
+	PanelWindow::resize(X, Y, W, H);
+	resizable(r);
+
+	if(sized && children() > 0) {
+		do_layout();
+		redraw();
+	}
+}
+
 bool Panel::recheck_geometry(void) {
 	if(!shown() || !fl_display) return false;
 
