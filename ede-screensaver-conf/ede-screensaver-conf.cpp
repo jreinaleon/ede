@@ -25,6 +25,7 @@
 #include <FL/Fl_Pixmap.H>
 #include <FL/x.H>
 
+#include <edelib/MessageBox.h>
 #include <edelib/Debug.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/Ede.h>
@@ -32,6 +33,7 @@
 #include "XScreenSaver.h"
 #include "icons/energy.xpm"
 
+EDELIB_NS_USING(alert)
 EDELIB_NS_USING(window_center_on_screen)
 
 static Fl_Pixmap image_energy((const char**)energy_star_xpm);
@@ -117,6 +119,13 @@ int main(int argc, char **argv) {
 	EDE_APPLICATION("ede-screensaver-conf");
 
 	fl_open_display();
+	if(!fl_display) {
+		/* xscreensaver works only on X11; the Wayland session locks with swaylock */
+		alert(_("The screen saver settings apply only to X11 sessions.\n\n"
+				"In the Wayland session the screen is locked with swaylock "
+				"(Screen Lock in the EDE menu)."));
+		return 0;
+	}
 	/* start daemon if not started */
 	xscreensaver_run_daemon(fl_display);
 

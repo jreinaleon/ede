@@ -22,11 +22,13 @@
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Value_Slider.H>
 
+#include <edelib/MessageBox.h>
 #include <edelib/Window.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/XSettingsClient.h>
 #include <edelib/Ede.h>
 
+EDELIB_NS_USING(alert)
 EDELIB_NS_USING(window_center_on_screen)
 EDELIB_NS_USING(XSettingsClient)
 EDELIB_NS_USING(XSettingsAction)
@@ -176,6 +178,14 @@ int main(int argc, char **argv) {
 
 	if(argc > 1 && strcmp(argv[1], "--apply") == 0)
 		win_show = false;
+
+	/* the keyboard bell is an X11 setting */
+	fl_open_display();
+	if(!fl_display) {
+		if(win_show)
+			alert(_("The system bell settings apply only to X11 sessions."));
+		return 0;
+	}
 
 	if(win_show) {
 		window_create(argc, argv);
