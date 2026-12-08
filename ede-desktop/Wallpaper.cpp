@@ -392,10 +392,14 @@ bool Wallpaper::load(const char *path, int s, bool rootpmap) {
 		if(img->w() == w() && img->h() == h())
 			stretched = img;
 		else {
-			/* valgrind reports it as possible lost, but FLTK should free it */
 			delete stretched_alloc;
 
-			stretched = img->copy(w(), h());
+			/*
+			 * Copy the underlying image: in FLTK 1.4 Fl_Shared_Image::copy(W, H) returns
+			 * another shared image that must be released, not deleted, and deleting it
+			 * broke the image cache (the wallpaper vanished when it was stretched again).
+			 */
+			stretched = img->image()->copy(w(), h());
 			img->release();
 			stretched_alloc = stretched;
 		}
@@ -486,7 +490,12 @@ void Wallpaper::resize(int X, int Y, int W, int H) {
 		 * there will be no lost data.
 		 *
 		 * TODO: Fl_Shared_Image will eat a memory; this needs some investigation.
+		 *
+		 * load() does nothing when path and mode are unchanged, so forget the path first
+		 * or the stretched or tiled image would keep the old size.
 		 */
-		load(wpath.c_str(), state, use_rootpmap);
+		std::string path = wpath;
+		wpath.clear();
+		load(path.c_str(), state, use_rootpmap);
 	}
 }

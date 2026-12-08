@@ -246,6 +246,32 @@ void Desktop::show(void) {
 	netwm_callback_add(desktop_message_handler, this);
 }
 
+/*
+ * The desktop gets a new size when the screen resolution changes (the X workarea, or the
+ * configure event of the Wayland layer surface). Icons keep their place instead of being
+ * scaled like ordinary children, but are kept inside the new area; the wallpaper follows.
+ */
+void Desktop::resize(int X, int Y, int W, int H) {
+	bool sized = (W != w() || H != h());
+
+	Fl_Widget *r = resizable();
+	resizable(NULL);
+	EDE_DESKTOP_WINDOW::resize(X, Y, W, H);
+	resizable(r);
+
+	if(!sized) return;
+
+	if(wallpaper && wallpaper->visible())
+		wallpaper->resize(0, 0, W, H);
+
+	for(int i = 0; i < children(); i++) {
+		if(NOT_SELECTABLE(child(i))) continue;
+		DesktopIcon *o = (DesktopIcon*)child(i);
+		o->fix_position(o->x(), o->y());
+	}
+	redraw();
+}
+
 void Desktop::update_workarea(void) {
 	int X, Y, W, H;
 
@@ -253,11 +279,8 @@ void Desktop::update_workarea(void) {
 		Fl::screen_xywh(X, Y, W, H);
 
 	E_DEBUG(E_STRLOC ": resizing to %i %i %i %i\n", X, Y, W, H);
+	/* resize() also takes care of the wallpaper and the icons */
 	resize(X, Y, W, H);
-	
-	/* also resize wallpaper if given */
-	if(wallpaper && wallpaper->visible())
-		wallpaper->resize(0, 0, w(), h());
 }
 
 void Desktop::read_config(void) {

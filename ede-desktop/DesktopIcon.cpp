@@ -25,6 +25,7 @@
 #define FL_LIBRARY 1
 
 #include <FL/Fl.H>
+#include <FL/Fl_Shared_Image.H>
 #include <FL/fl_draw.H>
 #include <edelib/Debug.h>
 #include <edelib/IconLoader.h>
@@ -303,7 +304,15 @@ void DesktopIcon::draw(void) {
 		if(is_focused()) {
 			/* create darker image only when needed */
 			if(!darker_img) {
-				darker_img.reset(im->copy(im->w(), im->h()));
+				/*
+				 * Copy the pixels, not the Fl_Shared_Image: its copy() is another reference
+				 * to the cached image (to be released, not deleted, and darkening it would
+				 * darken every icon using it).
+				 */
+				const Fl_Image *src = im;
+				Fl_Shared_Image *shared = im->as_shared_image();
+				if(shared && shared->image()) src = shared->image();
+				darker_img.reset(src->copy(src->w(), src->h()));
 				darker_img->color_average(FL_BLUE, 0.6);
 			}
 
