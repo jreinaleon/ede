@@ -19,6 +19,7 @@
  */
 
 #include "Applet.h"
+#include <edelib/LabwcSession.h>
 
 #ifdef HAVE_CONFIG_H
 #include <config.h>
@@ -61,6 +62,8 @@ EDELIB_NS_USING(foreign_callback_add)
 EDELIB_NS_USING(foreign_callback_remove)
 EDELIB_NS_USING(for_each)
 EDELIB_NS_USING(RES_SYS_ONLY)
+EDELIB_NS_USING(wayland_session)
+EDELIB_NS_USING(session_keyboard_layout)
 
 static Atom _XA_XKB_RF_NAMES_PROP_ATOM = 0;
 
@@ -75,6 +78,7 @@ public:
 	~KeyLayout();
 	void update_flag(bool read_config);
 	void do_key_layout();
+	const std::string &layout(void) const { return curr_layout; }
 	int  handle(int e);
 };
 
@@ -103,12 +107,25 @@ static void update_key_layout(KeyLayout *k) {
  * another tool, so there are no needs to read layout from configuration file
  */
 static int xkb_events(int e) {
+	if(!fl_display || !fl_xevent) return 0;
 	if(fl_xevent->xproperty.atom == _XA_XKB_RF_NAMES_PROP_ATOM) {
 		/* TODO: lock this */
 		for_each(update_key_layout, keylayout_objects);
 	}
 
 	return 0;
+}
+
+/* Wayland has no XKB property to watch; check the labwc session layout from time to time */
+static void wayland_poll_cb(void *data) {
+	KeyLayout *k = (KeyLayout*)data;
+	std::string before = k->layout();
+	k->do_key_layout();
+	if(before != k->layout()) {
+		k->update_flag(false);
+		k->redraw();
+	}
+	Fl::repeat_timeout(2.0, wayland_poll_cb, data);
 }
 
 static void click_cb(Fl_Widget*, void*) {
@@ -141,6 +158,9 @@ KeyLayout::KeyLayout() : Fl_Button(0, 0, 30, 25) {
 	do_key_layout();
 	update_flag(true);
 
+	if(wayland_session())
+		Fl::add_timeout(2.0, wayland_poll_cb, this);
+
 	/* TODO: lock this */
 	keylayout_objects.push_back(this);
 
@@ -154,6 +174,7 @@ KeyLayout::KeyLayout() : Fl_Button(0, 0, 30, 25) {
 }
 
 KeyLayout::~KeyLayout() {
+	Fl::remove_timeout(wayland_poll_cb, this);
 	foreign_callback_remove(update_flag_cb);
 }
 
@@ -192,20 +213,13 @@ void KeyLayout::update_flag(bool read_config) {
 void KeyLayout::do_key_layout(void) {
 	/*
 	 * In a Wayland session the compositor owns the keymap; Xwayland keeps reporting
-	 * its built-in default ("us") through _XKB_RULES_NAMES. Use the layout the session
-	 * gave the compositor instead (startede-labwc exports it from /etc/default/keyboard).
+	 * its built-in default ("us"). Use the layout of the labwc session instead
+	 * (labwc environment file, or what startede-labwc exported).
 	 */
-	const char *wl = getenv("WAYLAND_DISPLAY");
-	const char *xkb = getenv("XKB_DEFAULT_LAYOUT");
-	if(wl && *wl && xkb && *xkb) {
-		/* only the first layout of a list like "es,us" */
-		std::string first(xkb);
-		std::string::size_type comma = first.find(',');
-		if(comma != std::string::npos) first.erase(comma);
-		if(!first.empty()) {
-			curr_layout = first;
-			return;
-		}
+	if(wayland_session()) {
+		std::string l = session_keyboard_layout();
+		if(!l.empty()) curr_layout = l;
+		return;
 	}
 
 #ifdef HAVE_XKBRULES
