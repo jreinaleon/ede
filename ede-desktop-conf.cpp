@@ -101,8 +101,8 @@ void set_wallpaper(const char* path) {
 	 * Before doing anything with the image, first scale it relative to wallpaper box,
 	 * which is relative to the screen sizes.
 	 */
-	int display_w = DisplayWidth(fl_display, fl_screen);
-	int display_h = DisplayHeight(fl_display, fl_screen);
+	int display_w = Fl::w();
+	int display_h = Fl::h();
 	int scale_w_factor, scale_h_factor;
 
 	if(display_w > area_w)
