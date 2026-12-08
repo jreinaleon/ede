@@ -72,7 +72,18 @@ separate_arguments(_fl_ld_list UNIX_COMMAND "${_fl_ld}")
 include(CheckFunctionExists)
 include(CheckIncludeFile)
 include(CheckCSourceCompiles)
+include(CheckCXXSourceCompiles)
 include(CheckLibraryExists)
+
+# FLTK with the layer-shell patch (fltk/patches): panel and desktop as layer surfaces
+set(CMAKE_REQUIRED_FLAGS "${_fl_cxx}")
+set(CMAKE_REQUIRED_LIBRARIES ${_fl_ld_bare_list})
+check_cxx_source_compiles("#include <FL/Fl.H>
+#include <FL/Fl_Window.H>
+#include <FL/platform.H>
+int main() { Fl_Window *w = 0; fl_wl_layer_window(w, FL_WL_LAYER_TOP, FL_WL_ANCHOR_BOTTOM, 0, FL_WL_KEYBOARD_NONE, 0); return fl_wl_layer_shell_available(); }" HAVE_FLTK_LAYER_SHELL)
+unset(CMAKE_REQUIRED_FLAGS)
+unset(CMAKE_REQUIRED_LIBRARIES)
 
 find_library(XPM_LIBRARY Xpm)
 check_include_file(X11/xpm.h HAVE_X11_XPM_H)
@@ -200,4 +211,4 @@ if(_manuals)
   install(DIRECTORY ${PROJECT_BINARY_DIR}/doc/manual DESTINATION ${EDE_DOC_DIR})
 endif()
 
-message(STATUS "EDE ${PROJECT_VERSION}: dbus=${EDELIB_DBUS_FOUND} shape=${HAVE_SHAPE} xkb=${HAVE_XKBRULES} startup-notification=${LIBSTARTUP_NOTIFICATION_FOUND} xpm=${HAVE_LIBXPM}")
+message(STATUS "EDE ${PROJECT_VERSION}: dbus=${EDELIB_DBUS_FOUND} layer-shell=${HAVE_FLTK_LAYER_SHELL} shape=${HAVE_SHAPE} xkb=${HAVE_XKBRULES} startup-notification=${LIBSTARTUP_NOTIFICATION_FOUND} xpm=${HAVE_LIBXPM}")

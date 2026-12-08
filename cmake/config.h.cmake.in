@@ -22,6 +22,9 @@
 #cmakedefine HAVE_SETENV 1
 #cmakedefine HAVE_SETGROUPS 1
 #cmakedefine HAVE_SHAPE 1
+
+/* FLTK has fl_wl_layer_window() (EDE's FLTK patch) */
+#cmakedefine HAVE_FLTK_LAYER_SHELL 1
 #cmakedefine HAVE_SLIST 1
 #cmakedefine HAVE_STATFS 1
 #cmakedefine HAVE_STRCASECMP 1
