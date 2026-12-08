@@ -16,7 +16,7 @@ Options:
   --titles       show known titles
 
 Example:
-   $program evoke - display evoke help
+   $program ede-panel - display the panel help
 EOF
 	exit 1
 fi

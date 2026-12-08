@@ -1,7 +1,7 @@
 /*
  * $Id: Logout.h 2462 2009-02-17 12:24:55Z karijes $
  *
- * Evoke, head honcho of everything
+ * ede-shutdown: logout, restart and shutdown
  * Part of Equinox Desktop Environment (EDE).
  * Copyright (c) 2008-2009 EDE Authors.
  *

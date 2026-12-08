@@ -14,24 +14,14 @@ EOF
 	exit 1
 fi
 
-# In a Wayland session (labwc) the X lockers would only cover the XWayland windows,
-# so use a locker that speaks the Wayland session-lock protocol
-if [ -n "$WAYLAND_DISPLAY" ]; then
-	for locker in swaylock gtklock waylock; do
-		if command -v $locker > /dev/null 2>&1; then
-			lock_cmd="$locker"
-			break
-		fi
-	done
-	missing="swaylock"
-else
-	if command -v xscreensaver-command > /dev/null 2>&1; then
-		lock_cmd="xscreensaver-command -lock"
-	elif command -v xlock > /dev/null 2>&1; then
-		lock_cmd="xlock"
+# a locker that speaks the Wayland session-lock protocol
+for locker in swaylock gtklock waylock; do
+	if command -v $locker > /dev/null 2>&1; then
+		lock_cmd="$locker"
+		break
 	fi
-	missing="xscreensaver or xlock"
-fi
+done
+missing="swaylock"
 
 if [ "x$lock_cmd" = "x" ]; then
 	ede-dialog --error "Unable to find any known locker. Please install $missing to enable screen lock in EDE"

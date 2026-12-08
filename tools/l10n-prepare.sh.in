@@ -12,7 +12,6 @@ pots="ede-@EDE_VERSION@-l10n"
 directories="
 ede-about
 ede-autostart
-ede-bell-conf
 ede-bug-tools
 ede-calc
 ede-conf
@@ -25,9 +24,9 @@ ede-keyboard-conf
 ede-launch
 ede-panel
 ede-screensaver-conf
+ede-shutdown
 ede-timedate
-ede-tip
-evoke"
+ede-tip"
 
 [ -d $pots ] && rm -R $pots
 mkdir $pots

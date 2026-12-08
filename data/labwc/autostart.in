@@ -1,7 +1,6 @@
 # EDE session start for labwc; configured by CMake, run by labwc with sh.
 export XDG_MENU_PREFIX="ede-"
 export XDG_CURRENT_DESKTOP="EDE"
-export FLTK_BACKEND="${FLTK_BACKEND:-wayland}"
 export PATH="@CMAKE_INSTALL_PREFIX@/bin:$PATH"
 export LD_LIBRARY_PATH="@CMAKE_INSTALL_PREFIX@/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export XDG_DATA_DIRS="@CMAKE_INSTALL_PREFIX@/share:/usr/local/share:/usr/share"
@@ -12,3 +11,5 @@ ede-panel >/tmp/ede-panel.log 2>&1 &
 ede-notify-daemon --no-daemon >/tmp/ede-notify-daemon.log 2>&1 &
 # lock and blank the screen when idle (swayidle; settings in ede-screensaver-conf)
 command -v swayidle >/dev/null 2>&1 && ede-idle >/tmp/ede-idle.log 2>&1 &
+# XDG autostart programs (~/.config/autostart), as evoke did; --safe asks before running them
+ede-autostart --safe >/tmp/ede-autostart.log 2>&1 &

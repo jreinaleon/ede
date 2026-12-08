@@ -20,7 +20,7 @@ case "$1" in
 esac
 
 if [ -z "$WAYLAND_DISPLAY" ]; then
-	echo "$program: not a Wayland session (the X11 session uses xscreensaver)" >&2
+	echo "$program: not a Wayland session" >&2
 	exit 1
 fi
 
