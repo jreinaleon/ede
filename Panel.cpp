@@ -18,6 +18,10 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+#ifdef HAVE_CONFIG_H
+# include <config.h>
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -110,6 +114,8 @@ static void make_me_dock(Fl_Window *win) {
 }
 
 static int x_events(int ev) {
+	if(!fl_display || !fl_xevent) return 0;
+
 	/*
 	 * This is quite stupid to do, but hopefully very reliable. When screen is resized
 	 * root window was resized too and using those sizes, panel is placed. Tracking workarea changes
@@ -519,7 +525,23 @@ void Panel::update_size_and_pos(bool create_xid, bool update_strut, int X, int Y
 
 	do_layout();
 
-	if(create_xid) window_xid_create(this, make_me_dock);
+	if(create_xid) {
+#ifdef HAVE_FLTK_LAYER_SHELL
+		/* Wayland: a layer surface anchored to the screen edge, with its space reserved */
+		if(!fl_display && fl_wl_layer_shell_available()) {
+			int anchor = (vpos == PANEL_POSITION_BOTTOM) ? FL_WL_ANCHOR_BOTTOM : FL_WL_ANCHOR_TOP;
+			int zone = 0;
+			if(width_perc >= 100) {
+				anchor |= FL_WL_ANCHOR_LEFT | FL_WL_ANCHOR_RIGHT;
+				zone = DEFAULT_PANEL_H;
+			}
+			fl_wl_layer_window(this, FL_WL_LAYER_TOP, anchor, zone, FL_WL_KEYBOARD_ON_DEMAND, "ede-panel");
+			Fl_Window::show();
+			return;
+		}
+#endif
+		window_xid_create(this, make_me_dock);
+	}
 
 	/* position it, this is done after XID was created */
 	if(vpos == PANEL_POSITION_BOTTOM) {
@@ -550,7 +572,7 @@ int Panel::handle(int e) {
 			return 1;
 
 		case FL_DRAG: {
-			if(!can_drag) return 1;
+			if(!can_drag || !fl_display) return 1;
 
 			/* are moving the panel; only vertical moving is supported */
 			cursor(FL_CURSOR_MOVE);

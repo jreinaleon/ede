@@ -138,7 +138,7 @@ TaskButton::TaskButton(int X, int Y, int W, int H, const char *l) : Fl_Button(X,
 		menu_[3].image((Fl_Image*)img);
 	}
 
-	net_wm_icon = XInternAtom(fl_display, "_NET_WM_ICON", False);
+	net_wm_icon = fl_display ? XInternAtom(fl_display, "_NET_WM_ICON", False) : 0;
 	image(image_window);
 }
 
