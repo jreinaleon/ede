@@ -24,9 +24,6 @@
 #include <FL/Fl_Image.H>
 #include <FL/x.H>
 
-void draw_xoverlay(int x, int y, int w, int h);
-void clear_xoverlay(void);
-
 Pixmap create_mask(Fl_Image* img);
 
 char* get_basename(const char* path);

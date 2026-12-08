@@ -18,6 +18,10 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+#ifdef HAVE_CONFIG_H
+# include <config.h>
+#endif
+
 #include <sys/types.h>
 #include <dirent.h>
 #include <limits.h>
@@ -25,6 +29,7 @@
 
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
+#include <FL/platform.H>
 #include <edelib/Debug.h>
 #include <edelib/Netwm.h>
 #include <edelib/WindowUtils.h>
@@ -191,7 +196,13 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 
 	foreign_callback_add(this, EDE_DESKTOP_APP, settings_changed_cb);
 
+	/*
+	 * The button only holds the context menu, opened with dmenu->menu()->popup();
+	 * it must not be drawn (FLTK 1.4 draws a zero-height box and its arrow, the
+	 * grey strip seen at the top left of the screen).
+	 */
 	dmenu = new MenuButton(0, 0, 500, 0);
+	dmenu->box(FL_NO_BOX);
 	dmenu->menu(desktop_menu);
 	desktop_menu[1].image((Fl_Image*)IconLoader::get("folder", ICON_SIZE_TINY));
 	desktop_menu[0].user_data(this);
@@ -215,6 +226,21 @@ void Desktop::show(void) {
 		EDE_DESKTOP_WINDOW::show();
 		return;
 	}
+
+#ifdef HAVE_FLTK_LAYER_SHELL
+	/*
+	 * Wayland: a background layer surface over the whole output. It ignores the
+	 * panel's exclusive zone (-1) so its size is the screen size we already laid
+	 * out for; the panel stays above it in the top layer.
+	 */
+	if(!fl_display && fl_wl_layer_shell_available()) {
+		fl_wl_layer_window(this, FL_WL_LAYER_BACKGROUND,
+						   FL_WL_ANCHOR_TOP | FL_WL_ANCHOR_BOTTOM | FL_WL_ANCHOR_LEFT | FL_WL_ANCHOR_RIGHT,
+						   -1, FL_WL_KEYBOARD_ON_DEMAND, "ede-desktop");
+		EDE_DESKTOP_WINDOW::show();
+		return;
+	}
+#endif
 
 	window_xid_create(this, make_me_desktop);
 	netwm_callback_add(desktop_message_handler, this);
