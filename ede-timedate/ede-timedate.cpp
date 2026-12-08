@@ -453,7 +453,13 @@ static void cb_minute1(Fl_Widget*, void*) {
 
 static void tick(void *v) {
 	if (time_changed) {
-		clk->value(clk->value()+1-3600);
+		/*
+		 * advance the time the user set by one second; value() is that time as seconds of the day,
+		 * which value(ulong) would read as a date in 1970 in the local zone (the old code
+		 * subtracted 3600, right only for UTC+1)
+		 */
+		int sec = (clk->hour() * 3600 + clk->minute() * 60 + clk->second() + 1) % 86400;
+		clk->value(sec / 3600, (sec / 60) % 60, sec % 60);
 	} else {
 		clk->value(time(0));
 		if (timeBox) timeBox->epoch(time(0));
