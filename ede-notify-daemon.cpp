@@ -216,6 +216,7 @@ static void show_window(unsigned int id,
 		}
 
 		win->position(px, py);
+		win->set_corner_offset(sw - px - win->w(), sh - py - win->h());
 	}
 
 	/* we are already running loop, so window will handle events */
