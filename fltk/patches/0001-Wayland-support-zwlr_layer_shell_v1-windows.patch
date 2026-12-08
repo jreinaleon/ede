@@ -1,0 +1,832 @@
+From 15d75b7fa598e57df0eaa8c7f0b51c0c8db64361 Mon Sep 17 00:00:00 2001
+From: Jose Reina Leon <jreinaleon@gmail.com>
+Date: Tue, 8 Dec 2026 20:37:04 +0100
+Subject: [PATCH] Wayland: support zwlr_layer_shell_v1 windows
+
+Panels, docks and desktops need to be anchored to screen edges and to
+reserve space, which xdg_toplevel cannot do. Add a LAYER window kind
+created with zwlr_layer_shell_v1 when the program calls
+fl_wl_layer_window() before show(); without layer-shell support in the
+compositor the window stays an ordinary borderless toplevel.
+
+- new public API in FL/wayland.H: fl_wl_layer_shell_available(),
+  fl_wl_layer_window(), fl_wl_layer_set_exclusive_zone(),
+  fl_wl_layer_set_margin()
+- the configure event sets the window size; dimensions anchored to two
+  opposite edges are chosen by the compositor
+- menus and tooltips of a layer window are xdg_popups attached with
+  zwlr_layer_surface_v1_get_popup()
+- the protocol XML is shipped in src/drivers/Wayland
+
+Tested with labwc 0.7.1 (headless): bottom panel with exclusive zone,
+menu, submenu and tooltip.
+---
+ FL/wayland.H                                  |  48 +++
+ src/CMakeLists.txt                            |  12 +
+ .../Wayland/Fl_Wayland_Screen_Driver.H        |   1 +
+ .../Wayland/Fl_Wayland_Screen_Driver.cxx      |  13 +
+ .../Wayland/Fl_Wayland_Window_Driver.H        |  15 +-
+ .../Wayland/Fl_Wayland_Window_Driver.cxx      | 157 +++++++
+ .../Wayland/wlr-layer-shell-unstable-v1.xml   | 390 ++++++++++++++++++
+ 7 files changed, 635 insertions(+), 1 deletion(-)
+ create mode 100644 src/drivers/Wayland/wlr-layer-shell-unstable-v1.xml
+
+diff --git a/FL/wayland.H b/FL/wayland.H
+index 71981d9..dd70813 100644
+--- a/FL/wayland.H
++++ b/FL/wayland.H
+@@ -45,6 +45,54 @@ extern FL_EXPORT cairo_t *fl_wl_gc();
+ extern FL_EXPORT struct wl_compositor *fl_wl_compositor();
+ /** Returns the current buffer scaling factor for \p window. */
+ extern FL_EXPORT int fl_wl_buffer_scale(Fl_Window *window);
++
++/** \name Layer-shell windows (zwlr_layer_shell_v1)
++ Panels, docks, desktops and similar shell windows anchored to screen edges.
++ Call fl_wl_layer_window() before the window is shown. If the compositor does
++ not support layer-shell the window is shown as an ordinary borderless toplevel;
++ fl_wl_layer_shell_available() tells which case applies.
++ */
++/**@{*/
++/** Layers, as in zwlr_layer_shell_v1 */
++enum Fl_Wl_Layer {
++  FL_WL_LAYER_BACKGROUND = 0,
++  FL_WL_LAYER_BOTTOM = 1,
++  FL_WL_LAYER_TOP = 2,
++  FL_WL_LAYER_OVERLAY = 3
++};
++/** Anchor bits, as in zwlr_layer_surface_v1 */
++enum Fl_Wl_Anchor {
++  FL_WL_ANCHOR_TOP = 1,
++  FL_WL_ANCHOR_BOTTOM = 2,
++  FL_WL_ANCHOR_LEFT = 4,
++  FL_WL_ANCHOR_RIGHT = 8
++};
++/** Keyboard interactivity, as in zwlr_layer_surface_v1 */
++enum Fl_Wl_Keyboard {
++  FL_WL_KEYBOARD_NONE = 0,
++  FL_WL_KEYBOARD_EXCLUSIVE = 1,
++  FL_WL_KEYBOARD_ON_DEMAND = 2
++};
++/** Returns non-zero if the compositor supports zwlr_layer_shell_v1. Opens the display if needed. */
++extern FL_EXPORT int fl_wl_layer_shell_available();
++/** Makes \p win a layer-shell surface when it is shown.
++ \param win a top-level window, not yet shown
++ \param layer one of Fl_Wl_Layer
++ \param anchor a combination of Fl_Wl_Anchor; anchoring to two opposite edges makes
++   the compositor choose the size in that direction
++ \param exclusive_zone pixels reserved at the anchored edge (0: none, -1: ignore other zones)
++ \param keyboard one of Fl_Wl_Keyboard
++ \param name_space the layer namespace (e.g. "panel"); may be NULL
++ */
++extern FL_EXPORT void fl_wl_layer_window(Fl_Window *win, int layer, int anchor,
++                                         int exclusive_zone, int keyboard,
++                                         const char *name_space);
++/** Changes the exclusive zone of a layer window (shown or not). */
++extern FL_EXPORT void fl_wl_layer_set_exclusive_zone(Fl_Window *win, int exclusive_zone);
++/** Changes the margins of a layer window (shown or not). */
++extern FL_EXPORT void fl_wl_layer_set_margin(Fl_Window *win, int top, int right, int bottom, int left);
++/**@}*/
++
+ typedef void *EGLContext;
+ /** Returns the EGLContext corresponding to the given GLContext */
+ extern FL_EXPORT EGLContext fl_wl_glcontext(GLContext rc);
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 1cb57df..2cadc40 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -780,6 +780,18 @@ if(UNIX AND FLTK_BACKEND_WAYLAND)
+   list(APPEND STATIC_FILES "gtk-shell-protocol.c")
+   list(APPEND SHARED_FILES "gtk-shell-protocol.c")
+ 
++  # wlr-layer-shell is not part of wayland-protocols; the XML is shipped with FLTK
++  set(INFILE ${CMAKE_CURRENT_SOURCE_DIR}/drivers/Wayland/wlr-layer-shell-unstable-v1.xml)
++  add_custom_command(
++    OUTPUT wlr-layer-shell-protocol.c wlr-layer-shell-client-protocol.h
++    COMMAND wayland-scanner private-code  ${INFILE} wlr-layer-shell-protocol.c
++    COMMAND wayland-scanner client-header ${INFILE} wlr-layer-shell-client-protocol.h
++    DEPENDS ${INFILE}
++    VERBATIM
++  )
++  list(APPEND STATIC_FILES "wlr-layer-shell-protocol.c")
++  list(APPEND SHARED_FILES "wlr-layer-shell-protocol.c")
++
+   set(INFILE ${PROTOCOLS}/unstable/text-input/text-input-unstable-v3.xml)
+   fl_check_required_file(STOP_REQUIRED ${INFILE})
+   add_custom_command(
+diff --git a/src/drivers/Wayland/Fl_Wayland_Screen_Driver.H b/src/drivers/Wayland/Fl_Wayland_Screen_Driver.H
+index 9a4f9a8..800c546 100644
+--- a/src/drivers/Wayland/Fl_Wayland_Screen_Driver.H
++++ b/src/drivers/Wayland/Fl_Wayland_Screen_Driver.H
+@@ -103,6 +103,7 @@ public:
+   struct wl_list outputs; // linked list of struct output records for all screens in system
+   struct libdecor *libdecor_context;
+   struct xdg_wm_base *xdg_wm_base;
++  struct zwlr_layer_shell_v1 *layer_shell;
+   struct zwp_text_input_manager_v3 *text_input_base;
+ 
+ // constructor
+diff --git a/src/drivers/Wayland/Fl_Wayland_Screen_Driver.cxx b/src/drivers/Wayland/Fl_Wayland_Screen_Driver.cxx
+index 50329d1..66e82f7 100644
+--- a/src/drivers/Wayland/Fl_Wayland_Screen_Driver.cxx
++++ b/src/drivers/Wayland/Fl_Wayland_Screen_Driver.cxx
+@@ -20,6 +20,10 @@
+ #include <wayland-cursor.h>
+ #include "../../../libdecor/build/fl_libdecor.h"
+ #include "xdg-shell-client-protocol.h"
++// the generated header uses "namespace" as a parameter name
++#define namespace namespace_
++#include "wlr-layer-shell-client-protocol.h"
++#undef namespace
+ #include "../Posix/Fl_Posix_System_Driver.H"
+ #include <FL/Fl.H>
+ #include <FL/Fl_Image_Surface.H>
+@@ -1278,6 +1282,11 @@ static void registry_handle_global(void *user_data, struct wl_registry *wl_regis
+     scr_driver->xdg_wm_base = (struct xdg_wm_base *)wl_registry_bind(wl_registry, id,
+                                                         &xdg_wm_base_interface, 1);
+     xdg_wm_base_add_listener(scr_driver->xdg_wm_base, &xdg_wm_base_listener, NULL);
++  } else if (strcmp(interface, zwlr_layer_shell_v1_interface.name) == 0) {
++    // version 3 has everything FLTK uses (popups, on-demand keyboard needs 4)
++    unsigned v = version < 4 ? version : 4;
++    scr_driver->layer_shell = (struct zwlr_layer_shell_v1 *)wl_registry_bind(wl_registry, id,
++                                                        &zwlr_layer_shell_v1_interface, v);
+   } else if (strcmp(interface, "gtk_shell1") == 0) {
+     Fl_Wayland_Screen_Driver::compositor = Fl_Wayland_Screen_Driver::MUTTER;
+     //fprintf(stderr, "Running the Mutter compositor\n");
+@@ -1373,6 +1382,7 @@ Fl_Wayland_Screen_Driver::Fl_Wayland_Screen_Driver() : Fl_Unix_Screen_Driver() {
+   libdecor_context = NULL;
+   seat = NULL;
+   text_input_base = NULL;
++  layer_shell = NULL;
+   reset_cursor();
+   wl_registry = NULL;
+ }
+@@ -1517,6 +1527,9 @@ void Fl_Wayland_Screen_Driver::close_display() {
+     libdecor_context = NULL;
+   }
+   xdg_wm_base_destroy(xdg_wm_base); xdg_wm_base = NULL;
++  if (layer_shell) {
++    zwlr_layer_shell_v1_destroy(layer_shell); layer_shell = NULL;
++  }
+   Fl_Wayland_Plugin *plugin = Fl_Wayland_Window_Driver::gl_plugin();
+   if (plugin) plugin->terminate();
+ 
+diff --git a/src/drivers/Wayland/Fl_Wayland_Window_Driver.H b/src/drivers/Wayland/Fl_Wayland_Window_Driver.H
+index 42967d6..3a4bc7c 100644
+--- a/src/drivers/Wayland/Fl_Wayland_Window_Driver.H
++++ b/src/drivers/Wayland/Fl_Wayland_Window_Driver.H
+@@ -88,7 +88,7 @@ public:
+   cairo_rectangle_int_t *subRect() { return subRect_; } // getter
+   void subRect(cairo_rectangle_int_t *r); // setter
+   void checkSubwindowFrame();
+-  enum kind {DECORATED, SUBWINDOW, POPUP, UNFRAMED};
++  enum kind {DECORATED, SUBWINDOW, POPUP, UNFRAMED, LAYER};
+   struct xdg_toplevel *xdg_toplevel();
+   Fl_Wayland_Window_Driver(Fl_Window*);
+   virtual ~Fl_Wayland_Window_Driver();
+@@ -143,6 +143,18 @@ public:
+   void menu_window_area(int &X, int &Y, int &W, int &H, int nscreen = -1) FL_OVERRIDE;
+   static bool new_popup; // to support tall menu buttons
+   bool process_menu_or_tooltip(struct wld_window *);
++  // layer-shell parameters, used when layer_ >= 0 (see fl_wl_layer_window())
++  int layer_;
++  int layer_anchor_;
++  int layer_exclusive_;
++  int layer_keyboard_;
++  int layer_margin_[4]; // top, right, bottom, left
++  char *layer_namespace_;
++  void make_layer_surface(struct wld_window *);
++  void layer_apply_size(struct wld_window *, int W, int H);
++  friend void fl_wl_layer_window(Fl_Window *, int, int, int, int, const char *);
++  friend void fl_wl_layer_set_exclusive_zone(Fl_Window *, int);
++  friend void fl_wl_layer_set_margin(Fl_Window *, int, int, int, int);
+   static Fl_Window *previous_floatingtitle; // to support floating menuwindow w/ title
+   void allow_expand_outside_parent() FL_OVERRIDE { can_expand_outside_parent_ = true; }
+ };
+@@ -161,6 +173,7 @@ struct wld_window {
+     struct wl_subsurface *subsurface;
+     struct xdg_popup *xdg_popup;
+     struct xdg_toplevel *xdg_toplevel;
++    struct zwlr_layer_surface_v1 *layer_surface;
+   };
+   // non-null when using custom cursor
+   struct Fl_Wayland_Window_Driver::custom_cursor *custom_cursor;
+diff --git a/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx b/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx
+index e922a81..7cfbcc9 100644
+--- a/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx
++++ b/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx
+@@ -23,6 +23,10 @@
+ #include "../../../libdecor/build/fl_libdecor.h"
+ #include "xdg-shell-client-protocol.h"
+ #include "gtk-shell-client-protocol.h"
++// the generated header uses "namespace" as a parameter name
++#define namespace namespace_
++#include "wlr-layer-shell-client-protocol.h"
++#undef namespace
+ #include <pango/pangocairo.h>
+ #include <FL/Fl_Overlay_Window.H>
+ #include <FL/Fl_Tooltip.H>
+@@ -71,6 +75,12 @@ Fl_Wayland_Window_Driver::Fl_Wayland_Window_Driver(Fl_Window *win) : Fl_Window_D
+   subRect_ = NULL;
+   is_popup_window_ = false;
+   can_expand_outside_parent_ = false;
++  layer_ = -1;
++  layer_anchor_ = 0;
++  layer_exclusive_ = 0;
++  layer_keyboard_ = 0;
++  layer_margin_[0] = layer_margin_[1] = layer_margin_[2] = layer_margin_[3] = 0;
++  layer_namespace_ = NULL;
+ }
+ 
+ 
+@@ -109,6 +119,7 @@ Fl_Wayland_Window_Driver::~Fl_Wayland_Window_Driver()
+     delete shape_data_;
+   }
+   if (subRect_) delete subRect_;
++  if (layer_namespace_) free(layer_namespace_);
+   if (gl_start_support_) { // occurs only if gl_start/gl_finish was used
+     gl_plugin()->destroy(gl_start_support_);
+   }
+@@ -478,6 +489,10 @@ void Fl_Wayland_Window_Driver::hide() {
+         xdg_toplevel_destroy(wld_win->xdg_toplevel);
+         wld_win->xdg_toplevel = NULL;
+       }
++      if (wld_win->kind == LAYER && wld_win->layer_surface) {
++        zwlr_layer_surface_v1_destroy(wld_win->layer_surface);
++        wld_win->layer_surface = NULL;
++      }
+       if (wld_win->xdg_surface) {
+         xdg_surface_destroy(wld_win->xdg_surface);
+         wld_win->xdg_surface = NULL;
+@@ -1283,6 +1298,82 @@ static const char *get_prog_name() {
+  */
+ 
+ 
++static void layer_surface_configure(void *data, struct zwlr_layer_surface_v1 *layer_surface,
++                                    uint32_t serial, uint32_t width, uint32_t height)
++{
++  // runs for layer-shell windows (panels, desktops...)
++  struct wld_window *window = (struct wld_window*)data;
++  zwlr_layer_surface_v1_ack_configure(layer_surface, serial);
++  Fl_Window *win = window->fl_win;
++  Fl_Wayland_Window_Driver *dr = Fl_Wayland_Window_Driver::driver(win);
++  float f = Fl::screen_scale(win->screen_num());
++  int W = width ? int(ceil(width / f)) : win->w();
++  int H = height ? int(ceil(height / f)) : win->h();
++  if (window->buffer && (W != window->configured_width || H != window->configured_height)) {
++    Fl_Wayland_Graphics_Driver::buffer_release(window);
++  }
++  dr->wait_for_expose_value = 0;
++  if (W != win->w() || H != win->h()) {
++    dr->in_handle_configure = true;
++    win->size(W, H);
++    dr->in_handle_configure = false;
++  }
++  window->configured_width = W;
++  window->configured_height = H;
++  Fl_Window_Driver::driver(win)->flush();
++  win->clear_damage();
++}
++
++
++static void layer_surface_closed(void *data, struct zwlr_layer_surface_v1 *)
++{
++  // the compositor removed the surface (e.g. its output went away)
++  struct wld_window *window = (struct wld_window*)data;
++  Fl::handle(FL_CLOSE, window->fl_win);
++}
++
++
++static const struct zwlr_layer_surface_v1_listener layer_surface_listener = {
++  .configure = layer_surface_configure,
++  .closed = layer_surface_closed,
++};
++
++
++// Sends size, exclusive zone, margins and keyboard mode; the caller commits.
++void Fl_Wayland_Window_Driver::layer_apply_size(struct wld_window *xid, int W, int H)
++{
++  float f = Fl::screen_scale(pWindow->screen_num());
++  // anchored to two opposite edges: the compositor chooses that dimension
++  bool fill_w = (layer_anchor_ & FL_WL_ANCHOR_LEFT) && (layer_anchor_ & FL_WL_ANCHOR_RIGHT);
++  bool fill_h = (layer_anchor_ & FL_WL_ANCHOR_TOP) && (layer_anchor_ & FL_WL_ANCHOR_BOTTOM);
++  zwlr_layer_surface_v1_set_size(xid->layer_surface, fill_w ? 0 : int(W * f), fill_h ? 0 : int(H * f));
++  zwlr_layer_surface_v1_set_exclusive_zone(xid->layer_surface,
++                                           layer_exclusive_ > 0 ? int(layer_exclusive_ * f) : layer_exclusive_);
++  zwlr_layer_surface_v1_set_margin(xid->layer_surface, int(layer_margin_[0] * f), int(layer_margin_[1] * f),
++                                   int(layer_margin_[2] * f), int(layer_margin_[3] * f));
++  int kbd = layer_keyboard_;
++  // on-demand keyboard focus needs version 4 of the protocol
++  if (kbd == FL_WL_KEYBOARD_ON_DEMAND && zwlr_layer_surface_v1_get_version(xid->layer_surface) < 4)
++    kbd = FL_WL_KEYBOARD_NONE;
++  zwlr_layer_surface_v1_set_keyboard_interactivity(xid->layer_surface, kbd);
++}
++
++
++void Fl_Wayland_Window_Driver::make_layer_surface(struct wld_window *new_window)
++{
++  Fl_Wayland_Screen_Driver *scr_driver = (Fl_Wayland_Screen_Driver*)Fl::screen_driver();
++  new_window->kind = LAYER;
++  new_window->layer_surface = zwlr_layer_shell_v1_get_layer_surface(scr_driver->layer_shell,
++            new_window->wl_surface, NULL, layer_,
++            layer_namespace_ ? layer_namespace_ : get_prog_name());
++  zwlr_layer_surface_v1_add_listener(new_window->layer_surface, &layer_surface_listener, new_window);
++  zwlr_layer_surface_v1_set_anchor(new_window->layer_surface, layer_anchor_);
++  layer_apply_size(new_window, pWindow->w(), pWindow->h());
++  wl_surface_commit(new_window->wl_surface);
++  pWindow->border(0);
++}
++
++
+ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_window) {
+   // a menu window or tooltip
+   new_window->kind = Fl_Wayland_Window_Driver::POPUP;
+@@ -1369,6 +1460,11 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
+   }
+   new_window->xdg_popup = xdg_surface_get_popup(new_window->xdg_surface,
+                                                 parent_xdg, positioner);
++  if (parent_xid->kind == Fl_Wayland_Window_Driver::LAYER && parent_xid->layer_surface) {
++    // a layer surface is not an xdg_surface: the popup is created without parent
++    // and attached to the layer surface before the first commit
++    zwlr_layer_surface_v1_get_popup(parent_xid->layer_surface, new_window->xdg_popup);
++  }
+   struct win_positioner *win_pos = new struct win_positioner;
+   win_pos->window = new_window;
+   win_pos->x = popup_x;
+@@ -1432,6 +1528,10 @@ void Fl_Wayland_Window_Driver::makeWindow()
+   if (popup_window()) { // a menu window or tooltip
+     is_floatingtitle = process_menu_or_tooltip(new_window);
+ 
++  } else if (layer_ >= 0 && scr_driver->layer_shell && !pWindow->parent()) {
++    // a layer-shell window (panel, desktop...), see fl_wl_layer_window()
++    make_layer_surface(new_window);
++
+   } else if (pWindow->border() && !pWindow->parent() ) { // a decorated window
+     new_window->kind = DECORATED;
+     if (!scr_driver->libdecor_context)
+@@ -1885,6 +1985,14 @@ void Fl_Wayland_Window_Driver::resize(int X, int Y, int W, int H) {
+         if (!pWindow->as_gl_window()) Fl_Wayland_Graphics_Driver::buffer_release(fl_win);
+         fl_win->configured_width = W;
+         fl_win->configured_height = H;
++      } else if (fl_win->kind == LAYER && fl_win->layer_surface) { // a layer-shell window
++        Fl_Wayland_Graphics_Driver::buffer_release(fl_win);
++        fl_win->configured_width = W;
++        fl_win->configured_height = H;
++        if (!in_handle_configure) {
++          layer_apply_size(fl_win, W, H);
++          wl_surface_commit(fl_win->wl_surface);
++        }
+       } else if (fl_win->xdg_surface) { // a window without border
+         if (!pWindow->as_gl_window()) Fl_Wayland_Graphics_Driver::buffer_release(fl_win);
+         fl_win->configured_width = W;
+@@ -2191,3 +2299,52 @@ void Fl_Wayland_Window_Driver::un_maximize() {
+   if (xid->kind == DECORATED) libdecor_frame_unset_maximized(xid->frame);
+   else Fl_Window_Driver::un_maximize();
+ }
++
++
++// ---------------------------------------------------------------- layer-shell API
++
++int fl_wl_layer_shell_available() {
++  fl_open_display();
++  if (!fl_wl_display()) return 0; // not the Wayland backend
++  Fl_Wayland_Screen_Driver *scr_driver = (Fl_Wayland_Screen_Driver*)Fl::screen_driver();
++  return scr_driver->layer_shell != NULL;
++}
++
++
++void fl_wl_layer_window(Fl_Window *win, int layer, int anchor, int exclusive_zone,
++                        int keyboard, const char *name_space) {
++  fl_open_display();
++  if (!fl_wl_display() || !win || win->parent()) return;
++  Fl_Wayland_Window_Driver *dr = Fl_Wayland_Window_Driver::driver(win);
++  dr->layer_ = layer;
++  dr->layer_anchor_ = anchor;
++  dr->layer_exclusive_ = exclusive_zone;
++  dr->layer_keyboard_ = keyboard;
++  if (dr->layer_namespace_) free(dr->layer_namespace_);
++  dr->layer_namespace_ = name_space ? strdup(name_space) : NULL;
++}
++
++
++void fl_wl_layer_set_exclusive_zone(Fl_Window *win, int exclusive_zone) {
++  if (!fl_wl_display() || !win) return;
++  Fl_Wayland_Window_Driver *dr = Fl_Wayland_Window_Driver::driver(win);
++  dr->layer_exclusive_ = exclusive_zone;
++  struct wld_window *xid = fl_wl_xid(win);
++  if (xid && xid->kind == Fl_Wayland_Window_Driver::LAYER && xid->layer_surface) {
++    dr->layer_apply_size(xid, win->w(), win->h());
++    wl_surface_commit(xid->wl_surface);
++  }
++}
++
++
++void fl_wl_layer_set_margin(Fl_Window *win, int top, int right, int bottom, int left) {
++  if (!fl_wl_display() || !win) return;
++  Fl_Wayland_Window_Driver *dr = Fl_Wayland_Window_Driver::driver(win);
++  dr->layer_margin_[0] = top; dr->layer_margin_[1] = right;
++  dr->layer_margin_[2] = bottom; dr->layer_margin_[3] = left;
++  struct wld_window *xid = fl_wl_xid(win);
++  if (xid && xid->kind == Fl_Wayland_Window_Driver::LAYER && xid->layer_surface) {
++    dr->layer_apply_size(xid, win->w(), win->h());
++    wl_surface_commit(xid->wl_surface);
++  }
++}
+diff --git a/src/drivers/Wayland/wlr-layer-shell-unstable-v1.xml b/src/drivers/Wayland/wlr-layer-shell-unstable-v1.xml
+new file mode 100644
+index 0000000..d62fd51
+--- /dev/null
++++ b/src/drivers/Wayland/wlr-layer-shell-unstable-v1.xml
+@@ -0,0 +1,390 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<protocol name="wlr_layer_shell_unstable_v1">
++  <copyright>
++    Copyright © 2017 Drew DeVault
++
++    Permission to use, copy, modify, distribute, and sell this
++    software and its documentation for any purpose is hereby granted
++    without fee, provided that the above copyright notice appear in
++    all copies and that both that copyright notice and this permission
++    notice appear in supporting documentation, and that the name of
++    the copyright holders not be used in advertising or publicity
++    pertaining to distribution of the software without specific,
++    written prior permission.  The copyright holders make no
++    representations about the suitability of this software for any
++    purpose.  It is provided "as is" without express or implied
++    warranty.
++
++    THE COPYRIGHT HOLDERS DISCLAIM ALL WARRANTIES WITH REGARD TO THIS
++    SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
++    FITNESS, IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
++    SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
++    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN
++    AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
++    ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
++    THIS SOFTWARE.
++  </copyright>
++
++  <interface name="zwlr_layer_shell_v1" version="4">
++    <description summary="create surfaces that are layers of the desktop">
++      Clients can use this interface to assign the surface_layer role to
++      wl_surfaces. Such surfaces are assigned to a "layer" of the output and
++      rendered with a defined z-depth respective to each other. They may also be
++      anchored to the edges and corners of a screen and specify input handling
++      semantics. This interface should be suitable for the implementation of
++      many desktop shell components, and a broad number of other applications
++      that interact with the desktop.
++    </description>
++
++    <request name="get_layer_surface">
++      <description summary="create a layer_surface from a surface">
++        Create a layer surface for an existing surface. This assigns the role of
++        layer_surface, or raises a protocol error if another role is already
++        assigned.
++
++        Creating a layer surface from a wl_surface which has a buffer attached
++        or committed is a client error, and any attempts by a client to attach
++        or manipulate a buffer prior to the first layer_surface.configure call
++        must also be treated as errors.
++
++        After creating a layer_surface object and setting it up, the client
++        must perform an initial commit without any buffer attached.
++        The compositor will reply with a layer_surface.configure event.
++        The client must acknowledge it and is then allowed to attach a buffer
++        to map the surface.
++
++        You may pass NULL for output to allow the compositor to decide which
++        output to use. Generally this will be the one that the user most
++        recently interacted with.
++
++        Clients can specify a namespace that defines the purpose of the layer
++        surface.
++      </description>
++      <arg name="id" type="new_id" interface="zwlr_layer_surface_v1"/>
++      <arg name="surface" type="object" interface="wl_surface"/>
++      <arg name="output" type="object" interface="wl_output" allow-null="true"/>
++      <arg name="layer" type="uint" enum="layer" summary="layer to add this surface to"/>
++      <arg name="namespace" type="string" summary="namespace for the layer surface"/>
++    </request>
++
++    <enum name="error">
++      <entry name="role" value="0" summary="wl_surface has another role"/>
++      <entry name="invalid_layer" value="1" summary="layer value is invalid"/>
++      <entry name="already_constructed" value="2" summary="wl_surface has a buffer attached or committed"/>
++    </enum>
++
++    <enum name="layer">
++      <description summary="available layers for surfaces">
++        These values indicate which layers a surface can be rendered in. They
++        are ordered by z depth, bottom-most first. Traditional shell surfaces
++        will typically be rendered between the bottom and top layers.
++        Fullscreen shell surfaces are typically rendered at the top layer.
++        Multiple surfaces can share a single layer, and ordering within a
++        single layer is undefined.
++      </description>
++
++      <entry name="background" value="0"/>
++      <entry name="bottom" value="1"/>
++      <entry name="top" value="2"/>
++      <entry name="overlay" value="3"/>
++    </enum>
++
++    <!-- Version 3 additions -->
++
++    <request name="destroy" type="destructor" since="3">
++      <description summary="destroy the layer_shell object">
++        This request indicates that the client will not use the layer_shell
++        object any more. Objects that have been created through this instance
++        are not affected.
++      </description>
++    </request>
++  </interface>
++
++  <interface name="zwlr_layer_surface_v1" version="4">
++    <description summary="layer metadata interface">
++      An interface that may be implemented by a wl_surface, for surfaces that
++      are designed to be rendered as a layer of a stacked desktop-like
++      environment.
++
++      Layer surface state (layer, size, anchor, exclusive zone,
++      margin, interactivity) is double-buffered, and will be applied at the
++      time wl_surface.commit of the corresponding wl_surface is called.
++
++      Attaching a null buffer to a layer surface unmaps it.
++
++      Unmapping a layer_surface means that the surface cannot be shown by the
++      compositor until it is explicitly mapped again. The layer_surface
++      returns to the state it had right after layer_shell.get_layer_surface.
++      The client can re-map the surface by performing a commit without any
++      buffer attached, waiting for a configure event and handling it as usual.
++    </description>
++
++    <request name="set_size">
++      <description summary="sets the size of the surface">
++        Sets the size of the surface in surface-local coordinates. The
++        compositor will display the surface centered with respect to its
++        anchors.
++
++        If you pass 0 for either value, the compositor will assign it and
++        inform you of the assignment in the configure event. You must set your
++        anchor to opposite edges in the dimensions you omit; not doing so is a
++        protocol error. Both values are 0 by default.
++
++        Size is double-buffered, see wl_surface.commit.
++      </description>
++      <arg name="width" type="uint"/>
++      <arg name="height" type="uint"/>
++    </request>
++
++    <request name="set_anchor">
++      <description summary="configures the anchor point of the surface">
++        Requests that the compositor anchor the surface to the specified edges
++        and corners. If two orthogonal edges are specified (e.g. 'top' and
++        'left'), then the anchor point will be the intersection of the edges
++        (e.g. the top left corner of the output); otherwise the anchor point
++        will be centered on that edge, or in the center if none is specified.
++
++        Anchor is double-buffered, see wl_surface.commit.
++      </description>
++      <arg name="anchor" type="uint" enum="anchor"/>
++    </request>
++
++    <request name="set_exclusive_zone">
++      <description summary="configures the exclusive geometry of this surface">
++        Requests that the compositor avoids occluding an area with other
++        surfaces. The compositor's use of this information is
++        implementation-dependent - do not assume that this region will not
++        actually be occluded.
++
++        A positive value is only meaningful if the surface is anchored to one
++        edge or an edge and both perpendicular edges. If the surface is not
++        anchored, anchored to only two perpendicular edges (a corner), anchored
++        to only two parallel edges or anchored to all edges, a positive value
++        will be treated the same as zero.
++
++        A positive zone is the distance from the edge in surface-local
++        coordinates to consider exclusive.
++
++        Surfaces that do not wish to have an exclusive zone may instead specify
++        how they should interact with surfaces that do. If set to zero, the
++        surface indicates that it would like to be moved to avoid occluding
++        surfaces with a positive exclusive zone. If set to -1, the surface
++        indicates that it would not like to be moved to accommodate for other
++        surfaces, and the compositor should extend it all the way to the edges
++        it is anchored to.
++
++        For example, a panel might set its exclusive zone to 10, so that
++        maximized shell surfaces are not shown on top of it. A notification
++        might set its exclusive zone to 0, so that it is moved to avoid
++        occluding the panel, but shell surfaces are shown underneath it. A
++        wallpaper or lock screen might set their exclusive zone to -1, so that
++        they stretch below or over the panel.
++
++        The default value is 0.
++
++        Exclusive zone is double-buffered, see wl_surface.commit.
++      </description>
++      <arg name="zone" type="int"/>
++    </request>
++
++    <request name="set_margin">
++      <description summary="sets a margin from the anchor point">
++        Requests that the surface be placed some distance away from the anchor
++        point on the output, in surface-local coordinates. Setting this value
++        for edges you are not anchored to has no effect.
++
++        The exclusive zone includes the margin.
++
++        Margin is double-buffered, see wl_surface.commit.
++      </description>
++      <arg name="top" type="int"/>
++      <arg name="right" type="int"/>
++      <arg name="bottom" type="int"/>
++      <arg name="left" type="int"/>
++    </request>
++
++    <enum name="keyboard_interactivity">
++      <description summary="types of keyboard interaction possible for a layer shell surface">
++        Types of keyboard interaction possible for layer shell surfaces. The
++        rationale for this is twofold: (1) some applications are not interested
++        in keyboard events and not allowing them to be focused can improve the
++        desktop experience; (2) some applications will want to take exclusive
++        keyboard focus.
++      </description>
++
++      <entry name="none" value="0">
++        <description summary="no keyboard focus is possible">
++          This value indicates that this surface is not interested in keyboard
++          events and the compositor should never assign it the keyboard focus.
++
++          This is the default value, set for newly created layer shell surfaces.
++
++          This is useful for e.g. desktop widgets that display information or
++          only have interaction with non-keyboard input devices.
++        </description>
++      </entry>
++      <entry name="exclusive" value="1">
++        <description summary="request exclusive keyboard focus">
++          Request exclusive keyboard focus if this surface is above the shell surface layer.
++
++          For the top and overlay layers, the seat will always give
++          exclusive keyboard focus to the top-most layer which has keyboard
++          interactivity set to exclusive. If this layer contains multiple
++          surfaces with keyboard interactivity set to exclusive, the compositor
++          determines the one receiving keyboard events in an implementation-
++          defined manner. In this case, no guarantee is made when this surface
++          will receive keyboard focus (if ever).
++
++          For the bottom and background layers, the compositor is allowed to use
++          normal focus semantics.
++
++          This setting is mainly intended for applications that need to ensure
++          they receive all keyboard events, such as a lock screen or a password
++          prompt.
++        </description>
++      </entry>
++      <entry name="on_demand" value="2" since="4">
++        <description summary="request regular keyboard focus semantics">
++          This requests the compositor to allow this surface to be focused and
++          unfocused by the user in an implementation-defined manner. The user
++          should be able to unfocus this surface even regardless of the layer
++          it is on.
++
++          Typically, the compositor will want to use its normal mechanism to
++          manage keyboard focus between layer shell surfaces with this setting
++          and regular toplevels on the desktop layer (e.g. click to focus).
++          Nevertheless, it is possible for a compositor to require a special
++          interaction to focus or unfocus layer shell surfaces (e.g. requiring
++          a click even if focus follows the mouse normally, or providing a
++          keybinding to switch focus between layers).
++
++          This setting is mainly intended for desktop shell components (e.g.
++          panels) that allow keyboard interaction. Using this option can allow
++          implementing a desktop shell that can be fully usable without the
++          mouse.
++        </description>
++      </entry>
++    </enum>
++
++    <request name="set_keyboard_interactivity">
++      <description summary="requests keyboard events">
++        Set how keyboard events are delivered to this surface. By default,
++        layer shell surfaces do not receive keyboard events; this request can
++        be used to change this.
++
++        This setting is inherited by child surfaces set by the get_popup
++        request.
++
++        Layer surfaces receive pointer, touch, and tablet events normally. If
++        you do not want to receive them, set the input region on your surface
++        to an empty region.
++
++        Keyboard interactivity is double-buffered, see wl_surface.commit.
++      </description>
++      <arg name="keyboard_interactivity" type="uint" enum="keyboard_interactivity"/>
++    </request>
++
++    <request name="get_popup">
++      <description summary="assign this layer_surface as an xdg_popup parent">
++        This assigns an xdg_popup's parent to this layer_surface.  This popup
++        should have been created via xdg_surface::get_popup with the parent set
++        to NULL, and this request must be invoked before committing the popup's
++        initial state.
++
++        See the documentation of xdg_popup for more details about what an
++        xdg_popup is and how it is used.
++      </description>
++      <arg name="popup" type="object" interface="xdg_popup"/>
++    </request>
++
++    <request name="ack_configure">
++      <description summary="ack a configure event">
++        When a configure event is received, if a client commits the
++        surface in response to the configure event, then the client
++        must make an ack_configure request sometime before the commit
++        request, passing along the serial of the configure event.
++
++        If the client receives multiple configure events before it
++        can respond to one, it only has to ack the last configure event.
++
++        A client is not required to commit immediately after sending
++        an ack_configure request - it may even ack_configure several times
++        before its next surface commit.
++
++        A client may send multiple ack_configure requests before committing, but
++        only the last request sent before a commit indicates which configure
++        event the client really is responding to.
++      </description>
++      <arg name="serial" type="uint" summary="the serial from the configure event"/>
++    </request>
++
++    <request name="destroy" type="destructor">
++      <description summary="destroy the layer_surface">
++        This request destroys the layer surface.
++      </description>
++    </request>
++
++    <event name="configure">
++      <description summary="suggest a surface change">
++        The configure event asks the client to resize its surface.
++
++        Clients should arrange their surface for the new states, and then send
++        an ack_configure request with the serial sent in this configure event at
++        some point before committing the new surface.
++
++        The client is free to dismiss all but the last configure event it
++        received.
++
++        The width and height arguments specify the size of the window in
++        surface-local coordinates.
++
++        The size is a hint, in the sense that the client is free to ignore it if
++        it doesn't resize, pick a smaller size (to satisfy aspect ratio or
++        resize in steps of NxM pixels). If the client picks a smaller size and
++        is anchored to two opposite anchors (e.g. 'top' and 'bottom'), the
++        surface will be centered on this axis.
++
++        If the width or height arguments are zero, it means the client should
++        decide its own window dimension.
++      </description>
++      <arg name="serial" type="uint"/>
++      <arg name="width" type="uint"/>
++      <arg name="height" type="uint"/>
++    </event>
++
++    <event name="closed">
++      <description summary="surface should be closed">
++        The closed event is sent by the compositor when the surface will no
++        longer be shown. The output may have been destroyed or the user may
++        have asked for it to be removed. Further changes to the surface will be
++        ignored. The client should destroy the resource after receiving this
++        event, and create a new surface if they so choose.
++      </description>
++    </event>
++
++    <enum name="error">
++      <entry name="invalid_surface_state" value="0" summary="provided surface state is invalid"/>
++      <entry name="invalid_size" value="1" summary="size is invalid"/>
++      <entry name="invalid_anchor" value="2" summary="anchor bitfield is invalid"/>
++      <entry name="invalid_keyboard_interactivity" value="3" summary="keyboard interactivity is invalid"/>
++    </enum>
++
++    <enum name="anchor" bitfield="true">
++      <entry name="top" value="1" summary="the top edge of the anchor rectangle"/>
++      <entry name="bottom" value="2" summary="the bottom edge of the anchor rectangle"/>
++      <entry name="left" value="4" summary="the left edge of the anchor rectangle"/>
++      <entry name="right" value="8" summary="the right edge of the anchor rectangle"/>
++    </enum>
++
++    <!-- Version 2 additions -->
++
++    <request name="set_layer" since="2">
++      <description summary="change the layer of the surface">
++        Change the layer that the surface is rendered on.
++
++        Layer is double-buffered, see wl_surface.commit.
++      </description>
++      <arg name="layer" type="uint" enum="zwlr_layer_shell_v1.layer" summary="layer to move this surface to"/>
++    </request>
++  </interface>
++</protocol>
+-- 
+2.43.0
+
