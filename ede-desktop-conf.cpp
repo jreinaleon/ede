@@ -31,7 +31,7 @@
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_Tiled_Image.H>
 #include <FL/Fl_Menu_Button.H>
-#include <FL/x.H>
+#include <FL/platform.H>
 
 #include <edelib/Color.h>
 #include <edelib/Window.h>
