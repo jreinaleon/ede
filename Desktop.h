@@ -101,6 +101,7 @@ public:
 
 	void draw(void);
 	int  handle(int event);
+	void resize(int X, int Y, int W, int H);
 };
 
 #endif
