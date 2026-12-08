@@ -10,3 +10,5 @@ export XDG_CONFIG_DIRS="@CMAKE_INSTALL_PREFIX@/etc/xdg:/etc/xdg"
 ede-desktop >/tmp/ede-desktop.log 2>&1 &
 ede-panel >/tmp/ede-panel.log 2>&1 &
 ede-notify-daemon --no-daemon >/tmp/ede-notify-daemon.log 2>&1 &
+# lock and blank the screen when idle (swayidle; settings in ede-screensaver-conf)
+command -v swayidle >/dev/null 2>&1 && ede-idle >/tmp/ede-idle.log 2>&1 &

@@ -1,0 +1,92 @@
+#!/bin/sh
+# Idle handling for the EDE Wayland session: lock the screen and turn it off after
+# some inactivity, and lock it before the system sleeps, through swayidle.
+#
+# Settings come from the [Idle] group of ede-idle.conf (user configuration first,
+# then the system one), written by ede-screensaver-conf:
+#   lock_after        minutes before locking (0: never)
+#   screen_off_after  minutes before turning the screen off (0: never; needs wlopm)
+#   lock_before_sleep 1 to lock before suspend/hibernate
+#
+# Usage: ede-idle [--restart]
+#   --restart  stop the running ede-idle of this session and start it with the new settings
+
+program="ede-idle"
+
+case "$1" in
+	--help)
+		sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+		exit 0 ;;
+esac
+
+if [ -z "$WAYLAND_DISPLAY" ]; then
+	echo "$program: not a Wayland session (the X11 session uses xscreensaver)" >&2
+	exit 1
+fi
+
+if ! command -v swayidle > /dev/null 2>&1; then
+	echo "$program: swayidle is not installed, no idle handling" >&2
+	exit 1
+fi
+
+runtime=${XDG_RUNTIME_DIR:-/tmp}
+pidfile="$runtime/ede-idle-$WAYLAND_DISPLAY.pid"
+
+# one instance per session: --restart (or a new start) replaces the old one
+if [ -r "$pidfile" ]; then
+	old=$(cat "$pidfile")
+	if [ -n "$old" ] && kill -0 "$old" 2> /dev/null &&
+	   grep -q swayidle "/proc/$old/cmdline" 2> /dev/null; then
+		kill "$old"
+	fi
+	rm -f "$pidfile"
+fi
+
+# value of KEY in the [Idle] group of the first ede-idle.conf found, else DEFAULT
+conf_get() {
+	key=$1
+	default=$2
+	for dir in "${XDG_CONFIG_HOME:-$HOME/.config}" $(echo "${XDG_CONFIG_DIRS:-/etc/xdg}" | tr ':' ' '); do
+		file="$dir/ede/ede-idle.conf"
+		[ -r "$file" ] || continue
+		value=$(sed -n '/^\[Idle\]/,/^\[/{s/^[[:space:]]*'"$key"'[[:space:]]*=[[:space:]]*\([0-9]*\).*/\1/p}' "$file" | head -n 1)
+		if [ -n "$value" ]; then
+			echo "$value"
+			return
+		fi
+	done
+	echo "$default"
+}
+
+lock_after=$(conf_get lock_after 10)
+screen_off_after=$(conf_get screen_off_after 15)
+lock_before_sleep=$(conf_get lock_before_sleep 1)
+
+# swaylock -f returns once the screen is locked, which swayidle needs before sleeping
+if command -v swaylock > /dev/null 2>&1; then
+	lock="swaylock -f"
+else
+	lock="ede-screen-lock"
+fi
+
+set --
+[ "$lock_after" -gt 0 ] 2> /dev/null && set -- "$@" timeout $((lock_after * 60)) "$lock"
+
+if [ "$screen_off_after" -gt 0 ] 2> /dev/null; then
+	if command -v wlopm > /dev/null 2>&1; then
+		set -- "$@" timeout $((screen_off_after * 60)) "wlopm --off '*'" resume "wlopm --on '*'"
+	else
+		echo "$program: wlopm is not installed, the screen will not be turned off" >&2
+	fi
+fi
+
+[ "$lock_before_sleep" = 1 ] && set -- "$@" before-sleep "$lock"
+
+if [ $# -eq 0 ]; then
+	echo "$program: nothing to do (all timeouts disabled)"
+	exit 0
+fi
+
+# swayidle keeps this process id, so the pid file stays valid
+echo $$ > "$pidfile"
+exec swayidle -w "$@"

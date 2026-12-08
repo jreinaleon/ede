@@ -106,7 +106,7 @@ Architecture: $arch
 Maintainer: Jose Reina Leon <jreinaleon@gmail.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$stage" | cut -f1)
 Depends: $shlibs, labwc (>= 0.8)
-Recommends: swaylock, foot | xterm, dbus-user-session, wireplumber | pulseaudio-utils, pavucontrol, xwayland
+Recommends: swaylock, swayidle, wlopm, foot | xterm, dbus-user-session, wireplumber | pulseaudio-utils, pavucontrol, xwayland
 Section: x11
 Priority: optional
 Homepage: https://github.com/jreinaleon/ede
