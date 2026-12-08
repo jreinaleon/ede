@@ -52,6 +52,7 @@ private:
 	int        sx, sy;
 	int        screen_x, screen_y, screen_w, screen_h, screen_h_half;
 	int        width_perc; /* user specified panel width */
+	int        geometry_checks; /* remaining retries of recheck_geometry() */
 	bool       can_move_widgets, can_drag;
 
 	AppletManager mgr;
@@ -85,6 +86,10 @@ public:
 	void allow_drag(bool d) { can_drag = d; }
 
 	void relayout(void) { do_layout(); }
+
+	/* re-request our size and position if the window manager changed them */
+	bool recheck_geometry(void);
+	bool geometry_checks_left(void) { return --geometry_checks > 0; }
 };
 
 #endif
