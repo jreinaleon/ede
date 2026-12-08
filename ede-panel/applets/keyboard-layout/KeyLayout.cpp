@@ -190,6 +190,24 @@ void KeyLayout::update_flag(bool read_config) {
 }
 
 void KeyLayout::do_key_layout(void) {
+	/*
+	 * In a Wayland session the compositor owns the keymap; Xwayland keeps reporting
+	 * its built-in default ("us") through _XKB_RULES_NAMES. Use the layout the session
+	 * gave the compositor instead (startede-labwc exports it from /etc/default/keyboard).
+	 */
+	const char *wl = getenv("WAYLAND_DISPLAY");
+	const char *xkb = getenv("XKB_DEFAULT_LAYOUT");
+	if(wl && *wl && xkb && *xkb) {
+		/* only the first layout of a list like "es,us" */
+		std::string first(xkb);
+		std::string::size_type comma = first.find(',');
+		if(comma != std::string::npos) first.erase(comma);
+		if(!first.empty()) {
+			curr_layout = first;
+			return;
+		}
+	}
+
 #ifdef HAVE_XKBRULES
 	if(!fl_display) return;
 
