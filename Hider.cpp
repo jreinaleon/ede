@@ -83,6 +83,13 @@ void Hider::panel_hide(void) {
 	stop_x = X + W - w();
 	old_px = p->x();
 
+	/* Wayland: a client cannot move its window; the layer surface shrinks instead */
+	if(!fl_display) {
+		post_hide();
+		p->collapse(true, w() + 2 * Fl::box_dx(p->box()));
+		return;
+	}
+
 	Fl::add_timeout(0.1, animate_cb, this);
 }
 
@@ -95,9 +102,13 @@ void Hider::post_hide(void) {
 	p->apply_struts(false);
 
 	/* hide all children on panel except us */
+	hidden.clear();
 	for(int i = 0; i < p->children(); i++) {
-		if(p->child(i) != this)
-			p->child(i)->hide();
+		Fl_Widget *c = p->child(i);
+		if(c != this && c->visible()) {
+			c->hide();
+			hidden.push_back(c);
+		}
 	}
 
 	/* append us to the beginning */
@@ -112,6 +123,12 @@ void Hider::post_hide(void) {
 }
 
 void Hider::panel_show(void) {
+	if(!fl_display) {
+		post_show();
+		((Panel*)parent())->collapse(false, 0);
+		return;
+	}
+
 	Fl::add_timeout(0.1, animate_cb, this);
 }
 
@@ -123,11 +140,13 @@ void Hider::post_show(void) {
 	p->allow_drag(true);
 	p->apply_struts(true);
 
-	/* show all children on panel */
+	/* show again what we hid */
 	for(int i = 0; i < p->children(); i++) {
-		if(p->child(i) != this)
-			p->child(i)->show();
+		Fl_Widget *c = p->child(i);
+		for(Fl_Widget *h : hidden)
+			if(h == c) c->show();
 	}
+	hidden.clear();
 
 	/* move ourself to previous position */
 	position(old_x, old_y);

@@ -465,7 +465,8 @@ void Panel::resize(int X, int Y, int W, int H) {
 	PanelWindow::resize(X, Y, W, H);
 	resizable(r);
 
-	if(sized && children() > 0) {
+	/* while collapsed by the Hider only the Hider is shown: nothing to lay out */
+	if(sized && children() > 0 && !(hider && hider->panel_hidden())) {
 		do_layout();
 		redraw();
 	}
@@ -681,6 +682,23 @@ void Panel::load_applets(const char *applets) {
 
 	free(dup);
 	mgr.fill_group(this);
+}
+
+void Panel::collapse(bool c, int keep_w) {
+#ifdef HAVE_FLTK_LAYER_SHELL
+	if(fl_display) return;
+
+	/*
+	 * The layer surface is anchored to both sides: a left margin leaves only the
+	 * Hider visible at the right edge; the exclusive zone goes away meanwhile.
+	 */
+	int X, Y, W, H;
+	screen_size(X, Y, W, H);
+	fl_wl_layer_set_margin(this, 0, 0, 0, c ? W - keep_w : 0);
+	fl_wl_layer_set_exclusive_zone(this, (c || width_perc < 100) ? 0 : DEFAULT_PANEL_H);
+#else
+	(void)c; (void)keep_w;
+#endif
 }
 
 /* TODO: can be better */

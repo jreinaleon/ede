@@ -84,6 +84,8 @@ public:
 
 	/* so applets can do something */
 	void apply_struts(bool apply);
+	/* Wayland: shrink the panel to its first keep_w pixels on the right edge (Hider) */
+	void collapse(bool c, int keep_w);
 	void allow_drag(bool d) { can_drag = d; }
 
 	void relayout(void) { do_layout(); }
