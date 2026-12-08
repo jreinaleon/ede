@@ -18,6 +18,10 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
  
+#ifdef HAVE_CONFIG_H
+# include <config.h>
+#endif
+
 #include <FL/Fl.H>
 #include <FL/x.H>
 #include <FL/fl_draw.H>
@@ -55,6 +59,7 @@ NotifyWindow::NotifyWindow() : Fl_Window(DEFAULT_W, DEFAULT_H) {
 	id = 0;
 	exp = -1;
 	timer_set = 0;
+	corner_right = corner_bottom = -1;
 
 	type(NOTIFYWINDOW_TYPE);
 	color(FL_BACKGROUND2_COLOR);
@@ -140,6 +145,28 @@ void NotifyWindow::show(void) {
 	/* the case when timer should not be added */
 	if(exp != 0)
 		add_timeout();
+
+#ifdef HAVE_FLTK_LAYER_SHELL
+	/*
+	 * Wayland: clients cannot place their windows, so notifications are layer surfaces.
+	 * Anchored to the bottom-right corner they go in the panel's layer (top), where
+	 * labwc keeps them out of the panel's exclusive zone; explicit coordinates use the
+	 * overlay layer anchored to the top-left corner of the screen.
+	 */
+	if(!fl_display && fl_wl_layer_shell_available()) {
+		if(corner_right >= 0 && corner_bottom >= 0) {
+			fl_wl_layer_window(this, FL_WL_LAYER_TOP, FL_WL_ANCHOR_BOTTOM | FL_WL_ANCHOR_RIGHT, 0,
+							   FL_WL_KEYBOARD_NONE, "notification");
+			fl_wl_layer_set_margin(this, 0, corner_right, corner_bottom, 0);
+		} else {
+			fl_wl_layer_window(this, FL_WL_LAYER_OVERLAY, FL_WL_ANCHOR_TOP | FL_WL_ANCHOR_LEFT, -1,
+							   FL_WL_KEYBOARD_NONE, "notification");
+			fl_wl_layer_set_margin(this, y(), 0, 0, x());
+		}
+		Fl_Window::show();
+		return;
+	}
+#endif
 
 	Fl_Window::show();
 	netwm_window_set_type(fl_xid(this), NETWM_WINDOW_TYPE_NOTIFICATION);
