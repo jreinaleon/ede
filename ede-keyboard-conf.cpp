@@ -44,6 +44,7 @@ EDELIB_NS_USING(alert)
 #include <edelib/Run.h>
 #include <edelib/MessageBox.h>
 #include <edelib/ForeignCallback.h>
+#include <edelib/LabwcSession.h>
 
 #define CONFIG_NAME      "ede-keyboard"
 #define PANEL_APPLET_ID  "ede-keyboard"
@@ -53,6 +54,10 @@ EDELIB_NS_USING_AS(Window, AppWindow)
 using std::string;
 EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(file_path)
+EDELIB_NS_USING(session_keyboard_layout)
+EDELIB_NS_USING(labwc_environment_set)
+EDELIB_NS_USING(labwc_environment_path)
+EDELIB_NS_USING(labwc_reconfigure)
 EDELIB_NS_USING(run_sync)
 EDELIB_NS_USING(foreign_callback_call)
 EDELIB_NS_USING(window_center_on_screen)
@@ -108,6 +113,13 @@ static void repeat_press_cb(Fl_Widget*, void*) {
 }
 
 static void fetch_current_layout(std::string &current) {
+	/* in a Wayland session the layout belongs to the compositor (labwc), not to Xwayland */
+	if(!fl_display) {
+		current = session_keyboard_layout();
+		if(current.empty()) current = DEFAULT_X_LAYOUT;
+		return;
+	}
+
 	char             *rules_file;
 	XkbRF_VarDefsRec vd;
 
@@ -199,7 +211,28 @@ static void save_config(const std::string &layout) {
 	r.save(CONFIG_NAME);
 }
 
+/*
+ * labwc reads XKB_DEFAULT_* from its environment file and applies them again when
+ * it reconfigures, so the new layout takes effect without restarting the session.
+ */
+static void apply_changes_on_wayland(const char *current, const std::string *previous) {
+	if(!previous || *previous != current) {
+		if(!labwc_environment_set("XKB_DEFAULT_LAYOUT", current)) {
+			alert(_("Unable to write %s"), labwc_environment_path().c_str());
+			return;
+		}
+		if(!labwc_reconfigure())
+			E_WARNING(E_STRLOC ": not running under labwc; the layout applies at the next login\n");
+	}
+	/* key repeat is configured in labwc's rc.xml (<keyboard><repeatRate>), not here */
+}
+
 static void apply_changes_on_x(const char *current, const std::string *previous) {
+	if(!fl_display) {
+		apply_changes_on_wayland(current, previous);
+		return;
+	}
+
 	if(repeat_press_value)
 		XAutoRepeatOn(fl_display);
 	else
@@ -238,6 +271,9 @@ int main(int argc, char **argv) {
 	/* only apply what was written in config */
 	if(argc > 1 && strcmp(argv[1], "--apply") == 0) {
 		std::string layout;
+
+		/* labwc already loads its environment file at startup */
+		if(!fl_display) return 0;
 
 		read_config(&layout);
 		apply_changes_on_x(layout.c_str(), NULL);
