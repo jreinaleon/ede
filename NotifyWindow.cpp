@@ -98,6 +98,8 @@ void NotifyWindow::add_timeout(void) {
 	E_DEBUG(E_STRLOC ": adding timer\n");
 	if(timer_set) return;
 
+	/* 0 means the notification never expires (specification), -1 the server's default */
+	if(exp == 0) return;
 	if(exp == -1) exp = DEFAULT_EXPIRE;
 	Fl::add_timeout((double)exp / (double)1000, timeout_cb, this);
 
