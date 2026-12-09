@@ -19,6 +19,7 @@
  */
 
 #include "Applet.h"
+#include "AppletHover.h"
 #include <edelib/LabwcSession.h>
 
 #ifdef HAVE_CONFIG_H
@@ -159,18 +160,9 @@ void KeyLayout::do_key_layout(void) {
 }
 
 int KeyLayout::handle(int e) {
-	switch(e) {
-		case FL_ENTER:
-			box(FL_THIN_UP_BOX);
-			redraw();
-			break;
-		case FL_LEAVE:
-			box(FL_FLAT_BOX);
-			redraw();
-			break;
-		default:
-			break;
-	}
+	/* a light shade under the pointer instead of a button frame */
+	if(applet_hover_handle(this, e))
+		return 1;
 
 	return Fl_Button::handle(e);
 }
