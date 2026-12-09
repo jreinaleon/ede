@@ -35,7 +35,8 @@ wlr-foreign-toplevel-management for the taskbar, ext-workspace-v1 for the pager)
 'tools/build-ede.sh --list-deps' prints the complete list of Debian packages. Optional at run
 time: swaylock (screen lock), swayidle and wlopm (lock and blank the screen when idle), foot
 (terminal), wireplumber or pulseaudio-utils (volume applet), pavucontrol (mixer),
-dbus-user-session (notifications and tray icons) and xwayland (X11 applications).
+dbus-user-session (notifications and tray icons), adwaita-icon-theme (default icons) and xwayland
+(X11 applications).
 
 Quick start on Debian 13
 ------------------------
@@ -120,8 +121,8 @@ What works
   shuts down the computer through systemd-logind; Screen Lock uses swaylock;
 - the configuration tools (ede-appearance, ede-desktop-conf, ede-keyboard-conf, ede-launch...);
   ede-appearance changes colors, widget style, font size and icon theme of running EDE programs.
-  Any freedesktop icon theme works, with PNG or SVG icons (e.g. Papirus or Adwaita); icons the
-  theme lacks come from EDE's own theme (edeneu).
+  The default icon theme is Adwaita; any freedesktop icon theme works, with PNG or SVG icons
+  (e.g. Papirus); icons the theme lacks come from EDE's own theme (edeneu).
 
 Development
 -----------

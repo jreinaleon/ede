@@ -18,7 +18,7 @@ set -euo pipefail
 # programs the session uses; xwayland is only for X11 applications
 DEPS=(
   build-essential cmake ninja-build pkg-config git dpkg-dev
-  labwc foot swaylock swayidle wlopm xwayland xkb-data
+  labwc foot swaylock swayidle wlopm xwayland xkb-data adwaita-icon-theme
   libdbus-1-dev libpcre2-dev libpugixml-dev
   libfontconfig1-dev libharfbuzz-dev libpango1.0-dev libcairo2-dev
   libjpeg-dev libpng-dev zlib1g-dev
