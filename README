@@ -120,6 +120,8 @@ What works
   shuts down the computer through systemd-logind; Screen Lock uses swaylock;
 - the configuration tools (ede-appearance, ede-desktop-conf, ede-keyboard-conf, ede-launch...);
   ede-appearance changes colors, widget style, font size and icon theme of running EDE programs.
+  Any freedesktop icon theme works, with PNG or SVG icons (e.g. Papirus or Adwaita); icons the
+  theme lacks come from EDE's own theme (edeneu).
 
 Development
 -----------
