@@ -44,7 +44,7 @@ constexpr int kToolbarH = 30;
 constexpr int kStatusH = 22;
 constexpr int kTabH = 25;
 constexpr int kSplitterH = 5;
-constexpr int kTextGap = 3;
+constexpr int kTextGap = 2;
 
 // Escape a file name for use as a menu label.
 std::string menu_escape(const std::string &s) {
