@@ -110,17 +110,7 @@ endif()
 
 find_program(XGETTEXT_EXECUTABLE xgettext)
 
-# curl (as configure.in: curl-config) and pthread
-find_program(CURL_CONFIG curl-config)
-set(CURL_CFLAGS_LIST "")
-set(CURL_LIBS_LIST "")
-if(CURL_CONFIG)
-  execute_process(COMMAND ${CURL_CONFIG} --cflags OUTPUT_VARIABLE _curl_cflags OUTPUT_STRIP_TRAILING_WHITESPACE)
-  execute_process(COMMAND ${CURL_CONFIG} --libs OUTPUT_VARIABLE _curl_libs OUTPUT_STRIP_TRAILING_WHITESPACE)
-  separate_arguments(CURL_CFLAGS_LIST UNIX_COMMAND "${_curl_cflags}")
-  separate_arguments(CURL_LIBS_LIST UNIX_COMMAND "${_curl_libs}")
-  set(HAVE_CURL 1)
-endif()
+# pthread
 find_package(Threads REQUIRED)
 find_program(PYTHON_EXECUTABLE NAMES python python2)
 find_program(ASCIIDOC_EXECUTABLE asciidoc)

@@ -2,8 +2,6 @@
 
 
 #cmakedefine HAVE_ASPRINTF 1
-#cmakedefine HAVE_CURL 1
-#cmakedefine HAVE_CURLTYPES_H 1
 #cmakedefine HAVE_EXT_SLIST 1
 #cmakedefine HAVE_GETTIMEOFDAY 1
 #cmakedefine HAVE_GMTIME_R 1
