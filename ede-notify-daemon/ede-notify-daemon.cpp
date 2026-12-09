@@ -395,8 +395,29 @@ int main(int argc, char **argv) {
 	fl_register_images();
 	fl_open_display();
 
+	/*
+	 * A D-Bus connection can not be used in the child of fork() (sd-bus refuses it), so when
+	 * daemonizing, a temporary connection checks that no other daemon runs (the error can still be
+	 * shown in the terminal) and the real one is opened in the daemon.
+	 */
+	if(daemonize) {
+		EdbusConnection probe;
+		if(!probe.connect(EDBUS_SESSION)) {
+			E_WARNING(E_STRLOC ": Unable to connect to session bus. Is your dbus daemon running?\n");
+			return 1;
+		}
+
+		if(!probe.request_name(NOTIFICATIONS_DBUS_SERVICE_NAME)) {
+			E_WARNING(E_STRLOC ": Seems notification daemon is already running. Quitting...\n");
+			return 1;
+		}
+
+		probe.disconnect();
+		edelib_daemon(0, 0);
+	}
+
 	if(!dbus.connect(EDBUS_SESSION)) {
-		E_WARNING(E_STRLOC ": Unable to connect to session bus. Is your dbus daemon running?");
+		E_WARNING(E_STRLOC ": Unable to connect to session bus. Is your dbus daemon running?\n");
 		return 1;
 	}
 
@@ -404,8 +425,6 @@ int main(int argc, char **argv) {
 		E_WARNING(E_STRLOC ": Seems notification daemon is already running. Quitting...\n");
 		return 1;
 	}
-
-	if(daemonize) edelib_daemon(0, 0);
 
 	dbus.register_object(NOTIFICATIONS_DBUS_PATH);
 	dbus.method_callback(notifications_dbus_method_cb, &dbus);

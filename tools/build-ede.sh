@@ -17,9 +17,9 @@ set -euo pipefail
 # Build dependencies (FLTK is built here, Wayland only, with EDE's patches) and the
 # programs the session uses; xwayland is only for X11 applications
 DEPS=(
-  build-essential cmake ninja-build pkg-config git dpkg-dev
+  build-essential cmake ninja-build pkg-config git dpkg-dev dbus-daemon
   labwc foot swaylock swayidle wlopm xwayland xkb-data adwaita-icon-theme
-  libdbus-1-dev libpcre2-dev libpugixml-dev
+  libdbus-1-dev libsystemd-dev libpcre2-dev libpugixml-dev
   libfontconfig1-dev libharfbuzz-dev libpango1.0-dev libcairo2-dev
   libjpeg-dev libpng-dev zlib1g-dev
   wayland-protocols libwayland-dev libwayland-bin libxkbcommon-dev

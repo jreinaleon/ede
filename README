@@ -26,7 +26,7 @@ their frequent changes.
 
 Besides edelib and FLTK, you will need CMake, a C++ compiler with C++23 support (tested with
 GCC 13 and 14), pkg-config, wayland-scanner and the development files of wayland-client,
-xkbcommon, cairo, pango, D-Bus, PCRE2, pugixml, libpng and libjpeg. The
+xkbcommon, cairo, pango, libsystemd (sd-bus, for D-Bus), PCRE2, pugixml, libpng and libjpeg. The
 configuration step reports anything missing. The manuals are built only if asciidoc and tidy are
 installed.
 
