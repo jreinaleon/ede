@@ -1,13 +1,13 @@
 # FLTK patches
 
 EDE needs features that FLTK 1.4 does not have yet. `tools/build-ede.sh` clones
-FLTK (`FLTK_TAG`, default `release-1.4.3`), applies these patches with `git am`
-and installs it in the EDE prefix (use `--system-fltk` to skip it).
+FLTK (`FLTK_TAG`, default `release-1.4.3`), applies these patches in order with
+`git am`, builds it for Wayland only (`tools/build-fltk.sh`) and installs it in the
+EDE prefix. EDE does not build with an unpatched FLTK.
 
 | Patch | Why |
 |---|---|
-| `0001-Wayland-support-zwlr_layer_shell_v1-windows.patch` | Panel and desktop as layer-shell surfaces (anchored, exclusive zone) under Wayland. New API in `FL/wayland.H`: `fl_wl_layer_shell_available()`, `fl_wl_layer_window()`, `fl_wl_layer_set_exclusive_zone()`, `fl_wl_layer_set_margin()`. Intended to be proposed upstream. |
+| `0001-Wayland-support-zwlr_layer_shell_v1-windows.patch` | Panel, desktop and notifications as layer-shell surfaces (anchored, exclusive zone). New API in `FL/wayland.H`: `fl_wl_layer_shell_available()`, `fl_wl_layer_window()`, `fl_wl_layer_set_exclusive_zone()`, `fl_wl_layer_set_margin()`. |
+| `0002-Wayland-close-the-menus-of-layer-surfaces-on-a-click.patch` | Menus of a layer surface (the start menu of the panel) close when the user clicks outside them, also on another client such as the desktop: explicit popup grab, and the menu loop ends when the compositor dismisses the menu. |
 
-Programs must keep building with an unpatched FLTK: check for the API with
-`FL_WL_LAYER_TOP` (an enum, so test it in CMake with `check_cxx_source_compiles`)
-and fall back to labwc window rules when it is missing.
+Both could be proposed to FLTK upstream (not done yet).

@@ -1,0 +1,88 @@
+From 7b5ad8e33581c290b61aa40298ccab78283085ba Mon Sep 17 00:00:00 2001
+From: Jose Reina Leon <jreinaleon@gmail.com>
+Date: Wed, 9 Dec 2026 07:58:31 +0100
+Subject: [PATCH] Wayland: close the menus of layer surfaces on a click outside
+
+A menu opened from a layer-shell surface (a panel) stayed open when the
+user clicked outside it on another client, e.g. the desktop surface:
+FLTK only sees input on its own surfaces and its menus do not use an
+explicit popup grab.
+
+For a menu whose parent is a layer surface, request xdg_popup_grab so
+the compositor sends popup_done when the user clicks elsewhere. FLTK
+already hides the menu window then (as with sway), but its menu loop
+would show it again; so when the compositor dismisses such a grabbed
+menu, an Escape key event is sent to the menu, which ends the loop the
+normal way. popup_done() called by FLTK itself (when it hides a menu)
+is not affected. Submenus are popups of the same client and work as
+before.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../Wayland/Fl_Wayland_Window_Driver.cxx      | 30 ++++++++++++++++++-
+ 1 file changed, 29 insertions(+), 1 deletion(-)
+
+diff --git a/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx b/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx
+index 7cfbcc9..8479b8b 100644
+--- a/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx
++++ b/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx
+@@ -1185,6 +1185,8 @@ static void popup_configure(void *data, struct xdg_popup *xdg_popup, int32_t x,
+ 
+ 
+ static struct xdg_popup *mem_grabbing_popup = NULL;
++// set when mem_grabbing_popup was created with an explicit grab (menus of layer surfaces)
++static bool mem_grab_is_explicit = false;
+ 
+ 
+ static void popup_done(void *data, struct xdg_popup *xdg_popup) {
+@@ -1201,13 +1203,31 @@ static void popup_done(void *data, struct xdg_popup *xdg_popup) {
+   window->fl_win->hide();
+   if (mem_grabbing_popup == xdg_popup) {
+     mem_grabbing_popup = NULL;
++    mem_grab_is_explicit = false;
++  }
++}
++
++
++// popup_done sent by the compositor (popup_done() is also called by FLTK when it hides a menu)
++static void popup_done_by_compositor(void *data, struct xdg_popup *xdg_popup) {
++  bool dismissed = (xdg_popup == mem_grabbing_popup && mem_grab_is_explicit);
++  popup_done(data, xdg_popup);
++  if (dismissed) {
++    // The user clicked outside the menu: end the menu loop as if Escape was typed,
++    // otherwise it would show the hidden menu again.
++    if (Fl::grab()) {
++      Fl::e_keysym = FL_Escape;
++      Fl::e_text = (char *)"";
++      Fl::e_length = 0;
++      Fl::handle(FL_KEYBOARD, Fl::grab());
++    }
+   }
+ }
+ 
+ 
+ static const struct xdg_popup_listener popup_listener = {
+   .configure = popup_configure,
+-  .popup_done = popup_done,
++  .popup_done = popup_done_by_compositor,
+ };
+ 
+ 
+@@ -1475,6 +1495,14 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
+   xdg_popup_add_listener(new_window->xdg_popup, &popup_listener, win_pos);
+   if (!mem_grabbing_popup) {
+     mem_grabbing_popup = new_window->xdg_popup;
++    if (parent_xid->kind == Fl_Wayland_Window_Driver::LAYER) {
++      // A menu of a layer surface (a panel) must close when the user clicks
++      // outside it, often on another client (the desktop) that FLTK never
++      // hears about: with an explicit grab the compositor sends popup_done.
++      // Its submenus are popups of the same client, so they keep working.
++      xdg_popup_grab(new_window->xdg_popup, scr_driver->get_wl_seat(), scr_driver->get_serial());
++      mem_grab_is_explicit = true;
++    }
+     //xdg_popup_grab(new_window->xdg_popup, scr_driver->get_wl_seat(), scr_driver->get_serial());
+     //libdecor_frame_popup_grab(parent_xid->frame, scr_driver->get_seat_name());
+   }
+-- 
+2.43.0
+
