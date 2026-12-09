@@ -80,6 +80,7 @@ static bool read_command(const char *cmd, char *buf, size_t sz) {
 static void volume_refresh(void *o);
 static void popup_reopen_allowed(void *o);
 class Volume;
+static void applet_popup_closed(Volume *v);
 
 /* slider that changes the volume in steps on the mouse wheel, like the applet icon */
 class VolumeSlider : public Fl_Slider {
@@ -127,6 +128,7 @@ public:
 		Fl::remove_timeout(popup_reopen_allowed, this);
 		Fl::add_timeout(0.4, popup_reopen_allowed, this);
 		Fl_Double_Window::hide();
+		applet_popup_closed(applet);
 	}
 	int handle(int e);
 };
@@ -181,6 +183,14 @@ int VolumePopup::handle(int e) {
 		return 1;
 	}
 	return ret;
+}
+
+/* the popup is closed: the applet keeps its shade only if the pointer is still over it */
+static void applet_popup_closed(Volume *v) {
+	if(Fl::belowmouse() != v) {
+		v->color(FL_BACKGROUND_COLOR);
+		v->redraw();
+	}
 }
 
 static void slider_cb(Fl_Widget *w, void *o) {
@@ -443,6 +453,9 @@ void Volume::show_popup(void) {
 }
 
 int Volume::handle(int e) {
+	/* like Cinnamon: the applet stays shaded while its popup is open */
+	if(e == FL_LEAVE && popup && popup->shown())
+		return 1;
 	if(applet_hover_handle(this, e))
 		return 1;
 
