@@ -24,7 +24,7 @@
 #include <stdlib.h>
 
 #include <FL/Fl_Shared_Image.H>
-#include <edelib/TiXml.h>
+#include <edelib/Xml.h>
 #include <edelib/Debug.h>
 #include <edelib/StrUtil.h>
 #include <edelib/Util.h>
@@ -48,13 +48,15 @@ EDELIB_NS_USING(build_filename)
 EDELIB_NS_USING(file_test)
 EDELIB_NS_USING(str_ends)
 EDELIB_NS_USING(run_async)
+EDELIB_NS_USING(xml_load_file)
 EDELIB_NS_USING(FILE_TEST_IS_DIR)
 EDELIB_NS_USING(DESK_FILE_TYPE_DIRECTORY)
 EDELIB_NS_USING(ICON_SIZE_SMALL)
 
 #define DOT_OR_DOTDOT(base)    (base[0] == '.' && (base[1] == '\0' || (base[1] == '.' && base[2] == '\0')))
-#define ELEMENT_IS(elem, val)  (strcmp(elem->Value(), val) == 0)
-#define ELEMENT_GET_TEXT(elem) (elem->FirstChild() ? elem->FirstChild()->ToText() : NULL)
+#define ELEMENT_IS(elem, val)  (strcmp(elem.name(), val) == 0)
+/* text of an element, or NULL when it has none (pugixml returns "") */
+#define ELEMENT_GET_TEXT(elem) (*elem.text().get() ? elem.text().get() : NULL)
 
 /* max. name size */
 #define NAME_BUFSZ 128
@@ -224,28 +226,30 @@ static void menu_parse_context_append_desktop_files_from_xdg_data_dirs(MenuParse
 		menu_parse_context_append_desktop_files(ctx, it->c_str(), it->c_str());
 }
 
-static void scan_include_exclude_tag(TiXmlNode *elem, MenuRulesList &rules) {
-	E_RETURN_IF_FAIL(elem != NULL);
+static void scan_include_exclude_tag(pugi::xml_node elem, MenuRulesList &rules) {
+	E_RETURN_IF_FAIL(elem);
 
-	TiXmlNode *child;
-	TiXmlText *txt;
+	const char *txt;
 
-	for(child = elem->FirstChildElement(); child; child = child->NextSibling()) {
+	for(pugi::xml_node child : elem.children()) {
+		if(child.type() != pugi::node_element) continue;
+
 		/* assure we do not include/exclude insinde include/exclude */
 		if(ELEMENT_IS(child, "Include") || ELEMENT_IS(child, "Exclude")) {
 			E_WARNING(E_STRLOC ": Nesting <Include> and <Exclude> tags are not supported\n");
 			continue;
 		}
 
+		/* an empty <Filename/> or <Category/> used to crash (NULL text) */
 		if(ELEMENT_IS(child, "Filename")) {
 			txt = ELEMENT_GET_TEXT(child);
-			menu_rules_append_rule(rules, MENU_RULES_OPERATOR_FILENAME, txt->Value());
+			if(txt) menu_rules_append_rule(rules, MENU_RULES_OPERATOR_FILENAME, txt);
 			continue;
 		}
 
 		if(ELEMENT_IS(child, "Category")) {
 			txt = ELEMENT_GET_TEXT(child);
-			menu_rules_append_rule(rules, MENU_RULES_OPERATOR_CATEGORY, txt->Value());
+			if(txt) menu_rules_append_rule(rules, MENU_RULES_OPERATOR_CATEGORY, txt);
 			continue;
 		}
 
@@ -277,15 +281,17 @@ static void scan_include_exclude_tag(TiXmlNode *elem, MenuRulesList &rules) {
 	}
 }
 
-static void scan_menu_tag(TiXmlNode *elem, MenuParseList &parse_list) {
-	E_RETURN_IF_FAIL(elem != NULL);
+static void scan_menu_tag(pugi::xml_node menu, MenuParseList &parse_list) {
+	E_RETURN_IF_FAIL(menu);
 
-	TiXmlText *txt;
+	const char *txt;
 	bool got_default_app_dirs = false, got_default_dir_dirs = false;
 
 	MenuParseContext *ctx = menu_parse_context_new();
 
-	for(elem = elem->FirstChildElement(); elem; elem = elem->NextSibling()) {
+	for(pugi::xml_node elem : menu.children()) {
+		if(elem.type() != pugi::node_element) continue;
+
 		/* in case we got '<Menu>' as submenu, dive in it recursively and fill submenus */
 		if(ELEMENT_IS(elem, "Menu"))
 			scan_menu_tag(elem, ctx->submenus);
@@ -293,7 +299,7 @@ static void scan_menu_tag(TiXmlNode *elem, MenuParseList &parse_list) {
 		if(ELEMENT_IS(elem, "Name")) {
 			txt = ELEMENT_GET_TEXT(elem);
 			if(txt && !ctx->name)
-				ctx->name = std::make_unique<std::string>(txt->Value());
+				ctx->name = std::make_unique<std::string>(txt);
 
 			continue;
 		}
@@ -301,9 +307,9 @@ static void scan_menu_tag(TiXmlNode *elem, MenuParseList &parse_list) {
 		if(ELEMENT_IS(elem, "Directory")) {
 			txt = ELEMENT_GET_TEXT(elem);
 			/* entries must ends with .directory */
-			if(txt && str_ends(txt->Value(), ".directory")) {
+			if(txt && str_ends(txt, ".directory")) {
 				/* push it at the top */
-				ctx->dir_files.push_front(txt->Value());
+				ctx->dir_files.push_front(txt);
 			}
 
 			continue;
@@ -312,7 +318,7 @@ static void scan_menu_tag(TiXmlNode *elem, MenuParseList &parse_list) {
 		if(ELEMENT_IS(elem, "AppDir")) {
 			txt = ELEMENT_GET_TEXT(elem);
 			if(txt)
-				menu_parse_context_append_desktop_files(ctx, txt->Value(), NULL);
+				menu_parse_context_append_desktop_files(ctx, txt, NULL);
 
 			continue;
 		} 
@@ -321,7 +327,7 @@ static void scan_menu_tag(TiXmlNode *elem, MenuParseList &parse_list) {
 			txt = ELEMENT_GET_TEXT(elem);
 			if(txt) {
 				/* push it at the top */
-				ctx->dir_dirs.push_front(txt->Value());
+				ctx->dir_dirs.push_front(txt);
 			}
 
 			continue;
@@ -778,7 +784,7 @@ static void menu_all_parse_lists_clear(MenuParseList &parse_list, MenuContextLis
 	}
 }
 
-static TiXmlNode *load_menu_file(TiXmlDocument &doc) {
+static pugi::xml_node load_menu_file(pugi::xml_document &doc) {
 	char   *menu_prefix = getenv("XDG_MENU_PREFIX");
 	std::string  menu_file;
 
@@ -791,7 +797,7 @@ static TiXmlNode *load_menu_file(TiXmlDocument &doc) {
 
 	StrList paths;
 	if(system_config_dirs(paths) < 1)
-		return NULL;
+		return pugi::xml_node();
 
 	std::string    tmp;
 	StrListIt it = paths.begin(), it_end = paths.end();
@@ -799,14 +805,12 @@ static TiXmlNode *load_menu_file(TiXmlDocument &doc) {
 	for(; it != it_end; ++it) {
 		tmp = build_filename((*it).c_str(), "menus", menu_file.c_str());
 
-		if(doc.LoadFile(tmp.c_str()))
-			goto done;
+		/* TinyXML trimmed the text of the elements; keep doing it */
+		if(xml_load_file(doc, tmp.c_str(), pugi::parse_default | pugi::parse_trim_pcdata))
+			return doc.child("Menu");
 	}
 
-	return NULL;
-
-done:
-	return doc.FirstChild("Menu");
+	return pugi::xml_node();
 }
 
 static void menu_context_list_dump(MenuContextList &lst) {
@@ -835,13 +839,10 @@ static void menu_context_list_dump(MenuContextList &lst) {
 }
 
 static void menu_all_parse_lists_load(MenuParseList &parse_list, MenuContextList &content) {
-	/* 
-	 * TiXmlDocument object must be used externaly, so as long as this object is
-	 * alive, the whole XML tree is alive too (see DOM reference).
-	 */
-	TiXmlDocument doc;
+	/* the nodes belong to the document, so it must outlive the parsing */
+	pugi::xml_document doc;
 
-	TiXmlNode *elem = load_menu_file(doc);
+	pugi::xml_node elem = load_menu_file(doc);
 	if(!elem)
 		return;
 
