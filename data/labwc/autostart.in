@@ -11,5 +11,6 @@ ede-panel >/tmp/ede-panel.log 2>&1 &
 ede-notify-daemon --no-daemon >/tmp/ede-notify-daemon.log 2>&1 &
 # lock and blank the screen when idle (swayidle; settings in ede-screensaver-conf)
 command -v swayidle >/dev/null 2>&1 && ede-idle >/tmp/ede-idle.log 2>&1 &
-# XDG autostart programs (~/.config/autostart), as evoke did; --safe asks before running them
-ede-autostart --safe >/tmp/ede-autostart.log 2>&1 &
+# XDG autostart programs (/etc/xdg/autostart, ~/.config/autostart), without asking first;
+# 'ede-autostart --safe' shows the list and lets the user choose
+ede-autostart >/tmp/ede-autostart.log 2>&1 &
