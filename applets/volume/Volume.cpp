@@ -34,6 +34,7 @@
 #include <FL/Fl_Light_Button.H>
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Slider.H>
+#include <FL/Fl_Tooltip.H>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -138,8 +139,15 @@ private:
 	int  level;  /* percent, -1 when unknown */
 	bool muted;
 	const char *icon_name;
-	char tip[64];
+	/*
+	 * Two buffers used in turn: FLTK tells tooltips apart by the address of their text,
+	 * so a new level must come in another buffer for a shown tooltip to be updated.
+	 */
+	char tips[2][64];
+	int  tip_idx;
+	char *tip;
 	VolumePopup *popup;
+
 
 	void query(void);
 	void update_view(void);
@@ -217,9 +225,10 @@ static void volume_refresh(void *o) {
 	Fl::repeat_timeout(UPDATE_INTERVAL, volume_refresh, o);
 }
 
-Volume::Volume() : Fl_Box(0, 0, 30, 25), backend(BACKEND_NONE), level(-1), muted(false), icon_name(NULL), popup(NULL) {
+Volume::Volume() : Fl_Box(0, 0, 30, 25), backend(BACKEND_NONE), level(-1), muted(false), icon_name(NULL), tip_idx(0), popup(NULL) {
 	box(FL_FLAT_BOX);
-	tip[0] = '\0';
+	tips[0][0] = tips[1][0] = '\0';
+	tip = tips[0];
 
 	if(have_program("wpctl"))
 		backend = BACKEND_WPCTL;
@@ -273,9 +282,12 @@ void Volume::query(void) {
 void Volume::update_view(void) {
 	const char *name;
 
+	/* the new text goes to the buffer that is not shown (see tips) */
+	char *next = tips[1 - tip_idx];
+
 	if(level < 0) {
 		name = "audio-volume-muted";
-		snprintf(tip, sizeof(tip), "%s", _("No sound output"));
+		snprintf(next, sizeof(tips[0]), "%s", _("No sound output"));
 	} else {
 		if(muted || level == 0)
 			name = "audio-volume-muted";
@@ -287,12 +299,19 @@ void Volume::update_view(void) {
 			name = "audio-volume-high";
 
 		if(muted)
-			snprintf(tip, sizeof(tip), _("Volume: %i%% (muted)"), level);
+			snprintf(next, sizeof(tips[0]), _("Volume: %i%% (muted)"), level);
 		else
-			snprintf(tip, sizeof(tip), _("Volume: %i%%"), level);
+			snprintf(next, sizeof(tips[0]), _("Volume: %i%%"), level);
 	}
 
-	tooltip(tip);
+	if(strcmp(next, tip) != 0) {
+		tip_idx = 1 - tip_idx;
+		tip = next;
+		tooltip(tip);
+		/* a tooltip shown for the applet takes the new text at once */
+		if(Fl_Tooltip::current() == this)
+			Fl_Tooltip::enter_area(this, x(), y(), w(), h(), tip);
+	}
 
 	if(popup && popup->shown()) {
 		/* do not fight the user while the slider is dragged */
