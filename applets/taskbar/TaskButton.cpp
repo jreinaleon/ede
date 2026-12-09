@@ -31,6 +31,12 @@
 #include <edelib/Nls.h>
 #include <edelib/MenuItem.h>
 #include <edelib/IconLoader.h>
+#include <edelib/DesktopFile.h>
+
+#include <map>
+#include <string>
+#include <stdlib.h>
+#include <unistd.h>
 
 #include "TaskButton.h"
 #include "WaylandToplevels.h"
@@ -40,6 +46,7 @@
 EDELIB_NS_USING(MenuItem)
 EDELIB_NS_USING(IconLoader)
 EDELIB_NS_USING(ICON_SIZE_TINY)
+EDELIB_NS_USING(DesktopFile)
 
 
 static Fl_Pixmap image_window(window_xpm);
@@ -163,6 +170,59 @@ void TaskButton::display_menu(void) {
 	tooltip(t);
 }
 
+/*
+ * Icon of the desktop entry of a Wayland application id. The id is meant to be the name of
+ * the application's desktop file ("ede-calc" -> ede-calc.desktop, "org.gnome.Nautilus"), and
+ * its Icon key names the icon, which is often not the id itself (ede-calc uses
+ * accessories-calculator). Looked up in the XDG data directories; results are cached.
+ */
+static std::string desktop_entry_icon(const std::string &app_id) {
+	static std::map<std::string, std::string> cache;
+
+	std::map<std::string, std::string>::iterator it = cache.find(app_id);
+	if(it != cache.end()) return it->second;
+
+	std::string dirs;
+	const char *home = getenv("XDG_DATA_HOME");
+	if(home && *home)
+		dirs = home;
+	else if(getenv("HOME"))
+		dirs = std::string(getenv("HOME")) + "/.local/share";
+
+	const char *sys = getenv("XDG_DATA_DIRS");
+	dirs += ":";
+	dirs += (sys && *sys) ? sys : "/usr/local/share:/usr/share";
+
+	std::string icon;
+	size_t start = 0;
+	while(icon.empty() && start <= dirs.size()) {
+		size_t end = dirs.find(':', start);
+		if(end == std::string::npos) end = dirs.size();
+
+		std::string dir = dirs.substr(start, end - start);
+		start = end + 1;
+		if(dir.empty()) continue;
+
+		std::string path = dir + "/applications/" + app_id + ".desktop";
+		if(access(path.c_str(), R_OK) != 0) continue;
+
+		DesktopFile df;
+		char buf[256];
+		if(df.load(path.c_str()) && df.icon(buf, sizeof(buf)) && buf[0])
+			icon = buf;
+	}
+
+	cache[app_id] = icon;
+	return icon;
+}
+
+/* the image of an icon name from the theme, or NULL when the theme has no such icon */
+static Fl_Shared_Image *theme_icon(const std::string &name) {
+	if(name.empty() || IconLoader::get_path(name.c_str(), ICON_SIZE_TINY).empty())
+		return NULL;
+	return IconLoader::get(name.c_str(), ICON_SIZE_TINY);
+}
+
 /* Wayland toplevels have a title and an application id; the icon comes from the icon theme */
 void TaskButton::update_from_toplevel(const char *title, const char *app_id) {
 	copy_label(title && *title ? title : app_id);
@@ -176,12 +236,14 @@ void TaskButton::update_from_toplevel(const char *title, const char *app_id) {
 	for(size_t i = 0; i < lower.size(); i++)
 		lower[i] = (char)tolower((unsigned char)lower[i]);
 
-	/* get() would give the fallback icon for unknown names; keep the default window icon then */
-	Fl_Shared_Image *img = NULL;
-	if(!IconLoader::get_path(name.c_str(), ICON_SIZE_TINY).empty())
-		img = IconLoader::get(name.c_str(), ICON_SIZE_TINY);
-	else if(!IconLoader::get_path(lower.c_str(), ICON_SIZE_TINY).empty())
-		img = IconLoader::get(lower.c_str(), ICON_SIZE_TINY);
+	/*
+	 * First the Icon of the application's desktop entry, then the id itself as an icon name.
+	 * get() would give the fallback icon for unknown names; keep the default window icon then.
+	 */
+	Fl_Shared_Image *img = theme_icon(desktop_entry_icon(name));
+	if(!img && lower != name) img = theme_icon(desktop_entry_icon(lower));
+	if(!img) img = theme_icon(name);
+	if(!img) img = theme_icon(lower);
 
 	if(img) {
 		clear_image();
