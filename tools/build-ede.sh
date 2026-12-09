@@ -19,6 +19,7 @@ set -euo pipefail
 DEPS=(
   build-essential cmake ninja-build pkg-config git dpkg-dev dbus-daemon
   labwc foot swaylock swayidle wlopm xwayland xkb-data papirus-icon-theme
+  pipewire-audio pavucontrol
   libdbus-1-dev libsystemd-dev libpcre2-dev libpugixml-dev
   libfontconfig1-dev libharfbuzz-dev libpango1.0-dev libcairo2-dev
   libjpeg-dev libpng-dev zlib1g-dev
