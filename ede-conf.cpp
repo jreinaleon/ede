@@ -47,14 +47,27 @@ EDELIB_NS_USING(ICON_SIZE_LARGE)
 typedef std::list<std::string> StrList;
 typedef std::list<std::string>::iterator StrListIter;
 
+/*
+ * One tool, drawn like a desktop icon: the image with its name below. Selecting it (a click or
+ * the keyboard focus) only highlights the name; a double click or Enter starts the tool.
+ * (It used to switch to a sunken button frame on a click, which also wrapped the name again
+ * in less space.)
+ */
 class ControlButton : public Fl_Button {
 private:
 	std::string tipstr;
 	std::string exec;
+
+	void launch(void);
 public:
 	ControlButton(const std::string& ts, const std::string& e, int x, int y, int w, int h, const char* l = 0);
+	void draw(void);
 	int handle(int event);
 };
+
+#define ICON_TOP     6   /* space above the image */
+#define LABEL_GAP    4   /* between the image and the name */
+#define LABEL_MARGIN 4   /* left and right of the name */
 
 ControlButton::ControlButton(const std::string& ts, const std::string& e, int x, int y, int w, int h, const char* l) : 
 	Fl_Button(x, y, w, h, l), 
@@ -62,34 +75,75 @@ ControlButton::ControlButton(const std::string& ts, const std::string& e, int x,
 	exec(e) 
 {
 	box(FL_FLAT_BOX);
-	align(FL_ALIGN_WRAP);
 	color(FL_BACKGROUND2_COLOR);
 
 	if(!tipstr.empty())
 		tooltip(tipstr.c_str());
 }
 
+void ControlButton::launch(void) {
+	if(exec.empty())
+		alert(_("Unable to execute command for '%s'. Command value is not set"), label());
+	else
+		run_async("ede-launch %s", exec.c_str());
+}
+
+void ControlButton::draw(void) {
+	draw_box(FL_FLAT_BOX, color());
+
+	int iy = y() + ICON_TOP, ih = 0;
+	Fl_Image *img = image();
+	if(img) {
+		ih = img->h();
+		img->draw(x() + (w() - img->w()) / 2, iy);
+	}
+
+	if(!label()) return;
+
+	/* the name, wrapped to the button width, under the image */
+	fl_font(labelfont(), labelsize());
+	int lw = w() - 2 * LABEL_MARGIN, lh = 0;
+	fl_measure(label(), lw, lh, 0);
+
+	int lx = x() + (w() - lw) / 2;
+	int ly = iy + ih + LABEL_GAP;
+	bool selected = (Fl::focus() == this);
+
+	if(selected) {
+		fl_color(FL_SELECTION_COLOR);
+		fl_rectf(lx - 2, ly, lw + 4, lh + 2);
+	}
+
+	fl_color(selected ? fl_contrast(labelcolor(), FL_SELECTION_COLOR) : labelcolor());
+	fl_draw(label(), lx, ly, lw, lh, FL_ALIGN_TOP | FL_ALIGN_WRAP, 0, 0);
+}
+
 int ControlButton::handle(int event) {
 	switch(event) {
 		case FL_PUSH:
-			if(Fl::visible_focus() && handle(FL_FOCUS))
+			if(Fl::focus() != this) {
 				Fl::focus(this);
-
-			box(FL_DOWN_BOX);
-			redraw();
-
-			if(Fl::event_clicks()) {
-				if(exec.empty())
-					alert(_("Unable to execute command for '%s'. Command value is not set"), label());
-				else
-					run_async("ede-launch %s", exec.c_str());
+				redraw();
 			}
+
+			if(Fl::event_clicks())
+				launch();
 			return 1;
 
 		case FL_RELEASE:
-			box(FL_FLAT_BOX);
+			return 1;
+
+		case FL_FOCUS:
+		case FL_UNFOCUS:
 			redraw();
 			return 1;
+
+		case FL_KEYBOARD:
+			if(Fl::event_key() == FL_Enter || Fl::event_key() == FL_KP_Enter) {
+				launch();
+				return 1;
+			}
+			break;
 	}
 
 	return Fl_Button::handle(event);
