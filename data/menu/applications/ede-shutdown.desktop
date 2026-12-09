@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Encoding=UTF-8
+Exec=ede-shutdown
+Icon=system-shutdown
+Categories=X-EDE;
+NoDisplay=true
+Name=Log Out
+Comment=Log out, restart or shut down the computer

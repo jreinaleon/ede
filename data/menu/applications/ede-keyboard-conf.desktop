@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Encoding=UTF-8
+Exec=ede-keyboard-conf
+Icon=input-keyboard
+Categories=X-EDE;Settings;
+Name=Keyboard
+Comment=Configure the keyboard layout

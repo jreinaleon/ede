@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Encoding=UTF-8
+Exec=ede-appearance
+Icon=preferences-desktop-theme
+Categories=X-EDE;Settings;
+Name=Appearance
+Comment=Colors, widget style, font size and icon theme of EDE programs
