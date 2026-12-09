@@ -11,7 +11,14 @@ EDE prefix. EDE does not build with an unpatched FLTK.
 | `0002-Wayland-close-the-menus-of-layer-surfaces-on-a-click.patch` | Menus of a layer surface (the start menu of the panel) close when the user clicks outside them, also on another client such as the desktop: explicit popup grab, and the menu loop ends when the compositor dismisses the menu. |
 | `0003-Wayland-tooltips-do-not-take-pointer-input.patch` | Tooltips get an empty input region, so a click or a mouse wheel turn over the widget below the tooltip reaches the widget (e.g. the wheel over the volume applet while its tooltip is shown). |
 
-Patches 0001 and 0002 were proposed upstream on fltk.coredev (December 2026), rebased onto
-FLTK `master` (future 1.5) in the `wayland-layer-shell` branch of
-https://github.com/jreinaleon/fltk. FLTK 1.4 only takes bug fixes, so new features can only
-land in 1.5.
+## Upstream status
+
+FLTK 1.4 (`branch-1.4`) only takes bug fixes; new features go to `master` (future 1.5).
+Branches rebased onto FLTK `master` live in the fork https://github.com/jreinaleon/fltk.
+Keep this table up to date: a patch leaves `fltk/patches` once FLTK ships it.
+
+| Patch | Kind | Fork branch (on `master`) | Status |
+|---|---|---|---|
+| 0001 layer-shell windows | feature (1.5) | `wayland-layer-shell` | Proposed as an RFC on fltk.coredev (2026-12-09); the fork and branch were posted on request. Waiting for a developer to review; no pull request until then. |
+| 0002 close menus of layer surfaces | feature (1.5), needs 0001 | `wayland-layer-shell` | Same as 0001. |
+| 0003 tooltips without pointer input | bug fix (1.4 and 1.5) | `wayland-tooltip-input` | Not proposed yet. To do first: a small standalone program that shows the bug (the tooltip must be placed under the pointer, e.g. moved up by the compositor at the bottom edge of the screen; EDE shows it with the bottom panel). Propose it separately from the layer-shell RFC. |
