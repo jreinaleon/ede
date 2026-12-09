@@ -43,6 +43,7 @@
 #include <edelib/Util.h>
 #include <edelib/Directory.h>
 #include <edelib/Xml.h>
+#include <edelib/IconTheme.h>
 #include <edelib/MessageBox.h>
 #include <edelib/ForeignCallback.h>
 
@@ -60,6 +61,7 @@ EDELIB_NS_USING(foreign_callback_call)
 EDELIB_NS_USING(window_center_on_screen)
 EDELIB_NS_USING(xml_load_file)
 EDELIB_NS_USING(xml_save_file)
+EDELIB_NS_USING(IconTheme)
 
 struct ColorSetting {
 	const char *name;   /* setting name in ede-settings.conf */
@@ -273,7 +275,7 @@ int main(int argc, char **argv) {
 			font_size->value(fs);
 
 			icon_choice = new Fl_Choice(120, 215, 220, 25, _("Icon theme:"));
-			const char *cur_icons = string_setting("Net/IconThemeName", "edeneu");
+			const char *cur_icons = string_setting("Net/IconThemeName", IconTheme::default_theme_name());
 			for(size_t i = 0; i < icon_themes.size(); i++) {
 				icon_choice->add(icon_themes[i].c_str());
 				if(icon_themes[i] == cur_icons) icon_choice->value((int)i);
