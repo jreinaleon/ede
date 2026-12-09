@@ -1,7 +1,8 @@
-From 0e401650402f58dd55ac58b769a6774657b3dc28 Mon Sep 17 00:00:00 2001
+From 3f17f529728db16e275ff869096e5cbb19cc03af Mon Sep 17 00:00:00 2001
 From: Jose Reina Leon <jreinaleon@gmail.com>
 Date: Wed, 9 Dec 2026 07:58:31 +0100
-Subject: [PATCH] Wayland: close the menus of layer surfaces on a click outside
+Subject: [PATCH 2/3] Wayland: close the menus of layer surfaces on a click
+ outside
 
 A menu opened from a layer-shell surface (a panel) stayed open when the
 user clicked outside it on another client, e.g. the desktop surface:
@@ -15,15 +16,17 @@ normal way: FLTK hides the submenus and the menu in order. (Destroying
 the grabbed popup at once, while a submenu still exists, is a protocol
 error that labwc 0.8 reports; and the menu loop would show a menu that
 was only hidden again.) popup_done() called by FLTK itself when it
-hides a menu, and popups of other parents, are not affected.
+hides a menu, and popups of other parents, are not affected. Tooltips
+are not grabbed: the compositor would use the next click to dismiss a
+grabbed tooltip instead of passing it to the panel (labwc 0.8).
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- .../Wayland/Fl_Wayland_Window_Driver.cxx      | 30 ++++++++++++++++++-
- 1 file changed, 29 insertions(+), 1 deletion(-)
+ .../Wayland/Fl_Wayland_Window_Driver.cxx      | 33 ++++++++++++++++++-
+ 1 file changed, 32 insertions(+), 1 deletion(-)
 
 diff --git a/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx b/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx
-index 7cfbcc9..2e9ebd1 100644
+index 7cfbcc9..d307b70 100644
 --- a/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx
 +++ b/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx
 @@ -1185,6 +1185,8 @@ static void popup_configure(void *data, struct xdg_popup *xdg_popup, int32_t x,
@@ -68,15 +71,18 @@ index 7cfbcc9..2e9ebd1 100644
  };
  
  
-@@ -1475,6 +1495,14 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
+@@ -1475,6 +1495,17 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
    xdg_popup_add_listener(new_window->xdg_popup, &popup_listener, win_pos);
    if (!mem_grabbing_popup) {
      mem_grabbing_popup = new_window->xdg_popup;
-+    if (parent_xid->kind == Fl_Wayland_Window_Driver::LAYER) {
++    if (parent_xid->kind == Fl_Wayland_Window_Driver::LAYER &&
++        pWindow != Fl_Tooltip::current_window()) {
 +      // A menu of a layer surface (a panel) must close when the user clicks
 +      // outside it, often on another client (the desktop) that FLTK never
 +      // hears about: with an explicit grab the compositor sends popup_done.
 +      // Its submenus are popups of the same client, so they keep working.
++      // Not for tooltips: a grabbed tooltip would take the next click, which
++      // the compositor uses to dismiss it (labwc 0.8).
 +      xdg_popup_grab(new_window->xdg_popup, scr_driver->get_wl_seat(), scr_driver->get_serial());
 +      mem_grab_is_explicit = true;
 +    }
