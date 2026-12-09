@@ -30,7 +30,7 @@ done
 
 # Shared libraries, so the panel and its applet modules use one FLTK; Wayland only (EDE has
 # no X11 code), without OpenGL (unused)
-cmake -S "$fltk_src" -B "$build_dir/fltk" -G Ninja \
+cmake --fresh -S "$fltk_src" -B "$build_dir/fltk" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" \
   -DFLTK_BUILD_SHARED_LIBS=ON -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
   -DFLTK_BACKEND_WAYLAND=ON -DFLTK_BACKEND_X11=OFF -DFLTK_BUILD_GL=OFF -DFLTK_USE_LIBDECOR_GTK=OFF \

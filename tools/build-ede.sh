@@ -65,8 +65,10 @@ RPATH_ARGS=(-DCMAKE_INSTALL_RPATH="$prefix/lib")
 "$ede_src/tools/build-fltk.sh" "$BUILD_DIR" "$prefix"
 $SUDO cmake --install "$BUILD_DIR/fltk"
 
+# --fresh: configure from scratch every time; the cache of an older build keeps
+# results that are wrong now (an older FLTK, pkg-config flags before new dependencies)
 echo ">>> edelib"
-cmake -S "$EDELIB_SRC" -B "$BUILD_DIR/edelib" -G Ninja \
+cmake --fresh -S "$EDELIB_SRC" -B "$BUILD_DIR/edelib" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" \
   -DCMAKE_PREFIX_PATH="$prefix" "${RPATH_ARGS[@]}"
 cmake --build "$BUILD_DIR/edelib"
@@ -77,7 +79,7 @@ $SUDO cmake --install "$BUILD_DIR/edelib"
 
 echo ">>> ede"
 export PKG_CONFIG_PATH="$prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-cmake -S "$ede_src" -B "$BUILD_DIR/ede" -G Ninja \
+cmake --fresh -S "$ede_src" -B "$BUILD_DIR/ede" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" \
   -DCMAKE_PREFIX_PATH="$prefix" "${RPATH_ARGS[@]}"
 # edelib is static and linked through pkg-config flags, so Ninja does not
