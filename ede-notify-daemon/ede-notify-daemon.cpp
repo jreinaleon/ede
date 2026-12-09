@@ -178,7 +178,11 @@ static void show_window(unsigned int id,
 
 	win->set_icon(app_icon);
 	win->set_id(id);
-	win->set_expire(expire_timeout);
+	/*
+	 * The specification asks that critical notifications do not expire by themselves: the
+	 * user closes them. Like other notification servers, the timeout of the client is ignored.
+	 */
+	win->set_expire(u == URGENCY_CRITICAL ? 0 : expire_timeout);
 
 	/* according to spec, both coordinates must exist so window can be positioned as desired */
 	int X, Y;
