@@ -35,6 +35,7 @@
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Slider.H>
 #include <FL/Fl_Tooltip.H>
+#include <FL/fl_draw.H>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -279,6 +280,15 @@ void Volume::query(void) {
 	}
 }
 
+/* whether text fits on one line in the tooltip window tw, as Fl_Tooltip draws it */
+static bool tooltip_fits(const char *text, Fl_Window *tw) {
+	int ww = 0, hh = 0;
+	fl_font(Fl_Tooltip::font(), Fl_Tooltip::size());
+	fl_measure(text, ww, hh, 0);
+	return ww + Fl_Tooltip::margin_width() * 2 <= tw->w() &&
+	       hh + Fl_Tooltip::margin_height() * 2 <= tw->h();
+}
+
 void Volume::update_view(void) {
 	const char *name;
 
@@ -302,15 +312,36 @@ void Volume::update_view(void) {
 			snprintf(next, sizeof(tips[0]), _("Volume: %i%% (muted)"), level);
 		else
 			snprintf(next, sizeof(tips[0]), _("Volume: %i%%"), level);
+
+		/*
+		 * Pad with figure spaces (U+2007, as wide as a digit) as if the level had three
+		 * digits, plus one for digits of different widths: a shown tooltip then keeps its
+		 * size, and stays open, while the wheel changes the level.
+		 */
+		int pad = 1 + (level < 10 ? 2 : (level < 100 ? 1 : 0));
+		for(int i = 0; i < pad && strlen(next) + 3 < sizeof(tips[0]); i++)
+			strcat(next, "\xe2\x80\x87");
 	}
 
 	if(strcmp(next, tip) != 0) {
-		tip_idx = 1 - tip_idx;
-		tip = next;
-		tooltip(tip);
-		/* a tooltip shown for the applet takes the new text at once */
-		if(Fl_Tooltip::current() == this)
-			Fl_Tooltip::enter_area(this, x(), y(), w(), h(), tip);
+		Fl_Window *tw = Fl_Tooltip::current_window();
+		bool shown = Fl_Tooltip::current() == this && tw && tw->visible();
+
+		if(shown && tooltip_fits(next, tw)) {
+			/*
+			 * The tooltip draws the text from our buffer: when the new text fits in its
+			 * size, the text is changed in place and the tooltip stays open.
+			 */
+			strcpy(tip, next);
+			tw->redraw();
+		} else {
+			/* another size: show the tooltip again from the other buffer */
+			tip_idx = 1 - tip_idx;
+			tip = next;
+			tooltip(tip);
+			if(Fl_Tooltip::current() == this)
+				Fl_Tooltip::enter_area(this, x(), y(), w(), h(), tip);
+		}
 	}
 
 	if(popup && popup->shown()) {
