@@ -1,7 +1,7 @@
-From e7b696dc28237028e0c370d540336257a76cf7c9 Mon Sep 17 00:00:00 2001
+From 4b0527aabf47a964bb33a1003d952da0f89f7ddc Mon Sep 17 00:00:00 2001
 From: Jose Reina Leon <jreinaleon@gmail.com>
 Date: Wed, 9 Dec 2026 18:36:56 +0100
-Subject: [PATCH] Wayland: tooltips do not take pointer input
+Subject: [PATCH 3/3] Wayland: tooltips do not take pointer input
 
 A tooltip is shown next to the pointer, often over the widget it
 describes. On Wayland its surface received the pointer events while it
@@ -16,7 +16,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 7 insertions(+)
 
 diff --git a/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx b/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx
-index 2e9ebd1..e643532 100644
+index d307b70..de197e5 100644
 --- a/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx
 +++ b/src/drivers/Wayland/Fl_Wayland_Window_Driver.cxx
 @@ -1493,6 +1493,13 @@ bool Fl_Wayland_Window_Driver::process_menu_or_tooltip(struct wld_window *new_wi
@@ -32,7 +32,7 @@ index 2e9ebd1..e643532 100644
 +  }
    if (!mem_grabbing_popup) {
      mem_grabbing_popup = new_window->xdg_popup;
-     if (parent_xid->kind == Fl_Wayland_Window_Driver::LAYER) {
+     if (parent_xid->kind == Fl_Wayland_Window_Driver::LAYER &&
 -- 
 2.43.0
 
