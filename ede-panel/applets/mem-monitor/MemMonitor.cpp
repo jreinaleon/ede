@@ -124,6 +124,13 @@ void MemMonitor::draw(void) {
 
 	fl_rectf(X, Y + H - mh, W2, mh, (Fl_Color)color_rgb_to_fltk(166, 48, 48));
 	fl_rectf(X + W2, Y + H - sh, W2, sh, (Fl_Color)color_rgb_to_fltk(54, 136, 79));
+
+	/* the used memory as text over the bars, like the CPU monitor: low values left no visible bar */
+	char txt[8];
+	snprintf(txt, sizeof(txt), "%i%%", mem_usedp);
+	fl_font(labelfont(), labelsize());
+	fl_color(labelcolor());
+	fl_draw(txt, X, Y, W, H, FL_ALIGN_CENTER);
 }
 
 int MemMonitor::handle(int e) {
