@@ -19,7 +19,8 @@
 
 /*
  * The applet shows the volume of the default output as an icon, with the level in the tooltip.
- * Mouse wheel changes the volume, left click toggles mute, right click opens a mixer
+ * Left click opens a popup with a volume slider, a mute button and a button for the mixer;
+ * mouse wheel changes the volume, middle click toggles mute and right click opens the mixer
  * (pavucontrol) if one is installed. The sound server is driven through its command line tool,
  * so it works the same with PipeWire (wpctl) and PulseAudio (pactl, also provided by
  * pipewire-pulse); with neither installed the applet hides itself.
@@ -29,6 +30,10 @@
 
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
+#include <FL/Fl_Button.H>
+#include <FL/Fl_Light_Button.H>
+#include <FL/Fl_Double_Window.H>
+#include <FL/Fl_Slider.H>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -43,7 +48,9 @@ EDELIB_NS_USING(ICON_SIZE_SMALL)
 EDELIB_NS_USING(run_async)
 
 #define UPDATE_INTERVAL 2.0
-#define VOLUME_STEP     "5%"
+#define VOLUME_STEP     5
+#define POPUP_W         90
+#define POPUP_H         190
 
 enum VolumeBackend {
 	BACKEND_NONE,
@@ -68,6 +75,62 @@ static bool read_command(const char *cmd, char *buf, size_t sz) {
 }
 
 static void volume_refresh(void *o);
+static void popup_reopen_allowed(void *o);
+class Volume;
+
+/* slider that changes the volume in steps on the mouse wheel, like the applet icon */
+class VolumeSlider : public Fl_Slider {
+public:
+	VolumeSlider(int X, int Y, int W, int H) : Fl_Slider(X, Y, W, H) { }
+	int handle(int e) {
+		if(e == FL_MOUSEWHEEL) {
+			if(Fl::event_dy() == 0) return 1;
+			/* the slider runs from 100 (top) to 0 (bottom); wheel up raises the volume */
+			value(clamp(value() - Fl::event_dy() * VOLUME_STEP));
+			do_callback();
+			return 1;
+		}
+		return Fl_Slider::handle(e);
+	}
+};
+
+/*
+ * Background of the popup. It takes the pointer where no other widget is: FLTK treats a
+ * tooltip-kind window under the pointer as its own tooltip and would resize the popup.
+ */
+class PopupBackground : public Fl_Box {
+public:
+	PopupBackground(int X, int Y, int W, int H) : Fl_Box(FL_UP_BOX, X, Y, W, H, 0) { }
+	int handle(int e) {
+		if(e == FL_ENTER || e == FL_MOVE) return 1;
+		return Fl_Box::handle(e);
+	}
+};
+
+/* popup shown above the applet; the compositor closes it on a click outside */
+class VolumePopup : public Fl_Double_Window {
+public:
+	Volume            *applet;
+	VolumeSlider      *slider;
+	Fl_Box            *percent;
+	Fl_Light_Button   *mute;
+	Fl_Button         *mixer;
+	bool               reopen_blocked;
+
+	VolumePopup(Volume *a);
+	void hide(void) {
+		/* the click outside that closed the popup may be the one on the applet: do not reopen at once */
+		reopen_blocked = true;
+		Fl::remove_timeout(popup_reopen_allowed, this);
+		Fl::add_timeout(0.4, popup_reopen_allowed, this);
+		Fl_Double_Window::hide();
+	}
+	int handle(int e);
+};
+
+static void popup_reopen_allowed(void *o) {
+	((VolumePopup*)o)->reopen_blocked = false;
+}
 
 class Volume : public Fl_Box {
 private:
@@ -76,24 +139,85 @@ private:
 	bool muted;
 	const char *icon_name;
 	char tip[64];
+	VolumePopup *popup;
 
 	void query(void);
 	void update_view(void);
-	void run_and_refresh(const char *wpctl_args, const char *pactl_args);
+	bool run_command(const char *wpctl_args, const char *pactl_args);
+	void show_popup(void);
 public:
 	Volume();
-	~Volume() { Fl::remove_timeout(volume_refresh, this); }
+	~Volume() { Fl::remove_timeout(volume_refresh, this); delete popup; }
 
 	void refresh(void) { query(); update_view(); }
+	void set_level(int percent);
+	void change_level(int delta);
+	void toggle_mute(void);
+	void open_mixer(void);
 	int handle(int e);
 };
+
+int VolumePopup::handle(int e) {
+	if(e == FL_KEYBOARD && Fl::event_key() == FL_Escape) {
+		hide();
+		return 1;
+	}
+
+	int ret = Fl_Double_Window::handle(e);
+
+	/* the wheel anywhere in the popup changes the volume, as on the applet */
+	if(!ret && e == FL_MOUSEWHEEL && Fl::event_dy() != 0) {
+		applet->change_level(Fl::event_dy() < 0 ? VOLUME_STEP : -VOLUME_STEP);
+		return 1;
+	}
+	return ret;
+}
+
+static void slider_cb(Fl_Widget *w, void *o) {
+	((Volume*)o)->set_level((int)((Fl_Slider*)w)->value());
+}
+
+static void mute_cb(Fl_Widget *, void *o) {
+	((Volume*)o)->toggle_mute();
+}
+
+static void mixer_cb(Fl_Widget *, void *o) {
+	VolumePopup *p = (VolumePopup*)o;
+	p->hide();
+	p->applet->open_mixer();
+}
+
+VolumePopup::VolumePopup(Volume *a) : Fl_Double_Window(POPUP_W, POPUP_H), applet(a), reopen_blocked(false) {
+	box(FL_NO_BOX);
+	begin();
+		new PopupBackground(0, 0, POPUP_W, POPUP_H);
+		percent = new Fl_Box(5, 5, POPUP_W - 10, 20);
+		slider = new VolumeSlider((POPUP_W - 20) / 2, 28, 20, POPUP_H - 28 - 65);
+		slider->type(FL_VERT_NICE_SLIDER);
+		slider->bounds(100, 0);
+		slider->step(1);
+		slider->callback(slider_cb, a);
+		slider->when(FL_WHEN_CHANGED);
+		mute = new Fl_Light_Button(5, POPUP_H - 60, POPUP_W - 10, 25, _("Mute"));
+		mute->callback(mute_cb, a);
+		mixer = new Fl_Button(5, POPUP_H - 30, POPUP_W - 10, 25, _("Mixer..."));
+		mixer->callback(mixer_cb, this);
+	end();
+	clear_border();
+	/*
+	 * A popup (xdg_popup) of the panel, placed relative to it. FLTK treats every popup
+	 * marked as a menu window as one of its own menus, so this one is a tooltip-kind popup.
+	 */
+	set_tooltip_window();
+	set_flag(POPUP);
+}
 
 static void volume_refresh(void *o) {
 	((Volume*)o)->refresh();
 	Fl::repeat_timeout(UPDATE_INTERVAL, volume_refresh, o);
 }
 
-Volume::Volume() : Fl_Box(0, 0, 30, 25), backend(BACKEND_NONE), level(-1), muted(false), icon_name(NULL) {
+Volume::Volume() : Fl_Box(0, 0, 30, 25), backend(BACKEND_NONE), level(-1), muted(false), icon_name(NULL), popup(NULL) {
 	box(FL_FLAT_BOX);
 	tip[0] = '\0';
 
@@ -170,6 +294,14 @@ void Volume::update_view(void) {
 
 	tooltip(tip);
 
+	if(popup && popup->shown()) {
+		/* do not fight the user while the slider is dragged */
+		if(level >= 0 && Fl::pushed() != popup->slider)
+			popup->slider->value(level);
+		popup->percent->copy_label(level >= 0 ? tip + (strchr(tip, ':') ? (strchr(tip, ':') - tip) + 2 : 0) : tip);
+		popup->mute->value(muted ? 1 : 0);
+	}
+
 	/* reload the icon only when it changes */
 	if(name != icon_name && IconLoader::inited()) {
 		icon_name = name;
@@ -179,7 +311,7 @@ void Volume::update_view(void) {
 	redraw();
 }
 
-void Volume::run_and_refresh(const char *wpctl_args, const char *pactl_args) {
+bool Volume::run_command(const char *wpctl_args, const char *pactl_args) {
 	char cmd[128];
 
 	if(backend == BACKEND_WPCTL)
@@ -189,8 +321,73 @@ void Volume::run_and_refresh(const char *wpctl_args, const char *pactl_args) {
 
 	/* short, fixed commands; waiting for them keeps the icon in step with the change */
 	if(system(cmd) != 0)
+		return false;
+
+	refresh();
+	return true;
+}
+
+void Volume::set_level(int percent) {
+	char wa[64], pa[64];
+
+	if(percent < 0) percent = 0;
+	if(percent > 100) percent = 100;
+
+	snprintf(wa, sizeof(wa), "set-volume @DEFAULT_AUDIO_SINK@ %i%%", percent);
+	snprintf(pa, sizeof(pa), "set-sink-volume @DEFAULT_SINK@ %i%%", percent);
+	run_command(wa, pa);
+}
+
+void Volume::change_level(int delta) {
+	/* a known level gives exact steps and keeps the volume within 0..100% with both tools */
+	if(level >= 0) {
+		set_level(level + delta);
+		return;
+	}
+
+	char wa[64], pa[64];
+	snprintf(wa, sizeof(wa), "set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ %i%%%c", abs(delta), delta > 0 ? '+' : '-');
+	snprintf(pa, sizeof(pa), "set-sink-volume @DEFAULT_SINK@ %c%i%%", delta > 0 ? '+' : '-', abs(delta));
+	run_command(wa, pa);
+}
+
+void Volume::toggle_mute(void) {
+	run_command("set-mute @DEFAULT_AUDIO_SINK@ toggle", "set-sink-mute @DEFAULT_SINK@ toggle");
+}
+
+void Volume::open_mixer(void) {
+	if(have_program("pavucontrol"))
+		run_async("pavucontrol");
+}
+
+void Volume::show_popup(void) {
+	if(!popup) {
+		Fl_Group *cur = Fl_Group::current();
+		Fl_Group::current(NULL);
+		popup = new VolumePopup(this);
+		Fl_Group::current(cur);
+		if(!have_program("pavucontrol"))
+			popup->mixer->deactivate();
+	}
+
+	if(popup->shown()) {
+		popup->hide();
+		return;
+	}
+
+	if(popup->reopen_blocked)
 		return;
 
+	/*
+	 * Position relative to the panel window: centered above the applet. The compositor
+	 * moves the popup into the screen (below the applet when the panel is at the top).
+	 */
+	int px = x() + w() / 2 - POPUP_W / 2;
+	int py = y() - POPUP_H;
+	if(px < 0) px = 0;
+
+	popup->position(px, py);
+	popup->show();
 	refresh();
 }
 
@@ -211,24 +408,20 @@ int Volume::handle(int e) {
 			return 1;
 
 		case FL_RELEASE:
-			if(Fl::event_button() == FL_LEFT_MOUSE) {
-				run_and_refresh("set-mute @DEFAULT_AUDIO_SINK@ toggle", "set-sink-mute @DEFAULT_SINK@ toggle");
-			} else if(have_program("pavucontrol")) {
-				run_async("pavucontrol");
-			}
+			if(Fl::event_button() == FL_LEFT_MOUSE)
+				show_popup();
+			else if(Fl::event_button() == FL_MIDDLE_MOUSE)
+				toggle_mute();
+			else
+				open_mixer();
 			return 1;
 
 		case FL_MOUSEWHEEL:
-			/* wheel up (negative dy) raises the volume; wpctl is limited to 100% */
-			if(Fl::event_dy() < 0) {
-				/* pactl has no upper limit of its own */
-				if(backend == BACKEND_PACTL && level >= 100)
-					return 1;
-				run_and_refresh("set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ " VOLUME_STEP "+",
-								"set-sink-volume @DEFAULT_SINK@ +" VOLUME_STEP);
-			} else if(Fl::event_dy() > 0)
-				run_and_refresh("set-volume @DEFAULT_AUDIO_SINK@ " VOLUME_STEP "-",
-								"set-sink-volume @DEFAULT_SINK@ -" VOLUME_STEP);
+			/* wheel up (negative dy) raises the volume */
+			if(Fl::event_dy() < 0)
+				change_level(VOLUME_STEP);
+			else if(Fl::event_dy() > 0)
+				change_level(-VOLUME_STEP);
 			return 1;
 	}
 
