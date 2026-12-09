@@ -139,7 +139,23 @@ void TaskButton::draw(void) {
 						 h() - Fl::box_dh(box()));
 
 			Y = (y() + h() / 2) - (lh / 2);
-			fl_draw(label(), X, Y, lw, lh, align(), 0, 0);
+
+			/* a title wider than the button ends with "..." instead of being cut off */
+			int avail = x() + w() - Fl::box_dx(box()) - 5 - X;
+			if(lw > avail && avail > 0) {
+				std::string t(label());
+				const char *dots = "\xe2\x80\xa6"; /* U+2026 HORIZONTAL ELLIPSIS */
+				while(!t.empty() && fl_width((t + dots).c_str()) > avail) {
+					/* drop the last UTF-8 character */
+					size_t n = t.size() - 1;
+					while(n > 0 && ((unsigned char)t[n] & 0xC0) == 0x80) n--;
+					t.erase(n);
+				}
+				t += dots;
+				fl_draw(t.c_str(), X, Y, avail, lh, align(), 0, 0);
+			} else {
+				fl_draw(label(), X, Y, lw, lh, align(), 0, 0);
+			}
 
 			fl_pop_clip();
 		}

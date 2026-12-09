@@ -44,7 +44,11 @@ Taskbar::Taskbar() : Fl_Group(0, 0, 40, 25), curr_active(NULL), prev_active(NULL
 	//box(FL_FLAT_BOX);
 	//color(FL_RED);
 
-	fixed_layout = false;
+	/*
+	 * Buttons have a maximum width (DEFAULT_CHILD_W) and shrink only when they do not fit,
+	 * as on other desktops; stretched buttons made one window fill the whole taskbar.
+	 */
+	fixed_layout = true;
 
 	/* without wlr-foreign-toplevel-management in the compositor the taskbar stays empty */
 	if(!wl_toplevels_start(this))
