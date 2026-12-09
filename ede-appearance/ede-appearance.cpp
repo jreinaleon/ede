@@ -42,7 +42,7 @@
 #include <edelib/Resource.h>
 #include <edelib/Util.h>
 #include <edelib/Directory.h>
-#include <edelib/TiXml.h>
+#include <edelib/Xml.h>
 #include <edelib/MessageBox.h>
 #include <edelib/ForeignCallback.h>
 
@@ -58,6 +58,8 @@ EDELIB_NS_USING(user_data_dir)
 EDELIB_NS_USING(dir_create_with_parents)
 EDELIB_NS_USING(foreign_callback_call)
 EDELIB_NS_USING(window_center_on_screen)
+EDELIB_NS_USING(xml_load_file)
+EDELIB_NS_USING(xml_save_file)
 
 struct ColorSetting {
 	const char *name;   /* setting name in ede-settings.conf */
@@ -81,7 +83,7 @@ static AppWindow   *win;
 static Fl_Choice   *scheme_choice, *icon_choice;
 static Fl_Spinner  *font_size;
 static std::vector<std::string> icon_themes;
-static TiXmlDocument doc;
+static pugi::xml_document doc;
 static bool saved;
 
 /* the icon themes installed in the XDG data directories (those with an index.theme) */
@@ -109,58 +111,51 @@ static void find_icon_themes(void) {
 	icon_themes.assign(found.begin(), found.end());
 }
 
-static TiXmlElement *find_setting(const char *name) {
-	TiXmlNode *root = doc.FirstChild("ede-settings");
-	if(!root) return NULL;
+static pugi::xml_node find_setting(const char *name) {
+	return doc.child("ede-settings").find_child_by_attribute("setting", "name", name);
+}
 
-	for(TiXmlElement *e = root->FirstChildElement("setting"); e; e = e->NextSiblingElement("setting")) {
-		const char *n = e->Attribute("name");
-		if(n && strcmp(n, name) == 0)
-			return e;
-	}
-	return NULL;
+/* sets an attribute, creating it when missing */
+template <typename T>
+static void set_attr(pugi::xml_node e, const char *attr, T value) {
+	pugi::xml_attribute a = e.attribute(attr);
+	if(!a) a = e.append_attribute(attr);
+	a.set_value(value);
 }
 
 /* returns the element for 'name', creating it (with its type) when it is missing */
-static TiXmlElement *setting(const char *name, const char *type) {
-	TiXmlElement *e = find_setting(name);
+static pugi::xml_node setting(const char *name, const char *type) {
+	pugi::xml_node e = find_setting(name);
 	if(e) return e;
 
-	TiXmlNode *root = doc.FirstChild("ede-settings");
-	if(!root) root = doc.LinkEndChild(new TiXmlElement("ede-settings"));
+	pugi::xml_node root = doc.child("ede-settings");
+	if(!root) root = doc.append_child("ede-settings");
 
-	e = new TiXmlElement("setting");
-	e->SetAttribute("name", name);
-	e->SetAttribute("type", type);
-	root->LinkEndChild(e);
+	e = root.append_child("setting");
+	e.append_attribute("name").set_value(name);
+	e.append_attribute("type").set_value(type);
 	return e;
 }
 
 static const char *string_setting(const char *name, const char *dfl) {
-	TiXmlElement *e = find_setting(name);
-	const char *v = e ? e->Attribute("value") : NULL;
-	return v ? v : dfl;
+	pugi::xml_attribute a = find_setting(name).attribute("value");
+	return a ? a.value() : dfl;
 }
 
 static void load_settings(void) {
 	std::string file = Resource::find_config(SETTINGS_NAME);
-	if(file.empty() || !doc.LoadFile(file.c_str())) {
-		doc.Clear();
-		doc.LinkEndChild(new TiXmlElement("ede-settings"));
+	if(file.empty() || !xml_load_file(doc, file.c_str())) {
+		doc.reset();
+		doc.append_child("ede-settings");
 	}
 
 	for(int i = 0; i < NCOLORS; i++) {
-		TiXmlElement *e = find_setting(colors[i].name);
-		if(!e) continue;
-
-		int r, g, b;
-		if(e->QueryIntAttribute("red", &r) == TIXML_SUCCESS &&
-		   e->QueryIntAttribute("green", &g) == TIXML_SUCCESS &&
-		   e->QueryIntAttribute("blue", &b) == TIXML_SUCCESS)
-		{
-			colors[i].r = (unsigned char)r;
-			colors[i].g = (unsigned char)g;
-			colors[i].b = (unsigned char)b;
+		pugi::xml_node e = find_setting(colors[i].name);
+		pugi::xml_attribute r = e.attribute("red"), g = e.attribute("green"), b = e.attribute("blue");
+		if(r && g && b) {
+			colors[i].r = (unsigned char)r.as_int();
+			colors[i].g = (unsigned char)g.as_int();
+			colors[i].b = (unsigned char)b.as_int();
 		}
 	}
 }
@@ -195,26 +190,26 @@ static void defaults_cb(Fl_Widget *, void *) {
 
 static bool save_settings(void) {
 	for(int i = 0; i < NCOLORS; i++) {
-		TiXmlElement *e = setting(colors[i].name, "color");
-		e->SetAttribute("red", colors[i].r);
-		e->SetAttribute("green", colors[i].g);
-		e->SetAttribute("blue", colors[i].b);
-		e->SetAttribute("alpha", 0);
+		pugi::xml_node e = setting(colors[i].name, "color");
+		set_attr(e, "red", (int)colors[i].r);
+		set_attr(e, "green", (int)colors[i].g);
+		set_attr(e, "blue", (int)colors[i].b);
+		set_attr(e, "alpha", 0);
 	}
 
-	setting("Fltk/Scheme", "string")->SetAttribute("value", schemes[scheme_choice->value()]);
-	setting("Fltk/FontSize", "int")->SetAttribute("value", (int)font_size->value());
+	set_attr(setting("Fltk/Scheme", "string"), "value", schemes[scheme_choice->value()]);
+	set_attr(setting("Fltk/FontSize", "int"), "value", (int)font_size->value());
 
 	int ic = icon_choice->value();
 	if(ic >= 0 && ic < (int)icon_themes.size())
-		setting("Net/IconThemeName", "string")->SetAttribute("value", icon_themes[ic].c_str());
+		set_attr(setting("Net/IconThemeName", "string"), "value", icon_themes[ic].c_str());
 
 	/* always written to the user file; the system one is only the default */
 	std::string dir = user_config_dir() + "/ede";
 	dir_create_with_parents(dir.c_str());
 
 	std::string path = dir + "/" SETTINGS_NAME ".conf";
-	if(!doc.SaveFile(path.c_str())) {
+	if(!xml_save_file(doc, path.c_str())) {
 		alert(_("Unable to save %s"), path.c_str());
 		return false;
 	}
@@ -274,9 +269,7 @@ int main(int argc, char **argv) {
 
 			font_size = new Fl_Spinner(290, 180, 50, 25, _("Font size:"));
 			font_size->range(8, 24);
-			TiXmlElement *fe = find_setting("Fltk/FontSize");
-			int fs = DEFAULT_FONT_SIZE;
-			if(fe) fe->QueryIntAttribute("value", &fs);
+			int fs = find_setting("Fltk/FontSize").attribute("value").as_int(DEFAULT_FONT_SIZE);
 			font_size->value(fs);
 
 			icon_choice = new Fl_Choice(120, 215, 220, 25, _("Icon theme:"));

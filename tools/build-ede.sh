@@ -19,7 +19,7 @@ set -euo pipefail
 DEPS=(
   build-essential cmake ninja-build pkg-config git dpkg-dev
   labwc foot swaylock swayidle wlopm xwayland xkb-data
-  libdbus-1-dev libpcre2-dev
+  libdbus-1-dev libpcre2-dev libpugixml-dev
   libfontconfig1-dev libharfbuzz-dev libpango1.0-dev libcairo2-dev
   libjpeg-dev libpng-dev zlib1g-dev
   wayland-protocols libwayland-dev libwayland-bin libxkbcommon-dev
