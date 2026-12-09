@@ -45,6 +45,14 @@ Linux Mint 22 and Ubuntu 24.04 only ship FLTK 1.3: build FLTK 1.4 from
 source and install it (by default in `/usr/local`), then
 `sudo apt install cmake g++ libpcre2-dev`.
 
+ede-glimmer has no X11 code of its own: with an FLTK built with its
+Wayland backend (`FLTK_BACKEND_WAYLAND=ON`, the default when the Wayland
+development files are installed) it runs as a native Wayland client and
+needs no XWayland; on an X11 session it uses X11. CMake warns when FLTK
+lacks the Wayland backend. Do not start it with `FLTK_BACKEND=x11` on
+Wayland. Commands run "in a terminal" use foot by default (or alacritty,
+kitty, wezterm, konsole...), never xterm on Wayland.
+
 FLTK 1.4 is required (`fltk-config` must be in `PATH`, or pass
 `-DFLTK_CONFIG=/path/to/fltk-config`). PCRE2 is optional but makes the
 highlighting many times faster. edelib is optional too: with it the editor

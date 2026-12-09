@@ -1,6 +1,7 @@
 // EditorWindow: Edit and Search menus.
 
 #include "App.h"
+#include "Ask.h"
 #include "Dialogs.h"
 #include "EditorWindow.h"
 #include "FindBar.h"
@@ -282,7 +283,7 @@ void EditorWindow::cmd_goto_line() {
     int lines = e->buffer()->count_lines(0, e->buffer()->length()) + 1;
     std::string prompt = "Go to line (1-" + std::to_string(lines) +
                          "; also line:column, +N or -N):";
-    const char *r = fl_input("%s", nullptr, prompt.c_str());
+    const char *r = ask_input("%s", nullptr, prompt.c_str());
     if (!r)
         return;
     auto t = parse_goto(r, e->cursor_line());

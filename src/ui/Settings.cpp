@@ -9,8 +9,10 @@ void Settings::load(const IniFile &ini) {
     name = ini.get("general", "name", d.name);
     email = ini.get("general", "email", d.email);
     terminal = ini.get("general", "terminal", d.terminal);
-    if (terminal.empty())
-        terminal = d.terminal;
+    // Older versions saved this default; it now means "automatic".
+    if (terminal == "x-terminal-emulator")
+        terminal.clear();
+    use_gtk_dialogs = ini.get_bool("general", "gtk-dialogs", d.use_gtk_dialogs);
     full_path_in_title = ini.get_bool("general", "full-path-in-title", d.full_path_in_title);
     restore_session = ini.get_bool("general", "restore-session", d.restore_session);
     tab_position = ini.get("general", "tab-position", "top") == "bottom" ? TabPosition::Bottom
@@ -55,6 +57,7 @@ void Settings::save(IniFile &ini) const {
     ini.set("general", "name", name);
     ini.set("general", "email", email);
     ini.set("general", "terminal", terminal);
+    ini.set_bool("general", "gtk-dialogs", use_gtk_dialogs);
     ini.set_bool("general", "full-path-in-title", full_path_in_title);
     ini.set_bool("general", "restore-session", restore_session);
     ini.set("general", "tab-position", tab_position == TabPosition::Bottom ? "bottom" : "top");

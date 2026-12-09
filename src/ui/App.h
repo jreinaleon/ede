@@ -36,6 +36,14 @@ public:
     const ColorScheme &scheme() const;
     Fl_Font editor_font() const { return editor_font_; }
 
+    // Terminal for %term% commands: the preference, then EDE's preferred
+    // terminal, then the first one installed of foot, alacritty, kitty...
+    // Returns the program and sets args to what goes before the command
+    // (e.g. "-e"); empty if none is installed.
+    std::string terminal_command(std::string &args) const;
+    // True when running as a Wayland client.
+    static bool on_wayland();
+
     // Build commands, preferences first, then the language.
     std::string build_command(const LanguageDef *lang, const std::string &which) const;
     void set_build_command(const LanguageDef *lang, const std::string &which,
@@ -75,7 +83,9 @@ private:
     EditorWindow *active_ = nullptr;
     int untitled_ = 0;
 
+    std::string ede_terminal_;  // from ede-launch.conf, read once
     void rebuild_style_table();
+    void apply_dialog_options();
     void load_recent();
     void save_recent() const;
 };

@@ -13,7 +13,8 @@ struct Settings {
     // General
     std::string name;      // empty: real name of the user
     std::string email;
-    std::string terminal = "x-terminal-emulator";
+    std::string terminal;  // empty: automatic (see App::terminal_command)
+    bool use_gtk_dialogs = false;  // GTK file and print dialogs (X11 only)
     bool full_path_in_title = false;
     bool restore_session = true;
     TabPosition tab_position = TabPosition::Top;

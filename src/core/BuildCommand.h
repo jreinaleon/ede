@@ -19,9 +19,10 @@ std::string expand_command(const std::string &cmd, const std::string &path,
                            bool &in_terminal);
 
 // Command line that runs a shell command in a terminal window that stays
-// open until Enter is pressed. terminal is e.g. "x-terminal-emulator" or
-// "xterm"; "-e" is appended.
-std::string wrap_in_terminal(const std::string &terminal, const std::string &command);
+// open until Enter is pressed. args goes between the terminal and the
+// command ("-e" for most terminals, nothing for foot).
+std::string wrap_in_terminal(const std::string &terminal, const std::string &args,
+                             const std::string &command);
 
 // Quote a string for /bin/sh.
 std::string shell_quote(const std::string &s);

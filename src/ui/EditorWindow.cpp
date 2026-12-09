@@ -3,6 +3,7 @@
 #include "EditorWindow.h"
 
 #include "App.h"
+#include "Ask.h"
 #include "InsertText.h"
 #include "Document.h"
 #include "EditorWidget.h"
@@ -43,6 +44,7 @@ constexpr int kToolbarH = 30;
 constexpr int kStatusH = 22;
 constexpr int kTabH = 25;
 constexpr int kSplitterH = 5;
+constexpr int kTextGap = 3;
 
 // Escape a file name for use as a menu label.
 std::string menu_escape(const std::string &s) {
@@ -661,8 +663,9 @@ EditorWindow::Page *EditorWindow::add_page(std::unique_ptr<Document> doc) {
     p->group->labelsize(12);
     p->group->when(FL_WHEN_CLOSED);
     p->group->callback(page_close_cb, this);
-    p->editor = new EditorWidget(p->group->x(), p->group->y(), p->group->w(), p->group->h(),
-                                 p->doc.get());
+    // A few pixels between the tab row and the first line of text.
+    p->editor = new EditorWidget(p->group->x(), p->group->y() + kTextGap, p->group->w(),
+                                 p->group->h() - kTextGap, p->doc.get());
     p->group->resizable(p->editor);
     p->group->end();
     tabs_->end();
@@ -805,7 +808,7 @@ void EditorWindow::flash(const std::string &text, bool error) {
     Fl::remove_timeout(flash_timeout, this);
     Fl::add_timeout(error ? 8.0 : 5.0, flash_timeout, this);
     if (error && !App::instance().settings().show_statusbar)
-        fl_alert("%s", text.c_str());
+        ask_alert("%s", text.c_str());
 }
 
 void EditorWindow::flash_timeout(void *data) {
@@ -823,6 +826,7 @@ void EditorWindow::configure_editor(Page *p) {
     Document *d = p->doc.get();
     const LanguageDef *l = d->language();
 
+    p->group->color(cs.background);
     e->highlight_data(d->style_buffer(), app.style_table(), app.style_table_size(), 'A',
                       nullptr, nullptr);
     e->textfont(app.editor_font());
@@ -935,7 +939,7 @@ bool EditorWindow::open_file(const std::string &path_in, int line, int column) {
     }
     std::error_code ec;
     if (fs::is_directory(path, ec)) {
-        fl_alert("\"%s\" is a folder.", path.c_str());
+        ask_alert("\"%s\" is a folder.", path.c_str());
         return false;
     }
     // Reuse an empty, untouched "Untitled" document.
@@ -949,7 +953,7 @@ bool EditorWindow::open_file(const std::string &path_in, int line, int column) {
     if (exists) {
         std::string err;
         if (!doc->load(path, err)) {
-            fl_alert("Could not open \"%s\":\n%s", path.c_str(), err.c_str());
+            ask_alert("Could not open \"%s\":\n%s", path.c_str(), err.c_str());
             App::instance().remove_recent(path);
             return false;
         }
@@ -981,7 +985,7 @@ bool EditorWindow::maybe_save(Page *p) {
     if (!p->doc->modified())
         return true;
     activate_page(p);
-    int r = fl_choice("Save the changes to \"%s\" before closing?\n\n"
+    int r = ask_choice("Save the changes to \"%s\" before closing?\n\n"
                       "Your changes will be lost if you don't save them.",
                       "Cancel", "Save", "Don't Save", p->doc->display_name().c_str());
     if (r == 0)
@@ -1063,7 +1067,7 @@ bool EditorWindow::cmd_save(Page *p) {
     if (d->path().empty())
         return cmd_save_as(p);
     if (d->changed_on_disk()) {
-        int r = fl_choice("\"%s\" was changed by another program.\n"
+        int r = ask_choice("\"%s\" was changed by another program.\n"
                           "Save anyway and overwrite those changes?",
                           "Cancel", "Overwrite", nullptr, d->display_name().c_str());
         if (r != 1)
@@ -1072,7 +1076,7 @@ bool EditorWindow::cmd_save(Page *p) {
     std::string err;
     int lost = 0;
     if (!d->save("", err, lost)) {
-        fl_alert("Could not save \"%s\":\n%s", d->path().c_str(), err.c_str());
+        ask_alert("Could not save \"%s\":\n%s", d->path().c_str(), err.c_str());
         return false;
     }
     App::instance().add_recent(d->path());
@@ -1101,13 +1105,13 @@ bool EditorWindow::cmd_save_as(Page *p) {
         return false;
     std::string path = fc.filename();
     if (Page *other = page_for_path(path); other && other != p) {
-        fl_alert("\"%s\" is open in another tab. Close it first.", path.c_str());
+        ask_alert("\"%s\" is open in another tab. Close it first.", path.c_str());
         return false;
     }
     std::string err;
     int lost = 0;
     if (!d->save(path, err, lost)) {
-        fl_alert("Could not save \"%s\":\n%s", path.c_str(), err.c_str());
+        ask_alert("Could not save \"%s\":\n%s", path.c_str(), err.c_str());
         return false;
     }
     App::instance().add_recent(path);
@@ -1140,17 +1144,17 @@ void EditorWindow::cmd_revert() {
     Document *d = p->doc.get();
     std::error_code ec;
     if (d->path().empty() || !fs::exists(d->path(), ec)) {
-        fl_alert("This document has not been saved yet.");
+        ask_alert("This document has not been saved yet.");
         return;
     }
     if (d->modified() &&
-        fl_choice("Revert \"%s\" to the saved version?\nYour changes will be lost.", "Cancel",
+        ask_choice("Revert \"%s\" to the saved version?\nYour changes will be lost.", "Cancel",
                   "Revert", nullptr, d->display_name().c_str()) != 1)
         return;
     int line = p->editor->cursor_line();
     std::string err;
     if (!d->revert(err)) {
-        fl_alert("Could not reload \"%s\":\n%s", d->path().c_str(), err.c_str());
+        ask_alert("Could not reload \"%s\":\n%s", d->path().c_str(), err.c_str());
         return;
     }
     p->editor->go_to(position_of(d->buffer(), line, 1));
@@ -1167,11 +1171,11 @@ void EditorWindow::check_disk_changes() {
     Document *d = p->doc.get();
     int r;
     if (d->modified())
-        r = fl_choice("\"%s\" was changed by another program, and you have unsaved changes.\n"
+        r = ask_choice("\"%s\" was changed by another program, and you have unsaved changes.\n"
                       "Reload it and lose your changes?",
                       "Keep Mine", "Reload", nullptr, d->display_name().c_str());
     else
-        r = fl_choice("\"%s\" was changed by another program.\nReload it?", "Keep This Version",
+        r = ask_choice("\"%s\" was changed by another program.\nReload it?", "Keep This Version",
                       "Reload", nullptr, d->display_name().c_str());
     // The page may be gone if the dialog let other events run.
     if (page_for(d)) {
@@ -1181,7 +1185,7 @@ void EditorWindow::check_disk_changes() {
             if (d->revert(err))
                 p->editor->go_to(position_of(d->buffer(), line, 1));
             else
-                fl_alert("Could not reload \"%s\":\n%s", d->path().c_str(), err.c_str());
+                ask_alert("Could not reload \"%s\":\n%s", d->path().c_str(), err.c_str());
         } else {
             d->forget_disk_change();
         }
@@ -1203,7 +1207,7 @@ void EditorWindow::cmd_print() {
         return;
     std::string err;
     if (!print_document(*p->doc, App::instance().settings(), err) && !err.empty())
-        fl_alert("Printing failed:\n%s", err.c_str());
+        ask_alert("Printing failed:\n%s", err.c_str());
 }
 
 void EditorWindow::cmd_close() {
@@ -1258,7 +1262,7 @@ bool EditorWindow::load_session(const std::string &file, bool quiet) {
     IniFile ini;
     if (!ini.load(file)) {
         if (!quiet)
-            fl_alert("Could not read the session \"%s\".", file.c_str());
+            ask_alert("Could not read the session \"%s\".", file.c_str());
         return false;
     }
     int n = ini.get_int("session", "files", 0);
@@ -1329,7 +1333,7 @@ void EditorWindow::cmd_save_session() {
     if (save_session(f))
         flash("Session saved: " + tilde_path(f));
     else
-        fl_alert("Could not save the session \"%s\".", f.c_str());
+        ask_alert("Could not save the session \"%s\".", f.c_str());
 }
 
 // ---------------------------------------------------------------------
@@ -1447,7 +1451,7 @@ void EditorWindow::cmd_fullscreen() {
 
 void EditorWindow::cmd_about() {
     fl_message_title("About ede-glimmer");
-    fl_message("ede-glimmer %s\n\n"
+    ask_message("ede-glimmer %s\n\n"
                "Code editor for the Equinox Desktop Environment,\n"
                "inspired by Glimmer by Chris Phelps.\n\n"
                "FLTK %d.%d.%d%s\n\n"

@@ -1,5 +1,6 @@
 #include "App.h"
 
+#include "Ask.h"
 #include "EdeIntegration.h"
 
 #include "EditorWindow.h"
@@ -8,6 +9,8 @@
 #include <FL/Fl.H>
 
 #include <algorithm>
+#include <cstdlib>
+#include <unistd.h>
 #include <filesystem>
 #include <fstream>
 
@@ -25,12 +28,10 @@ App &App::instance() {
 void App::init() {
     ini_.load(config_file());
     settings_.load(ini_);
-    // Without a terminal of its own, use the one EDE prefers.
-    if (!ini_.has("general", "terminal")) {
-        std::string t = ede_preferred_terminal();
-        if (!t.empty())
-            settings_.terminal = t;
-    }
+    ede_terminal_ = ede_preferred_terminal();
+    if (ede_terminal_ == "x-terminal-emulator")
+        ede_terminal_.clear();
+    apply_dialog_options();
     reload_languages();
     rebuild_style_table();
     load_recent();
@@ -57,7 +58,92 @@ void App::rebuild_style_table() {
     style_table_ = make_style_table(scheme(), editor_font_, settings_.font_size);
 }
 
+void App::apply_dialog_options() {
+    // GTK dialogs open their own display connection: they cannot be placed
+    // over a Wayland window, and under X11 some window managers put them
+    // behind the editor. FLTK's own dialogs are used unless asked for.
+    Fl::option(Fl::OPTION_FNFC_USES_GTK, settings_.use_gtk_dialogs);
+    Fl::option(Fl::OPTION_PRINTER_USES_GTK, settings_.use_gtk_dialogs);
+}
+
+bool App::on_wayland() {
+    const char *wd = std::getenv("WAYLAND_DISPLAY");
+    const char *backend = std::getenv("FLTK_BACKEND");
+    if (backend && std::string(backend) == "x11")
+        return false;
+    return wd && *wd;
+}
+
+namespace {
+
+bool in_path(const std::string &prog) {
+    if (prog.empty())
+        return false;
+    if (prog.find('/') != std::string::npos)
+        return ::access(prog.c_str(), X_OK) == 0;
+    const char *p = std::getenv("PATH");
+    std::string path = p ? p : "/usr/bin:/bin";
+    size_t a = 0;
+    while (true) {
+        size_t e = path.find(':', a);
+        std::string dir = path.substr(a, e == std::string::npos ? std::string::npos : e - a);
+        if (!dir.empty() && ::access((dir + "/" + prog).c_str(), X_OK) == 0)
+            return true;
+        if (e == std::string::npos)
+            return false;
+        a = e + 1;
+    }
+}
+
+// What each terminal needs before the command to run.
+std::string terminal_args(const std::string &prog) {
+    std::string base = prog.substr(prog.rfind('/') == std::string::npos ? 0 : prog.rfind('/') + 1);
+    if (base == "foot" || base == "kitty")
+        return "";
+    if (base == "wezterm")
+        return "start --";
+    if (base == "gnome-terminal" || base == "kgx")
+        return "--";
+    if (base == "xfce4-terminal")
+        return "-x";
+    return "-e";  // alacritty, konsole, xterm, x-terminal-emulator...
+}
+
+}  // namespace
+
+std::string App::terminal_command(std::string &args) const {
+    auto first_word = [](const std::string &s) { return s.substr(0, s.find_first_of(" \t")); };
+    // A configured terminal may carry its own options ("foot -o font=x").
+    for (const std::string &t : {settings_.terminal, ede_terminal_}) {
+        if (t.empty())
+            continue;
+        std::string prog = first_word(t);
+        if (in_path(prog)) {
+            args = terminal_args(prog);
+            return t;
+        }
+    }
+    // Wayland-native terminals first; xterm would need XWayland.
+    static const char *const wayland[] = {"foot", "alacritty", "kitty", "wezterm",
+                                          "konsole", "gnome-terminal", "kgx",
+                                          "xfce4-terminal"};
+    for (const char *t : wayland)
+        if (in_path(t)) {
+            args = terminal_args(t);
+            return t;
+        }
+    if (!on_wayland()) {
+        for (const char *t : {"x-terminal-emulator", "xterm"})
+            if (in_path(t)) {
+                args = "-e";
+                return t;
+            }
+    }
+    return {};
+}
+
 void App::settings_changed() {
+    apply_dialog_options();
     rebuild_style_table();
     save_settings();
     for (EditorWindow *w : windows_)
@@ -162,5 +248,11 @@ std::string App::sessions_dir() const { return app_config_dir() + "/sessions"; }
 std::string App::last_session_file() const { return app_config_dir() + "/last-session"; }
 
 int App::next_untitled() { return ++untitled_; }
+
+void center_next_dialog() {
+    EditorWindow *w = App::instance().active_window();
+    if (w && w->shown() && w->visible())
+        fl_message_position(w);
+}
 
 }  // namespace glimmer

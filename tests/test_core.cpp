@@ -343,6 +343,8 @@ TEST(build_command) {
     CHECK(term);
     CHECK_EQ(c, std::string("/a/b"));
     CHECK_EQ(shell_quote("it's"), std::string("'it'\\''s'"));
+    CHECK(wrap_in_terminal("foot", "", "make").rfind("foot sh -c '", 0) == 0);
+    CHECK(wrap_in_terminal("xterm", "-e", "make").rfind("xterm -e sh -c '", 0) == 0);
 
     auto l = parse_output_line("src/main.c:12:5: error: expected ';'");
     CHECK(l && l->file == "src/main.c" && l->line == 12 && l->column == 5 && l->is_error);

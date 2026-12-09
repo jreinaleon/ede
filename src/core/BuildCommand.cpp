@@ -59,12 +59,15 @@ std::string expand_command(const std::string &cmd, const std::string &path,
     return out;
 }
 
-std::string wrap_in_terminal(const std::string &terminal, const std::string &command) {
-    std::string term = terminal.empty() ? "x-terminal-emulator" : terminal;
+std::string wrap_in_terminal(const std::string &terminal, const std::string &args,
+                             const std::string &command) {
     std::string script = command +
                          "; status=$?; echo; echo \"[exit status $status]"
                          " Press Enter to close.\"; read dummy";
-    return term + " -e sh -c " + shell_quote(script);
+    std::string out = terminal;
+    if (!args.empty())
+        out += " " + args;
+    return out + " sh -c " + shell_quote(script);
 }
 
 std::optional<OutputLocation> parse_output_line(const std::string &line) {

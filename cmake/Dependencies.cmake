@@ -20,6 +20,16 @@ execute_process(COMMAND "${FLTK_CONFIG}" --use-images --ldstaticflags
 separate_arguments(_fltk_cxxflags UNIX_COMMAND "${_fltk_cxxflags}")
 separate_arguments(_fltk_ldflags UNIX_COMMAND "${_fltk_ldflags}")
 
+# ede-glimmer runs as a native Wayland client when FLTK has its Wayland
+# backend; XWayland is not to be relied on.
+if(NOT _fltk_ldflags MATCHES "wayland")
+  message(WARNING "This FLTK has no Wayland backend: ede-glimmer will only run "
+                  "on X11. Build FLTK 1.4 with FLTK_BACKEND_WAYLAND=ON for Wayland.")
+  set(EDE_GLIMMER_FLTK_WAYLAND 0)
+else()
+  set(EDE_GLIMMER_FLTK_WAYLAND 1)
+endif()
+
 add_library(glimmer_fltk INTERFACE)
 target_compile_options(glimmer_fltk INTERFACE ${_fltk_cxxflags})
 target_link_libraries(glimmer_fltk INTERFACE ${_fltk_ldflags})

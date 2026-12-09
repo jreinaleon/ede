@@ -1,6 +1,7 @@
 #include "Dialogs.h"
 
 #include "App.h"
+#include "EditorWindow.h"
 #include "Document.h"
 #include "Paths.h"
 #include "Theme.h"
@@ -38,6 +39,10 @@ std::string menu_escape(const std::string &s) {
 
 // Run a modal window until it is hidden; returns true if OK was pressed.
 bool run_modal(Fl_Double_Window *w, bool &ok) {
+    // Centre over the editor window rather than where the WM likes.
+    if (Fl_Window *parent = App::instance().active_window(); parent && parent->shown())
+        w->position(parent->x() + (parent->w() - w->w()) / 2,
+                    parent->y() + (parent->h() - w->h()) / 3);
     w->set_modal();
     w->show();
     while (w->shown())
@@ -93,13 +98,18 @@ bool show_preferences_dialog() {
     email->value(s.email.c_str());
     auto *term = new Fl_Input(lx, top + 64, 300, 26, "Terminal:");
     term->value(s.terminal.c_str());
-    term->tooltip("Program for %term% in build commands; \"-e command\" is added");
+    term->tooltip("Terminal for %term% build commands, e.g. foot.\n"
+                  "Empty: automatic (EDE's preferred terminal, then foot,\n"
+                  "alacritty, kitty, wezterm, konsole...)");
     auto *tabpos = new Fl_Choice(lx, top + 96, 120, 26, "Tab position:");
     tabpos->add("Top");
     tabpos->add("Bottom");
     tabpos->value(s.tab_position == TabPosition::Bottom ? 1 : 0);
     auto *fullpath = check(lx, top + 130, "Show the full path in the title bar", s.full_path_in_title);
     auto *restore = check(lx, top + 156, "Reopen the files of the last session", s.restore_session);
+    auto *gtk = check(lx, top + 182, "Use GTK file and print dialogs (X11 only)", s.use_gtk_dialogs);
+    gtk->tooltip("GTK dialogs cannot be used on Wayland and some window managers\n"
+                 "show them behind the editor; FLTK's own dialogs always work.");
     g1->end();
 
     // Editor
@@ -173,8 +183,7 @@ bool show_preferences_dialog() {
     s.name = name->value();
     s.email = email->value();
     s.terminal = term->value();
-    if (s.terminal.empty())
-        s.terminal = "x-terminal-emulator";
+    s.use_gtk_dialogs = gtk->value();
     s.tab_position = tabpos->value() == 1 ? TabPosition::Bottom : TabPosition::Top;
     s.full_path_in_title = fullpath->value();
     s.restore_session = restore->value();
