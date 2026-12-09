@@ -1,4 +1,5 @@
 #include "Applet.h"
+#include "AppletHover.h"
 
 #include <FL/Fl_Box.H>
 #include <FL/Fl.H>
@@ -55,6 +56,9 @@ void Clock::update_time(void) {
 }
 
 int Clock::handle(int e) {
+	if(applet_hover_handle(this, e))
+		return 1;
+
 	switch(e) {
 		case FL_SHOW: {
 			int ret = Fl_Box::handle(e);

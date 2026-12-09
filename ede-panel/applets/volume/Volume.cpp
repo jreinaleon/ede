@@ -27,6 +27,7 @@
  */
 
 #include "Applet.h"
+#include "AppletHover.h"
 
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
@@ -442,6 +443,9 @@ void Volume::show_popup(void) {
 }
 
 int Volume::handle(int e) {
+	if(applet_hover_handle(this, e))
+		return 1;
+
 	switch(e) {
 		case FL_SHOW: {
 			int ret = Fl_Box::handle(e);
