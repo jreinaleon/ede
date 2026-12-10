@@ -359,8 +359,18 @@ void Panel::resize(int X, int Y, int W, int H) {
 	PanelWindow::resize(X, Y, W, H);
 	resizable(r);
 
+	bool collapsed = hider && hider->panel_hidden();
+
+	/*
+	 * Across the screen the configured width is the output's logical width: keep it for
+	 * the Hider's margin. Fl::screen_xywh() is only read at startup and does not follow
+	 * resolution or output scale changes (with a fractional scale it is not even logical).
+	 */
+	if(sized && width_perc >= 100 && !collapsed)
+		screen_w = W;
+
 	/* while collapsed by the Hider only the Hider is shown: nothing to lay out */
-	if(sized && children() > 0 && !(hider && hider->panel_hidden())) {
+	if(sized && children() > 0 && !collapsed) {
 		do_layout();
 		redraw();
 	}
@@ -499,6 +509,8 @@ void Panel::collapse(bool c, int keep_w) {
 	 * The layer surface is anchored to both sides: a left margin leaves only the
 	 * Hider visible at the right edge; the exclusive zone goes away meanwhile.
 	 */
-	fl_wl_layer_set_margin(this, 0, 0, 0, c ? screen_w - keep_w : 0);
+	int margin = c ? screen_w - keep_w : 0;
+	if(margin < 0) margin = 0;
+	fl_wl_layer_set_margin(this, 0, 0, 0, margin);
 	fl_wl_layer_set_exclusive_zone(this, (c || width_perc < 100) ? 0 : DEFAULT_PANEL_H);
 }
