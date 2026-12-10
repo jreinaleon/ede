@@ -1,0 +1,83 @@
+# Reusable workflow for the EDE component repositories (one repository per component).
+# A component calls it from its own .github/workflows/ci.yml:
+#
+#   jobs:
+#     build:
+#       uses: jreinaleon/ede/.github/workflows/component.yml@main
+#       with:
+#         panel-sdk: false   # true for ede-applet-* repositories
+#
+# On Debian 13 it builds FLTK with EDE's patches (ede-fltk), installs ede-core (edelib)
+# and, for applets, ede-panel (its SDK), then configures, builds, tests (if the component
+# has tests) and installs the component.
+name: EDE component
+
+on:
+  workflow_call:
+    inputs:
+      panel-sdk:
+        description: Also build and install ede-panel, for its applet SDK
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    env:
+      PREFIX: /opt/ede
+    steps:
+      - name: Install git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+
+      - uses: actions/checkout@v4
+        with:
+          path: component
+
+      - name: Get the EDE build scripts and dependencies
+        run: |
+          git clone --depth 1 https://github.com/${{ github.repository_owner }}/ede.git ede
+          git clone --depth 1 https://github.com/${{ github.repository_owner }}/ede-fltk.git ede-fltk
+          git clone --depth 1 https://github.com/${{ github.repository_owner }}/ede-core.git ede-core
+          apt-get install -y --no-install-recommends $(ede/tools/build-ede.sh --list-deps)
+
+      - name: FLTK with EDE's patches
+        run: |
+          ede-fltk/build-fltk.sh "$PWD/build" "$PREFIX"
+          cmake --install build/fltk
+
+      - name: ede-core
+        run: |
+          cmake -S ede-core -B build/ede-core -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_PREFIX_PATH="$PREFIX" \
+            -DEDELIB_BUILD_TESTS=OFF -DEDELIB_BUILD_EXAMPLES=OFF
+          cmake --build build/ede-core
+          cmake --install build/ede-core
+
+      - name: ede-panel (applet SDK)
+        if: inputs.panel-sdk
+        run: |
+          git clone --depth 1 https://github.com/${{ github.repository_owner }}/ede-panel.git ede-panel
+          cmake -S ede-panel -B build/ede-panel -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_PREFIX_PATH="$PREFIX"
+          cmake --build build/ede-panel
+          cmake --install build/ede-panel
+
+      - name: Build the component
+        run: |
+          cmake -S component -B build/component -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_PREFIX_PATH="$PREFIX"
+          cmake --build build/component
+
+      - name: Test
+        run: |
+          if [ -f build/component/CTestTestfile.cmake ]; then
+            ctest --test-dir build/component --output-on-failure
+          else
+            echo "no tests"
+          fi
+
+      - name: Install
+        run: DESTDIR="$PWD/stage" cmake --install build/component
