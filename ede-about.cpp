@@ -14,7 +14,8 @@
 #include <config.h>
 #endif
 
-#include <string.h> // memset
+#include <string.h>
+#include <stdlib.h> // free
 
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
@@ -109,7 +110,7 @@ void close_cb(Fl_Widget*, void*) {
 char* prepare_style(char* txt, int len) {
 	// paint all with 'A' style at startup
 	char* style = new char[len + 1];
-	memset(style, 'A', len - 1);
+	memset(style, 'A', len);
 	style[len] = '\0';
 
 	// find bold keywords and paint them
@@ -161,7 +162,10 @@ int main(int argc, char **argv) {
 
 		// load style buff
 		stylebuff = new Fl_Text_Buffer(buff->length());
-		char* style = prepare_style(buff->text(), buff->length());
+		// text() returns a malloc'ed copy
+		char* text = buff->text();
+		char* style = prepare_style(text, buff->length());
+		free(text);
 
 		stylebuff->text(style);
 		delete [] style;
