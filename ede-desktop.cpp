@@ -31,9 +31,31 @@
 #include "Desktop.h"
 
 static Desktop *desktop;
+static volatile sig_atomic_t quitting;
+static bool reopen_pending;
 
 static void exit_signal(int signum) {
+	quitting = 1;
 	if(desktop) desktop->hide();
+}
+
+/*
+ * The compositor closed the layer surface (its output went away). Recreate it on
+ * another output instead of quitting; with no output at all, the compositor closes it
+ * again and this retries every second.
+ */
+static void reopen_cb(void *) {
+	reopen_pending = false;
+	if(!quitting) desktop->show();
+}
+
+static void layer_closed_cb(Fl_Widget *, void *) {
+	/* destroy only the surface; the icons and the wallpaper stay */
+	desktop->hide();
+	if(!reopen_pending) {
+		reopen_pending = true;
+		Fl::add_timeout(1.0, reopen_cb);
+	}
 }
 
 int main(int argc, char **argv) {
@@ -48,6 +70,11 @@ int main(int argc, char **argv) {
 	srand(time(NULL));
 	
 	desktop = new Desktop();
+	desktop->callback(layer_closed_cb);
 	desktop->show();
-	return Fl::run();
+
+	/* not Fl::run(): it returns while the surface waits to be recreated */
+	while(!quitting && (desktop->shown() || reopen_pending))
+		Fl::wait(1e20);
+	return 0;
 }
