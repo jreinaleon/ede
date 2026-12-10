@@ -138,13 +138,18 @@ def publish(dst, owner, name, desc):
     """Create the repository (retrying: GitHub limits creating many in a row) and push main."""
     state = remote_state(owner, name)
     if state == 'missing':
-        for attempt in range(1, 6):
+        # GitHub's secondary limit ("created too many repositories, too quickly") lasts a
+        # while: wait 10 minutes per attempt, up to about 3 hours, so the run can be left alone
+        for attempt in range(1, 19):
             r = subprocess.run(['gh', 'repo', 'create', f'{owner}/{name}', '--public', '--description', desc],
                                text=True, capture_output=True)
             if r.returncode == 0 or remote_state(owner, name) != 'missing':
                 break
-            print(f'{name}: gh repo create failed (attempt {attempt}): {r.stderr.strip()}', flush=True)
-            time.sleep(30 * attempt)
+            limited = 'too quickly' in r.stderr
+            wait = 600 if limited else 30 * attempt
+            print(f'{name}: gh repo create failed (attempt {attempt}), retrying in {wait // 60} min: '
+                  f'{r.stderr.strip()}', flush=True)
+            time.sleep(wait)
         else:
             sys.exit(f'{name}: could not create the repository')
     sh('git', 'remote', 'add', 'origin', f'https://github.com/{owner}/{name}.git', cwd=dst)
@@ -154,7 +159,8 @@ def publish(dst, owner, name, desc):
         time.sleep(20 * attempt)
     else:
         sys.exit(f'{name}: could not push')
-    time.sleep(3)
+    if state == 'missing':
+        time.sleep(60)  # one new repository a minute, to stay under the limit
 
 
 def split_one(src, branch, work, name, d, push, owner):
