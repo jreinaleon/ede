@@ -31,21 +31,25 @@ git clone -q -b "$BRANCH" "https://github.com/$OWNER/ede.git" "$work/ede"
 
 echo ">>> Component repositories"
 if [ "$dry" = 1 ]; then
-  python3 "$here/split-repos.py" --src "$work/ede" --work ./ede-split
+  python3 -u "$here/split-repos.py" --src "$work/ede" --work ./ede-split
   echo ">>> Dry run done: see ./ede-split"
   exit 0
 fi
-python3 "$here/split-repos.py" --src "$work/ede" --work "$work/split" --push --owner "$OWNER"
+python3 -u "$here/split-repos.py" --src "$work/ede" --work "$work/split" --push --owner "$OWNER"
 
 echo ">>> ede-core (was edelib)"
-gh repo rename ede-core -R "$OWNER/edelib" --yes
+# resumable: the rename may be done already
+gh api "repos/$OWNER/ede-core" >/dev/null 2>&1 || gh repo rename ede-core -R "$OWNER/edelib" --yes
 git clone -q -b "$BRANCH" "https://github.com/$OWNER/ede-core.git" "$work/ede-core"
-git -C "$work/ede-core" push -q origin "$BRANCH:refs/heads/main"
+git -C "$work/ede-core" push -q origin "$BRANCH:refs/heads/main" || true  # main may exist already
 gh repo edit "$OWNER/ede-core" --default-branch main --visibility public --accept-visibility-change-consequences \
   --description "edelib, the common library of EDE Desktop 3.0, and the ede-core CMake package"
 
 echo ">>> ede (meta)"
 cd "$work/ede"
+if git ls-remote --exit-code --heads origin main >/dev/null 2>&1; then
+  echo "ede already has main: meta step skipped"
+else
 git checkout -q -b main
 grep -vE '^\s*(#|$)' tools/repos.txt | while read -r r; do
   [ -d "$r" ] && git rm -q -r "$r"
@@ -58,10 +62,13 @@ Every component is now its own repository (see docs/01-repositorios.md and
 tools/repos.txt); this one keeps the general documents, build-all.sh,
 make-deb.sh, the reusable CI workflow and the general manual."
 git push -q origin main
+fi
 gh repo edit "$OWNER/ede" --default-branch main --visibility public --accept-visibility-change-consequences \
   --description "EDE Desktop 3.0: documents, build scripts and CI for the component repositories"
 
 echo ">>> Done. Repositories:"
-gh repo list "$OWNER" --limit 100 --json name --jq '.[].name' | grep -E '^ede' | sort | tr '\n' ' '
+grep -vE '^\s*(#|$)' "$here/../repos.txt" | while read -r r; do
+  git ls-remote --exit-code --heads "https://github.com/$OWNER/$r.git" main >/dev/null 2>&1 && echo -n "$r " || echo -n "[MISSING $r] "
+done
 echo
 rm -rf "$work"

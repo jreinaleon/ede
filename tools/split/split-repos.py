@@ -20,7 +20,7 @@ Commits by "Jose <jose@localhost>" are rewritten to Jose Reina Leon <jreinaleon@
 
 Needs git-filter-repo (pip install git-filter-repo) and, for --push, gh logged in.
 """
-import argparse, os, shutil, subprocess, sys
+import argparse, os, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from components import C  # noqa: E402
@@ -123,7 +123,44 @@ jobs:
 """
 
 
+def remote_state(owner, name):
+    """'pushed' (has branches), 'empty' (created, nothing pushed) or 'missing'."""
+    url = f'https://github.com/{owner}/{name}.git'
+    r = subprocess.run(['git', 'ls-remote', '--heads', url], text=True, capture_output=True,
+                       env=dict(os.environ, GIT_TERMINAL_PROMPT='0'))
+    if r.returncode == 0 and r.stdout.strip():
+        return 'pushed'
+    r = subprocess.run(['gh', 'api', f'repos/{owner}/{name}', '--jq', '.name'], text=True, capture_output=True)
+    return 'empty' if r.returncode == 0 else 'missing'
+
+
+def publish(dst, owner, name, desc):
+    """Create the repository (retrying: GitHub limits creating many in a row) and push main."""
+    state = remote_state(owner, name)
+    if state == 'missing':
+        for attempt in range(1, 6):
+            r = subprocess.run(['gh', 'repo', 'create', f'{owner}/{name}', '--public', '--description', desc],
+                               text=True, capture_output=True)
+            if r.returncode == 0 or remote_state(owner, name) != 'missing':
+                break
+            print(f'{name}: gh repo create failed (attempt {attempt}): {r.stderr.strip()}', flush=True)
+            time.sleep(30 * attempt)
+        else:
+            sys.exit(f'{name}: could not create the repository')
+    sh('git', 'remote', 'add', 'origin', f'https://github.com/{owner}/{name}.git', cwd=dst)
+    for attempt in range(1, 4):
+        if subprocess.run(['git', 'push', '-q', '-u', 'origin', 'main'], cwd=dst).returncode == 0:
+            break
+        time.sleep(20 * attempt)
+    else:
+        sys.exit(f'{name}: could not push')
+    time.sleep(3)
+
+
 def split_one(src, branch, work, name, d, push, owner):
+    if push and remote_state(owner, name) == 'pushed':
+        print(f'{name}: already on GitHub, skipped', flush=True)
+        return
     dst = os.path.join(work, name)
     if os.path.exists(dst):
         shutil.rmtree(dst)
@@ -165,10 +202,9 @@ def split_one(src, branch, work, name, d, push, owner):
     sh('git', 'branch', '-M', 'main', cwd=dst)
     n = sh('git', 'rev-list', '--count', 'HEAD', cwd=dst, capture=True).strip()
     files = len(sh('git', 'ls-files', cwd=dst, capture=True).split())
-    print(f'{name}: {n} commits, {files} files')
+    print(f'{name}: {n} commits, {files} files', flush=True)
     if push:
-        sh('gh', 'repo', 'create', f'{owner}/{name}', '--public', '--description', d['desc'][:300],
-           '--source', dst, '--remote', 'origin', '--push')
+        publish(dst, owner, name, d['desc'][:300])
 
 
 def main():
