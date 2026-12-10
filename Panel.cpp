@@ -424,6 +424,11 @@ void Panel::update_size_and_pos(bool create) {
 
 int Panel::handle(int e) {
 	switch(e) {
+		case EDE_PANEL_EVENT_RELAYOUT:
+			do_layout();
+			redraw();
+			return 1;
+
 		case FL_PUSH:
 			clicked = Fl::belowmouse();
 
