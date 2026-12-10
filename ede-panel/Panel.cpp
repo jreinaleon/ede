@@ -427,9 +427,22 @@ int Panel::handle(int e) {
 		case FL_PUSH:
 			clicked = Fl::belowmouse();
 
-			if(clicked == this)
+			/*
+			 * After a pointer enter without motion (sway, or a window closed under a still
+			 * pointer) FLTK leaves belowmouse on the panel itself: find the applet by position.
+			 */
+			if(!clicked || clicked == this || !contains(clicked)) {
 				clicked = 0;
-			else if(clicked && clicked->takesevents())
+				for(int i = children() - 1; i >= 0; i--) {
+					Fl_Widget *o = child(i);
+					if(o->visible() && Fl::event_inside(o)) {
+						clicked = o;
+						break;
+					}
+				}
+			}
+
+			if(clicked && clicked->takesevents())
 				clicked->handle(e);
 
 			/* record push position for possible child drag */
