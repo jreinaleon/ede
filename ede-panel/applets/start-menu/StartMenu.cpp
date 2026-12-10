@@ -261,6 +261,15 @@ int StartMenu::handle(int e) {
 			return 0;
 
 		case FL_SHORTCUT:
+			/*
+			 * the Win key also when another widget of the panel has the focus (e.g. after
+			 * the menu was closed by a click outside it): FLTK sends unused keys here
+			 */
+			if(box() && (Fl::event_key() == 0xffeb || Fl::event_key() == 0xffec)) {
+				popup();
+				return 1;
+			}
+
 			if(Fl_Widget::test_shortcut()) { 
 				popup();
 				return 1;
