@@ -722,6 +722,10 @@ static void menu_parse_context_list_to_menu_context_list(MenuParseList &parse_li
 	for(; uit != uit_end; ++uit)
 		head->submenus.push_back(*uit);
 
+	/* the submenus belong to 'head' now: free only the root of the second pass */
+	unallocated_head->submenus.clear();
+	menu_context_delete(unallocated_head);
+
 	/* sort everthing at the end */
 	menu_context_list_sort(ret);
 }
