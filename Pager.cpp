@@ -9,7 +9,6 @@
 
 #include "PagerButton.h"
 #include "WaylandWorkspaces.h"
-#include "Panel.h"
 
 
 class Pager : public Fl_Group {
@@ -48,7 +47,7 @@ void Pager::workspaces_changed(void) {
 	clear();
 	init_workspace_boxes();
 	if(parent())
-		EDE_PANEL_GET_PANEL_OBJECT(this)->relayout();
+		EDE_PANEL_APPLET_RELAYOUT(this);
 	redraw();
 }
 
