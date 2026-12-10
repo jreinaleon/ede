@@ -17,5 +17,3 @@ if(EDE_INSTALL_ICON_THEMES)
 endif()
 
 # keyboard flags are always installed
-file(GLOB _kbflags CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/kbflags/21x14/*.png)
-install(FILES ${_kbflags} DESTINATION ${EDE_ICON_DIR}/kbflags/21x14)
