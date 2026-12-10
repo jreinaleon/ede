@@ -16,7 +16,7 @@ EDE prefix. EDE does not build with an unpatched FLTK.
 
 FLTK 1.4 (`branch-1.4`) only takes bug fixes; new features go to `master` (future 1.5).
 Branches rebased onto FLTK `master` live in the fork https://github.com/jreinaleon/fltk.
-Keep this table up to date: a patch leaves `fltk/patches` once FLTK ships it.
+Keep this table up to date: a patch leaves `patches/` once FLTK ships it.
 
 | Patch | Kind | Fork branch (on `master`) | Status |
 |---|---|---|---|

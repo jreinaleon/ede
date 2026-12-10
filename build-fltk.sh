@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build FLTK with the patches in fltk/patches (layer-shell for the Wayland panel and
+# Build FLTK with the patches in patches/ (layer-shell for the Wayland panel and
 # desktop). Used by build-ede.sh and make-deb.sh; installing is left to the caller.
 #
 # Usage: tools/build-fltk.sh BUILD_DIR PREFIX
@@ -17,14 +17,14 @@ fi
 build_dir=$1
 prefix=$2
 FLTK_TAG=${FLTK_TAG:-release-1.4.3}
-ede_src=$(cd "$(dirname "$0")/.." && pwd)
+fltk_repo=$(cd "$(dirname "$0")" && pwd)
 fltk_src="$build_dir/fltk-src"
 
-echo ">>> FLTK $FLTK_TAG with the patches in fltk/patches"
+echo ">>> FLTK $FLTK_TAG with the patches in $fltk_repo/patches"
 rm -rf "$fltk_src"
 mkdir -p "$build_dir"
 git clone -q --depth 1 -b "$FLTK_TAG" https://github.com/fltk/fltk "$fltk_src"
-for p in "$ede_src"/fltk/patches/*.patch; do
+for p in "$fltk_repo"/patches/*.patch; do
   git -C "$fltk_src" -c user.name=build -c user.email=build@localhost am -q "$p"
 done
 
