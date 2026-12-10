@@ -11,7 +11,7 @@ Build requirements
 ------------------
 
 EDE is using FLTK toolkit from http://www.fltk.org[www.fltk.org] and requires
-FLTK 1.4 built for Wayland with the patches in fltk/patches (layer-shell surfaces for the panel,
+FLTK 1.4 built for Wayland with the patches in ede-fltk/patches (layer-shell surfaces for the panel,
 the desktop and the notifications). tools/build-ede.sh builds it (see tools/build-fltk.sh).
 
 EDE is a Wayland desktop: it has no X11 code. X11 applications still run under Xwayland.

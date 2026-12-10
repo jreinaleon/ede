@@ -1,0 +1,26 @@
+# FLTK patches
+
+EDE needs features that FLTK 1.4 does not have yet. `tools/build-ede.sh` clones
+FLTK (`FLTK_TAG`, default `release-1.4.3`), applies these patches in order with
+`git am`, builds it for Wayland only (`tools/build-fltk.sh`) and installs it in the
+EDE prefix. EDE does not build with an unpatched FLTK.
+
+| Patch | Why |
+|---|---|
+| `0001-Wayland-support-zwlr_layer_shell_v1-windows.patch` | Panel, desktop and notifications as layer-shell surfaces (anchored, exclusive zone). New API in `FL/wayland.H`: `fl_wl_layer_shell_available()`, `fl_wl_layer_window()`, `fl_wl_layer_set_exclusive_zone()`, `fl_wl_layer_set_margin()`. |
+| `0002-Wayland-close-the-menus-of-layer-surfaces-on-a-click.patch` | Menus of a layer surface (the start menu of the panel) close when the user clicks outside them, also on another client such as the desktop: explicit popup grab, and the menu loop ends when the compositor dismisses the menu. |
+| `0003-Wayland-tooltips-do-not-take-pointer-input.patch` | Tooltips get an empty input region, so a click or a mouse wheel turn over the widget below the tooltip reaches the widget (e.g. the wheel over the volume applet while its tooltip is shown). |
+| `0004-Wayland-initialize-the-seat-s-pointer_outputs-list-w.patch` | Every FLTK program crashed at startup on a compositor that announces `wl_data_device_manager` but no `wl_seat` (weston with its headless backend): the seat was allocated without initializing its `pointer_outputs` list. Needed to test EDE on a compositor without layer-shell. |
+
+## Upstream status
+
+FLTK 1.4 (`branch-1.4`) only takes bug fixes; new features go to `master` (future 1.5).
+Branches rebased onto FLTK `master` live in the fork https://github.com/jreinaleon/fltk.
+Keep this table up to date: a patch leaves `patches/` once FLTK ships it.
+
+| Patch | Kind | Fork branch (on `master`) | Status |
+|---|---|---|---|
+| 0001 layer-shell windows | feature (1.5) | `wayland-layer-shell` | Proposed as an RFC on fltk.coredev (2026-12-09); the fork and branch were posted on request. Waiting for a developer to review; no pull request until then. |
+| 0002 close menus of layer surfaces | feature (1.5), needs 0001 | `wayland-layer-shell` | Same as 0001. |
+| 0003 tooltips without pointer input | bug fix (1.4 and 1.5) | `wayland-tooltip-input` | Not proposed yet. To do first: a small standalone program that shows the bug (the tooltip must be placed under the pointer, e.g. moved up by the compositor at the bottom edge of the screen; EDE shows it with the bottom panel). Propose it separately from the layer-shell RFC. |
+| 0004 seat without wl_seat | bug fix (1.4 and 1.5) | `wayland-seat-init` | Not proposed yet. Reproduce with any FLTK program on `weston --backend=headless`. The 1.4.3 patch and the `master` branch differ only in context. |

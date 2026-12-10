@@ -1,6 +1,0 @@
-# menu (mirrors data/menu/Jamfile)
-install(FILES ede-applications.menu DESTINATION ${EDE_MENU_DIR})
-file(GLOB _apps CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/applications/*.desktop)
-file(GLOB _dirs CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/desktop-directories/*.directory)
-install(FILES ${_apps} DESTINATION ${EDE_DATA_DIR}/applications)
-install(FILES ${_dirs} DESTINATION ${EDE_DATA_DIR}/desktop-directories)

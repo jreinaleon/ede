@@ -63,7 +63,7 @@ SUDO=""
 # Programs and applets find the FLTK, edelib and EDE libraries of the prefix at run time
 RPATH_ARGS=(-DCMAKE_INSTALL_RPATH="$prefix/lib")
 
-"$ede_src/tools/build-fltk.sh" "$BUILD_DIR" "$prefix"
+"$ede_src/ede-fltk/build-fltk.sh" "$BUILD_DIR" "$prefix"
 $SUDO cmake --install "$BUILD_DIR/fltk"
 
 # --fresh: configure from scratch every time; the cache of an older build keeps
@@ -83,9 +83,7 @@ export PKG_CONFIG_PATH="$prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PAT
 cmake --fresh -S "$ede_src" -B "$BUILD_DIR/ede" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" \
   -DCMAKE_PREFIX_PATH="$prefix" "${RPATH_ARGS[@]}"
-# edelib is static and linked through pkg-config flags, so Ninja does not
-# notice when it changes: always relink EDE from scratch
-cmake --build "$BUILD_DIR/ede" --clean-first
+cmake --build "$BUILD_DIR/ede"
 $SUDO cmake --install "$BUILD_DIR/ede"
 
 echo ">>> Done. Start the session from a text console with:"

@@ -8,9 +8,8 @@
 #              BUILD_DIR (default: build-deb next to this repository).
 # Needs the build dependencies (tools/build-ede.sh --list-deps) and dpkg-dev.
 #
-# The package installs everything under /opt/ede (edelib is linked statically,
-# only its runtime data is kept; FLTK with the patches in fltk/patches is
-# included as shared libraries), a /usr/bin/startede-labwc link and a
+# The package installs everything under /opt/ede (edelib, and FLTK with the patches in
+# ede-fltk/patches, as shared libraries), a /usr/bin/startede-labwc link and a
 # wayland-sessions entry so display managers offer an "EDE" session.
 set -euo pipefail
 
@@ -24,7 +23,7 @@ out=$PWD
 
 while [ $# -gt 0 ]; do
   case $1 in
-    --out) out=$2; shift ;;
+    --out) out=$(mkdir -p "$2" && cd "$2" && pwd); shift ;;
     -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
   esac
@@ -45,7 +44,7 @@ rm -rf "$stage"
 # into the package; programs find them in $PREFIX/lib through their RPATH
 fltk_root=$BUILD_DIR/fltk-root
 rm -rf "$fltk_root"
-"$ede_src/tools/build-fltk.sh" "$BUILD_DIR" "$fltk_root"
+"$ede_src/ede-fltk/build-fltk.sh" "$BUILD_DIR" "$fltk_root"
 cmake --install "$BUILD_DIR/fltk" >/dev/null
 mkdir -p "$stage$PREFIX/lib"
 cp -a "$fltk_root"/lib/libfltk*.so.* "$stage$PREFIX/lib/"
@@ -72,9 +71,10 @@ cmake --build "$BUILD_DIR/ede" --clean-first
 # with DESTDIR set, the install does not copy desktop links into ~/Desktop
 DESTDIR="$stage" cmake --install "$BUILD_DIR/ede"
 
-# edelib headers, static libraries and pkg-config files are only needed to build
-rm -rf "$stage$PREFIX/include" "$stage$PREFIX/lib/pkgconfig"
-rm -f "$stage$PREFIX"/lib/*.a
+# headers, CMake packages, pkg-config files and the .so links are only needed to build
+# (a later ede-dev package); the shared libraries themselves stay
+rm -rf "$stage$PREFIX/include" "$stage$PREFIX/lib/pkgconfig" "$stage$PREFIX/lib/cmake"
+find "$stage$PREFIX/lib" -maxdepth 1 -name '*.so' -type l -delete
 
 # session entry for display managers and a command in the default PATH
 mkdir -p "$stage/usr/share/wayland-sessions" "$stage/usr/bin"

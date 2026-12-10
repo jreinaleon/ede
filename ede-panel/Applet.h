@@ -30,6 +30,15 @@ class Fl_Widget;
 #define EDE_PANEL_APPLET_TYPE 0x27
 
 /*
+ * Event the panel handles to lay its applets out again (and redraw), e.g. after an applet
+ * changed its own width. Applets send it with EDE_PANEL_APPLET_RELAYOUT(this) and so need no
+ * symbol of the panel: only this header (the applet SDK).
+ */
+#define EDE_PANEL_EVENT_RELAYOUT 0x7e00
+#define EDE_PANEL_APPLET_RELAYOUT(w) \
+	do { if((w)->parent()) (w)->parent()->handle(EDE_PANEL_EVENT_RELAYOUT); } while(0)
+
+/*
  * Options assigned to each applet: how it will be resizable (horizontally or vertically)
  * and how it will be aligned. Each applet is by default aligned left without resizing ability.
  */
