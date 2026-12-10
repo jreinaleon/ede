@@ -29,9 +29,31 @@
 #include "Panel.h"
 
 static Panel *panel;
+static volatile sig_atomic_t quitting;
+static bool reopen_pending;
 
 static void exit_signal(int signum) {
+	quitting = 1;
 	if(panel) panel->hide();
+}
+
+/*
+ * The compositor closed the layer surface (its output went away). Recreate it on
+ * another output instead of quitting; with no output at all, the compositor closes it
+ * again and this retries every second.
+ */
+static void reopen_cb(void *) {
+	reopen_pending = false;
+	if(!quitting) panel->show();
+}
+
+static void layer_closed_cb(Fl_Widget *, void *) {
+	/* destroy only the surface: Panel::hide() would unload the applets */
+	panel->PanelWindow::hide();
+	if(!reopen_pending) {
+		reopen_pending = true;
+		Fl::add_timeout(1.0, reopen_cb);
+	}
 }
 
 int main(int argc, char **argv) {
@@ -43,6 +65,11 @@ int main(int argc, char **argv) {
 	signal(SIGINT,  exit_signal);
 	
 	panel = new Panel();
+	panel->callback(layer_closed_cb);
 	panel->show();
-	return Fl::run();
+
+	/* not Fl::run(): it returns while the surface waits to be recreated */
+	while(!quitting && (panel->shown() || reopen_pending))
+		Fl::wait(1e20);
+	return 0;
 }
