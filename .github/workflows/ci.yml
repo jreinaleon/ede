@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates build-essential cmake \
+            ninja-build pkg-config libwayland-dev wayland-protocols libxkbcommon-dev \
+            libpango1.0-dev libcairo2-dev libdbus-1-dev libpng-dev libjpeg-dev zlib1g-dev
+      - uses: actions/checkout@v4
+      - run: ./build-fltk.sh "$PWD/build" /opt/ede && cmake --install build/fltk
