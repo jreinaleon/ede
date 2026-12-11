@@ -1,9 +1,0 @@
-# ede-panel-sdk: find_package(ede-panel-sdk 3.0) in an applet repository.
-@PACKAGE_INIT@
-
-include(CMakeFindDependencyMacro)
-find_dependency(ede-core 3.0)
-
-set_and_check(EDE_PANEL_SDK_INCLUDE_DIR "@PACKAGE_EDE_PANEL_SDK_INCLUDE@")
-include("${CMAKE_CURRENT_LIST_DIR}/EdePanelSdk.cmake")
-check_required_components(ede-panel-sdk)

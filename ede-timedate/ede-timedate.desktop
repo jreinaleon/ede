@@ -1,9 +1,0 @@
-[Desktop Entry]
-Version=1.0
-Type=Application
-Encoding=UTF-8
-Exec=ede-timedate
-Icon=preferences-system-time
-Categories=X-EDE;Settings;
-Name=Time and Date
-Comment=Configure the system date, time and time zone

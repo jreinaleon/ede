@@ -1,9 +1,0 @@
-[Desktop Entry]
-Version=1.0
-Type=Application
-Encoding=UTF-8
-Exec=ede-screensaver-conf
-Icon=preferences-desktop-screensaver
-Categories=X-EDE;Settings;
-Name=Screen Lock and Power Saving
-Comment=Lock and turn off the screen when the computer is idle
