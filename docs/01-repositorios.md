@@ -2,15 +2,15 @@
 
 Un repositorio público por componente bajo `github.com/jreinaleon` (decisión 2026-12-10). Cada uno tiene su `CLAUDE.md` con descripción, dependencias, especificación, pendientes y pruebas. Orden de compilación en `tools/repos.txt`; todo de una vez con `tools/build-all.sh`.
 
-## PUNTO DE RETOMADA
-
-(Se actualiza al final de cada sesión: repo, rama, último commit y siguiente paso.)
+El punto de retomada está en [`STATUS.md`](STATUS.md).
 
 ## Base
 
 | Repo | Contenido | Depende de |
 |---|---|---|
 | `ede` | meta: estos documentos, `build-all.sh`, `make-deb.sh`, flujo de CI reutilizable, manual general | — |
+| `efiler` | gestor de archivos, desde el efiler original (por portar) | ede-core |
+| `ede-themes` | temas de ventanas de EDE 1.x, por convertir a temas de labwc | — |
 | `ede-fltk` | FLTK 1.4.3 solo Wayland + parches 0001–0004 + `build-fltk.sh` | — |
 | `ede-core` | edelib (núcleo, GUI, D-Bus) compartida, y el paquete CMake `ede-core` con las reglas comunes (`ede_program`, `ede_manual`, `ede_wayland_protocol`…) | ede-fltk |
 | `ede-data` | temas de iconos edeneu, fondos, tipos MIME, `ede-settings.conf` | ede-core |

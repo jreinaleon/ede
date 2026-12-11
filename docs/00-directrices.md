@@ -10,11 +10,12 @@ Valen para todos los repositorios. Cada repo tiene su `CLAUDE.md` con lo especí
 - Referencia de comportamiento: **Cinnamon** (el escritorio que usa Jose).
 
 ## 2. Forma de trabajar
-1. **Una sesión = un repositorio** (o una tarea de uno). Leer este documento, `01-repositorios.md` y el `CLAUDE.md` del repo. Nada más salvo que la tarea cruce componentes.
+1. **Una sesión = un repositorio** (o una tarea de uno). Al empezar, clonar `jreinaleon/ede` y leer este documento, `STATUS.md` (punto de retomada), `01-repositorios.md` y el `CLAUDE.md` del repo. Nada más salvo que la tarea cruce componentes.
 2. Rama de trabajo `claude/<tema>` desde `main`. **Nunca** push a `main`: Jose prueba en la VM y fusiona con `--ff-only`.
-3. Al terminar: actualizar el `CLAUDE.md` del repo (estado, pendientes, pruebas) en el mismo commit, el punto de retomada de `01-repositorios.md` si cambia, y la memoria del proyecto.
+3. Al terminar: actualizar el `CLAUDE.md` del repo (estado, pendientes, pruebas) en el mismo commit y `docs/STATUS.md` si cambia el punto de retomada.
 4. Un cambio que toca dos repos: un commit en cada uno, y anotado en los dos `CLAUDE.md`. Cambios de la API de edelib o del SDK del panel: subir versión y avisar a los que dependen.
 5. Las pruebas en la VM siguen `03-orden-pruebas.md`, de más a menos importante; los casos de cada componente están en su `CLAUDE.md` («Pruebas en la VM»).
+6. **Toda la documentación vive en GitHub** (decisión de Jose, 2026-12-11): los documentos generales en `ede/docs/` y lo de cada componente en su `CLAUDE.md`. El proyecto de claude.ai solo tiene un documento que apunta aquí, y la memoria de Claude solo guarda punteros y preferencias de trabajo.
 
 ## 3. Idioma
 - Conversación y documentos: **español**. Código, comentarios y commits: **inglés**.
@@ -22,7 +23,7 @@ Valen para todos los repositorios. Cada repo tiene su `CLAUDE.md` con lo especí
 ## 4. Interacción con Jose
 - **Una sola cosa a ejecutar por respuesta** (un comando o un bloque); `git --no-pager`.
 - Salidas largas a un log con resumen (`> ~/x.log 2>&1; echo "EXIT=$?"; tail ...`). Scripts largos como descarga (los heredocs largos se corrompen al pegar en la consola de la VM; por SSH sí funcionan).
-- VM: Debian 13 en VirtualBox, `ssh -p 2222 jose@127.0.0.1`; fuentes en `~/ede-work/src/<repo>`; prefijo `~/ede-work/install`. tty1 arranca la sesión sola; desde SSH se relanza con `sudo systemctl restart getty@tty1`; programas contra la sesión con `WAYLAND_DISPLAY=wayland-0`.
+- VM: Debian 13 en VirtualBox, `ssh -p 2222 jose@127.0.0.1`; repos en `~/ede-work/repos/<repo>` (los antiguos `edelib-2.1` y `ede-2.1` siguen en `~/ede-work/src`); prefijo `~/ede-work/install`. tty1 arranca la sesión sola; desde SSH se relanza con `sudo systemctl restart getty@tty1`; programas contra la sesión con `WAYLAND_DISPLAY=wayland-0`.
 
 ## 5. Código
 - Solo Wayland: integración por protocolos (layer-shell, foreign-toplevel, ext-workspace…) o la API de labwc (`edelib/LabwcSession.h`).

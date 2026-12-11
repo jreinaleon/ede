@@ -2,13 +2,15 @@
 
 Repositorio central de EDE Desktop 3.0: documentos generales (`docs/`), scripts para compilar todo (`tools/build-all.sh`, `tools/repos.txt`) y empaquetar (`tools/make-deb.sh`), el flujo de CI reutilizable de los componentes (`.github/workflows/component.yml`) y el manual general (`doc/`).
 
-Cada componente es un repositorio propio con su `CLAUDE.md`. Al empezar una sesión: `docs/00-directrices.md`, `docs/01-repositorios.md` (punto de retomada) y el `CLAUDE.md` del repo en el que se trabaja.
+Cada componente es un repositorio propio con su `CLAUDE.md`. Al empezar una sesión: `docs/00-directrices.md`, `docs/STATUS.md` (punto de retomada), `docs/01-repositorios.md` y el `CLAUDE.md` del repo en el que se trabaja. Toda la documentación del proyecto vive aquí (decisión de Jose, 2026-12-11); el proyecto de claude.ai solo apunta a este repo.
 
 Documentos:
 - `docs/00-directrices.md`: normas comunes.
-- `docs/01-repositorios.md`: lista de repos, dependencias, acoplamientos que quedan, CI, punto de retomada.
+- `docs/STATUS.md`: estado y punto de retomada.
+- `docs/01-repositorios.md`: lista de repos, dependencias, acoplamientos que quedan, CI.
+- `docs/02-catalogo-aplicaciones.md`: aplicaciones previstas (KDE/GNOME → EDE), prioridades y código recuperable del EDE original.
 - `docs/03-orden-pruebas.md`: orden de las pruebas en la VM (los casos están en cada `CLAUDE.md`).
-- En el proyecto de claude.ai también están el catálogo de aplicaciones (02) y la verificación de los parches de FLTK (04).
+- `docs/04-verificacion-parches-fltk.md`: verificación de los parches Wayland de FLTK y lo pendiente en la VM.
 
 Pendiente tras la división:
 - `tools/make-deb.sh`: montar el paquete compilando los repos (como `build-all.sh`) en un prefijo privado en lugar del árbol único.
