@@ -42,8 +42,9 @@ echo ">>> ede-core (was edelib)"
 gh api "repos/$OWNER/ede-core" >/dev/null 2>&1 || gh repo rename ede-core -R "$OWNER/edelib" --yes
 git clone -q -b "$BRANCH" "https://github.com/$OWNER/ede-core.git" "$work/ede-core"
 git -C "$work/ede-core" push -q origin "$BRANCH:refs/heads/main" || true  # main may exist already
-gh repo edit "$OWNER/ede-core" --default-branch main --visibility public --accept-visibility-change-consequences \
-  --description "edelib, the common library of EDE Desktop 3.0, and the ede-core CMake package"
+# the REST API works with any gh version (gh repo edit flags changed between versions)
+gh api -X PATCH "repos/$OWNER/ede-core" -f default_branch=main -f visibility=public \
+  -f description="edelib, the common library of EDE Desktop 3.0, and the ede-core CMake package" --jq '.full_name + " " + .visibility + " " + .default_branch'
 
 echo ">>> ede (meta)"
 cd "$work/ede"
@@ -63,8 +64,8 @@ tools/repos.txt); this one keeps the general documents, build-all.sh,
 make-deb.sh, the reusable CI workflow and the general manual."
 git push -q origin main
 fi
-gh repo edit "$OWNER/ede" --default-branch main --visibility public --accept-visibility-change-consequences \
-  --description "EDE Desktop 3.0: documents, build scripts and CI for the component repositories"
+gh api -X PATCH "repos/$OWNER/ede" -f default_branch=main -f visibility=public \
+  -f description="EDE Desktop 3.0: documents, build scripts and CI for the component repositories" --jq '.full_name + " " + .visibility + " " + .default_branch'
 
 echo ">>> Done. Repositories:"
 grep -vE '^\s*(#|$)' "$here/../repos.txt" | while read -r r; do
