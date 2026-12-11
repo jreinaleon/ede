@@ -54,8 +54,15 @@ En FLTK 1.4 hay **dos escalados**: la escala de salida (`wl_output.scale`, enter
 - ede `f2f0d86`: con **SIGTERM**, el panel y el escritorio hacían todo el cierre dentro del manejador de la señal. Con dos señales, o con una que llegara al hilo de pango, `hide()` se ejecutaba dos veces a la vez: ASan mostró uso de memoria liberada y el panel se quedaba colgado sin salir. Ahora la señal solo escribe en un *self-pipe* y el cierre se hace en el bucle principal. Probado con tres señales por proceso, una de ellas al hilo de pango.
 - FLTK 1.4.3 se cae (`wl_keyboard_modifiers`, `xkb_state` nulo) si el compositor manda `modifiers` sin mapa de teclas; visto con labwc 0.7.1 tras quitar un teclado virtual. `master` ya lo protege; comprobar al subir a 1.4.5.
 
-## Pendiente en la VM (labwc 0.8.3, con los repos al día)
-1. Abrir una ventana (p. ej. About EDE), cerrarla, pulsar en una zona vacía del panel y pulsar Super: ¿se abre el menú? Con el menú abierto, ¿lo cierra Escape?
-2. Ventana del volumen con alguna escala (`wlr-randr --output … --scale 1.5`): posición del deslizador.
-3. Plegar y desplegar el panel con la flecha ▸ a escala 1,5.
+## Pruebas en la VM (2026-12-11, labwc 0.8.3)
+Programa `test/wayland_layer_shell.cxx` (rama `wayland-layer-shell` del fork, a014068) compilado contra el fork en `~/ede-work/fltk-test`:
+- ✅ 1 arranque, 2 zona exclusiva (terminal maximizada: 53 líneas con zona 40, 56 sin ella, vuelve a 53), 3 margen, 4 menús y submenú, 5 cierre con clic fuera y con Escape (Escape no cierra el panel), 6 tooltip sin robar el clic, 7 foco del teclado on-demand (va y vuelve; en labwc 0.7.1 fallaba), 9 escala 1,5 (sin parpadeo, menú y tooltip en su sitio, zona exclusiva bien).
+- 🔶 **8 menú del fondo: fallo nuestro.** Clic en A abre el menú, mover a B, clic en B lo cierra, clic en B sin mover lo abre **en A**. La traza muestra que labwc manda bien los `motion` hasta B, pero el segundo `xdg_positioner` es idéntico al primero (`set_anchor_rect(-34, 0)` + `set_offset(0, 20)`). Con una ventana normal (`test/menubar`, botón derecho) sale en B, así que solo pasa con el padre de capa: probablemente el cierre por `popup_done` (parche 0002, Escape simulado) deja en FLTK la posición del menú anterior. **Por investigar en la nube antes de que lo revisen en FLTK.**
+- 10 sin layer-shell: no hay weston en la VM; cubierto en la nube.
+- Visto: los menús de un `Fl_Menu_Button` se colocan respecto al botón y no al borde de la ventana, así que en un panel tapan unos px del borde. Es el comportamiento normal de FLTK; en EDE hay que colocar los emergentes respecto al borde del panel (pendiente en `ede-panel`).
+
+## Pendiente en la VM (labwc 0.8.3)
+1. ❌ **Super** no abre el menú de inicio tras abrir y cerrar una ventana y pulsar en una zona vacía del panel. La tecla llega a la sesión (`wev` ve `Super_L`), pero el applet solo la atiende si el panel tiene el foco del teclado. Lo correcto, como en Cinnamon, es que Super abra el menú con cualquier foco: atajo de labwc en `rc.xml` (`ede-session`) que avise al panel. Hay que resolver el *serial* del grab del menú cuando la orden no viene de una entrada del propio panel.
+2. ✅ Ventana del volumen a escala 1,5: bien colocada, salvo los px que se mete en el panel (ver arriba, también a escala 1).
+3. ✅ Plegar y desplegar el panel a escala 1,5 (con el panel de prueba, la flecha se coloca encima de la zona exclusiva del otro, como debe).
 4. Desconectar el monitor no se puede probar en la VM; está cubierto en la nube con sway.
