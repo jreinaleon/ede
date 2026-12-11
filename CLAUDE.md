@@ -1,6 +1,6 @@
 # ede-fltk
 
-FLTK 1.4.3 solo Wayland con los parches de EDE (layer-shell, cierre de menús de capas, tooltips sin entrada, seat sin wl_seat) y el script que la compila.
+FLTK 1.4.3 solo Wayland con los parches de EDE (layer-shell, cierre de menús de capas, tooltips sin entrada, seat sin wl_seat, coordenadas de los clics) y el script que la compila.
 
 Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
 Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
@@ -27,6 +27,8 @@ el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
 - 1 px perdido con zoom de FLTK no entero (ceil); se podría recortar con wp_viewporter.
 
 ## Cómo probar
+
+- Programa `test/wayland_layer_shell` de la rama `wayland-layer-shell` del fork: probado en la VM (labwc 0.8.3) el 2026-12-11; la prueba 8 (menú del fondo que se abría en su posición anterior tras cerrarlo con un clic fuera) dio lugar al 0005. Pendiente: repetirla en la VM con el 0005.
 
 - Verificación completa del 2026-12-10 en docs/04-verificacion-parches-fltk.md del repo ede (escalado, ASan, ciclos de capa, weston, closed, menús).
 
