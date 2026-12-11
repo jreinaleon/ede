@@ -14,5 +14,5 @@ Documentos:
 - `docs/05-vms-referencia.md`: VM de referencia con EDE 1.2 y EDE 2.1 originales (X11), cómo se compilan (`tools/legacy/`) y qué se puede reutilizar.
 
 Pendiente tras la división:
-- `tools/make-deb.sh`: montar el paquete compilando los repos (como `build-all.sh`) en un prefijo privado en lugar del árbol único.
+- `tools/make-deb.sh`: montar el paquete compilando los repos (como `build-all.sh`) en un prefijo privado en lugar del árbol único. Incluye la FLTK parcheada de `ede-fltk`, compilada al generar el paquete, en `/opt/ede/lib` con RPATH (decisión 2026-12-11; ver `docs/STATUS.md`).
 - Retirar `tools/build-ede.sh` (sustituido por `build-all.sh`; hoy solo da la lista de dependencias).
