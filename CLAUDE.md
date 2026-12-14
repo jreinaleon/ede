@@ -11,6 +11,7 @@ Documentos:
 - `docs/02-catalogo-aplicaciones.md`: aplicaciones previstas (KDE/GNOME → EDE), prioridades y código recuperable del EDE original.
 - `docs/03-orden-pruebas.md`: orden de las pruebas en la VM (los casos están en cada `CLAUDE.md`).
 - `docs/04-verificacion-parches-fltk.md`: verificación de los parches Wayland de FLTK y lo pendiente en la VM.
+- `docs/05-vms-referencia.md`: VM de referencia con EDE 1.2 y EDE 2.1 originales (X11), cómo se compilan (`tools/legacy/`) y qué se puede reutilizar.
 
 Pendiente tras la división:
 - `tools/make-deb.sh`: montar el paquete compilando los repos (como `build-all.sh`) en un prefijo privado en lugar del árbol único.

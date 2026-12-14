@@ -88,6 +88,7 @@ El historial completo de EDE antes de git está en **`github.com/edeproject/svn`
 
 - **`efiler`** → base del gestor de archivos `efiler` (n.º 2), repo `jreinaleon/efiler` (creado el 2026-12-11 con su historial). Unas 250 KB de C++ (Vedran Ljubovic, 2006–2008; casi sin cambios desde 2009): `EDE_FileIconView`, `EDE_FileDetailsView`, `EDE_DirTree`, `EDE_Browser`, `OpenWith`, `Properties`, `fileops`, `filesystem`, `mailcap`. Está hecho sobre **FLTK 1.x y edelib**; hay que quitar lo de X11 (`X11/xpm.h`, `FL/x.H` para el icono) y adaptar lo que use partes de edelib ya retiradas. Se conservan los copyright originales.
 - **`themes-1.x`** → base de `ede-themes` (n.º 49), repo `jreinaleon/ede-themes` (creado el 2026-12-11 con su historial). 19 temas de decoración de ventanas (barra de título y botones con XPM y un `.theme`): EdeAirlock, EdeBox, EdeDetroit, EdeOpus3, EdeOpusBlue, EdeSmoke, WrongCrack, brux, classic, classic2, eflat, eflat-dark, google, microGUI, oOX, stx, xp, entre otros. labwc acepta botones XPM/PNG en sus temas, así que se pueden convertir. Elegibles desde `ede-appearance` (n.º 23).
+- **`ede-1.x`** (EDE 1.2 sobre eFLTK) → modelo de interfaz para reescribir utilidades y cuadros de configuración (editor del menú, búsqueda de archivos, pantalla, mezclador, atajos…); el código no se porta tal cual porque eFLTK deriva de FLTK 2. Se compila y se prueba en una VM de referencia: ver `05-vms-referencia.md`.
 
 ## Externas (no se reimplementan)
 
