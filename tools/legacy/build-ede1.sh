@@ -115,7 +115,7 @@ EOF
 sed -i -e 's/CARD32 strut\[4\]/long strut[4]/' \
 	-e 's/(unsigned char \*)&strut, sizeof(CARD32)\*4)/(unsigned char *)\&strut, 4)/' \
 	-e 's/CARD32 \*val = (CARD32 \*)/long *val = (long *)/' src/core/Fl_WM.cpp
-! grep -n 'CARD32' src/core/Fl_WM.cpp | grep -v '#include'
+if grep -n 'CARD32' src/core/Fl_WM.cpp | grep -v '#include'; then exit 1; fi
 
 autoconf
 ./configure --prefix="$PREFIX" --disable-mysql --disable-unixODBC \

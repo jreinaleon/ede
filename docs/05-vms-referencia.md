@@ -33,5 +33,17 @@ Avisos normales: `AC_TRY_LINK`… obsoletos al ejecutar `autoconf`; «Cannot fin
 - **Sirve como modelo de interfaz y de funciones** para reescribir con FLTK 1.4 y edelib. Utilidades que EDE 2.1 ya no tenía y que encajan con el catálogo (`02-catalogo-aplicaciones.md`): `emenueditor` → 19 (editor del menú), `efinder` → 22 (búsqueda de archivos), `edisplayconf` → 8 (pantallas), `evolume` → 7 (mezclador), `einstaller` → 20 (software); y `ekeyconf`, `esvrconf`, `ewmconf`, `eiconsconf`, `epanelconf` como referencia para los cuadros de `ede-conf`.
 - ⬜ Revisar cada cuadro en la VM (capturas y notas) y anotar en el catálogo qué se toma de cada uno.
 
-## EDE 2.1 (2009–2014) 🔶
-Script en preparación: `build-ede21.sh` (ramas `master` de `ede-core` y `ede`, que conservan Jam, autotools y los arreglos para GCC 13; FLTK 1.3 de Debian; pekwm). Probado en la nube con GCC 14: compila e instala; evoke, pekwm, escritorio y panel arrancan con `dbus-launch`. Solo falla el manual HTML (asciidoc de Python 2), que se omite. ⬜ Probarlo en la VM y añadirlo a `tools/legacy/` cuando funcione.
+## EDE 2.1 (2009–2014) ✅
+VM aparte (decisión de Jose: no mezclar): **`debian-ede21`**, igual que la de EDE 1, con SSH por `ssh -p 2224 jose@127.0.0.1` (reenvío NAT 127.0.0.1:2224 → 22). Si `ssh` da «kex_exchange_identification: Connection reset», la regla de reenvío está mal (puerto invitado distinto de 22).
+
+Script: **`tools/legacy/build-ede21.sh [--deps]`**. Compila las ramas `master` de `ede-core` (edelib 2.1) y `ede`: el 2.1 original más los arreglos para GCC 13/C++23 y los de los bloques 1 y 2 (tests, desbordamientos, inyección en `ede-timedate`, `write`/`dup`/`chdir`, y 2.7/2.8 de pekwm). Ninguno cambia la interfaz; con el 2.7 pekwm carga las texturas como debía. Para el 2.1 exacto se compilaría desde `3576746` (`ede-core`) y `255d1d8` (`ede`); Jose prefirió `master`. Usa Jam (sin `-j`), FLTK 1.3 de Debian y pekwm; instala en `~/ede-legacy/ede21`.
+
+Arreglos del script:
+1. Los `configure` de edelib y de EDE solo aceptan FLTK 1.3.0–1.3.9 (patrón `"1.3."[0123456789]`); Debian 13 trae la **1.3.11**. Se parchea el patrón antes de ejecutarlos.
+2. El manual HTML necesita asciidoc de Python 2 y falla; se compila todo lo demás y `jam -q install` falla igualmente si falta algún programa.
+3. El instalador copia iconos a `~/Desktop`: se instala con un `HOME` temporal.
+
+Sesión: `sudo apt install -y xorg xinit xterm dbus-x11` y `~/.xinitrc` con `exec dbus-launch --exit-with-session ~/ede-legacy/ede21/bin/startede` (evoke necesita bus de sesión); `startx` desde la consola. Probado en la VM el 2026-12-14 (Jose: «carga bien»).
+
+## Pendiente
+- ⬜ Revisar los cuadros de configuración y utilidades de EDE 1.2 y EDE 2.1 en las dos VM (capturas y notas) y anotar en el catálogo qué se toma de cada uno.
