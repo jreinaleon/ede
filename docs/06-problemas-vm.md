@@ -12,13 +12,13 @@ Leyenda: ❌ falla · 💡 mejora pedida · ✅ funciona · ❓ por aclarar · �
 2. ❌ **Cuadros de diálogo y calculadora maximizables**: al maximizar queda una gran zona vacía. No deberían poder maximizarse.
    - 🔍 En Wayland, una ventana FLTK sin `resizable()` no impide que labwc la maximice. `ede-calc` no llama a `size_range()`. Arreglo probable: `size_range(w, h, w, h)` (mínimo = máximo), que se traduce en el tamaño mínimo y máximo de xdg-toplevel.
    - Revisar todos los programas con ventana de tamaño fijo (`ede-calc`, cuadros de `ede-desktop`, los `*-conf`, `ede-dialog`, `ede-about`…). Candidato a norma en `00-directrices.md`.
-3. 💡 **Hace falta un gestor de archivos mínimo** (o un programa de prueba) para comprobar las opciones que se van probando (carpetas, lanzadores, abrir con…). Adelanta `efiler` (n.º 2 del catálogo) o, mientras tanto, un programa de prueba sencillo.
+3. 💡 **Hace falta un gestor de archivos sencillo** para comprobar las opciones que se van probando (carpetas, lanzadores, abrir con…). Decisión de Jose (2026-12-15): se adelanta `efiler` (n.º 2 del catálogo), empezando por el port del original.
 
 ## `ede-desktop`
 
 4. ❌ **Create launcher: el cuadro se congela al pulsar el icono para cambiarlo.** Después, al abrir el menú del panel, el escritorio se queda solo con el fondo y desaparecen los iconos. El resto del cuadro funciona.
    - 🔍 El botón abre `edelib::IconChooser` (`IconDialog.cpp`) dentro del propio proceso `ede-desktop`; si se bloquea, se bloquea también el escritorio.
-   - ❓ Jose espera que ese botón abra «algún tipo de navegación» (selector de iconos o de archivos). Por aclarar.
+   - Decisión de Jose (2026-12-15): ese botón debe abrir un **selector de iconos**. El EDE original tenía uno, pero el diseño queda libre: se puede hacer uno nuevo como mejor encaje.
 5. ❌ **Create folder**: pulsar Intro al terminar de escribir el nombre no crea la carpeta ni cierra el cuadro.
 6. ✅ Arrange icons.
 7. 💡 Como en Cinnamon: **tamaño de los iconos**, **criterios de orden** (nombre, tipo, fecha…), **orientación** de la colocación y **activar o desactivar la ordenación automática**.
