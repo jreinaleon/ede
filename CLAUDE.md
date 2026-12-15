@@ -9,7 +9,7 @@ el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
 
 ## Depende de
 
-- ede-core (edelib y reglas CMake: find_package(ede-core 3.0))
+- ede-core ≥ 3.1 (edelib y reglas CMake; `single_instance()`)
 - ede-desktop
 
 ## Compilar
@@ -21,6 +21,10 @@ cmake --build build && cmake --install build
 
 Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede-work/install`, en el paquete `/opt/ede`).
 
+## Especificación
+
+- **Instancia única** (`edelib::single_instance`): un segundo arranque (Background o Icons settings del escritorio con el cuadro abierto) no abre otra ventana; pasa su argumento al abierto, que cambia a esa pestaña (`--desktop`, `--icons`, `--icons-behaviour`), y labwc pone delante el abierto.
+
 ## Pendiente
 
 - Escribe label_font/label_fontsize obsoletas: pasar a label_fontname.
@@ -28,6 +32,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 ## Pruebas en la VM
 
 - ⬜ Opciones de iconos (el fondo ya está probado).
+- ⬜ Instancia única (doc 06, puntos 1 y 12): Background y luego Icons settings abren un solo cuadro, que pasa a la pestaña Icons y se pone delante (también minimizado).
 
 ## Normas
 

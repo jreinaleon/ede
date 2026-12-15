@@ -43,6 +43,7 @@
 #include <edelib/Directory.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/Ede.h>
+#include <edelib/SingleInstance.h>
 
 #define EDE_DESKTOP_CONFIG "ede-desktop"
 
@@ -353,22 +354,37 @@ void load_settings(void) {
 	icon_font_txt->value(Fl::get_font_name((Fl_Font)icon_font, 0));
 }
 
+/* tab asked for on the command line: 1 background, 2 icons, 3 icons behaviour; 0 if none */
+static int group_from_args(int argc, const char *const *argv) {
+	if(argc < 1) return 0;
+	if(strcmp(argv[0], "--desktop") == 0)         return 1;
+	if(strcmp(argv[0], "--icons") == 0)           return 2;
+	if(strcmp(argv[0], "--icons-behaviour") == 0) return 3;
+	return 0;
+}
+
+static Fl_Tabs  *tabs;
+static Fl_Group *groups[3];
+
+/* another start while open (Background or Icons settings again): show the tab it asked for */
+static void another_instance_cb(int argc, const char *const *argv, void*) {
+	int g = group_from_args(argc, argv);
+	if(g > 0) tabs->value(groups[g - 1]);
+}
+
 int main(int argc, char** argv) {
-	int show_group = 1;
-	if(argc > 1) {
-		if(strcmp(argv[1], "--desktop") == 0)
-			show_group = 1;
-		else if(strcmp(argv[1], "--icons") == 0)
-			show_group = 2;
-		else if(strcmp(argv[1], "--icons-behaviour") == 0)
-			show_group = 3;
-	}
+	/* one dialog at a time; a later start raises this one and selects its tab here */
+	if(!edelib::single_instance("ede-desktop-conf", argc, argv))
+		return 0;
+
+	int show_group = group_from_args(argc - 1, argv + 1);
+	if(show_group == 0) show_group = 1;
 
 	EDE_APPLICATION("ede-desktop-conf");
 
 	edelib::Window* win = new edelib::Window(550, 285, _("Desktop options"), edelib::WIN_INIT_IMAGES);
 	win->begin();
-		Fl_Tabs* tabs = new Fl_Tabs(10, 10, 530, 230);
+		tabs = new Fl_Tabs(10, 10, 530, 230);
 		tabs->begin();
 
 			Fl_Group* g1 = new Fl_Group(20, 30, 510, 200, _("Background"));
@@ -467,6 +483,9 @@ int main(int argc, char** argv) {
 				engage_with_one_click->down_box(FL_DOWN_BOX);
 			g3->end();
 		tabs->end();
+		groups[0] = g1;
+		groups[1] = g2;
+		groups[2] = g3;
 
 		/* Fl_Button* ok = new Fl_Button(260, 250, 90, 25, _("&OK"));
 		ok->callback(ok_cb, win); */
@@ -476,6 +495,7 @@ int main(int argc, char** argv) {
 		cancel->callback(close_cb, win);
 	win->end();
 	load_settings();
+	edelib::single_instance_callback(another_instance_cb);
 	edelib::window_center_on_screen(win);
 	win->show(argc, argv);
 	return Fl::run();
