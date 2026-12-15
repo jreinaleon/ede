@@ -40,6 +40,7 @@
 #include <edelib/MessageBox.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/LabwcSession.h>
+#include <edelib/SingleInstance.h>
 
 /* they should match names in the keyboard layout applet */
 #define CONFIG_NAME      "ede-keyboard"
@@ -150,6 +151,10 @@ static void apply_layout(const std::string &layout, const std::string &previous)
 int main(int argc, char **argv) {
 	/* labwc loads its environment file at startup: nothing to apply (kept for old scripts) */
 	if(argc > 1 && strcmp(argv[1], "--apply") == 0)
+		return 0;
+
+	/* one dialog at a time: each click on the panel flag starts this program */
+	if(!edelib::single_instance("ede-keyboard-conf", argc, argv))
 		return 0;
 
 	EDE_APPLICATION("ede-keyboard-conf");

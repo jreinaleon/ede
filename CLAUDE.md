@@ -9,7 +9,7 @@ el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
 
 ## Depende de
 
-- ede-core (edelib y reglas CMake: find_package(ede-core 3.0))
+- ede-core ≥ 3.1 (edelib y reglas CMake; `single_instance()`)
 - ede-session
 
 ## Compilar
@@ -24,10 +24,12 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 ## Especificación
 
 - Lee las distribuciones de evdev.lst (xkb-data).
+- **Instancia única** (`edelib::single_instance`): cada clic en la bandera del panel arranca el programa; si ya está abierto, no abre otro y labwc pone delante el abierto.
 
 ## Pruebas en la VM
 
 - ⬜ Cambiar la distribución; la bandera del panel y labwc la siguen.
+- ⬜ Instancia única (doc 06, puntos 1 y 13): varios clics en la bandera abren un solo cuadro, que se pone delante (también minimizado).
 
 ## Normas
 
