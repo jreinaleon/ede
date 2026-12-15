@@ -25,7 +25,7 @@ Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 me
    - **Causa confirmada:** el tema es Papirus, con unos 19 000 SVG de 64×64; `icon_chooser()` los decodificaba todos antes de mostrar la ventana, dentro de un bucle modal del propio escritorio, y los dejaba en la caché de imágenes.
    - **Hecho:** selector nuevo no modal (`IconPicker.cpp`): lista solo los nombres y decodifica cada icono al hacerse visible, poco a poco; categorías, búsqueda, teclado, doble clic y Browse. El cuadro del lanzador deja de ser modal (el escritorio sigue respondiendo), es uno solo a la vez, de tamaño fijo, e Intro confirma. Arreglado de paso: el menú del escritorio y el de los iconos se abrían mal con un cuadro del escritorio abierto.
 5. 🔧 **Create folder**: pulsar Intro al terminar de escribir el nombre no crea la carpeta ni cierra el cuadro.
-   - Causa: en `edelib::input()` el OK era un botón normal. Arreglado en `ede-core` (OK como `Fl_Return_Button`, también en `password()`), commit local `4a18f59` en la rama `claude/messagebox-enter-fixed-size`, **pendiente de subir**. Probado en la nube.
+   - Causa: en `edelib::input()` el OK era un botón normal. Arreglado en `ede-core` (OK como `Fl_Return_Button`, también en `password()`), commit `4a18f59` en la rama `claude/messagebox-enter-fixed-size`. Probado en la nube.
 6. ✅ Arrange icons.
 7. 💡 Como en Cinnamon: **tamaño de los iconos**, **criterios de orden** (nombre, tipo, fecha…), **orientación** de la colocación y **activar o desactivar la ordenación automática**.
 
