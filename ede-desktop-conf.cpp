@@ -366,10 +366,14 @@ static int group_from_args(int argc, const char *const *argv) {
 static Fl_Tabs  *tabs;
 static Fl_Group *groups[3];
 
-/* another start while open (Background or Icons settings again): show the tab it asked for */
+/*
+ * another start while open: show the tab it asked for. Without an argument (Background on
+ * the desktop menu) that is Background, as when the dialog starts.
+ */
 static void another_instance_cb(int argc, const char *const *argv, void*) {
 	int g = group_from_args(argc, argv);
-	if(g > 0) tabs->value(groups[g - 1]);
+	if(g == 0) g = 1;
+	tabs->value(groups[g - 1]);
 }
 
 int main(int argc, char** argv) {

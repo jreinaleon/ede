@@ -23,7 +23,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Especificación
 
-- **Instancia única** (`edelib::single_instance`): un segundo arranque (Background o Icons settings del escritorio con el cuadro abierto) no abre otra ventana; pasa su argumento al abierto, que cambia a esa pestaña (`--desktop`, `--icons`, `--icons-behaviour`), y labwc pone delante el abierto.
+- **Instancia única** (`edelib::single_instance`): un segundo arranque (Background o Icons settings del escritorio con el cuadro abierto) no abre otra ventana; pasa su argumento al abierto, que cambia a esa pestaña (`--desktop` o sin argumento, como Background del menú del escritorio: Background; `--icons`; `--icons-behaviour`), y labwc pone delante el abierto.
 
 ## Pendiente
 
