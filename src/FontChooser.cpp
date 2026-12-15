@@ -295,8 +295,8 @@ int font_chooser(const char* name, const char* family, int& retsize, const char*
 	while(win->shown())
 		Fl::wait();
 
-	if(retsize)
-		retsize = picked_size;
+	/* retsize is a reference: always set it (testing it read the caller's old value) */
+	retsize = picked_size;
 
 	delete font_cache;
 	return picked_font;
