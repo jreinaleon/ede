@@ -25,13 +25,15 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 - **Instancia única** (`edelib::single_instance`): un segundo arranque (Background o Icons settings del escritorio con el cuadro abierto) no abre otra ventana; pasa su argumento al abierto, que cambia a esa pestaña (`--desktop` o sin argumento, como Background del menú del escritorio: Background; `--icons`; `--icons-behaviour`), y labwc pone delante el abierto.
 
+- Fuente de la etiqueta: se guarda como `label_fontname` («cara tamaño», p. ej. `Bitter Bold 18`), que es lo que lee `ede-desktop`, y se vuelve a leer con `font_cache_find()`; el campo muestra cara y tamaño. Ya no escribe `label_font`/`label_fontsize` (números de fuente que solo valen en el proceso que listó las fuentes).
+
 ## Pendiente
 
-- Escribe label_font/label_fontsize obsoletas: pasar a label_fontname.
+- Opciones de iconos como en Cinnamon (doc 06, punto 7).
 
 ## Pruebas en la VM
 
-- ⬜ Opciones de iconos (el fondo ya está probado).
+- ⬜ Opciones de iconos (doc 06, puntos 8–10; probado en la nube): fuente y tamaño se aplican al momento y se conservan al reabrir; ancho de etiqueta; un clic.
 - ✅ Instancia única (doc 06, puntos 1 y 12; VM 2026-12-15): Background e Icons settings abren un solo cuadro, que cambia de pestaña y se pone delante con el foco.
 
 ## Normas

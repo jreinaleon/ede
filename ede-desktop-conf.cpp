@@ -40,6 +40,7 @@
 #include <edelib/Debug.h>
 #include <edelib/Util.h>
 #include <edelib/FontChooser.h>
+#include <edelib/FontCache.h>
 #include <edelib/Directory.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/Ede.h>
@@ -263,8 +264,16 @@ void apply_cb(Fl_Widget*, void* w) {
 
 	conf.set("Icons", "label_background", (int)icon_background_color->color());
 	conf.set("Icons", "label_foreground", (int)icon_label_color->color());
-	conf.set("Icons", "label_font",       icon_font);
-	conf.set("Icons", "label_fontsize",   icon_font_size);
+	/*
+	 * By name ("face size"), as ede-desktop reads it: a font number is only valid in the
+	 * process that listed the fonts, so the old label_font/label_fontsize were ignored.
+	 */
+	const char *font_name = Fl::get_font_name((Fl_Font)icon_font, 0);
+	if(font_name) {
+		char buf[128];
+		snprintf(buf, sizeof(buf), "%s %i", font_name, icon_font_size);
+		conf.set("Icons", "label_fontname", buf);
+	}
 	conf.set("Icons", "label_maxwidth",   icon_label_width->value());
 	conf.set("Icons", "label_transparent", !icon_show_background_color->value());
 	conf.set("Icons", "label_visible", icon_show_label->value());
@@ -282,19 +291,25 @@ void ok_cb(Fl_Widget*, void* w) {
 	win->hide();
 }
 
-void browse_fonts_cb(Fl_Widget*, void* w) {
-	Fl_Input* in = (Fl_Input*)w;
-	int retsz;
+/* the font as "face size", so the size chosen is visible too */
+static void show_font(void) {
+	char buf[128];
+	const char *name = Fl::get_font_name((Fl_Font)icon_font, 0);
+	snprintf(buf, sizeof(buf), "%s %i", name ? name : "", icon_font_size);
+	icon_font_txt->value(buf);
+}
+
+void browse_fonts_cb(Fl_Widget*, void*) {
+	int retsz = icon_font_size;
 	const char* font_name = Fl::get_font_name((Fl_Font)icon_font, 0);
 	int font = edelib::font_chooser(_("Choose font"), "iso8859-2", retsz, font_name, icon_font_size);
 	if(font == -1)
 		return;
-
-	font_name = Fl::get_font_name((Fl_Font)font, 0);
-	in->value(font_name);
+	if(retsz <= 0) retsz = icon_font_size;
 
 	icon_font = font;
 	icon_font_size = retsz;
+	show_font();
 }
 
 void load_settings(void) {
@@ -307,6 +322,10 @@ void load_settings(void) {
 	int i_show_label = 1;
 	int i_label_width = 55;
 	bool one_click = false;
+
+	/* as ede-desktop when nothing is set */
+	icon_font = FL_HELVETICA;
+	icon_font_size = 12;
 
 	edelib::Resource conf;
 	char wpath[256];
@@ -324,8 +343,11 @@ void load_settings(void) {
 
 		conf.get("Icons", "label_background", i_background_color, i_background_color);
 		conf.get("Icons", "label_foreground", i_label_color, i_label_color);
-		conf.get("Icons", "label_font", icon_font, 1);
-		conf.get("Icons", "label_fontsize",   icon_font_size, 12);
+		char fbuf[128];
+		Fl_Font f;
+		if(conf.get("Icons", "label_fontname", fbuf, sizeof(fbuf)) &&
+		   edelib::font_cache_find(fbuf, f, icon_font_size))
+			icon_font = f;
 		conf.get("Icons", "label_maxwidth",   i_label_width, i_label_width);
 		conf.get("Icons", "label_transparent",i_show_background_color, i_show_background_color);
 		conf.get("Icons", "label_visible",    i_show_label, i_show_label);
@@ -349,9 +371,7 @@ void load_settings(void) {
 	icon_label_width->value(i_label_width);
 	engage_with_one_click->value(one_click);
 
-	//printf("%i %s\n", icon_font, Fl::get_font_name((Fl_Font)icon_font, 0));
-
-	icon_font_txt->value(Fl::get_font_name((Fl_Font)icon_font, 0));
+	show_font();
 }
 
 /* tab asked for on the command line: 1 background, 2 icons, 3 icons behaviour; 0 if none */
