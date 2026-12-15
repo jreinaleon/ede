@@ -27,6 +27,9 @@
 #include <limits.h>
 #include <stdlib.h>
 
+#include <errno.h>
+#include <unistd.h>
+#include <stdio.h>
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
 #include <FL/platform.H>
@@ -319,6 +322,15 @@ void Desktop::read_config(void) {
 
 	icon_opts->sanitize_font();
 
+	/*
+	 * The icons keep the label font, size and box measured with the old options: measure
+	 * them again, or a new font, size or label width shows only on icons created later.
+	 */
+	for(int i = 0; i < children(); i++) {
+		if(NOT_SELECTABLE(child(i))) continue;
+		((DesktopIcon*)child(i))->update_label_font_and_size();
+	}
+
 	/* doing this will redraw _all_ children, and they will in turn read modified 'icon_opts' */
 	if(visible()) redraw();
 }
@@ -461,17 +473,56 @@ bool Desktop::remove_icon(DesktopIcon *di, bool real_delete) {
 	return ret;
 }
 
+/*
+ * A launcher (.desktop) keeps its file and gets a new Name (for the current language); a
+ * folder is renamed on disk, and its saved position moves with it. Errors are shown here.
+ */
 bool Desktop::rename_icon(DesktopIcon *di, const char *name) {
+	E_RETURN_VAL_IF_FAIL(name != NULL && *name, false);
+
+	if(di->get_icon_type() == DESKTOP_ICON_TYPE_NORMAL) {
+		DesktopFile df;
+		if(!df.load(di->get_path())) {
+			alert(_("Unable to read '%s'"), di->get_path());
+			return false;
+		}
+
+		df.set_name(name);
+		if(!df.save(di->get_path())) {
+			alert(_("Unable to rename this icon. Please check if you have enough permissions to do so"));
+			return false;
+		}
+	} else {
+		if(strchr(name, E_DIR_SEPARATOR) || strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
+			alert(_("The name '%s' is not valid for a folder"), name);
+			return false;
+		}
+
+		std::string to = desktop_path();
+		to += E_DIR_SEPARATOR;
+		to += name;
+
+		/* rename() would replace an empty folder or a file of that name */
+		if(access(to.c_str(), F_OK) == 0) {
+			alert(_("'%s' already exists on the desktop"), name);
+			return false;
+		}
+
+		if(rename(di->get_path(), to.c_str()) != 0) {
+			alert(_("Unable to rename '%s': %s"), di->label(), strerror(errno));
+			return false;
+		}
+
+		di->set_path(to.c_str());
+	}
+
 	di->copy_label(name);
 	di->update_label_font_and_size();
-	di->fast_redraw();
-	
-	/* open file and try to change the name */
-	DesktopFile df;
-	E_RETURN_VAL_IF_FAIL(df.load(di->get_path()) == true, false);
-	
-	df.set_name(name);
-	return df.save(di->get_path());
+	redraw();
+
+	/* positions are saved by file name: the folder keeps its place under the new one */
+	save_icons_positions();
+	return true;
 }
 
 void Desktop::edit_icon(DesktopIcon *di) { 

@@ -61,12 +61,16 @@ EDELIB_NS_USING(ICON_SIZE_HUGE)
 
 static void open_cb(Fl_Widget*, void* d);
 static void edit_cb(Fl_Widget*, void* d);
+static void rename_cb(Fl_Widget*, void* d);
 static void delete_cb(Fl_Widget*, void* d);
 
+enum { MENU_OPEN, MENU_EDIT, MENU_RENAME, MENU_DELETE };
+
 static MenuItem icon_menu[] = {
-	{_("&Open"),   0, open_cb, 0},
-	{_("&Edit"),   0, edit_cb, 0},
-	{_("&Delete"), 0, delete_cb, 0},
+	{_("&Open"),      0, open_cb, 0},
+	{_("&Edit"),      0, edit_cb, 0},
+	{_("&Rename..."), 0, rename_cb, 0},
+	{_("&Delete"),    0, delete_cb, 0},
 	{0}
 };
 
@@ -90,18 +94,16 @@ static void edit_cb(Fl_Widget*, void* d) {
 	((Desktop*)di->parent())->edit_icon(di);
 }
 
-# if 0
 static void rename_cb(Fl_Widget*, void* d) {
 	DesktopIcon *di = (DesktopIcon*)d;
 
-	const char *new_name = input(_("Change desktop icon name to:"), di->label());
-	if(new_name) {
-		bool saved = ((Desktop*)di->parent())->rename_icon(di, new_name);
-		if(!saved)
-			alert(_("Unable to rename this icon. Please check if you have enough permissions to do so"));
-	}
+	const char *new_name = input(_("New name:"), di->label());
+	if(!new_name || !*new_name || strcmp(new_name, di->label()) == 0) return;
+
+	/* the dialog may have run for a while: copy the name before the next one */
+	std::string name = new_name;
+	((Desktop*)di->parent())->rename_icon(di, name.c_str());
 }
-#endif
 
 static void delete_cb(Fl_Widget*, void* d) {
 	DesktopIcon *di = (DesktopIcon*)d;
@@ -123,7 +125,7 @@ DesktopIcon::DesktopIcon(const char *l, int W, int H) : Fl_Widget(1, 1, W, H, l)
 	lwidth = lheight = 0;
 	focused = false;
 
-	icon_menu[2].image((Fl_Image*)IconLoader::get("edit-delete", ICON_SIZE_TINY));
+	icon_menu[MENU_DELETE].image((Fl_Image*)IconLoader::get("edit-delete", ICON_SIZE_TINY));
 }
 
 DesktopIcon::~DesktopIcon() {
@@ -338,6 +340,10 @@ int DesktopIcon::handle(int event) {
 				 * desktop while the menu is open, so FLTK attaches the menu to the desktop
 				 * surface and not to an open dialog (the window focused last).
 				 */
+				/* only launchers (.desktop files) have something to edit */
+				if(icon_type == DESKTOP_ICON_TYPE_NORMAL) icon_menu[MENU_EDIT].activate();
+				else icon_menu[MENU_EDIT].deactivate();
+
 				Fl_Group *desk = parent();
 				if(desk) desk->add(imenu.get());
 				const MenuItem *m = imenu->menu()->popup(Fl::event_x(), Fl::event_y(), 0, 0, imenu.get());
@@ -349,10 +355,22 @@ int DesktopIcon::handle(int event) {
 			}
 			return 1;
 
-		case FL_RELEASE:
-			if(Fl::event_clicks() > 0 && !path.empty())
+		case FL_RELEASE: {
+			/*
+			 * Double click opens; with "Engage with just one click", a plain click does (not
+			 * after dragging the icon, which is not a click, nor with Shift, which selects).
+			 */
+			if(Fl::event_button() != 1 || path.empty()) return 1;
+			bool shift = Fl::event_state(FL_SHIFT) != 0;
+			bool open = (opts && opts->one_click_exec) ? (Fl::event_is_click() && !shift)
+			                                           : Fl::event_clicks() > 0;
+			if(open) {
+				/* the second click of a double click must not open it twice */
+				Fl::event_clicks(0);
 				run_async("ede-launch %s", path.c_str());
+			}
 			return 1;
+		}
 
 		case FL_DND_ENTER:
 		case FL_DND_DRAG:

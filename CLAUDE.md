@@ -29,6 +29,8 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 - SIGTERM: el manejador solo escribe en un self-pipe; el cierre se hace en el bucle principal.
 - Cuadros (Create/Edit launcher y selector de iconos) **no modales**: el escritorio sigue respondiendo con ellos abiertos. Un solo cuadro de lanzador a la vez: si está abierto, pedirlo otra vez (Create launcher o Edit) lo pone delante donde esté, con lo escrito, también si está minimizado, y al selector de iconos encima (`edelib::toplevel_raise`, por app_id y título). Los menús del escritorio y de los iconos se anclan a la capa del escritorio pasando su botón a `popup()`; sin él, FLTK los cuelga de la última ventana enfocada (un cuadro abierto) y se cierran solos. Solo los `DesktopIcon` son seleccionables (`dynamic_cast`), porque edelib añade un botón oculto al escritorio mientras hay un menú abierto.
 - **Selector de iconos** (`IconPicker.cpp`, sustituye a `edelib::icon_chooser`, que decodificaba los ~19 000 SVG de 64×64 de Papirus antes de mostrarse, en un bucle modal: congelaba el escritorio y dejaba las imágenes en la caché). Ahora solo se listan los nombres del tema; cada icono se decodifica al hacerse visible, desde un idle de 15 ms como máximo, escalado a 48 px, y se suelta la imagen grande. Categorías por el directorio (apps, places, devices, mimetypes…), búsqueda mientras se escribe, teclado (flechas, RePág/AvPág, Inicio/Fin, Intro) y doble clic; Browse con `Fl_File_Chooser` y callback (sin bucle anidado). Devuelve el nombre del tema o la ruta del fichero. Se crea la primera vez y se reutiliza.
+- Opciones de iconos: al recibir la configuración nueva (`ede-desktop-conf`) se vuelven a medir las etiquetas de todos los iconos, así que fuente, tamaño y ancho se aplican al momento. «Engage with just one click» (`one_click_exec`): un clic con el botón izquierdo abre el icono (no tras arrastrarlo ni con Mayús); sin la opción, doble clic.
+- Menú de un icono: Open, Edit (solo lanzadores), Rename... y Delete. Rename: un lanzador cambia su Name (del idioma actual) y conserva el fichero; una carpeta se renombra en disco (no si el nombre ya existe o lleva «/») y conserva su posición.
 - Create launcher: títulos «Create launcher» y «Edit launcher», como las entradas del menú; icono por defecto `application-x-executable` (el estándar de freedesktop, con Papirus un engranaje) y, si no está, `empty` del tema de EDE (un documento en blanco, que parecía «sin icono»); si no hay ninguno, el botón dice «Choose icon...» y se guarda igual. Tamaño fijo con `size_range(w, h, w, h)` e Intro en un campo confirma (OK es `Fl_Return_Button`).
 
 ## Pendiente
@@ -38,7 +40,6 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 - Con un cuadro modal de edelib abierto (`ask`, `input`, `alert`: bucle anidado), SIGTERM no cierra el escritorio hasta que se cierra el cuadro (el self-pipe solo se atiende en el bucle principal).
 - Opcional: llevar el selector a edelib (sustituir `IconChooser`) si otro componente lo necesita.
 - fix_position(): no tapar los iconos con el panel (zona del panel y etiqueta) y devolverlos a su sitio cuando el área vuelve a crecer.
-- ede-desktop-conf escribe claves obsoletas label_font/label_fontsize.
 - Fondo en multimonitor y HiDPI.
 
 ## Cómo probar
@@ -52,7 +53,8 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 - ⬜ Que el lanzador creado funcione.
 - ✅ Selector de iconos (doc 06, punto 4; VM 2026-12-15; probado también en la nube, labwc 0.7.1 + Papirus, con ASan/UBSan): se abre en menos de medio segundo; búsqueda, categorías, «All icons», teclado, doble clic y Browse; el menú del escritorio y el de un icono funcionan con el cuadro y el selector abiertos; con el cuadro abierto, Create launcher o Edit lo ponen delante donde está, con lo escrito (también minimizado).
 - ✅ Create folder con Intro (doc 06, punto 5; VM 2026-12-15; arreglo en ede-core, `input()` con OK `Fl_Return_Button`).
-- ⬜ Create folder, Arrange icons, Icons settings; renombrar y borrar iconos.
+- ⬜ Renombrar (lanzador y carpeta), un clic, fuente, tamaño y ancho de etiqueta (doc 06, puntos 8–10 y 17; probado en la nube).
+- ⬜ Arrange icons, borrar iconos.
 - ⬜ Icono del lanzador «Calculator»: su icono y no el genérico.
 
 ## Normas
