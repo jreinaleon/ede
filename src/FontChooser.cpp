@@ -32,6 +32,11 @@
 
 #include <edelib/FontChooser.h>
 #include <edelib/FontCache.h>
+
+#include <algorithm>
+#include <string>
+#include <ctype.h>
+#include <string.h>
 #include <edelib/Nls.h>
 #include <edelib/Debug.h>
 #include <edelib/Missing.h>
@@ -229,6 +234,50 @@ static void font_cb(Fl_Widget*, long) {
 	style_cb(0, 0);
 }
 
+/*
+ * Select the font given as FLTK names it ("Bitter Bold"): the face in the font list and
+ * the style in the style list. The first font when it is not found.
+ */
+static void select_default_font(const char *name) {
+	std::string face = name ? name : "", style = "Regular";
+	std::transform(face.begin(), face.end(), face.begin(), [](unsigned char c) { return (char)tolower(c); });
+
+	static const char *const styles[][2] = {
+		{ " bold italic", "Bold Italic" }, { " bold", "Bold" }, { " italic", "Italic" }, { " regular", "Regular" }
+	};
+	for(const auto &st : styles) {
+		size_t len = strlen(st[0]);
+		if(face.size() > len && face.compare(face.size() - len, len, st[0]) == 0) {
+			face.erase(face.size() - len);
+			style = st[1];
+			break;
+		}
+	}
+
+	int pos = 1;
+	for(int i = 1; i <= font_browser->size(); i++) {
+		if(face == font_browser->text(i)) {
+			pos = i;
+			break;
+		}
+	}
+	font_browser->value(pos);
+	font_browser->middleline(pos);
+
+	/* fills the styles and selects the first one */
+	font_cb(0, 0);
+
+	for(int i = 1; i <= style_browser->size(); i++) {
+		if(style == style_browser->text(i)) {
+			style_browser->value(i);
+			style_cb(0, 0);
+			break;
+		}
+	}
+
+	if(size_browser->value()) size_browser->middleline(size_browser->value());
+}
+
 static void load_font(const char *n, FontInfo *fi, void *data) {
 	if(fi->type == 0)
 		font_browser->add(n);
@@ -283,12 +332,11 @@ int font_chooser(const char* name, const char* family, int& retsize, const char*
 		/* sanity checks; should never happen */
 		//E_ASSERT(font_family_size < nfonts && "font_family_size bigger than the sum of all fonts!!!");
 
-		font_browser->value(1);
-		size_browser->value(DEFAULT_SIZE);
+		/* the size given is picked by size_cb() when the font has it */
+		if(default_size > 0) picked_size = default_size;
 		size_input->value(DEFAULT_SIZE_STR);
-	
-		/* now update the widgets */
-		font_cb(0, 0);
+
+		select_default_font(default_name);
 	}
 
 	win->show();
