@@ -5,7 +5,7 @@ edelib, la biblioteca común de EDE Desktop 3.0 (núcleo, GUI y D-Bus), como lib
 Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo `jreinaleon/ede`, carpeta `docs/`. Para trabajar aquí basta con este fichero y el código; consulta `docs/` solo si la tarea cruza componentes. Un cambio de API obliga a recompilar los que dependen: anotarlo en el commit y subir la versión.
 
 ## Depende de
-- FLTK 1.4 parcheada (`ede-fltk`) para `edelib_gui`; PCRE2, pugixml (parte de la API: `Xml.h`), libsystemd (sd-bus) para `edelib_dbus`.
+- FLTK 1.4 parcheada (`ede-fltk`) para `edelib_gui`; PCRE2, pugixml (parte de la API: `Xml.h`), libsystemd (sd-bus) para `edelib_dbus`; wayland-client y wayland-scanner para `edelib_gui` (`single_instance()`).
 
 ## Compilar y probar
 ```sh
@@ -22,10 +22,12 @@ Suite en Release **y** con ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 errores
 ## Especificación
 - **Núcleo**: Config (claves exactas; leer nunca modifica), Resource (XDG), Run (`run_sync`/`run_async` sin límite de longitud, comillas como un shell mínimo, sin expansiones), File, DesktopFile, MimeType (xdgmime), Regex (PCRE2), DateTime, Xml (pugixml; acepta la cabecera antigua `<? xml`), LabwcSession (entorno de labwc, SIGHUP a `LABWC_PID`), IconTheme según la especificación (PNG, SVG, XPM; tema elegido → padres → edeneu → hicolor; por defecto Papirus).
 - **GUI**: `edelib::Window` (lee `ede-settings.conf`; `foreign_callback_call("ede-settings")` lo recarga), `EDE_APPLICATION` (app_id = nombre del programa), IconLoader, menús sobre los de FLTK, MessageBox, ForeignCallback (sockets Unix abstractos), selectores de fuente e icono. Solo Wayland. MessageBox: tamaño fijo (`size_range(w, h, w, h)`); en `input()` y `password()` el OK es `Fl_Return_Button` (Intro en el campo confirma).
+- **Instancia única** (`SingleInstance.h`, desde 3.1): `single_instance(name, argc, argv)` al principio de `main()`. El primero reserva un socket Unix abstracto (`edelib-single-instance/<uid>/<name>`, lo libera el kernel al salir, también si se cae) y lo atiende desde el bucle de FLTK. Un segundo arranque le manda sus argumentos (`single_instance_callback()`), pide a labwc que ponga delante la ventana con ese app_id (wlr-foreign-toplevel-management, con conexión Wayland propia: la restaura si está minimizada y la activa) y devuelve false para salir. Si el socket falla, devuelve true (mejor dos ventanas que ninguna). Usada por `ede-desktop-conf` y `ede-keyboard-conf`.
 - **D-Bus (Edbus sobre sd-bus)**: cada `EdbusConnection` con su conexión privada; filtro único y `AddMatch`; integración con `Fl::add_fd`; arrays de tipos básicos conservan su tipo; una conexión no sirve en el hijo de un `fork()`; nada bloqueante en un callback.
 
 ## Pendiente
 - `icon_chooser()` decodifica todos los iconos del tamaño antes de mostrarse, en un bucle modal (con Papirus, ~19 000 SVG: minutos). `ede-desktop` ya no lo usa (tiene su `IconPicker`); retirarlo o reescribirlo igual si nadie más lo necesita.
+- Instancia única en el resto de cuadros y programas de configuración (doc 06, punto 1).
 - Maximizar: `size_range(w, h, w, h)` no lo impide en labwc (ver `ede/docs/06-problemas-vm.md`, punto 2).
 - Punto 5 del plan de dependencias, poco a poco: File/Directory/FileTest/TempFile → `std::filesystem`; DateTime → `std::chrono`; Debug/StrUtil/Functional/Missing → estándar; DirWatch solo inotify.
 - 4.3 (RAII): DesktopFile, MimeType, DirWatch, TempFile, `EdbusData`, `MenuItem.cpp`.

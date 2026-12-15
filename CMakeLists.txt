@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(edelib VERSION 3.0.0 LANGUAGES C CXX)
+project(edelib VERSION 3.1.0 LANGUAGES C CXX)
 
 option(EDELIB_ENABLE_RTTI "Definir EDELIB_HAVE_RTTI" ON)
 
@@ -112,7 +112,7 @@ set(EDELIB_GUI_SOURCES
   src/FontCache.cpp src/FontChooser.cpp src/ForeignCallback.cpp src/IconChooser.cpp
   src/IconLoader.cpp src/MenuBar.cpp src/MenuBase.cpp src/MenuButton.cpp
   src/MenuItem.cpp src/Menu_add.cpp src/Menu_global.cpp src/MenuTooltip.cpp
-  src/MessageBox.cpp
+  src/MessageBox.cpp src/SingleInstance.cpp
   src/Window.cpp src/WindowUtils.cpp)
 
 set(EDELIB_DBUS_SOURCES
@@ -143,6 +143,23 @@ if(FLTK_CONFIG)
   target_compile_options(edelib_gui PUBLIC $<BUILD_INTERFACE:${FLTK_CXXFLAGS_LIST}>)
   # FLTK is a shared library too; installed users get it from the ede::fltk target of the config file
   target_link_libraries(edelib_gui PUBLIC edelib $<BUILD_INTERFACE:${FLTK_LDFLAGS_LIST}>)
+
+  # single_instance() raises the running instance with wlr-foreign-toplevel-management
+  pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client)
+  find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
+  set(_ftl ${PROJECT_SOURCE_DIR}/protocols/wlr-foreign-toplevel-management-unstable-v1.xml)
+  set(_gen ${PROJECT_BINARY_DIR}/protocols)
+  add_custom_command(
+    OUTPUT ${_gen}/wlr-foreign-toplevel-management-unstable-v1-client-protocol.h
+           ${_gen}/wlr-foreign-toplevel-management-unstable-v1-protocol.c
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${_gen}
+    COMMAND ${WAYLAND_SCANNER} client-header ${_ftl} ${_gen}/wlr-foreign-toplevel-management-unstable-v1-client-protocol.h
+    COMMAND ${WAYLAND_SCANNER} private-code ${_ftl} ${_gen}/wlr-foreign-toplevel-management-unstable-v1-protocol.c
+    DEPENDS ${_ftl})
+  target_sources(edelib_gui PRIVATE ${_gen}/wlr-foreign-toplevel-management-unstable-v1-protocol.c
+                                    ${_gen}/wlr-foreign-toplevel-management-unstable-v1-client-protocol.h)
+  target_include_directories(edelib_gui PRIVATE ${_gen})
+  target_link_libraries(edelib_gui PRIVATE PkgConfig::WAYLAND_CLIENT)
 
   if(DBUS_FOUND)
     add_library(edelib_dbus SHARED ${EDELIB_DBUS_SOURCES})
