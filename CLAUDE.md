@@ -33,7 +33,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Pruebas en la VM
 
-- ⬜ Opciones de iconos (doc 06, puntos 8–10; probado en la nube): fuente y tamaño se aplican al momento y se conservan al reabrir; ancho de etiqueta; un clic.
+- ✅ Opciones de iconos (doc 06, puntos 8–10; VM 2026-12-15): fuente y tamaño se aplican al momento y se conservan al reabrir; ancho de etiqueta; un clic.
 - ✅ Instancia única (doc 06, puntos 1 y 12; VM 2026-12-15): Background e Icons settings abren un solo cuadro, que cambia de pestaña y se pone delante con el foco.
 
 ## Normas
