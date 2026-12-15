@@ -29,7 +29,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 ## Pruebas en la VM
 
 - ⬜ Cambiar la distribución; la bandera del panel y labwc la siguen.
-- ⬜ Instancia única (doc 06, puntos 1 y 13): varios clics en la bandera abren un solo cuadro, que se pone delante (también minimizado).
+- ✅ Instancia única (doc 06, puntos 1 y 13; VM 2026-12-15): varios clics en la bandera abren un solo cuadro, que se pone delante (también minimizado).
 
 ## Normas
 
