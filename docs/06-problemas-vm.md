@@ -6,7 +6,7 @@ Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 me
 
 ## Comunes a varios componentes
 
-1. ✅ **Varias instancias del mismo cuadro.** Probado en la VM en `ede-desktop-conf` (2026-12-15); falta `ede-keyboard-conf` (punto 13) y el resto de cuadros. Pulsar varias veces la bandera del panel abre varios `ede-keyboard-conf`; `ede-desktop-conf` también admite varias.
+1. ✅ **Varias instancias del mismo cuadro.** Probado en la VM en `ede-desktop-conf` y `ede-keyboard-conf` (2026-12-15); falta el resto de cuadros. Pulsar varias veces la bandera del panel abre varios `ede-keyboard-conf`; `ede-desktop-conf` también admite varias.
    - 🔍 `ede-applet-keyboard-layout` (`KeyLayout.cpp`) llama a `run_async("ede-keyboard-conf")` en cada clic, sin comprobar nada.
    - **Hecho (2026-12-15):** `edelib::single_instance()` en `ede-core` 3.1 (rama `claude/single-instance`, sobre la de Intro en Create folder). No usa D-Bus, como se proponía: el primero reserva un socket Unix abstracto por usuario y programa; un segundo arranque le pasa sus argumentos, pide a labwc que ponga delante la ventana con ese app_id (wlr-foreign-toplevel-management, también si está minimizada) y sale. FLTK 1.4.3 no tiene xdg-activation. Aplicado en `ede-desktop-conf` (cambia a la pestaña pedida) y `ede-keyboard-conf`, ramas `claude/single-instance`. Probado en la nube.
    - Falta aplicarlo al resto de cuadros y programas de configuración que no deban abrirse dos veces (`ede-appearance`, `ede-timedate`, `ede-preferred-applications`, `ede-screensaver-conf`, `ede-about`, `ede-conf`…): dos líneas en cada `main()` y `find_package(ede-core 3.1)`.
@@ -43,7 +43,7 @@ Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 me
 
 ## `ede-applet-keyboard-layout` / `ede-keyboard-conf`
 
-13. 🔧 Varias instancias al pulsar la bandera (punto 1).
+13. ✅ Varias instancias al pulsar la bandera (punto 1). Probado en la VM (2026-12-15).
 
 ## `ede-session`
 
