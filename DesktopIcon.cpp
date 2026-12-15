@@ -333,8 +333,15 @@ int DesktopIcon::handle(int event) {
 					imenu->menu(icon_menu);
 				}
 
-				/* MenuItem::popup() by default does not call callbacks */
-				const MenuItem *m = imenu->menu()->popup(Fl::event_x(), Fl::event_y());
+				/*
+				 * MenuItem::popup() by default does not call callbacks. The button is in the
+				 * desktop while the menu is open, so FLTK attaches the menu to the desktop
+				 * surface and not to an open dialog (the window focused last).
+				 */
+				Fl_Group *desk = parent();
+				if(desk) desk->add(imenu.get());
+				const MenuItem *m = imenu->menu()->popup(Fl::event_x(), Fl::event_y(), 0, 0, imenu.get());
+				if(desk) desk->remove(imenu.get());
 
 				/* call menu callbacks, passing correct parameters */
 				if(m && m->callback())

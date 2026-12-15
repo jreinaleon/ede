@@ -76,7 +76,12 @@ EDELIB_NS_USING(DESK_FILE_TYPE_UNKNOWN)
 EDELIB_NS_USING(ICON_SIZE_TINY)
 
 #define DOT_OR_DOTDOT(base) (base[0] == '.' && (base[1] == '\0' || (base[1] == '.' && base[2] == '\0')))
-#define NOT_SELECTABLE(widget) ((widget == this) || (widget == wallpaper) || (widget == dmenu))
+/*
+ * Only icons are selectable. Tested by type, not against a list: while a context menu is
+ * open, edelib adds a hidden menu button to the desktop to anchor it, and the dialogs are
+ * not modal, so the desktop keeps running with that child.
+ */
+#define NOT_SELECTABLE(widget) (dynamic_cast<DesktopIcon*>(widget) == NULL)
 
 #define SELECTION_SINGLE (Fl::event_button() == 1)
 #define SELECTION_MULTI  (Fl::event_button() == 1 && (Fl::event_key(FL_Shift_L) || Fl::event_key(FL_Shift_R)))
@@ -726,7 +731,11 @@ int Desktop::handle(int event) {
 					last_py = Fl::event_y();
 
 					damage(EDE_DESKTOP_DAMAGE_OVERLAY);
-					const edelib::MenuItem* item = dmenu->menu()->popup(Fl::event_x(), Fl::event_y());
+					/*
+					 * With the button, FLTK attaches the menu to the desktop surface; without it,
+					 * to the window focused last, which is a dialog if one is open.
+					 */
+					const edelib::MenuItem* item = dmenu->menu()->popup(Fl::event_x(), Fl::event_y(), 0, 0, dmenu);
 					dmenu->picked(item);
 				}
 
