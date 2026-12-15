@@ -1,6 +1,6 @@
 # ede (meta)
 
-Repositorio central de EDE Desktop 3.0: documentos generales (`docs/`), scripts para compilar todo (`tools/build-all.sh`, `tools/repos.txt`) y empaquetar (`tools/make-deb.sh`), el flujo de CI reutilizable de los componentes (`.github/workflows/component.yml`) y el manual general (`doc/`).
+Repositorio central de EDE Desktop 3.0: documentos generales (`docs/`), scripts para compilar todo (`tools/build-all.sh`, `tools/repos.txt`), el entorno de pruebas en la nube (`tools/cloud/`: labwc headless y ratón y teclado virtuales; ver `docs/00-directrices.md`, sección 8) y empaquetar (`tools/make-deb.sh`), el flujo de CI reutilizable de los componentes (`.github/workflows/component.yml`) y el manual general (`doc/`).
 
 Cada componente es un repositorio propio con su `CLAUDE.md`. Al empezar una sesión: `docs/00-directrices.md`, `docs/STATUS.md` (punto de retomada), `docs/01-repositorios.md` y el `CLAUDE.md` del repo en el que se trabaja. Toda la documentación del proyecto vive aquí (decisión de Jose, 2026-12-11); el proyecto de claude.ai solo apunta a este repo.
 

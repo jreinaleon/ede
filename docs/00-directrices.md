@@ -46,6 +46,9 @@ Valen para todos los repositorios. Cada repo tiene su `CLAUDE.md` con lo especí
 
 ## 8. Probar (antes de dar algo por hecho)
 - **Nube**: labwc 0.7.1 y sway 1.9 headless (`WLR_BACKENDS=headless WLR_RENDERER=pixman`), weston headless (sin layer-shell); capturas con `grim`; entrada con **vinput** (ratón y teclado virtuales persistentes; `wlrctl`/`wtype` quitan el dispositivo tras cada orden y falsean las pruebas de menús y foco); buses D-Bus privados y servicios simulados; ASan/UBSan con prefijo aparte.
+  - **Montarlo** (cada sesión de Claude empieza con el espacio vacío; no se conserva entre chats): `tools/cloud/setup.sh ede-desktop [otros componentes]` instala las dependencias y compila FLTK parcheada, ede-core, ede-data, los componentes pedidos y vinput en `~/ede-cloud` (`EDE_CLOUD`); unos 2 minutos. Repetirlo actualiza y recompila (FLTK solo la primera vez).
+  - **Usarlo**: `. tools/cloud/env.sh` en cada shell; `tools/cloud/start.sh ede-desktop` arranca labwc headless (1280×720), vinput y el programa, con `HOME=$EDE_HOME` desechable y logs en `$EDE_CLOUD/log`; `tools/cloud/send.sh 'move 300 300\nclick right' 1` manda órdenes a vinput (`move`, `click [right|middle]`, `dclick`, `press`/`release` para arrastrar, `wheel N`, `key NOMBRE`, `type TEXTO`) y espera; `grim captura.png`.
+  - Límites: labwc 0.7.1 no da el teclado a una capa `on_demand` al pulsarla (0.8.3 sí: probarlo en la VM); los procesos se paran al poco de terminar cada respuesta (volver a `start.sh`).
 - **VM**: la sesión real; es la prueba que cuenta para fusionar.
 
 ## 9. Terminado
