@@ -6,9 +6,10 @@ Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 me
 
 ## Comunes a varios componentes
 
-1. ❌ **Varias instancias del mismo cuadro.** Pulsar varias veces la bandera del panel abre varios `ede-keyboard-conf`; `ede-desktop-conf` también admite varias.
+1. 🔧 **Varias instancias del mismo cuadro.** Pulsar varias veces la bandera del panel abre varios `ede-keyboard-conf`; `ede-desktop-conf` también admite varias.
    - 🔍 `ede-applet-keyboard-layout` (`KeyLayout.cpp`) llama a `run_async("ede-keyboard-conf")` en cada clic, sin comprobar nada.
-   - Propuesta: **instancia única** en todos los cuadros de configuración y diálogos, como función común de `ede-core`: cada programa pide su nombre D-Bus (`EdbusConnection` ya tiene `request_name`); si ya está ocupado, avisa a la instancia abierta para que se active (en Wayland, con xdg-activation) y sale.
+   - **Hecho (2026-12-15):** `edelib::single_instance()` en `ede-core` 3.1 (rama `claude/single-instance`, sobre la de Intro en Create folder). No usa D-Bus, como se proponía: el primero reserva un socket Unix abstracto por usuario y programa; un segundo arranque le pasa sus argumentos, pide a labwc que ponga delante la ventana con ese app_id (wlr-foreign-toplevel-management, también si está minimizada) y sale. FLTK 1.4.3 no tiene xdg-activation. Aplicado en `ede-desktop-conf` (cambia a la pestaña pedida) y `ede-keyboard-conf`, ramas `claude/single-instance`. Probado en la nube.
+   - Falta aplicarlo al resto de cuadros y programas de configuración que no deban abrirse dos veces (`ede-appearance`, `ede-timedate`, `ede-preferred-applications`, `ede-screensaver-conf`, `ede-about`, `ede-conf`…): dos líneas en cada `main()` y `find_package(ede-core 3.1)`.
 2. ❌ **Cuadros de diálogo y calculadora maximizables**: al maximizar queda una gran zona vacía. No deberían poder maximizarse.
    - 🔍 En Wayland, una ventana FLTK sin `resizable()` no impide que labwc la maximice. `ede-calc` no llama a `size_range()`. Arreglo probable: `size_range(w, h, w, h)` (mínimo = máximo), que se traduce en el tamaño mínimo y máximo de xdg-toplevel.
    - **Comprobado (2026-12-15, nube, labwc 0.7.1):** `size_range(w, h, w, h)` **no impide maximizar**. FLTK manda `set_min_size` y `set_max_size` iguales y labwc maximiza igualmente; el protocolo (xdg-shell, estado *maximized*) obliga al cliente a aceptar el tamaño, así que la ventana crece y queda la zona vacía. Queda puesto en los cuadros de `ede-desktop` (Create launcher) y en todos los `MessageBox` de edelib (`input`, `ask`, `alert`), porque es la señal de «tamaño fijo» que se discute en labwc#1294. Lo único que podría hacer el cliente es pedir `unset_maximized` al recibir la maximización (`Fl_Window::un_maximize()`), con un parpadeo: **decisión de Jose**.
@@ -38,11 +39,11 @@ Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 me
 10. ❌ **«Engage with just one click»** sin efecto.
     - 🔍 `ede-desktop` lee `one_click_exec`, pero ningún código lo usa: no está implementado.
 11. ✅ Colores de etiqueta y de fondo, mostrar u ocultar etiquetas, fondos de pantalla y el resto de opciones del escritorio.
-12. ❌ Admite varias instancias (punto 1).
+12. 🔧 Admite varias instancias (punto 1).
 
 ## `ede-applet-keyboard-layout` / `ede-keyboard-conf`
 
-13. ❌ Varias instancias al pulsar la bandera (punto 1).
+13. 🔧 Varias instancias al pulsar la bandera (punto 1).
 
 ## `ede-session`
 
