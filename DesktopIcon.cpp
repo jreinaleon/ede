@@ -272,7 +272,10 @@ void DesktopIcon::draw(void) {
 		}
 	}
 	
-	if(opts && opts->label_visible && (damage() & (FL_DAMAGE_ALL | EDE_DESKTOP_DAMAGE_CHILD_LABEL))) {
+	/* while it is being renamed, the field stands in place of the label */
+	bool renaming = ((Desktop*)parent())->renaming_icon() == this;
+
+	if(opts && opts->label_visible && !renaming && (damage() & (FL_DAMAGE_ALL | EDE_DESKTOP_DAMAGE_CHILD_LABEL))) {
 		int X = x() + w()-(w()/2)-(lwidth/2);
 		int Y = y() + h() + LABEL_OFFSET;
 

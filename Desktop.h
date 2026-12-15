@@ -44,7 +44,7 @@
 
 #define EDE_DESKTOP_APP "ede-desktop"
 
-class Fl_Input;
+class Fl_Multiline_Input;
 struct SelectionOverlay;
 struct IconOptions;
 class  DesktopIcon;
@@ -70,7 +70,7 @@ private:
 	bool moving;
 
 	/* in-place rename: the field, the icon, and the icon whose label was clicked */
-	Fl_Input    *rename_input;
+	Fl_Multiline_Input *rename_input;
 	DesktopIcon *renaming;
 	DesktopIcon *rename_pending;
 

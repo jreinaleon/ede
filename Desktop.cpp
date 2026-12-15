@@ -31,7 +31,7 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <FL/Fl.H>
-#include <FL/Fl_Input.H>
+#include <FL/Fl_Multiline_Input.H>
 #include <algorithm>
 #include <FL/fl_draw.H>
 #include <FL/platform.H>
@@ -683,6 +683,47 @@ static void rename_pending_cb(void *d) {
 	self->start_rename(NULL);
 }
 
+/*
+ * The rename field: the label's font and width, wrapped over several lines like the label.
+ * Enter applies instead of starting a new line; Escape is left to the desktop (cancel).
+ */
+class RenameInput : public Fl_Multiline_Input {
+public:
+	RenameInput(int X, int Y, int W, int H) : Fl_Multiline_Input(X, Y, W, H) {
+		wrap(1);
+		box(FL_BORDER_BOX);
+	}
+
+	int handle(int event) FL_OVERRIDE {
+		if(event == FL_KEYBOARD) {
+			int k = Fl::event_key();
+			if(k == FL_Enter || k == FL_KP_Enter) {
+				do_callback();
+				return 1;
+			}
+			if(k == FL_Escape) return 0;
+
+			int ret = Fl_Multiline_Input::handle(event);
+			fit_height();
+			return ret;
+		}
+		return Fl_Multiline_Input::handle(event);
+	}
+
+	/* as tall as the text wrapped at the field width, so it grows while typing */
+	void fit_height(void) {
+		fl_font(textfont(), textsize());
+		int tw = w() - Fl::box_dw(box()) - 6, th = 0;
+		fl_measure(value() && *value() ? value() : "X", tw, th, FL_ALIGN_WRAP);
+		int nh = std::max(th, fl_height()) + Fl::box_dh(box()) + 4;
+		if(nh != h()) {
+			size(w(), nh);
+			/* a smaller field leaves its old area behind */
+			if(window()) window()->redraw();
+		}
+	}
+};
+
 static void rename_input_cb(Fl_Widget*, void *d) {
 	((Desktop*)d)->finish_rename(true);
 }
@@ -708,21 +749,26 @@ void Desktop::start_rename(DesktopIcon *ic) {
 		return;
 	}
 
-	/* one line, at least as wide as the text and the label, centered under the icon */
-	fl_font(ic->labelfont(), ic->labelsize());
-	int fw = (int)fl_width(ic->label()) + 16;
-	W = std::max(std::max(W, fw), 100);
-	H = ic->labelsize() + 10;
+	/*
+	 * In place of the label (not drawn while renaming), as wide as it or a little wider for
+	 * short names, and as tall as the name wrapped at that width (fit_height()).
+	 */
+	W = std::max(W, 90);
+	H = ic->labelsize() + 8;
 	X = ic->x() + ic->w() / 2 - W / 2;
 	if(X < 0) X = 0;
 	if(X + W > w()) X = w() - W;
 
-	rename_input = new Fl_Input(X, Y, W, H);
+	rename_input = new RenameInput(X, Y, W, H);
 	rename_input->textfont(ic->labelfont());
 	rename_input->textsize(ic->labelsize());
 	rename_input->value(ic->label());
 	rename_input->insert_position(0, (int)strlen(ic->label()));
-	rename_input->when(FL_WHEN_ENTER_KEY_ALWAYS);
+	((RenameInput*)rename_input)->fit_height();
+	if(rename_input->y() + rename_input->h() > h())
+		rename_input->resize(rename_input->x(), h() - rename_input->h(), rename_input->w(), rename_input->h());
+	/* applied only on Enter (RenameInput) or a click elsewhere, not when it loses focus */
+	rename_input->when(FL_WHEN_NEVER);
 	rename_input->callback(rename_input_cb, this);
 	add(rename_input);
 	renaming = ic;
@@ -738,6 +784,8 @@ void Desktop::finish_rename(bool commit) {
 	if(!rename_input) return;
 
 	std::string name = rename_input->value() ? rename_input->value() : "";
+	/* a pasted line break would end up in the file name or the Name key */
+	for(char &c : name) if(c == '\n' || c == '\r' || c == '\t') c = ' ';
 	DesktopIcon *ic = renaming;
 
 	remove(rename_input);
@@ -823,6 +871,13 @@ void Desktop::draw(void) {
 		EDE_DESKTOP_WINDOW::draw();
 		//E_DEBUG(E_STRLOC ": REDRAW ALL\n");
 	}
+
+	/*
+	 * The rename field changes as one types: draw it (a full redraw above already did).
+	 * Only the icons were redrawn here before, so the field showed nothing until Enter.
+	 */
+	else if(rename_input && rename_input->damage())
+		update_child(*rename_input);
 
 	if(damage() & EDE_DESKTOP_DAMAGE_OVERLAY) {
 		if(selbox->show)
