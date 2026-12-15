@@ -59,6 +59,16 @@ EDELIB_API bool single_instance(const char *name, int argc = 0, char **argv = 0)
  */
 EDELIB_API void single_instance_callback(SingleInstanceCallback cb, void *data = 0);
 
+/**
+ * \ingroup widgets
+ *
+ * Ask the compositor to raise (restore if minimized, then activate) the windows with this
+ * app_id and, if given, this title. A program cannot raise its own window on Wayland
+ * without xdg-activation, which FLTK 1.4 lacks; this goes through
+ * wlr-foreign-toplevel-management instead. Does nothing without that protocol.
+ */
+EDELIB_API void toplevel_raise(const char *app_id, const char *title = 0);
+
 }
 
 #endif

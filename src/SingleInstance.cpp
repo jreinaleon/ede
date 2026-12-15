@@ -131,7 +131,7 @@ namespace {
 
 struct Toplevel {
 	zwlr_foreign_toplevel_handle_v1 *handle = nullptr;
-	std::string app_id;
+	std::string app_id, title;
 	bool minimized = false;
 };
 
@@ -141,12 +141,15 @@ struct Raiser {
 	std::vector<std::unique_ptr<Toplevel>> toplevels;
 };
 
-void tl_title(void*, zwlr_foreign_toplevel_handle_v1*, const char*) { }
 void tl_output_enter(void*, zwlr_foreign_toplevel_handle_v1*, wl_output*) { }
 void tl_output_leave(void*, zwlr_foreign_toplevel_handle_v1*, wl_output*) { }
 void tl_done(void*, zwlr_foreign_toplevel_handle_v1*) { }
 void tl_closed(void*, zwlr_foreign_toplevel_handle_v1*) { }
 void tl_parent(void*, zwlr_foreign_toplevel_handle_v1*, zwlr_foreign_toplevel_handle_v1*) { }
+
+void tl_title(void *d, zwlr_foreign_toplevel_handle_v1*, const char *title) {
+	((Toplevel*)d)->title = title ? title : "";
+}
 
 void tl_app_id(void *d, zwlr_foreign_toplevel_handle_v1*, const char *id) {
 	((Toplevel*)d)->app_id = id ? id : "";
@@ -193,7 +196,7 @@ const wl_registry_listener registry_listener = { reg_global, reg_remove };
 }
 
 /* own connection, so this works before (and without) any FLTK window */
-static void raise_window(const char *app_id) {
+static void raise_window(const char *app_id, const char *title) {
 	wl_display *dpy = wl_display_connect(NULL);
 	if(!dpy) return;
 
@@ -210,6 +213,7 @@ static void raise_window(const char *app_id) {
 
 		for(const auto &t : r.toplevels) {
 			if(t->app_id != app_id) continue;
+			if(title && t->title != title) continue;
 			if(t->minimized) zwlr_foreign_toplevel_handle_v1_unset_minimized(t->handle);
 			zwlr_foreign_toplevel_handle_v1_activate(t->handle, r.seat);
 		}
@@ -256,8 +260,13 @@ bool single_instance(const char *name, int argc, char **argv) {
 		close(fd);
 	}
 
-	raise_window(name);
+	raise_window(name, NULL);
 	return false;
+}
+
+void toplevel_raise(const char *app_id, const char *title) {
+	E_RETURN_IF_FAIL(app_id != NULL);
+	raise_window(app_id, title);
 }
 
 void single_instance_callback(SingleInstanceCallback cb, void *data) {
