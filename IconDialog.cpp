@@ -22,6 +22,8 @@
 #include <limits.h>
 
 #include <FL/Fl_Window.H>
+#include <FL/platform.H>
+#include <wayland-client.h>
 #include <FL/Fl.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Return_Button.H>
@@ -201,6 +203,20 @@ static void dir_browse_cb(Fl_Widget*, void*) {
 	if(p) workdir->value(p);
 }
 
+/*
+ * Raise the open dialog, and the picker on top of it, once the desktop menu that asked for
+ * it is gone. This runs while the menu is closing; if the compositor handled the activation
+ * first, closing the menu gave the keyboard back to the desktop layer (seen in labwc 0.8.3).
+ * The roundtrip on the FLTK connection makes sure labwc has destroyed the menu before the
+ * activation request, which goes through another connection.
+ */
+static void raise_dialog_cb(void*) {
+	if(!win || !win->shown()) return;
+	wl_display_roundtrip(fl_wl_display());
+	edelib::toplevel_raise(EDE_DESKTOP_APP, win->label());
+	icon_picker_raise();
+}
+
 #define BUFSIZE PATH_MAX
 
 void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
@@ -209,8 +225,8 @@ void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
 	 * picker opened from it) to the front where it is, with what was typed.
 	 */
 	if(win && win->shown()) {
-		edelib::toplevel_raise(EDE_DESKTOP_APP, win->label());
-		icon_picker_raise();
+		Fl::remove_timeout(raise_dialog_cb);
+		Fl::add_timeout(0.0, raise_dialog_cb);
 		return;
 	}
 
