@@ -691,7 +691,22 @@ class RenameInput : public Fl_Multiline_Input {
 public:
 	RenameInput(int X, int Y, int W, int H) : Fl_Multiline_Input(X, Y, W, H) {
 		wrap(1);
-		box(FL_BORDER_BOX);
+		box(FL_NO_BOX);
+	}
+
+	/* transparent: the desktop draws what is below first (see Desktop::draw_rename_field()) */
+	void draw(void) FL_OVERRIDE {
+		if(box() == FL_NO_BOX) {
+			/* without a box, Fl_Input_ would erase changed lines with color() */
+			damage(FL_DAMAGE_ALL);
+		}
+		Fl_Multiline_Input::draw();
+
+		/* dotted frame, as the label of a selected icon */
+		fl_color(textcolor());
+		fl_line_style(FL_DOT);
+		fl_rect(x(), y(), w(), h());
+		fl_line_style(0);
 	}
 
 	int handle(int event) FL_OVERRIDE {
@@ -762,6 +777,18 @@ void Desktop::start_rename(DesktopIcon *ic) {
 	rename_input = new RenameInput(X, Y, W, H);
 	rename_input->textfont(ic->labelfont());
 	rename_input->textsize(ic->labelsize());
+
+	/* the label's colors: transparent, or on the label background if labels have one */
+	const IconOptions *op = ic->options();
+	if(op) {
+		rename_input->textcolor(op->label_foreground);
+		rename_input->cursor_color(op->label_foreground);
+		if(!op->label_transparent) {
+			rename_input->box(FL_FLAT_BOX);
+			rename_input->color(op->label_background);
+		}
+		rename_input->selection_color(FL_SELECTION_COLOR);
+	}
 	rename_input->value(ic->label());
 	rename_input->insert_position(0, (int)strlen(ic->label()));
 	((RenameInput*)rename_input)->fit_height();
@@ -798,6 +825,32 @@ void Desktop::finish_rename(bool commit) {
 
 	if(commit && ic && !name.empty() && name != ic->label())
 		rename_icon(ic, name.c_str());
+}
+
+/*
+ * Redraw the rename field when it changes. It is transparent, so what is under it (the
+ * background, the wallpaper, icons nearby) is drawn again first, or old text would stay.
+ */
+void Desktop::draw_rename_field(void) {
+	int X = rename_input->x(), Y = rename_input->y(), W = rename_input->w(), H = rename_input->h();
+	fl_push_clip(X, Y, W, H);
+
+	fl_color(color());
+	fl_rectf(X, Y, W, H);
+
+	for(int i = 0; i < children(); i++) {
+		Fl_Widget *o = child(i);
+		if(o == rename_input || !o->visible()) continue;
+		/* icons draw their label below their box: test that area too */
+		int oh = o->h() + (NOT_SELECTABLE(o) ? 0 : 3 * o->labelsize() + 8);
+		if(o->x() > X + W || o->y() > Y + H || o->x() + o->w() < X || o->y() + oh < Y) continue;
+		o->damage(FL_DAMAGE_ALL);
+		draw_child(*o);
+	}
+
+	rename_input->damage(FL_DAMAGE_ALL);
+	draw_child(*rename_input);
+	fl_pop_clip();
 }
 
 DesktopIcon* Desktop::below_mouse(int px, int py) {
@@ -877,7 +930,7 @@ void Desktop::draw(void) {
 	 * Only the icons were redrawn here before, so the field showed nothing until Enter.
 	 */
 	else if(rename_input && rename_input->damage())
-		update_child(*rename_input);
+		draw_rename_field();
 
 	if(damage() & EDE_DESKTOP_DAMAGE_OVERLAY) {
 		if(selbox->show)

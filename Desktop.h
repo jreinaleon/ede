@@ -108,6 +108,7 @@ public:
 	/* rename in place: an input field over the label (F2, or a click on the label of the selected icon) */
 	void start_rename(DesktopIcon *ic);
 	void finish_rename(bool commit);
+	void draw_rename_field(void);
 	DesktopIcon *renaming_icon(void) const { return renaming; }
 	void select_in_area(void);
 
