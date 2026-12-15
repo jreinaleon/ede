@@ -1,0 +1,52 @@
+# EDE Desktop 3.0 — Problemas encontrados en la VM
+
+Informe de Jose del 2026-12-15 (VM de trabajo, sesión labwc), repartido por componente. Cuando se arregle un punto, se pasa al `CLAUDE.md` de su repo («Pruebas en la VM») y se marca aquí.
+
+Leyenda: ❌ falla · 💡 mejora pedida · ✅ funciona · ❓ por aclarar · 🔍 causa probable (leída en el código, sin confirmar).
+
+## Comunes a varios componentes
+
+1. ❌ **Varias instancias del mismo cuadro.** Pulsar varias veces la bandera del panel abre varios `ede-keyboard-conf`; `ede-desktop-conf` también admite varias.
+   - 🔍 `ede-applet-keyboard-layout` (`KeyLayout.cpp`) llama a `run_async("ede-keyboard-conf")` en cada clic, sin comprobar nada.
+   - Propuesta: **instancia única** en todos los cuadros de configuración y diálogos, como función común de `ede-core`: cada programa pide su nombre D-Bus (`EdbusConnection` ya tiene `request_name`); si ya está ocupado, avisa a la instancia abierta para que se active (en Wayland, con xdg-activation) y sale.
+2. ❌ **Cuadros de diálogo y calculadora maximizables**: al maximizar queda una gran zona vacía. No deberían poder maximizarse.
+   - 🔍 En Wayland, una ventana FLTK sin `resizable()` no impide que labwc la maximice. `ede-calc` no llama a `size_range()`. Arreglo probable: `size_range(w, h, w, h)` (mínimo = máximo), que se traduce en el tamaño mínimo y máximo de xdg-toplevel.
+   - Revisar todos los programas con ventana de tamaño fijo (`ede-calc`, cuadros de `ede-desktop`, los `*-conf`, `ede-dialog`, `ede-about`…). Candidato a norma en `00-directrices.md`.
+3. 💡 **Hace falta un gestor de archivos mínimo** (o un programa de prueba) para comprobar las opciones que se van probando (carpetas, lanzadores, abrir con…). Adelanta `efiler` (n.º 2 del catálogo) o, mientras tanto, un programa de prueba sencillo.
+
+## `ede-desktop`
+
+4. ❌ **Create launcher: el cuadro se congela al pulsar el icono para cambiarlo.** Después, al abrir el menú del panel, el escritorio se queda solo con el fondo y desaparecen los iconos. El resto del cuadro funciona.
+   - 🔍 El botón abre `edelib::IconChooser` (`IconDialog.cpp`) dentro del propio proceso `ede-desktop`; si se bloquea, se bloquea también el escritorio.
+   - ❓ Jose espera que ese botón abra «algún tipo de navegación» (selector de iconos o de archivos). Por aclarar.
+5. ❌ **Create folder**: pulsar Intro al terminar de escribir el nombre no crea la carpeta ni cierra el cuadro.
+6. ✅ Arrange icons.
+7. 💡 Como en Cinnamon: **tamaño de los iconos**, **criterios de orden** (nombre, tipo, fecha…), **orientación** de la colocación y **activar o desactivar la ordenación automática**.
+
+## `ede-desktop-conf` (Icons settings)
+
+8. ❌ **Fuente y tamaño de la etiqueta no cambian nada**, y al cerrar y volver a abrir el cuadro vuelven a los valores por defecto.
+   - 🔍 Ya anotado en los dos `CLAUDE.md`: el cuadro escribe `label_font`/`label_fontsize` (obsoletas) y `ede-desktop` da prioridad a `label_fontname`. Revisar también la carga de esos valores al abrir el cuadro.
+9. ❌ **Ancho de etiqueta** sin efecto al aumentarlo.
+   - 🔍 `DesktopIcon::update_label_font_and_size()` toma `label_maxwidth`, pero `fl_measure()` lo vuelve a calcular a partir del texto.
+10. ❌ **«Engage with just one click»** sin efecto.
+    - 🔍 `ede-desktop` lee `one_click_exec`, pero ningún código lo usa: no está implementado.
+11. ✅ Colores de etiqueta y de fondo, mostrar u ocultar etiquetas, fondos de pantalla y el resto de opciones del escritorio.
+12. ❌ Admite varias instancias (punto 1).
+
+## `ede-applet-keyboard-layout` / `ede-keyboard-conf`
+
+13. ❌ Varias instancias al pulsar la bandera (punto 1).
+
+## `ede-session`
+
+14. ❓ **No aparece la pantalla de carga al entrar.**
+    - 🔍 No se debe a la velocidad: en EDE 3.0 no hay ninguna pantalla de carga. La de `evoke` no se usa en la sesión labwc, y en `ede-session` solo hay una regla para ventanas de tipo splash en `rc.xml`. Falta decidir si se quiere una.
+
+## `ede-screen-lock`
+
+15. ✅ **El bloqueo funciona**: al escribir la contraseña, un círculo gris central se ilumina en verde por tramos; con Intro se vuelve al escritorio. Sigue pendiente lo de `STATUS.md`: que no salga en blanco (fondo de EDE o color oscuro).
+
+## `ede-panel` y applets
+
+16. ✅ El panel y los applets funcionan; el menú de inicio lanza los programas y se abren.
