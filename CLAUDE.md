@@ -45,6 +45,8 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Pruebas en la VM
 
+- ✅ Colocación `cascade` (cuadros centrados) y labwc con `--merge-config`: escritorios y atajos de EDE siguen funcionando (2026-12-15).
+
 - ⬜ Autostart de ~/.config/autostart y /etc/xdg/autostart (OnlyShowIn/NotShowIn/Hidden).
 - ⬜ Cambio de resolución en caliente: escritorio y panel se adaptan.
 - ⬜ Teclado español en todas las ventanas y en el bloqueo.
