@@ -49,7 +49,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 - ✅ Fondo (imagen y color), iconos (doble clic, arrastrar), menú contextual.
 - ⬜ Create launcher (retoques) y que el lanzador creado funcione.
-- ⬜ Selector de iconos (doc 06, punto 4; probado en la nube, labwc 0.7.1 + Papirus, con ASan/UBSan): se abre en menos de medio segundo; búsqueda, categorías, «All icons», teclado, doble clic y Browse; el menú del escritorio y el de un icono funcionan con el cuadro y el selector abiertos; Edit sobre un icono con el cuadro abierto lo sustituye.
+- ⬜ Selector de iconos (doc 06, punto 4; probado en la nube, labwc 0.7.1 + Papirus, con ASan/UBSan): se abre en menos de medio segundo; búsqueda, categorías, «All icons», teclado, doble clic y Browse; el menú del escritorio y el de un icono funcionan con el cuadro y el selector abiertos; con el cuadro abierto, Create launcher o Edit lo ponen delante donde está, con lo escrito (también minimizado).
 - ⬜ Create folder con Intro (doc 06, punto 5; arreglo en ede-core, `input()` con OK `Fl_Return_Button`).
 - ⬜ Create folder, Arrange icons, Icons settings; renombrar y borrar iconos.
 - ⬜ Icono del lanzador «Calculator»: su icono y no el genérico.
