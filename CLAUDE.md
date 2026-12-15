@@ -32,7 +32,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 ## Pruebas en la VM
 
 - ⬜ Opciones de iconos (el fondo ya está probado).
-- ⬜ Instancia única (doc 06, puntos 1 y 12): Background y luego Icons settings abren un solo cuadro, que pasa a la pestaña Icons y se pone delante (también minimizado).
+- ✅ Instancia única (doc 06, puntos 1 y 12; VM 2026-12-15): Background e Icons settings abren un solo cuadro, que cambia de pestaña y se pone delante con el foco.
 
 ## Normas
 
