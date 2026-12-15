@@ -27,10 +27,16 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 - Configuración por defecto en PREFIX/etc/xdg/ede/ede-desktop.conf con un fondo que existe.
 - Si el compositor cierra la capa (su salida desaparece) la vuelve a crear en otra salida, reintentando cada segundo.
 - SIGTERM: el manejador solo escribe en un self-pipe; el cierre se hace en el bucle principal.
+- Cuadros (Create/Edit launcher y selector de iconos) **no modales**: el escritorio sigue respondiendo con ellos abiertos. Un solo cuadro de lanzador a la vez (uno nuevo sustituye al abierto). Los menús del escritorio y de los iconos se anclan a la capa del escritorio pasando su botón a `popup()`; sin él, FLTK los cuelga de la última ventana enfocada (un cuadro abierto) y se cierran solos. Solo los `DesktopIcon` son seleccionables (`dynamic_cast`), porque edelib añade un botón oculto al escritorio mientras hay un menú abierto.
+- **Selector de iconos** (`IconPicker.cpp`, sustituye a `edelib::icon_chooser`, que decodificaba los ~19 000 SVG de 64×64 de Papirus antes de mostrarse, en un bucle modal: congelaba el escritorio y dejaba las imágenes en la caché). Ahora solo se listan los nombres del tema; cada icono se decodifica al hacerse visible, desde un idle de 15 ms como máximo, escalado a 48 px, y se suelta la imagen grande. Categorías por el directorio (apps, places, devices, mimetypes…), búsqueda mientras se escribe, teclado (flechas, RePág/AvPág, Inicio/Fin, Intro) y doble clic; Browse con `Fl_File_Chooser` y callback (sin bucle anidado). Devuelve el nombre del tema o la ruta del fichero. Se crea la primera vez y se reutiliza.
+- Create launcher: tamaño fijo con `size_range(w, h, w, h)` e Intro en un campo confirma (OK es `Fl_Return_Button`).
 
 ## Pendiente
 
-- Create launcher: retoques que pida Jose (título «Create desktop icon» frente a «Create launcher», botón del icono que no parece pulsable, «Use startup notification» inútil en Wayland, elegir un programa instalado como en Cinnamon).
+- Create launcher: retoques que pida Jose (título «Create desktop icon» frente a «Create launcher», botón del icono que no parece pulsable, «Use startup notification» inútil en Wayland, elegir un programa instalado como en Cinnamon). Los botones «...» de Execute y Working directory siguen con `fl_file_chooser`/`fl_dir_chooser` (bucle modal anidado: el escritorio se redibuja pero no recibe clics mientras están abiertos).
+- Maximizar: `size_range(w, h, w, h)` no lo impide (doc 06, punto 2): labwc maximiza igual y xdg-shell obliga al cliente a aceptar el tamaño. Pendiente de la decisión de Jose y de labwc#1294.
+- Con un cuadro modal de edelib abierto (`ask`, `input`, `alert`: bucle anidado), SIGTERM no cierra el escritorio hasta que se cierra el cuadro (el self-pipe solo se atiende en el bucle principal).
+- Opcional: llevar el selector a edelib (sustituir `IconChooser`) si otro componente lo necesita.
 - fix_position(): no tapar los iconos con el panel (zona del panel y etiqueta) y devolverlos a su sitio cuando el área vuelve a crecer.
 - ede-desktop-conf escribe claves obsoletas label_font/label_fontsize.
 - Fondo en multimonitor y HiDPI.
@@ -43,6 +49,8 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 - ✅ Fondo (imagen y color), iconos (doble clic, arrastrar), menú contextual.
 - ⬜ Create launcher (retoques) y que el lanzador creado funcione.
+- ⬜ Selector de iconos (doc 06, punto 4; probado en la nube, labwc 0.7.1 + Papirus, con ASan/UBSan): se abre en menos de medio segundo; búsqueda, categorías, «All icons», teclado, doble clic y Browse; el menú del escritorio y el de un icono funcionan con el cuadro y el selector abiertos; Edit sobre un icono con el cuadro abierto lo sustituye.
+- ⬜ Create folder con Intro (doc 06, punto 5; arreglo en ede-core, `input()` con OK `Fl_Return_Button`).
 - ⬜ Create folder, Arrange icons, Icons settings; renombrar y borrar iconos.
 - ⬜ Icono del lanzador «Calculator»: su icono y no el genérico.
 

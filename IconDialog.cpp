@@ -24,6 +24,7 @@
 #include <FL/Fl_Window.H>
 #include <FL/Fl.H>
 #include <FL/Fl_Button.H>
+#include <FL/Fl_Return_Button.H>
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Menu_Item.H>
@@ -37,7 +38,6 @@
 #include <edelib/edelib-global.h>
 #include <string.h>
 #include <string>
-#include <edelib/IconChooser.h>
 #include <edelib/DesktopFile.h>
 #include <edelib/Debug.h>
 #include <edelib/Directory.h>
@@ -48,13 +48,13 @@
 #include <edelib/IconLoader.h>
 
 #include "IconDialog.h"
+#include "IconPicker.h"
 #include "DesktopIcon.h"
 #include "Desktop.h"
 #include "Globals.h"
 
 using std::string;
-EDELIB_NS_USING_LIST(11, (str_tolower,
-						  icon_chooser,
+EDELIB_NS_USING_LIST(10, (str_tolower,
 						  dir_home,
 						  build_filename,
 						  alert,
@@ -97,14 +97,20 @@ inline bool is_empty_input(Fl_Input *i) {
 	return is_empty(i->value());
 }
 
-static void cancel_cb(Fl_Widget*, void*) {
+/* closing the dialog also closes the icon picker opened from it */
+static void close_dialog(void) {
+	icon_picker_hide();
 	win->hide();
+}
+
+static void cancel_cb(Fl_Widget*, void*) {
+	close_dialog();
 }
 
 static void ok_cb(Fl_Widget*, void *d) {
 	if(is_empty_input(name) || is_empty_input(execute) || !img->image()) {
 		/* do nothing */
-		win->hide();
+		close_dialog();
 		return;
 	}
 	
@@ -165,15 +171,18 @@ static void ok_cb(Fl_Widget*, void *d) {
 		alert(_("Unable to create '%s' file. Received error is: %s\n"), path.c_str(), df.strerror());
 	}
 
-	win->hide();
+	close_dialog();
 }
 
+/* the picker is not modal: the desktop and this dialog keep running while it is open */
 static void img_browse_cb(Fl_Widget*, void*) {
-	img_path = icon_chooser(ICON_SIZE_HUGE);
-
-	if(!img_path.empty())
+	icon_picker_show([](const std::string &icon) {
+		if(icon.empty() || !win || !win->shown()) return;
+		img_path = icon;
 		IconLoader::set(img, img_path.c_str(), ICON_SIZE_HUGE);
-}	
+		img->redraw();
+	});
+}
 
 static void file_browse_cb(Fl_Widget*, void*) {
 	const char *p = fl_file_chooser(_("Choose program path to execute"), "*", 0, 0);
@@ -208,7 +217,14 @@ void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
 		}
 		
 		buf = new char[BUFSIZE];
-		old_desktop_path = d->get_path();
+		if(d) old_desktop_path = d->get_path();
+	}
+
+	/* one dialog at a time: a new request replaces the one that is open */
+	if(win) {
+		icon_picker_hide();
+		Fl::delete_widget(win);
+		win = NULL;
 	}
 	
 	win = new Fl_Window(450, 220, lbl);
@@ -270,13 +286,21 @@ void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
 		g2->end();
 	tabs->end();	
 
-	ok = new Fl_Button(255, 185, 90, 25, _("&OK"));
+	/* Enter in a field confirms the dialog */
+	ok = new Fl_Return_Button(255, 185, 90, 25, _("&OK"));
 	ok->callback(ok_cb, self);
 	cancel = new Fl_Button(350, 185, 90, 25, _("&Cancel"));
 	cancel->callback(cancel_cb);
 
 	win->end();
-	win->set_modal();
+	win->callback(cancel_cb);
+	/* fixed size: maximizing would only add empty space (doc 06, point 2) */
+	win->size_range(win->w(), win->h(), win->w(), win->h());
+	/*
+	 * Not modal: a modal window takes the input of the desktop surface, and of the icon
+	 * picker, which needs input while this dialog is open. It still stays above the desktop.
+	 */
+	win->set_non_modal();
 	
 	delete df;
 	delete [] buf;
