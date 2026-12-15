@@ -67,11 +67,11 @@ EDELIB_NS_USING_LIST(10, (str_tolower,
 						  DESK_FILE_TYPE_APPLICATION))
 
 /*
- * Default icon of a new launcher: the blank page of the EDE theme (Jose's choice), then the
- * freedesktop name. The first one found is used; if none is, the name is saved anyway and
- * the button says it can be clicked.
+ * Default icon of a new launcher: the freedesktop name first (Papirus and most themes have
+ * it), then the one of the EDE theme. The first one found is used; if none is, the name
+ * is saved anyway and the button says it can be clicked.
  */
-static const char *default_icons[] = { "empty", "application-x-executable" };
+static const char *default_icons[] = { "application-x-executable", "empty" };
 #define DEFAULT_ICON default_icons[0]
 
 /* it is safe to be globals */
