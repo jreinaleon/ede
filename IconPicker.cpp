@@ -39,6 +39,7 @@
 #include <edelib/IconLoader.h>
 #include <edelib/IconTheme.h>
 #include <edelib/Nls.h>
+#include <edelib/SingleInstance.h>
 
 #include <algorithm>
 #include <cctype>
@@ -538,6 +539,11 @@ void icon_picker_show(IconPickedFn done) {
 	if(!picker) picker = new IconPicker();
 	picker->done = std::move(done);
 	picker->open();
+}
+
+void icon_picker_raise(void) {
+	if(picker && picker->shown())
+		edelib::toplevel_raise("ede-desktop", picker->label());
 }
 
 void icon_picker_hide(void) {

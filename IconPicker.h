@@ -33,6 +33,9 @@ using IconPickedFn = std::function<void(const std::string &icon)>;
  */
 void icon_picker_show(IconPickedFn done);
 
+/* Bring the picker to the front, if open. */
+void icon_picker_raise(void);
+
 /* Close the picker, if open, without calling its callback. */
 void icon_picker_hide(void);
 

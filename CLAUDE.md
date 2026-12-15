@@ -9,7 +9,7 @@ el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
 
 ## Depende de
 
-- ede-core (edelib y reglas CMake: find_package(ede-core 3.0))
+- ede-core ≥ 3.1 (edelib y reglas CMake; `toplevel_raise()`)
 - ede-data
 - ede-fltk
 
@@ -27,13 +27,13 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 - Configuración por defecto en PREFIX/etc/xdg/ede/ede-desktop.conf con un fondo que existe.
 - Si el compositor cierra la capa (su salida desaparece) la vuelve a crear en otra salida, reintentando cada segundo.
 - SIGTERM: el manejador solo escribe en un self-pipe; el cierre se hace en el bucle principal.
-- Cuadros (Create/Edit launcher y selector de iconos) **no modales**: el escritorio sigue respondiendo con ellos abiertos. Un solo cuadro de lanzador a la vez (uno nuevo sustituye al abierto). Los menús del escritorio y de los iconos se anclan a la capa del escritorio pasando su botón a `popup()`; sin él, FLTK los cuelga de la última ventana enfocada (un cuadro abierto) y se cierran solos. Solo los `DesktopIcon` son seleccionables (`dynamic_cast`), porque edelib añade un botón oculto al escritorio mientras hay un menú abierto.
+- Cuadros (Create/Edit launcher y selector de iconos) **no modales**: el escritorio sigue respondiendo con ellos abiertos. Un solo cuadro de lanzador a la vez: si está abierto, pedirlo otra vez (Create launcher o Edit) lo pone delante donde esté, con lo escrito, también si está minimizado, y al selector de iconos encima (`edelib::toplevel_raise`, por app_id y título). Los menús del escritorio y de los iconos se anclan a la capa del escritorio pasando su botón a `popup()`; sin él, FLTK los cuelga de la última ventana enfocada (un cuadro abierto) y se cierran solos. Solo los `DesktopIcon` son seleccionables (`dynamic_cast`), porque edelib añade un botón oculto al escritorio mientras hay un menú abierto.
 - **Selector de iconos** (`IconPicker.cpp`, sustituye a `edelib::icon_chooser`, que decodificaba los ~19 000 SVG de 64×64 de Papirus antes de mostrarse, en un bucle modal: congelaba el escritorio y dejaba las imágenes en la caché). Ahora solo se listan los nombres del tema; cada icono se decodifica al hacerse visible, desde un idle de 15 ms como máximo, escalado a 48 px, y se suelta la imagen grande. Categorías por el directorio (apps, places, devices, mimetypes…), búsqueda mientras se escribe, teclado (flechas, RePág/AvPág, Inicio/Fin, Intro) y doble clic; Browse con `Fl_File_Chooser` y callback (sin bucle anidado). Devuelve el nombre del tema o la ruta del fichero. Se crea la primera vez y se reutiliza.
-- Create launcher: tamaño fijo con `size_range(w, h, w, h)` e Intro en un campo confirma (OK es `Fl_Return_Button`).
+- Create launcher: títulos «Create launcher» y «Edit launcher», como las entradas del menú; icono por defecto `application-x-executable` (el estándar de freedesktop, con Papirus un engranaje) y, si no está, `empty` del tema de EDE (un documento en blanco, que parecía «sin icono»); si no hay ninguno, el botón dice «Choose icon...» y se guarda igual. Tamaño fijo con `size_range(w, h, w, h)` e Intro en un campo confirma (OK es `Fl_Return_Button`).
 
 ## Pendiente
 
-- Create launcher: retoques que pida Jose (título «Create desktop icon» frente a «Create launcher», botón del icono que no parece pulsable, «Use startup notification» inútil en Wayland, elegir un programa instalado como en Cinnamon). Los botones «...» de Execute y Working directory siguen con `fl_file_chooser`/`fl_dir_chooser` (bucle modal anidado: el escritorio se redibuja pero no recibe clics mientras están abiertos).
+- Create launcher: retoques que pida Jose (botón del icono que no parece pulsable, «Use startup notification» inútil en Wayland, elegir un programa instalado como en Cinnamon). Los botones «...» de Execute y Working directory siguen con `fl_file_chooser`/`fl_dir_chooser` (bucle modal anidado: el escritorio se redibuja pero no recibe clics mientras están abiertos).
 - Maximizar: `size_range(w, h, w, h)` no lo impide (doc 06, punto 2): labwc maximiza igual y xdg-shell obliga al cliente a aceptar el tamaño. Pendiente de la decisión de Jose y de labwc#1294.
 - Con un cuadro modal de edelib abierto (`ask`, `input`, `alert`: bucle anidado), SIGTERM no cierra el escritorio hasta que se cierra el cuadro (el self-pipe solo se atiende en el bucle principal).
 - Opcional: llevar el selector a edelib (sustituir `IconChooser`) si otro componente lo necesita.

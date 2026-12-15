@@ -46,6 +46,7 @@
 #include <edelib/Util.h>
 #include <edelib/MessageBox.h>
 #include <edelib/IconLoader.h>
+#include <edelib/SingleInstance.h>
 
 #include "IconDialog.h"
 #include "IconPicker.h"
@@ -65,7 +66,13 @@ EDELIB_NS_USING_LIST(10, (str_tolower,
 						  DesktopFile,
 						  DESK_FILE_TYPE_APPLICATION))
 
-#define DEFAULT_ICON "empty"
+/*
+ * Default icon of a new launcher: the freedesktop name first (Papirus and most themes have
+ * it), then the one of the EDE theme. The first one found is used; if none is, the name
+ * is saved anyway and the button says it can be clicked.
+ */
+static const char *default_icons[] = { "application-x-executable", "empty" };
+#define DEFAULT_ICON default_icons[0]
 
 /* it is safe to be globals */
 static Fl_Window       *win;
@@ -108,7 +115,7 @@ static void cancel_cb(Fl_Widget*, void*) {
 }
 
 static void ok_cb(Fl_Widget*, void *d) {
-	if(is_empty_input(name) || is_empty_input(execute) || !img->image()) {
+	if(is_empty_input(name) || is_empty_input(execute)) {
 		/* do nothing */
 		close_dialog();
 		return;
@@ -179,7 +186,7 @@ static void img_browse_cb(Fl_Widget*, void*) {
 	icon_picker_show([](const std::string &icon) {
 		if(icon.empty() || !win || !win->shown()) return;
 		img_path = icon;
-		IconLoader::set(img, img_path.c_str(), ICON_SIZE_HUGE);
+		if(IconLoader::set(img, img_path.c_str(), ICON_SIZE_HUGE)) img->label(NULL);
 		img->redraw();
 	});
 }
@@ -197,7 +204,18 @@ static void dir_browse_cb(Fl_Widget*, void*) {
 #define BUFSIZE PATH_MAX
 
 void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
-	const char  *lbl = d ? _("Edit desktop icon") : _("Create desktop icon");
+	/*
+	 * One dialog at a time, as the other EDE dialogs: if it is open, bring it (and the icon
+	 * picker opened from it) to the front where it is, with what was typed.
+	 */
+	if(win && win->shown()) {
+		edelib::toplevel_raise(EDE_DESKTOP_APP, win->label());
+		icon_picker_raise();
+		return;
+	}
+
+	/* titles as the menu entries that open the dialog */
+	const char  *lbl = d ? _("Edit launcher") : _("Create launcher");
 	DesktopFile *df  = NULL;
 	char        *buf = NULL;
 	old_desktop_path = "";
@@ -220,7 +238,7 @@ void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
 		if(d) old_desktop_path = d->get_path();
 	}
 
-	/* one dialog at a time: a new request replaces the one that is open */
+	/* the closed dialog of the last time */
 	if(win) {
 		icon_picker_hide();
 		Fl::delete_widget(win);
@@ -246,9 +264,15 @@ void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
 
 			/* handles even the case when we are creating the new icon */
 			if(!img->image()) {
-				IconLoader::set(img, DEFAULT_ICON, ICON_SIZE_HUGE);
 				img_path = DEFAULT_ICON;
+				for(const char *ic : default_icons) {
+					if(IconLoader::set(img, ic, ICON_SIZE_HUGE)) {
+						img_path = ic;
+						break;
+					}
+				}
 			}
+			if(!img->image()) img->label(_("Choose\nicon..."));
 			
 			name = new Fl_Input(210, 45, 215, 25, _("Name:"));
 			if(d && df->name(buf, BUFSIZE)) name->value(buf);
