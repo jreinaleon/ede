@@ -6,7 +6,7 @@ Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 me
 
 ## Comunes a varios componentes
 
-1. 🔧 **Varias instancias del mismo cuadro.** Pulsar varias veces la bandera del panel abre varios `ede-keyboard-conf`; `ede-desktop-conf` también admite varias.
+1. ✅ **Varias instancias del mismo cuadro.** Probado en la VM en `ede-desktop-conf` (2026-12-15); falta `ede-keyboard-conf` (punto 13) y el resto de cuadros. Pulsar varias veces la bandera del panel abre varios `ede-keyboard-conf`; `ede-desktop-conf` también admite varias.
    - 🔍 `ede-applet-keyboard-layout` (`KeyLayout.cpp`) llama a `run_async("ede-keyboard-conf")` en cada clic, sin comprobar nada.
    - **Hecho (2026-12-15):** `edelib::single_instance()` en `ede-core` 3.1 (rama `claude/single-instance`, sobre la de Intro en Create folder). No usa D-Bus, como se proponía: el primero reserva un socket Unix abstracto por usuario y programa; un segundo arranque le pasa sus argumentos, pide a labwc que ponga delante la ventana con ese app_id (wlr-foreign-toplevel-management, también si está minimizada) y sale. FLTK 1.4.3 no tiene xdg-activation. Aplicado en `ede-desktop-conf` (cambia a la pestaña pedida) y `ede-keyboard-conf`, ramas `claude/single-instance`. Probado en la nube.
    - Falta aplicarlo al resto de cuadros y programas de configuración que no deban abrirse dos veces (`ede-appearance`, `ede-timedate`, `ede-preferred-applications`, `ede-screensaver-conf`, `ede-about`, `ede-conf`…): dos líneas en cada `main()` y `find_package(ede-core 3.1)`.
@@ -20,12 +20,12 @@ Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 me
 
 ## `ede-desktop`
 
-4. 🔧 **Create launcher: el cuadro se congela al pulsar el icono para cambiarlo.** Arreglado en la rama `claude/icon-picker` de `ede-desktop`, por probar en la VM. Después, al abrir el menú del panel, el escritorio se queda solo con el fondo y desaparecen los iconos. El resto del cuadro funciona.
+4. ✅ **Create launcher: el cuadro se congela al pulsar el icono para cambiarlo.** Arreglado en la rama `claude/icon-picker` de `ede-desktop` y probado en la VM (2026-12-15), con los retoques pedidos: título como el menú, engranaje por defecto, y al pedirlo otra vez se pone delante en su sitio, con lo escrito y con el foco. Después, al abrir el menú del panel, el escritorio se queda solo con el fondo y desaparecen los iconos. El resto del cuadro funciona.
    - 🔍 El botón abre `edelib::IconChooser` (`IconDialog.cpp`) dentro del propio proceso `ede-desktop`; si se bloquea, se bloquea también el escritorio.
    - Decisión de Jose (2026-12-15): ese botón debe abrir un **selector de iconos**. El EDE original tenía uno, pero el diseño queda libre: se puede hacer uno nuevo como mejor encaje.
    - **Causa confirmada:** el tema es Papirus, con unos 19 000 SVG de 64×64; `icon_chooser()` los decodificaba todos antes de mostrar la ventana, dentro de un bucle modal del propio escritorio, y los dejaba en la caché de imágenes.
    - **Hecho:** selector nuevo no modal (`IconPicker.cpp`): lista solo los nombres y decodifica cada icono al hacerse visible, poco a poco; categorías, búsqueda, teclado, doble clic y Browse. El cuadro del lanzador deja de ser modal (el escritorio sigue respondiendo), es uno solo a la vez, de tamaño fijo, e Intro confirma. Arreglado de paso: el menú del escritorio y el de los iconos se abrían mal con un cuadro del escritorio abierto.
-5. 🔧 **Create folder**: pulsar Intro al terminar de escribir el nombre no crea la carpeta ni cierra el cuadro.
+5. ✅ **Create folder**: pulsar Intro al terminar de escribir el nombre no crea la carpeta ni cierra el cuadro.
    - Causa: en `edelib::input()` el OK era un botón normal. Arreglado en `ede-core` (OK como `Fl_Return_Button`, también en `password()`), commit `4a18f59` en la rama `claude/messagebox-enter-fixed-size`. Probado en la nube.
 6. ✅ Arrange icons.
 7. 💡 Como en Cinnamon: **tamaño de los iconos**, **criterios de orden** (nombre, tipo, fecha…), **orientación** de la colocación y **activar o desactivar la ordenación automática**.
@@ -39,7 +39,7 @@ Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 me
 10. ❌ **«Engage with just one click»** sin efecto.
     - 🔍 `ede-desktop` lee `one_click_exec`, pero ningún código lo usa: no está implementado.
 11. ✅ Colores de etiqueta y de fondo, mostrar u ocultar etiquetas, fondos de pantalla y el resto de opciones del escritorio.
-12. 🔧 Admite varias instancias (punto 1).
+12. ✅ Admite varias instancias (punto 1). Probado en la VM: un solo cuadro, que cambia a la pestaña pedida (Background sin argumento).
 
 ## `ede-applet-keyboard-layout` / `ede-keyboard-conf`
 
