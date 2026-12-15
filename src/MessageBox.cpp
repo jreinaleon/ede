@@ -188,6 +188,9 @@ void MessageBox::fix_sizes(void) {
 	gr->size(w() + xdiff + step, h() + ydiff);
 	size(w() + xdiff + step, h() + ydiff);
 
+	/* fixed size: the layout does not follow resizes, and maximizing would only add empty space */
+	size_range(w(), h(), w(), h());
+
 	for(int n = 0; n < nbuttons; n++)
 		buttons[n]->position(buttons[n]->x() + xdiff + step, buttons[n]->y() + ydiff);
 }
@@ -422,7 +425,8 @@ const char* input(const char *fmt, const char *deflt, ...) {
 		mb.set_input(deflt);
 
 	mb.add_button(_("&Cancel"));
-	mb.add_button(_("&OK"));
+	/* Enter in the input field confirms, as in the other dialogs */
+	mb.add_button(_("&OK"), MSGBOX_BUTTON_RETURN);
 
 	mb.set_icon_from_type(MSGBOX_ICON_TYPE_INPUT);
 	mb.set_modal();
@@ -452,7 +456,8 @@ const char* password(const char *fmt, const char *deflt, ...) {
 		mb.set_input(deflt);
 
 	mb.add_button(_("&Cancel"));
-	mb.add_button(_("&OK"));
+	/* Enter in the input field confirms, as in the other dialogs */
+	mb.add_button(_("&OK"), MSGBOX_BUTTON_RETURN);
 
 	mb.set_icon_from_type(MSGBOX_ICON_TYPE_PASSWORD);
 	mb.set_modal();

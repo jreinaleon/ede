@@ -21,10 +21,12 @@ Suite en Release **y** con ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 errores
 
 ## Especificación
 - **Núcleo**: Config (claves exactas; leer nunca modifica), Resource (XDG), Run (`run_sync`/`run_async` sin límite de longitud, comillas como un shell mínimo, sin expansiones), File, DesktopFile, MimeType (xdgmime), Regex (PCRE2), DateTime, Xml (pugixml; acepta la cabecera antigua `<? xml`), LabwcSession (entorno de labwc, SIGHUP a `LABWC_PID`), IconTheme según la especificación (PNG, SVG, XPM; tema elegido → padres → edeneu → hicolor; por defecto Papirus).
-- **GUI**: `edelib::Window` (lee `ede-settings.conf`; `foreign_callback_call("ede-settings")` lo recarga), `EDE_APPLICATION` (app_id = nombre del programa), IconLoader, menús sobre los de FLTK, MessageBox, ForeignCallback (sockets Unix abstractos), selectores de fuente e icono. Solo Wayland.
+- **GUI**: `edelib::Window` (lee `ede-settings.conf`; `foreign_callback_call("ede-settings")` lo recarga), `EDE_APPLICATION` (app_id = nombre del programa), IconLoader, menús sobre los de FLTK, MessageBox, ForeignCallback (sockets Unix abstractos), selectores de fuente e icono. Solo Wayland. MessageBox: tamaño fijo (`size_range(w, h, w, h)`); en `input()` y `password()` el OK es `Fl_Return_Button` (Intro en el campo confirma).
 - **D-Bus (Edbus sobre sd-bus)**: cada `EdbusConnection` con su conexión privada; filtro único y `AddMatch`; integración con `Fl::add_fd`; arrays de tipos básicos conservan su tipo; una conexión no sirve en el hijo de un `fork()`; nada bloqueante en un callback.
 
 ## Pendiente
+- `icon_chooser()` decodifica todos los iconos del tamaño antes de mostrarse, en un bucle modal (con Papirus, ~19 000 SVG: minutos). `ede-desktop` ya no lo usa (tiene su `IconPicker`); retirarlo o reescribirlo igual si nadie más lo necesita.
+- Maximizar: `size_range(w, h, w, h)` no lo impide en labwc (ver `ede/docs/06-problemas-vm.md`, punto 2).
 - Punto 5 del plan de dependencias, poco a poco: File/Directory/FileTest/TempFile → `std::filesystem`; DateTime → `std::chrono`; Debug/StrUtil/Functional/Missing → estándar; DirWatch solo inotify.
 - 4.3 (RAII): DesktopFile, MimeType, DirWatch, TempFile, `EdbusData`, `MenuItem.cpp`.
 - Iconos: nombres estándar freedesktop, iconos propios también en hicolor, caché `icon-theme.cache`.
