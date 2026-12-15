@@ -8,7 +8,7 @@ Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 me
 
 1. ✅ **Varias instancias del mismo cuadro.** Probado en la VM en `ede-desktop-conf` y `ede-keyboard-conf` (2026-12-15); falta el resto de cuadros. Pulsar varias veces la bandera del panel abre varios `ede-keyboard-conf`; `ede-desktop-conf` también admite varias.
    - 🔍 `ede-applet-keyboard-layout` (`KeyLayout.cpp`) llama a `run_async("ede-keyboard-conf")` en cada clic, sin comprobar nada.
-   - **Hecho (2026-12-15):** `edelib::single_instance()` en `ede-core` 3.1 (rama `claude/single-instance`, sobre la de Intro en Create folder). No usa D-Bus, como se proponía: el primero reserva un socket Unix abstracto por usuario y programa; un segundo arranque le pasa sus argumentos, pide a labwc que ponga delante la ventana con ese app_id (wlr-foreign-toplevel-management, también si está minimizada) y sale. FLTK 1.4.3 no tiene xdg-activation. Aplicado en `ede-desktop-conf` (cambia a la pestaña pedida) y `ede-keyboard-conf`, ramas `claude/single-instance`. Probado en la nube.
+   - **Hecho (2026-12-15):** `edelib::single_instance()` en `ede-core` 3.1 (rama `claude/single-instance`, sobre la de Intro en Create folder). No usa D-Bus, como se proponía: el primero reserva un socket Unix abstracto por usuario y programa; un segundo arranque le pasa sus argumentos, pide a labwc que ponga delante la ventana con ese app_id (wlr-foreign-toplevel-management, también si está minimizada) y sale. FLTK 1.4.3 no tiene xdg-activation. Aplicado en `ede-desktop-conf` (cambia a la pestaña pedida) y `ede-keyboard-conf`, ramas `claude/single-instance`. Probado en la VM (2026-12-15).
    - Falta aplicarlo al resto de cuadros y programas de configuración que no deban abrirse dos veces (`ede-appearance`, `ede-timedate`, `ede-preferred-applications`, `ede-screensaver-conf`, `ede-about`, `ede-conf`…): dos líneas en cada `main()` y `find_package(ede-core 3.1)`.
 2. ❌ **Cuadros de diálogo y calculadora maximizables**: al maximizar queda una gran zona vacía. No deberían poder maximizarse.
    - 🔍 En Wayland, una ventana FLTK sin `resizable()` no impide que labwc la maximice. `ede-calc` no llama a `size_range()`. Arreglo probable: `size_range(w, h, w, h)` (mínimo = máximo), que se traduce en el tamaño mínimo y máximo de xdg-toplevel.
@@ -28,7 +28,7 @@ Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 me
 5. ✅ **Create folder**: pulsar Intro al terminar de escribir el nombre no crea la carpeta ni cierra el cuadro.
    - Causa: en `edelib::input()` el OK era un botón normal. Arreglado en `ede-core` (OK como `Fl_Return_Button`, también en `password()`), commit `4a18f59` en la rama `claude/messagebox-enter-fixed-size`. Probado en la nube.
 6. ✅ Arrange icons.
-17. 🔧 **Los iconos del escritorio no se pueden renombrar** (Jose, 2026-12-15): la entrada estaba desactivada en el código. Ahora Rename... en el menú del icono (lanzador: su Name; carpeta: en disco) y, como en Cinnamon, en la propia etiqueta: un clic en la etiqueta del icono seleccionado o F2.
+17. ✅ **Los iconos del escritorio no se pueden renombrar** (Jose, 2026-12-15): la entrada estaba desactivada en el código. Ahora Rename... en el menú del icono (lanzador: su Name; carpeta: en disco) y, como en Cinnamon, en la propia etiqueta: un clic en la etiqueta del icono seleccionado o F2.
 
 7. 💡 Como en Cinnamon: **tamaño de los iconos**, **criterios de orden** (nombre, tipo, fecha…), **orientación** de la colocación y **activar o desactivar la ordenación automática**.
 
@@ -36,11 +36,11 @@ Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 me
 
 Arreglos de 8–10 (2026-12-15) en las ramas `claude/icon-options` de `ede-desktop` y `ede-desktop-conf` y `claude/font-chooser-size` de `ede-core` (3.1.1): la fuente se guarda por nombre (`label_fontname`), `font_chooser()` devolvía tamaño 0 y no abría en la fuente actual, el escritorio no volvía a medir las etiquetas al recargar y el clic único no estaba implementado. Probado en la nube.
 
-8. 🔧 **Fuente y tamaño de la etiqueta no cambian nada**, y al cerrar y volver a abrir el cuadro vuelven a los valores por defecto.
+8. ✅ **Fuente y tamaño de la etiqueta no cambian nada**, y al cerrar y volver a abrir el cuadro vuelven a los valores por defecto.
    - 🔍 Ya anotado en los dos `CLAUDE.md`: el cuadro escribe `label_font`/`label_fontsize` (obsoletas) y `ede-desktop` da prioridad a `label_fontname`. Revisar también la carga de esos valores al abrir el cuadro.
-9. 🔧 **Ancho de etiqueta** sin efecto al aumentarlo.
+9. ✅ **Ancho de etiqueta** sin efecto al aumentarlo.
    - 🔍 `DesktopIcon::update_label_font_and_size()` toma `label_maxwidth`, pero `fl_measure()` lo vuelve a calcular a partir del texto.
-10. 🔧 **«Engage with just one click»** sin efecto.
+10. ✅ **«Engage with just one click»** sin efecto.
     - 🔍 `ede-desktop` lee `one_click_exec`, pero ningún código lo usa: no está implementado.
 11. ✅ Colores de etiqueta y de fondo, mostrar u ocultar etiquetas, fondos de pantalla y el resto de opciones del escritorio.
 12. ✅ Admite varias instancias (punto 1). Probado en la VM: un solo cuadro, que cambia a la pestaña pedida (Background sin argumento).
