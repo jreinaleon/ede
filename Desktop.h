@@ -44,6 +44,7 @@
 
 #define EDE_DESKTOP_APP "ede-desktop"
 
+class Fl_Input;
 struct SelectionOverlay;
 struct IconOptions;
 class  DesktopIcon;
@@ -67,6 +68,11 @@ private:
 	/* last recorded pointer position, so icon can be created at position where menu is clicked */
 	int last_px, last_py;
 	bool moving;
+
+	/* in-place rename: the field, the icon, and the icon whose label was clicked */
+	Fl_Input    *rename_input;
+	DesktopIcon *renaming;
+	DesktopIcon *rename_pending;
 
 	/* so we can track selected icons; one or multiselection */
 	DesktopIconList  selectionbuf;
@@ -97,6 +103,12 @@ public:
 	void move_selection(int x, int y, bool apply);
 
 	DesktopIcon *below_mouse(int px, int py);
+	DesktopIcon *label_below_mouse(int px, int py);
+
+	/* rename in place: an input field over the label (F2, or a click on the label of the selected icon) */
+	void start_rename(DesktopIcon *ic);
+	void finish_rename(bool commit);
+	DesktopIcon *renaming_icon(void) const { return renaming; }
 	void select_in_area(void);
 
 	void draw(void);

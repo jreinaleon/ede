@@ -31,6 +31,8 @@
 #include <unistd.h>
 #include <stdio.h>
 #include <FL/Fl.H>
+#include <FL/Fl_Input.H>
+#include <algorithm>
 #include <FL/fl_draw.H>
 #include <FL/platform.H>
 #include <edelib/Debug.h>
@@ -101,6 +103,7 @@ static void icons_conf_cb(Fl_Widget*, void*);
 static void folder_create_cb(Fl_Widget*, void*);
 static void launcher_create_cb(Fl_Widget*, void*);
 static void arrange_icons_cb(Fl_Widget*, void*);
+static void rename_pending_cb(void*);
 
 struct SelectionOverlay {
 	int x, y, w, h;
@@ -164,6 +167,8 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 	color(fl_rgb_color(73, 64, 102));
 
 	selbox.reset(new SelectionOverlay);
+	rename_input = NULL;
+	renaming = rename_pending = NULL;
 
 	wallpaper = NULL;
 	dmenu = NULL;
@@ -456,6 +461,12 @@ void Desktop::arrange_icons(void) {
 bool Desktop::remove_icon(DesktopIcon *di, bool real_delete) {
 	bool ret = true;
 
+	if(renaming == di) finish_rename(false);
+	if(rename_pending == di) {
+		Fl::remove_timeout(rename_pending_cb, this);
+		rename_pending = NULL;
+	}
+
 	if(real_delete) {
 		if(di->get_icon_type() == DESKTOP_ICON_TYPE_FOLDER) {
 			if(!dir_empty(di->get_path())) {
@@ -654,6 +665,93 @@ void Desktop::move_selection(int x, int y, bool apply) {
  * only icons, not other childs (wallpaper, menu), which can be returned by Fl::belowmouse() and bad 
  * things be hapened.
  */
+DesktopIcon* Desktop::label_below_mouse(int px, int py) {
+	int X, Y, W, H;
+	for(int i = children() - 1; i >= 0; i--) {
+		if(NOT_SELECTABLE(child(i))) continue;
+
+		DesktopIcon *o = (DesktopIcon*)child(i);
+		if(o->label_area(X, Y, W, H) && px >= X && py >= Y && px < X + W && py < Y + H)
+			return o;
+	}
+	return NULL;
+}
+
+/* the click on the label of the selected icon turns into a rename unless a double click follows */
+static void rename_pending_cb(void *d) {
+	Desktop *self = (Desktop*)d;
+	self->start_rename(NULL);
+}
+
+static void rename_input_cb(Fl_Widget*, void *d) {
+	((Desktop*)d)->finish_rename(true);
+}
+
+void Desktop::start_rename(DesktopIcon *ic) {
+	/* from the timeout: the icon clicked, if it is still the only one selected */
+	if(!ic) {
+		ic = rename_pending;
+		rename_pending = NULL;
+		if(!ic || selectionbuf.size() != 1 || selectionbuf.front() != ic) return;
+	}
+
+	finish_rename(true);
+
+	int X, Y, W, H;
+	if(!ic->label_area(X, Y, W, H)) {
+		/* labels hidden: same as the menu entry */
+		const char *n = input(_("New name:"), ic->label());
+		if(n && *n && strcmp(n, ic->label()) != 0) {
+			std::string name = n;
+			rename_icon(ic, name.c_str());
+		}
+		return;
+	}
+
+	/* one line, at least as wide as the text and the label, centered under the icon */
+	fl_font(ic->labelfont(), ic->labelsize());
+	int fw = (int)fl_width(ic->label()) + 16;
+	W = std::max(std::max(W, fw), 100);
+	H = ic->labelsize() + 10;
+	X = ic->x() + ic->w() / 2 - W / 2;
+	if(X < 0) X = 0;
+	if(X + W > w()) X = w() - W;
+
+	rename_input = new Fl_Input(X, Y, W, H);
+	rename_input->textfont(ic->labelfont());
+	rename_input->textsize(ic->labelsize());
+	rename_input->value(ic->label());
+	rename_input->insert_position(0, (int)strlen(ic->label()));
+	rename_input->when(FL_WHEN_ENTER_KEY_ALWAYS);
+	rename_input->callback(rename_input_cb, this);
+	add(rename_input);
+	renaming = ic;
+
+	redraw();
+	Fl::focus(rename_input);
+}
+
+/* commit with Enter or a click elsewhere; Escape cancels */
+void Desktop::finish_rename(bool commit) {
+	Fl::remove_timeout(rename_pending_cb, this);
+	rename_pending = NULL;
+	if(!rename_input) return;
+
+	std::string name = rename_input->value() ? rename_input->value() : "";
+	DesktopIcon *ic = renaming;
+
+	remove(rename_input);
+	/* may be called from the field's own callback */
+	Fl::delete_widget(rename_input);
+	rename_input = NULL;
+	renaming = NULL;
+	Fl::focus(this);
+	redraw();
+
+	if(commit && ic && !name.empty() && name != ic->label())
+		rename_icon(ic, name.c_str());
+}
+
 DesktopIcon* Desktop::below_mouse(int px, int py) {
 	DesktopIcon *o;
 
@@ -752,15 +850,60 @@ int Desktop::handle(int event) {
 	switch(event) {
 		case FL_FOCUS:
 		case FL_UNFOCUS:
+			return 1;
+
+		case FL_KEYBOARD:
 		case FL_SHORTCUT:
+			/* the field does not use Escape: it cancels the rename */
+			if(rename_input && Fl::event_key() == FL_Escape) {
+				finish_rename(false);
+				return 1;
+			}
+			/* F2 renames the selected icon, as in Cinnamon */
+			if(!rename_input && Fl::event_key() == FL_F + 2 && selectionbuf.size() == 1) {
+				start_rename(selectionbuf.front());
+				return 1;
+			}
+			/* also keeps Escape away from the window callback, which would close the surface */
 			return 1;
 
 		case FL_PUSH: {
+			/* clicks in the rename field are its own; anywhere else they commit it first */
+			if(rename_input) {
+				if(Fl::event_inside(rename_input))
+					return EDE_DESKTOP_WINDOW::handle(event);
+				finish_rename(true);
+			}
+
+			/* any click cancels a rename about to start (a double click opens instead) */
+			bool was_pending = rename_pending != NULL;
+			Fl::remove_timeout(rename_pending_cb, this);
+			rename_pending = NULL;
+
 			/*
 			 * First check where we clicked. If we do it on desktop unfocus any possible focused childs, and handle
 			 * specific clicks. Otherwise, do rest for childs.
 			 */
 			Fl_Widget* clicked = Fl::belowmouse();
+
+			/* the label is drawn below the icon, outside its box: a click on it is on the icon */
+			DesktopIcon *label_hit = NULL;
+			if(NOT_SELECTABLE(clicked)) {
+				label_hit = label_below_mouse(Fl::event_x(), Fl::event_y());
+				if(label_hit) clicked = label_hit;
+			}
+
+			/*
+			 * A single click on the label of the icon already selected alone renames it, after
+			 * the double-click time, as in Cinnamon; not with "one click" opening.
+			 */
+			if(label_hit && Fl::event_button() == 1 && !Fl::event_clicks() && !was_pending &&
+			   !(Fl::event_state() & (FL_SHIFT | FL_CTRL)) &&
+			   selectionbuf.size() == 1 && selectionbuf.front() == label_hit &&
+			   !(label_hit->options() && label_hit->options()->one_click_exec)) {
+				rename_pending = label_hit;
+				Fl::add_timeout(0.5, rename_pending_cb, this);
+			}
 			
 			if(NOT_SELECTABLE(clicked)) {
 				//E_DEBUG(E_STRLOC ": DESKTOP CLICK !!!\n");
@@ -826,6 +969,10 @@ int Desktop::handle(int event) {
 		 }
 
 		case FL_DRAG:
+			if(rename_input && Fl::pushed() == rename_input)
+				return EDE_DESKTOP_WINDOW::handle(event);
+			Fl::remove_timeout(rename_pending_cb, this);
+			rename_pending = NULL;
 			moving = true;
 			if(!selectionbuf.empty()) {
 				//E_DEBUG(E_STRLOC ": DRAG icon from desktop\n");
@@ -853,6 +1000,8 @@ int Desktop::handle(int event) {
 			return 1;
 
 		case FL_RELEASE:
+			if(rename_input && Fl::pushed() == rename_input)
+				return EDE_DESKTOP_WINDOW::handle(event);
 			//E_DEBUG(E_STRLOC ": RELEASE from desktop\n");
 			//E_DEBUG(E_STRLOC ": clicks: %i\n", Fl::event_is_click());
 

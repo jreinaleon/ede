@@ -106,6 +106,10 @@ public:
 
 	void update_label_font_and_size(void);
 
+	/* where the label is drawn (below the widget, outside its box); false if hidden */
+	bool label_area(int &X, int &Y, int &W, int &H);
+	const IconOptions *options(void) const { return opts; }
+
 	void set_options(IconOptions *o) {
 		opts = o;
 		update_label_font_and_size();

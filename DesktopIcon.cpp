@@ -188,6 +188,16 @@ void DesktopIcon::update_label_font_and_size(void) {
 	lheight += 5;
 }
 
+bool DesktopIcon::label_area(int &X, int &Y, int &W, int &H) {
+	if(!opts || !opts->label_visible) return false;
+	/* as draw() */
+	X = x() + w() - (w() / 2) - (lwidth / 2);
+	Y = y() + h() + LABEL_OFFSET;
+	W = lwidth;
+	H = lheight;
+	return true;
+}
+
 void DesktopIcon::fix_position(int X, int Y) {
 	int dx = parent()->x(),
 		dy = parent()->y(),
