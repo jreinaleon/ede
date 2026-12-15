@@ -2,7 +2,7 @@
 
 Informe de Jose del 2026-12-15 (VM de trabajo, sesión labwc), repartido por componente. Cuando se arregle un punto, se pasa al `CLAUDE.md` de su repo («Pruebas en la VM») y se marca aquí.
 
-Leyenda: ❌ falla · 💡 mejora pedida · ✅ funciona · ❓ por aclarar · 🔍 causa probable (leída en el código, sin confirmar).
+Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 mejora pedida · ✅ funciona · ❓ por aclarar · 🔍 causa probable (leída en el código, sin confirmar).
 
 ## Comunes a varios componentes
 
@@ -11,6 +11,7 @@ Leyenda: ❌ falla · 💡 mejora pedida · ✅ funciona · ❓ por aclarar · �
    - Propuesta: **instancia única** en todos los cuadros de configuración y diálogos, como función común de `ede-core`: cada programa pide su nombre D-Bus (`EdbusConnection` ya tiene `request_name`); si ya está ocupado, avisa a la instancia abierta para que se active (en Wayland, con xdg-activation) y sale.
 2. ❌ **Cuadros de diálogo y calculadora maximizables**: al maximizar queda una gran zona vacía. No deberían poder maximizarse.
    - 🔍 En Wayland, una ventana FLTK sin `resizable()` no impide que labwc la maximice. `ede-calc` no llama a `size_range()`. Arreglo probable: `size_range(w, h, w, h)` (mínimo = máximo), que se traduce en el tamaño mínimo y máximo de xdg-toplevel.
+   - **Comprobado (2026-12-15, nube, labwc 0.7.1):** `size_range(w, h, w, h)` **no impide maximizar**. FLTK manda `set_min_size` y `set_max_size` iguales y labwc maximiza igualmente; el protocolo (xdg-shell, estado *maximized*) obliga al cliente a aceptar el tamaño, así que la ventana crece y queda la zona vacía. Queda puesto en los cuadros de `ede-desktop` (Create launcher) y en todos los `MessageBox` de edelib (`input`, `ask`, `alert`), porque es la señal de «tamaño fijo» que se discute en labwc#1294. Lo único que podría hacer el cliente es pedir `unset_maximized` al recibir la maximización (`Fl_Window::un_maximize()`), con un parpadeo: **decisión de Jose**.
    - Revisar todos los programas con ventana de tamaño fijo (`ede-calc`, cuadros de `ede-desktop`, los `*-conf`, `ede-dialog`, `ede-about`…). Candidato a norma en `00-directrices.md`.
    - En EDE 2 estos cuadros solo tenían el botón de cerrar; lo ideal sería **minimizar y cerrar**. labwc (0.8.3 y `master` del 2026-12-13) no lo permite: los botones de la barra de título son los mismos para todas las ventanas (`<titlebar><layout>` de `rc.xml`), ninguna regla de ventana quita el de maximizar, y aunque trata como diálogo una ventana con tamaño mínimo igual al máximo (`xdg.c`), la deja maximizar.
    - **Decisión de Jose (2026-12-15):** hacer solo lo nuestro, fijar el tamaño con `size_range(w, h, w, h)` en cada programa (la ventana no crece y no quedan zonas vacías; por comprobar), y **consultar a labwc** si piensan ocultar el botón de maximizar o impedir maximizar las ventanas de tamaño fijo. Si lo tienen previsto, esperamos a su solución sin desarrollar nada más (ni parche propio de labwc ni decoración del cliente). La consulta va en la incidencia abierta [labwc#1294](https://github.com/labwc/labwc/issues/1294) («Indicating un-resizable windows»), donde un mantenedor (johanmalm) ya propuso usar mínimo = máximo como señal y vio bien quitar el botón de maximizar; otro (Consolatis) no quiere impedir que el usuario redimensione.
@@ -18,10 +19,13 @@ Leyenda: ❌ falla · 💡 mejora pedida · ✅ funciona · ❓ por aclarar · �
 
 ## `ede-desktop`
 
-4. ❌ **Create launcher: el cuadro se congela al pulsar el icono para cambiarlo.** Después, al abrir el menú del panel, el escritorio se queda solo con el fondo y desaparecen los iconos. El resto del cuadro funciona.
+4. 🔧 **Create launcher: el cuadro se congela al pulsar el icono para cambiarlo.** Arreglado en la rama `claude/icon-picker` de `ede-desktop`, por probar en la VM. Después, al abrir el menú del panel, el escritorio se queda solo con el fondo y desaparecen los iconos. El resto del cuadro funciona.
    - 🔍 El botón abre `edelib::IconChooser` (`IconDialog.cpp`) dentro del propio proceso `ede-desktop`; si se bloquea, se bloquea también el escritorio.
    - Decisión de Jose (2026-12-15): ese botón debe abrir un **selector de iconos**. El EDE original tenía uno, pero el diseño queda libre: se puede hacer uno nuevo como mejor encaje.
-5. ❌ **Create folder**: pulsar Intro al terminar de escribir el nombre no crea la carpeta ni cierra el cuadro.
+   - **Causa confirmada:** el tema es Papirus, con unos 19 000 SVG de 64×64; `icon_chooser()` los decodificaba todos antes de mostrar la ventana, dentro de un bucle modal del propio escritorio, y los dejaba en la caché de imágenes.
+   - **Hecho:** selector nuevo no modal (`IconPicker.cpp`): lista solo los nombres y decodifica cada icono al hacerse visible, poco a poco; categorías, búsqueda, teclado, doble clic y Browse. El cuadro del lanzador deja de ser modal (el escritorio sigue respondiendo), es uno solo a la vez, de tamaño fijo, e Intro confirma. Arreglado de paso: el menú del escritorio y el de los iconos se abrían mal con un cuadro del escritorio abierto.
+5. 🔧 **Create folder**: pulsar Intro al terminar de escribir el nombre no crea la carpeta ni cierra el cuadro.
+   - Causa: en `edelib::input()` el OK era un botón normal. Arreglado en `ede-core` (OK como `Fl_Return_Button`, también en `password()`), commit local `4a18f59` en la rama `claude/messagebox-enter-fixed-size`, **pendiente de subir**. Probado en la nube.
 6. ✅ Arrange icons.
 7. 💡 Como en Cinnamon: **tamaño de los iconos**, **criterios de orden** (nombre, tipo, fecha…), **orientación** de la colocación y **activar o desactivar la ordenación automática**.
 
