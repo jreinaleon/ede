@@ -25,6 +25,7 @@
 #define FL_LIBRARY 1
 
 #include <FL/Fl.H>
+#include <algorithm>
 #include <FL/Fl_Shared_Image.H>
 #include <FL/fl_draw.H>
 #include <edelib/Debug.h>
@@ -229,16 +230,21 @@ int DesktopIcon::drag_icon_y(void) {
 }
 	
 void DesktopIcon::fast_redraw(void) {
-	int wsz = w();
-	int xpos = x();
-
-	if(lwidth > w()) {
-		wsz = lwidth + 4;
-		xpos = x() - 4;
+	/*
+	 * The icon box and its label, which is centered below it and can be wider: the old code
+	 * took the label as starting at the icon's left edge, so the left part of a wide label
+	 * (and of its dotted selection frame) stayed on screen after deselecting it.
+	 */
+	int X1 = x(), X2 = x() + w(), Y2 = y() + h();
+	int lx, ly, lw, lh;
+	if(label_area(lx, ly, lw, lh)) {
+		X1 = std::min(X1, lx);
+		X2 = std::max(X2, lx + lw);
+		Y2 = std::max(Y2, ly + lh);
 	}
 
-	/* LABEL_OFFSET + 2 include selection box line height too; same for xpos */
-	parent()->damage(FL_DAMAGE_ALL, xpos, y(), wsz, h() + lheight + LABEL_OFFSET + 2);
+	/* 2 pixels around for the dotted frame and the label shadow */
+	parent()->damage(FL_DAMAGE_ALL, X1 - 2, y() - 2, X2 - X1 + 4, Y2 - y() + 4);
 }
 
 void DesktopIcon::draw(void) {
