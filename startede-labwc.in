@@ -32,4 +32,9 @@ fi
 # With DISPLAY set, wlroots would start nested inside an X server
 unset DISPLAY WAYLAND_DISPLAY
 
-exec labwc "$@"
+# Merge the configuration files instead of reading only the first one found:
+# first the system one (EDE: <prefix>/etc/xdg/labwc), then the user's
+# (~/.config/labwc), whose settings win. Otherwise any ~/.config/labwc/rc.xml,
+# such as the one labwc-tweaks creates with only the settings it changes,
+# replaces the whole EDE configuration (workspaces, key bindings, rules, theme).
+exec labwc --merge-config "$@"

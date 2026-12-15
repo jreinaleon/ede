@@ -16,9 +16,13 @@
     </names>
   </desktops>
 
-  <!-- Smart placement of new windows -->
+  <!--
+    New windows: the first one centered on the output, the next ones shifted
+    down and right so they do not cover each other. "automatic" (minimal
+    overlap) put every dialog at the top left of an empty desktop.
+  -->
   <placement>
-    <policy>automatic</policy>
+    <policy>cascade</policy>
   </placement>
 
   <!-- Windows snap to edges within 10 pixels -->
