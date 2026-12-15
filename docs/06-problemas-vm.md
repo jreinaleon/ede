@@ -28,13 +28,13 @@ Leyenda: ❌ falla · 🔧 arreglado en una rama, por probar en la VM · 💡 me
 5. ✅ **Create folder**: pulsar Intro al terminar de escribir el nombre no crea la carpeta ni cierra el cuadro.
    - Causa: en `edelib::input()` el OK era un botón normal. Arreglado en `ede-core` (OK como `Fl_Return_Button`, también en `password()`), commit `4a18f59` en la rama `claude/messagebox-enter-fixed-size`. Probado en la nube.
 6. ✅ Arrange icons.
-17. 🔧 **Los iconos del escritorio no se pueden renombrar** (Jose, 2026-12-15): la entrada estaba desactivada en el código. Ahora Rename... en el menú del icono (lanzador: su Name; carpeta: en disco).
+17. 🔧 **Los iconos del escritorio no se pueden renombrar** (Jose, 2026-12-15): la entrada estaba desactivada en el código. Ahora Rename... en el menú del icono (lanzador: su Name; carpeta: en disco) y, como en Cinnamon, en la propia etiqueta: un clic en la etiqueta del icono seleccionado o F2.
 
 7. 💡 Como en Cinnamon: **tamaño de los iconos**, **criterios de orden** (nombre, tipo, fecha…), **orientación** de la colocación y **activar o desactivar la ordenación automática**.
 
 ## `ede-desktop-conf` (Icons settings)
 
-Arreglos de 8–10 (2026-12-15) en las ramas `claude/icon-options` de `ede-desktop` y `ede-desktop-conf` y `claude/font-chooser-size` de `ede-core` (3.1.1): la fuente se guarda por nombre (`label_fontname`), `font_chooser()` devolvía tamaño 0, el escritorio no volvía a medir las etiquetas al recargar y el clic único no estaba implementado. Probado en la nube.
+Arreglos de 8–10 (2026-12-15) en las ramas `claude/icon-options` de `ede-desktop` y `ede-desktop-conf` y `claude/font-chooser-size` de `ede-core` (3.1.1): la fuente se guarda por nombre (`label_fontname`), `font_chooser()` devolvía tamaño 0 y no abría en la fuente actual, el escritorio no volvía a medir las etiquetas al recargar y el clic único no estaba implementado. Probado en la nube.
 
 8. 🔧 **Fuente y tamaño de la etiqueta no cambian nada**, y al cerrar y volver a abrir el cuadro vuelven a los valores por defecto.
    - 🔍 Ya anotado en los dos `CLAUDE.md`: el cuadro escribe `label_font`/`label_fontsize` (obsoletas) y `ede-desktop` da prioridad a `label_fontname`. Revisar también la carga de esos valores al abrir el cuadro.
