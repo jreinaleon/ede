@@ -26,6 +26,8 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(WLROOTS REQUIRED IMPORTED_TARGET wlroots-0.20)
 pkg_check_modules(WAYLAND_SERVER REQUIRED IMPORTED_TARGET wayland-server)
 pkg_check_modules(XKBCOMMON REQUIRED IMPORTED_TARGET xkbcommon)
+pkg_check_modules(PIXMAN REQUIRED IMPORTED_TARGET pixman-1)
+pkg_check_modules(FCFT REQUIRED IMPORTED_TARGET fcft)
 
 # wlroots does not ship the header of wlr-layer-shell: it is made from the protocol XML
 # (wlr-protocols, MIT; copied in protocols/).
@@ -93,6 +95,7 @@ add_executable(ede-compositor
   src/layer.c
   src/output.c
   src/view.c
+  src/decor.c
   src/input.c)
 add_dependencies(ede-compositor ede_protocols)
 target_include_directories(ede-compositor SYSTEM PRIVATE ${ede_proto_dir})
@@ -101,7 +104,7 @@ target_compile_options(ede-compositor PRIVATE
   ${ede_warnings} ${ede_hardening} ${ede_fortify} ${ede_sanitize} ${ede_analyzer})
 target_link_options(ede-compositor PRIVATE ${ede_link} ${ede_sanitize})
 target_link_libraries(ede-compositor PRIVATE PkgConfig::WLROOTS PkgConfig::WAYLAND_SERVER
-  PkgConfig::XKBCOMMON)
+  PkgConfig::XKBCOMMON PkgConfig::PIXMAN PkgConfig::FCFT)
 
 install(TARGETS ede-compositor RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -136,14 +139,19 @@ if(WAYLAND_CLIENT_FOUND AND ede_wayland_protocols)
   set(ede_xdg_xml ${ede_wayland_protocols}/stable/xdg-shell/xdg-shell.xml)
   set(ede_client_gen ${ede_proto_dir}/wlr-layer-shell-unstable-v1-client-protocol.h
     ${ede_proto_dir}/wlr-layer-shell-unstable-v1-protocol-client.c
-    ${ede_proto_dir}/xdg-shell-client-protocol.h ${ede_proto_dir}/xdg-shell-protocol-client.c)
+    ${ede_proto_dir}/xdg-shell-client-protocol.h ${ede_proto_dir}/xdg-shell-protocol-client.c
+    ${ede_proto_dir}/xdg-decoration-unstable-v1-client-protocol.h
+    ${ede_proto_dir}/xdg-decoration-unstable-v1-protocol-client.c)
+  set(ede_decoration_xml ${ede_wayland_protocols}/unstable/xdg-decoration/xdg-decoration-unstable-v1.xml)
   add_custom_command(OUTPUT ${ede_client_gen}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${ede_proto_dir}
     COMMAND ${WAYLAND_SCANNER} client-header ${ede_layer_xml} ${ede_proto_dir}/wlr-layer-shell-unstable-v1-client-protocol.h
     COMMAND ${WAYLAND_SCANNER} private-code ${ede_layer_xml} ${ede_proto_dir}/wlr-layer-shell-unstable-v1-protocol-client.c
     COMMAND ${WAYLAND_SCANNER} client-header ${ede_xdg_xml} ${ede_proto_dir}/xdg-shell-client-protocol.h
     COMMAND ${WAYLAND_SCANNER} private-code ${ede_xdg_xml} ${ede_proto_dir}/xdg-shell-protocol-client.c
-    DEPENDS ${ede_layer_xml} ${ede_xdg_xml})
+    COMMAND ${WAYLAND_SCANNER} client-header ${ede_decoration_xml} ${ede_proto_dir}/xdg-decoration-unstable-v1-client-protocol.h
+    COMMAND ${WAYLAND_SCANNER} private-code ${ede_decoration_xml} ${ede_proto_dir}/xdg-decoration-unstable-v1-protocol-client.c
+    DEPENDS ${ede_layer_xml} ${ede_xdg_xml} ${ede_decoration_xml})
   add_executable(layer-client tests/layer_client.c ${ede_client_gen})
   target_include_directories(layer-client PRIVATE ${ede_proto_dir})
   target_compile_options(layer-client PRIVATE -Wall -Wextra ${ede_sanitize})
@@ -152,6 +160,15 @@ if(WAYLAND_CLIENT_FOUND AND ede_wayland_protocols)
   add_test(NAME layers COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/layers.sh $<TARGET_FILE:ede-compositor>
     $<TARGET_FILE:layer-client> ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py)
   set_tests_properties(layers PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
+  # Test client for windows (xdg-shell and xdg-decoration) and the windows test.
+  add_executable(window-client tests/window_client.c ${ede_client_gen})
+  target_include_directories(window-client PRIVATE ${ede_proto_dir})
+  target_compile_options(window-client PRIVATE -Wall -Wextra ${ede_sanitize})
+  target_link_options(window-client PRIVATE ${ede_sanitize})
+  target_link_libraries(window-client PRIVATE PkgConfig::WAYLAND_CLIENT)
+  add_test(NAME windows COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/windows.sh $<TARGET_FILE:ede-compositor>
+    $<TARGET_FILE:window-client> ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py)
+  set_tests_properties(windows PROPERTIES TIMEOUT 180 SKIP_RETURN_CODE 77)
 else()
   message(STATUS "layer-client and the layers test need wayland-client and wayland-protocols: skipped")
 endif()

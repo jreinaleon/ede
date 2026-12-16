@@ -73,10 +73,11 @@ PY
 # buffer is not a reason to configure): a handful of lines, not hundreds.
 [ "$(grep -c configured "$dir/panel.log")" -lt 20 ] || fail "the panel is configured over and over"
 
-# A window opens below the panel, on the output with the cursor (the first).
+# A window opens below the panel, on the output with the cursor (the first); foot gets a
+# server-side frame, so its client area starts 4 px in and 24 px down.
 foot sleep 20 >/dev/null 2>&1 &
 fpid=$!
-wait_for "$dir/log" "toplevel placed at 0,30 on HEADLESS-2" 50 || { kill "$fpid" 2>/dev/null; fail "the window is not below the panel"; }
+wait_for "$dir/log" "toplevel placed at 4,54 on HEADLESS-2" 50 || { kill "$fpid" 2>/dev/null; fail "the window is not below the panel"; }
 kill "$fpid" 2>/dev/null || true
 
 # Scale 2: the panel is configured at half the width; back to 1.

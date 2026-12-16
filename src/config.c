@@ -140,6 +140,14 @@ static const char *do_bind(struct server *server, const struct ipc_command *comm
 		if (ipc_split_args(copy, words, IPC_ARGS_MAX) < 1) {
 			return "bad program line";
 		}
+	} else if (strcmp(action, "close-window") == 0 || strcmp(action, "maximize-window") == 0 ||
+	           strcmp(action, "minimize-window") == 0 || strcmp(action, "restore-window") == 0) {
+		binding.action = action[0] == 'c' ? ACTION_CLOSE_WINDOW :
+			action[1] == 'a' ? ACTION_MAXIMIZE_WINDOW :
+			action[1] == 'i' ? ACTION_MINIMIZE_WINDOW : ACTION_RESTORE_WINDOW;
+		if (arg[0] != '\0') {
+			return "this action takes no argument";
+		}
 	} else if (strcmp(action, "move-window") == 0 || strcmp(action, "resize-window") == 0) {
 		binding.action = action[0] == 'm' ? ACTION_MOVE_WINDOW : ACTION_RESIZE_WINDOW;
 		wants_mouse = true;
@@ -290,6 +298,70 @@ static const char *set_output(struct server *server, const struct ipc_command *c
 	return output_set_scale(server, output_name, scale);
 }
 
+static const char *set_text_ok(const char *value, size_t max)
+{
+	size_t length = strlen(value);
+	if (length > max) {
+		return "bad value";
+	}
+	for (size_t i = 0; i < length; i++) {
+		unsigned char c = (unsigned char)value[i];
+		bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+			c == ' ' || c == '_' || c == ',' || c == ':' || c == '-' || c == '+' || c == '=' ||
+			c == '.' || c == '(' || c == ')';
+		if (!ok) {
+			return "bad value";
+		}
+	}
+	return nullptr;
+}
+
+// decoration.* and window.*: the look of the frames and where windows open.
+static const char *set_window(struct server *server, const struct ipc_command *command)
+{
+	struct decor_config *dc = &server->decor;
+	const char *key = command->name;
+	const char *value = command->text;
+	const char *reason = nullptr;
+	if (strcmp(key, "decoration.title_height") == 0) {
+		reason = parse_range(value, 16, 64, &dc->title_height);
+	} else if (strcmp(key, "decoration.border_width") == 0) {
+		reason = parse_range(value, 1, 16, &dc->border_width);
+	} else if (strcmp(key, "decoration.font") == 0) {
+		reason = set_text_ok(value, sizeof(dc->font) - 1);
+		if (reason == nullptr && value[0] == '\0') {
+			reason = "bad value";
+		}
+		if (reason == nullptr) {
+			memcpy(dc->font, value, strlen(value) + 1);
+		}
+	} else if (strcmp(key, "decoration.active_bg") == 0 || strcmp(key, "decoration.active_fg") == 0 ||
+	           strcmp(key, "decoration.inactive_bg") == 0 || strcmp(key, "decoration.inactive_fg") == 0) {
+		uint32_t *color = strcmp(key, "decoration.active_bg") == 0 ? &dc->active_bg :
+			strcmp(key, "decoration.active_fg") == 0 ? &dc->active_fg :
+			strcmp(key, "decoration.inactive_bg") == 0 ? &dc->inactive_bg : &dc->inactive_fg;
+		if (!decor_parse_color(value, color)) {
+			reason = "bad color, use #rrggbb";
+		}
+	} else if (strcmp(key, "window.double_click_ms") == 0) {
+		reason = parse_range(value, 100, 2000, &dc->double_click_ms);
+	} else if (strcmp(key, "window.placement") == 0) {
+		if (strcmp(value, "cascade") == 0) {
+			dc->placement = PLACE_CASCADE;
+		} else if (strcmp(value, "center") == 0) {
+			dc->placement = PLACE_CENTER;
+		} else {
+			reason = "placement is cascade or center";
+		}
+	} else {
+		return "unknown key";
+	}
+	if (reason == nullptr) {
+		decor_reload(server);
+	}
+	return reason;
+}
+
 static const char *do_set(struct server *server, const struct ipc_command *command)
 {
 	struct keyboard_config *kc = &server->keyboard_config;
@@ -297,6 +369,10 @@ static const char *do_set(struct server *server, const struct ipc_command *comma
 	const char *value = command->text;
 	if (strncmp(key, "output.", strlen("output.")) == 0) {
 		return set_output(server, command);
+	}
+	if (strncmp(key, "decoration.", strlen("decoration.")) == 0 ||
+	    strncmp(key, "window.", strlen("window.")) == 0) {
+		return set_window(server, command);
 	}
 	if (strcmp(key, "keyboard.layout") == 0 || strcmp(key, "keyboard.variant") == 0 ||
 	    strcmp(key, "keyboard.options") == 0) {

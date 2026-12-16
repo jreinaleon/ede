@@ -113,6 +113,25 @@ static void run_key_binding(struct server *server, const struct binding *binding
 		}
 		break;
 	}
+	case ACTION_CLOSE_WINDOW:
+	case ACTION_MAXIMIZE_WINDOW:
+	case ACTION_MINIMIZE_WINDOW: {
+		struct toplevel *toplevel = view_current(server);
+		if (toplevel == nullptr) {
+			break;
+		}
+		if (binding->action == ACTION_CLOSE_WINDOW) {
+			view_close(toplevel);
+		} else if (binding->action == ACTION_MINIMIZE_WINDOW) {
+			view_set_minimized(toplevel, true);
+		} else if (!toplevel->fullscreen) {
+			view_set_maximized(toplevel, !toplevel->maximized);
+		}
+		break;
+	}
+	case ACTION_RESTORE_WINDOW:
+		view_restore_minimized(server);
+		break;
 	default:
 		break;
 	}
@@ -318,31 +337,47 @@ static void process_cursor_resize(struct server *server)
 	int new_top = server->grab_geobox.y;
 	int new_bottom = server->grab_geobox.y + server->grab_geobox.height;
 
+	// The size the client allows (0 = no limit); never less than one pixel.
+	const struct wlr_xdg_toplevel_state *limits = &toplevel->xdg_toplevel->current;
+	int min_w = limits->min_width > 0 ? limits->min_width : 1;
+	int min_h = limits->min_height > 0 ? limits->min_height : 1;
+
 	if (server->resize_edges & WLR_EDGE_TOP) {
 		new_top = (int)border_y;
-		if (new_top >= new_bottom) {
-			new_top = new_bottom - 1;
+		if (new_top > new_bottom - min_h) {
+			new_top = new_bottom - min_h;
+		}
+		if (limits->max_height > 0 && new_bottom - new_top > limits->max_height) {
+			new_top = new_bottom - limits->max_height;
 		}
 	} else if (server->resize_edges & WLR_EDGE_BOTTOM) {
 		new_bottom = (int)border_y;
-		if (new_bottom <= new_top) {
-			new_bottom = new_top + 1;
+		if (new_bottom < new_top + min_h) {
+			new_bottom = new_top + min_h;
+		}
+		if (limits->max_height > 0 && new_bottom - new_top > limits->max_height) {
+			new_bottom = new_top + limits->max_height;
 		}
 	}
 	if (server->resize_edges & WLR_EDGE_LEFT) {
 		new_left = (int)border_x;
-		if (new_left >= new_right) {
-			new_left = new_right - 1;
+		if (new_left > new_right - min_w) {
+			new_left = new_right - min_w;
+		}
+		if (limits->max_width > 0 && new_right - new_left > limits->max_width) {
+			new_left = new_right - limits->max_width;
 		}
 	} else if (server->resize_edges & WLR_EDGE_RIGHT) {
 		new_right = (int)border_x;
-		if (new_right <= new_left) {
-			new_right = new_left + 1;
+		if (new_right < new_left + min_w) {
+			new_right = new_left + min_w;
+		}
+		if (limits->max_width > 0 && new_right - new_left > limits->max_width) {
+			new_right = new_left + limits->max_width;
 		}
 	}
 
-	struct wlr_box *geo = &toplevel->xdg_toplevel->base->geometry;
-	wlr_scene_node_set_position(&toplevel->scene_tree->node, new_left - geo->x, new_top - geo->y);
+	wlr_scene_node_set_position(&toplevel->scene_tree->node, new_left, new_top);
 	wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, new_right - new_left, new_bottom - new_top);
 }
 
@@ -362,6 +397,20 @@ static void process_cursor_motion(struct server *server, uint32_t time)
 	struct wlr_surface *surface = nullptr;
 	struct toplevel *toplevel = view_at(server, server->cursor->x, server->cursor->y,
 		&surface, &sx, &sy);
+	if (toplevel != nullptr && surface == nullptr) {
+		// Over a window frame: the client sees no pointer, the cursor says what a click does.
+		struct decor_hit hit = decor_hit(toplevel, server->cursor->x, server->cursor->y);
+		if (hit.part != server->cursor_part || hit.edges != server->cursor_edges) {
+			server->cursor_part = hit.part;
+			server->cursor_edges = hit.edges;
+			wlr_cursor_set_xcursor(server->cursor, server->cursor_mgr,
+				hit.part == DECOR_EDGE ? wlr_xcursor_get_resize_name(hit.edges) : "default");
+		}
+		wlr_seat_pointer_clear_focus(server->seat);
+		return;
+	}
+	server->cursor_part = DECOR_NONE;
+	server->cursor_edges = 0;
 	if (toplevel == nullptr) {
 		wlr_cursor_set_xcursor(server->cursor, server->cursor_mgr, "default");
 	}
@@ -402,18 +451,18 @@ static void begin_grab(struct server *server, struct toplevel *toplevel, enum cu
 		view_begin_interactive(toplevel, CURSOR_MOVE, 0, true);
 		return;
 	}
-	struct wlr_box *geo = &toplevel->xdg_toplevel->base->geometry;
-	double center_x = toplevel->scene_tree->node.x + geo->x + geo->width / 2.0;
-	double center_y = toplevel->scene_tree->node.y + geo->y + geo->height / 2.0;
+	struct wlr_box box = view_client_box(toplevel);
+	double center_x = box.x + box.width / 2.0;
+	double center_y = box.y + box.height / 2.0;
 	uint32_t edges = (server->cursor->x < center_x ? WLR_EDGE_LEFT : WLR_EDGE_RIGHT) |
 		(server->cursor->y < center_y ? WLR_EDGE_TOP : WLR_EDGE_BOTTOM);
 	view_begin_interactive(toplevel, CURSOR_RESIZE, edges, true);
 }
 
 // Safeguard: Super + left button moves the window under the cursor, Super + right button
-// resizes it from the nearest corner (until the decorations of 8.1.4 there is no other way
-// to handle a window with the mouse). The configured mouse bindings do the same, with the
-// combination the user chose.
+// resizes it from the nearest corner (the frame has its own handles, but a window with no
+// frame still needs this). The configured mouse bindings do the same, with the combination
+// the user chose.
 static bool begin_mouse_binding(struct server *server, uint32_t button)
 {
 	struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(server->seat);
@@ -461,6 +510,7 @@ static void server_cursor_button(struct wl_listener *listener, void *data)
 		if (grabbing) {
 			input_reset_cursor_mode(server);
 		}
+		view_decoration_release(server);
 		if (consumed) {
 			return; // the client never saw the press
 		}
@@ -471,13 +521,19 @@ static void server_cursor_button(struct wl_listener *listener, void *data)
 	if (begin_mouse_binding(server, event->button)) {
 		return;
 	}
-	wlr_seat_pointer_notify_button(server->seat, event->time_msec, event->button, event->state);
 	double sx = 0;
 	double sy = 0;
 	struct wlr_surface *surface = nullptr;
 	struct layer *layer = nullptr;
 	struct toplevel *toplevel = scene_pick(server, server->cursor->x, server->cursor->y,
 		&surface, &sx, &sy, &layer);
+	if (toplevel != nullptr && surface == nullptr) {
+		// A click on the frame of a window is for the compositor, not for the client.
+		struct decor_hit hit = decor_hit(toplevel, server->cursor->x, server->cursor->y);
+		view_decoration_press(toplevel, hit, event->button, event->time_msec);
+		return;
+	}
+	wlr_seat_pointer_notify_button(server->seat, event->time_msec, event->button, event->state);
 	// A click on a layer surface that wants the keyboard (the start menu's text field) gives
 	// it the keyboard; a click on a window focuses the window.
 	if (layer == nullptr || !layer_click_focus(layer)) {

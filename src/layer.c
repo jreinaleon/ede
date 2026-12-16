@@ -142,6 +142,7 @@ void layer_arrange(struct output *output)
 	if (memcmp(&before, &output->usable, sizeof(before)) != 0) {
 		wlr_log(WLR_DEBUG, "output %s usable area %d,%d %dx%d", wlr_output->name, output->usable.x,
 			output->usable.y, output->usable.width, output->usable.height);
+		view_refit(output->server); // maximized windows follow the panels
 	}
 
 	// A keyboard-exclusive surface in the top or overlay layer takes the keyboard.
@@ -388,6 +389,7 @@ bool layer_init(struct server *server)
 	server->layer_trees[ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM] = wlr_scene_tree_create(&server->scene->tree);
 	server->windows_tree = wlr_scene_tree_create(&server->scene->tree);
 	server->layer_trees[ZWLR_LAYER_SHELL_V1_LAYER_TOP] = wlr_scene_tree_create(&server->scene->tree);
+	server->fullscreen_tree = wlr_scene_tree_create(&server->scene->tree);
 	server->popup_tree = wlr_scene_tree_create(&server->scene->tree);
 	server->layer_trees[ZWLR_LAYER_SHELL_V1_LAYER_OVERLAY] = wlr_scene_tree_create(&server->scene->tree);
 	for (int i = 0; i < LAYER_COUNT; i++) {
@@ -396,7 +398,8 @@ bool layer_init(struct server *server)
 			return false;
 		}
 	}
-	if (server->windows_tree == nullptr || server->popup_tree == nullptr) {
+	if (server->windows_tree == nullptr || server->popup_tree == nullptr ||
+	    server->fullscreen_tree == nullptr) {
 		wlr_log(WLR_ERROR, "cannot create the layer trees");
 		return false;
 	}

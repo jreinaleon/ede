@@ -1,0 +1,602 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Server-side window frames (xdg-decoration): a title bar with the title and the close,
+// maximize and minimize buttons, and borders to resize by. The title bar is one ARGB
+// buffer drawn with pixman and fcft; the other three sides are plain rectangles. What the
+// frame looks like (`decoration.*`) comes through the IPC; the values in `server.h` and
+// here are only safeguards. Hit testing is geometric, from the same numbers that draw it.
+
+#include <stdlib.h>
+#include <string.h>
+
+#include <drm_fourcc.h>
+#include <fcft/fcft.h>
+#include <pixman.h>
+#include <wlr/interfaces/wlr_buffer.h>
+#include <wlr/types/wlr_buffer.h>
+#include <wlr/util/log.h>
+
+#include "server.h"
+
+// A pixel buffer in memory, for the title bar.
+struct decor_buffer {
+	struct wlr_buffer base;
+	uint32_t *data;
+	size_t stride;
+};
+
+static void decor_buffer_destroy(struct wlr_buffer *buffer)
+{
+	struct decor_buffer *self = wl_container_of(buffer, self, base);
+	free(self->data);
+	free(self);
+}
+
+static bool decor_buffer_access(struct wlr_buffer *buffer, uint32_t, void **data,
+	uint32_t *format, size_t *stride)
+{
+	struct decor_buffer *self = wl_container_of(buffer, self, base);
+	*data = self->data;
+	*format = DRM_FORMAT_ARGB8888;
+	*stride = self->stride;
+	return true;
+}
+
+static void decor_buffer_end_access(struct wlr_buffer *) {}
+
+static const struct wlr_buffer_impl decor_buffer_impl = {
+	.destroy = decor_buffer_destroy,
+	.begin_data_ptr_access = decor_buffer_access,
+	.end_data_ptr_access = decor_buffer_end_access,
+};
+
+static struct decor_buffer *decor_buffer_create(int width, int height)
+{
+	if (width <= 0 || height <= 0 || width > 16384 || height > 512) {
+		return nullptr;
+	}
+	struct decor_buffer *self = calloc(1, sizeof(*self));
+	if (self == nullptr) {
+		return nullptr;
+	}
+	self->stride = (size_t)width * 4;
+	self->data = calloc((size_t)height, self->stride);
+	if (self->data == nullptr) {
+		free(self);
+		return nullptr;
+	}
+	wlr_buffer_init(&self->base, &decor_buffer_impl, width, height);
+	return self;
+}
+
+struct decor {
+	struct wlr_scene_tree *tree;
+	struct wlr_scene_buffer *title;
+	struct wlr_scene_rect *left, *right, *bottom;
+	// what the title bar was last drawn for
+	int drawn_width, drawn_height;
+	bool drawn_active, drawn_maximized, drawn_has_max, drawn_has_min;
+	char drawn_title[256];
+	bool valid;
+};
+
+bool decor_parse_color(const char *text, uint32_t *argb)
+{
+	if (text[0] != '#' || strlen(text) != 7) {
+		return false;
+	}
+	uint32_t value = 0;
+	for (int i = 1; i < 7; i++) {
+		char c = text[i];
+		uint32_t digit;
+		if (c >= '0' && c <= '9') {
+			digit = (uint32_t)(c - '0');
+		} else if (c >= 'a' && c <= 'f') {
+			digit = (uint32_t)(c - 'a' + 10);
+		} else if (c >= 'A' && c <= 'F') {
+			digit = (uint32_t)(c - 'A' + 10);
+		} else {
+			return false;
+		}
+		value = value << 4 | digit;
+	}
+	*argb = 0xff000000u | value;
+	return true;
+}
+
+// ---- what the frame is made of ----
+
+bool decor_can_resize(const struct toplevel *toplevel)
+{
+	const struct wlr_xdg_toplevel_state *state = &toplevel->xdg_toplevel->current;
+	bool fixed = state->min_width > 0 && state->min_width == state->max_width &&
+		state->min_height > 0 && state->min_height == state->max_height;
+	return !fixed;
+}
+
+// A dialog (it has a parent) and a window of fixed size get no maximize button.
+bool decor_can_maximize(const struct toplevel *toplevel)
+{
+	return decor_can_resize(toplevel) && toplevel->xdg_toplevel->parent == nullptr;
+}
+
+static bool can_minimize(const struct toplevel *toplevel)
+{
+	return toplevel->xdg_toplevel->parent == nullptr;
+}
+
+struct decor_insets decor_insets(const struct toplevel *toplevel)
+{
+	struct decor_insets none = {};
+	if (toplevel->decoration == nullptr || toplevel->fullscreen) {
+		return none;
+	}
+	const struct decor_config *config = &toplevel->server->decor;
+	if (toplevel->maximized) {
+		return (struct decor_insets){.top = config->title_height};
+	}
+	return (struct decor_insets){.top = config->title_height, .left = config->border_width,
+		.right = config->border_width, .bottom = config->border_width};
+}
+
+// Squares of the buttons in the coordinates of the title bar buffer (width, height).
+static bool button_box(int width, int height, enum decor_part part, bool has_max, bool has_min,
+	struct wlr_box *box)
+{
+	int pad = height / 6 < 2 ? 2 : height / 6;
+	int size = height - 2 * pad;
+	if (size < 6) {
+		return false;
+	}
+	int x = width - pad - size;
+	if (part == DECOR_MAXIMIZE) {
+		if (!has_max) {
+			return false;
+		}
+		x -= pad + size;
+	} else if (part == DECOR_MINIMIZE) {
+		if (!has_min) {
+			return false;
+		}
+		x -= pad + size;
+		if (has_max) {
+			x -= pad + size;
+		}
+	}
+	if (x < pad) {
+		return false;
+	}
+	*box = (struct wlr_box){x, pad, size, size};
+	return true;
+}
+
+static bool box_has(const struct wlr_box *box, int x, int y)
+{
+	return x >= box->x && y >= box->y && x < box->x + box->width && y < box->y + box->height;
+}
+
+struct decor_hit decor_hit(const struct toplevel *toplevel, double lx, double ly)
+{
+	struct decor_hit hit = {DECOR_NONE, 0};
+	if (toplevel->decor == nullptr || !toplevel->decor->tree->node.enabled) {
+		return hit;
+	}
+	struct decor_insets in = decor_insets(toplevel);
+	struct wlr_box client = view_client_box(toplevel);
+	int fw = client.width + in.left + in.right;
+	int fh = client.height + in.top + in.bottom;
+	int fx = (int)(lx - client.x) + in.left;
+	int fy = (int)(ly - client.y) + in.top;
+	if (lx < client.x - in.left || ly < client.y - in.top || fx < 0 || fy < 0 || fx >= fw || fy >= fh) {
+		return hit;
+	}
+	if (fy >= in.top && fx >= in.left && fx < in.left + client.width && fy < in.top + client.height) {
+		return hit; // the client area
+	}
+	// Buttons, in the title bar.
+	if (fy < in.top) {
+		bool has_max = decor_can_maximize(toplevel);
+		bool has_min = can_minimize(toplevel);
+		static const enum decor_part parts[] = {DECOR_CLOSE, DECOR_MAXIMIZE, DECOR_MINIMIZE};
+		for (size_t i = 0; i < sizeof(parts) / sizeof(parts[0]); i++) {
+			struct wlr_box box;
+			if (button_box(fw, in.top, parts[i], has_max, has_min, &box) && box_has(&box, fx, fy)) {
+				hit.part = parts[i];
+				return hit;
+			}
+		}
+	}
+	// Borders: a corner reaches along both sides.
+	int edge = toplevel->server->decor.border_width;
+	if (!toplevel->maximized && decor_can_resize(toplevel) && edge > 0) {
+		int corner = 3 * edge < 12 ? 12 : 3 * edge;
+		uint32_t edges = 0;
+		if (fx < edge) {
+			edges |= WLR_EDGE_LEFT;
+		} else if (fx >= fw - edge) {
+			edges |= WLR_EDGE_RIGHT;
+		}
+		if (fy < edge) {
+			edges |= WLR_EDGE_TOP;
+		} else if (fy >= fh - edge) {
+			edges |= WLR_EDGE_BOTTOM;
+		}
+		if ((edges & (WLR_EDGE_LEFT | WLR_EDGE_RIGHT)) && !(edges & (WLR_EDGE_TOP | WLR_EDGE_BOTTOM))) {
+			if (fy < corner) {
+				edges |= WLR_EDGE_TOP;
+			} else if (fy >= fh - corner) {
+				edges |= WLR_EDGE_BOTTOM;
+			}
+		} else if ((edges & (WLR_EDGE_TOP | WLR_EDGE_BOTTOM)) && !(edges & (WLR_EDGE_LEFT | WLR_EDGE_RIGHT))) {
+			if (fx < corner) {
+				edges |= WLR_EDGE_LEFT;
+			} else if (fx >= fw - corner) {
+				edges |= WLR_EDGE_RIGHT;
+			}
+		}
+		if (edges != 0) {
+			hit.part = DECOR_EDGE;
+			hit.edges = edges;
+			return hit;
+		}
+	}
+	hit.part = fy < in.top ? DECOR_TITLE : DECOR_NONE;
+	return hit;
+}
+
+// ---- drawing ----
+
+static pixman_color_t to_pixman(uint32_t argb)
+{
+	pixman_color_t color = {
+		.red = (uint16_t)(((argb >> 16) & 0xff) * 0x101),
+		.green = (uint16_t)(((argb >> 8) & 0xff) * 0x101),
+		.blue = (uint16_t)((argb & 0xff) * 0x101),
+		.alpha = 0xffff,
+	};
+	return color;
+}
+
+static uint32_t mix(uint32_t a, uint32_t b, int percent_b)
+{
+	uint32_t out = 0xff000000u;
+	for (int shift = 0; shift <= 16; shift += 8) {
+		int ca = (int)((a >> shift) & 0xff);
+		int cb = (int)((b >> shift) & 0xff);
+		out |= (uint32_t)((ca * (100 - percent_b) + cb * percent_b) / 100) << shift;
+	}
+	return out;
+}
+
+static void fill(pixman_image_t *image, uint32_t argb, int x, int y, int w, int h)
+{
+	if (w <= 0 || h <= 0) {
+		return;
+	}
+	pixman_color_t color = to_pixman(argb);
+	pixman_box32_t box = {x, y, x + w, y + h};
+	pixman_image_fill_boxes(PIXMAN_OP_SRC, image, &color, 1, &box);
+}
+
+static void outline(pixman_image_t *image, uint32_t argb, int x, int y, int w, int h, int t)
+{
+	fill(image, argb, x, y, w, t);
+	fill(image, argb, x, y + h - t, w, t);
+	fill(image, argb, x, y, t, h);
+	fill(image, argb, x + w - t, y, t, h);
+}
+
+// A diagonal made of small squares: good enough at the size of a button.
+static void diagonal(pixman_image_t *image, uint32_t argb, int x, int y, int size, bool down, int t)
+{
+	for (int i = 0; i < size; i++) {
+		fill(image, argb, x + i, down ? y + i : y + size - 1 - i, t, t);
+	}
+}
+
+static void draw_glyph_button(pixman_image_t *image, enum decor_part part, struct wlr_box box,
+	uint32_t bg, uint32_t fg, bool maximized)
+{
+	fill(image, bg, box.x, box.y, box.width, box.height);
+	int m = box.width / 4;
+	int inner = box.width - 2 * m;
+	int t = box.width >= 16 ? 2 : 1;
+	switch (part) {
+	case DECOR_CLOSE:
+		diagonal(image, fg, box.x + m, box.y + m, inner, true, t);
+		diagonal(image, fg, box.x + m, box.y + m, inner, false, t);
+		break;
+	case DECOR_MAXIMIZE:
+		if (maximized) { // two overlapping squares: restore
+			int d = inner / 4 + 1;
+			outline(image, fg, box.x + m + d, box.y + m, inner - d, inner - d, t);
+			outline(image, fg, box.x + m, box.y + m + d, inner - d, inner - d, t);
+		} else {
+			outline(image, fg, box.x + m, box.y + m, inner, inner, t);
+		}
+		break;
+	case DECOR_MINIMIZE:
+		fill(image, fg, box.x + m, box.y + box.height - m - t, inner, t);
+		break;
+	default:
+		break;
+	}
+}
+
+// Next code point of a UTF-8 string, 0 at the end; bad bytes give U+FFFD.
+static uint32_t next_codepoint(const char **text, const char *end)
+{
+	const unsigned char *s = (const unsigned char *)*text;
+	if ((const char *)s >= end || *s == 0) {
+		return 0;
+	}
+	uint32_t cp = *s;
+	int more = 0;
+	if (cp < 0x80) {
+		*text += 1;
+		return cp;
+	} else if ((cp & 0xe0) == 0xc0) {
+		cp &= 0x1f;
+		more = 1;
+	} else if ((cp & 0xf0) == 0xe0) {
+		cp &= 0x0f;
+		more = 2;
+	} else if ((cp & 0xf8) == 0xf0) {
+		cp &= 0x07;
+		more = 3;
+	} else {
+		*text += 1;
+		return 0xfffd;
+	}
+	for (int i = 1; i <= more; i++) {
+		if ((const char *)s + i >= end || (s[i] & 0xc0) != 0x80) {
+			*text += i;
+			return 0xfffd;
+		}
+		cp = cp << 6 | (s[i] & 0x3f);
+	}
+	*text += more + 1;
+	return cp > 0x10ffff ? 0xfffd : cp;
+}
+
+static void draw_text(struct server *server, pixman_image_t *image, const char *text, int x,
+	int max_x, int height, uint32_t fg)
+{
+	struct fcft_font *font = server->decor_font;
+	if (font == nullptr || text[0] == '\0') {
+		return;
+	}
+	pixman_color_t color = to_pixman(fg);
+	pixman_image_t *source = pixman_image_create_solid_fill(&color);
+	if (source == nullptr) {
+		return;
+	}
+	int baseline = (height - font->height) / 2 + font->ascent;
+	const char *end = text + strlen(text);
+	for (uint32_t cp = next_codepoint(&text, end); cp != 0; cp = next_codepoint(&text, end)) {
+		const struct fcft_glyph *glyph = fcft_rasterize_char_utf32(font, cp, FCFT_SUBPIXEL_NONE);
+		if (glyph == nullptr) {
+			continue;
+		}
+		if (x + glyph->advance.x > max_x) {
+			break; // does not fit: the title is cut
+		}
+		if (pixman_image_get_format(glyph->pix) == PIXMAN_a8r8g8b8) {
+			pixman_image_composite32(PIXMAN_OP_OVER, glyph->pix, nullptr, image, 0, 0, 0, 0,
+				x + glyph->x, baseline - glyph->y, glyph->width, glyph->height);
+		} else {
+			pixman_image_composite32(PIXMAN_OP_OVER, source, glyph->pix, image, 0, 0, 0, 0,
+				x + glyph->x, baseline - glyph->y, glyph->width, glyph->height);
+		}
+		x += glyph->advance.x;
+	}
+	pixman_image_unref(source);
+}
+
+static void draw_title_bar(struct toplevel *toplevel, struct decor_buffer *buffer, int width,
+	int height, bool active, const char *title)
+{
+	struct server *server = toplevel->server;
+	const struct decor_config *config = &server->decor;
+	uint32_t bg = active ? config->active_bg : config->inactive_bg;
+	uint32_t fg = active ? config->active_fg : config->inactive_fg;
+	pixman_image_t *image = pixman_image_create_bits(PIXMAN_a8r8g8b8, width, height,
+		buffer->data, (int)buffer->stride);
+	if (image == nullptr) {
+		return;
+	}
+	fill(image, bg, 0, 0, width, height);
+	bool has_max = decor_can_maximize(toplevel);
+	bool has_min = can_minimize(toplevel);
+	uint32_t button_bg = mix(bg, fg, 18);
+	int text_end = width;
+	static const enum decor_part parts[] = {DECOR_CLOSE, DECOR_MAXIMIZE, DECOR_MINIMIZE};
+	for (size_t i = 0; i < sizeof(parts) / sizeof(parts[0]); i++) {
+		struct wlr_box box;
+		if (!button_box(width, height, parts[i], has_max, has_min, &box)) {
+			continue;
+		}
+		draw_glyph_button(image, parts[i], box, button_bg, fg, toplevel->maximized);
+		text_end = box.x;
+	}
+	int pad = height / 6 < 2 ? 2 : height / 6;
+	draw_text(server, image, title, 2 * pad, text_end - pad, height, fg);
+	pixman_image_unref(image);
+}
+
+static void set_rect(struct wlr_scene_rect *rect, int x, int y, int w, int h, uint32_t argb)
+{
+	wlr_scene_node_set_position(&rect->node, x, y);
+	wlr_scene_rect_set_size(rect, w > 0 ? w : 0, h > 0 ? h : 0);
+	const float color[4] = {
+		(float)((argb >> 16) & 0xff) / 255.0f,
+		(float)((argb >> 8) & 0xff) / 255.0f,
+		(float)(argb & 0xff) / 255.0f,
+		1.0f,
+	};
+	wlr_scene_rect_set_color(rect, color);
+}
+
+static struct decor *decor_create(struct toplevel *toplevel)
+{
+	struct decor *decor = calloc(1, sizeof(*decor));
+	if (decor == nullptr) {
+		return nullptr;
+	}
+	decor->tree = wlr_scene_tree_create(toplevel->scene_tree);
+	if (decor->tree != nullptr) {
+		decor->title = wlr_scene_buffer_create(decor->tree, nullptr);
+		const float none[4] = {};
+		decor->left = wlr_scene_rect_create(decor->tree, 0, 0, none);
+		decor->right = wlr_scene_rect_create(decor->tree, 0, 0, none);
+		decor->bottom = wlr_scene_rect_create(decor->tree, 0, 0, none);
+	}
+	if (decor->tree == nullptr || decor->title == nullptr || decor->left == nullptr ||
+	    decor->right == nullptr || decor->bottom == nullptr) {
+		if (decor->tree != nullptr) {
+			wlr_scene_node_destroy(&decor->tree->node);
+		}
+		free(decor);
+		return nullptr;
+	}
+	return decor;
+}
+
+void decor_destroy(struct toplevel *toplevel)
+{
+	struct decor *decor = toplevel->decor;
+	if (decor == nullptr) {
+		return;
+	}
+	toplevel->decor = nullptr;
+	wlr_scene_node_destroy(&decor->tree->node);
+	free(decor);
+}
+
+void decor_update(struct toplevel *toplevel)
+{
+	struct server *server = toplevel->server;
+	if (toplevel->decoration == nullptr || !toplevel->mapped) {
+		decor_destroy(toplevel);
+		return;
+	}
+	const struct wlr_box *geo = &toplevel->xdg_toplevel->base->geometry;
+	if (geo->width <= 0 || geo->height <= 0) {
+		return;
+	}
+	if (toplevel->decor == nullptr) {
+		toplevel->decor = decor_create(toplevel);
+		if (toplevel->decor == nullptr) {
+			wlr_log(WLR_ERROR, "no memory for a window frame");
+			return;
+		}
+	}
+	struct decor *decor = toplevel->decor;
+	struct decor_insets in = decor_insets(toplevel);
+	if (in.top == 0) {
+		wlr_scene_node_set_enabled(&decor->tree->node, false);
+		return;
+	}
+	wlr_scene_node_set_enabled(&decor->tree->node, true);
+
+	int width = geo->width;
+	int height = geo->height;
+	const struct decor_config *config = &server->decor;
+	bool active = toplevel->active;
+	uint32_t color = active ? config->active_bg : config->inactive_bg;
+	set_rect(decor->left, -in.left, 0, in.left, height + in.bottom, color);
+	set_rect(decor->right, width, 0, in.right, height + in.bottom, color);
+	set_rect(decor->bottom, 0, height, width, in.bottom, color);
+	wlr_scene_node_set_enabled(&decor->left->node, in.left > 0);
+	wlr_scene_node_set_enabled(&decor->right->node, in.right > 0);
+	wlr_scene_node_set_enabled(&decor->bottom->node, in.bottom > 0);
+
+	int total = width + in.left + in.right;
+	const char *title = toplevel->xdg_toplevel->title != nullptr ? toplevel->xdg_toplevel->title : "";
+	bool has_max = decor_can_maximize(toplevel);
+	bool has_min = can_minimize(toplevel);
+	if (decor->valid && decor->drawn_width == total && decor->drawn_height == in.top &&
+	    decor->drawn_active == active && decor->drawn_maximized == toplevel->maximized &&
+	    decor->drawn_has_max == has_max && decor->drawn_has_min == has_min &&
+	    strncmp(decor->drawn_title, title, sizeof(decor->drawn_title) - 1) == 0) {
+		return;
+	}
+	char shown[sizeof(decor->drawn_title)];
+	size_t length = strnlen(title, sizeof(shown) - 1);
+	memcpy(shown, title, length);
+	shown[length] = '\0';
+
+	struct decor_buffer *buffer = decor_buffer_create(total, in.top);
+	if (buffer == nullptr) {
+		wlr_log(WLR_ERROR, "cannot make the title bar");
+		return;
+	}
+	draw_title_bar(toplevel, buffer, total, in.top, active, shown);
+	wlr_scene_buffer_set_buffer(decor->title, &buffer->base);
+	wlr_buffer_drop(&buffer->base);
+	wlr_scene_node_set_position(&decor->title->node, -in.left, -in.top);
+	decor->drawn_width = total;
+	decor->drawn_height = in.top;
+	decor->drawn_active = active;
+	decor->drawn_maximized = toplevel->maximized;
+	decor->drawn_has_max = has_max;
+	decor->drawn_has_min = has_min;
+	memcpy(decor->drawn_title, shown, length + 1);
+	decor->valid = true;
+}
+
+// ---- setup ----
+
+// A new configuration (or the first one): load the font and redraw every frame.
+void decor_reload(struct server *server)
+{
+	if (server->decor_font != nullptr) {
+		fcft_destroy(server->decor_font);
+		server->decor_font = nullptr;
+	}
+	const char *names[] = {server->decor.font};
+	server->decor_font = fcft_from_name(1, names, nullptr);
+	if (server->decor_font == nullptr) {
+		wlr_log(WLR_ERROR, "cannot load the title font '%s': titles are drawn without text",
+			server->decor.font);
+	}
+	struct toplevel *toplevel;
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		if (toplevel->decor != nullptr) {
+			toplevel->decor->valid = false;
+		}
+		decor_update(toplevel);
+		if (toplevel->maximized || toplevel->fullscreen) {
+			view_refit(server);
+		}
+	}
+}
+
+bool decor_init(struct server *server)
+{
+	if (!fcft_init(FCFT_LOG_COLORIZE_NEVER, false, FCFT_LOG_CLASS_ERROR)) {
+		wlr_log(WLR_ERROR, "cannot start fcft");
+		return false;
+	}
+	server->decor = (struct decor_config){
+		.title_height = 24,
+		.border_width = 4,
+		.font = "sans:size=10",
+		.active_bg = 0xff2f5d8a,
+		.active_fg = 0xffffffff,
+		.inactive_bg = 0xff4a4a4a,
+		.inactive_fg = 0xffc0c0c0,
+		.double_click_ms = 400,
+		.placement = PLACE_CASCADE,
+	};
+	decor_reload(server);
+	return true;
+}
+
+void decor_finish(struct server *server)
+{
+	if (server->decor_font != nullptr) {
+		fcft_destroy(server->decor_font);
+		server->decor_font = nullptr;
+	}
+	fcft_fini();
+}

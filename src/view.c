@@ -4,7 +4,9 @@
 
 #include <stdlib.h>
 
+#include <linux/input-event-codes.h>
 #include <wlr/types/wlr_compositor.h>
+#include <wlr/types/wlr_xdg_decoration_v1.h>
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/util/log.h>
 
@@ -16,10 +18,18 @@ struct popup {
 	struct wl_listener destroy;
 };
 
+static void set_active(struct toplevel *toplevel, bool active)
+{
+	if (toplevel->active != active) {
+		toplevel->active = active;
+		decor_update(toplevel);
+	}
+}
+
 // Keyboard focus only; pointer focus follows the cursor.
 void view_focus(struct toplevel *toplevel)
 {
-	if (toplevel == nullptr) {
+	if (toplevel == nullptr || toplevel->minimized) {
 		return;
 	}
 	struct server *server = toplevel->server;
@@ -27,21 +37,21 @@ void view_focus(struct toplevel *toplevel)
 		return; // a layer surface (a launcher, the lock screen) holds the keyboard
 	}
 	struct wlr_seat *seat = server->seat;
-	struct wlr_surface *prev_surface = seat->keyboard_state.focused_surface;
 	struct wlr_surface *surface = toplevel->xdg_toplevel->base->surface;
-	if (prev_surface == surface) {
+	if (server->focused == toplevel && seat->keyboard_state.focused_surface == surface) {
 		return;
 	}
-	if (prev_surface != nullptr) {
-		struct wlr_xdg_toplevel *prev = wlr_xdg_toplevel_try_from_wlr_surface(prev_surface);
-		if (prev != nullptr) {
-			wlr_xdg_toplevel_set_activated(prev, false);
-		}
+	struct toplevel *previous = server->focused;
+	if (previous != nullptr && previous != toplevel) {
+		wlr_xdg_toplevel_set_activated(previous->xdg_toplevel, false);
+		set_active(previous, false);
 	}
+	server->focused = toplevel;
 	wlr_scene_node_raise_to_top(&toplevel->scene_tree->node);
 	wl_list_remove(&toplevel->link);
 	wl_list_insert(&server->toplevels, &toplevel->link);
 	wlr_xdg_toplevel_set_activated(toplevel->xdg_toplevel, true);
+	set_active(toplevel, true);
 
 	struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(seat);
 	if (keyboard != nullptr) {
@@ -50,20 +60,37 @@ void view_focus(struct toplevel *toplevel)
 	}
 }
 
+// The window that has the keyboard: the most recently focused one that is on screen.
+struct toplevel *view_current(struct server *server)
+{
+	struct toplevel *toplevel;
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		if (toplevel->mapped && !toplevel->minimized) {
+			return toplevel;
+		}
+	}
+	return nullptr;
+}
+
 struct toplevel *scene_pick(struct server *server, double lx, double ly,
 	struct wlr_surface **surface, double *sx, double *sy, struct layer **layer)
 {
 	*layer = nullptr;
+	*surface = nullptr;
 	struct wlr_scene_node *node = wlr_scene_node_at(&server->scene->tree.node, lx, ly, sx, sy);
-	if (node == nullptr || node->type != WLR_SCENE_NODE_BUFFER) {
+	if (node == nullptr) {
 		return nullptr;
 	}
-	struct wlr_scene_buffer *scene_buffer = wlr_scene_buffer_from_node(node);
-	struct wlr_scene_surface *scene_surface = wlr_scene_surface_try_from_buffer(scene_buffer);
-	if (scene_surface == nullptr) {
+	// A surface, or a part of a window frame: the frame has no surface.
+	struct wlr_scene_surface *scene_surface = nullptr;
+	if (node->type == WLR_SCENE_NODE_BUFFER) {
+		scene_surface = wlr_scene_surface_try_from_buffer(wlr_scene_buffer_from_node(node));
+	} else if (node->type != WLR_SCENE_NODE_RECT) {
 		return nullptr;
 	}
-	*surface = scene_surface->surface;
+	if (scene_surface != nullptr) {
+		*surface = scene_surface->surface;
+	}
 	// Toplevels and layer surfaces are the only nodes with their data field set; the
 	// first field of what it points to says which of them it is.
 	struct wlr_scene_tree *tree = node->parent;
@@ -87,45 +114,380 @@ struct toplevel *view_at(struct server *server, double lx, double ly,
 	return scene_pick(server, lx, ly, surface, sx, sy, &layer);
 }
 
+struct wlr_box view_client_box(const struct toplevel *toplevel)
+{
+	int x = 0;
+	int y = 0;
+	wlr_scene_node_coords(&toplevel->scene_tree->node, &x, &y);
+	const struct wlr_box *geo = &toplevel->xdg_toplevel->base->geometry;
+	return (struct wlr_box){x, y, geo->width, geo->height};
+}
+
 void view_begin_interactive(struct toplevel *toplevel, enum cursor_mode mode,
 	uint32_t edges, bool by_compositor)
 {
 	struct server *server = toplevel->server;
+	if (toplevel->maximized || toplevel->fullscreen) {
+		return; // a maximized window is not moved or resized by hand
+	}
 	server->grabbed_toplevel = toplevel;
 	server->cursor_mode = mode;
 	server->grab_by_compositor = by_compositor;
+	struct wlr_box box = view_client_box(toplevel);
 
 	if (mode == CURSOR_MOVE) {
-		server->grab_x = server->cursor->x - toplevel->scene_tree->node.x;
-		server->grab_y = server->cursor->y - toplevel->scene_tree->node.y;
+		server->grab_x = server->cursor->x - box.x;
+		server->grab_y = server->cursor->y - box.y;
 		return;
 	}
-	struct wlr_box *geo = &toplevel->xdg_toplevel->base->geometry;
-	double border_x = (toplevel->scene_tree->node.x + geo->x) +
-		((edges & WLR_EDGE_RIGHT) ? geo->width : 0);
-	double border_y = (toplevel->scene_tree->node.y + geo->y) +
-		((edges & WLR_EDGE_BOTTOM) ? geo->height : 0);
+	double border_x = box.x + ((edges & WLR_EDGE_RIGHT) ? box.width : 0);
+	double border_y = box.y + ((edges & WLR_EDGE_BOTTOM) ? box.height : 0);
 	server->grab_x = server->cursor->x - border_x;
 	server->grab_y = server->cursor->y - border_y;
-	server->grab_geobox = *geo;
-	server->grab_geobox.x += toplevel->scene_tree->node.x;
-	server->grab_geobox.y += toplevel->scene_tree->node.y;
+	server->grab_geobox = box;
 	server->resize_edges = edges;
 }
+
+// ---- state: maximized, full screen, minimized ----
+
+static struct toplevel *toplevel_of(const struct wlr_xdg_toplevel *xdg_toplevel)
+{
+	struct wlr_scene_tree *tree = xdg_toplevel->base->data;
+	return tree != nullptr ? tree->node.data : nullptr;
+}
+
+// The output a window is on (where its middle is), or the one with the cursor.
+static struct output *output_of(struct toplevel *toplevel)
+{
+	struct wlr_box box = view_client_box(toplevel);
+	struct wlr_output *wlr_output = wlr_output_layout_output_at(toplevel->server->output_layout,
+		box.x + box.width / 2.0, box.y + box.height / 2.0);
+	if (wlr_output != nullptr && wlr_output->data != nullptr) {
+		return wlr_output->data;
+	}
+	return output_at_cursor(toplevel->server);
+}
+
+// Sends a size only when it is not already the one asked for (a configure the client
+// answers with a commit that asks for the same again would never end).
+static void ask_size(struct toplevel *toplevel, int width, int height)
+{
+	const struct wlr_xdg_toplevel_configure *scheduled = &toplevel->xdg_toplevel->scheduled;
+	if (scheduled->width != width || scheduled->height != height) {
+		wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, width, height);
+	}
+}
+
+// A maximized or full screen window fills its area: the output minus the panels, or all of it.
+static void fit_to_area(struct toplevel *toplevel)
+{
+	if (!toplevel->mapped || (!toplevel->maximized && !toplevel->fullscreen)) {
+		return;
+	}
+	struct output *output = output_of(toplevel);
+	if (output == nullptr) {
+		return;
+	}
+	struct wlr_box area = output->usable;
+	if (toplevel->fullscreen) {
+		wlr_output_layout_get_box(toplevel->server->output_layout, output->wlr_output, &area);
+	}
+	struct decor_insets in = decor_insets(toplevel);
+	int width = area.width - in.left - in.right;
+	int height = area.height - in.top - in.bottom;
+	if (width <= 0 || height <= 0) {
+		return;
+	}
+	wlr_scene_node_set_position(&toplevel->scene_tree->node, area.x + in.left, area.y + in.top);
+	ask_size(toplevel, width, height);
+}
+
+static void leave_special_state(struct toplevel *toplevel)
+{
+	if (toplevel->maximized || toplevel->fullscreen) {
+		fit_to_area(toplevel);
+		return;
+	}
+	wlr_scene_node_set_position(&toplevel->scene_tree->node, toplevel->saved.x, toplevel->saved.y);
+	ask_size(toplevel, toplevel->saved.width, toplevel->saved.height);
+}
+
+void view_set_maximized(struct toplevel *toplevel, bool maximized)
+{
+	if (toplevel->maximized == maximized) {
+		return;
+	}
+	if (maximized && !toplevel->fullscreen && !decor_can_maximize(toplevel) &&
+	    toplevel->decoration != nullptr) {
+		return; // a dialog or a window of fixed size is not maximized
+	}
+	if (maximized && !toplevel->fullscreen) {
+		toplevel->saved = view_client_box(toplevel);
+	}
+	toplevel->maximized = maximized;
+	wlr_xdg_toplevel_set_maximized(toplevel->xdg_toplevel, maximized);
+	if (toplevel->mapped) {
+		if (toplevel == toplevel->server->grabbed_toplevel) {
+			input_reset_cursor_mode(toplevel->server);
+		}
+		if (maximized) {
+			fit_to_area(toplevel);
+		} else {
+			leave_special_state(toplevel);
+		}
+		decor_update(toplevel);
+	}
+}
+
+void view_set_fullscreen(struct toplevel *toplevel, bool fullscreen)
+{
+	if (toplevel->fullscreen == fullscreen) {
+		return;
+	}
+	struct server *server = toplevel->server;
+	if (fullscreen && !toplevel->maximized) {
+		toplevel->saved = view_client_box(toplevel);
+	}
+	toplevel->fullscreen = fullscreen;
+	wlr_xdg_toplevel_set_fullscreen(toplevel->xdg_toplevel, fullscreen);
+	if (!toplevel->mapped) {
+		return;
+	}
+	if (toplevel == server->grabbed_toplevel) {
+		input_reset_cursor_mode(server);
+	}
+	// Full screen covers the panels: it goes to the tree above the top layer.
+	wlr_scene_node_reparent(&toplevel->scene_tree->node,
+		fullscreen ? server->fullscreen_tree : server->windows_tree);
+	wlr_scene_node_raise_to_top(&toplevel->scene_tree->node);
+	if (fullscreen) {
+		fit_to_area(toplevel);
+	} else {
+		leave_special_state(toplevel);
+	}
+	decor_update(toplevel);
+}
+
+static struct toplevel *next_focusable(struct server *server, const struct toplevel *except)
+{
+	struct toplevel *toplevel;
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		if (toplevel != except && toplevel->mapped && !toplevel->minimized) {
+			return toplevel;
+		}
+	}
+	return nullptr;
+}
+
+void view_set_minimized(struct toplevel *toplevel, bool minimized)
+{
+	struct server *server = toplevel->server;
+	if (!toplevel->mapped || toplevel->minimized == minimized) {
+		return;
+	}
+	toplevel->minimized = minimized;
+	wlr_scene_node_set_enabled(&toplevel->scene_tree->node, !minimized);
+	if (!minimized) {
+		view_focus(toplevel);
+		return;
+	}
+	if (toplevel == server->grabbed_toplevel) {
+		input_reset_cursor_mode(server);
+	}
+	wlr_xdg_toplevel_set_activated(toplevel->xdg_toplevel, false);
+	set_active(toplevel, false);
+	struct wlr_surface *surface = toplevel->xdg_toplevel->base->surface;
+	bool had_focus = server->focused == toplevel;
+	if (had_focus) {
+		server->focused = nullptr;
+	}
+	if (had_focus || server->seat->keyboard_state.focused_surface == surface) {
+		struct toplevel *next = next_focusable(server, toplevel);
+		if (next != nullptr) {
+			view_focus(next);
+		} else {
+			wlr_seat_keyboard_notify_clear_focus(server->seat);
+		}
+	}
+	wlr_seat_pointer_clear_focus(server->seat); // the cursor may be over what just went away
+}
+
+void view_restore_minimized(struct server *server)
+{
+	struct toplevel *toplevel;
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		if (toplevel->minimized) {
+			view_set_minimized(toplevel, false);
+			return;
+		}
+	}
+}
+
+void view_close(struct toplevel *toplevel)
+{
+	wlr_xdg_toplevel_send_close(toplevel->xdg_toplevel);
+}
+
+// The area for windows changed (a panel came, went or grew): maximized windows follow.
+void view_refit(struct server *server)
+{
+	struct toplevel *toplevel;
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		if (toplevel->maximized || toplevel->fullscreen) {
+			fit_to_area(toplevel);
+		}
+	}
+}
+
+// ---- clicks on the frame ----
+
+static void toggle_maximized(struct toplevel *toplevel)
+{
+	if (toplevel->fullscreen) {
+		return;
+	}
+	view_set_maximized(toplevel, !toplevel->maximized);
+}
+
+void view_decoration_press(struct toplevel *toplevel, struct decor_hit hit, uint32_t button,
+	uint32_t time)
+{
+	struct server *server = toplevel->server;
+	view_focus(toplevel);
+	if (button != BTN_LEFT) {
+		return;
+	}
+	switch (hit.part) {
+	case DECOR_CLOSE:
+	case DECOR_MAXIMIZE:
+	case DECOR_MINIMIZE:
+		server->press_toplevel = toplevel;
+		server->press_part = hit.part;
+		break;
+	case DECOR_TITLE:
+		if (server->click_toplevel == toplevel &&
+		    time - server->click_time <= (uint32_t)server->decor.double_click_ms) {
+			server->click_toplevel = nullptr;
+			if (decor_can_maximize(toplevel)) {
+				toggle_maximized(toplevel);
+			}
+		} else {
+			server->click_toplevel = toplevel;
+			server->click_time = time;
+			view_begin_interactive(toplevel, CURSOR_MOVE, 0, true);
+		}
+		break;
+	case DECOR_EDGE:
+		view_begin_interactive(toplevel, CURSOR_RESIZE, hit.edges, true);
+		break;
+	default:
+		break;
+	}
+}
+
+// The click on a frame button counts only if the button is released over the same button.
+void view_decoration_release(struct server *server)
+{
+	struct toplevel *toplevel = server->press_toplevel;
+	if (toplevel == nullptr) {
+		return;
+	}
+	enum decor_part part = server->press_part;
+	server->press_toplevel = nullptr;
+	struct decor_hit hit = decor_hit(toplevel, server->cursor->x, server->cursor->y);
+	if (hit.part != part) {
+		return;
+	}
+	switch (part) {
+	case DECOR_CLOSE:
+		view_close(toplevel);
+		break;
+	case DECOR_MAXIMIZE:
+		toggle_maximized(toplevel);
+		break;
+	case DECOR_MINIMIZE:
+		view_set_minimized(toplevel, true);
+		break;
+	default:
+		break;
+	}
+}
+
+// ---- placement ----
+
+// A new window opens in what the panels leave free, as the configuration says: stepping
+// down from the corner, or in the middle. A dialog opens in the middle of its parent.
+static void place(struct toplevel *toplevel)
+{
+	struct server *server = toplevel->server;
+	struct toplevel *parent = toplevel->xdg_toplevel->parent != nullptr ?
+		toplevel_of(toplevel->xdg_toplevel->parent) : nullptr;
+	struct output *output = parent != nullptr && parent->mapped ? output_of(parent) : output_at_cursor(server);
+	if (output == nullptr) {
+		return;
+	}
+	struct wlr_box area = output->usable;
+	struct decor_insets in = decor_insets(toplevel);
+	const struct wlr_box *geo = &toplevel->xdg_toplevel->base->geometry;
+	int width = geo->width;
+	int height = geo->height;
+	int room_w = area.width - in.left - in.right;
+	int room_h = area.height - in.top - in.bottom;
+	if (room_w > 0 && room_h > 0 && (width > room_w || height > room_h)) {
+		width = width > room_w ? room_w : width;
+		height = height > room_h ? room_h : height;
+		ask_size(toplevel, width, height);
+	}
+
+	int x;
+	int y;
+	if (parent != nullptr && parent->mapped) {
+		struct wlr_box pbox = view_client_box(parent);
+		x = pbox.x + (pbox.width - width) / 2;
+		y = pbox.y + (pbox.height - height) / 2;
+	} else if (server->decor.placement == PLACE_CENTER) {
+		x = area.x + (area.width - width) / 2;
+		y = area.y + (area.height - height) / 2;
+	} else {
+		int step = server->decor.title_height;
+		x = area.x + in.left + server->cascade_step * step;
+		y = area.y + in.top + server->cascade_step * step;
+		if (x + width + in.right > area.x + area.width || y + height + in.bottom > area.y + area.height) {
+			server->cascade_step = 0;
+			x = area.x + in.left;
+			y = area.y + in.top;
+		}
+		server->cascade_step++;
+	}
+	// Whole frame inside the area when it fits.
+	int max_x = area.x + area.width - in.right - width;
+	int max_y = area.y + area.height - in.bottom - height;
+	x = x > max_x ? max_x : x;
+	y = y > max_y ? max_y : y;
+	x = x < area.x + in.left ? area.x + in.left : x;
+	y = y < area.y + in.top ? area.y + in.top : y;
+	wlr_scene_node_set_position(&toplevel->scene_tree->node, x, y);
+	wlr_log(WLR_DEBUG, "toplevel placed at %d,%d on %s", x, y, output->wlr_output->name);
+}
+
+// ---- toplevel events ----
 
 static void toplevel_map(struct wl_listener *listener, void *)
 {
 	struct toplevel *toplevel = wl_container_of(listener, toplevel, map);
 	struct server *server = toplevel->server;
-	// A new window opens where the cursor is, in what the panels leave free (the real
-	// placement comes with the window management of 8.1.4).
-	struct output *output = output_at_cursor(server);
-	if (output != nullptr) {
-		wlr_scene_node_set_position(&toplevel->scene_tree->node, output->usable.x, output->usable.y);
-		wlr_log(WLR_DEBUG, "toplevel placed at %d,%d on %s", output->usable.x, output->usable.y,
-			output->wlr_output->name);
-	}
+	toplevel->mapped = true;
+	place(toplevel);
+	toplevel->saved = view_client_box(toplevel);
 	wl_list_insert(&server->toplevels, &toplevel->link);
+	decor_update(toplevel);
+	// What the client asked for before it was shown.
+	if (toplevel->xdg_toplevel->requested.fullscreen) {
+		view_set_fullscreen(toplevel, true);
+	}
+	if (toplevel->xdg_toplevel->requested.maximized) {
+		view_set_maximized(toplevel, true);
+	}
 	view_focus(toplevel);
 	wlr_log(WLR_INFO, "toplevel mapped");
 }
@@ -138,19 +500,45 @@ static void toplevel_unmap(struct wl_listener *listener, void *)
 	if (toplevel == server->grabbed_toplevel) {
 		input_reset_cursor_mode(server);
 	}
+	if (toplevel == server->press_toplevel) {
+		server->press_toplevel = nullptr;
+	}
+	if (toplevel == server->click_toplevel) {
+		server->click_toplevel = nullptr;
+	}
+	toplevel->mapped = false;
+	toplevel->minimized = false;
+	wlr_scene_node_set_enabled(&toplevel->scene_tree->node, true);
+	toplevel->active = false;
 	wl_list_remove(&toplevel->link);
+	decor_destroy(toplevel);
+	if (toplevel->fullscreen) {
+		wlr_scene_node_reparent(&toplevel->scene_tree->node, server->windows_tree);
+	}
 
 	// An unmapped window must not keep the keyboard: pass it to the next one.
 	struct wlr_surface *surface = toplevel->xdg_toplevel->base->surface;
-	if (server->seat->keyboard_state.focused_surface == surface) {
-		if (wl_list_empty(&server->toplevels)) {
+	bool had_focus = server->focused == toplevel;
+	if (had_focus) {
+		server->focused = nullptr;
+	}
+	if (had_focus || server->seat->keyboard_state.focused_surface == surface) {
+		struct toplevel *next = next_focusable(server, toplevel);
+		if (next == nullptr) {
 			wlr_seat_keyboard_notify_clear_focus(server->seat);
 		} else {
-			struct toplevel *next = wl_container_of(server->toplevels.next, next, link);
 			view_focus(next);
 		}
 	}
 	wlr_log(WLR_INFO, "toplevel unmapped");
+}
+
+static void decoration_set_server_side(struct toplevel *toplevel)
+{
+	if (toplevel->decoration != nullptr && toplevel->xdg_toplevel->base->initialized) {
+		wlr_xdg_toplevel_decoration_v1_set_mode(toplevel->decoration,
+			WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
+	}
 }
 
 static void toplevel_commit(struct wl_listener *listener, void *)
@@ -159,15 +547,44 @@ static void toplevel_commit(struct wl_listener *listener, void *)
 	if (toplevel->xdg_toplevel->base->initial_commit) {
 		// Answer the first commit so the client can map: let it choose its size.
 		wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, 0, 0);
+		decoration_set_server_side(toplevel);
+		return;
+	}
+	if (toplevel->mapped) {
+		decor_update(toplevel); // size, title or limits may have changed
+	}
+}
+
+static void toplevel_set_title(struct wl_listener *listener, void *)
+{
+	struct toplevel *toplevel = wl_container_of(listener, toplevel, set_title);
+	if (toplevel->mapped) {
+		decor_update(toplevel);
 	}
 }
 
 static void toplevel_destroy(struct wl_listener *listener, void *)
 {
 	struct toplevel *toplevel = wl_container_of(listener, toplevel, destroy);
-	if (toplevel == toplevel->server->grabbed_toplevel) {
-		input_reset_cursor_mode(toplevel->server);
+	struct server *server = toplevel->server;
+	if (toplevel == server->grabbed_toplevel) {
+		input_reset_cursor_mode(server);
 	}
+	if (toplevel == server->press_toplevel) {
+		server->press_toplevel = nullptr;
+	}
+	if (toplevel == server->click_toplevel) {
+		server->click_toplevel = nullptr;
+	}
+	if (toplevel == server->focused) {
+		server->focused = nullptr;
+	}
+	if (toplevel->decoration != nullptr) {
+		wl_list_remove(&toplevel->decoration_request_mode.link);
+		wl_list_remove(&toplevel->decoration_destroy.link);
+		toplevel->decoration = nullptr;
+	}
+	decor_destroy(toplevel);
 	wl_list_remove(&toplevel->map.link);
 	wl_list_remove(&toplevel->unmap.link);
 	wl_list_remove(&toplevel->commit.link);
@@ -176,6 +593,8 @@ static void toplevel_destroy(struct wl_listener *listener, void *)
 	wl_list_remove(&toplevel->request_resize.link);
 	wl_list_remove(&toplevel->request_maximize.link);
 	wl_list_remove(&toplevel->request_fullscreen.link);
+	wl_list_remove(&toplevel->request_minimize.link);
+	wl_list_remove(&toplevel->set_title.link);
 	free(toplevel);
 }
 
@@ -208,21 +627,39 @@ static void toplevel_request_resize(struct wl_listener *listener, void *data)
 	view_begin_interactive(toplevel, CURSOR_RESIZE, event->edges, false);
 }
 
-// Maximize and fullscreen come in 8.1.4; xdg-shell still wants a configure as the answer.
-static void toplevel_request_maximize(struct wl_listener *listener, void *)
+// xdg-shell wants a configure as the answer to each of these, even when nothing changes.
+static void answer_with_configure(struct toplevel *toplevel)
 {
-	struct toplevel *toplevel = wl_container_of(listener, toplevel, request_maximize);
 	if (toplevel->xdg_toplevel->base->initialized) {
 		wlr_xdg_surface_schedule_configure(toplevel->xdg_toplevel->base);
 	}
 }
 
+static void toplevel_request_maximize(struct wl_listener *listener, void *)
+{
+	struct toplevel *toplevel = wl_container_of(listener, toplevel, request_maximize);
+	if (toplevel->mapped) {
+		view_set_maximized(toplevel, toplevel->xdg_toplevel->requested.maximized);
+	}
+	answer_with_configure(toplevel);
+}
+
 static void toplevel_request_fullscreen(struct wl_listener *listener, void *)
 {
 	struct toplevel *toplevel = wl_container_of(listener, toplevel, request_fullscreen);
-	if (toplevel->xdg_toplevel->base->initialized) {
-		wlr_xdg_surface_schedule_configure(toplevel->xdg_toplevel->base);
+	if (toplevel->mapped) {
+		view_set_fullscreen(toplevel, toplevel->xdg_toplevel->requested.fullscreen);
 	}
+	answer_with_configure(toplevel);
+}
+
+static void toplevel_request_minimize(struct wl_listener *listener, void *)
+{
+	struct toplevel *toplevel = wl_container_of(listener, toplevel, request_minimize);
+	if (toplevel->mapped && toplevel->xdg_toplevel->requested.minimized) {
+		view_set_minimized(toplevel, true);
+	}
+	answer_with_configure(toplevel);
 }
 
 static void server_new_xdg_toplevel(struct wl_listener *listener, void *data)
@@ -264,6 +701,47 @@ static void server_new_xdg_toplevel(struct wl_listener *listener, void *data)
 	wl_signal_add(&xdg_toplevel->events.request_maximize, &toplevel->request_maximize);
 	toplevel->request_fullscreen.notify = toplevel_request_fullscreen;
 	wl_signal_add(&xdg_toplevel->events.request_fullscreen, &toplevel->request_fullscreen);
+	toplevel->request_minimize.notify = toplevel_request_minimize;
+	wl_signal_add(&xdg_toplevel->events.request_minimize, &toplevel->request_minimize);
+	toplevel->set_title.notify = toplevel_set_title;
+	wl_signal_add(&xdg_toplevel->events.set_title, &toplevel->set_title);
+}
+
+// ---- xdg-decoration: the frame is always ours ----
+
+static void decoration_request_mode(struct wl_listener *listener, void *)
+{
+	struct toplevel *toplevel = wl_container_of(listener, toplevel, decoration_request_mode);
+	decoration_set_server_side(toplevel); // whatever the client asks for
+}
+
+static void decoration_destroy(struct wl_listener *listener, void *)
+{
+	struct toplevel *toplevel = wl_container_of(listener, toplevel, decoration_destroy);
+	wl_list_remove(&toplevel->decoration_request_mode.link);
+	wl_list_remove(&toplevel->decoration_destroy.link);
+	toplevel->decoration = nullptr;
+	if (toplevel->mapped) {
+		decor_update(toplevel); // the frame goes away: the client draws its own
+	}
+}
+
+static void server_new_xdg_decoration(struct wl_listener *, void *data)
+{
+	struct wlr_xdg_toplevel_decoration_v1 *decoration = data;
+	struct toplevel *toplevel = toplevel_of(decoration->toplevel);
+	if (toplevel == nullptr || toplevel->decoration != nullptr) {
+		return;
+	}
+	toplevel->decoration = decoration;
+	toplevel->decoration_request_mode.notify = decoration_request_mode;
+	wl_signal_add(&decoration->events.request_mode, &toplevel->decoration_request_mode);
+	toplevel->decoration_destroy.notify = decoration_destroy;
+	wl_signal_add(&decoration->events.destroy, &toplevel->decoration_destroy);
+	decoration_set_server_side(toplevel);
+	if (toplevel->mapped) {
+		decor_update(toplevel);
+	}
 }
 
 static void popup_commit(struct wl_listener *listener, void *)
@@ -325,10 +803,21 @@ bool view_init(struct server *server)
 		wlr_log(WLR_ERROR, "cannot create xdg-shell");
 		return false;
 	}
+	server->xdg_decoration_manager = wlr_xdg_decoration_manager_v1_create(server->display);
+	if (server->xdg_decoration_manager == nullptr) {
+		wlr_log(WLR_ERROR, "cannot create xdg-decoration");
+		return false;
+	}
+	if (!decor_init(server)) {
+		return false;
+	}
 	server->new_xdg_toplevel.notify = server_new_xdg_toplevel;
 	wl_signal_add(&server->xdg_shell->events.new_toplevel, &server->new_xdg_toplevel);
 	server->new_xdg_popup.notify = server_new_xdg_popup;
 	wl_signal_add(&server->xdg_shell->events.new_popup, &server->new_xdg_popup);
+	server->new_xdg_decoration.notify = server_new_xdg_decoration;
+	wl_signal_add(&server->xdg_decoration_manager->events.new_toplevel_decoration,
+		&server->new_xdg_decoration);
 	server->view_ready = true;
 	return true;
 }
@@ -340,6 +829,8 @@ void view_finish(struct server *server)
 	}
 	wl_list_remove(&server->new_xdg_toplevel.link);
 	wl_list_remove(&server->new_xdg_popup.link);
+	wl_list_remove(&server->new_xdg_decoration.link);
+	decor_finish(server);
 	server->view_ready = false;
 }
 
@@ -349,9 +840,9 @@ void view_rescue_offscreen(struct server *server)
 {
 	struct toplevel *toplevel;
 	wl_list_for_each(toplevel, &server->toplevels, link) {
-		struct wlr_box *geo = &toplevel->xdg_toplevel->base->geometry;
-		double cx = toplevel->scene_tree->node.x + geo->x + geo->width / 2.0;
-		double cy = toplevel->scene_tree->node.y + geo->y + geo->height / 2.0;
+		struct wlr_box box = view_client_box(toplevel);
+		double cx = box.x + box.width / 2.0;
+		double cy = box.y + box.height / 2.0;
 		if (wlr_output_layout_output_at(server->output_layout, cx, cy) != nullptr) {
 			continue;
 		}
@@ -359,7 +850,10 @@ void view_rescue_offscreen(struct server *server)
 			return; // no output at all: keep them where they are until one comes back
 		}
 		struct output *first = wl_container_of(server->outputs.next, first, link);
-		wlr_scene_node_set_position(&toplevel->scene_tree->node, first->usable.x, first->usable.y);
+		struct decor_insets in = decor_insets(toplevel);
+		wlr_scene_node_set_position(&toplevel->scene_tree->node, first->usable.x + in.left,
+			first->usable.y + in.top);
 		wlr_log(WLR_INFO, "window moved to %s: its output went away", first->wlr_output->name);
 	}
+	view_refit(server);
 }

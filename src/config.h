@@ -19,6 +19,10 @@ enum action {
 	ACTION_SWITCH_VT,     // key; arg: console number
 	ACTION_EXIT,          // key
 	ACTION_EXEC,          // key; arg: program and arguments (no shell)
+	ACTION_CLOSE_WINDOW,    // key: ask the window with the keyboard to close
+	ACTION_MAXIMIZE_WINDOW, // key: maximize it or bring it back
+	ACTION_MINIMIZE_WINDOW, // key
+	ACTION_RESTORE_WINDOW,  // key: the last minimized window comes back
 	ACTION_MOVE_WINDOW,   // mouse button
 	ACTION_RESIZE_WINDOW, // mouse button
 };

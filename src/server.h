@@ -16,6 +16,7 @@
 #include <wlr/types/wlr_scene.h>
 #include <wlr/types/wlr_seat.h>
 #include <wlr/types/wlr_xcursor_manager.h>
+#include <wlr/types/wlr_xdg_decoration_v1.h>
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/util/box.h>
 
@@ -39,6 +40,39 @@ struct output_config {
 };
 
 struct layer; // layer.c
+struct fcft_font;
+
+// Where new windows open.
+enum placement {
+	PLACE_CASCADE,
+	PLACE_CENTER,
+};
+
+// Look of the window frames and window behaviour: set through the IPC (`decoration.*`,
+// `window.*`). The values here are safeguards for when no configuration arrives.
+struct decor_config {
+	int title_height;
+	int border_width;
+	char font[129];
+	uint32_t active_bg, active_fg, inactive_bg, inactive_fg; // 0xAARRGGBB
+	int double_click_ms;
+	enum placement placement;
+};
+
+// What the pointer is over on a window frame.
+enum decor_part {
+	DECOR_NONE,
+	DECOR_TITLE,
+	DECOR_CLOSE,
+	DECOR_MAXIMIZE,
+	DECOR_MINIMIZE,
+	DECOR_EDGE, // resize: see decor_hit.edges
+};
+
+struct decor_hit {
+	enum decor_part part;
+	uint32_t edges; // WLR_EDGE_* when part is DECOR_EDGE
+};
 
 enum cursor_mode {
 	CURSOR_PASSTHROUGH,
@@ -71,6 +105,7 @@ struct server {
 	// layer surfaces, overlay
 	struct wlr_scene_tree *layer_trees[LAYER_COUNT];
 	struct wlr_scene_tree *windows_tree;
+	struct wlr_scene_tree *fullscreen_tree; // above the top layer: a full screen window covers the panel
 	struct wlr_scene_tree *popup_tree;
 	struct wlr_layer_shell_v1 *layer_shell;
 	struct wl_listener new_layer_surface;
@@ -82,6 +117,12 @@ struct server {
 	struct wl_listener new_xdg_toplevel;
 	struct wl_listener new_xdg_popup;
 	struct wl_list toplevels; // struct toplevel.link, most recently focused first
+	struct wlr_xdg_decoration_manager_v1 *xdg_decoration_manager;
+	struct wl_listener new_xdg_decoration;
+	struct decor_config decor;
+	struct fcft_font *decor_font; // nullptr: titles are drawn without text
+	int cascade_step;
+	struct toplevel *focused; // the window drawn as active (kept even with no keyboard)
 	bool view_ready;
 
 	// input (input.c)
@@ -127,6 +168,14 @@ struct server {
 	double grab_x, grab_y;
 	struct wlr_box grab_geobox;
 	uint32_t resize_edges;
+	// A press on a frame button waits for its release over the same button.
+	struct toplevel *press_toplevel;
+	enum decor_part press_part;
+	// The last press on a title bar, for the double click.
+	struct toplevel *click_toplevel;
+	uint32_t click_time;
+	enum decor_part cursor_part; // what the cursor image was last set for
+	uint32_t cursor_edges;
 };
 
 struct output {
@@ -165,6 +214,21 @@ struct toplevel {
 	struct wl_listener request_resize;
 	struct wl_listener request_maximize;
 	struct wl_listener request_fullscreen;
+	struct wl_listener request_minimize;
+	struct wl_listener set_title;
+
+	// server-side decoration (xdg-decoration): the frame is ours when it is set
+	struct wlr_xdg_toplevel_decoration_v1 *decoration;
+	struct wl_listener decoration_request_mode;
+	struct wl_listener decoration_destroy;
+	struct decor *decor;
+
+	bool mapped;
+	bool active; // it has the keyboard: the frame is drawn in the active colours
+	bool maximized;
+	bool fullscreen;
+	bool minimized;
+	struct wlr_box saved; // client area before maximize or full screen, in layout coordinates
 };
 
 // output.c
@@ -184,6 +248,25 @@ void layer_arrange(struct output *output); // places the layer surfaces, updates
 void layer_output_gone(struct output *output); // the output is being destroyed
 bool layer_click_focus(struct layer *layer); // gives the keyboard to a clicked layer surface
 
+// decor.c
+struct decor;
+bool decor_init(struct server *server);
+void decor_finish(struct server *server);
+// The frame this window has now: nothing when the client draws its own or it is full screen,
+// only the title bar when maximized.
+struct decor_insets {
+	int top, left, right, bottom;
+};
+struct decor_insets decor_insets(const struct toplevel *toplevel);
+void decor_update(struct toplevel *toplevel);       // layout and drawing after any change
+void decor_destroy(struct toplevel *toplevel);
+void decor_reload(struct server *server);           // the configuration changed
+struct decor_hit decor_hit(const struct toplevel *toplevel, double lx, double ly);
+bool decor_can_maximize(const struct toplevel *toplevel);
+bool decor_can_resize(const struct toplevel *toplevel);
+// Parses "#rrggbb"; false if it is not that.
+bool decor_parse_color(const char *text, uint32_t *argb);
+
 // view.c
 void view_rescue_offscreen(struct server *server); // windows that lost their output come back
 bool view_init(struct server *server);
@@ -194,6 +277,19 @@ struct toplevel *view_at(struct server *server, double lx, double ly,
 // Same, and also says which layer surface is under the point (a toplevel and a layer never both).
 struct toplevel *scene_pick(struct server *server, double lx, double ly,
 	struct wlr_surface **surface, double *sx, double *sy, struct layer **layer);
+struct wlr_box view_client_box(const struct toplevel *toplevel); // the client area in layout coordinates
+void view_set_maximized(struct toplevel *toplevel, bool maximized);
+void view_set_fullscreen(struct toplevel *toplevel, bool fullscreen);
+void view_set_minimized(struct toplevel *toplevel, bool minimized);
+void view_close(struct toplevel *toplevel);
+void view_refit(struct server *server); // the area for windows changed: maximized ones follow
+struct toplevel *view_current(struct server *server);          // the window that has the keyboard
+void view_restore_minimized(struct server *server);            // the last minimized one comes back
+// A press on a window frame (always consumed: the client never sees it) and the release that
+// finishes a click on a frame button.
+void view_decoration_press(struct toplevel *toplevel, struct decor_hit hit, uint32_t button,
+	uint32_t time);
+void view_decoration_release(struct server *server);
 void view_begin_interactive(struct toplevel *toplevel, enum cursor_mode mode,
 	uint32_t edges, bool by_compositor);
 
