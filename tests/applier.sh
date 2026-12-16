@@ -26,7 +26,7 @@ INSERT INTO settings VALUES ('keyboard.layout','us'),('keyboard.repeat_rate','25
 INSERT INTO bindings VALUES ('Ctrl+Alt+F1','switch-vt','1'),('Alt+Button1','move-window','');
 SQL
 cat >"$dir/user.sql" <<'SQL'
-INSERT INTO settings VALUES ('keyboard.layout','es'),('keyboard.repeat_rate','40');
+INSERT INTO settings VALUES ('keyboard.layout','es'),('keyboard.repeat_rate','40'),('output.HEADLESS-1.scale','2');
 INSERT INTO bindings VALUES ('Super+T','exec','foot --title "a b"'),('Alt+Button1','','');
 SQL
 "$tools/ede-db-build" "$dir/pkg.db" "$dir/pkg.sql"
@@ -54,6 +54,7 @@ done
 fail() { echo "FAIL: $1"; cat "$dir/log"; exit 1; }
 grep -q "IPC: set keyboard.layout es" "$dir/log" || fail "the user's layout did not arrive"
 grep -q "IPC: set keyboard.repeat_rate 40" "$dir/log" || fail "the user's repeat rate did not arrive"
+grep -q "IPC: set output.HEADLESS-1.scale 2" "$dir/log" || fail "the output scale did not arrive"
 grep -q "IPC: set keyboard.repeat_delay 600" "$dir/log" || fail "the package's repeat delay did not arrive"
 grep -q "IPC: bind Ctrl+Alt+F1 switch-vt 1" "$dir/log" || fail "the package binding did not arrive"
 grep -q 'IPC: bind Super+T exec foot --title "a b"' "$dir/log" || fail "the user's binding did not arrive"
