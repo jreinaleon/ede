@@ -41,4 +41,4 @@ VM Debian forky/sid x86_64. **VM de desarrollo del compositor:** `ede-sid`, clon
 | ASan y UBSan | funcionan |
 | Fuzzing del analizador de órdenes del IPC | pendiente: aún no hay IPC (8.1.2) |
 
-**Subido a GitHub (2026-12-16):** `jreinaleon/ede-compositor` (público), `main` y `claude/8.1.0`; la CI (release, sanitizers, analyzer y clang-tidy, en `debian:sid`) pasa en verde. Aún no está en `tools/repos.txt` ni en `01-repositorios.md`: `build-all.sh` y la CI de los componentes usan Debian 13, que no tiene wlroots 0.20 (decisión pendiente: dejarlo fuera de `repos.txt` o darle una lista aparte).
+**Subido a GitHub (2026-12-16):** `jreinaleon/ede-compositor` (público), `main` y `claude/8.1.0`; la CI (release, sanitizers, analyzer y clang-tidy, en `debian:sid`) pasa en verde. Está en `tools/repos-next.txt` (lista aparte, Debian sid), no en `tools/repos.txt`; `build-all.sh` y la CI de Debian 13 no cambian (ver `01-repositorios.md`).

@@ -59,6 +59,14 @@ El punto de retomada está en [`STATUS.md`](STATUS.md).
 | `ede-applet-taskbar` | barra de tareas (wlr-foreign-toplevel) |
 | `ede-applet-volume` | volumen (wpctl/pactl) |
 
+## Repositorios para Debian sid (lista aparte)
+
+Lista en `tools/repos-next.txt`, fuera de `repos.txt` (`build-all.sh` y la CI de Debian 13 no la leen).
+
+| Repo | Contenido |
+|---|---|
+| `ede-compositor` | compositor propio sobre wlroots 0.20, en C23 (plan en `08-compositor.md`); CI propia en `debian:sid` |
+
 ## Acoplamientos que quedan (objetivo: cada componente solo contra edelib)
 
 - Applets → SDK del panel (inevitable, pero solo cabeceras y una función CMake).
@@ -68,4 +76,4 @@ El punto de retomada está en [`STATUS.md`](STATUS.md).
 
 ## CI
 
-Cada repo llama a `jreinaleon/ede/.github/workflows/component.yml@main` (Debian 13: compila ede-fltk, ede-core y, para applets, ede-panel, y después el componente, con sus tests si los tiene). `ede-fltk` y `ede-core` tienen su propia CI.
+Cada repo llama a `jreinaleon/ede/.github/workflows/component.yml@main` (Debian 13: compila ede-fltk, ede-core y, para applets, ede-panel, y después el componente, con sus tests si los tiene). `ede-fltk` y `ede-core` tienen su propia CI. `ede-compositor` tiene su propia CI en `debian:sid` (necesita wlroots 0.20, que Debian 13 no trae) y no usa este flujo.
