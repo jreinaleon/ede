@@ -36,6 +36,7 @@
 #include <edelib/Color.h>
 #include <edelib/Window.h>
 #include <edelib/WindowUtils.h>
+#include <edelib/Db.h>
 #include <edelib/Resource.h>
 #include <edelib/Debug.h>
 #include <edelib/Util.h>
@@ -46,7 +47,6 @@
 #include <edelib/Ede.h>
 #include <edelib/SingleInstance.h>
 
-#define EDE_DESKTOP_CONFIG "ede-desktop"
 
 Fl_Menu_Item mode_menu[] = {
 	{_("Center"), 0, 0},
@@ -254,33 +254,43 @@ void choice_cb(Fl_Widget*, void*) {
 }
 
 void apply_cb(Fl_Widget*, void* w) {
-	edelib::Resource conf;
-	conf.set("Desktop", "color", (int)desk_background_color->color());
-	conf.set("Desktop", "wallpaper_use", desk_use_wallpaper->value());
-	conf.set("Desktop", "wallpaper_mode", desk_background_mode->value());
+	edelib::Db db;
+	if(!db.open_default(true)) {
+		E_WARNING(E_STRLOC ": Unable to save the settings: %s\n", db.error().c_str());
+		return;
+	}
+
+	bool ok = true;
+	auto put = [&](const char *key, long v) { ok = db.set(key, std::to_string(v)) && ok; };
+
+	put("desktop.color", (long)desk_background_color->color());
+	put("desktop.wallpaper_use", desk_use_wallpaper->value());
+	put("desktop.wallpaper_mode", desk_background_mode->value());
 
 	if(desk_background->value())
-		conf.set("Desktop", "wallpaper", desk_background->value());
+		ok = db.set("desktop.wallpaper", desk_background->value()) && ok;
 
-	conf.set("Icons", "label_background", (int)icon_background_color->color());
-	conf.set("Icons", "label_foreground", (int)icon_label_color->color());
+	put("icons.label_background", (long)icon_background_color->color());
+	put("icons.label_foreground", (long)icon_label_color->color());
 	/*
 	 * By name ("face size"), as ede-desktop reads it: a font number is only valid in the
-	 * process that listed the fonts, so the old label_font/label_fontsize were ignored.
+	 * process that listed the fonts.
 	 */
 	const char *font_name = Fl::get_font_name((Fl_Font)icon_font, 0);
 	if(font_name) {
 		char buf[128];
 		snprintf(buf, sizeof(buf), "%s %i", font_name, icon_font_size);
-		conf.set("Icons", "label_fontname", buf);
+		ok = db.set("icons.label_fontname", buf) && ok;
 	}
-	conf.set("Icons", "label_maxwidth",   icon_label_width->value());
-	conf.set("Icons", "label_transparent", !icon_show_background_color->value());
-	conf.set("Icons", "label_visible", icon_show_label->value());
-	conf.set("Icons", "one_click_exec", engage_with_one_click->value());
+	put("icons.label_maxwidth", icon_label_width->value());
+	put("icons.label_transparent", !icon_show_background_color->value());
+	put("icons.label_visible", icon_show_label->value());
+	put("icons.one_click_exec", engage_with_one_click->value());
 
-	if(conf.save(EDE_DESKTOP_CONFIG))
+	if(ok)
 		edelib::foreign_callback_call("ede-desktop");
+	else
+		E_WARNING(E_STRLOC ": Some settings were not saved: %s\n", db.error().c_str());
 }
 
 void ok_cb(Fl_Widget*, void* w) {
@@ -313,46 +323,35 @@ void browse_fonts_cb(Fl_Widget*, void*) {
 }
 
 void load_settings(void) {
-	int b_mode = 0;
-	bool d_wp_use = false;
-	int d_background_color = fl_rgb_color(73, 64, 102); /* keep it in sync with default color in ede-desktop */
-	int i_background_color = FL_BLUE;
-	int i_label_color = FL_WHITE;
-	int i_show_background_color = 0;
-	int i_show_label = 1;
-	int i_label_width = 55;
-	bool one_click = false;
+	/* the defaults are in the package database (ede-core/data/defaults.sql) */
+	edelib::Db db;
+	if(!db.open_default())
+		E_WARNING(E_STRLOC ": Unable to read the settings: %s\n", db.error().c_str());
+
+	int d_background_color = (int)db.get_long("desktop.color", 0);
+	int b_mode = (int)db.get_long("desktop.wallpaper_mode", 0);
+	bool d_wp_use = db.get_long("desktop.wallpaper_use", 0) != 0;
+	std::string wpath = db.get("desktop.wallpaper", "");
+	/* a bare name is one of the installed wallpapers */
+	if(!wpath.empty() && wpath[0] != '/')
+		wpath = edelib::Resource::find_data(("wallpapers/" + wpath).c_str());
+	bool wpath_found = !wpath.empty();
+
+	int i_background_color = (int)db.get_long("icons.label_background", 0);
+	int i_label_color = (int)db.get_long("icons.label_foreground", 0);
+	int i_show_background_color = (int)db.get_long("icons.label_transparent", 0);
+	int i_show_label = (int)db.get_long("icons.label_visible", 0);
+	int i_label_width = (int)db.get_long("icons.label_maxwidth", 0);
+	bool one_click = db.get_long("icons.one_click_exec", 0) != 0;
 
 	/* as ede-desktop when nothing is set */
 	icon_font = FL_HELVETICA;
 	icon_font_size = 12;
 
-	edelib::Resource conf;
-	char wpath[256];
-	bool wpath_found = false;
-
-	if(conf.load(EDE_DESKTOP_CONFIG)) {
-		conf.get("Desktop", "color", d_background_color, d_background_color); 
-		conf.get("Desktop", "wallpaper_use", d_wp_use, d_wp_use);
-		conf.get("Desktop", "wallpaper_mode", b_mode, b_mode);
-
-		if(conf.get("Desktop", "wallpaper", wpath, sizeof(wpath)))
-			wpath_found = true;
-		else
-			wpath_found = false;
-
-		conf.get("Icons", "label_background", i_background_color, i_background_color);
-		conf.get("Icons", "label_foreground", i_label_color, i_label_color);
-		char fbuf[128];
-		Fl_Font f;
-		if(conf.get("Icons", "label_fontname", fbuf, sizeof(fbuf)) &&
-		   edelib::font_cache_find(fbuf, f, icon_font_size))
-			icon_font = f;
-		conf.get("Icons", "label_maxwidth",   i_label_width, i_label_width);
-		conf.get("Icons", "label_transparent",i_show_background_color, i_show_background_color);
-		conf.get("Icons", "label_visible",    i_show_label, i_show_label);
-		conf.get("Icons", "one_click_exec",     one_click, one_click);
-	}
+	std::string fname = db.get("icons.label_fontname", "");
+	Fl_Font f;
+	if(!fname.empty() && edelib::font_cache_find(fname.c_str(), f, icon_font_size))
+		icon_font = f;
 
 	desk_background_color->color(d_background_color);
 	wallpaper->color(d_background_color);
@@ -360,7 +359,7 @@ void load_settings(void) {
 	desk_use_wallpaper->value(d_wp_use);
 
 	if(d_wp_use && wpath_found)
-		set_wallpaper(wpath);
+		set_wallpaper(wpath.c_str());
 	else
 		disable_wallpaper(true);
 

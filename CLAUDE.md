@@ -41,3 +41,6 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 - Comentarios del código y mensajes de commit en inglés.
 - Solo Wayland: nada de X11. Plataforma mínima: Debian 13.
 - Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+
+## Configuración
+Migrado a `edelib::Db` (2026-12-16, sin `.conf`): lee y guarda las claves `desktop.*` e `icons.*` (ver `ede-desktop/CLAUDE.md`); los valores por defecto ya no están en el código sino en `ede-core/data/defaults.sql`. Probado: arranca y muestra el color de la base del usuario; falta probar Aceptar/Aplicar en la VM.
