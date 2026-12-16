@@ -1,120 +1,112 @@
 # EDE Desktop 3.0 — Plan del compositor propio (`ede-compositor`)
 
-Plan del punto **8.1** (2026-12-16), a partir del documento de arquitectura Wayland/wlroots de Jose y contrastado con el código de los repos. Los subpuntos se citan como 8.1.N.
+Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado punto a punto con Jose el 2026-12-16.
 
-**Estado:** plan escrito; **sustituir labwc sigue sin decidir**. Hasta que el compositor alcance la paridad (8.1.7), labwc es el compositor de EDE.
+**Estado:** falta revisar con Jose las fases (sección 8) y decidir D0 (sustituir labwc). Sin código todavía.
 
-## 1. Objetivo y principios
+## 1. Principios
 
-- Compositor apilado (no mosaico) sobre wlroots, con solo lo que EDE usa. Comportamiento de referencia: Cinnamon.
-- El compositor no lee la configuración de EDE: recibe parámetros por IPC y arranca con valores por defecto utilizables sin ningún cliente.
-- **Primero un protocolo estándar; IPC propio solo para lo que no tenga protocolo.**
-- Solo Wayland: sin XWayland. Las aplicaciones que solo funcionen en X11 no arrancarán.
-- C++23, CMake, repo propio `ede-compositor` (directrices, sección 10), GPL-2+.
+- Compositor apilado (no mosaico) sobre wlroots. Referencia de comportamiento: Cinnamon.
+- No inflar: un protocolo o función entra solo cuando algo que se usa lo necesita.
+- **Solo Wayland puro: sin XWayland.** Lo que solo funcione en X11 no arranca.
+- **Cero duplicidades:** primero el protocolo estándar; IPC propio solo para lo demás.
+- El compositor no lee la base de datos ni ficheros de configuración de EDE.
+- Reimplementación por pasos: las partes de EDE se adaptan cuando llega su turno.
+- C++23, CMake, repo propio `ede-compositor`, GPL-2+.
 
-## 2. Plataforma
+## 2. Norma para todo EDE: nada configurable en el código
 
-| Debian | wlroots | Para el compositor |
+- Valores (colores, tamaños, tiempos, rutas, programas), todas las teclas y combinaciones (también del ratón) y los textos se configuran fuera del código.
+- En el código solo quedan **salvaguardas**, que actúan si no llega la configuración: cambiar de consola, salir de la sesión, teclado básico, colores legibles y los textos en inglés marcados con `_()`.
+
+## 3. Configuración y textos: SQLite
+
+| Base de datos | Contiene | Quién la escribe |
 |---|---|---|
-| 13 (trixie) | 0.18.2 | wlroots 0.20 pide wayland ≥ 1.24, libdrm ≥ 2.4.129, xkbcommon ≥ 1.8, wayland-protocols ≥ 1.47 y pixman ≥ 0.46: habría que llevar varias bibliotecas propias |
-| sid / 14 | 0.20.x | objetivo |
+| Del paquete, solo lectura (`PREFIX/share/ede/`) | valores por defecto y traducciones | la instalación |
+| Del usuario (`~/.config/ede/ede.db`) | solo lo que el usuario cambia | el usuario, a través de EDE |
 
-- **Versión fijada: wlroots 0.20.** Trae `ext-workspace-v1`, que usa `ede-applet-pager`. La API cambia en cada versión menor.
-- Desarrollo en la VM sid (clon de la de trabajo, ya acordado). Debian 13 sigue con labwc.
-- Por comprobar: cómo conseguir wlroots 0.20 en el entorno de la nube y en la CI.
+- Se consultan juntas con `ATTACH DATABASE`. No hay claves foráneas entre bases de datos: las referencias se comprueban al generar el paquete.
+- **Solo `ede-core` habla con SQLite**; los programas usan edelib. `ede-core` es lo primero que se migra.
+- **Sin `.conf`**, sin importarlos ni convivir con ellos: un programa no se arranca hasta que está migrado.
+- Textos: `_()` con el inglés en el código, `xgettext` y `.po` como material de origen; al generar el paquete se cargan en la base de datos. En ejecución no se usan `.mo`. Cada programa carga solo sus textos y su idioma (hoy unos 300 textos distintos).
+- Plurales: EDE no usa ninguno hoy. La tabla reserva el número de forma; el evaluador de `Plural-Forms` se escribe cuando haga falta.
+- Pendiente: `ede-calc` usa solo FLTK, sin edelib; para cumplir la norma tendría que usar `ede-core` o quedar como excepción.
+- Fallo visto en el código, sin reproducir: `edelib::Config::save()` crea el temporal en el directorio de trabajo y no junto al destino.
 
-## 3. Correcciones al documento de partida
+## 4. Plataforma y forma de trabajo
 
-1. **Faltan protocolos que EDE ya usa** (ver sección 4): barra de tareas, escritorios, bloqueo, inactividad, capturas.
-2. **Faltan los 4 escritorios virtuales y los atajos** de `ede-session/rc.xml`.
-3. **Faltan las decoraciones de ventana.** `tinywl` no las tiene y Jose descartó las del cliente (CSD) por coherencia con el tema. Las dibuja el compositor (`xdg-decoration`). Es una de las piezas grandes.
-4. **Los eventos `win.*` y `output.*` duplican `foreign-toplevel` y `wl_output`.** Se quitan, y con ellos casi todo `sync`.
-5. **SQLite:** EDE ya guarda su configuración en ficheros `.conf` con edelib. Añadir SQLite crearía un segundo origen de verdad (decisión D1).
-6. **C++ y cabeceras de wlroots:** varias no son C++ válido (`float color[static 4]`, un campo `namespace` en layer-shell; visto en 0.17, por comprobar en 0.20). Se aíslan en un puente en C17 en lugar de redefinir palabras clave.
-7. **Listeners:** una clase RAII (`Listener`) que haga `wl_list_remove` en su destructor; desde 0.19 wlroots aborta si quedan listeners al destruir un objeto.
-8. **`dwl` solo como lectura:** es GPL-3 y copiar su código impondría GPL-3. Se parte de `tinywl` (CC0).
+- **wlroots 0.20 propia**, versión fijada (¿repo `ede-wlroots`, como `ede-fltk`?). Se sube cuando convenga, sin quedarse más de una versión atrás.
+- Desarrollo en una VM con **sid**, por SSH desde la aplicación de escritorio de Claude.
+- Al acabar 8.1.2, prueba de compilación en Debian 13 (y después en Mint 27) con la wlroots propia enlazada dentro. Si se complica, Debian 13 sigue con labwc. En Debian 13 `wayland`, `wayland-protocols` y `xkbcommon` suficientes están en backports; `libdrm` habría que compilarla. Las bibliotecas privadas, solo por RPATH (no `LD_LIBRARY_PATH`).
+- **El trabajo nuevo va en una rama `next`** de cada repo; `main` queda como está hasta completar la reimplementación, y sus arreglos se pasan a `next`.
 
-## 4. Protocolos
+## 5. Compositor
 
-| Protocolo | Quién lo necesita | Punto |
-|---|---|---|
-| xdg-shell | aplicaciones | 8.1.1 |
-| wlr-layer-shell, xdg-output | panel, escritorio, notificaciones | 8.1.2 |
-| xdg-decoration | ventanas FLTK y de terceros | 8.1.3 |
-| wlr-foreign-toplevel-management | `ede-applet-taskbar`, `edelib::single_instance` | 8.1.4 |
-| ext-workspace-v1 | `ede-applet-pager` | 8.1.4 |
-| ext-session-lock | swaylock (`ede-screen-lock`) | 8.1.6 |
-| ext-idle-notify, idle-inhibit | swayidle (`ede-idle`), reproductores | 8.1.6 |
-| wlr-output-power-management | wlopm | 8.1.6 |
-| wlr-output-management | wlr-randr, futuro `ede-display-conf` | 8.1.6 |
-| screencopy o ext-image-copy-capture | grim | 8.1.6 |
-| data-device, primary-selection, data-control | portapapeles, cliphist | 8.1.6 |
-| xdg-activation, cursor-shape, viewporter, fractional-scale | aplicaciones | 8.1.6 |
-| virtual-keyboard, virtual-pointer | pruebas (`vinput`) | 8.1.1 |
+**Dentro:** salidas y hotplug; escena por capas; entrada, foco y atajos; 4 escritorios; colocación, ajuste a bordes y decoraciones; cambio de consola y salida limpia.
 
-Más adelante: text-input e input-method, pointer-constraints y relative-pointer (juegos), gamma-control.
+**Fuera:** panel, escritorio y menús, lanzador, notificaciones, bloqueo, configuración.
 
-## 5. Reparto de responsabilidades
+- **Arranque:** el compositor arranca lo mínimo (pantalla, bucle Wayland, IPC; pantalla en negro y sin entrada), lanza el aplicador, recibe la configuración y `ready`, activa la entrada y se lanza el escritorio. Sin `ready` en unos segundos, sigue con las salvaguardas.
+- **Ventanas:** 4 escritorios y mover entre ellos, Super+Tab, maximizar, minimizar, cerrar, pantalla completa, ajuste a bordes, siempre encima o debajo. **Fuera:** enrollar y ventana en todos los escritorios.
+- **Decoraciones** en el compositor (`xdg-decoration`): título, minimizar, maximizar, cerrar y bordes; colores del tema EDE actual; botones dibujados por código. Diálogos de tamaño fijo sin maximizar. Algunas aplicaciones dibujan siempre su propia barra.
+- **Texto del título:** fcft y pixman (sin pango ni cairo), en un módulo aparte para poder cambiarlo. Limitación: texto de derecha a izquierda.
+- **Menú de ventana:** aplazado.
+- **Super** abre el menú de inicio con cualquier foco: el compositor da el teclado al panel y le entrega la tecla (por comprobar con FLTK).
+- Si el programa de bloqueo muere, la pantalla sigue tapada.
 
-**Compositor:** salidas y hotplug; escena por capas (background, bottom, ventanas, top, pantalla completa, overlay, bloqueo); entrada, foco y atajos; escritorios; colocación y decoraciones; cambio de consola (Ctrl+Alt+Fn) y salida limpia.
-
-**Fuera:** panel, escritorio y sus menús, lanzador, notificaciones, bloqueo, capturas, configuración.
-
-Casos que el reparto tiene que resolver:
-
-- **Super abre el menú de inicio con cualquier foco** (pendiente en `STATUS.md`): el compositor da el foco de teclado a la capa del panel y le entrega la tecla, así el menú tiene un *serial* válido para su grab. Por verificar con FLTK.
-- **Menú de ventana** (clic derecho en la barra): el compositor emite `event winmenu <id> <x> <y>` y un cliente de EDE lo dibuja en la capa overlay. Necesita un proceso que escuche (el panel). En la primera versión basta con los botones y los atajos.
-- **Diálogos de tamaño fijo** (mínimo = máximo): sin botón de maximizar, sin maximización y centrados sobre su ventana padre.
-- **Bloqueo:** si el programa de bloqueo muere, la pantalla sigue tapada.
-- **Texto de la barra de título:** pango y cairo en el compositor (decisión D2). Los botones se dibujan por código; los de `ede-themes` (imágenes) quedan para más adelante.
+Notas técnicas: aislar en C17 las cabeceras de wlroots que no son C++ válido (visto en 0.17); listeners con una clase RAII; partir de `tinywl` (CC0) y usar `dwl` (GPL-3) solo como lectura.
 
 ## 6. IPC
 
-Socket `$XDG_RUNTIME_DIR/ede-compositor-$WAYLAND_DISPLAY.sock` (así convive una instancia anidada), permisos `0600`, comprobación del usuario con `SO_PEERCRED`, en el `wl_event_loop`, líneas de hasta 1024 bytes. Si una línea se pasa, se descarta entera hasta el siguiente `\n`.
+Socket `$XDG_RUNTIME_DIR/ede-compositor-$WAYLAND_DISPLAY.sock`, permisos `0600`, `SO_PEERCRED`, en el `wl_event_loop`, líneas de hasta 1024 bytes (las más largas se descartan enteras).
 
-| Orden | Efecto |
-|---|---|
-| `set <clave> <valor>` | parámetro (borde, colores y letra del título, foco, repetición, distribución de teclado, escritorios) |
-| `bind <teclas> <acción>` / `unbind <teclas>` | acción interna (`workspace 2`, `close`…), `exec <programa> <args>` sin shell, o `send panel` |
-| `win <id> <acción>` | solo para el menú de ventana |
-| `reload-begin` / `reload-end` | reemplaza de una vez todos los atajos |
-| `exit` | terminar la sesión |
+Órdenes: `set <clave> <valor>`, `bind`/`unbind` (acción interna, `exec` sin shell o enviar al panel), `ready`, `exit`. Respuesta `ok` o `error <motivo>`. **Sin eventos de ventanas ni de monitores**: ya los dan `foreign-toplevel`, `ext-workspace` y `wl_output`.
 
-Respuesta a cada orden: `ok` o `error <motivo>`. Eventos: `winmenu`.
+El aplicador lee la base de datos, envía las órdenes y termina.
 
-El documento pide no dejar demonios residentes: un aplicador (`ede-settings-apply`) lee los `.conf`, envía las órdenes y termina. Los atajos `exec` los lanza el compositor, así siguen funcionando aunque caiga el panel.
+## 7. Protocolos
 
-## 7. Fases
+| Protocolo | Para qué | Punto |
+|---|---|---|
+| xdg-shell | aplicaciones | 8.1.1 |
+| virtual-keyboard, virtual-pointer, screencopy | pruebas (`vinput`, `grim`) | 8.1.1 |
+| wlr-layer-shell, xdg-output | panel, escritorio, notificaciones | 8.1.2 |
+| xdg-decoration | decoraciones | 8.1.3 |
+| foreign-toplevel, ext-workspace-v1 | barra de tareas, paginador, instancia única | 8.1.4 |
+| ext-session-lock, ext-idle-notify, idle-inhibit, output-power | bloqueo e inactividad | 8.1.6 |
+| data-device, primary-selection, viewporter, fractional-scale, cursor-shape, xdg-activation | Firefox y demás | 8.1.6 |
 
-Cada fase termina cuando se cumple su criterio, en la VM sid y sin errores de ASan/UBSan.
+Esperan a que algo los use: data-control (historial del portapapeles), output-management (`ede-display-conf`; hasta entonces, resolución preferida), métodos de entrada, captura del puntero (juegos), gamma-control.
+
+## 8. Fases (por revisar)
+
+Cada fase termina cuando cumple su criterio, en la VM sid y sin errores de ASan/UBSan.
 
 | Punto | Contenido | Criterio de terminado |
 |---|---|---|
-| **8.1.0** | Repo, VM sid, wlroots 0.20, puente C17, CMake y CI | compila un binario C++23 que abre backend, renderer y escena |
-| **8.1.1** | `tinywl` reescrito: ventanas, foco, mover, redimensionar, VT, salida; modos anidado y headless | `foot` y `ede-calc` se usan en sesión real y anidada |
-| **8.1.2** | Varias salidas, hotplug, escala, layer-shell con zonas exclusivas, popups y foco on-demand | panel, escritorio y notificaciones igual que en labwc; 100 ciclos de apagar y encender salidas sin fallos |
-| **8.1.3** | Decoraciones, maximizar, minimizar, pantalla completa, cascade, ajuste a bordes, siempre encima, diálogos fijos | las ventanas de EDE y Firefox se manejan solo con el ratón |
-| **8.1.4** | Escritorios, foreign-toplevel, ext-workspace, Super+Tab | barra de tareas, paginador e instancia única funcionan sin cambiarlos |
-| **8.1.5** | IPC, atajos, aplicador, `startede` en `ede-session`, `edelib::CompositorSession` en lugar de `LabwcSession` | teclado y salir de la sesión funcionan; cambiar de compositor no toca las aplicaciones |
-| **8.1.6** | Protocolos de sesión diaria (sección 4) | bloqueo, inactividad, capturas, portapapeles y cambio de resolución funcionan |
-| **8.1.7** | Paridad y relevo | pasa `03-orden-pruebas.md`, Jose lo usa a diario y decide hacerlo el predeterminado; `.deb` |
+| **8.1.0** | Repo, VM sid, wlroots 0.20, puente C17, CMake y CI | un binario C++23 abre backend, renderer y escena |
+| **8.1.1** | `tinywl` reescrito: ventanas, foco, mover, redimensionar, VT, salida; anidado y headless | `foot` se usa en sesión real y anidada |
+| **8.1.2** | Varias salidas, hotplug, escala, layer-shell, popups, foco on-demand | un cliente de capa funciona; 100 ciclos de salidas sin fallos |
+| **8.1.3** | Decoraciones y gestión de ventanas | las ventanas se manejan solo con el ratón |
+| **8.1.4** | Escritorios, foreign-toplevel, ext-workspace, Super+Tab | barra de tareas y paginador funcionan |
+| **8.1.5** | IPC, arranque con `ready`, aplicador, `ede-session` | atajos, teclado y salida desde la configuración |
+| **8.1.6** | Protocolos de sesión diaria | bloqueo, inactividad, copiar y pegar y escala funcionan |
+| **8.1.7** | Paridad y relevo | Jose lo usa a diario; `.deb` |
 
-`ede-keyboard-conf` y `ede-shutdown` dependen hoy de labwc (`LabwcSession.h`, `LABWC_PID`): se adaptan en 8.1.5.
+Por encajar en las fases: la capa SQLite de `ede-core` y la migración de cada programa (panel y escritorio se necesitan migrados desde 8.1.2).
 
-## 8. Lo que se pierde o cambia al dejar labwc
+## 9. Lo que cambia al dejar labwc
 
-- **labwc-tweaks** deja de valer (`07-configuracion-labwc.md`): ratón y panel táctil, cursor, tema de ventanas y atajos necesitarían cuadros propios en EDE.
-- El tema `themerc` de EDE se traduce a órdenes `set`.
-- Menú raíz: ya lo cubre `ede-desktop`.
-- Enrollar ventana (shade) y ventana en todos los escritorios: por decidir si entran.
-- El PR de tamaño fijo anunciado en labwc#1294 sigue sirviendo mientras labwc sea el compositor.
+- labwc-tweaks deja de valer: ratón y panel táctil, cursor, tema y atajos necesitan cuadros propios.
 - El mantenimiento de seguir cada versión de wlroots pasa a EDE.
+- El PR de labwc#1294 solo sirve mientras labwc sea el compositor.
 
-## 9. Decisiones pendientes de Jose
+## 10. Decisiones
 
-| | Cuestión | Propuesta |
+| | Cuestión | Estado |
 |---|---|---|
-| D0 | ¿Se sustituye labwc? | empezar 8.1.0–8.1.2 y decidir entonces, con el código delante |
-| D1 | Configuración en SQLite o en los `.conf` actuales | los `.conf` actuales |
-| D2 | pango y cairo dentro del compositor para los títulos | sí |
-| D3 | Compositor propio también en Debian 13 | no: Debian 13 sigue con labwc |
+| D0 | ¿Se sustituye labwc? | pendiente |
+| D1 | Configuración | SQLite (sección 3) |
+| D2 | Texto de los títulos | fcft y pixman |
+| D3 | ¿Compositor propio en Debian 13? | según la prueba tras 8.1.2 |

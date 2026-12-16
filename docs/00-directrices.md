@@ -34,6 +34,8 @@ Valen para todos los repositorios. Cada repo tiene su `CLAUDE.md` con lo especí
 - Cada programa con ventana: app_id = nombre del programa (`EDE_APPLICATION`) y un `.desktop` con ese nombre, instalado por su propio repo.
 - Licencias: edelib LGPL-2+, resto GPL-2+.
 
+- **Nada configurable en el código** (Jose, 2026-12-16): valores, teclas y textos van fuera; en el código solo salvaguardas. Configuración y textos en SQLite, detalle en `08-compositor.md` (secciones 2 y 3).
+
 ## 6. Commits
 - Pequeños y por tema; el cuerpo explica qué fallaba, por qué y cómo se probó. Identidad `Jose Reina Leon <jreinaleon@gmail.com>`; líneas de atribución de la sesión al final.
 
