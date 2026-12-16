@@ -35,6 +35,7 @@
 #include <edelib/Debug.h>
 #include <list>
 #include <edelib/Resource.h>
+#include <edelib/Db.h>
 #include <edelib/Util.h>
 #include <edelib/Directory.h>
 #include <edelib/StrUtil.h>
@@ -192,26 +193,21 @@ Panel::Panel() : PanelWindow(300, 30, "ede-panel") {
 }
 
 void Panel::read_config(void) {
-	Resource r;
-	r.load("ede-panel");
+	/* the defaults are in the package database (ede-core/data/defaults.sql) */
+	edelib::Db db;
+	if(!db.open_default())
+		E_WARNING(E_STRLOC ": Unable to read the configuration: %s\n", db.error().c_str());
 
-	int tmp;
-	if(r.get("Panel", "position", tmp, PANEL_POSITION_BOTTOM)) {
-		if((tmp != PANEL_POSITION_TOP) && (tmp != PANEL_POSITION_BOTTOM))
-			tmp = PANEL_POSITION_BOTTOM;
-		vpos = tmp;
-	}
+	long tmp = db.get_long("panel.position", PANEL_POSITION_BOTTOM);
+	vpos = (tmp == PANEL_POSITION_TOP) ? PANEL_POSITION_TOP : PANEL_POSITION_BOTTOM;
 
-	if(r.get("Panel", "width", tmp, 100)) {
-		if(tmp > 100) tmp = 100;
-		else if(tmp < 10) tmp = 10;
+	tmp = db.get_long("panel.width", 100);
+	if(tmp > 100) tmp = 100;
+	else if(tmp < 10) tmp = 10;
+	width_perc = (int)tmp;
 
-		width_perc = tmp;
-	}
-	
 	/* small button on the right edge for panel sliding */
-	r.get("Panel", "hider", tmp, 1);
-	if(tmp) {
+	if(db.get_long("panel.hider", 1)) {
 		if(!hider) {
 			hider = new Hider();
 			add(hider);
@@ -222,21 +218,15 @@ void Panel::read_config(void) {
 	} else {
 		if(hider) hider->hide();
 	}
-	
-	char buf[128];
-	if(r.get("Panel", "applets", buf, sizeof(buf)))
-		load_applets(buf);
-	else
-		load_applets();
+
+	std::string applets = db.get("panel.applets", "");
+	load_applets(applets.c_str());
 }
 
 void Panel::save_config(void) {
-	Resource r;
-	/* use whatever was explicitly stored in configuration */
-	r.load("ede-panel");
-
-	r.set("Panel", "position", vpos);
-	r.save("ede-panel");
+	edelib::Db db;
+	if(!db.open_default(true) || !db.set("panel.position", std::to_string(vpos)))
+		E_WARNING(E_STRLOC ": Unable to save the panel position: %s\n", db.error().c_str());
 }
 
 void Panel::do_layout(void) {
@@ -480,29 +470,11 @@ int Panel::handle(int e) {
 void Panel::load_applets(const char *applets) {
 	mgr.clear(this);
 
-	/*
-	 * Hardcoded order, unless configuration file was found. For easier and uniform parsing
-	 * (similar string is expected from configuration), fallback is plain string.
-	 */
-	static const char *fallback =
-		"start_menu,"
-		"quick_launch,"
-		"pager,"
-		"clock,"
-		"taskbar,"
-		"keyboard_layout,"
-		"volume,"
-		"battery_monitor,"
-		"cpu_monitor,"
-#ifdef __linux__
-		"mem_monitor,"
-#endif
-		"system_tray";
-	
 	std::string dir = Resource::find_data("panel-applets");
 	E_RETURN_IF_FAIL(!dir.empty());
 	
-	char *dup = strdup(applets ? applets : fallback);
+	E_RETURN_IF_FAIL(applets != NULL);
+	char *dup = strdup(applets);
 	E_RETURN_IF_FAIL(dup != NULL);
 
 	char path[PATH_MAX];

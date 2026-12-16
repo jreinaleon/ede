@@ -24,7 +24,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Especificación
 
-- Applets en PREFIX/share/ede/panel-applets/*.so; orden por defecto en Panel::load_applets(), sustituible con applets= en ede-panel.conf.
+- Applets en PREFIX/share/ede/panel-applets/*.so; orden en la clave `panel.applets` de `Db` (por defecto en `ede-core/data/defaults.sql`; el código ya no lleva lista). Configuración migrada a `Db` (2026-12-16): `panel.position`, `panel.width`, `panel.hider`, `panel.applets`; `save_config()` guarda la posición en la base del usuario.
 - Alineación izquierda/derecha; RESIZABLE_H para el que ocupa el espacio libre (taskbar); un applet oculto o de anchura ≤ 0 no ocupa sitio.
 - Los applets no usan símbolos del panel: piden una nueva colocación con EDE_PANEL_APPLET_RELAYOUT() (evento EDE_PANEL_EVENT_RELAYOUT).
 - Escape nunca cierra el panel. Clic: si Fl::belowmouse() es el panel, el applet se busca por posición.
