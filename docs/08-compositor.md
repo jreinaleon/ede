@@ -137,3 +137,16 @@ Tomadas por Claude sin contradecir este plan (norma de Jose: lo técnico lo deci
 - **Atajos y el portátil:** Ctrl+Alt+Fn y Ctrl+Alt+Retroceso chocan con las teclas del sistema del portátil de Jose (se estropeó su sesión gráfica mientras se probaba, causa sin confirmar). En la VM se envían desde el menú de VirtualBox (*Input → Keyboard → Insert…*). **Pendiente para 8.1.2:** elegir salvaguardas que no choquen con el anfitrión.
 - **3D en la VM:** se pospone; el renderer GLES2 se probará en hardware real antes de 8.1.7.
 - **Cambio de consola (2026-12-16):** `logind` lo negaba (`Permission denied`) porque la VM no tenía `polkitd`; ya instalado, falta repetir la prueba. **El paquete de EDE debe depender de `polkitd`.** Alt+arrastrar tampoco se puede probar en este anfitrión (el portátil se queda esa combinación); arrastrar la barra de título de foot sí mueve la ventana. En 8.1.2 las salvaguardas se eligen contando con ese choque.
+
+## 12. Decisiones técnicas de 8.1.2 (2026-12-16)
+
+Jose dejó a Claude elegir las salvaguardas y fijó el alcance de `ede-core` (nada de `Config`; solo SQLite). El resto lo decide Claude.
+
+- **Salvaguardas nuevas** (sustituyen a las de 8.1.1, que chocaban con el portátil): `Ctrl+Alt+Shift+F1..F12` cambian de consola, `Ctrl+Alt+Shift+Retroceso` sale, `Super` + botón izquierdo mueve y `Super` + botón derecho redimensiona. Siguen fijas en el código y activas aunque la base de datos defina otras.
+- **`ede-core` solo con SQLite:** la capa nueva (`edelib/Db.h`) no importa ni lee `.conf` ni usa `edelib::Config`. `Config` no se toca en 8.1.2 porque quitarla rompe a todos los programas; se retira cuando el último esté migrado, y entonces no queda rastro. Hasta entonces `main` sigue como está.
+- **Base inicial:** el origen son ficheros SQL de texto en `ede-core/data/` (esquema y valores por defecto, con `PRAGMA user_version`); al compilar/empaquetar `sqlite3` genera la base del paquete, de solo lectura. La del usuario se crea vacía con el mismo esquema al primer cambio; las consultas ven ambas con `ATTACH` (la del usuario manda).
+- **Esquema mínimo:** `settings(key, value)` y `bindings(combo, action, arg)`; claves de teclado `keyboard.layout`, `keyboard.variant`, `keyboard.options`, `keyboard.repeat_rate` y `keyboard.repeat_delay`. Las tablas de textos llegan cuando un programa las necesite.
+- **Aplicador:** `ede-compositor-apply`, en `ede-core` (es quien habla con SQLite), lee la base, envía `set`/`bind`/`ready` por el socket del IPC (sección 6) y termina. El compositor lo lanza con `--applier RUTA`; `--ready-timeout S` fija la espera (salvaguarda: 5 s).
+- **IPC:** el analizador de líneas es un módulo aparte (`ipc_parse.c`, sin dependencias de wlroots) para poder pasarle un fuzzer de libFuzzer y las pruebas de ASan/UBSan.
+- **CI de `ede-core`:** necesita `libsqlite3-dev` (Debian 13 trae 3.46; basta).
+- **Ramas:** `ede-core` no tiene `next`; `claude/8.1.2` sale de `main` en `ede-core`, `ede` y `ede-compositor`, y se pasará a `next` cuando Jose decida crearla.
