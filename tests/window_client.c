@@ -7,6 +7,8 @@
 #define _GNU_SOURCE
 #include <stdint.h>
 #include <stdio.h>
+#include <poll.h>
+#include <signal.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
@@ -31,6 +33,17 @@ static bool opt_fixed;
 static bool opt_max;
 static bool opt_full;
 static bool done;
+static volatile sig_atomic_t want_full; // SIGUSR1 toggles full screen, SIGUSR2 toggles maximized
+static volatile sig_atomic_t want_max;
+
+static void on_signal(int sig)
+{
+	if (sig == SIGUSR1) {
+		want_full = 1;
+	} else {
+		want_max = 1;
+	}
+}
 
 static struct wl_buffer *make_buffer(int w, int h)
 {
@@ -227,8 +240,47 @@ int main(int argc, char **argv)
 		zxdg_toplevel_decoration_v1_set_mode(decoration, ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
 	}
 	wl_surface_commit(surface);
+	struct sigaction action = {.sa_handler = on_signal};
+	sigaction(SIGUSR1, &action, nullptr);
+	sigaction(SIGUSR2, &action, nullptr);
 	printf("ready\n");
-	while (!done && wl_display_dispatch(display) != -1) {
+	bool is_full = opt_full;
+	bool is_max = opt_max;
+	while (!done) {
+		if (want_full) {
+			want_full = 0;
+			is_full = !is_full;
+			if (is_full) {
+				xdg_toplevel_set_fullscreen(toplevel, nullptr);
+			} else {
+				xdg_toplevel_unset_fullscreen(toplevel);
+			}
+		}
+		if (want_max) {
+			want_max = 0;
+			is_max = !is_max;
+			if (is_max) {
+				xdg_toplevel_set_maximized(toplevel);
+			} else {
+				xdg_toplevel_unset_maximized(toplevel);
+			}
+		}
+		// Wait for the compositor in slices, so that the signals above are looked at soon.
+		while (wl_display_prepare_read(display) != 0) {
+			wl_display_dispatch_pending(display);
+		}
+		wl_display_flush(display);
+		struct pollfd pfd = {.fd = wl_display_get_fd(display), .events = POLLIN};
+		if (poll(&pfd, 1, 100) > 0) {
+			if (wl_display_read_events(display) == -1) {
+				break;
+			}
+		} else {
+			wl_display_cancel_read(display);
+		}
+		if (wl_display_dispatch_pending(display) == -1) {
+			break;
+		}
 	}
 	return 0;
 }

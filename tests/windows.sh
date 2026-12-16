@@ -189,6 +189,28 @@ want_x=$(($1 + 150)); want_y=$(($2 + 150))
 [ "$3 $4" = "$want_x $want_y" ] || fail "the dialog is at $3,$4, not in the middle of its parent ($want_x,$want_y)"
 kill "$last" 2>/dev/null || true
 
+# ---- the client asks for full screen and for maximized later (SIGUSR1 / SIGUSR2) ----
+start_window w8 --title "Asks" --size 400x300 --color 00aa00
+n8=$(wc -l < "$dir/w8.log")
+kill -USR1 "$last"
+wait_for "$dir/w8.log" "configure 1280x720 fullscreen" 30 || fail "a later full screen request was not granted"
+sleep 0.3
+expect_pixel 5 5 "0 170 0" "full screen has no frame"
+kill -USR1 "$last"
+wait_for "$dir/w8.log" "configure 400x300 activated" 30 || fail "leaving full screen did not bring the size back"
+sleep 0.3
+kill -USR2 "$last"
+wait_for "$dir/w8.log" "configure 1280x696 maximized" 30 || fail "a later maximize request was not granted"
+kill -USR1 "$last" # full screen from maximized, and back to maximized
+wait_for "$dir/w8.log" "configure 1280x720 maximized fullscreen" 30 || fail "full screen from maximized"
+kill -USR1 "$last"
+sleep 0.5
+tail -1 "$dir/w8.log" | grep -q "configure 1280x696 maximized" || fail "leaving full screen did not go back to maximized"
+kill -USR2 "$last"
+sleep 0.5
+tail -1 "$dir/w8.log" | grep -q "configure 400x300" || fail "unmaximize after all of it did not restore the size"
+kill "$last" 2>/dev/null || true
+
 # ---- full screen and maximized from the start ----
 start_window w5 --title "Full" --full
 grep -q "configure 1280x720 fullscreen" "$dir/w5.log" || fail "full screen is not the whole output"
