@@ -1,0 +1,51 @@
+# CI of ede-compositor. It needs wlroots 0.20, which only Debian sid has for now
+# (docs/08-compositor.md, section 4), so it does not use the shared component workflow.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:sid
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: release
+            args: -DCMAKE_BUILD_TYPE=Release
+          - name: sanitizers
+            args: -DCMAKE_BUILD_TYPE=Debug -DEDE_SANITIZE=ON
+          - name: analyzer
+            args: -DCMAKE_BUILD_TYPE=Release -DEDE_ANALYZER=ON
+    name: ${{ matrix.name }}
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates gcc cmake ninja-build \
+            pkgconf libwlroots-0.20-dev libwayland-dev libasan8 libubsan1
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DEDE_WERROR=ON ${{ matrix.args }}
+      - name: Build
+        run: cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  clang-tidy:
+    runs-on: ubuntu-latest
+    container: debian:sid
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates gcc clang-tidy cmake \
+            ninja-build pkgconf libwlroots-0.20-dev libwayland-dev
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -G Ninja
+      - name: clang-tidy
+        run: clang-tidy -p build src/main.c

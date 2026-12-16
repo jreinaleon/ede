@@ -1,0 +1,14 @@
+# Static analysis for CI. Warnings are errors; system headers are not checked.
+Checks: >
+  -*,
+  clang-analyzer-*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  cert-*,
+  -cert-err33-c,
+  misc-*,
+  -misc-include-cleaner,
+  readability-misleading-indentation
+WarningsAsErrors: '*'
+HeaderFilterRegex: '^(?!/usr/).*'
