@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Windows (xdg-shell): map, focus, interactive move and resize, popups.
+// Windows (xdg-shell): map, focus, interactive move and resize, popups, placement.
 // Derived from tinywl (wlroots, CC0).
 
 #include <stdlib.h>
@@ -23,6 +23,9 @@ void view_focus(struct toplevel *toplevel)
 		return;
 	}
 	struct server *server = toplevel->server;
+	if (server->exclusive_layer != nullptr) {
+		return; // a layer surface (a launcher, the lock screen) holds the keyboard
+	}
 	struct wlr_seat *seat = server->seat;
 	struct wlr_surface *prev_surface = seat->keyboard_state.focused_surface;
 	struct wlr_surface *surface = toplevel->xdg_toplevel->base->surface;
@@ -47,9 +50,10 @@ void view_focus(struct toplevel *toplevel)
 	}
 }
 
-struct toplevel *view_at(struct server *server, double lx, double ly,
-	struct wlr_surface **surface, double *sx, double *sy)
+struct toplevel *scene_pick(struct server *server, double lx, double ly,
+	struct wlr_surface **surface, double *sx, double *sy, struct layer **layer)
 {
+	*layer = nullptr;
 	struct wlr_scene_node *node = wlr_scene_node_at(&server->scene->tree.node, lx, ly, sx, sy);
 	if (node == nullptr || node->type != WLR_SCENE_NODE_BUFFER) {
 		return nullptr;
@@ -60,12 +64,27 @@ struct toplevel *view_at(struct server *server, double lx, double ly,
 		return nullptr;
 	}
 	*surface = scene_surface->surface;
-	// The toplevel is the only node with its data field set.
+	// Toplevels and layer surfaces are the only nodes with their data field set; the
+	// first field of what it points to says which of them it is.
 	struct wlr_scene_tree *tree = node->parent;
 	while (tree != nullptr && tree->node.data == nullptr) {
 		tree = tree->node.parent;
 	}
-	return tree != nullptr ? tree->node.data : nullptr;
+	if (tree == nullptr) {
+		return nullptr;
+	}
+	if (*(enum node_kind *)tree->node.data == NODE_LAYER) {
+		*layer = tree->node.data;
+		return nullptr;
+	}
+	return tree->node.data;
+}
+
+struct toplevel *view_at(struct server *server, double lx, double ly,
+	struct wlr_surface **surface, double *sx, double *sy)
+{
+	struct layer *layer;
+	return scene_pick(server, lx, ly, surface, sx, sy, &layer);
 }
 
 void view_begin_interactive(struct toplevel *toplevel, enum cursor_mode mode,
@@ -97,7 +116,16 @@ void view_begin_interactive(struct toplevel *toplevel, enum cursor_mode mode,
 static void toplevel_map(struct wl_listener *listener, void *)
 {
 	struct toplevel *toplevel = wl_container_of(listener, toplevel, map);
-	wl_list_insert(&toplevel->server->toplevels, &toplevel->link);
+	struct server *server = toplevel->server;
+	// A new window opens where the cursor is, in what the panels leave free (the real
+	// placement comes with the window management of 8.1.4).
+	struct output *output = output_at_cursor(server);
+	if (output != nullptr) {
+		wlr_scene_node_set_position(&toplevel->scene_tree->node, output->usable.x, output->usable.y);
+		wlr_log(WLR_DEBUG, "toplevel placed at %d,%d on %s", output->usable.x, output->usable.y,
+			output->wlr_output->name);
+	}
+	wl_list_insert(&server->toplevels, &toplevel->link);
 	view_focus(toplevel);
 	wlr_log(WLR_INFO, "toplevel mapped");
 }
@@ -207,12 +235,13 @@ static void server_new_xdg_toplevel(struct wl_listener *listener, void *data)
 		wl_resource_post_no_memory(xdg_toplevel->resource);
 		return;
 	}
-	toplevel->scene_tree = wlr_scene_xdg_surface_create(&server->scene->tree, xdg_toplevel->base);
+	toplevel->scene_tree = wlr_scene_xdg_surface_create(server->windows_tree, xdg_toplevel->base);
 	if (toplevel->scene_tree == nullptr) {
 		free(toplevel);
 		wl_resource_post_no_memory(xdg_toplevel->resource);
 		return;
 	}
+	toplevel->kind = NODE_TOPLEVEL;
 	toplevel->server = server;
 	toplevel->xdg_toplevel = xdg_toplevel;
 	toplevel->scene_tree->node.data = toplevel;
@@ -257,11 +286,13 @@ static void server_new_xdg_popup(struct wl_listener *, void *data)
 {
 	struct wlr_xdg_popup *xdg_popup = data;
 
-	// The parent must be an xdg surface with a scene tree; anything else is refused.
-	struct wlr_xdg_surface *parent = nullptr;
-	if (xdg_popup->parent != nullptr) {
-		parent = wlr_xdg_surface_try_from_wlr_surface(xdg_popup->parent);
+	// A popup of a layer surface has no parent yet: the layer-shell request that gives it
+	// one makes layer.c handle it. If that never comes, wlroots refuses its first commit.
+	if (xdg_popup->parent == nullptr) {
+		return;
 	}
+	// Otherwise the parent must be an xdg surface with a scene tree; anything else is refused.
+	struct wlr_xdg_surface *parent = wlr_xdg_surface_try_from_wlr_surface(xdg_popup->parent);
 	if (parent == nullptr || parent->data == nullptr) {
 		wlr_log(WLR_ERROR, "popup without a usable parent: refused");
 		wlr_xdg_popup_destroy(xdg_popup);
@@ -310,4 +341,25 @@ void view_finish(struct server *server)
 	wl_list_remove(&server->new_xdg_toplevel.link);
 	wl_list_remove(&server->new_xdg_popup.link);
 	server->view_ready = false;
+}
+
+// Windows whose output went away (or that were never inside one) come back to the first
+// output, so that no window is lost off screen after an unplug.
+void view_rescue_offscreen(struct server *server)
+{
+	struct toplevel *toplevel;
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		struct wlr_box *geo = &toplevel->xdg_toplevel->base->geometry;
+		double cx = toplevel->scene_tree->node.x + geo->x + geo->width / 2.0;
+		double cy = toplevel->scene_tree->node.y + geo->y + geo->height / 2.0;
+		if (wlr_output_layout_output_at(server->output_layout, cx, cy) != nullptr) {
+			continue;
+		}
+		if (wl_list_empty(&server->outputs)) {
+			return; // no output at all: keep them where they are until one comes back
+		}
+		struct output *first = wl_container_of(server->outputs.next, first, link);
+		wlr_scene_node_set_position(&toplevel->scene_tree->node, first->usable.x, first->usable.y);
+		wlr_log(WLR_INFO, "window moved to %s: its output went away", first->wlr_output->name);
+	}
 }

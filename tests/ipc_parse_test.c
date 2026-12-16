@@ -41,6 +41,10 @@ static void test_commands(void)
 	CHECK(parse("unbind Alt+Button1", &c) == nullptr && c.type == IPC_UNBIND);
 	CHECK(parse("ready", &c) == nullptr && c.type == IPC_READY);
 	CHECK(parse("exit", &c) == nullptr && c.type == IPC_EXIT);
+	CHECK(parse("set output.eDP-1.scale 2", &c) == nullptr && strcmp(c.name, "output.eDP-1.scale") == 0);
+	CHECK(parse("output-add", &c) == nullptr && c.type == IPC_OUTPUT_ADD);
+	CHECK(parse("output-remove HEADLESS-2", &c) == nullptr && c.type == IPC_OUTPUT_REMOVE &&
+		strcmp(c.name, "HEADLESS-2") == 0);
 }
 
 static void test_rejections(void)
@@ -51,7 +55,7 @@ static void test_rejections(void)
 	CHECK(parse("nope", &c) != nullptr);
 	CHECK(parse("reallylongcommandname", &c) != nullptr);
 	CHECK(parse("set", &c) != nullptr);
-	CHECK(parse("set Keyboard.layout es", &c) != nullptr);         // upper case in a key
+	CHECK(parse("set keyboard/layout es", &c) != nullptr);         // a character a key cannot have
 	CHECK(parse("set key;rm x", &c) != nullptr);
 	CHECK(parse("bind Ctrl+Alt+F1", &c) != nullptr);               // no action
 	CHECK(parse("bind Ctrl+Alt+F1 Exec", &c) != nullptr);          // upper case in an action
@@ -59,6 +63,10 @@ static void test_rejections(void)
 	CHECK(parse("unbind", &c) != nullptr);
 	CHECK(parse("unbind a b", &c) != nullptr);
 	CHECK(parse("ready now", &c) != nullptr);
+	CHECK(parse("output-add 1", &c) != nullptr);
+	CHECK(parse("output-remove", &c) != nullptr);
+	CHECK(parse("output-remove a b", &c) != nullptr);
+	CHECK(parse("output-remove a;b", &c) != nullptr);
 	CHECK(parse("exit 1", &c) != nullptr);
 	CHECK(ipc_parse_line("set a b\x01", 8, &c) != nullptr);          // control byte
 	CHECK(ipc_parse_line("set a\0b", 7, &c) != nullptr);             // NUL inside the line

@@ -267,11 +267,37 @@ struct xkb_keymap *config_make_keymap(const struct server *server)
 	return keymap;
 }
 
+// output.NAME.scale N: the scale of an output (whole numbers; fractional comes with 8.1.6).
+static const char *set_output(struct server *server, const struct ipc_command *command)
+{
+	const char *name = command->name + strlen("output.");
+	const char *dot = strrchr(name, '.');
+	if (dot == nullptr || dot == name || strcmp(dot, ".scale") != 0) {
+		return "unknown key";
+	}
+	char output_name[64];
+	size_t length = (size_t)(dot - name);
+	if (length >= sizeof(output_name)) {
+		return "bad output name";
+	}
+	memcpy(output_name, name, length);
+	output_name[length] = '\0';
+	int scale = 1;
+	const char *reason = parse_range(command->text, 1, 4, &scale);
+	if (reason != nullptr) {
+		return reason;
+	}
+	return output_set_scale(server, output_name, scale);
+}
+
 static const char *do_set(struct server *server, const struct ipc_command *command)
 {
 	struct keyboard_config *kc = &server->keyboard_config;
 	const char *key = command->name;
 	const char *value = command->text;
+	if (strncmp(key, "output.", strlen("output.")) == 0) {
+		return set_output(server, command);
+	}
 	if (strcmp(key, "keyboard.layout") == 0 || strcmp(key, "keyboard.variant") == 0 ||
 	    strcmp(key, "keyboard.options") == 0) {
 		char *field = key[9] == 'l' ? kc->layout : key[9] == 'v' ? kc->variant : kc->options;

@@ -169,6 +169,7 @@ static void server_finish(struct server *server)
 	}
 	input_finish(server);
 	view_finish(server);
+	layer_finish(server);
 	output_finish(server);
 	if (server->scene != nullptr) {
 		wlr_scene_node_destroy(&server->scene->tree.node);
@@ -242,16 +243,19 @@ static bool server_init(struct server *server)
 		return false;
 	}
 
-	// grim needs screencopy and xdg-output; xdg-output is also for the panel (8.1.3).
-	if (server->test_protocols &&
-	    (wlr_screencopy_manager_v1_create(server->display) == nullptr ||
-	     wlr_xdg_output_manager_v1_create(server->display, server->output_layout) == nullptr)) {
-		wlr_log(WLR_ERROR, "cannot create screencopy and xdg-output");
+	// xdg-output gives the panel and grim the position and name of each output.
+	if (wlr_xdg_output_manager_v1_create(server->display, server->output_layout) == nullptr) {
+		wlr_log(WLR_ERROR, "cannot create xdg-output");
+		return false;
+	}
+	// Screenshots (grim) only for tests: any client could read the screen with it.
+	if (server->test_protocols && wlr_screencopy_manager_v1_create(server->display) == nullptr) {
+		wlr_log(WLR_ERROR, "cannot create screencopy");
 		return false;
 	}
 
 	config_init(server);
-	return output_init(server) && view_init(server) && input_init(server);
+	return output_init(server) && layer_init(server) && view_init(server) && input_init(server);
 }
 
 int main(int argc, char **argv)

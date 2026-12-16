@@ -79,6 +79,18 @@ static bool on_line(void *user, const char *line, size_t length)
 		case IPC_READY:
 			startup_ready(server);
 			break;
+		case IPC_OUTPUT_ADD: {
+			char name[64];
+			reason = output_test_add(server, name, sizeof(name));
+			if (reason == nullptr) {
+				reply(client, "ok", name); // the name of the new output
+				return !client->dead;
+			}
+			break;
+		}
+		case IPC_OUTPUT_REMOVE:
+			reason = output_test_remove(server, command.name);
+			break;
 		case IPC_EXIT:
 			reply(client, "ok", nullptr);
 			wlr_log(WLR_INFO, "exit asked through the IPC");

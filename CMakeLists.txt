@@ -27,6 +27,18 @@ pkg_check_modules(WLROOTS REQUIRED IMPORTED_TARGET wlroots-0.20)
 pkg_check_modules(WAYLAND_SERVER REQUIRED IMPORTED_TARGET wayland-server)
 pkg_check_modules(XKBCOMMON REQUIRED IMPORTED_TARGET xkbcommon)
 
+# wlroots does not ship the header of wlr-layer-shell: it is made from the protocol XML
+# (wlr-protocols, MIT; copied in protocols/).
+find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
+set(ede_proto_dir ${CMAKE_CURRENT_BINARY_DIR}/protocols)
+set(ede_layer_xml ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-layer-shell-unstable-v1.xml)
+add_custom_command(
+  OUTPUT ${ede_proto_dir}/wlr-layer-shell-unstable-v1-protocol.h
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${ede_proto_dir}
+  COMMAND ${WAYLAND_SCANNER} server-header ${ede_layer_xml} ${ede_proto_dir}/wlr-layer-shell-unstable-v1-protocol.h
+  DEPENDS ${ede_layer_xml})
+add_custom_target(ede_protocols DEPENDS ${ede_proto_dir}/wlr-layer-shell-unstable-v1-protocol.h)
+
 # --- Section 5.1 of docs/08-compositor.md (ede repository): security measures ---
 
 set(ede_warnings
@@ -78,9 +90,12 @@ add_executable(ede-compositor
   src/ipc.c
   src/ipc_parse.c
   src/spawn.c
+  src/layer.c
   src/output.c
   src/view.c
   src/input.c)
+add_dependencies(ede-compositor ede_protocols)
+target_include_directories(ede-compositor SYSTEM PRIVATE ${ede_proto_dir})
 target_compile_definitions(ede-compositor PRIVATE WLR_USE_UNSTABLE _GNU_SOURCE)
 target_compile_options(ede-compositor PRIVATE
   ${ede_warnings} ${ede_hardening} ${ede_fortify} ${ede_sanitize} ${ede_analyzer})
@@ -113,6 +128,33 @@ add_test(NAME init-only COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/init-only.sh $
 # Headless: a real client (foot) is mapped and drawn, screenshot with grim.
 add_test(NAME headless-foot COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/headless.sh $<TARGET_FILE:ede-compositor>)
 set_tests_properties(headless-foot PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
+
+# Test client for wlr-layer-shell (needs wayland-client and wayland-protocols).
+pkg_check_modules(WAYLAND_CLIENT IMPORTED_TARGET wayland-client)
+pkg_get_variable(ede_wayland_protocols wayland-protocols pkgdatadir)
+if(WAYLAND_CLIENT_FOUND AND ede_wayland_protocols)
+  set(ede_xdg_xml ${ede_wayland_protocols}/stable/xdg-shell/xdg-shell.xml)
+  set(ede_client_gen ${ede_proto_dir}/wlr-layer-shell-unstable-v1-client-protocol.h
+    ${ede_proto_dir}/wlr-layer-shell-unstable-v1-protocol-client.c
+    ${ede_proto_dir}/xdg-shell-client-protocol.h ${ede_proto_dir}/xdg-shell-protocol-client.c)
+  add_custom_command(OUTPUT ${ede_client_gen}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${ede_proto_dir}
+    COMMAND ${WAYLAND_SCANNER} client-header ${ede_layer_xml} ${ede_proto_dir}/wlr-layer-shell-unstable-v1-client-protocol.h
+    COMMAND ${WAYLAND_SCANNER} private-code ${ede_layer_xml} ${ede_proto_dir}/wlr-layer-shell-unstable-v1-protocol-client.c
+    COMMAND ${WAYLAND_SCANNER} client-header ${ede_xdg_xml} ${ede_proto_dir}/xdg-shell-client-protocol.h
+    COMMAND ${WAYLAND_SCANNER} private-code ${ede_xdg_xml} ${ede_proto_dir}/xdg-shell-protocol-client.c
+    DEPENDS ${ede_layer_xml} ${ede_xdg_xml})
+  add_executable(layer-client tests/layer_client.c ${ede_client_gen})
+  target_include_directories(layer-client PRIVATE ${ede_proto_dir})
+  target_compile_options(layer-client PRIVATE -Wall -Wextra ${ede_sanitize})
+  target_link_options(layer-client PRIVATE ${ede_sanitize})
+  target_link_libraries(layer-client PRIVATE PkgConfig::WAYLAND_CLIENT)
+  add_test(NAME layers COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/layers.sh $<TARGET_FILE:ede-compositor>
+    $<TARGET_FILE:layer-client> ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py)
+  set_tests_properties(layers PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
+else()
+  message(STATUS "layer-client and the layers test need wayland-client and wayland-protocols: skipped")
+endif()
 
 # IPC and startup: commands and replies through the socket, `ready`, the timeout.
 add_test(NAME ipc COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc.sh $<TARGET_FILE:ede-compositor>

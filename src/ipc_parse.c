@@ -10,9 +10,12 @@ static bool is_control(unsigned char c)
 	return c < 0x20 || c == 0x7f;
 }
 
+// Keys are lower case except for the name of an output inside them (`output.eDP-1.scale`);
+// output names are also taken with this set.
 static bool name_char_key(unsigned char c)
 {
-	return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '-';
+	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+		c == '_' || c == '.' || c == '-';
 }
 
 static bool name_char_combo(unsigned char c)
@@ -94,7 +97,7 @@ const char *ipc_parse_line(const char *line, size_t len, struct ipc_command *com
 	}
 
 	struct scan s = {line, line + len};
-	char word[16];
+	char word[16]; // the longest command is output-remove
 	skip_spaces(&s);
 	const char *start = s.p;
 	while (s.p < s.end && *s.p != ' ') {
@@ -136,8 +139,17 @@ const char *ipc_parse_line(const char *line, size_t len, struct ipc_command *com
 				reason = "unexpected text";
 			}
 		}
-	} else if (strcmp(word, "ready") == 0 || strcmp(word, "exit") == 0) {
-		command->type = word[0] == 'r' ? IPC_READY : IPC_EXIT;
+	} else if (strcmp(word, "output-remove") == 0) {
+		command->type = IPC_OUTPUT_REMOVE;
+		reason = take_word(&s, command->name, IPC_NAME_MAX, name_char_key, "missing output", "bad output");
+		if (reason == nullptr) {
+			skip_spaces(&s);
+			if (s.p != s.end) {
+				reason = "unexpected text";
+			}
+		}
+	} else if (strcmp(word, "ready") == 0 || strcmp(word, "exit") == 0 || strcmp(word, "output-add") == 0) {
+		command->type = word[0] == 'r' ? IPC_READY : word[0] == 'e' ? IPC_EXIT : IPC_OUTPUT_ADD;
 		skip_spaces(&s);
 		if (s.p != s.end) {
 			reason = "unexpected text";

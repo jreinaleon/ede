@@ -6,6 +6,7 @@ import os
 import socket
 import stat
 import sys
+import time
 
 path, mode = sys.argv[1], sys.argv[2]
 sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -31,6 +32,33 @@ def expect(line, want_prefix):
     if not reply.startswith(want_prefix):
         raise SystemExit("FAIL: %r -> %r (wanted %r)" % (line[:60], reply, want_prefix))
 
+
+if mode == "send":
+    # send the lines of the command line, each must be answered ok
+    for line in sys.argv[3:]:
+        expect(line, "ok")
+    sys.exit(0)
+
+if mode == "add":
+    reply = ask("output-add")
+    if not reply.startswith("ok "):
+        raise SystemExit("FAIL: output-add -> %r" % reply)
+    print(reply[3:])
+    sys.exit(0)
+
+if mode == "cycle":
+    # outputs come and go (needs --test-protocols on the headless backend)
+    for n in range(int(sys.argv[3])):
+        reply = ask("output-add")
+        if not reply.startswith("ok "):
+            raise SystemExit("FAIL: output-add -> %r (cycle %d)" % (reply, n))
+        name = reply[3:]
+        if n % 3 == 0:
+            time.sleep(0.02)  # sometimes let the clients react before the output goes
+        expect("output-remove " + name, "ok")
+    expect("output-remove NOT-THERE", "error no such output")
+    expect("set keyboard.layout us", "ok")  # still alive and answering
+    sys.exit(0)
 
 if mode == "apply":
     expect("set keyboard.layout es", "ok")

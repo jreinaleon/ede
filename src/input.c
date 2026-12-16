@@ -475,7 +475,14 @@ static void server_cursor_button(struct wl_listener *listener, void *data)
 	double sx = 0;
 	double sy = 0;
 	struct wlr_surface *surface = nullptr;
-	view_focus(view_at(server, server->cursor->x, server->cursor->y, &surface, &sx, &sy));
+	struct layer *layer = nullptr;
+	struct toplevel *toplevel = scene_pick(server, server->cursor->x, server->cursor->y,
+		&surface, &sx, &sy, &layer);
+	// A click on a layer surface that wants the keyboard (the start menu's text field) gives
+	// it the keyboard; a click on a window focuses the window.
+	if (layer == nullptr || !layer_click_focus(layer)) {
+		view_focus(toplevel);
+	}
 }
 
 static void server_cursor_axis(struct wl_listener *listener, void *data)

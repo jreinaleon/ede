@@ -11,6 +11,7 @@
 #include <wlr/render/allocator.h>
 #include <wlr/render/wlr_renderer.h>
 #include <wlr/types/wlr_cursor.h>
+#include <wlr/types/wlr_layer_shell_v1.h>
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_scene.h>
 #include <wlr/types/wlr_seat.h>
@@ -19,6 +20,25 @@
 #include <wlr/util/box.h>
 
 #include "config.h"
+
+// What a scene node with data stands for: the first field of the structure it points to.
+enum node_kind {
+	NODE_TOPLEVEL = 1,
+	NODE_LAYER,
+};
+
+// The four layers of wlr-layer-shell, bottom to top: background, bottom, top, overlay.
+constexpr int LAYER_COUNT = 4;
+
+// Settings of an output that may arrive before the output exists (hotplug).
+constexpr int MAX_OUTPUT_CONFIGS = 16;
+struct output_config {
+	bool used;
+	char name[64];
+	int scale;
+};
+
+struct layer; // layer.c
 
 enum cursor_mode {
 	CURSOR_PASSTHROUGH,
@@ -35,6 +55,7 @@ struct server {
 	struct wlr_scene *scene;
 	struct wlr_scene_output_layout *scene_layout;
 	struct wlr_output_layout *output_layout;
+	struct wl_listener layout_change;
 
 	// Event-loop sources added by main(); each is removed explicitly at the end.
 	struct wl_event_source *sources[8];
@@ -44,6 +65,17 @@ struct server {
 	struct wl_list outputs; // struct output.link
 	struct wl_listener new_output;
 	bool output_ready;
+	struct output_config output_configs[MAX_OUTPUT_CONFIGS];
+
+	// layers (layer.c): stacking order is background, bottom, windows, top, popups of
+	// layer surfaces, overlay
+	struct wlr_scene_tree *layer_trees[LAYER_COUNT];
+	struct wlr_scene_tree *windows_tree;
+	struct wlr_scene_tree *popup_tree;
+	struct wlr_layer_shell_v1 *layer_shell;
+	struct wl_listener new_layer_surface;
+	struct layer *exclusive_layer; // holds the keyboard until it unmaps
+	bool layer_ready;
 
 	// windows (view.c)
 	struct wlr_xdg_shell *xdg_shell;
@@ -101,6 +133,9 @@ struct output {
 	struct wl_list link;
 	struct server *server;
 	struct wlr_output *wlr_output;
+	struct wl_list layers[LAYER_COUNT]; // struct layer.link
+	struct wlr_box usable; // what the layer surfaces leave free, in layout coordinates
+	bool dying;
 	struct wl_listener frame;
 	struct wl_listener request_state;
 	struct wl_listener destroy;
@@ -117,6 +152,7 @@ struct keyboard {
 };
 
 struct toplevel {
+	enum node_kind kind; // first: see node_kind
 	struct wl_list link;
 	struct server *server;
 	struct wlr_xdg_toplevel *xdg_toplevel;
@@ -134,13 +170,30 @@ struct toplevel {
 // output.c
 bool output_init(struct server *server);
 void output_finish(struct server *server);
+struct output *output_at_cursor(struct server *server);
+// Applies `output.NAME.scale` (kept for an output that is not there yet). Returns a reason or nullptr.
+const char *output_set_scale(struct server *server, const char *name, int scale);
+// Test only (--test-protocols, headless backend): add an output / remove one by name.
+const char *output_test_add(struct server *server, char *name, size_t size);
+const char *output_test_remove(struct server *server, const char *name);
+
+// layer.c
+bool layer_init(struct server *server);
+void layer_finish(struct server *server);
+void layer_arrange(struct output *output); // places the layer surfaces, updates output->usable
+void layer_output_gone(struct output *output); // the output is being destroyed
+bool layer_click_focus(struct layer *layer); // gives the keyboard to a clicked layer surface
 
 // view.c
+void view_rescue_offscreen(struct server *server); // windows that lost their output come back
 bool view_init(struct server *server);
 void view_finish(struct server *server);
 void view_focus(struct toplevel *toplevel);
 struct toplevel *view_at(struct server *server, double lx, double ly,
 	struct wlr_surface **surface, double *sx, double *sy);
+// Same, and also says which layer surface is under the point (a toplevel and a layer never both).
+struct toplevel *scene_pick(struct server *server, double lx, double ly,
+	struct wlr_surface **surface, double *sx, double *sy, struct layer **layer);
 void view_begin_interactive(struct toplevel *toplevel, enum cursor_mode mode,
 	uint32_t edges, bool by_compositor);
 

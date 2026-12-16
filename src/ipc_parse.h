@@ -20,11 +20,13 @@ enum ipc_type {
 	IPC_UNBIND, // unbind COMBO
 	IPC_READY,  // ready
 	IPC_EXIT,   // exit
+	IPC_OUTPUT_ADD,    // output-add (tests only: a headless output comes)
+	IPC_OUTPUT_REMOVE, // output-remove NAME (tests only: it goes)
 };
 
 struct ipc_command {
 	enum ipc_type type;
-	char name[IPC_NAME_MAX + 1];     // key (set) or combo (bind, unbind)
+	char name[IPC_NAME_MAX + 1];     // key (set), combo (bind, unbind) or output name
 	char action[IPC_ACTION_MAX + 1]; // bind
 	char text[IPC_TEXT_MAX + 1];     // value (set) or argument (bind)
 };
