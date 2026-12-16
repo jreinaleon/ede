@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(edelib VERSION 3.1.1 LANGUAGES C CXX)
+project(edelib VERSION 3.2.0 LANGUAGES C CXX)
 
 option(EDELIB_ENABLE_RTTI "Definir EDELIB_HAVE_RTTI" ON)
 
@@ -28,6 +28,7 @@ include(CheckCSourceCompiles)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PCRE2 REQUIRED IMPORTED_TARGET libpcre2-8)
 pkg_check_modules(PUGIXML REQUIRED IMPORTED_TARGET pugixml)
+pkg_check_modules(SQLITE3 REQUIRED IMPORTED_TARGET sqlite3>=3.37)  # STRICT tables
 
 foreach(h inttypes.h memory.h pty.h stdint.h stdlib.h strings.h string.h sys/stat.h sys/types.h unistd.h libutil.h util.h libintl.h)
   string(TOUPPER "HAVE_${h}" v)
@@ -93,12 +94,16 @@ set(EDELIB_HAVE_RTTI ${EDELIB_ENABLE_RTTI})
 
 configure_file(cmake/config.h.cmake.in ${PROJECT_BINARY_DIR}/config.h)
 configure_file(cmake/edelib-config.h.cmake.in ${PROJECT_BINARY_DIR}/edelib/edelib-config.h)
+# the schema of the configuration database is embedded from data/schema.sql
+file(READ ${PROJECT_SOURCE_DIR}/data/schema.sql EDE_DB_SCHEMA)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/data/schema.sql)
+configure_file(src/DbSchema.h.in ${PROJECT_BINARY_DIR}/DbSchema.h @ONLY)
 configure_file(edelib/Version.h.in ${PROJECT_BINARY_DIR}/edelib/Version.h @ONLY)
 
 # ---------------------------------------------------------------- bibliotecas
 set(EDELIB_SOURCES
   src/Missing.c src/Debug.c src/Color.cpp src/Config.cpp
-  src/DateTime.cpp src/DesktopFile.cpp src/Directory.cpp src/File.cpp src/FileTest.cpp
+  src/DateTime.cpp src/Db.cpp src/DesktopFile.cpp src/Directory.cpp src/File.cpp src/FileTest.cpp
   src/IconTheme.cpp src/LabwcSession.cpp src/MimeType.cpp src/Nls.cpp
   src/Regex.cpp src/Resource.cpp src/Run.cpp
   src/StrUtil.cpp src/TempFile.cpp
@@ -133,8 +138,9 @@ function(edelib_common_settings tgt)
 endfunction()
 
 add_library(edelib SHARED ${EDELIB_SOURCES})
+target_compile_definitions(edelib PRIVATE EDE_PACKAGE_DB="${CMAKE_INSTALL_PREFIX}/share/ede/ede.db")
 # pugixml is part of the API (Xml.h); the config file finds it again for the users
-target_link_libraries(edelib PRIVATE PkgConfig::PCRE2 PUBLIC $<BUILD_INTERFACE:PkgConfig::PUGIXML>)
+target_link_libraries(edelib PRIVATE PkgConfig::PCRE2 PkgConfig::SQLITE3 PUBLIC $<BUILD_INTERFACE:PkgConfig::PUGIXML>)
 edelib_common_settings(edelib)
 
 if(FLTK_CONFIG)
@@ -170,6 +176,17 @@ endif()
 
 # ---------------------------------------------------------------- tests
 option(EDELIB_BUILD_TESTS "Compilar los tests" ON)
+# the configuration database needs neither FLTK nor D-Bus: its tests run on their own
+if(EDELIB_BUILD_TESTS)
+  enable_testing()
+  add_executable(run_db_tests ${PROJECT_SOURCE_DIR}/test/UnitTest.cpp ${PROJECT_SOURCE_DIR}/test/db.cpp
+                              ${PROJECT_SOURCE_DIR}/test/run_tests.cpp)
+  set_target_properties(run_db_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/test-db)
+  target_compile_definitions(run_db_tests PRIVATE HAVE_CONFIG_H)
+  target_compile_options(run_db_tests PRIVATE -Wall)
+  target_link_libraries(run_db_tests PRIVATE edelib)
+  add_test(NAME edelib-db COMMAND run_db_tests WORKING_DIRECTORY ${PROJECT_BINARY_DIR}/test-db)
+endif()
 if(EDELIB_BUILD_TESTS AND TARGET edelib_gui)
   enable_testing()
 
