@@ -38,7 +38,7 @@ Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado pu
 
 - **wlroots 0.20 propia**, versión fijada (¿repo `ede-wlroots`, como `ede-fltk`?). Se sube cuando convenga, sin quedarse más de una versión atrás.
 - Desarrollo en una VM con **sid**, por SSH desde la aplicación de escritorio de Claude.
-- Al acabar 8.1.2, prueba de compilación en Debian 13 (y después en Mint 27) con la wlroots propia enlazada dentro. Si se complica, Debian 13 sigue con labwc. En Debian 13 `wayland`, `wayland-protocols` y `xkbcommon` suficientes están en backports; `libdrm` habría que compilarla. Las bibliotecas privadas, solo por RPATH (no `LD_LIBRARY_PATH`).
+- Al acabar 8.1.2, prueba de compilación en Debian 13 (y después en Mint 27) con la wlroots propia enlazada dentro. Si se complica, Debian 13 sigue con labwc. En Debian 13 `wayland`, `wayland-protocols` y `xkbcommon` suficientes están en backports; `libdrm` (≥ 2.4.129, trae 2.4.124) y `pixman` (≥ 0.46, trae 0.44) habría que compilarlas; sin probar. Las bibliotecas privadas, solo por RPATH (no `LD_LIBRARY_PATH`).
 - **El trabajo nuevo va en una rama `next`** de cada repo; `main` queda como está hasta completar la reimplementación, y sus arreglos se pasan a `next`.
 
 ## 5. Compositor
