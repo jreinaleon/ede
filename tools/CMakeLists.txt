@@ -12,5 +12,7 @@ add_custom_command(OUTPUT ${PROJECT_BINARY_DIR}/ede.db
   DEPENDS ede-db-build ${PROJECT_SOURCE_DIR}/data/defaults.sql
   COMMENT "Making the package database ede.db")
 add_custom_target(ede-db ALL DEPENDS ${PROJECT_BINARY_DIR}/ede.db)
-install(TARGETS ede-db-build RUNTIME DESTINATION bin)
+add_executable(ede-compositor-apply db/ede-compositor-apply.cpp)
+target_link_libraries(ede-compositor-apply PRIVATE edelib)
+install(TARGETS ede-db-build ede-compositor-apply RUNTIME DESTINATION bin)
 install(FILES ${PROJECT_BINARY_DIR}/ede.db DESTINATION share/ede)
