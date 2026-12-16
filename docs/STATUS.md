@@ -26,7 +26,7 @@ Se actualiza al final de cada sesión: repo, rama, último commit y siguiente pa
 
 ## Compositor 8.1.0 — versiones y medidas de 5.1 comprobadas (2026-12-16)
 
-VM Debian forky/sid x86_64. **Versiones:** wlroots 0.20.2, wayland 1.26.0, wayland-protocols 1.50, xkbcommon 1.13.1, pixman 0.46.4, fcft 3.3.3, SQLite 3.55.0, GCC 16.2.0, clang y clang-tidy 23.1.7, CMake 4.4.5, Ninja 1.13.2.
+VM Debian forky/sid x86_64. **VM de desarrollo del compositor:** `ede-sid`, clon de «Debian 13 Instalación Limpia» pasado a sid; acceso con `ssh ede-sid` (127.0.0.1:2225, usuario `jose`), sudo sin contraseña. **Versiones:** wlroots 0.20.2, wayland 1.26.0, wayland-protocols 1.50, xkbcommon 1.13.1, pixman 0.46.4, fcft 3.3.3, SQLite 3.55.0, GCC 16.2.0, clang y clang-tidy 23.1.7, CMake 4.4.5, Ninja 1.13.2.
 
 **Resultado:** el binario C23 abre backend (headless), renderer (pixman), allocator y escena; `ctest` pasa en Release y con ASan+UBSan (sin fugas) y compila con `-Werror` y `gcc -fanalyzer`. Repo local `~/ede-work/repos/ede-compositor`, rama `claude/8.1.0` (2 commits sobre `main`).
 
