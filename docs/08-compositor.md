@@ -2,7 +2,7 @@
 
 Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado punto a punto con Jose el 2026-12-16.
 
-**Estado:** falta revisar con Jose las fases (sección 8) y decidir D0 (sustituir labwc). Sin código todavía.
+**Estado:** falta decidir D0 (sustituir labwc). Sin código todavía.
 
 ## 1. Principios
 
@@ -71,30 +71,30 @@ El aplicador lee la base de datos, envía las órdenes y termina.
 |---|---|---|
 | xdg-shell | aplicaciones | 8.1.1 |
 | virtual-keyboard, virtual-pointer, screencopy | pruebas (`vinput`, `grim`) | 8.1.1 |
-| wlr-layer-shell, xdg-output | panel, escritorio, notificaciones | 8.1.2 |
-| xdg-decoration | decoraciones | 8.1.3 |
-| foreign-toplevel, ext-workspace-v1 | barra de tareas, paginador, instancia única | 8.1.4 |
+| wlr-layer-shell, xdg-output | panel, escritorio, notificaciones | 8.1.3 |
+| xdg-decoration | decoraciones | 8.1.4 |
+| foreign-toplevel, ext-workspace-v1 | barra de tareas, paginador, instancia única | 8.1.5 |
 | ext-session-lock, ext-idle-notify, idle-inhibit, output-power | bloqueo e inactividad | 8.1.6 |
 | data-device, primary-selection, viewporter, fractional-scale, cursor-shape, xdg-activation | Firefox y demás | 8.1.6 |
 
 Esperan a que algo los use: data-control (historial del portapapeles), output-management (`ede-display-conf`; hasta entonces, resolución preferida), métodos de entrada, captura del puntero (juegos), gamma-control.
 
-## 8. Fases (por revisar)
+## 8. Fases
 
-Cada fase termina cuando cumple su criterio, en la VM sid y sin errores de ASan/UBSan.
+Cada fase termina cuando cumple su criterio, en la VM sid y sin errores de ASan/UBSan. Orden aprobado por Jose el 2026-12-16.
 
 | Punto | Contenido | Criterio de terminado |
 |---|---|---|
 | **8.1.0** | Repo, VM sid, wlroots 0.20, puente C17, CMake y CI | un binario C++23 abre backend, renderer y escena |
-| **8.1.1** | `tinywl` reescrito: ventanas, foco, mover, redimensionar, VT, salida; anidado y headless | `foot` se usa en sesión real y anidada |
-| **8.1.2** | Varias salidas, hotplug, escala, layer-shell, popups, foco on-demand | un cliente de capa funciona; 100 ciclos de salidas sin fallos |
-| **8.1.3** | Decoraciones y gestión de ventanas | las ventanas se manejan solo con el ratón |
-| **8.1.4** | Escritorios, foreign-toplevel, ext-workspace, Super+Tab | barra de tareas y paginador funcionan |
-| **8.1.5** | IPC, arranque con `ready`, aplicador, `ede-session` | atajos, teclado y salida desde la configuración |
+| **8.1.1** | `tinywl` reescrito: ventanas, foco, mover, redimensionar, VT, salida; anidado y headless; solo salvaguardas | `foot` se usa en sesión real y anidada |
+| **8.1.2** | Capa SQLite en `ede-core`, IPC, arranque con `ready`, aplicador | atajos y teclado salen de la base de datos |
+| **8.1.3** | Varias salidas, hotplug, escala, layer-shell, popups; migrar panel y escritorio | el escritorio EDE funciona sobre el compositor; 100 ciclos de salidas sin fallos |
+| **8.1.4** | Decoraciones y gestión de ventanas | las ventanas se manejan solo con el ratón |
+| **8.1.5** | Escritorios, foreign-toplevel, ext-workspace, Super+Tab | barra de tareas y paginador funcionan |
 | **8.1.6** | Protocolos de sesión diaria | bloqueo, inactividad, copiar y pegar y escala funcionan |
-| **8.1.7** | Paridad y relevo | Jose lo usa a diario; `.deb` |
+| **8.1.7** | Paridad y relevo (`ede-session`, `edelib::CompositorSession`) | Jose lo usa a diario; `.deb` |
 
-Por encajar en las fases: la capa SQLite de `ede-core` y la migración de cada programa (panel y escritorio se necesitan migrados desde 8.1.2).
+El resto de programas se migran a SQLite según se vayan necesitando.
 
 ## 9. Lo que cambia al dejar labwc
 
