@@ -289,7 +289,7 @@ void Desktop::read_config(void) {
 		std::string wp = conf->get("desktop.wallpaper", "");
 		/* a bare name is one of the installed wallpapers */
 		if(!wp.empty() && wp[0] != '/')
-			wp = edelib::Resource::find_data(("wallpapers/" + wp).c_str());
+			wp = edelib::Resource::find_data(("wallpapers/" + wp).c_str(), edelib::RES_USER_FIRST, nullptr);
 		if(!wp.empty()) {
 			if(!wallpaper)
 				wallpaper = new Wallpaper(0, 0, w(), h());
