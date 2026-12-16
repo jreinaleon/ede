@@ -7,7 +7,23 @@ INSERT INTO settings (key, value) VALUES
     ('keyboard.variant',      ''),
     ('keyboard.options',      ''),
     ('keyboard.repeat_rate',  '25'),
-    ('keyboard.repeat_delay', '600');
+    ('keyboard.repeat_delay', '600'),
+    ('desktop.color',         '1866896640'),
+    ('desktop.wallpaper_use', '1'),
+    -- a name without a directory is looked up in the wallpapers of the data directories
+    ('desktop.wallpaper',     'raindrops-1600x1200.jpg'),
+    ('desktop.wallpaper_mode','1'),
+    ('icons.label_background','827223040'),
+    ('icons.label_foreground','7'),
+    ('icons.label_fontname',  ''),
+    ('icons.label_maxwidth',  '55'),
+    ('icons.label_transparent','1'),
+    ('icons.label_visible',   '1'),
+    ('icons.one_click_exec',  '0'),
+    ('panel.position',        '1'),
+    ('panel.width',           '100'),
+    ('panel.hider',           '1'),
+    ('panel.applets',         'start_menu,quick_launch,pager,clock,taskbar,keyboard_layout,volume,battery_monitor,cpu_monitor,mem_monitor,system_tray');
 
 INSERT INTO bindings (combo, action, arg) VALUES
     ('Ctrl+Alt+F1',  'switch-vt', '1'),
