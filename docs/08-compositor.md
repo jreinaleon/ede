@@ -2,7 +2,7 @@
 
 Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado punto a punto con Jose el 2026-12-16.
 
-**Estado:** falta decidir D0 (sustituir labwc). Sin código todavía.
+**Estado:** plan revisado y D0–D3 decididas. Sin código todavía.
 
 ## 1. Principios
 
@@ -106,7 +106,7 @@ El resto de programas se migran a SQLite según se vayan necesitando.
 
 | | Cuestión | Estado |
 |---|---|---|
-| D0 | ¿Se sustituye labwc? | pendiente |
+| D0 | ¿Se sustituye labwc? | sí (2026-12-16); labwc sigue en `main` hasta 8.1.7 |
 | D1 | Configuración | SQLite (sección 3) |
 | D2 | Texto de los títulos | fcft y pixman |
 | D3 | ¿Compositor propio en Debian 13? | no: fuera del plan |
