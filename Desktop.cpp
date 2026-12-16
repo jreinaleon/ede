@@ -36,6 +36,7 @@
 #include <FL/fl_draw.H>
 #include <FL/platform.H>
 #include <edelib/Debug.h>
+#include <edelib/Resource.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/MenuItem.h>
@@ -96,7 +97,10 @@ EDELIB_NS_USING(ICON_SIZE_TINY)
 #undef MAX
 #define MAX(x,y)  ((x) > (y) ? (x) : (y))
 
-#define ICONS_POS_FILE "ede-desktop-icons"
+/* where the user's database keeps the position of an icon: icons.pos.NAME.x and .y */
+static std::string icon_pos_key(const char *name, char axis) {
+	return std::string("icons.pos.") + name + '.' + axis;
+}
 
 static void background_conf_cb(Fl_Widget*, void*);
 static void icons_conf_cb(Fl_Widget*, void*);
@@ -270,27 +274,27 @@ void Desktop::update_workarea(void) {
 void Desktop::read_config(void) {
 	E_DEBUG(E_STRLOC ": Reading desktop config...\n");
 
-	if(!conf) conf.reset(new DesktopConfig());
-	conf->load(EDE_DESKTOP_APP);
+	/* open again each time: the settings program changed the user's database */
+	conf.reset(new DesktopConfig());
+	if(!conf->open_default())
+		E_WARNING(E_STRLOC ": Unable to read the configuration: %s\n", conf->error().c_str());
 
-	char buf[PATH_MAX];
-	bool wp_use = true;
-	int  bcolor;
+	bool wp_use = conf->get_long("desktop.wallpaper_use", 0) != 0;
 
-	if(conf->get("Desktop", "color", bcolor, color()))
-	   color(bcolor);
-
-	conf->get("Desktop", "wallpaper_use", wp_use, wp_use);
+	/* the defaults are in the package database; the current color is the fallback of a missing one */
+	color((Fl_Color)(unsigned long)conf->get_long("desktop.color", (long)color()));
 
 	/* get wallpaper */
 	if(wp_use) {
-		if(conf->get("Desktop", "wallpaper", buf, sizeof(buf))) {
+		std::string wp = conf->get("desktop.wallpaper", "");
+		/* a bare name is one of the installed wallpapers */
+		if(!wp.empty() && wp[0] != '/')
+			wp = edelib::Resource::find_data(("wallpapers/" + wp).c_str());
+		if(!wp.empty()) {
 			if(!wallpaper)
 				wallpaper = new Wallpaper(0, 0, w(), h());
 
-			int s;
-			conf->get("Desktop", "wallpaper_mode", s, WALLPAPER_CENTER);
-			wallpaper->load(buf, s);
+			wallpaper->load(wp.c_str(), (int)conf->get_long("desktop.wallpaper_mode", WALLPAPER_CENTER));
 
 			/*
 			 * wallpaper is another widget, but we add it to the bottom of the list
@@ -308,21 +312,19 @@ void Desktop::read_config(void) {
 
 	if(!icon_opts) icon_opts.reset(new IconOptions);
 
-#define ICON_CONF_GET(var) conf->get("Icons", #var, icon_opts->var, icon_opts->var)
+#define ICON_CONF_GET(var) icon_opts->var = (int)conf->get_long("icons." #var, icon_opts->var)
 	ICON_CONF_GET(label_background);
 	ICON_CONF_GET(label_foreground);
 	ICON_CONF_GET(label_maxwidth);
 	ICON_CONF_GET(label_transparent);
 	ICON_CONF_GET(label_visible);
-	ICON_CONF_GET(one_click_exec);
+	icon_opts->one_click_exec = conf->get_long("icons.one_click_exec", icon_opts->one_click_exec) != 0;
 
-	if(ICON_CONF_GET(label_font) && ICON_CONF_GET(label_fontsize))
-		E_WARNING(E_STRLOC ": 'label_font' && 'label_fontsize' are deprecated. Use 'label_fontname' with full font name and size instead (e.g 'sans 12')\n");
-
-	/* if found new 'label_fontname' variable, overwrite 'label_font' && 'label_fontsize' */
-	if(conf->get("Icons", "label_fontname", buf, sizeof(buf))) {
-		if(!font_cache_find(buf, (Fl_Font&)icon_opts->label_font, icon_opts->label_fontsize))
-			E_WARNING(E_STRLOC ": Unable to find '%s' font. Using default values...\n", buf);
+	/* the font as "face size" */
+	std::string fontname = conf->get("icons.label_fontname", "");
+	if(!fontname.empty()) {
+		if(!font_cache_find(fontname.c_str(), (Fl_Font&)icon_opts->label_font, icon_opts->label_fontsize))
+			E_WARNING(E_STRLOC ": Unable to find '%s' font. Using default values...\n", fontname.c_str());
 	}
 
 	icon_opts->sanitize_font();
@@ -348,7 +350,7 @@ void Desktop::read_desktop_folder(const char *dpath) {
 	E_RETURN_IF_FAIL(dir != NULL);
 	
 	DesktopConfig pos;
-	pos.load(ICONS_POS_FILE);
+	pos.open_default();
 
 	dirent *d;
 	while((d = readdir(dir)) != NULL) {
@@ -422,9 +424,9 @@ DesktopIcon *Desktop::read_desktop_file(const char *path, const char *base, Desk
 	int Y = (rand() % (h() / 4)) + (h() / 4);
 
 	/* lookup icons locations if possible */
-	if(base && pos && *pos) {
-		pos->get(base, "X", X, X);
-		pos->get(base, "Y", Y, Y);
+	if(base && pos && pos->is_open()) {
+		X = (int)pos->get_long(icon_pos_key(base, 'x'), X);
+		Y = (int)pos->get_long(icon_pos_key(base, 'y'), Y);
 	}
 
 	E_DEBUG("Setting icon '%s' (%i,%i)\n", base, X, Y);
@@ -544,17 +546,18 @@ bool Desktop::save_icons_positions(void) {
 	DesktopConfig pos;
 	DesktopIcon   *o;
 	char          *base;
+	bool          ok = pos.open_default(true);
 
 	for(int i = 0; i < children(); i++) {
 		if(NOT_SELECTABLE(child(i))) continue;
 
 		o = (DesktopIcon*)child(i);
 		base = get_basename(o->get_path());
-		pos.set(base, "X", o->x());
-		pos.set(base, "Y", o->y());
+		ok = pos.set(icon_pos_key(base, 'x'), std::to_string(o->x())) && ok;
+		ok = pos.set(icon_pos_key(base, 'y'), std::to_string(o->y())) && ok;
 	}
-	
-	return pos.save(ICONS_POS_FILE);
+
+	return ok;
 }
 
 bool Desktop::create_folder(const char *name) {

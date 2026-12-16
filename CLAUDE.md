@@ -24,7 +24,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Especificación
 
-- Configuración por defecto en PREFIX/etc/xdg/ede/ede-desktop.conf con un fondo que existe.
+- Configuración en `edelib::Db` (sin `.conf`, migrado 2026-12-16): claves `desktop.*` (`color`, `wallpaper_use`, `wallpaper`, `wallpaper_mode`) e `icons.*` (`label_*`, `one_click_exec`); los valores por defecto, con un fondo que existe, están en `ede-core/data/defaults.sql` (un fondo sin directorio es uno de los instalados en `wallpapers/`). Las posiciones de los iconos van a la base del usuario como `icons.pos.NOMBRE.x` / `.y`. Se relee la base entera al recibir el aviso de `ede-desktop-conf`. Probado en headless sobre `ede-compositor` (valor por defecto y valor del usuario); pendiente: arrastrar un icono y ver que se guarda.
 - Si el compositor cierra la capa (su salida desaparece) la vuelve a crear en otra salida, reintentando cada segundo.
 - SIGTERM: el manejador solo escribe en un self-pipe; el cierre se hace en el bucle principal.
 - Cuadros (Create/Edit launcher y selector de iconos) **no modales**: el escritorio sigue respondiendo con ellos abiertos. Un solo cuadro de lanzador a la vez: si está abierto, pedirlo otra vez (Create launcher o Edit) lo pone delante donde esté, con lo escrito, también si está minimizado, y al selector de iconos encima (`edelib::toplevel_raise`, por app_id y título). Los menús del escritorio y de los iconos se anclan a la capa del escritorio pasando su botón a `popup()`; sin él, FLTK los cuelga de la última ventana enfocada (un cuadro abierto) y se cierran solos. Solo los `DesktopIcon` son seleccionables (`dynamic_cast`), porque edelib añade un botón oculto al escritorio mientras hay un menú abierto.

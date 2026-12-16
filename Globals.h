@@ -21,10 +21,10 @@
 #ifndef __EDE_DESKTOP_GLOBAL_H__
 #define __EDE_DESKTOP_GLOBAL_H__
 
-#include <edelib/Resource.h>
+#include <edelib/Db.h>
 
 /* alias it so we don't have to use EDELIB_NS_PREPEND */
-EDELIB_NS_USING_AS(Resource, DesktopConfig)
+EDELIB_NS_USING_AS(Db, DesktopConfig)
 
 #define EDE_DESKTOP_DAMAGE_CHILD_LABEL    0x10
 #define EDE_DESKTOP_DAMAGE_OVERLAY        0x20

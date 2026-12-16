@@ -23,7 +23,6 @@
 
 #include <edelib/MenuButton.h>
 #include <edelib/DesktopFile.h>
-#include <edelib/Config.h>
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
 #include <list>
