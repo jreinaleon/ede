@@ -2,7 +2,7 @@
  * ede-compositor-apply [--package FILE] [--user FILE]
  *
  * The applier: reads the configuration database (edelib::Db), sends it to the compositor
- * through its IPC socket (keyboard settings and bindings) and ends with `ready`, then exits.
+ * through its IPC socket (keyboard and output settings, and bindings) and ends with `ready`, then exits.
  * The compositor starts it (--applier) and waits for `ready` before turning the input on.
  *
  * If the database cannot be read it still says `ready`, so the compositor goes on with its
@@ -136,12 +136,15 @@ int main(int argc, char** argv)
 	} else {
 		// The keyboard layout, variant and options go one by one: the compositor may refuse the
 		// first of a pair that is only valid together, and the last one makes it right.
-		for(const auto& [key, value] : db.list("keyboard.")) {
-			if(!clean(key) || !clean(value)) {
-				fprintf(stderr, "ede-compositor-apply: '%s' has control characters: skipped\n", key.c_str());
-				status = 1;
-			} else if(!send_line(ipc, "set " + key + " " + value, connected) && !connected) {
-				return 2;
+		// Settings of the compositor: the keyboard and the outputs (output.NAME.scale).
+		for(const char* prefix : {"keyboard.", "output."}) {
+			for(const auto& [key, value] : db.list(prefix)) {
+				if(!clean(key) || !clean(value)) {
+					fprintf(stderr, "ede-compositor-apply: '%s' has control characters: skipped\n", key.c_str());
+					status = 1;
+				} else if(!send_line(ipc, "set " + key + " " + value, connected) && !connected) {
+					return 2;
+				}
 			}
 		}
 		for(const auto& b : db.bindings()) {
