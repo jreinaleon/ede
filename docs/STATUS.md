@@ -19,7 +19,26 @@ Se actualiza al final de cada sesión: repo, rama, último commit y siguiente pa
   6. **Escritorio funcional** (`03-orden-pruebas.md`): anchura de los botones de la barra de tareas; lanzar programas; bloqueo e inactividad (que `swaylock` no salga en blanco: fondo de EDE o color oscuro con indicador); teclado y red; agente polkit.
   7. **Paquete:** adaptar `tools/make-deb.sh` a los repos (y retirar `build-ede.sh`); primer `.deb` en una VM limpia. **Decisión (2026-12-11):** hasta que Debian traiga una FLTK con nuestros parches (1.5, Debian 14 o backports), el paquete lleva su propia FLTK parcheada, compilada al generar el paquete (nunca al instalar) e instalada en `/opt/ede/lib` con RPATH, sin chocar con el `libfltk1.4` del sistema; cuando FLTK acepte los parches, pasar a una instantánea de `master`/1.5 con menos parches, aún privada; cuando llegue a Debian, depender de la del sistema y retirar `ede-fltk`. Más adelante, cuando haya usuarios: repositorio apt propio firmado.
 - **VM de referencia (EDE original, X11):** EDE 1.2 en la VM `debian-ede` (puerto 2223) y EDE 2.1 en `debian-ede21` (puerto 2224) funcionan, con `tools/legacy/build-ede1.sh` y `build-ede21.sh` (2026-12-14); falta revisar sus cuadros y utilidades para el catálogo. Ver `05-vms-referencia.md`.
-- **Compositor propio (8.1):** plan en [`08-compositor.md`](08-compositor.md) (2026-12-16); revisado con Jose (D1–D3 decididas); fases aprobadas y decidido sustituir labwc; siguiente: 8.1.0. El PR anunciado en labwc#1294 no se retira: esperar a ver qué responden. Norma nueva: nada configurable en el código; configuración y textos en SQLite.
+- **Compositor propio (8.1):** plan en [`08-compositor.md`](08-compositor.md) (2026-12-16); revisado con Jose (D1–D3 decididas); fases aprobadas y decidido sustituir labwc; 8.1.0 hecha en la rama `claude/8.1.0` del repo local `ede-compositor` (sin subir a GitHub todavía; ver abajo); siguiente: 8.1.1. El PR anunciado en labwc#1294 no se retira: esperar a ver qué responden. Norma nueva: nada configurable en el código; configuración y textos en SQLite.
 - **Después:** `ede-themes` y el resto del catálogo (`02-catalogo-aplicaciones.md`).
 - **FLTK:** 0001/0002 + programa de prueba (a014068) en revisión en fltk.coredev (Albrecht; revisará Manolo; mensajes de Jose moderados); 0003 y 0004 por proponer. Subir `FLTK_TAG` de 1.4.3 a 1.4.5 queda como pendiente pequeño.
 - **Otros pendientes:** reescribir `ede-about` y decidir qué hacer con las referencias a equinox-project.org y los nombres D-Bus `org.equinoxproject.*` (proponer la bifurcación a los autores originales o cambiar los enlaces); revisar los ~26 commits de `edeproject/ede` desde 2016.
+
+## Compositor 8.1.0 — versiones y medidas de 5.1 comprobadas (2026-12-16)
+
+VM Debian forky/sid x86_64. **Versiones:** wlroots 0.20.2, wayland 1.26.0, wayland-protocols 1.50, xkbcommon 1.13.1, pixman 0.46.4, fcft 3.3.3, SQLite 3.55.0, GCC 16.2.0, clang y clang-tidy 23.1.7, CMake 4.4.5, Ninja 1.13.2.
+
+**Resultado:** el binario C23 abre backend (headless), renderer (pixman), allocator y escena; `ctest` pasa en Release y con ASan+UBSan (sin fugas) y compila con `-Werror` y `gcc -fanalyzer`. Repo local `~/ede-work/repos/ede-compositor`, rama `claude/8.1.0` (2 commits sobre `main`).
+
+| Medida de 5.1 | Estado |
+|---|---|
+| `-Wall -Wextra -Wshadow -Wconversion -Wformat=2 -Wstrict-prototypes`, `-Werror` | funciona |
+| `gcc -fanalyzer` | funciona, sin avisos |
+| `clang-tidy` | funciona; se desactiva solo `clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling` (falso positivo: marca todo `fprintf`) |
+| `_FORTIFY_SOURCE=3`, `-fstack-protector-strong`, `-fstack-clash-protection`, `-ftrivial-auto-var-init=zero` | funcionan (fortify solo con optimización; no en Debug) |
+| `-fcf-protection` | **funciona con un añadido:** el compilador emite `endbr64`, pero los ficheros de arranque de glibc en Debian no llevan la propiedad CET y el ejecutable no quedaba marcado; se enlaza con `-z ibt -z shstk` y entonces sale `IBT, SHSTK` |
+| PIE y RELRO completo (`BIND_NOW`) | funcionan |
+| ASan y UBSan | funcionan |
+| Fuzzing del analizador de órdenes del IPC | pendiente: aún no hay IPC (8.1.2) |
+
+**Pendiente de Jose para subir a GitHub:** crear el repositorio vacío público `jreinaleon/ede-compositor` (sin README ni licencia) y dar permiso de push a esta VM. Hasta entonces `ede-compositor` no está en `tools/repos.txt` ni en `01-repositorios.md`, para no romper `build-all.sh` ni la CI.

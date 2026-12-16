@@ -2,7 +2,7 @@
 
 Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado punto a punto con Jose el 2026-12-16.
 
-**Estado:** plan revisado y D0–D3 decididas. Sin código todavía.
+**Estado:** plan revisado y D0–D3 decididas. 8.1.0 hecha (2026-12-16, rama `claude/8.1.0`).
 
 ## 1. Principios
 
@@ -62,7 +62,7 @@ Notas técnicas: en C no hace falta puente para las cabeceras de wlroots; cada `
 
 - Avisos: `-Wall -Wextra -Wshadow -Wconversion -Wformat=2 -Wstrict-prototypes`; `-Werror` en CI.
 - Análisis: `gcc -fanalyzer` y `clang-tidy` en CI.
-- Endurecimiento: `_FORTIFY_SOURCE=3`, `-fstack-protector-strong`, `-fstack-clash-protection`, `-fcf-protection` (amd64), `-ftrivial-auto-var-init=zero`, PIE y RELRO completo.
+- Endurecimiento: `_FORTIFY_SOURCE=3`, `-fstack-protector-strong`, `-fstack-clash-protection`, `-fcf-protection` (amd64, enlazando además con `-z ibt -z shstk`: los ficheros de arranque de glibc en Debian no llevan la propiedad CET), `-ftrivial-auto-var-init=zero`, PIE y RELRO completo. Las dependencias se incluyen como cabeceras de sistema (`-isystem`) para que avisos y clang-tidy solo miren nuestro código.
 - Pruebas: ASan y UBSan en todas las fases; fuzzing del analizador de órdenes del IPC.
 - Código: toda reserva y toda llamada del sistema se comprueban; cadenas siempre con longitud; lo que llega por el socket es no fiable.
 
