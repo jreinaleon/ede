@@ -2,7 +2,7 @@
 
 Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado punto a punto con Jose el 2026-12-16.
 
-**Estado:** plan revisado y D0–D3 decididas. 8.1.0 y 8.1.1 hechas y fusionadas; 8.1.2 en la rama `claude/8.1.2` (`ede-core`, `ede-compositor`, `ede`): capa SQLite, IPC, arranque con `ready` y aplicador hechos y probados en headless y en la pantalla real de la VM `ede-sid` (2026-12-16, por Jose: disposición `es` desde la base de datos, atajo `Super+Return` de la base y salida).
+**Estado:** plan revisado y D0–D3 decididas. 8.1.0 y 8.1.1 hechas y fusionadas; 8.1.2 en la rama `claude/8.1.2` (y 8.1.3 apilada en `claude/8.1.3`) (`ede-core`, `ede-compositor`, `ede`): capa SQLite, IPC, arranque con `ready` y aplicador hechos y probados en headless y en la pantalla real de la VM `ede-sid` (2026-12-16, por Jose: disposición `es` desde la base de datos, atajo `Super+Return` de la base y salida).
 
 ## 1. Principios
 
@@ -153,3 +153,19 @@ Jose dejó a Claude elegir las salvaguardas y fijó el alcance de `ede-core` (na
 - **Hecho en 8.1.2 (2026-12-16):** `edelib::Db` y `ede-db-build` (`ede-core` 3.2.0); `ede-compositor-apply` (`ede-core`); IPC con analizador aparte y prueba de fuzzing (semilla fija en `ctest`; el objetivo de libFuzzer, `-DEDE_FUZZ=ON`, no se ha podido probar: la VM `ede-sid` no trae el runtime de libFuzzer); órdenes `set` (teclado: disposición, variante, opciones, repetición), `bind`/`unbind` (teclas y botones; acciones `switch-vt`, `exit`, `exec`, `move-window`, `resize-window`) y `ready`; el compositor arranca sin entrada hasta `ready` o hasta `--ready-timeout` (5 s). Las pruebas de `ctest` pasan en Release, con ASan/UBSan, con `gcc -fanalyzer -Werror` y con clang-tidy (que ahora revisa todos los `.c` en la CI).
 - **Una `set` de teclado que no compila** deja el mapa anterior y se queda con el valor: disposición y variante llegan una a una, así que el aplicador tolera el error de la primera de un par que solo vale junto.
 - **Pendiente de 8.1.2:** que `Db` valide referencias entre la base del paquete y la del usuario al generar el paquete (sección 3); ejecutar `run_tests` de `ede-core` completo (la VM `ede-sid` no tiene la FLTK parcheada).
+
+## 13. Decisiones técnicas de 8.1.3 (2026-12-16)
+
+Jose dejó el orden y el alcance a Claude («escoge la solución más adecuada»). Orden: primero el compositor, probado en headless; después migrar `ede-panel`, `ede-desktop` y `ede-desktop-conf` a `Db`; al final, el escritorio entero sobre el compositor. Ramas `claude/8.1.3` apiladas sobre `claude/8.1.2` (que sigue sin fusionar).
+
+- **Salidas:** cualquier número, con altas y bajas en caliente; una salida nueva se coloca a la derecha de las que hay y con su modo preferido. Hasta que exista `output-management` (sección 7) no hay más configuración de posición ni de modo.
+- **Escala:** entera (1–4) por salida, `set output.NOMBRE.scale N`; se guarda aunque la salida no exista aún (hotplug) y se aplica cuando aparece. La fraccionaria llega en 8.1.6. El aplicador envía ahora las claves `keyboard.*` y `output.*`. Las claves de la IPC admiten mayúsculas por el nombre de la salida (`output.eDP-1.scale`).
+- **wlr-layer-shell** (versión 4): orden de apilado fondo, abajo, ventanas, arriba, popups de capas, encima. wlroots no trae la cabecera del protocolo: el XML (wlr-protocols, MIT) está en `protocols/` y CMake genera la cabecera con `wayland-scanner` (la CI necesita `libwayland-bin` y `wayland-protocols`). Zonas exclusivas, anclas y márgenes con el ayudante de la escena de wlroots. Una superficie sin salida va a la salida del cursor; si su salida se desenchufa, se cierra (`closed`) y el cliente decide.
+- **Teclado de las capas:** una superficie `exclusive` en las capas de arriba o encima toma el teclado hasta que se desmapea; una `on_demand` lo recibe al hacer clic; mientras una exclusiva lo tenga, hacer clic en una ventana no se lo quita. Sin probar en automático (el backend headless no tiene teclado): se comprueba en la VM.
+- **Popups de capas** (los menús del panel y del fondo): viven en un árbol por encima de las ventanas, para que un menú abierto desde el escritorio no quede tapado; se limitan a la salida de su capa.
+- **Ventanas:** una ventana nueva se abre en lo que los paneles dejan libre de la salida donde está el cursor (la colocación de verdad es de 8.1.4). Las de una salida que desaparece pasan a la primera.
+- **xdg-output** siempre activo (lo piden el panel y `grim`); screencopy sigue solo con `--test-protocols`.
+- **Pruebas en headless:** órdenes de IPC `output-add` y `output-remove NOMBRE`, solo con `--test-protocols` y el backend headless. La prueba `layers` pone dos salidas con un panel de zona exclusiva y un popup en cada una, mira los píxeles con `grim`, comprueba la colocación de una ventana y un cambio de escala, hace **100 ciclos** de una salida que aparece y desaparece con el panel funcionando y 20 bajas con el popup abierto; en Release y con ASan/UBSan.
+- **Fallo encontrado:** un commit que solo traía un búfer hacía que el compositor reconfigurase la superficie, y el cliente respondía con otro commit, sin fin (unas mil configuraciones por segundo). Ahora solo se reorganiza en el primer commit y en los que cambian el estado.
+- **Carrera inevitable del protocolo:** un cliente que pide un popup a una capa que el compositor ya cerró se queda con un popup sin padre y wlroots lo desconecta; no es de EDE. El cliente de prueba solo abre popups en salidas que no se van a quitar, o quita la salida después de verlo.
+- **Pendiente de 8.1.3:** probar en la pantalla real; migrar `ede-panel`, `ede-desktop` y `ede-desktop-conf` a `Db` (necesita compilar la FLTK parcheada en la VM); que el escritorio EDE funcione sobre el compositor.
