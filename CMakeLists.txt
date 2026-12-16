@@ -25,6 +25,7 @@ find_package(PkgConfig REQUIRED)
 # clang-tidy do not look at the headers of the dependencies.
 pkg_check_modules(WLROOTS REQUIRED IMPORTED_TARGET wlroots-0.20)
 pkg_check_modules(WAYLAND_SERVER REQUIRED IMPORTED_TARGET wayland-server)
+pkg_check_modules(XKBCOMMON REQUIRED IMPORTED_TARGET xkbcommon)
 
 # --- Section 5.1 of docs/08-compositor.md (ede repository): security measures ---
 
@@ -71,12 +72,17 @@ if(EDE_ANALYZER)
   set(ede_analyzer -fanalyzer)
 endif()
 
-add_executable(ede-compositor src/main.c)
+add_executable(ede-compositor
+  src/main.c
+  src/output.c
+  src/view.c
+  src/input.c)
 target_compile_definitions(ede-compositor PRIVATE WLR_USE_UNSTABLE _GNU_SOURCE)
 target_compile_options(ede-compositor PRIVATE
   ${ede_warnings} ${ede_hardening} ${ede_fortify} ${ede_sanitize} ${ede_analyzer})
 target_link_options(ede-compositor PRIVATE ${ede_link} ${ede_sanitize})
-target_link_libraries(ede-compositor PRIVATE PkgConfig::WLROOTS PkgConfig::WAYLAND_SERVER)
+target_link_libraries(ede-compositor PRIVATE PkgConfig::WLROOTS PkgConfig::WAYLAND_SERVER
+  PkgConfig::XKBCOMMON)
 
 install(TARGETS ede-compositor RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -85,4 +91,8 @@ enable_testing()
 # Headless smoke test: backend, renderer, allocator and scene come up and go down.
 add_test(NAME init-only COMMAND ede-compositor --init-only)
 set_tests_properties(init-only PROPERTIES
-  ENVIRONMENT "WLR_BACKENDS=headless;WLR_RENDERER=pixman;WLR_HEADLESS_OUTPUTS=0")
+  ENVIRONMENT "WLR_BACKENDS=headless;WLR_RENDERER=pixman")
+
+# Headless: a real client (foot) is mapped and drawn, screenshot with grim.
+add_test(NAME headless-foot COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/headless.sh $<TARGET_FILE:ede-compositor>)
+set_tests_properties(headless-foot PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)

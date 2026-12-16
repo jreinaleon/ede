@@ -26,7 +26,8 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends ca-certificates gcc cmake ninja-build \
-            pkgconf libwlroots-0.20-dev libwayland-dev libasan8 libubsan1
+            pkgconf libwlroots-0.20-dev libwayland-dev libxkbcommon-dev libasan8 libubsan1 \
+            foot grim python3 fonts-dejavu-core
       - uses: actions/checkout@v4
       - name: Configure
         run: cmake -S . -B build -G Ninja -DEDE_WERROR=ON ${{ matrix.args }}
@@ -43,7 +44,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends ca-certificates gcc clang-tidy cmake \
-            ninja-build pkgconf libwlroots-0.20-dev libwayland-dev
+            ninja-build pkgconf libwlroots-0.20-dev libwayland-dev libxkbcommon-dev
       - uses: actions/checkout@v4
       - name: Configure
         run: cmake -S . -B build -G Ninja

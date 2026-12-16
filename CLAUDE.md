@@ -4,7 +4,24 @@ The EDE Wayland compositor on top of wlroots 0.20, written in **C23** (GPL-2+). 
 
 ## Status
 
-Phase **8.1.0** (branch `claude/8.1.0`): `src/main.c` opens the backend, the renderer, the allocator and the scene, and waits for SIGINT/SIGTERM. Nothing else yet. Next: 8.1.1 (`tinywl` rewritten: windows, focus, move, resize, VT, exit).
+- **8.1.0** (merged): backend, renderer, allocator and scene open; CI.
+- **8.1.1** (branch `claude/8.1.1`): `tinywl` rewritten in C23: xdg-shell windows and popups, click focus (focus goes to the next window when one closes), move and resize, console switch and exit, headless and nested. Only safeguards, nothing configurable. Not yet tested on the real screen (see below). Next: 8.1.2 (SQLite layer in `ede-core`, IPC, startup with `ready`).
+
+Files: `src/main.c` (options, startup, teardown), `src/output.c`, `src/view.c` (windows), `src/input.c` (keyboard, pointer, cursor, seat, safeguard keys), `src/server.h`.
+
+### Safeguards (hard-coded on purpose, until 8.1.2 brings the configuration)
+
+- `Ctrl+Alt+F1..F12`: switch console (real session only; pressed once, never repeated). `Ctrl+Alt+Backspace`: leave. A key the compositor consumed does not send its release to the client.
+- `Alt` + left button drag: move the window; `Alt` + right button drag: resize from the nearest corner.
+- Basic keymap (`XKB_DEFAULT_*` or `us`), repeat 25/600, cursor 24 px, preferred mode of each output.
+
+### Command line
+
+`ede-compositor [--init-only] [--debug] [--test-protocols] [--timeout SECONDS] [-- PROGRAM [ARGS...]]`. The program after `--` is started with `execvp` (no shell) once the socket exists, with `WAYLAND_DISPLAY` set. `--timeout` ends the session by itself. `--test-protocols` enables virtual-keyboard, virtual-pointer, screencopy and xdg-output (what `vinput` and `grim` need); **without it no client can inject input or take screenshots**.
+
+### Reference code
+
+`tinywl` (wlroots 0.20.2, CC0) is the base. `dwl` (GPL-3) is only read for behaviour, never copied. From dwl: a consumed key does not forward its release, compositor shortcuts do not repeat (a held console-switch key brought the screen back), and focus passes on when a window unmaps.
 
 ## Build
 
@@ -28,4 +45,6 @@ Options: `EDE_WERROR`, `EDE_SANITIZE` (ASan + UBSan), `EDE_ANALYZER` (`gcc -fana
 
 ## Tests
 
-- 8.1.0: `ctest` (headless init), also under ASan/UBSan. Real session and nested tests start with 8.1.1.
+- `ctest`: `init-only` (backend, renderer and scene) and `headless-foot` (`tests/headless.sh`: foot is mapped and drawn, screenshot with `grim`, clean exit on SIGTERM; skipped if `foot`, `grim` or `python3` is missing). Both also under ASan/UBSan.
+- By hand with `vinput` (`ede/tools/cloud/vinput.c`, no modifiers): dragging the title bar of a foot window moves it (checked 2026-12-16); two windows, closing one, no errors from ASan/UBSan.
+- **Real screen (VM `ede-sid`, console tty2)**: log in on tty2 (VirtualBox: Input > Keyboard > Insert Ctrl-Alt-F2) and run `./build/ede-compositor --timeout 120 -- foot` from `~/ede-work/repos/ede-compositor`. Check: the cursor moves, foot opens and takes the keyboard, Alt+drag moves it, Ctrl+Alt+F1 and back to F2 work, Ctrl+Alt+Backspace leaves. If it hangs: `pkill -TERM ede-compositor` from SSH (or wait for the timeout) and `sudo chvt 1`.
