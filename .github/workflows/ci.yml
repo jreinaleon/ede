@@ -49,4 +49,4 @@ jobs:
       - name: Configure
         run: cmake -S . -B build -G Ninja
       - name: clang-tidy
-        run: clang-tidy -p build src/main.c
+        run: clang-tidy -p build src/*.c

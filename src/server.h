@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Shared state of the compositor. Phase 8.1.1: windows, focus, move/resize, VT, exit.
+// Shared state of the compositor. Phase 8.1.2: configuration through the IPC, bindings, startup.
 #pragma once
 
 #include <stdbool.h>
@@ -18,6 +18,8 @@
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/util/box.h>
 
+#include "config.h"
+
 enum cursor_mode {
 	CURSOR_PASSTHROUGH,
 	CURSOR_MOVE,
@@ -35,7 +37,7 @@ struct server {
 	struct wlr_output_layout *output_layout;
 
 	// Event-loop sources added by main(); each is removed explicitly at the end.
-	struct wl_event_source *sources[4];
+	struct wl_event_source *sources[8];
 	int n_sources;
 
 	// outputs (output.c)
@@ -75,6 +77,18 @@ struct server {
 	bool test_protocols;
 	bool input_ready;
 
+	// configuration (config.c) and IPC (ipc.c)
+	struct ipc *ipc; // nullptr if the socket could not be made
+	struct binding bindings[MAX_BINDINGS];
+	struct keyboard_config keyboard_config;
+
+	// startup: input stays off (black screen, nothing reaches the clients) until the
+	// applier says `ready` or the wait ends; then the desktop program is started.
+	bool started;
+	bool input_enabled;
+	char **desktop_command; // nullptr if none
+	struct wl_event_source *ready_timer;
+
 	enum cursor_mode cursor_mode;
 	struct toplevel *grabbed_toplevel;
 	bool grab_by_compositor; // the press that started the grab was not sent to the client
@@ -96,6 +110,7 @@ struct keyboard {
 	struct wl_list link;
 	struct server *server;
 	struct wlr_keyboard *wlr_keyboard;
+	bool managed; // a real keyboard: the configured keymap applies (not a virtual one)
 	struct wl_listener modifiers;
 	struct wl_listener key;
 	struct wl_listener destroy;
@@ -129,7 +144,13 @@ struct toplevel *view_at(struct server *server, double lx, double ly,
 void view_begin_interactive(struct toplevel *toplevel, enum cursor_mode mode,
 	uint32_t edges, bool by_compositor);
 
+// main.c: the applier said `ready` (or the wait ended): turn the input on, start the desktop.
+void startup_ready(struct server *server);
+
 // input.c
 bool input_init(struct server *server);
 void input_finish(struct server *server);
 void input_reset_cursor_mode(struct server *server);
+// Compiles the keymap of the keyboard settings and gives it to every real keyboard.
+// False (and nothing changes) if it does not compile.
+bool input_apply_keyboard_config(struct server *server);

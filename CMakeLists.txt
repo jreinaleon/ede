@@ -74,6 +74,10 @@ endif()
 
 add_executable(ede-compositor
   src/main.c
+  src/config.c
+  src/ipc.c
+  src/ipc_parse.c
+  src/spawn.c
   src/output.c
   src/view.c
   src/input.c)
@@ -88,9 +92,31 @@ install(TARGETS ede-compositor RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # --- Tests ---
 enable_testing()
+# The IPC parser (no wlroots): unit tests and a fuzz smoke test, also under ASan/UBSan.
+add_executable(ipc-parse-test tests/ipc_parse_test.c tests/fuzz_ipc.c src/ipc_parse.c)
+target_compile_options(ipc-parse-test PRIVATE
+  ${ede_warnings} ${ede_hardening} ${ede_fortify} ${ede_sanitize} ${ede_analyzer})
+target_link_options(ipc-parse-test PRIVATE ${ede_link} ${ede_sanitize})
+add_test(NAME ipc-parse COMMAND ipc-parse-test)
+
+# libFuzzer target of the same code (needs clang with the fuzzer runtime): cmake -DEDE_FUZZ=ON
+option(EDE_FUZZ "Build the libFuzzer target of the IPC parser (clang)" OFF)
+if(EDE_FUZZ)
+  add_executable(fuzz-ipc tests/fuzz_ipc.c src/ipc_parse.c)
+  target_compile_definitions(fuzz-ipc PRIVATE EDE_LIBFUZZER)
+  target_compile_options(fuzz-ipc PRIVATE ${ede_warnings} -fsanitize=fuzzer,address,undefined)
+  target_link_options(fuzz-ipc PRIVATE -fsanitize=fuzzer,address,undefined)
+endif()
 # Backend, renderer, allocator and scene come up and go down (headless).
 add_test(NAME init-only COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/init-only.sh $<TARGET_FILE:ede-compositor>)
 
 # Headless: a real client (foot) is mapped and drawn, screenshot with grim.
 add_test(NAME headless-foot COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/headless.sh $<TARGET_FILE:ede-compositor>)
 set_tests_properties(headless-foot PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
+
+# IPC and startup: commands and replies through the socket, `ready`, the timeout.
+add_test(NAME ipc COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc.sh $<TARGET_FILE:ede-compositor>
+  ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py)
+add_test(NAME startup COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/startup.sh $<TARGET_FILE:ede-compositor>
+  ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py)
+set_tests_properties(ipc startup PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)

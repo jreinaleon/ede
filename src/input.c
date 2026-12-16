@@ -2,9 +2,9 @@
 // Input: keyboards, pointers, cursor, seat and the safeguard shortcuts.
 // Derived from tinywl (wlroots, CC0); behaviour cross-checked against dwl (read only).
 //
-// Nothing here is configurable on purpose: these are the safeguards that must work
-// when no configuration arrives (docs/08-compositor.md, section 2). Configurable
-// keys and mouse bindings come with the configuration in 8.1.2.
+// The safeguards here are fixed on purpose: they must work when no configuration
+// arrives (docs/08-compositor.md, section 2). Every other key and mouse binding, and
+// the keyboard settings, come from the configuration through the IPC (config.c).
 
 #include <stdlib.h>
 #include <string.h>
@@ -18,11 +18,11 @@
 #include <wlr/util/log.h>
 #include <xkbcommon/xkbcommon.h>
 
+#include "config.h"
 #include "server.h"
+#include "spawn.h"
 
-// Safeguards: keyboard repeat and cursor size until the configuration says otherwise.
-static constexpr int SAFE_REPEAT_RATE = 25;
-static constexpr int SAFE_REPEAT_DELAY = 600;
+// Safeguard: cursor size until the configuration says otherwise.
 static constexpr int SAFE_CURSOR_SIZE = 24;
 
 void input_reset_cursor_mode(struct server *server)
@@ -51,18 +51,21 @@ static void keyboard_modifiers(struct wl_listener *listener, void *)
 	wlr_seat_keyboard_notify_modifiers(keyboard->server->seat, &keyboard->wlr_keyboard->modifiers);
 }
 
-// Safeguard shortcuts (only on press, never repeated):
-//   Ctrl+Alt+F1..F12   switch to that console (only on a real session)
-//   Ctrl+Alt+Backspace leave the compositor
+static void switch_vt(struct server *server, int vt);
+
+// Safeguard shortcuts (only on press, never repeated; they work even with no configuration):
+//   Ctrl+Alt+Shift+F1..F12   switch to that console (only on a real session)
+//   Ctrl+Alt+Shift+Backspace leave the compositor
+// With Shift so that they do not clash with the keys of a host that has its own Ctrl+Alt+Fn.
 // Returns true when the key was consumed.
 static bool safeguard_key(struct server *server, xkb_keysym_t sym, uint32_t modifiers)
 {
-	constexpr uint32_t need = WLR_MODIFIER_CTRL | WLR_MODIFIER_ALT;
+	constexpr uint32_t need = WLR_MODIFIER_CTRL | WLR_MODIFIER_ALT | WLR_MODIFIER_SHIFT;
 	if ((modifiers & need) != need) {
 		return false;
 	}
 	if (sym == XKB_KEY_BackSpace) {
-		wlr_log(WLR_INFO, "Ctrl+Alt+Backspace: leaving");
+		wlr_log(WLR_INFO, "Ctrl+Alt+Shift+Backspace: leaving");
 		wl_display_terminate(server->display);
 		return true;
 	}
@@ -75,11 +78,44 @@ static bool safeguard_key(struct server *server, xkb_keysym_t sym, uint32_t modi
 	if (vt == 0 || server->session == nullptr) {
 		return false;
 	}
-	wlr_log(WLR_INFO, "switching to console %u", vt);
-	if (!wlr_session_change_vt(server->session, vt)) {
-		wlr_log(WLR_ERROR, "cannot switch to console %u", vt);
-	}
+	switch_vt(server, (int)vt);
 	return true;
+}
+
+static void switch_vt(struct server *server, int vt)
+{
+	if (server->session == nullptr) {
+		return;
+	}
+	wlr_log(WLR_INFO, "switching to console %d", vt);
+	if (!wlr_session_change_vt(server->session, (unsigned)vt)) {
+		wlr_log(WLR_ERROR, "cannot switch to console %d", vt);
+	}
+}
+
+// Runs a key binding of the configuration.
+static void run_key_binding(struct server *server, const struct binding *binding)
+{
+	switch (binding->action) {
+	case ACTION_SWITCH_VT:
+		switch_vt(server, binding->vt);
+		break;
+	case ACTION_EXIT:
+		wlr_log(WLR_INFO, "exit asked by a key binding");
+		wl_display_terminate(server->display);
+		break;
+	case ACTION_EXEC: {
+		char copy[IPC_TEXT_MAX + 1];
+		char *words[IPC_ARGS_MAX + 1];
+		memcpy(copy, binding->arg, strlen(binding->arg) + 1);
+		if (ipc_split_args(copy, words, IPC_ARGS_MAX) > 0) {
+			spawn_argv(words);
+		}
+		break;
+	}
+	default:
+		break;
+	}
 }
 
 static void keyboard_key(struct wl_listener *listener, void *data)
@@ -108,6 +144,22 @@ static void keyboard_key(struct wl_listener *listener, void *data)
 				}
 				return;
 			}
+		}
+		if (server->input_enabled) {
+			const struct binding *binding = config_find_key(server, syms, nsyms, modifiers);
+			if (binding != nullptr) {
+				run_key_binding(server, binding);
+				if (tracked) {
+					server->consumed[event->keycode] = true;
+				}
+				return;
+			}
+		} else {
+			// Before `ready` nothing reaches the clients; the release is dropped too.
+			if (tracked) {
+				server->consumed[event->keycode] = true;
+			}
+			return;
 		}
 	} else if (tracked && server->consumed[event->keycode]) {
 		server->consumed[event->keycode] = false;
@@ -141,22 +193,19 @@ static void server_new_keyboard(struct server *server, struct wlr_keyboard *wlr_
 	keyboard->server = server;
 	keyboard->wlr_keyboard = wlr_keyboard;
 
+	keyboard->managed = set_keymap;
 	if (set_keymap) {
-		// Safeguard: the basic keymap (XKB_DEFAULT_* variables or "us").
-		struct xkb_context *context = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
-		struct xkb_keymap *keymap = context != nullptr
-			? xkb_keymap_new_from_names(context, nullptr, XKB_KEYMAP_COMPILE_NO_FLAGS)
-			: nullptr;
+		// The configured keymap; with no configuration, the basic one (XKB_DEFAULT_* or "us").
+		struct xkb_keymap *keymap = config_make_keymap(server);
 		if (keymap == nullptr) {
 			wlr_log(WLR_ERROR, "cannot compile the keymap: keyboard ignored");
-			xkb_context_unref(context);
 			free(keyboard);
 			return;
 		}
 		wlr_keyboard_set_keymap(wlr_keyboard, keymap);
 		xkb_keymap_unref(keymap);
-		xkb_context_unref(context);
-		wlr_keyboard_set_repeat_info(wlr_keyboard, SAFE_REPEAT_RATE, SAFE_REPEAT_DELAY);
+		wlr_keyboard_set_repeat_info(wlr_keyboard, server->keyboard_config.repeat_rate,
+			server->keyboard_config.repeat_delay);
 	}
 
 	keyboard->modifiers.notify = keyboard_modifiers;
@@ -169,6 +218,26 @@ static void server_new_keyboard(struct server *server, struct wlr_keyboard *wlr_
 	wlr_seat_set_keyboard(server->seat, wlr_keyboard);
 	wl_list_insert(&server->keyboards, &keyboard->link);
 	update_capabilities(server);
+}
+
+bool input_apply_keyboard_config(struct server *server)
+{
+	struct xkb_keymap *keymap = config_make_keymap(server);
+	if (keymap == nullptr) {
+		wlr_log(WLR_ERROR, "the keyboard settings do not compile to a keymap");
+		return false;
+	}
+	struct keyboard *keyboard;
+	wl_list_for_each(keyboard, &server->keyboards, link) {
+		if (!keyboard->managed) {
+			continue;
+		}
+		wlr_keyboard_set_keymap(keyboard->wlr_keyboard, keymap);
+		wlr_keyboard_set_repeat_info(keyboard->wlr_keyboard, server->keyboard_config.repeat_rate,
+			server->keyboard_config.repeat_delay);
+	}
+	xkb_keymap_unref(keymap);
+	return true;
 }
 
 static void server_new_virtual_keyboard(struct wl_listener *listener, void *data)
@@ -307,6 +376,9 @@ static void process_cursor_motion(struct server *server, uint32_t time)
 static void server_cursor_motion(struct wl_listener *listener, void *data)
 {
 	struct server *server = wl_container_of(listener, server, cursor_motion);
+	if (!server->input_enabled) {
+		return; // before `ready` the pointer does nothing
+	}
 	const struct wlr_pointer_motion_event *event = data;
 	wlr_cursor_move(server->cursor, &event->pointer->base, event->delta_x, event->delta_y);
 	process_cursor_motion(server, event->time_msec);
@@ -315,21 +387,52 @@ static void server_cursor_motion(struct wl_listener *listener, void *data)
 static void server_cursor_motion_absolute(struct wl_listener *listener, void *data)
 {
 	struct server *server = wl_container_of(listener, server, cursor_motion_absolute);
+	if (!server->input_enabled) {
+		return; // before `ready` the pointer does nothing
+	}
 	const struct wlr_pointer_motion_absolute_event *event = data;
 	wlr_cursor_warp_absolute(server->cursor, &event->pointer->base, event->x, event->y);
 	process_cursor_motion(server, event->time_msec);
 }
 
-// Safeguard: Alt + left button moves the window under the cursor, Alt + right button
-// resizes it from the nearest corner. Until the decorations of 8.1.4 there is no other
-// way to handle a window with the mouse.
-static bool begin_alt_grab(struct server *server, uint32_t button)
+static void begin_grab(struct server *server, struct toplevel *toplevel, enum cursor_mode mode)
+{
+	view_focus(toplevel);
+	if (mode == CURSOR_MOVE) {
+		view_begin_interactive(toplevel, CURSOR_MOVE, 0, true);
+		return;
+	}
+	struct wlr_box *geo = &toplevel->xdg_toplevel->base->geometry;
+	double center_x = toplevel->scene_tree->node.x + geo->x + geo->width / 2.0;
+	double center_y = toplevel->scene_tree->node.y + geo->y + geo->height / 2.0;
+	uint32_t edges = (server->cursor->x < center_x ? WLR_EDGE_LEFT : WLR_EDGE_RIGHT) |
+		(server->cursor->y < center_y ? WLR_EDGE_TOP : WLR_EDGE_BOTTOM);
+	view_begin_interactive(toplevel, CURSOR_RESIZE, edges, true);
+}
+
+// Safeguard: Super + left button moves the window under the cursor, Super + right button
+// resizes it from the nearest corner (until the decorations of 8.1.4 there is no other way
+// to handle a window with the mouse). The configured mouse bindings do the same, with the
+// combination the user chose.
+static bool begin_mouse_binding(struct server *server, uint32_t button)
 {
 	struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(server->seat);
-	if (keyboard == nullptr || !(wlr_keyboard_get_modifiers(keyboard) & WLR_MODIFIER_ALT)) {
+	if (keyboard == nullptr) {
 		return false;
 	}
-	if (button != BTN_LEFT && button != BTN_RIGHT) {
+	uint32_t modifiers = wlr_keyboard_get_modifiers(keyboard);
+	enum cursor_mode mode = CURSOR_PASSTHROUGH;
+	if ((modifiers & WLR_MODIFIER_LOGO) && button == BTN_LEFT) {
+		mode = CURSOR_MOVE;
+	} else if ((modifiers & WLR_MODIFIER_LOGO) && button == BTN_RIGHT) {
+		mode = CURSOR_RESIZE;
+	} else {
+		const struct binding *binding = config_find_button(server, button, modifiers);
+		if (binding != nullptr) {
+			mode = binding->action == ACTION_MOVE_WINDOW ? CURSOR_MOVE : CURSOR_RESIZE;
+		}
+	}
+	if (mode == CURSOR_PASSTHROUGH) {
 		return false;
 	}
 	double sx = 0;
@@ -340,23 +443,16 @@ static bool begin_alt_grab(struct server *server, uint32_t button)
 	if (toplevel == nullptr) {
 		return false;
 	}
-	view_focus(toplevel);
-	if (button == BTN_LEFT) {
-		view_begin_interactive(toplevel, CURSOR_MOVE, 0, true);
-		return true;
-	}
-	struct wlr_box *geo = &toplevel->xdg_toplevel->base->geometry;
-	double center_x = toplevel->scene_tree->node.x + geo->x + geo->width / 2.0;
-	double center_y = toplevel->scene_tree->node.y + geo->y + geo->height / 2.0;
-	uint32_t edges = (server->cursor->x < center_x ? WLR_EDGE_LEFT : WLR_EDGE_RIGHT) |
-		(server->cursor->y < center_y ? WLR_EDGE_TOP : WLR_EDGE_BOTTOM);
-	view_begin_interactive(toplevel, CURSOR_RESIZE, edges, true);
+	begin_grab(server, toplevel, mode);
 	return true;
 }
 
 static void server_cursor_button(struct wl_listener *listener, void *data)
 {
 	struct server *server = wl_container_of(listener, server, cursor_button);
+	if (!server->input_enabled) {
+		return; // before `ready` the pointer does nothing
+	}
 	const struct wlr_pointer_button_event *event = data;
 
 	if (event->state == WL_POINTER_BUTTON_STATE_RELEASED) {
@@ -372,7 +468,7 @@ static void server_cursor_button(struct wl_listener *listener, void *data)
 		return;
 	}
 
-	if (begin_alt_grab(server, event->button)) {
+	if (begin_mouse_binding(server, event->button)) {
 		return;
 	}
 	wlr_seat_pointer_notify_button(server->seat, event->time_msec, event->button, event->state);
@@ -385,6 +481,9 @@ static void server_cursor_button(struct wl_listener *listener, void *data)
 static void server_cursor_axis(struct wl_listener *listener, void *data)
 {
 	struct server *server = wl_container_of(listener, server, cursor_axis);
+	if (!server->input_enabled) {
+		return; // before `ready` the pointer does nothing
+	}
 	const struct wlr_pointer_axis_event *event = data;
 	wlr_seat_pointer_notify_axis(server->seat, event->time_msec, event->orientation,
 		event->delta, event->delta_discrete, event->source, event->relative_direction);
@@ -393,6 +492,9 @@ static void server_cursor_axis(struct wl_listener *listener, void *data)
 static void server_cursor_frame(struct wl_listener *listener, void *)
 {
 	struct server *server = wl_container_of(listener, server, cursor_frame);
+	if (!server->input_enabled) {
+		return; // before `ready` the pointer does nothing
+	}
 	wlr_seat_pointer_notify_frame(server->seat);
 }
 

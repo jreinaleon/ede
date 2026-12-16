@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// ede-compositor 8.1.1: windows, focus, move/resize, console switch and exit,
-// with only the safeguards (docs/08-compositor.md). Derived from tinywl (wlroots, CC0).
+// ede-compositor 8.1.2: windows, focus, move/resize, console switch and exit, the IPC and
+// the startup with the applier (docs/08-compositor.md). Derived from tinywl (wlroots, CC0).
 
 #include <errno.h>
 #include <limits.h>
@@ -18,21 +18,42 @@
 #include <wlr/types/wlr_xdg_output_v1.h>
 #include <wlr/util/log.h>
 
+#include "config.h"
+#include "ipc.h"
 #include "server.h"
+#include "spawn.h"
 
 struct options {
 	bool init_only;
 	bool debug;
 	bool test_protocols;
 	int timeout_s; // 0: none
+	const char *applier; // program that sends the configuration and `ready`, nullptr if none
+	int ready_timeout_s;
 	char **command; // program to start once the socket exists, nullptr if none
 };
+
+// Safeguard: how long to wait for `ready` before going on with the safeguards.
+static constexpr int SAFE_READY_TIMEOUT_S = 5;
 
 static void usage(const char *program)
 {
 	fprintf(stderr,
-		"usage: %s [--init-only] [--debug] [--test-protocols] [--timeout SECONDS] [-- PROGRAM [ARGS...]]\n",
+		"usage: %s [--init-only] [--debug] [--test-protocols] [--timeout SECONDS]\n"
+		"          [--applier PROGRAM] [--ready-timeout SECONDS] [-- PROGRAM [ARGS...]]\n",
 		program);
+}
+
+static bool parse_seconds(const char *text, int max, int *out)
+{
+	char *end = nullptr;
+	errno = 0;
+	long value = strtol(text, &end, 10);
+	if (errno != 0 || end == text || *end != '\0' || value < 1 || value > max) {
+		return false;
+	}
+	*out = (int)value;
+	return true;
 }
 
 static bool parse_args(int argc, char **argv, struct options *options)
@@ -45,16 +66,20 @@ static bool parse_args(int argc, char **argv, struct options *options)
 		} else if (strcmp(argv[i], "--test-protocols") == 0) {
 			options->test_protocols = true;
 		} else if (strcmp(argv[i], "--timeout") == 0) {
+			i++;
+			if (i >= argc || !parse_seconds(argv[i], 86400, &options->timeout_s)) {
+				return false;
+			}
+		} else if (strcmp(argv[i], "--ready-timeout") == 0) {
+			i++;
+			if (i >= argc || !parse_seconds(argv[i], 60, &options->ready_timeout_s)) {
+				return false;
+			}
+		} else if (strcmp(argv[i], "--applier") == 0) {
 			if (++i >= argc) {
 				return false;
 			}
-			char *end = nullptr;
-			errno = 0;
-			long value = strtol(argv[i], &end, 10);
-			if (errno != 0 || end == argv[i] || *end != '\0' || value < 1 || value > 86400) {
-				return false;
-			}
-			options->timeout_s = (int)value;
+			options->applier = argv[i];
 		} else if (strcmp(argv[i], "--") == 0) {
 			if (i + 1 >= argc) {
 				return false;
@@ -92,29 +117,39 @@ static int on_timeout(void *data)
 	return 0;
 }
 
-// No shell: the program and its arguments go straight to execvp.
-static void spawn(char **command)
+static int on_ready_timeout(void *data)
 {
-	pid_t pid = fork();
-	if (pid < 0) {
-		wlr_log_errno(WLR_ERROR, "fork");
+	struct server *server = data;
+	if (!server->started) {
+		wlr_log(WLR_ERROR, "no `ready` in time: going on with the safeguards");
+		startup_ready(server);
+	}
+	return 0;
+}
+
+void startup_ready(struct server *server)
+{
+	if (server->started) {
 		return;
 	}
-	if (pid == 0) {
-		// The event loop blocks signals for signalfd; the program must not inherit that.
-		sigset_t set;
-		sigemptyset(&set);
-		sigprocmask(SIG_SETMASK, &set, nullptr);
-		// argv is the operator's own command line, not remote input.
-		execvp(command[0], command); // NOLINT(clang-analyzer-optin.taint.GenericTaint)
-		perror(command[0]);
-		_exit(127);
+	server->started = true;
+	server->input_enabled = true;
+	if (server->ready_timer != nullptr) {
+		wl_event_source_timer_update(server->ready_timer, 0); // disarm
+	}
+	wlr_log(WLR_INFO, "input on");
+	if (server->desktop_command != nullptr) {
+		spawn_argv(server->desktop_command);
 	}
 }
 
 static bool add_source(struct server *server, struct wl_event_source *source)
 {
 	if (source == nullptr) {
+		return false;
+	}
+	if (server->n_sources >= (int)(sizeof(server->sources) / sizeof(server->sources[0]))) {
+		wl_event_source_remove(source);
 		return false;
 	}
 	server->sources[server->n_sources++] = source;
@@ -128,6 +163,7 @@ static void server_finish(struct server *server)
 		wl_event_source_remove(server->sources[i]);
 	}
 	server->n_sources = 0;
+	ipc_finish(server);
 	if (server->display != nullptr) {
 		wl_display_destroy_clients(server->display);
 	}
@@ -214,6 +250,7 @@ static bool server_init(struct server *server)
 		return false;
 	}
 
+	config_init(server);
 	return output_init(server) && view_init(server) && input_init(server);
 }
 
@@ -264,8 +301,26 @@ int main(int argc, char **argv)
 				goto out;
 			}
 		}
-		if (options.command != nullptr) {
-			spawn(options.command);
+		server.desktop_command = options.command;
+		// Without the IPC socket or an applier there is nothing to wait for.
+		bool have_ipc = ipc_init(&server, socket);
+		if (!have_ipc) {
+			wlr_log(WLR_ERROR, "no IPC: going on with the safeguards");
+		}
+		if (have_ipc && options.applier != nullptr) {
+			int wait_s = options.ready_timeout_s > 0 ? options.ready_timeout_s : SAFE_READY_TIMEOUT_S;
+			server.ready_timer = wl_event_loop_add_timer(loop, on_ready_timeout, &server);
+			if (!add_source(&server, server.ready_timer) ||
+			    wl_event_source_timer_update(server.ready_timer, wait_s * 1000) != 0) {
+				wlr_log(WLR_ERROR, "cannot arm the wait for ready");
+				goto out;
+			}
+			char *applier_argv[] = {(char *)options.applier, nullptr};
+			if (!spawn_argv(applier_argv)) {
+				wlr_log(WLR_ERROR, "cannot start the applier: waiting for the timeout");
+			}
+		} else {
+			startup_ready(&server);
 		}
 		wl_display_run(server.display);
 	}

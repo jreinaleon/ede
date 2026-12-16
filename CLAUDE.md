@@ -5,19 +5,28 @@ The EDE Wayland compositor on top of wlroots 0.20, written in **C23** (GPL-2+). 
 ## Status
 
 - **8.1.0** (merged): backend, renderer, allocator and scene open; CI.
-- **8.1.1** (branch `claude/8.1.1`): `tinywl` rewritten in C23: xdg-shell windows and popups, click focus (focus goes to the next window when one closes), move and resize, console switch and exit, headless and nested. Only safeguards, nothing configurable. Tested on the real screen of the VM `ede-sid` (2026-12-16): cursor, typing in foot, move by dragging the title bar, console switch (Ctrl+Alt+F1 out, kernel Alt+F2 back) and exit with Ctrl+Alt+Backspace work. Alt+drag could not be tested (the host keeps it). `Failed to disable CRTC` appears in the log on each console switch (vmwgfx): harmless so far, to watch on real hardware. Next: 8.1.2 (SQLite layer in `ede-core`, IPC, startup with `ready`).
+- **8.1.1** (merged): `tinywl` rewritten in C23: xdg-shell windows and popups, click focus (focus goes to the next window when one closes), move and resize, console switch and exit, headless and nested. Only safeguards, nothing configurable. Tested on the real screen of the VM `ede-sid` (2026-12-16): cursor, typing in foot, move by dragging the title bar, console switch (Ctrl+Alt+F1 out, kernel Alt+F2 back) and exit with Ctrl+Alt+Backspace work. Alt+drag could not be tested (the host keeps it). `Failed to disable CRTC` appears in the log on each console switch (vmwgfx): harmless so far, to watch on real hardware. 
+- **8.1.2** (branch `claude/8.1.2`, in progress; decisions in section 12 of `ede/docs/08-compositor.md`): IPC socket, parser with fuzz smoke test, configurable keyboard settings and bindings, startup with `ready`. The SQLite layer (`edelib::Db`) and the applier are in `ede-core`. Not yet: the applier (`ede-compositor-apply`), the test on the real screen.
 
-Files: `src/main.c` (options, startup, teardown), `src/output.c`, `src/view.c` (windows), `src/input.c` (keyboard, pointer, cursor, seat, safeguard keys), `src/server.h`.
+Files: `src/main.c` (options, startup, teardown), `src/output.c`, `src/view.c` (windows), `src/input.c` (keyboard, pointer, cursor, seat, safeguard keys, running bindings), `src/ipc.c` (socket in the event loop), `src/ipc_parse.c` (line framing, command parser, `exec` word splitter: pure C, fuzzed), `src/config.c` (`set`, `bind`, `unbind`, key combinations, keymap), `src/spawn.c`, `src/server.h`.
 
-### Safeguards (hard-coded on purpose, until 8.1.2 brings the configuration)
+### Safeguards (hard-coded on purpose; they work with no configuration and are not replaced by it)
 
-- `Ctrl+Alt+F1..F12`: switch console (real session only; pressed once, never repeated). `Ctrl+Alt+Backspace`: leave. A key the compositor consumed does not send its release to the client.
-- `Alt` + left button drag: move the window; `Alt` + right button drag: resize from the nearest corner.
-- Basic keymap (`XKB_DEFAULT_*` or `us`), repeat 25/600, cursor 24 px, preferred mode of each output.
+- `Ctrl+Alt+Shift+F1..F12`: switch console (real session only; pressed once, never repeated). `Ctrl+Alt+Shift+Backspace`: leave. They carry Shift so they do not clash with a host that keeps Ctrl+Alt+Fn. A key the compositor consumed does not send its release to the client.
+- `Super` + left button drag: move the window; `Super` + right button drag: resize from the nearest corner.
+- Basic keymap (`XKB_DEFAULT_*` or `us`), repeat 25/600, cursor 24 px, preferred mode of each output, wait for `ready` 5 s.
 
 ### Command line
 
-`ede-compositor [--init-only] [--debug] [--test-protocols] [--timeout SECONDS] [-- PROGRAM [ARGS...]]`. The program after `--` is started with `execvp` (no shell) once the socket exists, with `WAYLAND_DISPLAY` set. `--timeout` ends the session by itself. `--test-protocols` enables virtual-keyboard, virtual-pointer, screencopy and xdg-output (what `vinput` and `grim` need); **without it no client can inject input or take screenshots**.
+`ede-compositor [--init-only] [--debug] [--test-protocols] [--timeout SECONDS] [--applier PROGRAM] [--ready-timeout SECONDS] [-- PROGRAM [ARGS...]]`. The program after `--` (the desktop) is started with `execvp` (no shell) when the input turns on, with `WAYLAND_DISPLAY` set. With `--applier` the compositor starts without input (black screen, nothing reaches the clients; the safeguard keys work), runs the applier and waits for `ready` (or `--ready-timeout`, default 5 s: then it goes on with the safeguards); without it, or if the IPC socket cannot be made, input turns on at once. `--timeout` ends the session by itself. `--test-protocols` enables virtual-keyboard, virtual-pointer, screencopy and xdg-output (what `vinput` and `grim` need); **without it no client can inject input or take screenshots**.
+
+### IPC (`ipc.c`, `ipc_parse.c`, `config.c`)
+
+Socket `$XDG_RUNTIME_DIR/ede-compositor-$WAYLAND_DISPLAY.sock`, mode 0600, same user only (`SO_PEERCRED`), at most 8 clients, lines of at most 1024 bytes (longer ones are dropped whole and answered `error line too long`). One reply per line: `ok` or `error REASON`. Commands:
+
+- `set KEY [VALUE]`: `keyboard.layout`, `keyboard.variant`, `keyboard.options`, `keyboard.repeat_rate` (0-200), `keyboard.repeat_delay` (1-10000). Any other key is `error unknown key`. If the keymap does not compile the previous one stays (the value is kept: a layout and its variant arrive one by one, so the applier must tolerate that error on the first of them).
+- `bind COMBO ACTION [ARG]` / `unbind COMBO`: COMBO is modifiers (`Ctrl`, `Alt`, `Shift`, `Super`) and a keysym name or `Button1`/`2`/`3`/`8`/`9`, joined by `+`. Actions: `switch-vt N`, `exit`, `exec LINE` (words split by spaces, `"..."`/`'...'` group, no shell and no expansions) for keys; `move-window`, `resize-window` for buttons. Same combo replaces; at most 128 bindings.
+- `ready`: turn the input on and start the desktop (twice is harmless). `exit`.
 
 ### Reference code
 
@@ -45,7 +54,7 @@ Options: `EDE_WERROR`, `EDE_SANITIZE` (ASan + UBSan), `EDE_ANALYZER` (`gcc -fana
 
 ## Tests
 
-- `ctest`: `init-only` (backend, renderer and scene) and `headless-foot` (`tests/headless.sh`: foot is mapped and drawn, screenshot with `grim`, clean exit on SIGTERM; skipped if `foot`, `grim` or `python3` is missing). Both also under ASan/UBSan.
+- `ctest`: `ipc-parse` (parser unit tests and a fuzz smoke test with a fixed seed, no wlroots), `ipc` (a client sends good and bad commands and checks each reply), `startup` (desktop after `ready`, after the timeout, and with no applier), `init-only` (backend, renderer and scene) and `headless-foot` (`tests/headless.sh`: foot is mapped and drawn, screenshot with `grim`, clean exit on SIGTERM; skipped if `foot`, `grim` or `python3` is missing). All also under ASan/UBSan. libFuzzer target of the parser: `-DEDE_FUZZ=ON` with clang and its fuzzer runtime (not in the VM `ede-sid`: untested).
 - By hand with `vinput` (`ede/tools/cloud/vinput.c`, no modifiers): dragging the title bar of a foot window moves it (checked 2026-12-16); two windows, closing one, no errors from ASan/UBSan.
 - **Real screen (VM `ede-sid`), 2026-12-16:** with `WLR_RENDERER=pixman` the compositor starts on the DRM backend (`vmwgfx`, 1280x800), maps a foot window and shows no errors. **Still to check by hand:** cursor, typing, Alt+drag, console switch and exit by keyboard. The VM has no 3D, so without `WLR_RENDERER=pixman` it fails at once (no GLES2 or Vulkan); the error only goes to the log.
   - Launch from SSH, on a free console (tty8; tty2 has a getty and a second session there fails with `VirtualTerminalAlreadyTaken`): `sudo chvt 8 && sudo systemd-run --collect -p User=jose -p PAMName=login -p TTYPath=/dev/tty8 -p StandardInput=tty-force -p StandardError=file:/home/jose/compositor.log -p Environment=WLR_RENDERER=pixman -p WorkingDirectory=$PWD $PWD/build/ede-compositor --timeout 600 -- foot`.
