@@ -8,6 +8,16 @@ INSERT INTO settings (key, value) VALUES
     ('keyboard.options',      ''),
     ('keyboard.repeat_rate',  '25'),
     ('keyboard.repeat_delay', '600'),
+    -- window frames drawn by the compositor and where windows open (colours are #rrggbb)
+    ('decoration.title_height', '24'),
+    ('decoration.border_width', '4'),
+    ('decoration.font',         'sans:size=10'),
+    ('decoration.active_bg',    '#2f5d8a'),
+    ('decoration.active_fg',    '#ffffff'),
+    ('decoration.inactive_bg',  '#4a4a4a'),
+    ('decoration.inactive_fg',  '#c0c0c0'),
+    ('window.placement',        'cascade'),
+    ('window.double_click_ms',  '400'),
     ('desktop.color',         '1866896640'),
     ('desktop.wallpaper_use', '1'),
     -- a name without a directory is looked up in the wallpapers of the data directories
@@ -39,5 +49,9 @@ INSERT INTO bindings (combo, action, arg) VALUES
     ('Ctrl+Alt+F11', 'switch-vt', '11'),
     ('Ctrl+Alt+F12', 'switch-vt', '12'),
     ('Ctrl+Alt+BackSpace', 'exit', ''),
+    ('Alt+F4',  'close-window',    ''),
+    ('Alt+F10', 'maximize-window', ''),
+    ('Alt+F9',  'minimize-window', ''),
+    ('Alt+Shift+F9', 'restore-window', ''),
     ('Alt+Button1', 'move-window', ''),
     ('Alt+Button3', 'resize-window', '');

@@ -136,8 +136,9 @@ int main(int argc, char** argv)
 	} else {
 		// The keyboard layout, variant and options go one by one: the compositor may refuse the
 		// first of a pair that is only valid together, and the last one makes it right.
-		// Settings of the compositor: the keyboard and the outputs (output.NAME.scale).
-		for(const char* prefix : {"keyboard.", "output."}) {
+		// Settings of the compositor: the keyboard, the outputs (output.NAME.scale), the window
+		// frames (decoration.*) and where windows open (window.*).
+		for(const char* prefix : {"keyboard.", "output.", "decoration.", "window."}) {
 			for(const auto& [key, value] : db.list(prefix)) {
 				if(!clean(key) || !clean(value)) {
 					fprintf(stderr, "ede-compositor-apply: '%s' has control characters: skipped\n", key.c_str());
