@@ -2,7 +2,7 @@
 
 Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado punto a punto con Jose el 2026-12-16.
 
-**Estado:** plan revisado y D0–D3 decididas. 8.1.0 hecha y fusionada; 8.1.1 en la rama `claude/8.1.1`, sin probar aún en la pantalla real.
+**Estado:** plan revisado y D0–D3 decididas. 8.1.0 y 8.1.1 hechas y fusionadas; 8.1.2 en la rama `claude/8.1.2` (`ede-core`, `ede-compositor`, `ede`): capa SQLite, IPC, arranque con `ready` y aplicador hechos y probados en headless; falta probarlo en la pantalla real.
 
 ## 1. Principios
 
@@ -150,3 +150,6 @@ Jose dejó a Claude elegir las salvaguardas y fijó el alcance de `ede-core` (na
 - **IPC:** el analizador de líneas es un módulo aparte (`ipc_parse.c`, sin dependencias de wlroots) para poder pasarle un fuzzer de libFuzzer y las pruebas de ASan/UBSan.
 - **CI de `ede-core`:** necesita `libsqlite3-dev` (Debian 13 trae 3.46; basta).
 - **Ramas:** `ede-core` no tiene `next`; `claude/8.1.2` sale de `main` en `ede-core`, `ede` y `ede-compositor`, y se pasará a `next` cuando Jose decida crearla.
+- **Hecho en 8.1.2 (2026-12-16):** `edelib::Db` y `ede-db-build` (`ede-core` 3.2.0); `ede-compositor-apply` (`ede-core`); IPC con analizador aparte y prueba de fuzzing (semilla fija en `ctest`; el objetivo de libFuzzer, `-DEDE_FUZZ=ON`, no se ha podido probar: la VM `ede-sid` no trae el runtime de libFuzzer); órdenes `set` (teclado: disposición, variante, opciones, repetición), `bind`/`unbind` (teclas y botones; acciones `switch-vt`, `exit`, `exec`, `move-window`, `resize-window`) y `ready`; el compositor arranca sin entrada hasta `ready` o hasta `--ready-timeout` (5 s). Las pruebas de `ctest` pasan en Release, con ASan/UBSan, con `gcc -fanalyzer -Werror` y con clang-tidy (que ahora revisa todos los `.c` en la CI).
+- **Una `set` de teclado que no compila** deja el mapa anterior y se queda con el valor: disposición y variante llegan una a una, así que el aplicador tolera el error de la primera de un par que solo vale junto.
+- **Pendiente de 8.1.2:** probarlo en la pantalla real de la VM; que `Db` valide referencias entre la base del paquete y la del usuario al generar el paquete (sección 3); ejecutar `run_tests` de `ede-core` completo (la VM `ede-sid` no tiene la FLTK parcheada).
