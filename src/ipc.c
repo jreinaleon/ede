@@ -93,6 +93,8 @@ static bool on_line(void *user, const char *line, size_t length)
 		wlr_log(WLR_DEBUG, "IPC: %s", reason);
 		reply(client, "error", reason);
 	} else {
+		// The parser refused control bytes, so the line is safe to log.
+		wlr_log(WLR_DEBUG, "IPC: %.*s", (int)length, line);
 		reply(client, "ok", nullptr);
 	}
 	return !client->dead;
