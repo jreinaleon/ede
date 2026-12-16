@@ -12,7 +12,8 @@ Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado pu
 - **Cero duplicidades:** primero el protocolo estándar; IPC propio solo para lo demás.
 - El compositor no lee la base de datos ni ficheros de configuración de EDE.
 - Reimplementación por pasos: las partes de EDE se adaptan cuando llega su turno.
-- C++23, CMake, repo propio `ede-compositor`, GPL-2+.
+- **C23**, CMake, repo propio `ede-compositor`, GPL-2+ (Jose, 2026-12-16). El resto de EDE sigue en C++ porque FLTK es C++.
+- Seguridad al máximo (sección 5.1).
 
 ## 2. Norma para todo EDE: nada configurable en el código
 
@@ -55,7 +56,15 @@ Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado pu
 - **Super** abre el menú de inicio con cualquier foco: el compositor da el teclado al panel y le entrega la tecla (por comprobar con FLTK).
 - Si el programa de bloqueo muere, la pantalla sigue tapada.
 
-Notas técnicas: aislar en C17 las cabeceras de wlroots que no son C++ válido (visto en 0.17); listeners con una clase RAII; partir de `tinywl` (CC0) y usar `dwl` (GPL-3) solo como lectura.
+Notas técnicas: en C no hace falta puente para las cabeceras de wlroots; cada `wl_listener` se da de baja explícitamente en la función que destruye su objeto; partir de `tinywl` (CC0) y usar `dwl` (GPL-3) solo como lectura.
+
+### 5.1 Seguridad (propuesta de medidas; se comprueban en 8.1.0 con GCC y wlroots 0.20)
+
+- Avisos: `-Wall -Wextra -Wshadow -Wconversion -Wformat=2 -Wstrict-prototypes`; `-Werror` en CI.
+- Análisis: `gcc -fanalyzer` y `clang-tidy` en CI.
+- Endurecimiento: `_FORTIFY_SOURCE=3`, `-fstack-protector-strong`, `-fstack-clash-protection`, `-fcf-protection` (amd64), `-ftrivial-auto-var-init=zero`, PIE y RELRO completo.
+- Pruebas: ASan y UBSan en todas las fases; fuzzing del analizador de órdenes del IPC.
+- Código: toda reserva y toda llamada del sistema se comprueban; cadenas siempre con longitud; lo que llega por el socket es no fiable.
 
 ## 6. IPC
 
@@ -85,7 +94,7 @@ Cada fase termina cuando cumple su criterio, en la VM sid y sin errores de ASan/
 
 | Punto | Contenido | Criterio de terminado |
 |---|---|---|
-| **8.1.0** | Repo, VM sid, wlroots 0.20, puente C17, CMake y CI | un binario C++23 abre backend, renderer y escena |
+| **8.1.0** | Repo, VM sid, wlroots 0.20, CMake, medidas de seguridad y CI | un binario C23 abre backend, renderer y escena |
 | **8.1.1** | `tinywl` reescrito: ventanas, foco, mover, redimensionar, VT, salida; anidado y headless; solo salvaguardas | `foot` se usa en sesión real y anidada |
 | **8.1.2** | Capa SQLite en `ede-core`, IPC, arranque con `ready`, aplicador | atajos y teclado salen de la base de datos |
 | **8.1.3** | Varias salidas, hotplug, escala, layer-shell, popups; migrar panel y escritorio | el escritorio EDE funciona sobre el compositor; 100 ciclos de salidas sin fallos |
