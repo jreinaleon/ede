@@ -36,9 +36,9 @@ Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado pu
 
 ## 4. Plataforma y forma de trabajo
 
-- **wlroots 0.20 propia**, versión fijada (¿repo `ede-wlroots`, como `ede-fltk`?). Se sube cuando convenga, sin quedarse más de una versión atrás.
+- **wlroots 0.20, la de la distribución.** Solo se trabaja en distribuciones que la traigan; no se compila una copia propia. Debian 13 queda fuera del plan.
 - Desarrollo en una VM con **sid**, por SSH desde la aplicación de escritorio de Claude.
-- Al acabar 8.1.2, prueba de compilación en Debian 13 (y después en Mint 27) con la wlroots propia enlazada dentro. Si se complica, Debian 13 sigue con labwc. En Debian 13 `wayland`, `wayland-protocols` y `xkbcommon` suficientes están en backports; `libdrm` (≥ 2.4.129, trae 2.4.124) y `pixman` (≥ 0.46, trae 0.44) habría que compilarlas; sin probar. Las bibliotecas privadas, solo por RPATH (no `LD_LIBRARY_PATH`).
+- Las bibliotecas privadas de EDE (la FLTK parcheada), solo por RPATH (no `LD_LIBRARY_PATH`).
 - **El trabajo nuevo va en una rama `next`** de cada repo; `main` queda como está hasta completar la reimplementación, y sus arreglos se pasan a `next`.
 
 ## 5. Compositor
@@ -109,4 +109,4 @@ Por encajar en las fases: la capa SQLite de `ede-core` y la migración de cada p
 | D0 | ¿Se sustituye labwc? | pendiente |
 | D1 | Configuración | SQLite (sección 3) |
 | D2 | Texto de los títulos | fcft y pixman |
-| D3 | ¿Compositor propio en Debian 13? | según la prueba tras 8.1.2 |
+| D3 | ¿Compositor propio en Debian 13? | no: fuera del plan |
