@@ -35,6 +35,7 @@ Valen para todos los repositorios. Cada repo tiene su `CLAUDE.md` con lo especí
 - Licencias: edelib LGPL-2+, resto GPL-2+.
 
 - **Nada configurable en el código** (Jose, 2026-12-16): valores, teclas y textos van fuera; en el código solo salvaguardas. Configuración y textos en SQLite, detalle en `08-compositor.md` (secciones 2 y 3).
+- **Seguridad al máximo** (Jose, 2026-12-16): compositor en C23 y el resto en C++23; en ambos, avisos estrictos, análisis estático, binarios endurecidos, ASan/UBSan y comprobación de toda entrada. Medidas en `08-compositor.md` (5.1).
 
 ## 6. Commits
 - Pequeños y por tema; el cuerpo explica qué fallaba, por qué y cómo se probó. Identidad `Jose Reina Leon <jreinaleon@gmail.com>`; líneas de atribución de la sesión al final.

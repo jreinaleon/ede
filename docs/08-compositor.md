@@ -58,7 +58,7 @@ Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado pu
 
 Notas técnicas: en C no hace falta puente para las cabeceras de wlroots; cada `wl_listener` se da de baja explícitamente en la función que destruye su objeto; partir de `tinywl` (CC0) y usar `dwl` (GPL-3) solo como lectura.
 
-### 5.1 Seguridad (propuesta de medidas; se comprueban en 8.1.0 con GCC y wlroots 0.20)
+### 5.1 Seguridad (valen también para el C++ del resto de EDE; se comprueban en 8.1.0 con GCC y wlroots 0.20)
 
 - Avisos: `-Wall -Wextra -Wshadow -Wconversion -Wformat=2 -Wstrict-prototypes`; `-Werror` en CI.
 - Análisis: `gcc -fanalyzer` y `clang-tidy` en CI.
