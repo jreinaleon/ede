@@ -88,10 +88,8 @@ install(TARGETS ede-compositor RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # --- Tests ---
 enable_testing()
-# Headless smoke test: backend, renderer, allocator and scene come up and go down.
-add_test(NAME init-only COMMAND ede-compositor --init-only)
-set_tests_properties(init-only PROPERTIES
-  ENVIRONMENT "WLR_BACKENDS=headless;WLR_RENDERER=pixman")
+# Backend, renderer, allocator and scene come up and go down (headless).
+add_test(NAME init-only COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/init-only.sh $<TARGET_FILE:ede-compositor>)
 
 # Headless: a real client (foot) is mapped and drawn, screenshot with grim.
 add_test(NAME headless-foot COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/headless.sh $<TARGET_FILE:ede-compositor>)
