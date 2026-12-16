@@ -2,7 +2,7 @@
 
 Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado punto a punto con Jose el 2026-12-16.
 
-**Estado:** plan revisado y D0–D3 decididas. 8.1.0 hecha (2026-12-16, rama `claude/8.1.0`).
+**Estado:** plan revisado y D0–D3 decididas. 8.1.0 hecha y fusionada; 8.1.1 en la rama `claude/8.1.1`, sin probar aún en la pantalla real.
 
 ## 1. Principios
 
@@ -119,3 +119,17 @@ El resto de programas se migran a SQLite según se vayan necesitando.
 | D1 | Configuración | SQLite (sección 3) |
 | D2 | Texto de los títulos | fcft y pixman |
 | D3 | ¿Compositor propio en Debian 13? | no: fuera del plan |
+
+## 11. Decisiones técnicas de 8.1.1 (2026-12-16)
+
+Tomadas por Claude sin contradecir este plan (norma de Jose: lo técnico lo decide Claude y se anota aquí). Detalle del código en el `CLAUDE.md` de `ede-compositor`.
+
+- **Código:** `main.c`, `output.c`, `view.c`, `input.c` y `server.h`. Base: `tinywl` (CC0). **dwl (GPL-3) solo se lee** para el comportamiento, sin copiar código; de ahí: la liberación de una tecla que consumió el compositor no llega al cliente, los atajos del compositor no se repiten (una tecla de cambio de consola mantenida devolvía la pantalla) y el foco pasa a otra ventana al cerrarse la que lo tenía.
+- **Salvaguardas fijas** (hasta que 8.1.2 traiga la configuración): Ctrl+Alt+F1–F12 cambian de consola, Ctrl+Alt+Retroceso sale, Alt+arrastrar con el botón izquierdo mueve y con el derecho redimensiona (no hay otra forma de manejar ventanas hasta las decoraciones de 8.1.4); teclado básico, repetición 25/600, cursor de 24 px y modo preferido de cada salida.
+- **Línea de órdenes** (no cuenta como configurable: es de quien lo lanza): `--init-only`, `--debug`, `--timeout S`, `--test-protocols` y `-- PROGRAMA [ARGS]` (`execvp`, sin shell).
+- **Protocolos de prueba solo con `--test-protocols`:** virtual-keyboard, virtual-pointer y screencopy (como en la sección 7) y **xdg-output, adelantado desde 8.1.3** porque `grim` sin él ve una pantalla de 0×0. Sin la opción, ningún cliente puede inyectar entrada ni capturar la pantalla.
+- **Mover y redimensionar a petición del cliente:** exige el serial del clic que recibió y que tenga el puntero; no se comprueba la superficie de origen porque la barra de título dibujada por el cliente es una subsuperficie.
+- **Popups** sin padre xdg: rechazados (las capas llegan en 8.1.3).
+- **clang-tidy:** se desactiva `bugprone-signed-bitwise` (las banderas de wlroots son enums con signo) y, antes, `clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling` (marca todo `fprintf`). Las medidas de 5.1 siguen todas activas.
+- **Pruebas:** `ctest` con `init-only` y `headless-foot` (foot real, captura con `grim`, salida limpia), también con ASan/UBSan, y la CI las ejecuta. Probar la entrada con `vinput` (sin modificadores) mueve una ventana arrastrando su barra de título; los atajos con Ctrl/Alt solo se pueden probar a mano en la VM.
+- **VM:** tema de cursores `adwaita-icon-theme` instalado; sin él no se ve el cursor.
