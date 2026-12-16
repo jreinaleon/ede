@@ -334,7 +334,7 @@ void load_settings(void) {
 	std::string wpath = db.get("desktop.wallpaper", "");
 	/* a bare name is one of the installed wallpapers */
 	if(!wpath.empty() && wpath[0] != '/')
-		wpath = edelib::Resource::find_data(("wallpapers/" + wpath).c_str());
+		wpath = edelib::Resource::find_data(("wallpapers/" + wpath).c_str(), edelib::RES_USER_FIRST, nullptr);
 	bool wpath_found = !wpath.empty();
 
 	int i_background_color = (int)db.get_long("icons.label_background", 0);
