@@ -5,7 +5,7 @@ The EDE Wayland compositor on top of wlroots 0.20, written in **C23** (GPL-2+). 
 ## Status
 
 - **8.1.0** (merged): backend, renderer, allocator and scene open; CI.
-- **8.1.1** (branch `claude/8.1.1`): `tinywl` rewritten in C23: xdg-shell windows and popups, click focus (focus goes to the next window when one closes), move and resize, console switch and exit, headless and nested. Only safeguards, nothing configurable. Not yet tested on the real screen (see below). Next: 8.1.2 (SQLite layer in `ede-core`, IPC, startup with `ready`).
+- **8.1.1** (branch `claude/8.1.1`): `tinywl` rewritten in C23: xdg-shell windows and popups, click focus (focus goes to the next window when one closes), move and resize, console switch and exit, headless and nested. Only safeguards, nothing configurable. Tested on the real screen of the VM `ede-sid` (2026-12-16): cursor, typing in foot, move by dragging the title bar, console switch (Ctrl+Alt+F1 out, kernel Alt+F2 back) and exit with Ctrl+Alt+Backspace work. Alt+drag could not be tested (the host keeps it). `Failed to disable CRTC` appears in the log on each console switch (vmwgfx): harmless so far, to watch on real hardware. Next: 8.1.2 (SQLite layer in `ede-core`, IPC, startup with `ready`).
 
 Files: `src/main.c` (options, startup, teardown), `src/output.c`, `src/view.c` (windows), `src/input.c` (keyboard, pointer, cursor, seat, safeguard keys), `src/server.h`.
 
