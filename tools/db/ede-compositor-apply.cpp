@@ -139,7 +139,8 @@ int main(int argc, char** argv)
 		// The keyboard layout, variant and options go one by one: the compositor may refuse the
 		// first of a pair that is only valid together, and the last one makes it right.
 		// Settings of the compositor: the keyboard, the outputs (output.NAME.scale), the window
-		// frames (decoration.*) and where windows open (window.*).
+		// frames (decoration.*), where windows open (window.*), mice and touchpads (pointer.*, touchpad.*)
+		// and the cursor (cursor.*).
 		// Layout, variant and options have no package default: without the user's own value the
 		// keyboard of the system (/etc/default/keyboard) is used, so a Spanish system types Spanish.
 		edelib::SystemKeyboard system = edelib::system_keyboard();
@@ -152,7 +153,7 @@ int main(int argc, char** argv)
 			if(!have && !system_value.empty())
 				keyboard.emplace_back(key, system_value);
 		}
-		for(const char* prefix : {"keyboard.", "output.", "decoration.", "window."}) {
+		for(const char* prefix : {"keyboard.", "pointer.", "touchpad.", "cursor.", "output.", "decoration.", "window."}) {
 			auto items = std::string_view(prefix) == "keyboard." ? keyboard : db.list(prefix);
 			for(const auto& [key, value] : items) {
 				if(!clean(key) || !clean(value)) {

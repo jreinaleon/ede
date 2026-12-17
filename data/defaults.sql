@@ -7,6 +7,14 @@ INSERT INTO settings (key, value) VALUES
     -- user's own value the system keyboard is used (edelib/CompositorSession.h)
     ('keyboard.repeat_rate',  '25'),
     ('keyboard.repeat_delay', '600'),
+    -- mice, touchpads and the cursor (a setting that is not here is left to libinput)
+    ('pointer.natural_scroll',  '0'),
+    ('pointer.accel_profile',   'adaptive'),
+    ('touchpad.tap',            '1'),
+    ('touchpad.natural_scroll', '0'),
+    ('touchpad.disable_while_typing', '1'),
+    ('cursor.theme',            ''),
+    ('cursor.size',             '24'),
     -- window frames drawn by the compositor and where windows open (colours are #rrggbb)
     ('decoration.title_height', '24'),
     ('decoration.border_width', '4'),
@@ -49,6 +57,7 @@ INSERT INTO bindings (combo, action, arg) VALUES
     ('Ctrl+Alt+F11', 'switch-vt', '11'),
     ('Ctrl+Alt+F12', 'switch-vt', '12'),
     ('Ctrl+Alt+BackSpace', 'exit', ''),
+    ('Super+L', 'exec', 'ede-screen-lock'),
     ('Alt+F4',  'close-window',    ''),
     ('Alt+F10', 'maximize-window', ''),
     ('Alt+F9',  'minimize-window', ''),
