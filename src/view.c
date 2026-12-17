@@ -198,6 +198,9 @@ static void fit_to_area(struct toplevel *toplevel)
 	if (width <= 0 || height <= 0) {
 		return;
 	}
+	wlr_log(WLR_DEBUG, "fit %s: client at %d,%d size %dx%d (area %d,%d %dx%d)",
+		toplevel->fullscreen ? "fullscreen" : "maximized", area.x + in.left, area.y + in.top,
+		width, height, area.x, area.y, area.width, area.height);
 	wlr_scene_node_set_position(&toplevel->scene_tree->node, area.x + in.left, area.y + in.top);
 	ask_size(toplevel, width, height);
 }
@@ -208,6 +211,8 @@ static void leave_special_state(struct toplevel *toplevel)
 		fit_to_area(toplevel);
 		return;
 	}
+	wlr_log(WLR_DEBUG, "restore: client at %d,%d size %dx%d", toplevel->saved.x, toplevel->saved.y,
+		toplevel->saved.width, toplevel->saved.height);
 	wlr_scene_node_set_position(&toplevel->scene_tree->node, toplevel->saved.x, toplevel->saved.y);
 	ask_size(toplevel, toplevel->saved.width, toplevel->saved.height);
 }
@@ -223,6 +228,8 @@ void view_set_maximized(struct toplevel *toplevel, bool maximized)
 	}
 	if (maximized && !toplevel->fullscreen) {
 		toplevel->saved = view_client_box(toplevel);
+		wlr_log(WLR_DEBUG, "maximize: saved %d,%d %dx%d", toplevel->saved.x, toplevel->saved.y,
+			toplevel->saved.width, toplevel->saved.height);
 	}
 	toplevel->maximized = maximized;
 	wlr_xdg_toplevel_set_maximized(toplevel->xdg_toplevel, maximized);
@@ -247,7 +254,11 @@ void view_set_fullscreen(struct toplevel *toplevel, bool fullscreen)
 	struct server *server = toplevel->server;
 	if (fullscreen && !toplevel->maximized) {
 		toplevel->saved = view_client_box(toplevel);
+		wlr_log(WLR_DEBUG, "fullscreen: saved %d,%d %dx%d", toplevel->saved.x, toplevel->saved.y,
+			toplevel->saved.width, toplevel->saved.height);
 	}
+	wlr_log(WLR_DEBUG, "set fullscreen %d (maximized %d, mapped %d)", fullscreen, toplevel->maximized,
+		toplevel->mapped);
 	toplevel->fullscreen = fullscreen;
 	wlr_xdg_toplevel_set_fullscreen(toplevel->xdg_toplevel, fullscreen);
 	if (!toplevel->mapped) {
