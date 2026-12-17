@@ -32,5 +32,5 @@ cmake --build build && cmake --install build
 
 ## Rules
 
-- Comments and commit messages in English. Wayland only. Minimum platform: Debian 13.
+- Comments and commit messages in English. Wayland only. Platform: Debian sid.
 - Update this file in the same commit when the state or the pending list changes.
