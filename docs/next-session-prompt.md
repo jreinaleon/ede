@@ -1,32 +1,29 @@
-# Prompt for the next session (written 2026-12-17, end of the 8.1.6 session)
+# Prompt for the next session (written 2026-12-17, end of the 8.1.7 session)
 
-Paste the block below as the first message of the new chat.
+Paste this into a new chat. Talk to Jose in Spanish; everything that goes to GitHub is in English.
 
-```
-Buenas. Sigue con el punto 8.1.7 del proyecto EDE (compositor propio): paridad y entrega.
+---
 
-Empieza leyendo, según el CLAUDE.md de ~/ede-work/repos/ede: docs/00-directrices.md, docs/STATUS.md, docs/01-repositorios.md y el CLAUDE.md de ede-compositor. Después las secciones 8, 9 y 17 de docs/08-compositor.md.
+Hi. Continue the EDE project (own compositor), after 8.1.7.
 
-Estado (2026-12-17):
-- Fases 8.1.0 a 8.1.6 fusionadas en main (ede-compositor, ede, ede-core, ede-dialog) y subidas a origin. 8.1.0 a 8.1.5 están aceptadas en la pantalla real de la VM ede-sid. 8.1.6 (portapapeles, selección primaria, viewporter, cursor-shape, xdg-activation, escala fraccionaria con marcos, idle-notify, idle-inhibit, output-power, session-lock) se fusionó SIN probar en pantalla real, salvo el portapapeles (foot <-> FLTK, bien). Lo pendiente de probar, con comandos exactos, está en la sección Tests de ede-compositor/CLAUDE.md y en docs/STATUS.md, "Next, in order", punto 4.
-- Las ramas viejas claude/layer-invalid-size y claude/8.1.4-debug de ede-compositor parecen sin fusionar pero sus commits ya están en main con otro hash (nada falta); se pueden borrar de origin.
-- ede-dialog: arreglado el cierre con SIGSEGV (ventana 0x0). Falta instalarlo en ~/ede-work/install y comprobar en la VM que, al lanzar desde el menú algo sin ejecutable, sale el aviso.
+Start by reading, as the CLAUDE.md of `~/ede-work/repos/ede` says: `docs/00-directrices.md`, `docs/STATUS.md`, `docs/01-repositorios.md` and the `CLAUDE.md` of `ede-compositor`. Then sections 17 and 18 of `docs/08-compositor.md`.
 
-Qué quiero ahora:
-1. Pregúntame primero qué resultados tengo de la lista de 8.1.6 y arregla en claude/<tema> lo que falle (si algo falla, va antes que 8.1.7).
-2. 8.1.7: propón el orden de subfases y empieza. Criterio (sección 8 de 08-compositor.md): uso diario sin labwc, "ede-session" y edelib::CompositorSession, y el .deb (tools/make-deb.sh, depende de polkitd, FLTK parcheada en /opt/ede/lib). Revisa también la sección 9 (qué cambia al dejar labwc: labwc-tweaks deja de valer, hacen falta diálogos propios para ratón, touchpad, cursor, tema y atajos).
-3. Pendientes que arrastrar: teclado del sistema (06, punto 17: sembrar keyboard.layout desde localectl y que el applet siga lo que usa el compositor), popups del panel relativos al borde, iconos del escritorio que se solapan, atajo para bloquear (ede-screen-lock hoy usa swaylock; ya habla ext-session-lock) y reposo con output-power en lugar de wlopm.
+State (2026-12-17): phases 8.1.0 to 8.1.7 are merged into `main` and pushed in every repo (`ede-compositor`, `ede-core` 3.3, `ede-session`, `ede-screen-lock`, `ede-shutdown`, `ede-keyboard-conf`, `ede-applet-keyboard-layout`, `ede-appearance`, `ede-desktop`, `ede`) and the two new repositories `ede-input-conf` and `ede-shortcuts-conf`; CI is green everywhere. 8.1.0 to 8.1.5 are accepted on the real screen. **8.1.6 and 8.1.7 have not been tried on the real screen**: Jose asked to do all of 8.1.7 first and test afterwards. Everything is installed in `~/ede-work/install` (the session that was running when it was installed still uses the old binaries: restart it).
 
-Decisiones mías que no debes reabrir:
-- NO cambies los atajos por defecto de defaults.sql (Ctrl+Alt+Backspace, Ctrl+Alt+Fn, Ctrl+Alt+Izq/Der, Ctrl+Alt+1..4): chocan con el host, me apaño con el teclado virtual de VirtualBox.
-- El limitador de tamaño al redimensionar (claude/resize-throttle) está descartado para siempre.
-- Botón central y Ctrl+V son selecciones distintas (primaria y portapapeles), como en cualquier Wayland; FLTK no tiene selección primaria en Wayland y no se va a tocar.
+What I want now:
+1. Ask me what results I have from the pending tests: `docs/STATUS.md` ("PENDING TESTS") and the Tests section of `ede-compositor/CLAUDE.md` (8.1.7 items 1 to 15 and the 8.1.6 list). If something fails, fix it on `claude/<topic>` before anything else; tests (ctest, ASan/UBSan, clang-tidy, -fanalyzer) must pass before saying it is done.
+2. When they pass, mark them in the `CLAUDE.md` files ("Pruebas en la VM"), update `STATUS.md`, and close 8.1.7: the criterion of section 8 is "Jose uses it daily". Then propose what comes next (see "Not done, on purpose" in section 18, the `.deb` on a clean sid VM, Xwayland, a polkit agent of our own, restoring default shortcuts, the catalogue of applications in `docs/02-catalogo-aplicaciones.md`).
 
-Cosas aprendidas:
-- La ruta de la base de datos se compila dentro de libedelib a partir de CMAKE_INSTALL_PREFIX (ede-core/CMakeLists.txt): instala ede-core configurando con -DCMAKE_INSTALL_PREFIX=$HOME/ede-work/install; "cmake --install --prefix" NO basta y el panel arranca sin applets.
-- Lanzar en pantalla real: "sudo chvt 1; pkill -TERM ede-compositor", vaciar ~/compositor.log y el comando de lanzamiento de ede-compositor/CLAUDE.md. El log tiene bytes binarios: usa grep -a.
-- Con "exec foot" y systemd-run el directorio de trabajo es ede-compositor: si una aplicación se cierra con SIGSEGV aparece un core.* allí.
-- El test headless 'session' (tests/session.sh + tests/session_client.c) es la base para probar protocolos nuevos; un cliente FLTK se puede escribir en 10 líneas con fltk-config para reproducir problemas de aplicaciones reales.
+Decisions of mine you must not reopen:
+- Do NOT change the default bindings in `defaults.sql` (Ctrl+Alt+Backspace, Ctrl+Alt+Fn, Ctrl+Alt+Left/Right, Ctrl+Alt+1..4): they clash with the host, I use the VirtualBox virtual keyboard.
+- The resize throttle is dropped for good.
+- The middle button and Ctrl+V are different selections (primary and clipboard); FLTK has no primary selection on Wayland and will not be touched.
 
-Cómo trabajar: decide tú lo técnico y documéntalo (sección 18 de 08-compositor.md para 8.1.7); pregúntame solo cambios del plan, cosas irreversibles o pasos manuales. Rama nueva claude/<tema> desde main en cada repo que toques; nunca empujes a main: yo pruebo en la VM y fusiono con --ff-only. Commits con mi identidad (Jose Reina Leon) y tests (ctest, ASan/UBSan, clang-tidy, -fanalyzer) pasando antes de decir que algo está hecho. Conversación en español; todo lo que va a GitHub, en inglés.
-```
+Things learned:
+- The database path is compiled into libedelib from `CMAKE_INSTALL_PREFIX` (ede-core): install ede-core configuring with `-DCMAKE_INSTALL_PREFIX=$HOME/ede-work/install`; `cmake --install --prefix` is not enough.
+- Real screen: `sudo chvt 1; pkill -TERM ede-compositor`, empty `~/compositor.log`, then the launch command of `ede-compositor/CLAUDE.md`, or `startede-compositor` (log in `~/.local/state/ede/compositor.log`). Logs have binary bytes: `grep -a`.
+- Headless tests: `tests/session.sh` and `tests/session_client.c` are the base for new protocols; a headless session with panel, desktop and `vinput` plus `grim` works for screenshots (see `docs/STATUS.md`, "How to resume"). The compositor's `--debug` shows the IPC lines.
+- The `.deb` is built with `tools/make-deb.sh` (a user and mount namespace, no root); the package only was checked unpacked and headless.
+- CI of the component repositories installs its packages from `tools/build-ede.sh --list-deps`; `ede-core` has its own list in `.github/workflows/ci.yml`.
+
+How to work: decide the technical side and document it (section 19 of `08-compositor.md` for the next phase); ask me only about plan changes, irreversible things and manual steps. New branch `claude/<topic>` from `main` in each repo you touch. Pushing to `main`, rerunning CI and deleting branches on GitHub need my explicit OK each time. Commits with my identity (Jose Reina Leon <jreinaleon@gmail.com>); local and GitHub copies must match (no local-only branches).
