@@ -1,6 +1,6 @@
 # ede-keyboard-conf
 
-Distribución de teclado: escribe XKB_DEFAULT_LAYOUT en ~/.config/labwc/environment y reconfigura labwc.
+Distribución de teclado. Con el compositor de EDE guarda `keyboard.layout` en la base de datos y se lo manda al compositor (`edelib::compositor_setting_set`); con labwc escribe XKB_DEFAULT_LAYOUT en ~/.config/labwc/environment y reconfigura labwc.
 
 Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
 Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
@@ -9,7 +9,7 @@ el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
 
 ## Depende de
 
-- ede-core ≥ 3.1 (edelib y reglas CMake; `single_instance()`)
+- ede-core ≥ 3.3 (`CompositorSession.h`; edelib y reglas CMake; `single_instance()`)
 - ede-session
 
 ## Compilar

@@ -11,9 +11,10 @@
  */
 
 /*
- * The keyboard layout belongs to the compositor: the chosen one is written to the labwc
- * environment file (XKB_DEFAULT_LAYOUT) and labwc is asked to reconfigure, which applies
- * it at once. Layouts are listed from the xkeyboard-config rules (evdev.lst).
+ * The keyboard layout belongs to the compositor. With the EDE compositor the chosen layout
+ * is saved in the configuration database (keyboard.layout) and sent to the running compositor;
+ * under labwc it is written to its environment file (XKB_DEFAULT_LAYOUT) and labwc is asked to
+ * reconfigure. Either way it applies at once. Layouts are listed from the xkeyboard-config rules (evdev.lst).
  */
 
 #ifdef HAVE_CONFIG_H
@@ -40,6 +41,7 @@
 #include <edelib/MessageBox.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/LabwcSession.h>
+#include <edelib/CompositorSession.h>
 #include <edelib/SingleInstance.h>
 
 /* they should match names in the keyboard layout applet */
@@ -51,6 +53,8 @@ EDELIB_NS_USING_AS(Window, AppWindow)
 EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(session_keyboard_layout)
+EDELIB_NS_USING(compositor_session)
+EDELIB_NS_USING(compositor_setting_set)
 EDELIB_NS_USING(labwc_environment_set)
 EDELIB_NS_USING(labwc_environment_path)
 EDELIB_NS_USING(labwc_reconfigure)
@@ -134,7 +138,13 @@ static void save_config(const std::string &layout, bool flag) {
 }
 
 static void apply_layout(const std::string &layout, const std::string &previous) {
-	if(layout != previous) {
+	if(layout != previous && compositor_session()) {
+		/* a variant belongs to its layout: the new one starts without */
+		if(!compositor_setting_set("keyboard.variant", "") || !compositor_setting_set("keyboard.layout", layout)) {
+			alert(_("Unable to change the keyboard layout"));
+			return;
+		}
+	} else if(layout != previous) {
 		if(!labwc_environment_set("XKB_DEFAULT_LAYOUT", layout.c_str())) {
 			alert(_("Unable to write %s"), labwc_environment_path().c_str());
 			return;
