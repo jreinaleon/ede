@@ -24,7 +24,7 @@ Updated at the end of each session. There is **one** restart point, the next sec
 1. **Panel as tall as the screen after a console switch and back.** Cause found and reproduced once in headless: with no output FLTK reports a screen of 0x0 with scale 0, so `ede-panel` retried every second asking for a layer surface of size 0x0; the compositor (wlroots does not check it) accepted it and, when the output came back, gave the panel the whole output. Fixed in two places, **both waiting for Jose's real-screen test**: `ede-compositor` branch `claude/layer-invalid-size` (protocol error `invalid_size` for a size of 0 on an axis not anchored to both edges; the `layers` test fails without it) and `ede-panel` branch `claude/panel-no-output` (no surface while there is no screen; based on the local `main`, so it includes the `Db` migration).
 2. **Window shifted and smaller after F11 in foot and back** (left part and left border off screen). Not reproduced in headless (F11, maximize and restore all came back right, with and without a panel). `ede-compositor` branch `claude/8.1.4-debug` (pushed, not merged) logs the saved box and the geometry asked for with `--debug`. Next: Jose repeats it with `--debug` and writes down the exact keys; the log is `~/compositor.log`.
 
-Also recorded in [`06-problemas-vm.md`](06-problemas-vm.md) (branch `claude/problemas-vm-17-18`, pushed): point 17, the keyboard flag and layout are US although the system is Spanish (the default `keyboard.layout` in `ede-core/data/defaults.sql` is `us` and nothing reads the system configuration); point 18, the panel fault above. Not recorded anywhere else: the desktop icons overlap when a new one is put on an occupied cell (`ede-desktop`, to fix).
+Also recorded in [`06-problemas-vm.md`](06-problemas-vm.md) (merged into `main`): point 17, the keyboard flag and layout are US although the system is Spanish (the default `keyboard.layout` in `ede-core/data/defaults.sql` is `us` and nothing reads the system configuration); point 18, the panel fault above. Not recorded anywhere else: the desktop icons overlap when a new one is put on an occupied cell (`ede-desktop`, to fix).
 
 ### Open branches (none merged; Jose merges with `--ff-only` after testing)
 
@@ -34,7 +34,6 @@ Also recorded in [`06-problemas-vm.md`](06-problemas-vm.md) (branch `claude/prob
 | `ede-compositor` | `claude/8.1.4-debug` | `--debug` log of full screen, maximize and restore | yes |
 | `ede-compositor` | `claude/docs-state` | `CLAUDE.md` with the real state of each phase | yes |
 | `ede-panel` | `claude/panel-no-output` | no layer surface without a screen | yes |
-| `ede` | `claude/problemas-vm-17-18` | points 17 and 18 of `06-problemas-vm.md` (Spanish; to translate when it is next touched) | yes |
 | `ede` | `claude/docs-english-status` | English-only rule in `00-directrices.md` and this file | yes |
 
 ### Next, in order
