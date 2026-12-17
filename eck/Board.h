@@ -1,70 +1,89 @@
-#ifndef __BOARD_H__
-#define __BOARD_H__
+// SPDX-License-Identifier: GPL-2.0-or-later
+// eColourKiller board widget (FLTK 1.4).
 
-#include <efltk/Fl_Widget.h>
+#ifndef ECK_BOARD_H
+#define ECK_BOARD_H
 
-#define clear_bit(byte, bit)	(byte) &= ~(bit)
-#define set_bit(byte, bit)		(byte) |= (bit)
-#define isset_bit(byte, bit)	(((byte) & (bit))==(bit))
+#include <FL/Fl_Widget.H>
+#include <FL/Enumerations.H>
 
-class Board : public Fl_Widget
-{
-    protected:
-		enum {
-			CLEAN		= 0,
-			DIRTY		= (1<<2),
-			SELECTED	= (1<<3),
-		};
+#include <array>
+#include <cstddef>
+#include <functional>
+#include <random>
+#include <utility>
+#include <vector>
 
-        int nrw_, nrh_, nr_;
-        int * table_[2];
-        int nrcol_;
-        int score_;
+class Fl_Shared_Image;
 
-        void nr(int w, int h);
-        void nrcol(int v);
-        void score(int v);
-        int nr2score(int n);
-        int add_score(int dv);
-        
-		int &col_at(int x, int y)	{ return table_[0][nrw_*y+x]; }
-		int &col_at(int idx)		{ return table_[0][idx]; }
+class Board final : public Fl_Widget {
+public:
+    using IntCallback = std::function<void(int)>;
 
-		int &flags_at(int x, int y)	{ return table_[1][nrw_*y+x]; }
-		int &flags_at(int idx)		{ return table_[1][idx]; }
+    Board(int x, int y, int w, int h);
+    ~Board() override;
 
-        int select_rec(int x, int y, bool sel);
-        void select_at(int x, int y, bool sel);
+    Board(const Board &) = delete;
+    Board &operator=(const Board &) = delete;
+    Board(Board &&) = delete;
+    Board &operator=(Board &&) = delete;
 
-        int delete_rec(int x, int y);
-        void delete_at(int x, int y);
+    void new_game();
 
-		bool is_dirty(int x, int y) const { return isset_bit(table_[1][nrw_*y+x], DIRTY); }
-		bool is_dirty(int idx) const { return isset_bit(table_[1][idx], DIRTY); }
+    [[nodiscard]] int score() const noexcept { return score_; }
 
-		int index_at(int x, int y) const { return (nrw_*y+x); }
+    // Called with the new score after every change.
+    void on_score_changed(IntCallback cb) { score_changed_ = std::move(cb); }
+    // Called with the size of the group under the pointer (0 when none).
+    void on_selection_changed(IntCallback cb) { selection_changed_ = std::move(cb); }
 
-        void pack();
-        int has_neighbour(int x, int y);
-        int check_end();
-        
-		void draw_bg();
-        void draw();
-        int handle(int event);
-    public:
-		// Events
-        enum {
-            SCORE_CHANGED		= 32,
-			SELECTED_CHANGED	= 33
-        };
+protected:
+    void draw() override;
+    int handle(int event) override;
 
-        Board(const char * label, int layout_width, Fl_Align layout_align);
-        ~Board();
+private:
+    struct Cell {
+        Fl_Color colour = 0;   // 0 means an empty cell
+        bool selected = false;
+    };
 
-        DEFSLOT(Fl_Widget, Board, new_game);
-        DEFSLOT(Fl_Widget, Board, exit_game);
+    static constexpr int columns = 10;
+    static constexpr int rows = 10;
 
-        void new_game();
-        void exit_game();
+    [[nodiscard]] bool in_range(int x, int y) const noexcept;
+    [[nodiscard]] Cell &cell(int x, int y) noexcept;
+    [[nodiscard]] const Cell &cell(int x, int y) const noexcept;
+    [[nodiscard]] bool has_neighbour(int x, int y) const noexcept;
+
+    int flood_select(int x, int y, bool select);
+    int flood_delete(int x, int y);
+    void select_at(int x, int y, bool select);
+    void delete_at(int x, int y);
+    void pack();
+    void check_end();
+    void clear_selection() noexcept;
+
+    void notify_score();
+    void notify_selection(int count);
+
+    [[nodiscard]] std::pair<int, int> board_origin_and_cell(int &cell_w, int &cell_h) const;
+
+    std::array<Cell, static_cast<std::size_t>(columns * rows)> cells_{};
+    std::vector<Fl_Color> colours_;
+    std::mt19937 rng_;
+    int score_ = 0;
+
+    // Mouse state
+    int clicked_x_ = -1;
+    int clicked_y_ = -1;
+    int last_x_ = -1;
+    int last_y_ = -1;
+    Fl_Color last_colour_ = 0;
+
+    Fl_Shared_Image *background_ = nullptr;
+
+    IntCallback score_changed_;
+    IntCallback selection_changed_;
 };
-#endif
+
+#endif // ECK_BOARD_H

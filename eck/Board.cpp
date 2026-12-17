@@ -1,387 +1,329 @@
-#include  "Board.h"
+// SPDX-License-Identifier: GPL-2.0-or-later
+// eColourKiller board widget (FLTK 1.4).
 
-#include <stdlib.h>
-#include <efltk/Fl.h>
-#include <efltk/Fl_Image.h>
-#include <efltk/Fl_Window.h>
-#include <efltk/fl_draw.h>
-#include <efltk/fl_ask.h>
+#include "Board.h"
 
-static Fl_Color colors[] = {
-	FL_NO_COLOR,
-	FL_RED,
-	fl_darker(FL_GREEN),
-	FL_BLUE,
-	FL_MAGENTA,
-	FL_CYAN,
-	FL_DARK3
-};
+#include <FL/Enumerations.H>
+#include <FL/Fl.H>
+#include <FL/Fl_Shared_Image.H>
+#include <FL/fl_ask.H>
+#include <FL/fl_draw.H>
 
-void Board::nr(int w, int h)
+#include <format>
+#include <string>
+
+namespace {
+
+constexpr std::array<std::pair<int, int>, 4> kNeighbours{{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}};
+
+// Game image shown behind the empty cells, installed next to the game.
+constexpr const char *kBackgroundFile = EDE_GAMES_DATA_DIR "/desktop.gif";
+
+// Points awarded for removing a group of n cells.
+int group_score(int n) noexcept
 {
-    nrw_ = w; nrh_ = h; nr_ = w*h;
-    if (table_[0]) free(table_[0]);
-    if (table_[1]) free(table_[1]);
-    table_[0] = (int*)malloc(sizeof(int)*nr_);
-    table_[1] = (int*)malloc(sizeof(int)*nr_);
+    return (n - 1) * (n - 2) / 2;
 }
 
-void Board::nrcol(int v)
+// Maps a widget-relative pixel position to a cell index, -1 when outside.
+int to_cell(int pos, int cell_size, int cells) noexcept
 {
-    nrcol_ = v;
+    if (pos < 0 || cell_size <= 0) return -1;
+    const int idx = pos / cell_size;
+    return idx < cells ? idx : -1;
 }
 
-void Board::score(int v)
+} // namespace
+
+Board::Board(int x, int y, int w, int h)
+    : Fl_Widget(x, y, w, h, nullptr),
+      colours_{FL_RED, fl_darker(FL_GREEN), FL_BLUE},
+      rng_(std::random_device{}())
 {
-    static char buff[32];
-    score_ = v;
-    sprintf(buff, "%d", score_);
-    emit_signal(SCORE_CHANGED, (void*) buff);
-}
+    box(FL_DOWN_BOX);
 
-int Board::nr2score(int n)
-{
-    return (n-1)*(n-2)/2;
-}
-
-int Board::add_score(int dv)
-{
-    score(score_ + dv);
-	return 0;
-}
-        
-void Board::draw_bg()
-{
-	if(image()) {
-		draw_frame();
-		draw_inside_label();
-	} else {
-		draw_box();
-	}
-}
-
-void Board::draw()
-{
-    if (nr_ == 0) { 
-		Fl_Widget::draw();
-		return;
-	}
-
-	int X=0, Y=0, W=w(), H=h();
-	box()->inset(X,Y,W,H);
-
-    int cw = W / nrw_;
-    int ch = H / nrh_;
-    int tw = cw * nrw_;
-    int th = ch * nrh_;
-    int x, y;	
-
-	X += (W-tw)/2;
-	Y += (H-th)/2;
-
-	if(damage() & FL_DAMAGE_ALL) {
-		if(!button_box()->fills_rectangle())
-			draw_bg();
-		else {
-			fl_push_clip(0,0,w(),h());
-			fl_clip_out(X, Y, tw, th);
-			draw_bg();
-			fl_pop_clip();
-		}
-	}
-
-    for(x = 0; x < nrw_; x++) {
-        for(y = 0; y < nrh_; y++) {
-		
-			int idx = index_at(x, y);			
-
-			if(damage() & FL_DAMAGE_ALL) {
-				int col = col_at(idx);
-				if(col) {
-					if(isset_bit(flags_at(idx), SELECTED)) 
-						col = fl_color_average(col, FL_WHITE, .5f);;
-			        button_box()->draw(x*cw+X, y*ch+Y, cw, ch, col);
-				} else {
-					if(button_box()->fills_rectangle()) {
-						if(image()) {
-							fl_push_clip(x*cw+X, y*ch+Y, cw, ch);
-							draw_bg();
-							fl_pop_clip();
-						} else {
-							fl_rectf(x*cw+X, y*ch+Y, cw, ch, color());
-						}
-					}
-				}
-			} else if(is_dirty(idx)) {
-	            int col = col_at(idx);
-				if (col) {
-					if(!button_box()->fills_rectangle()) {
-						if(image()) {
-							fl_push_clip(x*cw+X, y*ch+Y, cw, ch);
-							draw_bg();
-							fl_pop_clip();
-						} else {
-							fl_rectf(x*cw+X, y*ch+Y, cw, ch, color());
-						}
-					}
-					if(isset_bit(flags_at(idx), SELECTED)) 
-						col = fl_color_average(col, FL_WHITE, .5f);;
-			        button_box()->draw(x*cw+X, y*ch+Y, cw, ch, col);
-				} else {					
-					if(image()) {
-						fl_push_clip(x*cw+X, y*ch+Y, cw, ch);
-						draw_bg();
-						fl_pop_clip();
-					} else {
-						fl_rectf(x*cw+X, y*ch+Y, cw, ch, color());
-					}
-				}
-			}
-			clear_bit(flags_at(idx), DIRTY);
-        }
-	}
-}
-
-int Board::handle(int event)
-{
-	static int clicked_x = -1, clicked_y = -1;
-	static int last_x = -1, last_y = -1; 
-	static int last_col = -1;
-
-	int X=0, Y=0, W=w(), H=h();
-	box()->inset(X,Y,W,H);
-
-	int cw = W / nrw_;
-	int ch = H / nrh_;
-	int x = Fl::event_x() / cw;
-	int y = Fl::event_y() / ch;
-
-    switch (event) {
-	case FL_PUSH:
-        clicked_x = x;
-        clicked_y = y;
-        return 1;
-
-	case FL_RELEASE:
-		// Check if we released mouse on same slot
-		if(clicked_x != x && clicked_y != y) 
-			break;
-			
-		delete_at(x, y);	
-		last_x=-1; last_y=-1;
-		// Fall throught - select new items as needed
-
-	case FL_MOVE:
-		if(last_x != x || last_y != y) {
-			if(last_col == col_at(x, y)) return 1;
-			if(last_x>0 && last_y>0)
-				select_at(last_x, last_y, false);
-			last_x = x; 
-			last_y = y;
-			last_col = col_at(x, y);
-			select_at(x, y, true);
-		}		
-		return 1;
-
-	default:
-		break;
+    if (Fl_Shared_Image *img = Fl_Shared_Image::get(kBackgroundFile);
+        img != nullptr && !img->fail()) {
+        background_ = img;
+    } else if (img != nullptr) {
+        img->release();
     }
-    return Fl_Widget::handle(event);
-}
 
-Board::Board(const char * label, int layout_width, Fl_AlignEnum layout_align)
-    :Fl_Widget(label, layout_width, layout_align),
-     nr_(0), nrcol_(3)
-{
-	table_[0] = 0;
-	table_[1] = 0;
-
-    nr(10, 10);
     new_game();
-
-	box(FL_DOWN_BOX);
-	button_box(FL_UP_BOX);
-	//button_box(FL_ROUND_UP_BOX);
-
-#ifdef _WIN32
-	Fl_Image *i = Fl_Image::read("./images/desktop.gif");
-#else
-	Fl_Image *i = Fl_Image::read(PREFIX"/share/ede/apps/eck/desktop.gif");
-#endif	
-	if(i) {			
-		image(i);
-		//align(FL_ALIGN_INSIDE|FL_ALIGN_SCALE);
-		align(FL_ALIGN_INSIDE|FL_ALIGN_TILED);
-	}
 }
 
 Board::~Board()
 {
-    if (table_) free(table_);
-	if(image()) {
-		Fl_Image *i = image();
-		delete i;
-	}
+    if (background_ != nullptr) {
+        background_->release();
+    }
+}
+
+bool Board::in_range(int x, int y) const noexcept
+{
+    return x >= 0 && x < columns && y >= 0 && y < rows;
+}
+
+Board::Cell &Board::cell(int x, int y) noexcept
+{
+    return cells_[static_cast<std::size_t>(y * columns + x)];
+}
+
+const Board::Cell &Board::cell(int x, int y) const noexcept
+{
+    return cells_[static_cast<std::size_t>(y * columns + x)];
+}
+
+bool Board::has_neighbour(int x, int y) const noexcept
+{
+    if (!in_range(x, y)) return false;
+    const Fl_Color colour = cell(x, y).colour;
+    if (colour == 0) return false;
+
+    for (const auto &[dx, dy] : kNeighbours) {
+        const int nx = x + dx;
+        const int ny = y + dy;
+        if (in_range(nx, ny) && cell(nx, ny).colour == colour) return true;
+    }
+    return false;
 }
 
 void Board::new_game()
 {
-    int x,y;
-    score(0);
-    for(x = 0; x < nrw_; x++)
-        for(y = 0; y < nrh_; y++){
-			int idx = index_at(x,y);
-            col_at(idx) = colors[1 + (rand() % nrcol_)];
-			flags_at(idx) = DIRTY;
-        }
+    std::uniform_int_distribution<std::size_t> pick(0, colours_.size() - 1);
+    for (Cell &c : cells_) {
+        c.colour = colours_[pick(rng_)];
+        c.selected = false;
+    }
+    score_ = 0;
+    notify_score();
     redraw();
 }
 
-void Board::exit_game()
+std::pair<int, int> Board::board_origin_and_cell(int &cell_w, int &cell_h) const
 {
-    window()->hide();
+    const int inner_w = w() - Fl::box_dw(box());
+    const int inner_h = h() - Fl::box_dh(box());
+    cell_w = inner_w / columns;
+    cell_h = inner_h / rows;
+
+    const int used_w = cell_w * columns;
+    const int used_h = cell_h * rows;
+    const int ox = x() + Fl::box_dx(box()) + (inner_w - used_w) / 2;
+    const int oy = y() + Fl::box_dy(box()) + (inner_h - used_h) / 2;
+    return {ox, oy};
 }
 
-int Board::delete_rec(int x, int y)
+void Board::draw()
 {
-    int cnt = 1;
-    int col = col_at(x, y);
-    col_at(x,y) = 0;
-    if (x > 0       && col_at(x-1, y) == col) cnt+=delete_rec(x-1, y);
-    if (x < nrw_-1  && col_at(x+1, y) == col) cnt+=delete_rec(x+1, y);
-    if (y > 0       && col_at(x, y-1) == col) cnt+=delete_rec(x, y-1);
-    if (y < nrh_-1  && col_at(x, y+1) == col) cnt+=delete_rec(x, y+1);
-    return cnt;
+    draw_box();
+
+    int cw = 0;
+    int ch = 0;
+    const auto [ox, oy] = board_origin_and_cell(cw, ch);
+    if (cw <= 0 || ch <= 0) return;
+
+    const int bw = cw * columns;
+    const int bh = ch * rows;
+
+    fl_push_clip(ox, oy, bw, bh);
+
+    if (background_ != nullptr && background_->w() > 0 && background_->h() > 0) {
+        for (int yy = oy; yy < oy + bh; yy += background_->h()) {
+            for (int xx = ox; xx < ox + bw; xx += background_->w()) {
+                background_->draw(xx, yy);
+            }
+        }
+    } else {
+        fl_rectf(ox, oy, bw, bh, color());
+    }
+
+    for (int y = 0; y < rows; ++y) {
+        for (int x = 0; x < columns; ++x) {
+            const Cell &c = cell(x, y);
+            if (c.colour == 0) continue;
+
+            const Fl_Color shown = c.selected
+                                       ? fl_color_average(c.colour, FL_WHITE, 0.5f)
+                                       : c.colour;
+            fl_draw_box(FL_UP_BOX, ox + x * cw, oy + y * ch, cw, ch, shown);
+        }
+    }
+
+    fl_pop_clip();
+}
+
+int Board::flood_select(int x, int y, bool select)
+{
+    const Fl_Color target = cell(x, y).colour;
+    std::vector<std::pair<int, int>> todo{{x, y}};
+    cell(x, y).selected = select;
+
+    int count = 0;
+    while (!todo.empty()) {
+        const auto [cx, cy] = todo.back();
+        todo.pop_back();
+        ++count;
+
+        for (const auto &[dx, dy] : kNeighbours) {
+            const int nx = cx + dx;
+            const int ny = cy + dy;
+            if (!in_range(nx, ny)) continue;
+
+            Cell &n = cell(nx, ny);
+            if (n.colour == target && n.selected != select) {
+                n.selected = select;
+                todo.emplace_back(nx, ny);
+            }
+        }
+    }
+    return count;
+}
+
+int Board::flood_delete(int x, int y)
+{
+    const Fl_Color target = cell(x, y).colour;
+    std::vector<std::pair<int, int>> todo{{x, y}};
+    cell(x, y) = Cell{};
+
+    int count = 0;
+    while (!todo.empty()) {
+        const auto [cx, cy] = todo.back();
+        todo.pop_back();
+        ++count;
+
+        for (const auto &[dx, dy] : kNeighbours) {
+            const int nx = cx + dx;
+            const int ny = cy + dy;
+            if (in_range(nx, ny) && cell(nx, ny).colour == target) {
+                cell(nx, ny) = Cell{};
+                todo.emplace_back(nx, ny);
+            }
+        }
+    }
+    return count;
+}
+
+void Board::select_at(int x, int y, bool select)
+{
+    int count = 0;
+    if (in_range(x, y) && has_neighbour(x, y)) {
+        count = flood_select(x, y, select);
+        redraw();
+    }
+    notify_selection(count);
 }
 
 void Board::delete_at(int x, int y)
 {
-    if (x < 0 || x >= nrw_) return;
-    if (y < 0 || y >= nrh_) return;
-    if (!has_neighbour(x, y)) return;
-    int cnt = delete_rec(x, y);
+    if (!in_range(x, y) || !has_neighbour(x, y)) return;
+
+    clear_selection();
+    const int removed = flood_delete(x, y);
     pack();
-    add_score(nr2score(cnt));
+
+    score_ += group_score(removed);
+    notify_score();
+    redraw();
+    check_end();
 }
 
-int Board::select_rec(int x, int y, bool sel)
+void Board::clear_selection() noexcept
 {
-    int cnt = 1;
-    int idx = index_at(x, y);
-
-    int col = col_at(idx); 
-	if(sel) {
-		set_bit(flags_at(idx), SELECTED);		
-		if (x > 0       && col_at(x-1, y) == col && !isset_bit(flags_at(x-1, y), SELECTED)) cnt+=select_rec(x-1, y, sel);
-		if (x < nrw_-1  && col_at(x+1, y) == col && !isset_bit(flags_at(x+1, y), SELECTED)) cnt+=select_rec(x+1, y, sel);
-		if (y > 0       && col_at(x, y-1) == col && !isset_bit(flags_at(x, y-1), SELECTED)) cnt+=select_rec(x, y-1, sel);
-		if (y < nrh_-1  && col_at(x, y+1) == col && !isset_bit(flags_at(x, y+1), SELECTED)) cnt+=select_rec(x, y+1, sel);
-	} else {
-		clear_bit(flags_at(idx), SELECTED);		
-		if (x > 0       && col_at(x-1, y) == col && isset_bit(flags_at(x-1, y), SELECTED)) cnt+=select_rec(x-1, y, sel);
-		if (x < nrw_-1  && col_at(x+1, y) == col && isset_bit(flags_at(x+1, y), SELECTED)) cnt+=select_rec(x+1, y, sel);
-		if (y > 0       && col_at(x, y-1) == col && isset_bit(flags_at(x, y-1), SELECTED)) cnt+=select_rec(x, y-1, sel);
-		if (y < nrh_-1  && col_at(x, y+1) == col && isset_bit(flags_at(x, y+1), SELECTED)) cnt+=select_rec(x, y+1, sel);
-	}
-	set_bit(flags_at(idx), DIRTY);
-    return cnt;
-}
-
-void Board::select_at(int x, int y, bool sel)
-{
-	int cnt=0;
-    if (x < 0 || x >= nrw_) cnt = 0;
-    else if (y < 0 || y >= nrh_) cnt = 0;
-    else if (!has_neighbour(x, y)) cnt = 0;
-	else {
-		cnt = select_rec(x, y, sel);
-		redraw(FL_DAMAGE_VALUE);
-	}
-
-	static char buff[32];    
-    sprintf(buff, "%d", cnt);
-    emit_signal(SELECTED_CHANGED, (void*) buff);
+    for (Cell &c : cells_) c.selected = false;
 }
 
 void Board::pack()
 {
-    // pack columns
-    int x, y, s, d;
-    int nrs[100];
-    for(x = 0; x < nrw_; x++){
-        nrs[x] = 0;
-        s = nrh_-1;
-        d = s;
-        while (s >= 0){
-            if (col_at(x, s) == 0) { s--; continue; }
-            nrs[x] ++;
-            if (s != d) { 
-				col_at(x, d) = col_at(x, s); 
-				flags_at(x, d) = DIRTY;
-			}
-            s--; d--;
+    // Let the cells of every column fall to the bottom.
+    std::array<bool, columns> column_used{};
+    for (int x = 0; x < columns; ++x) {
+        std::vector<Cell> stack;
+        for (int y = rows - 1; y >= 0; --y) {
+            if (cell(x, y).colour != 0) stack.push_back(cell(x, y));
         }
-        while (d >= 0){
-            col_at(x, d) = 0;	
-			flags_at(x, d) = DIRTY;
-            d--;
+        column_used[static_cast<std::size_t>(x)] = !stack.empty();
+
+        std::size_t k = 0;
+        for (int y = rows - 1; y >= 0; --y) {
+            cell(x, y) = k < stack.size() ? stack[k++] : Cell{};
         }
     }
-    // pack rows
-    s = 0;
-    d = 0;
-    while (s < nrw_) {
-        if (nrs[s] == 0) { s++; continue; }
-        if (s != d) {
-            for(y = 0; y < nrh_; y++) {
-                col_at(d, y) = col_at(s, y);
-				flags_at(d, y) = DIRTY;
-			}
+
+    // Then close the gaps between columns.
+    int dst = 0;
+    for (int src = 0; src < columns; ++src) {
+        if (!column_used[static_cast<std::size_t>(src)]) continue;
+        if (dst != src) {
+            for (int y = 0; y < rows; ++y) cell(dst, y) = cell(src, y);
         }
-        s++; d++;
+        ++dst;
     }
-    while (d < nrw_) {
-        for(y = 0; y < nrh_; y++) {
-            col_at(d, y) = 0;
-			flags_at(d, y) = DIRTY;
-		}
-        d++;
+    for (; dst < columns; ++dst) {
+        for (int y = 0; y < rows; ++y) cell(dst, y) = Cell{};
     }
-    
-	redraw(FL_DAMAGE_VALUE);
-    check_end();
 }
 
-int Board::has_neighbour(int x, int y)
+void Board::check_end()
 {
-    int col = col_at(x, y);
-    if (col == 0) return 0;
-    int cnt = 0;
-    if (x > 0 && col_at(x-1, y) == col) cnt++; else
-    if (x < nrw_-1 && col_at(x+1, y) == col) cnt++; else
-    if (y > 0 && col_at(x, y-1) == col) cnt++; else
-    if (y < nrh_-1 && col_at(x, y+1) == col) cnt++;
-    return cnt;
+    for (int y = 0; y < rows; ++y) {
+        for (int x = 0; x < columns; ++x) {
+            if (has_neighbour(x, y)) return;
+        }
+    }
+
+    fl_alert("%s", std::format("Game over!\nYour score is {}", score_).c_str());
+    new_game();
 }
 
-int Board::check_end()
+void Board::notify_score()
 {
-    int x, y;
-    int flag = 0;
-    for(x = 0; x < nrw_; x++){
-        for(y = 0; y < nrh_; y++){
-            if (has_neighbour(x, y)){
-                flag++;
-                break;
+    if (score_changed_) score_changed_(score_);
+}
+
+void Board::notify_selection(int count)
+{
+    if (selection_changed_) selection_changed_(count);
+}
+
+int Board::handle(int event)
+{
+    int cw = 0;
+    int ch = 0;
+    const auto [ox, oy] = board_origin_and_cell(cw, ch);
+    const int x = to_cell(Fl::event_x() - ox, cw, columns);
+    const int y = to_cell(Fl::event_y() - oy, ch, rows);
+
+    switch (event) {
+    case FL_PUSH:
+        clicked_x_ = x;
+        clicked_y_ = y;
+        return 1;
+
+    case FL_RELEASE:
+        // A group is only removed when press and release are on the same cell.
+        if (x != clicked_x_ || y != clicked_y_) return 1;
+
+        if (in_range(x, y)) delete_at(x, y);
+        last_x_ = -1;
+        last_y_ = -1;
+        [[fallthrough]];
+
+    case FL_MOVE:
+        // Hovering a cell selects the group under the pointer.
+        if (x != last_x_ || y != last_y_) {
+            if (in_range(last_x_, last_y_)) select_at(last_x_, last_y_, false);
+            last_x_ = x;
+            last_y_ = y;
+            if (in_range(x, y)) {
+                select_at(x, y, true);
+            } else {
+                notify_selection(0);
             }
-            if (flag) break;
         }
+        return 1;
+
+    default:
+        return Fl_Widget::handle(event);
     }
-    if (!flag){
-        fl_alert("Game over!\nYour score is %d", score_);
-        new_game();
-    }
-    return flag;
 }
-
-
