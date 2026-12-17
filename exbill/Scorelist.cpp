@@ -1,75 +1,82 @@
-#include <efltk/Fl_Config.h>
-#include <efltk/Fl_Locale.h>
+// SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Scorelist.h"
+#include "field.h"
+#include "i18n.h"
 #include "objects.h"
-#include "x11.h"
 
-Fl_Config appConfig("EDE Team", "exbill");
+#include <FL/Fl_Preferences.H>
+
+#include <cstdio>
+#include <cstring>
+#include <string>
+
+namespace {
+
+Fl_Preferences app_prefs()
+{
+    return Fl_Preferences(Fl_Preferences::USER, "EDE Team", "exbill");
+}
+
+} // namespace
 
 void Scorelist::read()
 {
-	for (int i=0; i<10; i++)
-	{
-	    char section[8];
-	    snprintf(section, sizeof(section)-1, "%d", i);
-	    appConfig.set_section(section);
-	    appConfig.read("Name", name[i], "me", sizeof(name[i]));
-	    appConfig.read("Level", level[i]);
-	    appConfig.read("Score", score[i]);
-	}
+    Fl_Preferences prefs = app_prefs();
+    for (int i = 0; i < kEntries; ++i) {
+        Fl_Preferences entry(prefs, std::to_string(i).c_str());
+        entry.get("Name", name[i], "me", kNameLength + 1);
+        entry.get("Level", level[i], 0);
+        entry.get("Score", score[i], 0);
+    }
 }
-
 
 void Scorelist::write()
 {
-	for (int i=0; i<10; i++)
-	{
-	    char sec[8];
-	    snprintf(sec, sizeof(sec)-1, "%d", i);
-	    appConfig.create_section(sec);
-	    appConfig.set_section(sec);
-	    appConfig.write("Name", name[i]);
-	    appConfig.write("Level", (int)level[i]);
-	    appConfig.write("Score", (int)score[i]);
-	}
-	appConfig.flush();
+    Fl_Preferences prefs = app_prefs();
+    for (int i = 0; i < kEntries; ++i) {
+        Fl_Preferences entry(prefs, std::to_string(i).c_str());
+        entry.set("Name", name[i]);
+        entry.set("Level", level[i]);
+        entry.set("Score", score[i]);
+    }
+    prefs.flush();
 }
 
-
-/*  Add new high score to list   */
-void Scorelist::recalc (const char *str)
+// Adds the finished game to the list when it makes the top ten.
+void Scorelist::recalc(const char *str)
 {
-	int i;
-	if (score[9] >= game.score) return;
-	for (i=9; i>0; i--)
-	{
-		if (score[i-1] < game.score)
-		{
-			strcpy (name[i], name[i-1]);
-			level[i] = level[i-1];
-			score[i] = score[i-1];
-		}
-		else break;
-	}
-	if(str!=NULL)strncpy (name[i], str,20);
-	else strcpy (name[i], _("Anonymous"));
-	level[i] = game.level;
-	score[i] = game.score;
+    if (score[kEntries - 1] >= static_cast<int>(game.score))
+        return;
+    int i = kEntries - 1;
+    for (; i > 0; --i) {
+        if (score[i - 1] < static_cast<int>(game.score)) {
+            std::memcpy(name[i], name[i - 1], sizeof name[i]);
+            level[i] = level[i - 1];
+            score[i] = score[i - 1];
+        } else {
+            break;
+        }
+    }
+    if (str != nullptr)
+        std::snprintf(name[i], sizeof name[i], "%s", str);
+    else
+        std::snprintf(name[i], sizeof name[i], "%s", _("Anonymous"));
+    level[i] = static_cast<int>(game.level);
+    score[i] = static_cast<int>(game.score);
 }
-
 
 void Scorelist::update()
 {
-	char str[500], temp[40];
-	int i, j;
-	strcpy (str, _("High Scores:\n\n"));
-	strcat (str, _("Name                 Level    Score\n"));
-	for (i=0; i<10; i++)
-	{
-		strcat (str, name[i]);
-		for (j=strlen(name[i]); j<21; j++) strcat (str, " ");
-		snprintf (temp, sizeof(temp)-1, "%5d  %7d\n", level[i], score[i]);
-		strcat (str, temp);
-	}
-	field->update_hsbox(str);
+    std::string text = _("High Scores:\n\n");
+    text += _("Name                 Level    Score\n");
+    for (int i = 0; i < kEntries; ++i) {
+        std::string nm = name[i];
+        nm.resize(21, ' ');
+        char row[32];
+        std::snprintf(row, sizeof row, "%5d  %7d\n", level[i], score[i]);
+        text += nm;
+        text += row;
+    }
+    field->update_hsbox(text.c_str());
 }

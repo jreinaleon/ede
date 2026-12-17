@@ -1,7 +1,7 @@
 #ifndef STRINGS_H
 #define STRINGS_H
 
-#include <efltk/Fl_Locale.h>
+#include "i18n.h"
 
 #define storystr \
 _("             The Story:\n\

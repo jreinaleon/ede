@@ -17,9 +17,9 @@ public:
 	void load_pix();
 	void setup();
 	void launch(int max);
-	int on(unsigned int lev);
-	int max_at_once(unsigned int lev);
-	int between(unsigned int lev);
+	int on(int lev);
+	int max_at_once(int lev);
+	int between(int lev);
 	void update();
 	void draw();
 };

@@ -8,7 +8,7 @@ void Network::setup()
 	for (i=0; i<units; i++)
 		if (!net.computers[i].setup(i))
 	{
-		units = i-1;
+		units = i;
 		break;
 	}
 	base = units;
@@ -53,7 +53,7 @@ int Network::on(int lev)
 void Network::load_pix ()
 {
 	int i;
-	char *name[] =
+	const char *name[] =
 	{
 		"toaster", "maccpu", "nextcpu", "sgicpu", "suncpu",
 		"os2cpu", "bsdcpu"

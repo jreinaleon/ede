@@ -10,7 +10,7 @@ public:
 	void draw();
 	void load_pix();
 	static const int speed = 5;
-	int delay(unsigned int lev);
+	int delay(int lev);
 };
 
 #endif

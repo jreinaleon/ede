@@ -1,5 +1,5 @@
 #include "objects.h"
-#include "x11.h"
+#include "field.h"
 
 int Bucket::clicked (int x, int y)
 {
@@ -11,11 +11,15 @@ void Bucket::draw()
 {
 	if (game.grabbed != game.BUCKET) picture.draw(0, 0);
 	else picture.draw(Fl::event_x()-field->x()-picture.width/2,Fl::event_y()-field->y());
-	if(game.grabbed!=game.EMPTY && game.grabbed != game.BUCKET)
+	if(game.grabbed>=0)
 	{
-		OS.os[bill.list[game.grabbed].cargo].draw(
-			Fl::event_x()-field->x()-OS.os[bill.list[game.grabbed].cargo].width/2,
-			Fl::event_y()-field->y()-OS.os[bill.list[game.grabbed].cargo].height/2);
+		const int cargo = bill.list[game.grabbed].cargo;
+		if (cargo >= 0)
+		{
+			const Picture &os = OS.os[cargo];
+			os.draw(Fl::event_x()-field->x()-os.width/2,
+				Fl::event_y()-field->y()-os.height/2);
+		}
 	}
 }
 

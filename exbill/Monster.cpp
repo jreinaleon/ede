@@ -88,6 +88,11 @@ void Monster::draw()
 void Monster::update_in()
 {
 	int moved = move(SLOW);
+	if (target_c < 0 || target_c >= net.units)
+	{
+		state = OUT_;
+		return;
+	}
 	if (!moved && (net.computers[target_c].os != OS.WINGDOWS)
 		&& !(net.computers[target_c].busy))
 	{
@@ -97,7 +102,7 @@ void Monster::update_in()
 		state = AT;
 		return;
 	}
-	else if (!moved)
+	else if (!moved && net.units > 1)
 	{
 		int i;
 		do
@@ -239,7 +244,7 @@ int Monster::clickedstray(int locx, int locy)
 }
 
 
-int Monster::step_size(unsigned int lev)
+int Monster::step_size(int lev)
 {
 	return game.MIN(10+lev, 18);
 }
@@ -262,5 +267,7 @@ void Monster::draw_at()
 
 void Monster::draw_stray()
 {
-	if (game.grabbed==-1 || x != bill.list[game.grabbed].x) OS.os[cargo].draw(x, y);
+	// A stray that is being carried is drawn with the pointer, not here.
+	const bool carried = game.grabbed >= 0 && this == &bill.list[game.grabbed];
+	if (!carried && cargo >= 0) OS.os[cargo].draw(x, y);
 }

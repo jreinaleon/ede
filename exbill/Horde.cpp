@@ -13,7 +13,7 @@ void Horde::setup()
 void Horde::launch(int max)
 {
 	int i, n;
-	if (!max || !off_screen) return;
+	if (!max || !off_screen || net.units < 1) return;
 	n=game.RAND(1, game.MIN(max, off_screen));
 	for (i=0; n; n--)
 	{
@@ -25,19 +25,19 @@ void Horde::launch(int max)
 }
 
 
-int Horde::on (unsigned int lev)
+int Horde::on (int lev)
 {
 	return game.MIN(8+3*lev, MAX_BILLS);
 }
 
 
-int Horde::max_at_once (unsigned int lev)
+int Horde::max_at_once (int lev)
 {
 	return game.MIN(2+lev/4, 12);
 }
 
 
-int Horde::between (unsigned int lev)
+int Horde::between (int lev)
 {
 	return game.MAX(14-lev/3, 10);
 }

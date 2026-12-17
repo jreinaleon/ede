@@ -3,7 +3,7 @@
 void Library::load_pix()
 {
 	int i;
-	char *name[] =
+	const char *name[] =
 	{
 		"wingdows", "apple", "next", "sgi", "sun", "os2",
 		"bsd", "linux", "redhat", "hurd"

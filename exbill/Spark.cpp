@@ -1,6 +1,6 @@
 #include "objects.h"
 
-int Spark::delay(unsigned int lev)
+int Spark::delay(int lev)
 {
 	return game.MAX (20-lev, 0);
 }

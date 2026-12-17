@@ -46,7 +46,7 @@ public:
 	void update_dying();
 	int clicked(int locx, int locy);
 	int clickedstray(int locx, int locy);
-	int step_size(unsigned int lev);
+	int step_size(int lev);
 
 };
 

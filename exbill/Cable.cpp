@@ -1,5 +1,6 @@
 #include "objects.h"
-#include "x11.h"
+
+#include <FL/fl_draw.H>
 
 void Cable::setup()
 {
@@ -61,10 +62,10 @@ void Cable::update ()
 			}
 			else
 			{
-				fx+=(xdist*spark.speed*sx)/(xdist+ydist);
-				fy+=(ydist*spark.speed*sy)/(xdist+ydist);
-				x = (int)fx;
-				y = (int)fy;
+				fx+=static_cast<float>(xdist*spark.speed)*sx/static_cast<float>(xdist+ydist);
+				fy+=static_cast<float>(ydist*spark.speed)*sy/static_cast<float>(xdist+ydist);
+				x = static_cast<int>(fx);
+				y = static_cast<int>(fy);
 			}
 			index = 1 - index;
 		}
@@ -82,9 +83,9 @@ void Cable::update ()
 			{
 				active = 1;
 				if (net.computers[c1].os == OS.WINGDOWS)
-					{fx=x=x1; fy=y=y1;}
+					{fx=static_cast<float>(x=x1); fy=static_cast<float>(y=y1);}
 					else
-						{fx=x=x2; fy=y=y2;}
+						{fx=static_cast<float>(x=x2); fy=static_cast<float>(y=y2);}
 			}
 		}
 	}

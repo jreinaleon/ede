@@ -1,6 +1,8 @@
 #ifndef OBJECTS_H
 #define OBJECTS_H
 
+#include "i18n.h"
+
 #include <stdio.h>
 #include <errno.h>
 #include <ctype.h>
