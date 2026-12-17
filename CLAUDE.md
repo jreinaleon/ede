@@ -51,6 +51,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Pruebas en la VM
 
+- ⬜ (8.1.7) Iconos que no se solapan: crear varios lanzadores nuevos y soltar un icono sobre otro; va a la celda libre más cercana.
 - ✅ Fondo (imagen y color), iconos (doble clic, arrastrar), menú contextual.
 - ✅ Create launcher: título, engranaje por defecto, y pedirlo otra vez con el cuadro abierto lo pone delante en su sitio, con lo escrito y con el foco (VM 2026-12-15).
 - ⬜ Que el lanzador creado funcione.
