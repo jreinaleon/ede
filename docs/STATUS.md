@@ -24,6 +24,11 @@ Updated at the end of each session. There is **one** restart point, the next sec
 1. **Panel as tall as the screen after a console switch and back.** Cause found and reproduced once in headless: with no output FLTK reports a screen of 0x0 with scale 0, so `ede-panel` retried every second asking for a layer surface of size 0x0; the compositor (wlroots does not check it) accepted it and, when the output came back, gave the panel the whole output. Fixed in two places, **both waiting for Jose's real-screen test**: `ede-compositor` branch `claude/layer-invalid-size` (protocol error `invalid_size` for a size of 0 on an axis not anchored to both edges; the `layers` test fails without it) and `ede-panel` branch `claude/panel-no-output` (no surface while there is no screen; based on the local `main`, so it includes the `Db` migration).
 2. **Window shifted and smaller after F11 in foot and back** (left part and left border off screen). Not reproduced in headless (F11, maximize and restore all came back right, with and without a panel). `ede-compositor` branch `claude/8.1.4-debug` (pushed, not merged) logs the saved box and the geometry asked for with `--debug`. Next: Jose repeats it with `--debug` and writes down the exact keys; the log is `~/compositor.log`.
 
+3. **Applications other than the panel and the desktop disappear after a console switch.** Cause (verified in the source, 2026-12-17): wlroots 0.19 and later destroy every connected output when the session is paused (`backend/drm/backend.c`, `handle_session_active`), so every client sees its `wl_output` removed (and a new one after the switch); 0.18 did not, which is why labwc 0.8.3 on Debian 13 never showed it. `ede-compositor` does not destroy the output (it only reacts to it) and labwc and tinywl do nothing about it either; upstream FLTK deletes every window that was on a removed output, so an FLTK application with one window exits cleanly. foot is not affected. Reproduced in headless with `ede-calc` on `ede-compositor` and on labwc 0.20.3 (with and without labwc's fallback output). Fix: patch 0006 of `ede-fltk` (branch `claude/keep-windows-on-output-removal`): the windows stay and only forget the screen. The compositor is left as it is; a fallback output is only an idea (section 15 of `08-compositor.md`). The FLTK with 0006 is installed in `~/ede-work/install` on `ede-sid` (2026-12-17).
+4. **F11 does nothing in foot:** foot 1.28 has no default shortcut for full screen (`fullscreen=F11` in `[key-bindings]` of `foot.ini` adds one); not a compositor fault. A compositor key action `fullscreen-window` is an idea (section 15 of `08-compositor.md`).
+5. **No applications in the panel's taskbar:** expected until 8.1.5 (the compositor has no `wlr-foreign-toplevel-management`; the taskbar applet says so in the log).
+6. **The start menu covers its own button** when it opens: this is the pending item "Panel popups relative to the panel edge" below; not started.
+
 Also recorded in [`06-problemas-vm.md`](06-problemas-vm.md) (merged into `main`): point 17, the keyboard flag and layout are US although the system is Spanish (the default `keyboard.layout` in `ede-core/data/defaults.sql` is `us` and nothing reads the system configuration); point 18, the panel fault above. Not recorded anywhere else: the desktop icons overlap when a new one is put on an occupied cell (`ede-desktop`, to fix).
 
 ### Open branches (none merged; Jose merges with `--ff-only` after testing)
@@ -34,7 +39,8 @@ Also recorded in [`06-problemas-vm.md`](06-problemas-vm.md) (merged into `main`)
 | `ede-compositor` | `claude/8.1.4-debug` | `--debug` log of full screen, maximize and restore | yes |
 | `ede-compositor` | `claude/docs-state` | `CLAUDE.md` with the real state of each phase | yes |
 | `ede-panel` | `claude/panel-no-output` | no layer surface without a screen | yes |
-| `ede` | `claude/docs-english-status` | English-only rule in `00-directrices.md` and this file | yes |
+| `ede-fltk` | `claude/keep-windows-on-output-removal` | patch 0006: keep the windows of a screen that is removed | no |
+| `ede` | `claude/docs-english-status` | English-only rule in `00-directrices.md`, this file, and `08-compositor.md` translated with the findings of 2026-12-17 | yes |
 
 ### Next, in order
 

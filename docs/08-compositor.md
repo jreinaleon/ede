@@ -1,196 +1,202 @@
-# EDE Desktop 3.0 — Plan del compositor propio (`ede-compositor`)
+# EDE Desktop 3.0 — Plan for the own compositor (`ede-compositor`)
 
-Punto **8.1** del plan. Los subpuntos se citan como 8.1.N. Escrito y revisado punto a punto con Jose el 2026-12-16.
+Item **8.1** of the plan. Sub-items are quoted as 8.1.N. Written and reviewed point by point with Jose on 2026-12-16. Translated to English on 2026-12-17 (see `00-directrices.md`, section 3); the decisions below are kept as they were taken.
 
-**Estado:** plan revisado y D0–D3 decididas. 8.1.0 y 8.1.1 hechas y fusionadas; 8.1.2 en la rama `claude/8.1.2` (y 8.1.3 apilada en `claude/8.1.3`) (`ede-core`, `ede-compositor`, `ede`): capa SQLite, IPC, arranque con `ready` y aplicador hechos y probados en headless y en la pantalla real de la VM `ede-sid` (2026-12-16, por Jose: disposición `es` desde la base de datos, atajo `Super+Return` de la base y salida).
+**State:** plan reviewed, D0–D3 decided. Phases 8.1.0 to 8.1.4 are merged into `main`; the state of each phase, what is tested on the real screen and what is open is in `STATUS.md` (that file is the single restart point; this one is the plan and the decision log).
 
-## 1. Principios
+## 1. Principles
 
-- Compositor apilado (no mosaico) sobre wlroots. Referencia de comportamiento: Cinnamon.
-- No inflar: un protocolo o función entra solo cuando algo que se usa lo necesita.
-- **Solo Wayland puro: sin XWayland.** Lo que solo funcione en X11 no arranca.
-- **Cero duplicidades:** primero el protocolo estándar; IPC propio solo para lo demás.
-- El compositor no lee la base de datos ni ficheros de configuración de EDE.
-- Reimplementación por pasos: las partes de EDE se adaptan cuando llega su turno.
-- **C23**, CMake, repo propio `ede-compositor`, GPL-2+ (Jose, 2026-12-16). El resto de EDE sigue en C++ porque FLTK es C++.
-- Seguridad al máximo (sección 5.1).
+- Stacking (not tiling) compositor on top of wlroots. Reference for behaviour: Cinnamon.
+- Do not bloat: a protocol or feature goes in only when something that is used needs it.
+- **Pure Wayland only: no XWayland.** What only works on X11 does not start.
+- **Zero duplication:** the standard protocol first; own IPC only for the rest.
+- The compositor does not read the database or any EDE configuration file.
+- Reimplementation step by step: the parts of EDE are adapted when their turn comes.
+- **C23**, CMake, own repo `ede-compositor`, GPL-2+ (Jose, 2026-12-16). The rest of EDE stays in C++ because FLTK is C++.
+- Security to the maximum (section 5.1).
 
-## 2. Norma para todo EDE: nada configurable en el código
+## 2. Rule for all of EDE: nothing configurable in the code
 
-- Valores (colores, tamaños, tiempos, rutas, programas), todas las teclas y combinaciones (también del ratón) y los textos se configuran fuera del código.
-- En el código solo quedan **salvaguardas**, que actúan si no llega la configuración: cambiar de consola, salir de la sesión, teclado básico, colores legibles y los textos en inglés marcados con `_()`.
+- Values (colours, sizes, times, paths, programs), all keys and combinations (mouse too) and the texts are configured outside the code.
+- In the code there are only **safeguards**, which act if no configuration arrives: switching console, leaving the session, a basic keyboard, readable colours and the English texts marked with `_()`.
 
-## 3. Configuración y textos: SQLite
+## 3. Configuration and texts: SQLite
 
-| Base de datos | Contiene | Quién la escribe |
+| Database | Contains | Written by |
 |---|---|---|
-| Del paquete, solo lectura (`PREFIX/share/ede/`) | valores por defecto y traducciones | la instalación |
-| Del usuario (`~/.config/ede/ede.db`) | solo lo que el usuario cambia | el usuario, a través de EDE |
+| The package's, read-only (`PREFIX/share/ede/`) | default values and translations | the installation |
+| The user's (`~/.config/ede/ede.db`) | only what the user changes | the user, through EDE |
 
-- Se consultan juntas con `ATTACH DATABASE`. No hay claves foráneas entre bases de datos: las referencias se comprueban al generar el paquete.
-- **Solo `ede-core` habla con SQLite**; los programas usan edelib. `ede-core` es lo primero que se migra.
-- **Sin `.conf`**, sin importarlos ni convivir con ellos: un programa no se arranca hasta que está migrado.
-- Textos: `_()` con el inglés en el código, `xgettext` y `.po` como material de origen; al generar el paquete se cargan en la base de datos. En ejecución no se usan `.mo`. Cada programa carga solo sus textos y su idioma (hoy unos 300 textos distintos).
-- Plurales: EDE no usa ninguno hoy. La tabla reserva el número de forma; el evaluador de `Plural-Forms` se escribe cuando haga falta.
-- Pendiente: `ede-calc` usa solo FLTK, sin edelib; para cumplir la norma tendría que usar `ede-core` o quedar como excepción.
-- Fallo visto en el código, sin reproducir: `edelib::Config::save()` crea el temporal en el directorio de trabajo y no junto al destino.
+- Both are queried together with `ATTACH DATABASE`. There are no foreign keys between databases: references are checked when the package is built.
+- **Only `ede-core` talks to SQLite**; the programs use edelib. `ede-core` is the first thing to be migrated.
+- **No `.conf` files**, neither imported nor living side by side: a program is not started until it is migrated.
+- Texts: `_()` with the English in the code, `xgettext` and `.po` files as source material; when the package is built they are loaded into the database. At run time no `.mo` files are used. Each program loads only its own texts and its own language (about 300 distinct texts today).
+- Plurals: EDE uses none today. The table reserves the plural-form number; the `Plural-Forms` evaluator is written when it is needed.
+- Pending: `ede-calc` uses only FLTK, without edelib; to follow the rule it would have to use `ede-core` or stay as an exception.
+- A fault seen in the code, not reproduced: `edelib::Config::save()` creates the temporary file in the working directory and not next to the destination.
 
-## 4. Plataforma y forma de trabajo
+## 4. Platform and way of working
 
-- **wlroots 0.20, la de la distribución.** Solo se trabaja en distribuciones que la traigan; no se compila una copia propia. Debian 13 queda fuera del plan.
-- Desarrollo en una VM con **sid**, por SSH desde la aplicación de escritorio de Claude.
-- Las bibliotecas privadas de EDE (la FLTK parcheada), solo por RPATH (no `LD_LIBRARY_PATH`).
-- **El trabajo nuevo va en una rama `next`** de cada repo; `main` queda como está hasta completar la reimplementación, y sus arreglos se pasan a `next`.
+- **wlroots 0.20, the distribution's.** Work only happens on distributions that ship it; no private copy is built. Debian 13 is outside the plan.
+- Development in a VM with **sid**, over SSH from the Claude desktop application.
+- EDE's private libraries (the patched FLTK) only through RPATH (not `LD_LIBRARY_PATH`).
+- **New work goes in a `next` branch** of each repo; `main` stays as it is until the reimplementation is complete, and its fixes are passed to `next`.
 
 ## 5. Compositor
 
-**Dentro:** salidas y hotplug; escena por capas; entrada, foco y atajos; 4 escritorios; colocación, ajuste a bordes y decoraciones; cambio de consola y salida limpia.
+**Inside:** outputs and hotplug; layered scene; input, focus and shortcuts; 4 workspaces; placement, snapping to edges and decorations; console switching and a clean exit.
 
-**Fuera:** panel, escritorio y menús, lanzador, notificaciones, bloqueo, configuración.
+**Outside:** panel, desktop and menus, launcher, notifications, lock, configuration.
 
-- **Arranque:** el compositor arranca lo mínimo (pantalla, bucle Wayland, IPC; pantalla en negro y sin entrada), lanza el aplicador, recibe la configuración y `ready`, activa la entrada y se lanza el escritorio. Sin `ready` en unos segundos, sigue con las salvaguardas.
-- **Ventanas:** 4 escritorios y mover entre ellos, Super+Tab, maximizar, minimizar, cerrar, pantalla completa, ajuste a bordes, siempre encima o debajo. **Fuera:** enrollar y ventana en todos los escritorios.
-- **Decoraciones** en el compositor (`xdg-decoration`): título, minimizar, maximizar, cerrar y bordes; colores del tema EDE actual; botones dibujados por código. Diálogos de tamaño fijo sin maximizar. Algunas aplicaciones dibujan siempre su propia barra.
-- **Texto del título:** fcft y pixman (sin pango ni cairo), en un módulo aparte para poder cambiarlo. Limitación: texto de derecha a izquierda.
-- **Menú de ventana:** aplazado.
-- **Super** abre el menú de inicio con cualquier foco: el compositor da el teclado al panel y le entrega la tecla (por comprobar con FLTK).
-- Si el programa de bloqueo muere, la pantalla sigue tapada.
+- **Start-up:** the compositor starts the minimum (screen, Wayland loop, IPC; black screen and no input), launches the applier, receives the configuration and `ready`, turns the input on and the desktop is launched. Without `ready` after a few seconds, it goes on with the safeguards.
+- **Windows:** 4 workspaces and moving between them, Super+Tab, maximize, minimize, close, full screen, snapping to edges, always on top or below. **Out:** roll-up and a window on all workspaces.
+- **Decorations** in the compositor (`xdg-decoration`): title, minimize, maximize, close and borders; colours of the current EDE theme; buttons drawn by code. Fixed-size dialogs cannot be maximized. Some applications always draw their own bar.
+- **Title text:** fcft and pixman (no pango or cairo), in a separate module so that it can be changed. Limitation: right-to-left text.
+- **Window menu:** postponed.
+- **Super** opens the start menu whatever has the focus: the compositor gives the keyboard to the panel and hands it the key (to be checked with FLTK).
+- If the lock program dies, the screen stays covered.
 
-Notas técnicas: en C no hace falta puente para las cabeceras de wlroots; cada `wl_listener` se da de baja explícitamente en la función que destruye su objeto; partir de `tinywl` (CC0) y usar `dwl` (GPL-3) solo como lectura.
+Technical notes: in C no bridge is needed for the wlroots headers; each `wl_listener` is removed explicitly in the function that destroys its object; start from `tinywl` (CC0) and use `dwl` (GPL-3) only as reading.
 
-### 5.1 Seguridad (valen también para el C++ del resto de EDE; se comprueban en 8.1.0 con GCC y wlroots 0.20)
+### 5.1 Security (it also holds for the C++ of the rest of EDE; checked in 8.1.0 with GCC and wlroots 0.20)
 
-- Avisos: `-Wall -Wextra -Wshadow -Wconversion -Wformat=2 -Wstrict-prototypes`; `-Werror` en CI.
-- Análisis: `gcc -fanalyzer` y `clang-tidy` en CI.
-- Endurecimiento: `_FORTIFY_SOURCE=3`, `-fstack-protector-strong`, `-fstack-clash-protection`, `-fcf-protection` (amd64, enlazando además con `-z ibt -z shstk`: los ficheros de arranque de glibc en Debian no llevan la propiedad CET), `-ftrivial-auto-var-init=zero`, PIE y RELRO completo. Las dependencias se incluyen como cabeceras de sistema (`-isystem`) para que avisos y clang-tidy solo miren nuestro código.
-- Pruebas: ASan y UBSan en todas las fases; fuzzing del analizador de órdenes del IPC.
-- Código: toda reserva y toda llamada del sistema se comprueban; cadenas siempre con longitud; lo que llega por el socket es no fiable.
+- Warnings: `-Wall -Wextra -Wshadow -Wconversion -Wformat=2 -Wstrict-prototypes`; `-Werror` in CI.
+- Analysis: `gcc -fanalyzer` and `clang-tidy` in CI.
+- Hardening: `_FORTIFY_SOURCE=3`, `-fstack-protector-strong`, `-fstack-clash-protection`, `-fcf-protection` (amd64, also linking with `-z ibt -z shstk`: glibc's start files in Debian carry no CET property), `-ftrivial-auto-var-init=zero`, PIE and full RELRO. Dependencies are included as system headers (`-isystem`) so that warnings and clang-tidy look only at our code.
+- Tests: ASan and UBSan in every phase; fuzzing of the IPC command parser.
+- Code: every allocation and every system call is checked; strings always with a length; what arrives through the socket is untrusted.
 
 ## 6. IPC
 
-Socket `$XDG_RUNTIME_DIR/ede-compositor-$WAYLAND_DISPLAY.sock`, permisos `0600`, `SO_PEERCRED`, en el `wl_event_loop`, líneas de hasta 1024 bytes (las más largas se descartan enteras).
+Socket `$XDG_RUNTIME_DIR/ede-compositor-$WAYLAND_DISPLAY.sock`, mode `0600`, `SO_PEERCRED`, in the `wl_event_loop`, lines of at most 1024 bytes (longer ones are dropped whole).
 
-Órdenes: `set <clave> <valor>`, `bind`/`unbind` (acción interna, `exec` sin shell o enviar al panel), `ready`, `exit`. Respuesta `ok` o `error <motivo>`. **Sin eventos de ventanas ni de monitores**: ya los dan `foreign-toplevel`, `ext-workspace` y `wl_output`.
+Commands: `set <key> <value>`, `bind`/`unbind` (an internal action, `exec` without a shell, or send to the panel), `ready`, `exit`. Reply `ok` or `error <reason>`. **No window or monitor events**: `foreign-toplevel`, `ext-workspace` and `wl_output` already give them.
 
-El aplicador lee la base de datos, envía las órdenes y termina.
+The applier reads the database, sends the commands and ends.
 
-## 7. Protocolos
+## 7. Protocols
 
-| Protocolo | Para qué | Punto |
+| Protocol | What for | Item |
 |---|---|---|
-| xdg-shell | aplicaciones | 8.1.1 |
-| virtual-keyboard, virtual-pointer, screencopy | pruebas (`vinput`, `grim`) | 8.1.1 |
-| wlr-layer-shell, xdg-output | panel, escritorio, notificaciones | 8.1.3 |
-| xdg-decoration | decoraciones | 8.1.4 |
-| foreign-toplevel, ext-workspace-v1 | barra de tareas, paginador, instancia única | 8.1.5 |
-| ext-session-lock, ext-idle-notify, idle-inhibit, output-power | bloqueo e inactividad | 8.1.6 |
-| data-device, primary-selection, viewporter, fractional-scale, cursor-shape, xdg-activation | Firefox y demás | 8.1.6 |
+| xdg-shell | applications | 8.1.1 |
+| virtual-keyboard, virtual-pointer, screencopy | tests (`vinput`, `grim`) | 8.1.1 |
+| wlr-layer-shell, xdg-output | panel, desktop, notifications | 8.1.3 |
+| xdg-decoration | decorations | 8.1.4 |
+| foreign-toplevel, ext-workspace-v1 | taskbar, pager, single instance | 8.1.5 |
+| ext-session-lock, ext-idle-notify, idle-inhibit, output-power | lock and idle | 8.1.6 |
+| data-device, primary-selection, viewporter, fractional-scale, cursor-shape, xdg-activation | Firefox and the rest | 8.1.6 |
 
-Esperan a que algo los use: data-control (historial del portapapeles), output-management (`ede-display-conf`; hasta entonces, resolución preferida), métodos de entrada, captura del puntero (juegos), gamma-control.
+These wait until something uses them: data-control (clipboard history), output-management (`ede-display-conf`; until then, the preferred resolution), input methods, pointer capture (games), gamma-control.
 
-## 8. Fases
+## 8. Phases
 
-Cada fase termina cuando cumple su criterio, en la VM sid y sin errores de ASan/UBSan. Orden aprobado por Jose el 2026-12-16.
+Each phase ends when it meets its criterion, on the sid VM and with no ASan/UBSan errors. Order approved by Jose on 2026-12-16.
 
-| Punto | Contenido | Criterio de terminado |
+| Item | Content | Done when |
 |---|---|---|
-| **8.1.0** | Repo, VM sid, wlroots 0.20, CMake, medidas de seguridad y CI | un binario C23 abre backend, renderer y escena |
-| **8.1.1** | `tinywl` reescrito: ventanas, foco, mover, redimensionar, VT, salida; anidado y headless; solo salvaguardas | `foot` se usa en sesión real y anidada |
-| **8.1.2** | Capa SQLite en `ede-core`, IPC, arranque con `ready`, aplicador | atajos y teclado salen de la base de datos |
-| **8.1.3** | Varias salidas, hotplug, escala, layer-shell, popups; migrar panel y escritorio | el escritorio EDE funciona sobre el compositor; 100 ciclos de salidas sin fallos |
-| **8.1.4** | Decoraciones y gestión de ventanas | las ventanas se manejan solo con el ratón |
-| **8.1.5** | Escritorios, foreign-toplevel, ext-workspace, Super+Tab | barra de tareas y paginador funcionan |
-| **8.1.6** | Protocolos de sesión diaria | bloqueo, inactividad, copiar y pegar y escala funcionan |
-| **8.1.7** | Paridad y relevo (`ede-session`, `edelib::CompositorSession`) | Jose lo usa a diario; `.deb` |
+| **8.1.0** | Repo, sid VM, wlroots 0.20, CMake, security measures and CI | a C23 binary opens backend, renderer and scene |
+| **8.1.1** | `tinywl` rewritten: windows, focus, move, resize, VT, exit; nested and headless; safeguards only | `foot` is used in a real and in a nested session |
+| **8.1.2** | SQLite layer in `ede-core`, IPC, start-up with `ready`, applier | shortcuts and keyboard come from the database |
+| **8.1.3** | Several outputs, hotplug, scale, layer-shell, popups; migrate panel and desktop | the EDE desktop works on the compositor; 100 output cycles without failures |
+| **8.1.4** | Decorations and window management | windows can be handled with the mouse alone |
+| **8.1.5** | Workspaces, foreign-toplevel, ext-workspace, Super+Tab | taskbar and pager work |
+| **8.1.6** | Protocols for the daily session | lock, idle, copy and paste, and scale work |
+| **8.1.7** | Parity and hand-over (`ede-session`, `edelib::CompositorSession`) | Jose uses it daily; `.deb` |
 
-El resto de programas se migran a SQLite según se vayan necesitando.
+The other programs are migrated to SQLite as they are needed.
 
-## 9. Lo que cambia al dejar labwc
+## 9. What changes when leaving labwc
 
-- labwc-tweaks deja de valer: ratón y panel táctil, cursor, tema y atajos necesitan cuadros propios.
-- El mantenimiento de seguir cada versión de wlroots pasa a EDE.
-- El PR de labwc#1294 solo sirve mientras labwc sea el compositor.
+- labwc-tweaks stops being valid: mouse and touchpad, cursor, theme and shortcuts need dialogs of our own.
+- The maintenance of following each wlroots version passes to EDE.
+- The labwc#1294 PR is only useful while labwc is the compositor.
 
-## 10. Decisiones
+## 10. Decisions
 
-| | Cuestión | Estado |
+| | Question | State |
 |---|---|---|
-| D0 | ¿Se sustituye labwc? | sí (2026-12-16); labwc sigue en `main` hasta 8.1.7 |
-| D1 | Configuración | SQLite (sección 3) |
-| D2 | Texto de los títulos | fcft y pixman |
-| D3 | ¿Compositor propio en Debian 13? | no: fuera del plan |
+| D0 | Is labwc replaced? | yes (2026-12-16); labwc stays in `main` until 8.1.7 |
+| D1 | Configuration | SQLite (section 3) |
+| D2 | Text of the titles | fcft and pixman |
+| D3 | Own compositor on Debian 13? | no: outside the plan |
 
-## 11. Decisiones técnicas de 8.1.1 (2026-12-16)
+## 11. Technical decisions of 8.1.1 (2026-12-16)
 
-Tomadas por Claude sin contradecir este plan (norma de Jose: lo técnico lo decide Claude y se anota aquí). Detalle del código en el `CLAUDE.md` de `ede-compositor`.
+Taken by Claude without contradicting this plan (Jose's rule: Claude decides the technical side and it is written down here). Details of the code are in the `CLAUDE.md` of `ede-compositor`.
 
-- **Código:** `main.c`, `output.c`, `view.c`, `input.c` y `server.h`. Base: `tinywl` (CC0). **dwl (GPL-3) solo se lee** para el comportamiento, sin copiar código; de ahí: la liberación de una tecla que consumió el compositor no llega al cliente, los atajos del compositor no se repiten (una tecla de cambio de consola mantenida devolvía la pantalla) y el foco pasa a otra ventana al cerrarse la que lo tenía.
-- **Salvaguardas fijas** (hasta que 8.1.2 traiga la configuración): Ctrl+Alt+F1–F12 cambian de consola, Ctrl+Alt+Retroceso sale, Alt+arrastrar con el botón izquierdo mueve y con el derecho redimensiona (no hay otra forma de manejar ventanas hasta las decoraciones de 8.1.4); teclado básico, repetición 25/600, cursor de 24 px y modo preferido de cada salida.
-- **Línea de órdenes** (no cuenta como configurable: es de quien lo lanza): `--init-only`, `--debug`, `--timeout S`, `--test-protocols` y `-- PROGRAMA [ARGS]` (`execvp`, sin shell).
-- **Protocolos de prueba solo con `--test-protocols`:** virtual-keyboard, virtual-pointer y screencopy (como en la sección 7) y **xdg-output, adelantado desde 8.1.3** porque `grim` sin él ve una pantalla de 0×0. Sin la opción, ningún cliente puede inyectar entrada ni capturar la pantalla.
-- **Mover y redimensionar a petición del cliente:** exige el serial del clic que recibió y que tenga el puntero; no se comprueba la superficie de origen porque la barra de título dibujada por el cliente es una subsuperficie.
-- **Popups** sin padre xdg: rechazados (las capas llegan en 8.1.3).
-- **clang-tidy:** se desactiva `bugprone-signed-bitwise` (las banderas de wlroots son enums con signo) y, antes, `clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling` (marca todo `fprintf`). Las medidas de 5.1 siguen todas activas.
-- **Pruebas:** `ctest` con `init-only` y `headless-foot` (foot real, captura con `grim`, salida limpia), también con ASan/UBSan, y la CI las ejecuta. Probar la entrada con `vinput` (sin modificadores) mueve una ventana arrastrando su barra de título; los atajos con Ctrl/Alt solo se pueden probar a mano en la VM.
-- **VM:** tema de cursores `adwaita-icon-theme` instalado; sin él no se ve el cursor.
-- **Pantalla real (2026-12-16):** con `WLR_RENDERER=pixman` el compositor arranca sobre DRM en la VM `ede-sid` (`vmwgfx`) y abre una ventana de foot sin errores. La VM no tiene 3D: sin esa variable falla al instante (ni GLES2 ni Vulkan) y el error solo sale en el registro. Falta comprobar a mano el cursor, escribir, Alt+arrastrar y salir con el teclado. Lanzarlo por SSH necesita una consola libre (tty8; en tty2 hay un getty y falla con `VirtualTerminalAlreadyTaken`); el comando está en el `CLAUDE.md` de `ede-compositor`.
-- **Atajos y el portátil:** Ctrl+Alt+Fn y Ctrl+Alt+Retroceso chocan con las teclas del sistema del portátil de Jose (se estropeó su sesión gráfica mientras se probaba, causa sin confirmar). En la VM se envían desde el menú de VirtualBox (*Input → Keyboard → Insert…*). **Pendiente para 8.1.2:** elegir salvaguardas que no choquen con el anfitrión.
-- **3D en la VM:** se pospone; el renderer GLES2 se probará en hardware real antes de 8.1.7.
-- **Cambio de consola (2026-12-16):** `logind` lo negaba (`Permission denied`) porque la VM no tenía `polkitd`; ya instalado, falta repetir la prueba. **El paquete de EDE debe depender de `polkitd`.** Alt+arrastrar tampoco se puede probar en este anfitrión (el portátil se queda esa combinación); arrastrar la barra de título de foot sí mueve la ventana. En 8.1.2 las salvaguardas se eligen contando con ese choque.
+- **Code:** `main.c`, `output.c`, `view.c`, `input.c` and `server.h`. Base: `tinywl` (CC0). **dwl (GPL-3) is only read** for behaviour, with no code copied; from it: the release of a key that the compositor consumed does not reach the client, compositor shortcuts do not repeat (a held console-switch key brought the screen back) and the focus passes to another window when the one that had it closes.
+- **Fixed safeguards** (until 8.1.2 brings the configuration): Ctrl+Alt+F1–F12 switch console, Ctrl+Alt+Backspace leaves, Alt+drag with the left button moves and with the right one resizes (there is no other way to handle windows until the decorations of 8.1.4); a basic keyboard, repeat 25/600, a 24 px cursor and the preferred mode of each output.
+- **Command line** (it does not count as configurable: it belongs to whoever launches it): `--init-only`, `--debug`, `--timeout S`, `--test-protocols` and `-- PROGRAM [ARGS]` (`execvp`, no shell).
+- **Test protocols only with `--test-protocols`:** virtual-keyboard, virtual-pointer and screencopy (as in section 7) and **xdg-output, brought forward from 8.1.3** because `grim` without it sees a 0×0 screen. Without the option no client can inject input or capture the screen.
+- **Move and resize at the client's request:** it requires the serial of the click it received and that it has the pointer; the origin surface is not checked because the title bar drawn by the client is a subsurface.
+- **Popups** without an xdg parent: rejected (layers arrive in 8.1.3).
+- **clang-tidy:** `bugprone-signed-bitwise` is switched off (wlroots flags are signed enums) and, earlier, `clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling` (it flags every `fprintf`). The measures of 5.1 all stay on.
+- **Tests:** `ctest` with `init-only` and `headless-foot` (real foot, capture with `grim`, clean exit), also with ASan/UBSan, and CI runs them. Testing input with `vinput` (no modifiers) moves a window by dragging its title bar; shortcuts with Ctrl/Alt can only be tested by hand in the VM.
+- **VM:** the `adwaita-icon-theme` cursor theme is installed; without it the cursor is not seen.
+- **Real screen (2026-12-16):** with `WLR_RENDERER=pixman` the compositor starts on DRM in the VM `ede-sid` (`vmwgfx`) and opens a foot window with no errors. The VM has no 3D: without that variable it fails at once (neither GLES2 nor Vulkan) and the error only goes to the log. Still to check by hand: the cursor, typing, Alt+drag and leaving with the keyboard. Launching it over SSH needs a free console (tty8; tty2 has a getty and fails with `VirtualTerminalAlreadyTaken`); the command is in the `CLAUDE.md` of `ede-compositor`.
+- **Shortcuts and the laptop:** Ctrl+Alt+Fn and Ctrl+Alt+Backspace clash with the system keys of Jose's laptop (his graphical session was spoiled while testing, cause not confirmed). In the VM they are sent from the VirtualBox menu (*Input → Keyboard → Insert…*). **Pending for 8.1.2:** choose safeguards that do not clash with the host.
+- **3D in the VM:** postponed; the GLES2 renderer will be tested on real hardware before 8.1.7.
+- **Console switch (2026-12-16):** `logind` denied it (`Permission denied`) because the VM had no `polkitd`; now installed, the test still has to be repeated. **EDE's package must depend on `polkitd`.** Alt+drag cannot be tested on this host either (the laptop keeps that combination); dragging foot's title bar does move the window. In 8.1.2 the safeguards are chosen counting on that clash.
 
-## 12. Decisiones técnicas de 8.1.2 (2026-12-16)
+## 12. Technical decisions of 8.1.2 (2026-12-16)
 
-Jose dejó a Claude elegir las salvaguardas y fijó el alcance de `ede-core` (nada de `Config`; solo SQLite). El resto lo decide Claude.
+Jose left Claude to choose the safeguards and fixed the scope of `ede-core` (no `Config`; only SQLite). The rest is decided by Claude.
 
-- **Salvaguardas nuevas** (sustituyen a las de 8.1.1, que chocaban con el portátil): `Ctrl+Alt+Shift+F1..F12` cambian de consola, `Ctrl+Alt+Shift+Retroceso` sale, `Super` + botón izquierdo mueve y `Super` + botón derecho redimensiona. Siguen fijas en el código y activas aunque la base de datos defina otras.
-- **`ede-core` solo con SQLite:** la capa nueva (`edelib/Db.h`) no importa ni lee `.conf` ni usa `edelib::Config`. `Config` no se toca en 8.1.2 porque quitarla rompe a todos los programas; se retira cuando el último esté migrado, y entonces no queda rastro. Hasta entonces `main` sigue como está.
-- **Base inicial:** el origen son ficheros SQL de texto en `ede-core/data/` (esquema y valores por defecto, con `PRAGMA user_version`); al compilar/empaquetar `sqlite3` genera la base del paquete, de solo lectura. La del usuario se crea vacía con el mismo esquema al primer cambio; las consultas ven ambas con `ATTACH` (la del usuario manda).
-- **Esquema mínimo:** `settings(key, value)` y `bindings(combo, action, arg)`; claves de teclado `keyboard.layout`, `keyboard.variant`, `keyboard.options`, `keyboard.repeat_rate` y `keyboard.repeat_delay`. Las tablas de textos llegan cuando un programa las necesite.
-- **Aplicador:** `ede-compositor-apply`, en `ede-core` (es quien habla con SQLite), lee la base, envía `set`/`bind`/`ready` por el socket del IPC (sección 6) y termina. El compositor lo lanza con `--applier RUTA`; `--ready-timeout S` fija la espera (salvaguarda: 5 s).
-- **IPC:** el analizador de líneas es un módulo aparte (`ipc_parse.c`, sin dependencias de wlroots) para poder pasarle un fuzzer de libFuzzer y las pruebas de ASan/UBSan.
-- **CI de `ede-core`:** necesita `libsqlite3-dev` (Debian 13 trae 3.46; basta).
-- **Ramas:** `ede-core` no tiene `next`; `claude/8.1.2` sale de `main` en `ede-core`, `ede` y `ede-compositor`, y se pasará a `next` cuando Jose decida crearla.
-- **Hecho en 8.1.2 (2026-12-16):** `edelib::Db` y `ede-db-build` (`ede-core` 3.2.0); `ede-compositor-apply` (`ede-core`); IPC con analizador aparte y prueba de fuzzing (semilla fija en `ctest`; el objetivo de libFuzzer, `-DEDE_FUZZ=ON`, no se ha podido probar: la VM `ede-sid` no trae el runtime de libFuzzer); órdenes `set` (teclado: disposición, variante, opciones, repetición), `bind`/`unbind` (teclas y botones; acciones `switch-vt`, `exit`, `exec`, `move-window`, `resize-window`) y `ready`; el compositor arranca sin entrada hasta `ready` o hasta `--ready-timeout` (5 s). Las pruebas de `ctest` pasan en Release, con ASan/UBSan, con `gcc -fanalyzer -Werror` y con clang-tidy (que ahora revisa todos los `.c` en la CI).
-- **Una `set` de teclado que no compila** deja el mapa anterior y se queda con el valor: disposición y variante llegan una a una, así que el aplicador tolera el error de la primera de un par que solo vale junto.
-- **Pendiente de 8.1.2:** que `Db` valide referencias entre la base del paquete y la del usuario al generar el paquete (sección 3); ejecutar `run_tests` de `ede-core` completo (la VM `ede-sid` no tiene la FLTK parcheada).
+- **New safeguards** (they replace those of 8.1.1, which clashed with the laptop): `Ctrl+Alt+Shift+F1..F12` switch console, `Ctrl+Alt+Shift+Backspace` leaves, `Super` + left button moves and `Super` + right button resizes. They stay fixed in the code and active even if the database defines others.
+- **`ede-core` with SQLite only:** the new layer (`edelib/Db.h`) neither imports nor reads `.conf` files nor uses `edelib::Config`. `Config` is not touched in 8.1.2 because removing it breaks every program; it is retired when the last one is migrated, and then no trace is left. Until then `main` stays as it is.
+- **Initial database:** the source is plain SQL files in `ede-core/data/` (schema and default values, with `PRAGMA user_version`); when building/packaging, `sqlite3` generates the package's read-only database. The user's is created empty with the same schema at the first change; queries see both with `ATTACH` (the user's wins).
+- **Minimal schema:** `settings(key, value)` and `bindings(combo, action, arg)`; keyboard keys `keyboard.layout`, `keyboard.variant`, `keyboard.options`, `keyboard.repeat_rate` and `keyboard.repeat_delay`. The text tables arrive when a program needs them.
+- **Applier:** `ede-compositor-apply`, in `ede-core` (it is the one that talks to SQLite), reads the database, sends `set`/`bind`/`ready` through the IPC socket (section 6) and ends. The compositor launches it with `--applier PATH`; `--ready-timeout S` sets the wait (safeguard: 5 s).
+- **IPC:** the line parser is a separate module (`ipc_parse.c`, with no wlroots dependencies) so that a libFuzzer fuzzer and ASan/UBSan tests can be run on it.
+- **CI of `ede-core`:** needs `libsqlite3-dev` (Debian 13 brings 3.46; enough).
+- **Branches:** `ede-core` has no `next`; `claude/8.1.2` comes from `main` in `ede-core`, `ede` and `ede-compositor`, and will be passed to `next` when Jose decides to create it.
+- **Done in 8.1.2 (2026-12-16):** `edelib::Db` and `ede-db-build` (`ede-core` 3.2.0); `ede-compositor-apply` (`ede-core`); IPC with a separate parser and a fuzzing test (fixed seed in `ctest`; the libFuzzer target, `-DEDE_FUZZ=ON`, could not be tested: the VM `ede-sid` has no libFuzzer runtime); commands `set` (keyboard: layout, variant, options, repeat), `bind`/`unbind` (keys and buttons; actions `switch-vt`, `exit`, `exec`, `move-window`, `resize-window`) and `ready`; the compositor starts without input until `ready` or until `--ready-timeout` (5 s). The `ctest` tests pass in Release, with ASan/UBSan, with `gcc -fanalyzer -Werror` and with clang-tidy (which now checks every `.c` in CI).
+- **A keyboard `set` that does not compile** keeps the previous map and keeps the value: layout and variant arrive one by one, so the applier tolerates the error of the first of a pair that is only valid together.
+- **Pending from 8.1.2:** that `Db` validates references between the package's and the user's database when the package is built (section 3); run the complete `run_tests` of `ede-core` (the VM `ede-sid` has no patched FLTK).
 
-## 13. Decisiones técnicas de 8.1.3 (2026-12-16)
+## 13. Technical decisions of 8.1.3 (2026-12-16)
 
-Jose dejó el orden y el alcance a Claude («escoge la solución más adecuada»). Orden: primero el compositor, probado en headless; después migrar `ede-panel`, `ede-desktop` y `ede-desktop-conf` a `Db`; al final, el escritorio entero sobre el compositor. Ramas `claude/8.1.3` apiladas sobre `claude/8.1.2` (que sigue sin fusionar).
+Jose left the order and scope to Claude ("choose the most suitable solution"). Order: first the compositor, tested headless; then migrate `ede-panel`, `ede-desktop` and `ede-desktop-conf` to `Db`; at the end, the whole desktop on the compositor. Branches `claude/8.1.3` stacked on `claude/8.1.2` (which was not yet merged).
 
-- **Salidas:** cualquier número, con altas y bajas en caliente; una salida nueva se coloca a la derecha de las que hay y con su modo preferido. Hasta que exista `output-management` (sección 7) no hay más configuración de posición ni de modo.
-- **Escala:** entera (1–4) por salida, `set output.NOMBRE.scale N`; se guarda aunque la salida no exista aún (hotplug) y se aplica cuando aparece. La fraccionaria llega en 8.1.6. El aplicador envía ahora las claves `keyboard.*` y `output.*`. Las claves de la IPC admiten mayúsculas por el nombre de la salida (`output.eDP-1.scale`).
-- **wlr-layer-shell** (versión 4): orden de apilado fondo, abajo, ventanas, arriba, popups de capas, encima. wlroots no trae la cabecera del protocolo: el XML (wlr-protocols, MIT) está en `protocols/` y CMake genera la cabecera con `wayland-scanner` (la CI necesita `libwayland-bin` y `wayland-protocols`). Zonas exclusivas, anclas y márgenes con el ayudante de la escena de wlroots. Una superficie sin salida va a la salida del cursor; si su salida se desenchufa, se cierra (`closed`) y el cliente decide.
-- **Teclado de las capas:** una superficie `exclusive` en las capas de arriba o encima toma el teclado hasta que se desmapea; una `on_demand` lo recibe al hacer clic; mientras una exclusiva lo tenga, hacer clic en una ventana no se lo quita. Sin probar en automático (el backend headless no tiene teclado): se comprueba en la VM.
-- **Popups de capas** (los menús del panel y del fondo): viven en un árbol por encima de las ventanas, para que un menú abierto desde el escritorio no quede tapado; se limitan a la salida de su capa.
-- **Ventanas:** una ventana nueva se abre en lo que los paneles dejan libre de la salida donde está el cursor (la colocación de verdad es de 8.1.4). Las de una salida que desaparece pasan a la primera.
-- **xdg-output** siempre activo (lo piden el panel y `grim`); screencopy sigue solo con `--test-protocols`.
-- **Pruebas en headless:** órdenes de IPC `output-add` y `output-remove NOMBRE`, solo con `--test-protocols` y el backend headless. La prueba `layers` pone dos salidas con un panel de zona exclusiva y un popup en cada una, mira los píxeles con `grim`, comprueba la colocación de una ventana y un cambio de escala, hace **100 ciclos** de una salida que aparece y desaparece con el panel funcionando y 20 bajas con el popup abierto; en Release y con ASan/UBSan.
-- **Fallo encontrado:** un commit que solo traía un búfer hacía que el compositor reconfigurase la superficie, y el cliente respondía con otro commit, sin fin (unas mil configuraciones por segundo). Ahora solo se reorganiza en el primer commit y en los que cambian el estado.
-- **Carrera inevitable del protocolo:** un cliente que pide un popup a una capa que el compositor ya cerró se queda con un popup sin padre y wlroots lo desconecta; no es de EDE. El cliente de prueba solo abre popups en salidas que no se van a quitar, o quita la salida después de verlo.
-- **Comprobado el 2026-12-16 (VM `ede-sid`, compositor headless con `--test-protocols` y `vinput` como ratón y teclado virtuales; wlroots admite el teclado virtual, así que el teclado de las capas sí se prueba en automático):**
-  - Escritorio completo: `ede-desktop` con fondo y icono, `ede-panel` con todos sus applets (el de barra de tareas avisa de que falta `wlr-foreign-toplevel-management`: es de 8.1.5).
-  - Menú del escritorio (clic derecho), menú de inicio y emergente del volumen: se abren en su sitio y **se cierran con clic fuera**.
-  - Teclado: un clic en el campo del panel (capa `on_demand`) y lo escrito llega. Tras hacer clic en el fondo (capa sin teclado) el panel **conserva** el teclado; es lo que decidimos para `on_demand`, a revisar con 8.1.5.
-  - Arrastrar un icono guarda `icons.pos.NOMBRE.x/.y` en la base del usuario; Aceptar en `ede-desktop-conf` guarda `desktop.*` e `icons.*` y el escritorio reacciona al momento.
-  - El menú de inicio sale vacío si el entorno no trae `XDG_CONFIG_DIRS` (con el prefijo) y `XDG_MENU_PREFIX=ede-`; lo pone la sesión (`ede-session`), no el compositor.
-  - `edelib-db` pasa con los nuevos valores por defecto.
-- **Pendiente tras 8.1.3 (no la bloquea):** probar en la pantalla real el cambio de VT con el escritorio; migrar a `Db` los applets y `ede-session` y el resto de programas que aún usan `.conf` (según se vayan necesitando, sección 8); Aceptar guarda todas las claves, no solo las cambiadas.
+- **Outputs:** any number, with hot plug and unplug; a new output is placed to the right of those that exist and with its preferred mode. Until `output-management` exists (section 7) there is no more configuration of position or mode.
+- **Scale:** integer (1–4) per output, `set output.NAME.scale N`; it is kept even if the output does not exist yet (hotplug) and applied when it appears. Fractional scale arrives in 8.1.6. The applier now sends the `keyboard.*` and `output.*` keys. IPC keys allow capital letters because of the output name (`output.eDP-1.scale`).
+- **wlr-layer-shell** (version 4): stacking order background, bottom, windows, top, layer popups, overlay. wlroots does not ship the protocol header: the XML (wlr-protocols, MIT) is in `protocols/` and CMake generates the header with `wayland-scanner` (CI needs `libwayland-bin` and `wayland-protocols`). Exclusive zones, anchors and margins with wlroots' scene helper. A surface with no output goes to the output of the cursor; if its output is unplugged it is closed (`closed`) and the client decides.
+- **Keyboard of layers:** an `exclusive` surface in the top or overlay layers takes the keyboard until it unmaps; an `on_demand` one receives it on click; while an exclusive one has it, clicking a window does not take it away. Not tested automatically (the headless backend has no keyboard): checked in the VM.
+- **Layer popups** (the menus of the panel and of the background): they live in a tree above the windows so that a menu opened from the desktop is not covered; they are limited to the output of their layer.
+- **Windows:** a new window opens in what the panels leave free of the output where the cursor is (the real placement belongs to 8.1.4). Those of an output that disappears pass to the first one.
+- **xdg-output** always on (the panel and `grim` ask for it); screencopy stays only with `--test-protocols`.
+- **Headless tests:** IPC commands `output-add` and `output-remove NAME`, only with `--test-protocols` and the headless backend. The `layers` test puts two outputs with a panel with an exclusive zone and a popup on each, looks at the pixels with `grim`, checks the placement of a window and a scale change, makes **100 cycles** of an output appearing and disappearing with the panel running and 20 removals with the popup open; in Release and with ASan/UBSan.
+- **Fault found:** a commit that only brought a buffer made the compositor reconfigure the surface, and the client answered with another commit, endlessly (about a thousand configures per second). Now it is only rearranged on the first commit and on those that change the state.
+- **Unavoidable protocol race:** a client that asks a layer for a popup that the compositor has already closed is left with a popup without a parent and wlroots disconnects it; it is not EDE's fault. The test client only opens popups on outputs that will not be removed, or removes the output after seeing it.
+- **Checked on 2026-12-16 (VM `ede-sid`, headless compositor with `--test-protocols` and `vinput` as virtual mouse and keyboard; wlroots supports the virtual keyboard, so the keyboard of the layers can be tested automatically):**
+  - Whole desktop: `ede-desktop` with background and icon, `ede-panel` with all its applets (the taskbar one warns that `wlr-foreign-toplevel-management` is missing: it belongs to 8.1.5).
+  - Desktop menu (right click), start menu and volume popup: they open in their place and **close on a click outside**.
+  - Keyboard: a click on the panel's field (an `on_demand` layer) and what is typed arrives. After clicking the background (a layer without keyboard) the panel **keeps** the keyboard; that is what we decided for `on_demand`, to be reviewed with 8.1.5.
+  - Dragging an icon saves `icons.pos.NAME.x/.y` in the user's database; OK in `ede-desktop-conf` saves `desktop.*` and `icons.*` and the desktop reacts at once.
+  - The start menu comes out empty if the environment has no `XDG_CONFIG_DIRS` (with the prefix) and `XDG_MENU_PREFIX=ede-`; the session (`ede-session`) sets them, not the compositor.
+  - `edelib-db` passes with the new default values.
+- **Pending after 8.1.3 (it does not block it):** test the VT switch with the desktop on the real screen; migrate to `Db` the applets, `ede-session` and the rest of the programs that still use `.conf` (as they are needed, section 8); OK saves all the keys, not only the changed ones.
 
-## 14. Decisiones técnicas de 8.1.4 (2026-12-16)
+## 14. Technical decisions of 8.1.4 (2026-12-16)
 
-Jose pidió completar la sección y probarla al final. Rama `claude/8.1.4` en `ede-compositor`, `ede-core` y `ede`, sobre `main` (que ya trae 8.1.2 y 8.1.3).
+Jose asked to complete the section and test it at the end. Branch `claude/8.1.4` in `ede-compositor`, `ede-core` and `ede`, on `main` (which already has 8.1.2 and 8.1.3).
 
-- **Decoraciones del lado del servidor** con `xdg-decoration`: el compositor contesta siempre «server side». Quien no use el protocolo dibuja su propio marco y no recibe ninguno. Se dibujan en `decor.c`: la barra de título es **un solo búfer ARGB** hecho con pixman y fcft (título con corte por anchura, botones minimizar, maximizar y cerrar a la derecha); los tres lados restantes son rectángulos de la escena. Nada de la geometría se guarda aparte: el dibujo y la detección de clics salen de las mismas cuentas.
-- **Configuración** (`set` por la IPC, valores por defecto en `ede-core/data/defaults.sql`, el aplicador los envía): `decoration.title_height` (16–64), `decoration.border_width` (1–16), `decoration.font` (nombre de fcft), `decoration.active_bg/active_fg/inactive_bg/inactive_fg` (`#rrggbb`), `window.placement` (`cascade` o `center`), `window.double_click_ms` (100–2000). En el código solo quedan salvaguardas con los mismos valores.
-- **Acciones de teclado** nuevas: `close-window`, `maximize-window` (alterna), `minimize-window`, `restore-window`. Atajos por defecto: Alt+F4, Alt+F10, Alt+F9, Alt+Mayús+F9.
-- **Ratón:** botones (el clic cuenta si se suelta sobre el mismo botón), arrastrar la barra mueve, doble clic maximiza y restaura, los bordes (y esquinas, más largas que el borde) redimensionan con el cursor de cada borde, y todo respeta el tamaño mínimo y máximo del cliente. Un clic en el marco nunca llega al cliente. Super+botón izquierdo/derecho sigue siendo salvaguarda para ventanas sin marco.
-- **Ventanas especiales:** una ventana de tamaño fijo (mínimo = máximo) no tiene botón de maximizar ni bordes; un diálogo (con padre) solo tiene el botón de cerrar y se abre centrado en su padre. Esto resuelve lo que se había comprobado en labwc#1294 (`size_range` no impedía maximizar): aquí el compositor decide.
-- **Maximizar y pantalla completa:** maximizada ocupa lo que dejan libre los paneles (sin bordes laterales, con la barra de título); sigue a los paneles si cambian. Pantalla completa cubre la salida entera, **por encima de la capa top** (árbol propio entre top y los popups de capas), sin marco. Una ventana que pide empezar maximizada o a pantalla completa lo consigue al mostrarse. Al volver se recupera el tamaño y la posición guardados.
-- **Minimizar:** oculta el nodo y pasa el teclado a la siguiente. Sin barra de tareas (8.1.5) solo se recupera con `restore-window`; `ede-panel` lo hará con foreign-toplevel.
-- **Colocación:** cascada desde la esquina del área libre (paso = altura de la barra; vuelve al principio cuando no cabe) o centrada; si la ventana no cabe se le pide el tamaño del área libre.
-- **Corrección de paso:** el origen del árbol de una ventana xdg es la esquina de su geometría (no de su superficie); el código de tinywl sumaba `geometry.x` de más. Ahora todo sale de `view_client_box`.
-- **El teclado ya no decide quién está activa:** la ventana activa se guarda aparte, para que el marco cambie de color también sin teclado.
-- **Pruebas:** `tests/windows.sh` (con `vinput`; se salta sin él) pasa en Release y con ASan/UBSan; `layers` cambia solo porque foot ahora lleva marco (su ventana se abre en 4,54). `clang-tidy` y `-fanalyzer` sin avisos. CI: añadidos `libfcft-dev` y `libpixman-1-dev`.
-- **Sin hacer (a propósito):** escala fraccionaria de los marcos (se dibujan a escala 1 y wlroots los amplía; 8.1.6), menú de ventana con clic derecho, mover una ventana maximizada arrastrándola, resaltar el botón bajo el cursor, atajo para ciclar ventanas (8.1.5, Super+Tab), foreign-toplevel (8.1.5).
-- **Pendiente de probar en pantalla real (VM `ede-sid`):** apariencia con la fuente del sistema, FLTK y foot con marco del servidor, cambio de VT con ventanas.
+- **Server-side decorations** with `xdg-decoration`: the compositor always answers "server side". Whoever does not use the protocol draws its own frame and gets none. They are drawn in `decor.c`: the title bar is **a single ARGB buffer** made with pixman and fcft (title cut by width, minimize, maximize and close buttons on the right); the other three sides are scene rectangles. Nothing of the geometry is stored apart: drawing and click detection come from the same arithmetic.
+- **Configuration** (`set` through the IPC, default values in `ede-core/data/defaults.sql`, the applier sends them): `decoration.title_height` (16–64), `decoration.border_width` (1–16), `decoration.font` (an fcft name), `decoration.active_bg/active_fg/inactive_bg/inactive_fg` (`#rrggbb`), `window.placement` (`cascade` or `center`), `window.double_click_ms` (100–2000). In the code only safeguards with the same values remain.
+- **New keyboard actions:** `close-window`, `maximize-window` (toggles), `minimize-window`, `restore-window`. Default shortcuts: Alt+F4, Alt+F10, Alt+F9, Alt+Shift+F9.
+- **Mouse:** buttons (a click counts if it is released over the same button), dragging the bar moves, double click maximizes and restores, the borders (and corners, longer than the border) resize with the cursor of each border, and everything respects the client's minimum and maximum size. A click on the frame never reaches the client. Super+left/right button stays as a safeguard for windows without a frame.
+- **Special windows:** a fixed-size window (minimum = maximum) has no maximize button and no borders; a dialog (with a parent) has only the close button and opens centred on its parent. This settles what had been checked in labwc#1294 (`size_range` did not prevent maximizing): here the compositor decides.
+- **Maximize and full screen:** maximized takes what the panels leave free (no side borders, with the title bar); it follows the panels if they change. Full screen covers the whole output, **above the top layer** (a tree of its own between top and the layer popups), without a frame. A window that asks to start maximized or in full screen gets it when it is shown. On return the saved size and position are restored.
+- **Minimize:** hides the node and passes the keyboard to the next one. Without a taskbar (8.1.5) it is only recovered with `restore-window`; `ede-panel` will do it with foreign-toplevel.
+- **Placement:** cascade from the corner of the free area (step = bar height; it returns to the start when it does not fit) or centred; if the window does not fit it is asked for the size of the free area.
+- **Step correction:** the origin of the tree of an xdg window is the corner of its geometry (not of its surface); tinywl's code added `geometry.x` once too many. Now everything comes from `view_client_box`.
+- **The keyboard no longer decides which one is active:** the active window is stored apart, so the frame changes colour also without a keyboard.
+- **Tests:** `tests/windows.sh` (with `vinput`; skipped without it) passes in Release and with ASan/UBSan; `layers` changes only because foot now has a frame (its window opens at 4,54). `clang-tidy` and `-fanalyzer` with no warnings. CI: `libfcft-dev` and `libpixman-1-dev` added.
+- **Not done (on purpose):** fractional scale of the frames (they are drawn at scale 1 and wlroots enlarges them; 8.1.6), window menu with right click, moving a maximized window by dragging it, highlighting the button under the cursor, a shortcut to cycle windows (8.1.5, Super+Tab), foreign-toplevel (8.1.5).
+- **Pending on the real screen (VM `ede-sid`):** the look with the system font, FLTK and foot with a server-side frame, VT switch with windows. The real-screen findings of 2026-12-17 are in `STATUS.md`.
+
+## 15. Findings of 2026-12-17 and ideas not scheduled
+
+- **wlroots 0.19 and later destroy every connected output when the session is paused** (a console switch). Verified in the source: `backend/drm/backend.c`, `handle_session_active`, calls `wlr_output_destroy` on each connected connector when `session->active` becomes false, and the `wl_output` global goes with it; the same code is in 0.19.0, 0.19.3 and 0.20.2, while 0.18.2 and 0.18.3 only return. Debian 13's labwc 0.8.3 builds against wlroots 0.18, so there the output never went away on a console switch. With wlroots 0.20 every Wayland client sees the `wl_output` global removed and, after the switch, a new one. `ede-compositor` only reacts (it closes the layer surfaces of the output, and the panel and the desktop reopen); neither tinywl nor labwc does anything special about it. Consequence: toolkits must survive the loss of their only output. Upstream FLTK deletes every window on a removed output (marked `TODO to be tested` in its source); `ede-fltk` patch 0006 keeps the windows. foot is not affected.
+- **Idea, not scheduled: a fallback output.** Keep a virtual (headless) output while no real output exists, so that clients never see "no output": the panel and the desktop would not have their layer surfaces closed and reopened, and windows would not be moved. labwc has an opt-in version (`LABWC_FALLBACK_OUTPUT`, a headless output created when the layout becomes empty). Tested on 2026-12-17 with labwc 0.20.3: it does **not** save an unpatched FLTK application, because the real output (and its global) is destroyed before the fallback exists; so it is not a substitute for patch 0006. Open questions before doing it: what clients draw to while paused (nothing is shown), how to place and size it, what the layer clients should do when the real output returns (move to it) and how to test it. Judged out of proportion for now.
+- **Idea, not scheduled:** a key action `fullscreen-window` (toggle), so that F11 or another key works for any window; foot 1.28 has no default shortcut for full screen, and other applications handle F11 themselves.
