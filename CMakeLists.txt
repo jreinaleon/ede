@@ -19,3 +19,13 @@ install(FILES themerc DESTINATION share/themes/EDE/labwc)
 # Session launcher: sets up the environment and starts labwc
 configure_file(startede-labwc.in ${CMAKE_CURRENT_BINARY_DIR}/startede-labwc @ONLY)
 install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/startede-labwc DESTINATION bin)
+
+# Session of the EDE compositor: launcher, the programs it starts and the entry for display managers
+configure_file(startede-compositor.in ${CMAKE_CURRENT_BINARY_DIR}/startede-compositor @ONLY)
+configure_file(ede-session-autostart.in ${CMAKE_CURRENT_BINARY_DIR}/ede-session-autostart @ONLY)
+configure_file(ede.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/ede.desktop @ONLY)
+configure_file(ede-labwc.desktop.in ${CMAKE_CURRENT_BINARY_DIR}/ede-labwc.desktop @ONLY)
+install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/startede-compositor
+                 ${CMAKE_CURRENT_BINARY_DIR}/ede-session-autostart DESTINATION bin)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/ede.desktop ${CMAKE_CURRENT_BINARY_DIR}/ede-labwc.desktop
+        DESTINATION share/wayland-sessions)

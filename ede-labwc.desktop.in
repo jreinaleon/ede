@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=EDE (labwc)
+Comment=Equinox Desktop Environment on the labwc compositor
+Exec=@CMAKE_INSTALL_PREFIX@/bin/startede-labwc
+Type=Application
+DesktopNames=EDE

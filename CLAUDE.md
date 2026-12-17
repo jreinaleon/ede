@@ -1,6 +1,6 @@
 # ede-session
 
-Sesión labwc: startede-labwc, autostart, rc.xml, menu.xml y tema EDE de labwc.
+Sesión de EDE: `startede-compositor` (compositor propio, `ede-compositor`), `ede-session-autostart` (los programas de la sesión, común a los dos) y, para labwc, startede-labwc, autostart, rc.xml, menu.xml y tema EDE de labwc.
 
 Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
 Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
@@ -26,6 +26,8 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Especificación
 
+- **Sesión del compositor propio (8.1.7):** `startede-compositor` pone PATH y XDG_* del prefijo, `XDG_CURRENT_DESKTOP=EDE`, `FLTK_BACKEND=wayland` y `WLR_RENDERER=pixman` en una VM, quita `DISPLAY`/`WAYLAND_DISPLAY`, arranca un bus de sesión con `dbus-run-session` si no hay, manda el log del compositor a `~/.local/state/ede/compositor.log` y hace `exec ede-compositor --applier ede-compositor-apply -- ede-session-autostart`. El teclado, los atajos, el puntero y los marcos vienen de la base de datos (`ede-compositor-apply`), no de `/etc/default/keyboard` ni de ficheros de labwc. `ede-session-autostart` (también lo usa el `autostart` de labwc) lanza el agente de polkit si el sistema trae uno y no hay otro, `ede-desktop`, `ede-panel`, `ede-notify-daemon`, `ede-idle` y `ede-autostart`, con los logs en `$XDG_RUNTIME_DIR`. Entradas para gestores de pantalla: `share/wayland-sessions/ede.desktop` (compositor) y `ede-labwc.desktop`. Cerrar sesión: `ede-shutdown` manda `exit` al compositor.
+
 - startede-labwc: PATH y XDG_* del prefijo, XDG_CURRENT_DESKTOP=EDE, XDG_MENU_PREFIX=ede-, FLTK_BACKEND=wayland, teclado de /etc/default/keyboard si no hay XKB_DEFAULT_*, WLR_RENDERER=pixman en VM; exec labwc.
 - autostart: ede-desktop, ede-panel, ede-notify-daemon y ede-autostart.
 - rc.xml (labwc ≥ 0.8): 4 escritorios, atajos, skipTaskbar para las ventanas de EDE.
@@ -35,6 +37,8 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 - VM: tty1 con autologin y ~/.bash_profile que lanza startede-labwc; relanzar con sudo systemctl restart getty@tty1; log en /tmp/startede-labwc.log.
 
 ## Pendiente
+
+- Probar en la pantalla real: `startede-compositor` desde tty1 y desde un gestor de pantalla; el agente de polkit (sin agente instalado en la VM no se lanza nada).
 
 - Agente de polkit en el autostart si la sesión no tiene ninguno (ede-timedate, apagar).
 - Documentación de labwc en lugar de la de pekwm.

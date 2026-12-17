@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=EDE
+Comment=Equinox Desktop Environment on its own compositor
+Exec=@CMAKE_INSTALL_PREFIX@/bin/startede-compositor
+Type=Application
+DesktopNames=EDE
