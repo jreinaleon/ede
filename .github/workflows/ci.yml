@@ -28,7 +28,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             build-essential cmake ninja-build pkg-config git ca-certificates \
-            libfltk1.4-dev libsystemd-dev libpcre2-dev libpugixml-dev dbus-daemon shared-mime-info \
+            libfltk1.4-dev libsystemd-dev libpcre2-dev libpugixml-dev libsqlite3-dev dbus-daemon shared-mime-info \
             libx11-dev libxext-dev libxfixes-dev libxft-dev libxinerama-dev \
             libxcursor-dev libxrender-dev libxpm-dev \
             libfontconfig1-dev libjpeg-dev libpng-dev zlib1g-dev
