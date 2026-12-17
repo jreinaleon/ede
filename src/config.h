@@ -14,6 +14,7 @@ struct server;
 
 constexpr int MAX_BINDINGS = 128;
 constexpr int MAX_VT = 12;
+constexpr int WORKSPACE_COUNT = 4;
 
 enum action {
 	ACTION_SWITCH_VT,     // key; arg: console number
@@ -23,6 +24,11 @@ enum action {
 	ACTION_MAXIMIZE_WINDOW, // key: maximize it or bring it back
 	ACTION_MINIMIZE_WINDOW, // key
 	ACTION_RESTORE_WINDOW,  // key: the last minimized window comes back
+	ACTION_WORKSPACE,         // key; arg: workspace number (1 to WORKSPACE_COUNT)
+	ACTION_NEXT_WORKSPACE,    // key
+	ACTION_PREV_WORKSPACE,    // key
+	ACTION_MOVE_TO_WORKSPACE, // key; arg: workspace number: the window with the keyboard goes there
+	ACTION_CYCLE_WINDOW,      // key: the window least recently used comes to the front
 	ACTION_MOVE_WINDOW,   // mouse button
 	ACTION_RESIZE_WINDOW, // mouse button
 };
@@ -33,7 +39,7 @@ struct binding {
 	xkb_keysym_t sym;    // key bindings (lower case, VT keys as F keys)
 	uint32_t button;     // mouse bindings: BTN_*; 0 for a key binding
 	enum action action;
-	int vt;
+	int vt;              // console number, or workspace number
 	char arg[IPC_TEXT_MAX + 1];
 };
 

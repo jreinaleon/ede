@@ -11,6 +11,8 @@
 #include <wlr/render/allocator.h>
 #include <wlr/render/wlr_renderer.h>
 #include <wlr/types/wlr_cursor.h>
+#include <wlr/types/wlr_ext_workspace_v1.h>
+#include <wlr/types/wlr_foreign_toplevel_management_v1.h>
 #include <wlr/types/wlr_layer_shell_v1.h>
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_scene.h>
@@ -125,6 +127,15 @@ struct server {
 	struct toplevel *focused; // the window drawn as active (kept even with no keyboard)
 	bool view_ready;
 
+	// workspaces (view.c, workspace.c): one is shown at a time; the others' windows are hidden
+	int workspace; // the one shown, 0 .. WORKSPACE_COUNT - 1
+	struct wlr_ext_workspace_manager_v1 *workspace_manager; // nullptr until workspace_init
+	struct wlr_ext_workspace_group_handle_v1 *workspace_group;
+	struct wlr_ext_workspace_handle_v1 *workspace_handles[WORKSPACE_COUNT];
+	struct wl_listener workspace_commit;
+	// wlr-foreign-toplevel-management (foreign.c): the taskbar
+	struct wlr_foreign_toplevel_manager_v1 *foreign_manager;
+
 	// input (input.c)
 	struct wlr_cursor *cursor;
 	struct wlr_xcursor_manager *cursor_mgr;
@@ -216,6 +227,15 @@ struct toplevel {
 	struct wl_listener request_fullscreen;
 	struct wl_listener request_minimize;
 	struct wl_listener set_title;
+	struct wl_listener set_app_id;
+
+	// foreign.c: the handle the taskbar sees (exists while the window is mapped)
+	struct wlr_foreign_toplevel_handle_v1 *foreign;
+	struct wl_listener foreign_request_maximize;
+	struct wl_listener foreign_request_minimize;
+	struct wl_listener foreign_request_activate;
+	struct wl_listener foreign_request_fullscreen;
+	struct wl_listener foreign_request_close;
 
 	// server-side decoration (xdg-decoration): the frame is ours when it is set
 	struct wlr_xdg_toplevel_decoration_v1 *decoration;
@@ -228,6 +248,7 @@ struct toplevel {
 	bool maximized;
 	bool fullscreen;
 	bool minimized;
+	int workspace; // where it is shown (it is hidden while another one is shown)
 	struct wlr_box saved; // client area before maximize or full screen, in layout coordinates
 };
 
@@ -267,6 +288,20 @@ bool decor_can_resize(const struct toplevel *toplevel);
 // Parses "#rrggbb"; false if it is not that.
 bool decor_parse_color(const char *text, uint32_t *argb);
 
+// foreign.c: wlr-foreign-toplevel-management for the taskbar
+bool foreign_init(struct server *server);
+void foreign_finish(struct server *server);
+void foreign_add(struct toplevel *toplevel);    // the window was mapped
+void foreign_remove(struct toplevel *toplevel); // it was unmapped
+void foreign_update(struct toplevel *toplevel); // title, application id or state changed
+
+// workspace.c: ext-workspace-v1 for the pager
+bool workspace_init(struct server *server);
+void workspace_finish(struct server *server);
+void workspace_update(struct server *server);          // the workspace shown changed
+void workspace_output_added(struct server *server, struct wlr_output *output);
+void workspace_output_removed(struct server *server, struct wlr_output *output);
+
 // view.c
 void view_rescue_offscreen(struct server *server); // windows that lost their output come back
 bool view_init(struct server *server);
@@ -285,6 +320,11 @@ void view_close(struct toplevel *toplevel);
 void view_refit(struct server *server); // the area for windows changed: maximized ones follow
 struct toplevel *view_current(struct server *server);          // the window that has the keyboard
 void view_restore_minimized(struct server *server);            // the last minimized one comes back
+bool view_visible(const struct toplevel *toplevel);            // mapped, not minimized, on the shown workspace
+void view_activate(struct toplevel *toplevel);                 // bring it to the user: workspace, minimized, focus
+void view_switch_workspace(struct server *server, int workspace);
+void view_move_to_workspace(struct toplevel *toplevel, int workspace);
+void view_cycle(struct server *server);                        // the window least recently used comes to the front
 // A press on a window frame (always consumed: the client never sees it) and the release that
 // finishes a click on a frame button.
 void view_decoration_press(struct toplevel *toplevel, struct decor_hit hit, uint32_t button,

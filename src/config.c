@@ -110,6 +110,18 @@ static const char *parse_vt(const char *text, int *vt)
 	return nullptr;
 }
 
+static const char *parse_workspace(const char *text, int *number)
+{
+	char *end = nullptr;
+	errno = 0;
+	long value = strtol(text, &end, 10);
+	if (text[0] == '\0' || errno != 0 || *end != '\0' || value < 1 || value > WORKSPACE_COUNT) {
+		return "bad workspace number";
+	}
+	*number = (int)value;
+	return nullptr;
+}
+
 static const char *do_bind(struct server *server, const struct ipc_command *command)
 {
 	struct binding binding = {.used = true};
@@ -145,6 +157,19 @@ static const char *do_bind(struct server *server, const struct ipc_command *comm
 		binding.action = action[0] == 'c' ? ACTION_CLOSE_WINDOW :
 			action[1] == 'a' ? ACTION_MAXIMIZE_WINDOW :
 			action[1] == 'i' ? ACTION_MINIMIZE_WINDOW : ACTION_RESTORE_WINDOW;
+		if (arg[0] != '\0') {
+			return "this action takes no argument";
+		}
+	} else if (strcmp(action, "workspace") == 0 || strcmp(action, "move-to-workspace") == 0) {
+		binding.action = action[0] == 'w' ? ACTION_WORKSPACE : ACTION_MOVE_TO_WORKSPACE;
+		reason = parse_workspace(arg, &binding.vt);
+		if (reason != nullptr) {
+			return reason;
+		}
+	} else if (strcmp(action, "next-workspace") == 0 || strcmp(action, "prev-workspace") == 0 ||
+	           strcmp(action, "cycle-window") == 0) {
+		binding.action = action[0] == 'n' ? ACTION_NEXT_WORKSPACE :
+			action[0] == 'p' ? ACTION_PREV_WORKSPACE : ACTION_CYCLE_WINDOW;
 		if (arg[0] != '\0') {
 			return "this action takes no argument";
 		}

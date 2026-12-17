@@ -132,6 +132,25 @@ static void run_key_binding(struct server *server, const struct binding *binding
 	case ACTION_RESTORE_WINDOW:
 		view_restore_minimized(server);
 		break;
+	case ACTION_WORKSPACE:
+		view_switch_workspace(server, binding->vt - 1);
+		break;
+	case ACTION_NEXT_WORKSPACE:
+		view_switch_workspace(server, server->workspace + 1);
+		break;
+	case ACTION_PREV_WORKSPACE:
+		view_switch_workspace(server, server->workspace - 1);
+		break;
+	case ACTION_MOVE_TO_WORKSPACE: {
+		struct toplevel *toplevel = view_current(server);
+		if (toplevel != nullptr) {
+			view_move_to_workspace(toplevel, binding->vt - 1);
+		}
+		break;
+	}
+	case ACTION_CYCLE_WINDOW:
+		view_cycle(server);
+		break;
 	default:
 		break;
 	}

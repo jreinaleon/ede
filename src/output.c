@@ -49,6 +49,7 @@ static void output_destroy(struct wl_listener *listener, void *)
 {
 	struct output *output = wl_container_of(listener, output, destroy);
 	layer_output_gone(output);
+	workspace_output_removed(output->server, output->wlr_output);
 	wl_list_remove(&output->frame.link);
 	wl_list_remove(&output->request_state.link);
 	wl_list_remove(&output->destroy.link);
@@ -193,6 +194,7 @@ static void server_new_output(struct wl_listener *listener, void *data)
 	}
 	wlr_scene_output_layout_add_output(server->scene_layout, l_output, scene_output);
 	layer_arrange(output);
+	workspace_output_added(server, wlr_output);
 	wlr_log(WLR_INFO, "output %s added", wlr_output->name);
 }
 

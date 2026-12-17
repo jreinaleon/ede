@@ -23,13 +23,26 @@ static void set_active(struct toplevel *toplevel, bool active)
 	if (toplevel->active != active) {
 		toplevel->active = active;
 		decor_update(toplevel);
+		foreign_update(toplevel);
 	}
+}
+
+// On the screen: mapped, not minimized and on the workspace that is shown.
+bool view_visible(const struct toplevel *toplevel)
+{
+	return toplevel->mapped && !toplevel->minimized &&
+		toplevel->workspace == toplevel->server->workspace;
+}
+
+static void update_visibility(struct toplevel *toplevel)
+{
+	wlr_scene_node_set_enabled(&toplevel->scene_tree->node, view_visible(toplevel));
 }
 
 // Keyboard focus only; pointer focus follows the cursor.
 void view_focus(struct toplevel *toplevel)
 {
-	if (toplevel == nullptr || toplevel->minimized) {
+	if (toplevel == nullptr || !view_visible(toplevel)) {
 		return;
 	}
 	struct server *server = toplevel->server;
@@ -65,7 +78,7 @@ struct toplevel *view_current(struct server *server)
 {
 	struct toplevel *toplevel;
 	wl_list_for_each(toplevel, &server->toplevels, link) {
-		if (toplevel->mapped && !toplevel->minimized) {
+		if (view_visible(toplevel)) {
 			return toplevel;
 		}
 	}
@@ -243,6 +256,7 @@ void view_set_maximized(struct toplevel *toplevel, bool maximized)
 			leave_special_state(toplevel);
 		}
 		decor_update(toplevel);
+		foreign_update(toplevel);
 	}
 }
 
@@ -277,33 +291,33 @@ void view_set_fullscreen(struct toplevel *toplevel, bool fullscreen)
 		leave_special_state(toplevel);
 	}
 	decor_update(toplevel);
+	foreign_update(toplevel);
 }
 
 static struct toplevel *next_focusable(struct server *server, const struct toplevel *except)
 {
 	struct toplevel *toplevel;
 	wl_list_for_each(toplevel, &server->toplevels, link) {
-		if (toplevel != except && toplevel->mapped && !toplevel->minimized) {
+		if (toplevel != except && view_visible(toplevel)) {
 			return toplevel;
 		}
 	}
 	return nullptr;
 }
 
-void view_set_minimized(struct toplevel *toplevel, bool minimized)
+// The window stopped being visible (minimized, or its workspace is not shown): it lets go of
+// the grab, the click in progress and the keyboard, which pass to the next window.
+static void hide_handoff(struct toplevel *toplevel)
 {
 	struct server *server = toplevel->server;
-	if (!toplevel->mapped || toplevel->minimized == minimized) {
-		return;
-	}
-	toplevel->minimized = minimized;
-	wlr_scene_node_set_enabled(&toplevel->scene_tree->node, !minimized);
-	if (!minimized) {
-		view_focus(toplevel);
-		return;
-	}
 	if (toplevel == server->grabbed_toplevel) {
 		input_reset_cursor_mode(server);
+	}
+	if (toplevel == server->press_toplevel) {
+		server->press_toplevel = nullptr;
+	}
+	if (toplevel == server->click_toplevel) {
+		server->click_toplevel = nullptr;
 	}
 	wlr_xdg_toplevel_set_activated(toplevel->xdg_toplevel, false);
 	set_active(toplevel, false);
@@ -323,14 +337,111 @@ void view_set_minimized(struct toplevel *toplevel, bool minimized)
 	wlr_seat_pointer_clear_focus(server->seat); // the cursor may be over what just went away
 }
 
+void view_set_minimized(struct toplevel *toplevel, bool minimized)
+{
+	if (!toplevel->mapped || toplevel->minimized == minimized) {
+		return;
+	}
+	bool was_visible = view_visible(toplevel);
+	toplevel->minimized = minimized;
+	update_visibility(toplevel);
+	foreign_update(toplevel);
+	if (!minimized) {
+		view_focus(toplevel);
+	} else if (was_visible) {
+		hide_handoff(toplevel);
+	}
+}
+
+// The last window minimized on the workspace that is shown comes back.
 void view_restore_minimized(struct server *server)
 {
 	struct toplevel *toplevel;
 	wl_list_for_each(toplevel, &server->toplevels, link) {
-		if (toplevel->minimized) {
+		if (toplevel->minimized && toplevel->workspace == server->workspace) {
 			view_set_minimized(toplevel, false);
 			return;
 		}
+	}
+}
+
+// ---- workspaces ----
+
+void view_switch_workspace(struct server *server, int workspace)
+{
+	if (workspace < 0 || workspace >= WORKSPACE_COUNT || workspace == server->workspace) {
+		return;
+	}
+	if (server->cursor_mode != CURSOR_PASSTHROUGH) {
+		input_reset_cursor_mode(server);
+	}
+	server->press_toplevel = nullptr;
+	server->click_toplevel = nullptr;
+	server->workspace = workspace;
+	struct toplevel *toplevel;
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		update_visibility(toplevel);
+	}
+	// Whatever had the keyboard is gone from the screen: the most recent window of this
+	// workspace gets it, or nobody.
+	struct toplevel *previous = server->focused;
+	if (previous != nullptr && !view_visible(previous)) {
+		wlr_xdg_toplevel_set_activated(previous->xdg_toplevel, false);
+		set_active(previous, false);
+		server->focused = nullptr;
+	}
+	struct toplevel *next = next_focusable(server, nullptr);
+	if (next != nullptr) {
+		view_focus(next);
+	} else if (server->focused == nullptr) {
+		wlr_seat_keyboard_notify_clear_focus(server->seat);
+	}
+	wlr_seat_pointer_clear_focus(server->seat);
+	workspace_update(server);
+	wlr_log(WLR_INFO, "workspace %d", workspace + 1);
+}
+
+void view_move_to_workspace(struct toplevel *toplevel, int workspace)
+{
+	if (workspace < 0 || workspace >= WORKSPACE_COUNT || toplevel->workspace == workspace) {
+		return;
+	}
+	bool was_visible = view_visible(toplevel);
+	toplevel->workspace = workspace;
+	update_visibility(toplevel);
+	if (was_visible && !view_visible(toplevel)) {
+		hide_handoff(toplevel);
+	}
+}
+
+// What the taskbar asks for: the window comes to the user wherever it is.
+void view_activate(struct toplevel *toplevel)
+{
+	if (!toplevel->mapped) {
+		return;
+	}
+	if (toplevel->minimized) {
+		toplevel->minimized = false;
+		foreign_update(toplevel);
+	}
+	view_switch_workspace(toplevel->server, toplevel->workspace);
+	update_visibility(toplevel);
+	view_focus(toplevel);
+}
+
+// Super+Tab: the window least recently used on this workspace comes to the front, so that
+// pressing it again goes on to the next one and all of them are reached.
+void view_cycle(struct server *server)
+{
+	struct toplevel *oldest = nullptr;
+	struct toplevel *toplevel;
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		if (view_visible(toplevel)) {
+			oldest = toplevel;
+		}
+	}
+	if (oldest != nullptr && oldest != view_current(server)) {
+		view_focus(oldest);
 	}
 }
 
@@ -488,6 +599,11 @@ static void toplevel_map(struct wl_listener *listener, void *)
 	struct toplevel *toplevel = wl_container_of(listener, toplevel, map);
 	struct server *server = toplevel->server;
 	toplevel->mapped = true;
+	// A new window opens on the workspace that is shown; a dialog goes with its parent.
+	struct toplevel *parent = toplevel->xdg_toplevel->parent != nullptr ?
+		toplevel_of(toplevel->xdg_toplevel->parent) : nullptr;
+	toplevel->workspace = parent != nullptr && parent->mapped ? parent->workspace : server->workspace;
+	update_visibility(toplevel);
 	place(toplevel);
 	toplevel->saved = view_client_box(toplevel);
 	wl_list_insert(&server->toplevels, &toplevel->link);
@@ -500,6 +616,7 @@ static void toplevel_map(struct wl_listener *listener, void *)
 		view_set_maximized(toplevel, true);
 	}
 	view_focus(toplevel);
+	foreign_add(toplevel);
 	wlr_log(WLR_INFO, "toplevel mapped");
 }
 
@@ -517,6 +634,7 @@ static void toplevel_unmap(struct wl_listener *listener, void *)
 	if (toplevel == server->click_toplevel) {
 		server->click_toplevel = nullptr;
 	}
+	foreign_remove(toplevel);
 	toplevel->mapped = false;
 	toplevel->minimized = false;
 	wlr_scene_node_set_enabled(&toplevel->scene_tree->node, true);
@@ -571,7 +689,14 @@ static void toplevel_set_title(struct wl_listener *listener, void *)
 	struct toplevel *toplevel = wl_container_of(listener, toplevel, set_title);
 	if (toplevel->mapped) {
 		decor_update(toplevel);
+		foreign_update(toplevel);
 	}
+}
+
+static void toplevel_set_app_id(struct wl_listener *listener, void *)
+{
+	struct toplevel *toplevel = wl_container_of(listener, toplevel, set_app_id);
+	foreign_update(toplevel);
 }
 
 static void toplevel_destroy(struct wl_listener *listener, void *)
@@ -606,6 +731,7 @@ static void toplevel_destroy(struct wl_listener *listener, void *)
 	wl_list_remove(&toplevel->request_fullscreen.link);
 	wl_list_remove(&toplevel->request_minimize.link);
 	wl_list_remove(&toplevel->set_title.link);
+	wl_list_remove(&toplevel->set_app_id.link);
 	free(toplevel);
 }
 
@@ -716,6 +842,8 @@ static void server_new_xdg_toplevel(struct wl_listener *listener, void *data)
 	wl_signal_add(&xdg_toplevel->events.request_minimize, &toplevel->request_minimize);
 	toplevel->set_title.notify = toplevel_set_title;
 	wl_signal_add(&xdg_toplevel->events.set_title, &toplevel->set_title);
+	toplevel->set_app_id.notify = toplevel_set_app_id;
+	wl_signal_add(&xdg_toplevel->events.set_app_id, &toplevel->set_app_id);
 }
 
 // ---- xdg-decoration: the frame is always ours ----

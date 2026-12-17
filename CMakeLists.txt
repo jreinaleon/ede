@@ -95,6 +95,8 @@ add_executable(ede-compositor
   src/layer.c
   src/output.c
   src/view.c
+  src/foreign.c
+  src/workspace.c
   src/decor.c
   src/input.c)
 add_dependencies(ede-compositor ede_protocols)
@@ -141,8 +143,13 @@ if(WAYLAND_CLIENT_FOUND AND ede_wayland_protocols)
     ${ede_proto_dir}/wlr-layer-shell-unstable-v1-protocol-client.c
     ${ede_proto_dir}/xdg-shell-client-protocol.h ${ede_proto_dir}/xdg-shell-protocol-client.c
     ${ede_proto_dir}/xdg-decoration-unstable-v1-client-protocol.h
-    ${ede_proto_dir}/xdg-decoration-unstable-v1-protocol-client.c)
+    ${ede_proto_dir}/xdg-decoration-unstable-v1-protocol-client.c
+    ${ede_proto_dir}/wlr-foreign-toplevel-management-unstable-v1-client-protocol.h
+    ${ede_proto_dir}/wlr-foreign-toplevel-management-unstable-v1-protocol-client.c
+    ${ede_proto_dir}/ext-workspace-v1-client-protocol.h ${ede_proto_dir}/ext-workspace-v1-protocol-client.c)
   set(ede_decoration_xml ${ede_wayland_protocols}/unstable/xdg-decoration/xdg-decoration-unstable-v1.xml)
+  set(ede_foreign_xml ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-foreign-toplevel-management-unstable-v1.xml)
+  set(ede_workspace_xml ${ede_wayland_protocols}/staging/ext-workspace/ext-workspace-v1.xml)
   add_custom_command(OUTPUT ${ede_client_gen}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${ede_proto_dir}
     COMMAND ${WAYLAND_SCANNER} client-header ${ede_layer_xml} ${ede_proto_dir}/wlr-layer-shell-unstable-v1-client-protocol.h
@@ -151,7 +158,11 @@ if(WAYLAND_CLIENT_FOUND AND ede_wayland_protocols)
     COMMAND ${WAYLAND_SCANNER} private-code ${ede_xdg_xml} ${ede_proto_dir}/xdg-shell-protocol-client.c
     COMMAND ${WAYLAND_SCANNER} client-header ${ede_decoration_xml} ${ede_proto_dir}/xdg-decoration-unstable-v1-client-protocol.h
     COMMAND ${WAYLAND_SCANNER} private-code ${ede_decoration_xml} ${ede_proto_dir}/xdg-decoration-unstable-v1-protocol-client.c
-    DEPENDS ${ede_layer_xml} ${ede_xdg_xml} ${ede_decoration_xml})
+    COMMAND ${WAYLAND_SCANNER} client-header ${ede_foreign_xml} ${ede_proto_dir}/wlr-foreign-toplevel-management-unstable-v1-client-protocol.h
+    COMMAND ${WAYLAND_SCANNER} private-code ${ede_foreign_xml} ${ede_proto_dir}/wlr-foreign-toplevel-management-unstable-v1-protocol-client.c
+    COMMAND ${WAYLAND_SCANNER} client-header ${ede_workspace_xml} ${ede_proto_dir}/ext-workspace-v1-client-protocol.h
+    COMMAND ${WAYLAND_SCANNER} private-code ${ede_workspace_xml} ${ede_proto_dir}/ext-workspace-v1-protocol-client.c
+    DEPENDS ${ede_layer_xml} ${ede_xdg_xml} ${ede_decoration_xml} ${ede_foreign_xml} ${ede_workspace_xml})
   add_executable(layer-client tests/layer_client.c ${ede_client_gen})
   target_include_directories(layer-client PRIVATE ${ede_proto_dir})
   target_compile_options(layer-client PRIVATE -Wall -Wextra ${ede_sanitize})
@@ -169,6 +180,15 @@ if(WAYLAND_CLIENT_FOUND AND ede_wayland_protocols)
   add_test(NAME windows COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/windows.sh $<TARGET_FILE:ede-compositor>
     $<TARGET_FILE:window-client> ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py)
   set_tests_properties(windows PROPERTIES TIMEOUT 180 SKIP_RETURN_CODE 77)
+  # Test client for the taskbar and pager protocols and the workspaces test.
+  add_executable(shell-client tests/shell_client.c ${ede_client_gen})
+  target_include_directories(shell-client PRIVATE ${ede_proto_dir})
+  target_compile_options(shell-client PRIVATE -Wall -Wextra ${ede_sanitize})
+  target_link_options(shell-client PRIVATE ${ede_sanitize})
+  target_link_libraries(shell-client PRIVATE PkgConfig::WAYLAND_CLIENT)
+  add_test(NAME workspaces COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/workspaces.sh $<TARGET_FILE:ede-compositor>
+    $<TARGET_FILE:window-client> $<TARGET_FILE:shell-client> ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py)
+  set_tests_properties(workspaces PROPERTIES TIMEOUT 180 SKIP_RETURN_CODE 77)
 else()
   message(STATUS "layer-client and the layers test need wayland-client and wayland-protocols: skipped")
 endif()
