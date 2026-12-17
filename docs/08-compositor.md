@@ -2,7 +2,7 @@
 
 Item **8.1** of the plan. Sub-items are quoted as 8.1.N. Written and reviewed point by point with Jose on 2026-12-16. Translated to English on 2026-12-17 (see `00-directrices.md`, section 3); the decisions below are kept as they were taken.
 
-**State:** plan reviewed, D0–D3 decided. Phases 8.1.0 to 8.1.4 are merged into `main` and 8.1.5 is written (branch `claude/8.1.5`, headless-tested, waiting for the real screen); the state of each phase, what is tested on the real screen and what is open is in `STATUS.md` (that file is the single restart point; this one is the plan and the decision log).
+**State:** plan reviewed, D0–D3 decided. Phases 8.1.0 to 8.1.4 are merged into `main` and 8.1.5 is accepted on the real screen (branch `claude/8.1.5`, to be merged); the state of each phase, what is tested on the real screen and what is open is in `STATUS.md` (that file is the single restart point; this one is the plan and the decision log).
 
 ## 1. Principles
 
