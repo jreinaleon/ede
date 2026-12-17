@@ -4,7 +4,7 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 ## RESTART POINT (2026-12-17)
 
-**Where we are:** the own compositor (`ede-compositor`, plan in [`08-compositor.md`](08-compositor.md), section 8.1) runs the EDE desktop and panel on the real screen of the VM `ede-sid`. Phases 8.1.0 to 8.1.4 are merged into `main` on GitHub. Phase 8.1.4 (window management, decisions in section 14 of `08-compositor.md`) was **tested on the real screen and accepted by Jose on 2026-12-17** ("everything is fine"), with the known problems listed below, none of them in the compositor. **8.1.5 (workspaces, taskbar, pager, Super+Tab) passed Jose's real-screen test on 2026-12-17**; its three `claude/8.1.5` branches wait for his `--ff-only` merge. **Next: 8.1.6.**
+**Where we are:** the own compositor (`ede-compositor`, plan in [`08-compositor.md`](08-compositor.md), section 8.1) runs the EDE desktop and panel on the real screen of the VM `ede-sid`. Phases 8.1.0 to 8.1.4 are merged into `main` on GitHub. Phase 8.1.4 (window management, decisions in section 14 of `08-compositor.md`) was **tested on the real screen and accepted by Jose on 2026-12-17** ("everything is fine"), with the known problems listed below, none of them in the compositor. **8.1.5 (workspaces, taskbar, pager, Super+Tab) passed Jose's real-screen test on 2026-12-17 and is merged into `main` (compositor, `ede-core`, `ede`) and pushed.** **Now: 8.1.6** (branches `claude/8.1.6`; plan in section 17 of `08-compositor.md`).
 
 ### State of each phase
 
@@ -15,7 +15,8 @@ Updated at the end of each session. There is **one** restart point, the next sec
 | 8.1.2 | IPC, `Db`, applier, `ready` | yes | tested 2026-12-16 |
 | 8.1.3 | outputs, scale, layer-shell; panel and desktop on `Db` | yes (the three `Db` migrations were pushed on 2026-12-17) | tested 2026-12-16: desktop, panel, menus, layer keyboard, icon drag, dialogs save to `Db` |
 | 8.1.4 | server-side frames, maximize, full screen, minimize, placement | yes | tested and accepted 2026-12-17: frames, move, resize, maximize, minimize, fixed-size and dialog windows, console switch with windows open (with the fixes below); known problems below |
-| 8.1.5 | workspaces, foreign-toplevel, ext-workspace, Super+Tab | not yet: branches `claude/8.1.5` (section 16 of `08-compositor.md`) | tested and accepted 2026-12-17: taskbar (only the shown workspace), restore from minimized, pager, cycling |
+| 8.1.5 | workspaces, foreign-toplevel, ext-workspace, Super+Tab | yes (section 16 of `08-compositor.md`) | tested and accepted 2026-12-17: taskbar (only the shown workspace), restore from minimized, pager, cycling |
+| 8.1.6 | lock, idle, clipboard, scale, cursor shape, activation | not yet: branches `claude/8.1.6` (section 17) | in progress |
 
 **Note:** the `claude/db-migration` branches of `ede-panel`, `ede-desktop` and `ede-desktop-conf` were merged into the local `main` of the VM clones and pushed by Jose on 2026-12-17 (GitHub `main`: `ede-panel` 543091a, `ede-desktop` 9cb29ad, `ede-desktop-conf` 7445080).
 
@@ -57,10 +58,10 @@ Also recorded in [`06-problemas-vm.md`](06-problemas-vm.md) (merged into `main`)
 ### Next, in order
 
 1. Jose merges the branches of the table above with `--ff-only` (compositor: `claude/layer-invalid-size`, `claude/8.1.4-debug`, `claude/docs-state`; `ede-panel` `claude/panel-no-output`; `ede-fltk` `claude/keep-windows-on-output-removal`; `ede` `claude/docs-english-status`). The test branch `test/8.1.4-real-screen` of `ede-compositor` is local and only joins them; it is not merged. The request to port the FLTK fix to branch-1.4 is drafted in `ede-fltk/upstream/output-removal-branch-1.4.md`; Jose sends it himself.
-2. Merge the three `claude/8.1.5` branches with `--ff-only` (`ede-core` must be installed with its own prefix, `cmake -DCMAKE_INSTALL_PREFIX=$P`: the database path is compiled into `libedelib`, see `ede-core/CMakeLists.txt`).
-   - **Open decision (asked, not answered):** the default bindings in `defaults.sql` clash with the host's Cinnamon (Ctrl+Alt+Backspace closed Jose's graphical session by mistake; Ctrl+Alt+Fn, Ctrl+Alt+Left/Right and Ctrl+Alt+1..4 are the host's too). Proposal: exit and console switch with `Ctrl+Alt+Shift`, workspaces on `Super+Left/Right` and `Super+1..4`.
+2. ~~Merge the three `claude/8.1.5` branches~~ done (2026-12-17). **Decided by Jose (2026-12-17): the default bindings in `defaults.sql` (Ctrl+Alt+Backspace, Ctrl+Alt+Fn, Ctrl+Alt+Left/Right, Ctrl+Alt+1..4) stay as they are, although they clash with the host's Cinnamon; he uses the virtual keyboard of VirtualBox. Do not reopen.** `ede-core` must be installed with its own prefix, `cmake -DCMAKE_INSTALL_PREFIX=$P`: the database path is compiled into `libedelib` (`cmake --install --prefix` is not enough and the panel starts without applets).
 3. Keyboard layout from the system (`06`, point 17): seed `keyboard.layout`, variant and options from `localectl`/`/etc/default/keyboard` on first start, and make the applet's flag follow what the compositor really uses.
-4. 8.1.6 (fractional scale of the frames) and the rest of section 8 of `08-compositor.md`.
+4. 8.1.6 (section 17 of `08-compositor.md`): clipboard and small protocols, fractional scale (frames included), idle, session lock. Still on the list: system keyboard (`06`, point 17), panel popups relative to the panel edge, overlapping desktop icons.
+5. 8.1.7 (parity and hand-over).
 
 ### How to resume
 
