@@ -1,53 +1,54 @@
 # ede-panel
 
-Panel: capa top de layer-shell anclada abajo, carga de applets .so, Hider, y el SDK de applets (Applet.h, AppletHover.h, find_package(ede-panel-sdk)).
+Panel: a layer-shell top layer anchored at the bottom, loading of .so applets, Hider, and the applet SDK (Applet.h, AppletHover.h, find_package(ede-panel-sdk)).
 
-Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
-Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
-`jreinaleon/ede`, carpeta `docs/`. Para trabajar en este componente basta con este fichero y
-el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
+repository, folder `docs/`. To work on this component this file and the code of this repo are
+enough; read `docs/` only if the task crosses components.
 
-## Depende de
+## Depends on
 
-- ede-core (edelib y reglas CMake: find_package(ede-core 3.0))
+- ede-core (edelib and CMake rules: find_package(ede-core 3.0))
 - ede-fltk
 - ede-data
 
-## Compilar
+## Build
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
 cmake --build build && cmake --install build
 ```
 
-Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede-work/install`, en el paquete `/opt/ede`).
+With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
-## Especificación
+## Specification
 
-- Applets en PREFIX/share/ede/panel-applets/*.so; orden en la clave `panel.applets` de `Db` (por defecto en `ede-core/data/defaults.sql`; el código ya no lleva lista). Configuración migrada a `Db` (2026-12-16): `panel.position`, `panel.width`, `panel.hider`, `panel.applets`; `save_config()` guarda la posición en la base del usuario.
-- Alineación izquierda/derecha; RESIZABLE_H para el que ocupa el espacio libre (taskbar); un applet oculto o de anchura ≤ 0 no ocupa sitio.
-- Los applets no usan símbolos del panel: piden una nueva colocación con EDE_PANEL_APPLET_RELAYOUT() (evento EDE_PANEL_EVENT_RELAYOUT).
-- Escape nunca cierra el panel. Clic: si Fl::belowmouse() es el panel, el applet se busca por posición.
-- Hider: el margen sale del ancho que configura el compositor. Si el compositor cierra la capa, se recrea en otra salida. SIGTERM por self-pipe.
+- Applets in PREFIX/share/ede/panel-applets/*.so; order in the `panel.applets` key of `Db` (default in `ede-core/data/defaults.sql`; the code no longer has a list). Configuration migrated to `Db` (2026-12-16): `panel.position`, `panel.width`, `panel.hider`, `panel.applets`; `save_config()` stores the position in the user database.
+- Left/right alignment; RESIZABLE_H for the one that takes the free space (taskbar); a hidden applet or one with width ≤ 0 takes no room.
+- Applets do not use symbols of the panel: they ask for a new layout with EDE_PANEL_APPLET_RELAYOUT() (event EDE_PANEL_EVENT_RELAYOUT).
+- Escape never closes the panel. Click: if Fl::belowmouse() is the panel, the applet is found by position.
+- Hider: the margin comes from the width the compositor configures. If the compositor closes the layer, it is created again on another output. SIGTERM through a self-pipe.
+- With no output (a console switch with wlroots 0.19 or later removes them) the panel waits for one and does not take the size of the whole screen; the compositor answers a size of 0 on a non-anchored axis with the protocol error `invalid_size`, so the panel never asks for it (`claude/panel-no-output`, passed on the real screen).
 
-## Pendiente
+## Pending
 
-- Plegar con el Hider y luego cambiar la resolución puede dejar un margen mayor que la salida.
-- Tras el Hider la superficie no recibe «enter» hasta que se mueve el ratón.
-- Tooltips por elemento de menú (FLTK no los admite).
+- Folding with the Hider and then changing the resolution can leave a margin larger than the output.
+- After the Hider the surface gets no "enter" until the mouse moves.
+- Tooltips per menu item (FLTK does not support them).
 
-## Cómo probar
+## How to test
 
-- Nube: labwc 0.7.1 y sway 1.9 headless, vinput para la entrada (no wlrctl/wtype, que quitan dispositivos), ASan/UBSan con el prefijo aparte.
+- Headless on `ede-compositor` (grim for screenshots, vinput for the input, ASan/UBSan with a separate prefix).
 
-## Pruebas en la VM
+## Tests in the VM
 
-- ✅ Abajo, a todo el ancho, zona reservada.
-- ⬜ Hider (plegar) y que vuelva a recibir el ratón; también a escala 1,5.
-- ⬜ Super y Escape después de que otra ventana se haya llevado el foco (labwc 0.7.1 no devuelve el foco al panel).
+- ✅ At the bottom, full width, reserved zone.
+- ⬜ Hider (fold) and that it receives the mouse again; also at scale 1.5.
+- ⬜ Super and Escape after another window has taken the focus.
 
-## Normas
+## Rules
 
-- Comentarios del código y mensajes de commit en inglés.
-- Solo Wayland: nada de X11. Plataforma mínima: Debian 13.
-- Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+- Code comments and commit messages in English.
+- Wayland only: no X11. Platform: Debian sid.
+- If anything in this file (state, pending) changes, update it in the same commit.
