@@ -21,6 +21,7 @@ void config_init(struct server *server)
 {
 	server->keyboard_config.repeat_rate = SAFE_REPEAT_RATE;
 	server->keyboard_config.repeat_delay = SAFE_REPEAT_DELAY;
+	pointer_config_init(server);
 }
 
 xkb_keysym_t config_normalize_sym(xkb_keysym_t sym)
@@ -432,6 +433,11 @@ static const char *do_set(struct server *server, const struct ipc_command *comma
 	if (strncmp(key, "decoration.", strlen("decoration.")) == 0 ||
 	    strncmp(key, "window.", strlen("window.")) == 0) {
 		return set_window(server, command);
+	}
+	if (strncmp(key, "pointer.", strlen("pointer.")) == 0 ||
+	    strncmp(key, "touchpad.", strlen("touchpad.")) == 0 ||
+	    strncmp(key, "cursor.", strlen("cursor.")) == 0) {
+		return pointer_set(server, key, value);
 	}
 	if (strcmp(key, "keyboard.layout") == 0 || strcmp(key, "keyboard.variant") == 0 ||
 	    strcmp(key, "keyboard.options") == 0) {

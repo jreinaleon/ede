@@ -294,3 +294,13 @@ void output_finish(struct server *server)
 	wl_list_remove(&server->layout_change.link);
 	server->output_ready = false;
 }
+
+// A new cursor manager (theme or size changed) loads the scales the outputs use.
+void output_reload_cursor(struct server *server)
+{
+	struct output *output;
+	load_cursor_scale(server, 1.0f);
+	wl_list_for_each(output, &server->outputs, link) {
+		load_cursor_scale(server, output->wlr_output->scale);
+	}
+}

@@ -204,6 +204,8 @@ struct server {
 	struct ipc *ipc; // nullptr if the socket could not be made
 	struct binding bindings[MAX_BINDINGS];
 	struct keyboard_config keyboard_config;
+	struct pointer_config pointer_config;
+	struct wl_list pointers; // struct pointer_device.link: libinput devices
 
 	// startup: input stays off (black screen, nothing reaches the clients) until the
 	// applier says `ready` or the wait ends; then the desktop program is started.
@@ -247,6 +249,13 @@ struct keyboard {
 	bool managed; // a real keyboard: the configured keymap applies (not a virtual one)
 	struct wl_listener modifiers;
 	struct wl_listener key;
+	struct wl_listener destroy;
+};
+
+struct pointer_device {
+	struct wl_list link;
+	struct server *server;
+	struct wlr_input_device *device;
 	struct wl_listener destroy;
 };
 
@@ -401,6 +410,14 @@ void startup_ready(struct server *server);
 bool input_init(struct server *server);
 void input_finish(struct server *server);
 void input_reset_cursor_mode(struct server *server);
+
+// pointer.c: libinput settings of mice and touchpads, cursor theme and size
+void pointer_config_init(struct server *server);
+void pointer_add(struct server *server, struct wlr_input_device *device);
+void pointer_finish(struct server *server);
+// `set` of pointer.*, touchpad.* and cursor.*: nullptr or the reason for `error `
+const char *pointer_set(struct server *server, const char *key, const char *value);
+void output_reload_cursor(struct server *server);
 // Compiles the keymap of the keyboard settings and gives it to every real keyboard.
 // False (and nothing changes) if it does not compile.
 bool input_apply_keyboard_config(struct server *server);

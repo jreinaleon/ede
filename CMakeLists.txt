@@ -28,6 +28,7 @@ pkg_check_modules(WAYLAND_SERVER REQUIRED IMPORTED_TARGET wayland-server)
 pkg_check_modules(XKBCOMMON REQUIRED IMPORTED_TARGET xkbcommon)
 pkg_check_modules(PIXMAN REQUIRED IMPORTED_TARGET pixman-1)
 pkg_check_modules(FCFT REQUIRED IMPORTED_TARGET fcft)
+pkg_check_modules(LIBINPUT REQUIRED IMPORTED_TARGET libinput)
 
 # wlroots does not ship the header of wlr-layer-shell: it is made from the protocol XML
 # (wlr-protocols, MIT; copied in protocols/).
@@ -108,6 +109,7 @@ add_executable(ede-compositor
   src/decor.c
   src/protocols.c
   src/idle.c
+  src/pointer.c
   src/lock.c
   src/input.c)
 add_dependencies(ede-compositor ede_protocols)
@@ -117,7 +119,7 @@ target_compile_options(ede-compositor PRIVATE
   ${ede_warnings} ${ede_hardening} ${ede_fortify} ${ede_sanitize} ${ede_analyzer})
 target_link_options(ede-compositor PRIVATE ${ede_link} ${ede_sanitize})
 target_link_libraries(ede-compositor PRIVATE PkgConfig::WLROOTS PkgConfig::WAYLAND_SERVER
-  PkgConfig::XKBCOMMON PkgConfig::PIXMAN PkgConfig::FCFT)
+  PkgConfig::XKBCOMMON PkgConfig::PIXMAN PkgConfig::FCFT PkgConfig::LIBINPUT)
 
 install(TARGETS ede-compositor RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 

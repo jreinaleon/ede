@@ -23,7 +23,6 @@
 #include "spawn.h"
 
 // Safeguard: cursor size until the configuration says otherwise.
-static constexpr int SAFE_CURSOR_SIZE = 24;
 
 void input_reset_cursor_mode(struct server *server)
 {
@@ -304,6 +303,7 @@ static void server_new_input(struct wl_listener *listener, void *data)
 		break;
 	case WLR_INPUT_DEVICE_POINTER:
 		wlr_cursor_attach_input_device(server->cursor, device);
+		pointer_add(server, device);
 		break;
 	default:
 		break;
@@ -604,13 +604,14 @@ static void server_cursor_frame(struct wl_listener *listener, void *)
 bool input_init(struct server *server)
 {
 	wl_list_init(&server->keyboards);
+	wl_list_init(&server->pointers);
 	server->cursor = wlr_cursor_create();
 	if (server->cursor == nullptr) {
 		wlr_log(WLR_ERROR, "cannot create the cursor");
 		return false;
 	}
 	wlr_cursor_attach_output_layout(server->cursor, server->output_layout);
-	server->cursor_mgr = wlr_xcursor_manager_create(nullptr, SAFE_CURSOR_SIZE);
+	server->cursor_mgr = wlr_xcursor_manager_create(nullptr, SAFE_CURSOR_PX);
 	if (server->cursor_mgr == nullptr) {
 		wlr_log(WLR_ERROR, "cannot create the cursor theme manager");
 		return false;
@@ -666,6 +667,7 @@ bool input_init(struct server *server)
 
 void input_finish(struct server *server)
 {
+	pointer_finish(server);
 	if (!server->input_ready) {
 		return;
 	}

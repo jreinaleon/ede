@@ -55,6 +55,27 @@ struct keyboard_config {
 	int repeat_delay;
 };
 
+// libinput settings of one kind of device; UNSET leaves what the device (libinput) has.
+constexpr int POINTER_UNSET = -1;
+struct libinput_config {
+	int natural_scroll; // 0 or 1
+	int left_handed;
+	int tap;            // touchpads
+	int typing_pause;   // touchpads: disable while typing
+	int flat_profile;   // 1: flat, 0: adaptive
+	bool has_speed;
+	double speed;       // -1.0 to 1.0
+};
+
+struct pointer_config {
+	struct libinput_config mouse;    // pointer.*
+	struct libinput_config touchpad; // touchpad.*
+	char cursor_theme[65];           // empty: the default theme
+	int cursor_size;
+};
+
+constexpr int SAFE_CURSOR_PX = 24;
+
 void config_init(struct server *server);
 
 // Applies a set, bind or unbind command. Returns nullptr, or the reason for `error `.
