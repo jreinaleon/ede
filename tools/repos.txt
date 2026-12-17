@@ -14,6 +14,7 @@ ede-desktop
 ede-desktop-conf
 ede-dialog
 ede-help
+ede-input-conf
 ede-image-view
 ede-keyboard-conf
 ede-launch
@@ -21,6 +22,7 @@ ede-notify-daemon
 ede-preferred-applications
 ede-screen-lock
 ede-screensaver-conf
+ede-shortcuts-conf
 ede-shutdown
 ede-timedate
 ede-tip

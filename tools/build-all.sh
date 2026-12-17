@@ -10,7 +10,9 @@
 #   --only ...    build only these repositories (the rest must be installed already)
 #
 # Missing repositories are cloned from https://github.com/$EDE_OWNER (default jreinaleon).
-# Environment: BUILD_DIR (default: <src>/build), FLTK_TAG (see ede-fltk/build-fltk.sh).
+# Environment: BUILD_DIR (default: <src>/build), FLTK_TAG (see ede-fltk/build-fltk.sh),
+# EDE_REPOS_FILE (the list of repositories; default tools/repos.txt; tools/repos-next.txt has
+# the compositor, which needs Debian sid).
 # After installing, start the session from a text console with <prefix>/bin/startede-labwc.
 set -euo pipefail
 
@@ -51,7 +53,7 @@ wanted() {
   local r; for r in "${only[@]}"; do [ "$r" = "$1" ] && return 0; done; return 1
 }
 
-grep -vE '^\s*(#|$)' "$meta/tools/repos.txt" | while read -r repo; do
+grep -vE '^\s*(#|$)' "${EDE_REPOS_FILE:-$meta/tools/repos.txt}" | while read -r repo; do
   wanted "$repo" || continue
   dir=$src/$repo
   if [ ! -d "$dir/.git" ]; then
@@ -77,4 +79,5 @@ grep -vE '^\s*(#|$)' "$meta/tools/repos.txt" | while read -r repo; do
 done
 
 echo ">>> Done. Start the session from a text console with:"
-echo "    $prefix/bin/startede-labwc"
+echo "    $prefix/bin/startede-compositor   (EDE compositor, Debian sid)"
+echo "    $prefix/bin/startede-labwc        (labwc)"

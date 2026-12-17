@@ -14,7 +14,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-fltk` | Wayland-only FLTK 1.4.3 + patches 0001–0006 + `build-fltk.sh` | — |
 | `ede-core` | the shared edelib (core, GUI, D-Bus) and the `ede-core` CMake package with the common rules (`ede_program`, `ede_manual`, `ede_wayland_protocol`…) | ede-fltk |
 | `ede-data` | edeneu icon themes, wallpapers, MIME types, `ede-settings.conf` | ede-core |
-| `ede-session` | labwc session: `startede-labwc`, autostart, `rc.xml`, theme | ede-core (at run time: desktop, panel, notifications) |
+| `ede-session` | sessions: `startede-compositor` (own compositor), `ede-session-autostart`, wayland-sessions entries; and for labwc `startede-labwc`, autostart, `rc.xml`, theme | ede-core (at run time: desktop, panel, notifications) |
 
 ## Programs
 
@@ -31,12 +31,14 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-dialog` | dialogs for scripts |
 | `ede-help` | opens the help in the browser |
 | `ede-image-view` | image viewer |
-| `ede-keyboard-conf` | keyboard layout (labwc environment) |
+| `ede-input-conf` | mouse, touchpad and cursor of the EDE compositor (new in 8.1.7, local until created on GitHub) |
+| `ede-keyboard-conf` | keyboard layout (compositor settings, or the labwc environment) |
 | `ede-launch` | launcher and D-Bus launch service |
 | `ede-notify-daemon` | notifications (layers) |
 | `ede-preferred-applications` | preferred applications |
-| `ede-screen-lock` | locking and idle (swaylock, swayidle, wlopm) |
+| `ede-screen-lock` | locking and idle (swaylock, swayidle, `ede-output-power`) |
 | `ede-screensaver-conf` | idle settings |
+| `ede-shortcuts-conf` | keyboard shortcuts of the EDE compositor (new in 8.1.7, local until created on GitHub) |
 | `ede-shutdown` | log out, shut down, restart (logind) |
 | `ede-timedate` | date, time and time zone (timedated) |
 | `ede-tip` | tips of the day |
