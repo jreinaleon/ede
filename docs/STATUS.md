@@ -13,11 +13,11 @@ Updated at the end of each session. There is **one** restart point, the next sec
 | 8.1.0 | backend, renderer, allocator, scene; CI | yes | n/a |
 | 8.1.1 | windows, focus, move, console switch, exit | yes | tested 2026-12-16 (Alt+drag cannot be tested on this host) |
 | 8.1.2 | IPC, `Db`, applier, `ready` | yes | tested 2026-12-16 |
-| 8.1.3 | outputs, scale, layer-shell; panel and desktop on `Db` | yes (see the note on three repos below) | tested 2026-12-16: desktop, panel, menus, layer keyboard, icon drag, dialogs save to `Db` |
+| 8.1.3 | outputs, scale, layer-shell; panel and desktop on `Db` | yes (the three `Db` migrations were pushed on 2026-12-17) | tested 2026-12-16: desktop, panel, menus, layer keyboard, icon drag, dialogs save to `Db` |
 | 8.1.4 | server-side frames, maximize, full screen, minimize, placement | yes | **partly**: frames draw with the system font; two faults found (below); resize, maximize, fixed-size and dialog windows, console switch with windows still to be reported |
 | 8.1.5 | workspaces, foreign-toplevel, ext-workspace, Super+Tab | not started | — |
 
-**Note:** the `claude/db-migration` branches of `ede-panel`, `ede-desktop` and `ede-desktop-conf` are merged into the **local** `main` of the VM clones but `origin/main` on GitHub does not have them yet (checked 2026-12-17: `ede-panel` 7e5dfe4 on GitHub, 543091a local). Jose has to push those three `main` branches; nobody else pushes to `main`.
+**Note:** the `claude/db-migration` branches of `ede-panel`, `ede-desktop` and `ede-desktop-conf` were merged into the local `main` of the VM clones and pushed by Jose on 2026-12-17 (GitHub `main`: `ede-panel` 543091a, `ede-desktop` 9cb29ad, `ede-desktop-conf` 7445080).
 
 ### Faults found on the real screen on 2026-12-17
 
@@ -40,7 +40,7 @@ Also recorded in [`06-problemas-vm.md`](06-problemas-vm.md) (branch `claude/prob
 ### Next, in order
 
 1. Jose tests on the real screen: the three faults above, then the rest of 8.1.4 (frame look, move, resize by every border and corner, maximize and restore by button and by double click, fixed-size and dialog windows, full screen, console switch with windows open). Fix what fails before anything else.
-2. Jose merges the branches that pass and pushes the three local `main` branches (`ede-panel`, `ede-desktop`, `ede-desktop-conf`).
+2. Jose merges the branches that pass.
 3. Keyboard layout from the system (`06`, point 17): seed `keyboard.layout`, variant and options from `localectl`/`/etc/default/keyboard` on first start, and make the applet's flag follow what the compositor really uses.
 4. **8.1.5**: workspaces, foreign-toplevel (taskbar, restore from minimized), ext-workspace, Super+Tab. Then 8.1.6 (fractional scale of the frames) and the rest of section 8 of `08-compositor.md`.
 
