@@ -151,6 +151,11 @@ struct server {
 	struct wl_listener request_cursor;
 	struct wl_listener pointer_focus_change;
 	struct wl_listener request_set_selection;
+	// protocols.c: primary selection, cursor shape, xdg-activation
+	struct wl_listener request_set_primary_selection;
+	struct wl_listener cursor_shape_request;
+	struct wl_listener activation_request;
+	bool protocols_ready;
 	struct wl_list keyboards; // struct keyboard.link
 	// Keys whose press the compositor consumed: their release is not sent to the client.
 	bool consumed[768];
@@ -334,6 +339,10 @@ void view_decoration_press(struct toplevel *toplevel, struct decor_hit hit, uint
 void view_decoration_release(struct server *server);
 void view_begin_interactive(struct toplevel *toplevel, enum cursor_mode mode,
 	uint32_t edges, bool by_compositor);
+
+// protocols.c: primary selection, viewporter, cursor-shape, xdg-activation (after input_init)
+bool protocols_init(struct server *server);
+void protocols_finish(struct server *server);
 
 // main.c: the applier said `ready` (or the wait ended): turn the input on, start the desktop.
 void startup_ready(struct server *server);

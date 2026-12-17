@@ -167,6 +167,7 @@ static void server_finish(struct server *server)
 	if (server->display != nullptr) {
 		wl_display_destroy_clients(server->display);
 	}
+	protocols_finish(server);
 	input_finish(server);
 	workspace_finish(server);
 	foreign_finish(server);
@@ -258,7 +259,8 @@ static bool server_init(struct server *server)
 
 	config_init(server);
 	return output_init(server) && layer_init(server) && view_init(server) &&
-		foreign_init(server) && workspace_init(server) && input_init(server);
+		foreign_init(server) && workspace_init(server) && input_init(server) &&
+		protocols_init(server);
 }
 
 int main(int argc, char **argv)
