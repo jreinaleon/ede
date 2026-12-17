@@ -57,7 +57,6 @@ Also recorded in [`06-problemas-vm.md`](06-problemas-vm.md) (merged into `main`)
 | `ede-core` | `claude/8.1.5` | default bindings for workspaces and cycling | yes |
 | `ede` | `claude/8.1.5` | this state and section 16 of `08-compositor.md` | yes |
 | `ede` | `claude/docs-english-status` | English-only rule in `00-directrices.md`, this file, and `08-compositor.md` translated with the findings of 2026-12-17 | yes |
-
 | `ede-compositor`, `ede-core`, `ede-session`, `ede-screen-lock`, `ede-shutdown`, `ede-keyboard-conf`, `ede-applet-keyboard-layout`, `ede-appearance`, `ede-desktop`, `ede` | `claude/8.1.7` | 8.1.7, see section 18 of `08-compositor.md` (`ede-panel` has the branch but no change) | not yet pushed |
 | `ede-input-conf`, `ede-shortcuts-conf` | `main` (local only) | new repositories; Jose creates them on GitHub and pushes (then CI) | no |
 
