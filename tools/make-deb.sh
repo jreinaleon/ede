@@ -116,7 +116,7 @@ tree=$stage$PREFIX
 # headers, CMake packages, pkg-config files and the .so links are only needed to build (a later
 # ede-dev package); the shared libraries themselves stay
 rm -rf "$tree/include" "$tree/lib/pkgconfig" "$tree/lib/cmake" "$tree/share/man"
-find "$tree/lib" -maxdepth 1 -name '*.so' -type l -delete 2>/dev/null || true
+find "$tree/lib" -maxdepth 1 \( -name '*.so' -type l -o -name '*.a' \) -delete 2>/dev/null || true
 # FLTK's own tools and data are not needed at run time
 rm -f "$tree/bin/fltk-config" "$tree/bin/fluid" "$tree/bin/fltk-options"
 rm -rf "$tree/share/fltk" "$tree/share/doc/fltk" "$tree/share/applications/fluid.desktop"
