@@ -1,39 +1,39 @@
 # ede-calc
 
-Calculadora científica. Solo FLTK, sin edelib: el binario sirve en cualquier escritorio Wayland.
+Scientific calculator. FLTK only, no edelib: the binary works on any Wayland desktop.
 
-Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
-Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
-`jreinaleon/ede`, carpeta `docs/`. Para trabajar en este componente basta con este fichero y
-el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
+repository, folder `docs/`. To work on this component this file and the code of this repo are
+enough; read `docs/` only if the task crosses components.
 
-## Depende de
+## Depends on
 
-- ede-core (edelib y reglas CMake: find_package(ede-core 3.0))
+- ede-core (edelib and CMake rules: find_package(ede-core 3.0))
 
-## Compilar
+## Build
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
 cmake --build build && cmake --install build
 ```
 
-Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede-work/install`, en el paquete `/opt/ede`).
+With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
-## Especificación
+## Specification
 
-- Se compila con KIND fltk-bare.
+- It is built with KIND fltk-bare.
 
-## Pendiente
+## Pending
 
-- Mostrar «Error» en vez de inf/-nan (1/0, log 0, raíz de negativo).
+- Show "Error" instead of inf/-nan (1/0, log 0, root of a negative).
 
-## Pruebas en la VM
+## Tests in the VM
 
-- ⬜ Calculadora (1/0 → «Error»).
+- ⬜ Calculator (1/0 → "Error").
 
-## Normas
+## Rules
 
-- Comentarios del código y mensajes de commit en inglés.
-- Solo Wayland: nada de X11. Plataforma mínima: Debian 13.
-- Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+- Code comments and commit messages in English.
+- Wayland only: no X11. Platform: Debian sid.
+- If anything in this file (state, pending) changes, update it in the same commit.
