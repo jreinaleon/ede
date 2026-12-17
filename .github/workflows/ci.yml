@@ -1,9 +1,7 @@
-# Build edelib and EDE with tools/build-ede.sh on Debian 13 (the distribution of the
-# development VM) and run the edelib test suite (plan point 9.2).
-#
-# edelib lives in its own repository. While that repository is private, add a secret named
-# EDELIB_TOKEN (a fine-grained token with read access to its contents) to this repository;
-# without it the default token is used, which only works if edelib is public.
+# The meta repository has no program of its own: it holds the documents and the scripts that
+# build and package the others. This checks that the scripts are well formed and that the lists
+# of repositories have no duplicates. Each component builds in its own repository
+# (component.yml, which this repository also publishes).
 name: CI
 
 on:
@@ -12,63 +10,23 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  scripts:
     runs-on: ubuntu-latest
-    container: debian:trixie
     steps:
-      - name: Install git
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates
-
       - uses: actions/checkout@v4
-        with:
-          path: ede-2.1
 
-      - name: Install dependencies
-        run: apt-get install -y --no-install-recommends $(ede-2.1/tools/build-ede.sh --list-deps)
-
-      - name: Get edelib
-        # Use the edelib branch with the same name as this one if it exists, otherwise cmake
-        env:
-          TOKEN: ${{ secrets.EDELIB_TOKEN || github.token }}
-          BRANCH: ${{ github.head_ref || github.ref_name }}
+      - name: Shell syntax
         run: |
-          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY_OWNER}/edelib.git"
-          if git ls-remote --exit-code --heads "$url" "$BRANCH" >/dev/null; then
-            ref=$BRANCH
-          else
-            ref=cmake
-          fi
-          echo "Using edelib branch $ref"
-          git clone --depth 1 --branch "$ref" "$url" edelib-2.1
+          for f in tools/*.sh tools/cloud/*.sh; do
+            echo "bash -n $f"
+            bash -n "$f"
+          done
 
-      - name: Build, test and install
-        # HOME is a scratch directory because installing EDE copies links into ~/Desktop
-        env:
-          HOME: /tmp/ci-home
+      - name: Repository lists
         run: |
-          mkdir -p "$HOME"
-          ede-2.1/tools/build-ede.sh --tests --prefix /tmp/ede-prefix
-
-      - name: Check the installation
-        run: |
-          test -x /tmp/ede-prefix/bin/startede-labwc
-          test -f /tmp/ede-prefix/etc/xdg/ede/ede-desktop.conf
-          # FLTK with the layer-shell patch, needed by the Wayland panel and desktop
-          test -f /tmp/ede-prefix/lib/libfltk.so.1.4
-          grep -q "define HAVE_FLTK_LAYER_SHELL 1" build/ede/config.h
-          echo "programs: $(ls /tmp/ede-prefix/bin | wc -l)"
-          echo "files: $(find /tmp/ede-prefix -type f | wc -l)"
-
-      - name: Build the Debian package
-        env:
-          HOME: /tmp/ci-home
-        run: |
-          mkdir -p "$HOME" deb
-          EDELIB_SRC=$PWD/edelib-2.1 BUILD_DIR=$PWD/build-deb ede-2.1/tools/make-deb.sh --out deb
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ede-deb
-          path: deb/*.deb
+          for list in tools/repos.txt tools/repos-next.txt; do
+            dup=$(grep -vE '^\s*(#|$)' "$list" | sort | uniq -d)
+            if [ -n "$dup" ]; then echo "duplicates in $list: $dup"; exit 1; fi
+          done
+          both=$(grep -vE '^\s*(#|$)' tools/repos.txt tools/repos-next.txt | cut -d: -f2 | sort | uniq -d)
+          if [ -n "$both" ]; then echo "in both lists: $both"; exit 1; fi
