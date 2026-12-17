@@ -23,6 +23,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Pruebas en la VM
 
+- ⬜ (8.1.7) Grupo «Window frames» (solo con el compositor propio): cambiar colores y altura de la barra; las ventanas abiertas se redibujan al momento.
 - ⬜ Cambiar colores, estilo, letra y tema de iconos; se aplica en caliente.
 
 ## Normas
