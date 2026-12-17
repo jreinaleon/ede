@@ -136,18 +136,20 @@ expect_pixel 100 100 "204 0 0" "B is shown"
 key F2
 expect "^workspace 2 active" "the pager sees workspace 2"
 expect "^workspace 1 inactive" "the pager sees workspace 1 leave"
+expect "^closed A" "the taskbar drops A, which is on another workspace"
+expect "^closed B" "the taskbar drops B"
 expect_pixel 380 300 "0 0 0" "A is hidden on workspace 2"
 expect_pixel 100 100 "0 0 0" "B is hidden on workspace 2"
 mark
 start_window C --title C --size 300x200 --color 0000cc
 expect "^toplevel C activated" "the taskbar sees C active"
 expect_pixel 100 100 "0 0 204" "C is shown on workspace 2"
-grep -q "toplevel A" "$dir/shell.log" || fail "the taskbar lost A"
 
 # ---- back to workspace 1: C is hidden, B has the keyboard again ----
 key F1
 expect "^workspace 1 active" "the pager sees workspace 1 again"
-expect "^toplevel B activated" "B gets the keyboard back"
+expect "^closed C" "the taskbar drops C"
+expect "^toplevel B activated" "B is listed again and gets the keyboard back"
 expect_pixel 100 100 "204 0 0" "B is shown again"
 expect_pixel 380 300 "0 170 0" "A is shown again"
 
@@ -185,14 +187,19 @@ wait_for "$dir/B.log" "closed" 30 || fail "B did not get the close request"
 # ---- activate a window on another workspace: its workspace comes with it ----
 key F2
 expect_pixel 100 100 "0 0 0" "workspace 2 is empty"
+ipc "set window.taskbar_all_workspaces 1"
+expect "^toplevel A" "with taskbar_all_workspaces the taskbar lists A again"
+python3 -I "$ipc" "$dir/ede-compositor-wayland-0.sock" send "set window.taskbar_all_workspaces 2" >/dev/null 2>&1 && fail "taskbar_all_workspaces 2 should be refused"
 say "activate A"
 expect "^workspace 1 active" "activate switches to the workspace of the window"
 expect "^toplevel A activated" "A is active"
 expect_pixel 100 100 "0 170 0" "A is shown"
 
 # ---- the pager asks for a workspace; next and previous do not wrap ----
+ipc "set window.taskbar_all_workspaces 0"
 say "workspace 3"
 expect "^workspace 3 active" "the pager can switch"
+expect "^closed A" "back to the shown workspace only: A is dropped"
 expect_pixel 100 100 "0 0 0" "workspace 3 is empty"
 key F6
 expect "^workspace 4 active" "next workspace"

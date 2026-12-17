@@ -37,6 +37,7 @@ bool view_visible(const struct toplevel *toplevel)
 static void update_visibility(struct toplevel *toplevel)
 {
 	wlr_scene_node_set_enabled(&toplevel->scene_tree->node, view_visible(toplevel));
+	foreign_sync(toplevel);
 }
 
 // Keyboard focus only; pointer focus follows the cursor.
@@ -616,7 +617,7 @@ static void toplevel_map(struct wl_listener *listener, void *)
 		view_set_maximized(toplevel, true);
 	}
 	view_focus(toplevel);
-	foreign_add(toplevel);
+	foreign_sync(toplevel);
 	wlr_log(WLR_INFO, "toplevel mapped");
 }
 

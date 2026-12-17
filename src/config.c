@@ -370,6 +370,13 @@ static const char *set_window(struct server *server, const struct ipc_command *c
 		}
 	} else if (strcmp(key, "window.double_click_ms") == 0) {
 		reason = parse_range(value, 100, 2000, &dc->double_click_ms);
+	} else if (strcmp(key, "window.taskbar_all_workspaces") == 0) {
+		if (strcmp(value, "0") != 0 && strcmp(value, "1") != 0) {
+			return "bad value, use 0 or 1";
+		}
+		server->taskbar_all_workspaces = value[0] == '1';
+		foreign_reload(server);
+		return nullptr;
 	} else if (strcmp(key, "window.placement") == 0) {
 		if (strcmp(value, "cascade") == 0) {
 			dc->placement = PLACE_CASCADE;

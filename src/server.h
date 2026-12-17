@@ -135,6 +135,7 @@ struct server {
 	struct wl_listener workspace_commit;
 	// wlr-foreign-toplevel-management (foreign.c): the taskbar
 	struct wlr_foreign_toplevel_manager_v1 *foreign_manager;
+	bool taskbar_all_workspaces; // list the windows of every workspace, not only the shown one
 
 	// input (input.c)
 	struct wlr_cursor *cursor;
@@ -291,7 +292,8 @@ bool decor_parse_color(const char *text, uint32_t *argb);
 // foreign.c: wlr-foreign-toplevel-management for the taskbar
 bool foreign_init(struct server *server);
 void foreign_finish(struct server *server);
-void foreign_add(struct toplevel *toplevel);    // the window was mapped
+void foreign_sync(struct toplevel *toplevel);   // list the window or not, as its workspace says
+void foreign_reload(struct server *server);     // the setting taskbar_all_workspaces changed
 void foreign_remove(struct toplevel *toplevel); // it was unmapped
 void foreign_update(struct toplevel *toplevel); // title, application id or state changed
 

@@ -61,7 +61,7 @@ void foreign_update(struct toplevel *toplevel)
 	wlr_foreign_toplevel_handle_v1_set_activated(handle, toplevel->active);
 }
 
-void foreign_add(struct toplevel *toplevel)
+static void foreign_add(struct toplevel *toplevel)
 {
 	struct server *server = toplevel->server;
 	if (server->foreign_manager == nullptr || toplevel->foreign != nullptr) {
@@ -97,6 +97,29 @@ void foreign_remove(struct toplevel *toplevel)
 	wl_list_remove(&toplevel->foreign_request_close.link);
 	wlr_foreign_toplevel_handle_v1_destroy(toplevel->foreign);
 	toplevel->foreign = nullptr;
+}
+
+// The taskbar lists the windows of the workspace that is shown (and only those, unless
+// `window.taskbar_all_workspaces` is on): a window that is not shown loses its handle and
+// gets a new one when it comes back.
+void foreign_sync(struct toplevel *toplevel)
+{
+	struct server *server = toplevel->server;
+	bool wanted = toplevel->mapped &&
+		(server->taskbar_all_workspaces || toplevel->workspace == server->workspace);
+	if (wanted) {
+		foreign_add(toplevel);
+	} else {
+		foreign_remove(toplevel);
+	}
+}
+
+void foreign_reload(struct server *server)
+{
+	struct toplevel *toplevel;
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		foreign_sync(toplevel);
+	}
 }
 
 bool foreign_init(struct server *server)
