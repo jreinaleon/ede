@@ -9,8 +9,8 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | Repo | Contents | Depends on |
 |---|---|---|
 | `ede` | meta: these documents, `build-all.sh`, `make-deb.sh`, reusable CI workflow, general manual | — |
-| `efiler` | file manager, from the original efiler (to be ported; has a `CLAUDE.md`, README and CI that fails until it is ported) | ede-core |
-| `ede-themes` | the 19 window-manager themes of EDE 1.x (20×20 XPM and a frame colour); **parked** (2026-12-17) | — |
+| `efiler` | file manager, from the original efiler (to be ported; it has a `CLAUDE.md`, a README and a CI that fails until it is ported; listed, commented out, in `tools/repos.txt` so that the build and the `.deb` do not break) | ede-core |
+| `ede-themes` | the 17 window-manager themes of EDE 1.x (20×20 XPM and a frame colour); **parked** (2026-12-17); it has a `CLAUDE.md`, a README and a CI that only checks the structure of the data; commented out in `tools/repos.txt` | — |
 | `ede-fltk` | Wayland-only FLTK 1.4.3 + patches 0001–0006 + `build-fltk.sh` | — |
 | `ede-core` | the shared edelib (core, GUI, D-Bus) and the `ede-core` CMake package with the common rules (`ede_program`, `ede_manual`, `ede_wayland_protocol`…) | ede-fltk |
 | `ede-data` | edeneu icon themes, wallpapers, MIME types, `ede-settings.conf` | ede-core |
