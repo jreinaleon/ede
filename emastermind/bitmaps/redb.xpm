@@ -1,5 +1,5 @@
 /* XPM */
-static char * image_redb[] = {
+static const char * const image_redb[] = {
 "24 24 171 2",
 "  	c black",
 ". 	c None",

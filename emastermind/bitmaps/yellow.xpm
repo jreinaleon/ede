@@ -1,5 +1,5 @@
 /* XPM */
-static char * image_yellow[] = {
+static const char * const image_yellow[] = {
 "24 24 171 2",
 "  	c None",
 ". 	c #ACACACACA6A6",

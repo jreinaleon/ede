@@ -1,5 +1,5 @@
 /* XPM */
-static char * image_magentab[] = {
+static const char * const image_magentab[] = {
 "24 24 172 2",
 "  	c black",
 ". 	c None",
