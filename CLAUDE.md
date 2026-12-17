@@ -1,39 +1,38 @@
 # ede-keyboard-conf
 
-Distribución de teclado. Con el compositor de EDE guarda `keyboard.layout` en la base de datos y se lo manda al compositor (`edelib::compositor_setting_set`); con labwc escribe XKB_DEFAULT_LAYOUT en ~/.config/labwc/environment y reconfigura labwc.
+Keyboard layout. It saves `keyboard.layout` in the database and sends it to the EDE compositor (`edelib::compositor_setting_set`). Under labwc (a frozen session) it writes XKB_DEFAULT_LAYOUT in ~/.config/labwc/environment and reconfigures labwc.
 
-Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
-Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
-`jreinaleon/ede`, carpeta `docs/`. Para trabajar en este componente basta con este fichero y
-el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
+repository, folder `docs/`. To work on this component this file and the code of this repo are
+enough; read `docs/` only if the task crosses components.
 
-## Depende de
+## Depends on
 
-- ede-core ≥ 3.3 (`CompositorSession.h`; edelib y reglas CMake; `single_instance()`)
+- ede-core ≥ 3.3 (`CompositorSession.h`; edelib and CMake rules; `single_instance()`)
 - ede-session
 
-## Compilar
+## Build
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
 cmake --build build && cmake --install build
 ```
 
-Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede-work/install`, en el paquete `/opt/ede`).
+With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
-## Especificación
+## Specification
 
-- Lee las distribuciones de evdev.lst (xkb-data).
-- **Instancia única** (`edelib::single_instance`): cada clic en la bandera del panel arranca el programa; si ya está abierto, no abre otro y labwc pone delante el abierto.
+- Reads the layouts from evdev.lst (xkb-data).
+- **Single instance** (`edelib::single_instance`): each click on the flag of the panel starts the program; if it is already open it does not open another and the compositor brings the open one to the front.
 
-## Pruebas en la VM
+## Tests in the VM
 
-- ⬜ (8.1.7) Con el compositor propio: cambiar la distribución se aplica al momento y la bandera del panel la sigue; sin distribución guardada, sale la del sistema (español).
-- ⬜ Cambiar la distribución; la bandera del panel y labwc la siguen.
-- ✅ Instancia única (doc 06, puntos 1 y 13; VM 2026-12-15): varios clics en la bandera abren un solo cuadro, que se pone delante (también minimizado).
+- ⬜ (8.1.7) With the own compositor: changing the layout applies at once and the flag of the panel follows it; with no saved layout the system one (Spanish) shows.
+- ✅ Single instance (doc 06, points 1 and 13; VM 2026-12-15): several clicks on the flag open a single dialog, which comes to the front (also when minimised).
 
-## Normas
+## Rules
 
-- Comentarios del código y mensajes de commit en inglés.
-- Solo Wayland: nada de X11. Plataforma mínima: Debian 13.
-- Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+- Code comments and commit messages in English.
+- Wayland only: no X11. Platform: Debian sid.
+- If anything in this file (state, pending) changes, update it in the same commit.
