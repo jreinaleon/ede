@@ -9,7 +9,7 @@ Empieza leyendo, según el CLAUDE.md de ~/ede-work/repos/ede: docs/00-directrice
 
 Estado (2026-12-17):
 - Fases 8.1.0 a 8.1.6 fusionadas en main (ede-compositor, ede, ede-core, ede-dialog) y subidas a origin. 8.1.0 a 8.1.5 están aceptadas en la pantalla real de la VM ede-sid. 8.1.6 (portapapeles, selección primaria, viewporter, cursor-shape, xdg-activation, escala fraccionaria con marcos, idle-notify, idle-inhibit, output-power, session-lock) se fusionó SIN probar en pantalla real, salvo el portapapeles (foot <-> FLTK, bien). Lo pendiente de probar, con comandos exactos, está en la sección Tests de ede-compositor/CLAUDE.md y en docs/STATUS.md, "Next, in order", punto 4.
-- Dos ramas de ede-compositor NO están en main y fusionan limpio: claude/layer-invalid-size (arreglo del panel alto como la pantalla tras cambiar de consola; pasó en pantalla real pero nunca se fusionó: sin ella el fallo puede volver) y claude/8.1.4-debug (opcional). Dímelo al empezar y te doy el comando de fusión; no las fusiones tú.
+- Las ramas viejas claude/layer-invalid-size y claude/8.1.4-debug de ede-compositor parecen sin fusionar pero sus commits ya están en main con otro hash (nada falta); se pueden borrar de origin.
 - ede-dialog: arreglado el cierre con SIGSEGV (ventana 0x0). Falta instalarlo en ~/ede-work/install y comprobar en la VM que, al lanzar desde el menú algo sin ejecutable, sale el aviso.
 
 Qué quiero ahora:
