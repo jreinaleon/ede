@@ -20,7 +20,7 @@ DEPS=(
   build-essential cmake ninja-build pkg-config git dpkg-dev dbus-daemon
   labwc foot swaylock swayidle xwayland xkb-data papirus-icon-theme
   pipewire-audio pavucontrol
-  libdbus-1-dev libsystemd-dev libpcre2-dev libpugixml-dev
+  libdbus-1-dev libsystemd-dev libpcre2-dev libpugixml-dev libsqlite3-dev
   libfontconfig1-dev libharfbuzz-dev libpango1.0-dev libcairo2-dev
   libjpeg-dev libpng-dev zlib1g-dev
   wayland-protocols libwayland-dev libwayland-bin libxkbcommon-dev
