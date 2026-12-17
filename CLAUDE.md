@@ -27,6 +27,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Pruebas en la VM
 
+- ⬜ (8.1.7) La bandera es la del sistema (español) sin haber elegido nada, y cambia al cambiar la distribución con ede-keyboard-conf.
 - ✅ Bandera.
 
 ## Normas
