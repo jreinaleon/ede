@@ -1,79 +1,87 @@
-# EDE Desktop 3.0 — Repositorios
+# EDE Desktop 3.0: Repositories
 
-Un repositorio público por componente bajo `github.com/jreinaleon` (decisión 2026-12-10). Cada uno tiene su `CLAUDE.md` con descripción, dependencias, especificación, pendientes y pruebas. Orden de compilación en `tools/repos.txt`; todo de una vez con `tools/build-all.sh`.
+One public repository per component under `github.com/jreinaleon` (decision of 2026-12-10). Each has its own `CLAUDE.md` with description, dependencies, specification, pending work and tests. The build order is in `tools/repos.txt`; `tools/build-all.sh` builds everything at once.
 
-El punto de retomada está en [`STATUS.md`](STATUS.md).
+The restart point is in [`STATUS.md`](STATUS.md).
 
 ## Base
 
-| Repo | Contenido | Depende de |
+| Repo | Contents | Depends on |
 |---|---|---|
-| `ede` | meta: estos documentos, `build-all.sh`, `make-deb.sh`, flujo de CI reutilizable, manual general | — |
-| `efiler` | gestor de archivos, desde el efiler original (por portar) | ede-core |
-| `ede-themes` | temas de ventanas de EDE 1.x, por convertir a temas de labwc | — |
-| `ede-fltk` | FLTK 1.4.3 solo Wayland + parches 0001–0004 + `build-fltk.sh` | — |
-| `ede-core` | edelib (núcleo, GUI, D-Bus) compartida, y el paquete CMake `ede-core` con las reglas comunes (`ede_program`, `ede_manual`, `ede_wayland_protocol`…) | ede-fltk |
-| `ede-data` | temas de iconos edeneu, fondos, tipos MIME, `ede-settings.conf` | ede-core |
-| `ede-session` | sesión labwc: `startede-labwc`, autostart, `rc.xml`, tema | ede-core (en ejecución: escritorio, panel, notificaciones) |
+| `ede` | meta: these documents, `build-all.sh`, `make-deb.sh`, reusable CI workflow, general manual | — |
+| `efiler` | file manager, from the original efiler (to be ported) | ede-core |
+| `ede-themes` | EDE 1.x window themes, to be converted into labwc themes | — |
+| `ede-fltk` | Wayland-only FLTK 1.4.3 + patches 0001–0004 + `build-fltk.sh` | — |
+| `ede-core` | the shared edelib (core, GUI, D-Bus) and the `ede-core` CMake package with the common rules (`ede_program`, `ede_manual`, `ede_wayland_protocol`…) | ede-fltk |
+| `ede-data` | edeneu icon themes, wallpapers, MIME types, `ede-settings.conf` | ede-core |
+| `ede-session` | labwc session: `startede-labwc`, autostart, `rc.xml`, theme | ede-core (at run time: desktop, panel, notifications) |
 
-## Programas
+## Programs
 
-| Repo | Qué es |
+| Repo | What it is |
 |---|---|
-| `ede-about` | Acerca de EDE |
-| `ede-appearance` | apariencia (colores, estilo, letra, iconos) |
-| `ede-autostart` | arranque automático XDG |
-| `ede-bug-tools` | ede-crasher y ede-bug-report |
-| `ede-calc` | calculadora (solo FLTK, sin edelib) |
-| `ede-conf` | centro de configuración |
-| `ede-desktop` | escritorio (capa background) y enlaces por defecto |
-| `ede-desktop-conf` | fondo e iconos del escritorio |
-| `ede-dialog` | diálogos para scripts |
-| `ede-help` | abre la ayuda en el navegador |
-| `ede-image-view` | visor de imágenes |
-| `ede-keyboard-conf` | distribución de teclado (entorno de labwc) |
-| `ede-launch` | lanzador y servicio D-Bus de lanzamiento |
-| `ede-notify-daemon` | notificaciones (capas) |
-| `ede-preferred-applications` | aplicaciones preferidas |
-| `ede-screen-lock` | bloqueo e inactividad (swaylock, swayidle, wlopm) |
-| `ede-screensaver-conf` | configuración de la inactividad |
-| `ede-shutdown` | salir, apagar, reiniciar (logind) |
-| `ede-timedate` | fecha, hora y zona (timedated) |
-| `ede-tip` | consejos del día |
+| `ede-about` | About EDE |
+| `ede-appearance` | appearance (colors, style, font, icons) |
+| `ede-autostart` | XDG autostart |
+| `ede-bug-tools` | ede-crasher and ede-bug-report |
+| `ede-calc` | calculator (FLTK only, no edelib) |
+| `ede-conf` | control center |
+| `ede-desktop` | desktop (background layer) and default links |
+| `ede-desktop-conf` | wallpaper and desktop icons |
+| `ede-dialog` | dialogs for scripts |
+| `ede-help` | opens the help in the browser |
+| `ede-image-view` | image viewer |
+| `ede-keyboard-conf` | keyboard layout (labwc environment) |
+| `ede-launch` | launcher and D-Bus launch service |
+| `ede-notify-daemon` | notifications (layers) |
+| `ede-preferred-applications` | preferred applications |
+| `ede-screen-lock` | locking and idle (swaylock, swayidle, wlopm) |
+| `ede-screensaver-conf` | idle settings |
+| `ede-shutdown` | log out, shut down, restart (logind) |
+| `ede-timedate` | date, time and time zone (timedated) |
+| `ede-tip` | tips of the day |
 
-## Panel y applets
+## Panel and applets
 
-`ede-panel` (capa top, carga de applets, Hider) instala el **SDK de applets**: `Applet.h`, `AppletHover.h` y `find_package(ede-panel-sdk 3.0)` con `ede_panel_applet()`. Los applets no usan nada más del panel.
+`ede-panel` (top layer, applet loading, Hider) installs the **applet SDK**: `Applet.h`, `AppletHover.h` and `find_package(ede-panel-sdk 3.0)` with `ede_panel_applet()`. Applets use nothing else from the panel.
 
-| Repo | Qué es |
+| Repo | What it is |
 |---|---|
-| `ede-applet-battery-monitor` | batería (UPower) |
-| `ede-applet-clock` | reloj |
+| `ede-applet-battery-monitor` | battery (UPower) |
+| `ede-applet-clock` | clock |
 | `ede-applet-cpu-monitor` | CPU |
-| `ede-applet-keyboard-layout` | distribución de teclado (banderas kbflags) |
-| `ede-applet-mem-monitor` | memoria |
-| `ede-applet-pager` | escritorios (ext-workspace-v1) |
-| `ede-applet-quick-launch` | ejecución rápida |
-| `ede-applet-start-menu` | menú de inicio XDG y su `ede-applications.menu` |
-| `ede-applet-system-tray` | bandeja StatusNotifierItem |
-| `ede-applet-taskbar` | barra de tareas (wlr-foreign-toplevel) |
-| `ede-applet-volume` | volumen (wpctl/pactl) |
+| `ede-applet-keyboard-layout` | keyboard layout (kbflags flags) |
+| `ede-applet-mem-monitor` | memory |
+| `ede-applet-pager` | workspaces (ext-workspace-v1) |
+| `ede-applet-quick-launch` | quick run |
+| `ede-applet-start-menu` | XDG start menu and its `ede-applications.menu` |
+| `ede-applet-system-tray` | StatusNotifierItem tray |
+| `ede-applet-taskbar` | taskbar (wlr-foreign-toplevel) |
+| `ede-applet-volume` | volume (wpctl/pactl) |
 
-## Repositorios para Debian sid (lista aparte)
+## Games (not in the build yet)
 
-Lista en `tools/repos-next.txt`, fuera de `repos.txt` (`build-all.sh` y la CI de Debian 13 no la leen).
-
-| Repo | Contenido |
+| Repo | Contents |
 |---|---|
-| `ede-compositor` | compositor propio sobre wlroots 0.20, en C23 (plan en `08-compositor.md`); CI propia en `debian:sid` |
+| `ede-games` | the original EDE 1.x games (eCK, eQubix, eCasino, eMastermind, eXBill), to be ported from eFLTK to FLTK 1.4. `emame` is **discarded** (2026-12-17): it is a front end for the obsolete `xmame` |
 
-## Acoplamientos que quedan (objetivo: cada componente solo contra edelib)
+It is not listed in `tools/repos.txt` until it builds, because `build-all.sh` would fail on it.
 
-- Applets → SDK del panel (inevitable, pero solo cabeceras y una función CMake).
-- En ejecución: `ede-session` arranca escritorio, panel y notificaciones; el reloj abre `ede-timedate`; quick-launch, help y preferred-applications usan `ede-launch`; ede-launch llama a `ede-crasher`. Son dependencias de ejecución por nombre de programa, no de compilación.
-- `ede-desktop` usa el fondo por defecto de `ede-data`.
-- Nombres D-Bus `org.equinoxproject.*` compartidos (lanzador, apagado).
+## Repositories for Debian sid (separate list)
+
+Listed in `tools/repos-next.txt`, outside `repos.txt` (`build-all.sh` and the Debian 13 CI do not read it).
+
+| Repo | Contents |
+|---|---|
+| `ede-compositor` | EDE's own compositor on wlroots 0.20, in C23 (plan in `08-compositor.md`); its own CI on `debian:sid` |
+
+## Remaining couplings (goal: each component depends only on edelib)
+
+- Applets → panel SDK (unavoidable, but only headers and one CMake function).
+- At run time: `ede-session` starts the desktop, panel and notifications; the clock opens `ede-timedate`; quick-launch, help and preferred-applications use `ede-launch`; ede-launch calls `ede-crasher`. These are run-time dependencies by program name, not build dependencies.
+- `ede-desktop` uses the default wallpaper from `ede-data`.
+- Shared `org.equinoxproject.*` D-Bus names (launcher, shutdown).
 
 ## CI
 
-Cada repo llama a `jreinaleon/ede/.github/workflows/component.yml@main` (Debian 13: compila ede-fltk, ede-core y, para applets, ede-panel, y después el componente, con sus tests si los tiene). `ede-fltk` y `ede-core` tienen su propia CI. `ede-compositor` tiene su propia CI en `debian:sid` (necesita wlroots 0.20, que Debian 13 no trae) y no usa este flujo.
+Each repository calls `jreinaleon/ede/.github/workflows/component.yml@main` (Debian 13: builds ede-fltk, ede-core and, for applets, ede-panel, then the component, with its tests if it has any). `ede-fltk` and `ede-core` have their own CI. `ede-compositor` has its own CI on `debian:sid` (it needs wlroots 0.20, which Debian 13 lacks) and does not use this workflow.
