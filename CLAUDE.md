@@ -1,46 +1,46 @@
 # ede-desktop-conf
 
-Background and Icons: fondo y opciones de iconos del escritorio.
+Background and Icons: wallpaper and icon options of the desktop.
 
-Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
-Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
-`jreinaleon/ede`, carpeta `docs/`. Para trabajar en este componente basta con este fichero y
-el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
+repository, folder `docs/`. To work on this component this file and the code of this repo are
+enough; read `docs/` only if the task crosses components.
 
-## Depende de
+## Depends on
 
-- ede-core ≥ 3.1 (edelib y reglas CMake; `single_instance()`)
+- ede-core ≥ 3.1 (edelib and CMake rules; `single_instance()`)
 - ede-desktop
 
-## Compilar
+## Build
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
 cmake --build build && cmake --install build
 ```
 
-Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede-work/install`, en el paquete `/opt/ede`).
+With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
-## Especificación
+## Specification
 
-- **Instancia única** (`edelib::single_instance`): un segundo arranque (Background o Icons settings del escritorio con el cuadro abierto) no abre otra ventana; pasa su argumento al abierto, que cambia a esa pestaña (`--desktop` o sin argumento, como Background del menú del escritorio: Background; `--icons`; `--icons-behaviour`), y labwc pone delante el abierto.
+- **Single instance** (`edelib::single_instance`): a second start (Background or Icons settings of the desktop with the dialog open) does not open another window; it passes its argument to the open one, which switches to that tab (`--desktop` or no argument, as Background of the desktop menu: Background; `--icons`; `--icons-behaviour`), and the compositor brings the open one to the front.
 
-- Fuente de la etiqueta: se guarda como `label_fontname` («cara tamaño», p. ej. `Bitter Bold 18`), que es lo que lee `ede-desktop`, y se vuelve a leer con `font_cache_find()`; el campo muestra cara y tamaño. Ya no escribe `label_font`/`label_fontsize` (números de fuente que solo valen en el proceso que listó las fuentes).
+- Label font: it is saved as `label_fontname` ("face size", e.g. `Bitter Bold 18`), which is what `ede-desktop` reads, and read back with `font_cache_find()`; the field shows face and size. It no longer writes `label_font`/`label_fontsize` (font numbers that only mean something in the process that listed the fonts).
 
-## Pendiente
+## Pending
 
-- Opciones de iconos como en Cinnamon (doc 06, punto 7).
+- Icon options as in Cinnamon (doc 06, point 7).
 
-## Pruebas en la VM
+## Tests in the VM
 
-- ✅ Opciones de iconos (doc 06, puntos 8–10; VM 2026-12-15): fuente y tamaño se aplican al momento y se conservan al reabrir; ancho de etiqueta; un clic.
-- ✅ Instancia única (doc 06, puntos 1 y 12; VM 2026-12-15): Background e Icons settings abren un solo cuadro, que cambia de pestaña y se pone delante con el foco.
+- ✅ Icon options (doc 06, points 8–10; VM 2026-12-15): font and size apply at once and are kept on reopening; label width; one click.
+- ✅ Single instance (doc 06, points 1 and 12; VM 2026-12-15): Background and Icons settings open a single dialog, which switches tab and comes to the front with focus.
 
-## Normas
+## Rules
 
-- Comentarios del código y mensajes de commit en inglés.
-- Solo Wayland: nada de X11. Plataforma mínima: Debian 13.
-- Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+- Code comments and commit messages in English.
+- Wayland only: no X11. Platform: Debian sid.
+- If anything in this file (state, pending) changes, update it in the same commit.
 
-## Configuración
-Migrado a `edelib::Db` (2026-12-16, sin `.conf`): lee y guarda las claves `desktop.*` e `icons.*` (ver `ede-desktop/CLAUDE.md`); los valores por defecto ya no están en el código sino en `ede-core/data/defaults.sql`. Probado: arranca y muestra el color de la base del usuario; falta probar Aceptar/Aplicar en la VM.
+## Configuration
+Migrated to `edelib::Db` (2026-12-16, no `.conf`): reads and saves the `desktop.*` and `icons.*` keys (see `ede-desktop/CLAUDE.md`); the default values are no longer in the code but in `ede-core/data/defaults.sql`. Tested: it starts and shows the colour of the user database; OK/Apply still to be tested in the VM.
