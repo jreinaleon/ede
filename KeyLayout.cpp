@@ -71,7 +71,7 @@ public:
 	int  handle(int e);
 };
 
-/* ede-keyboard-conf rewrites the labwc environment file: check the session layout from time to time */
+/* ede-keyboard-conf changes the layout of the session (compositor settings, or the labwc environment file): check it from time to time */
 static void layout_poll_cb(void *data) {
 	KeyLayout *k = (KeyLayout*)data;
 	std::string before = k->layout();
@@ -153,7 +153,7 @@ void KeyLayout::update_flag(bool read_config) {
 	redraw();
 }
 
-/* the compositor owns the keymap: the layout of the labwc session (its environment file, or what startede-labwc exported) */
+/* the compositor owns the keymap: with the EDE compositor, keyboard.layout of the database or else the system keyboard (what the applier sent); under labwc, its environment file */
 void KeyLayout::do_key_layout(void) {
 	std::string l = session_keyboard_layout();
 	if(!l.empty()) curr_layout = l;
