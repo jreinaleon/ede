@@ -5,7 +5,7 @@
 # Settings come from the [Idle] group of ede-idle.conf (user configuration first,
 # then the system one), written by ede-screensaver-conf:
 #   lock_after        minutes before locking (0: never)
-#   screen_off_after  minutes before turning the screen off (0: never; needs wlopm)
+#   screen_off_after  minutes before turning the screen off (0: never; ede-output-power)
 #   lock_before_sleep 1 to lock before suspend/hibernate
 #
 # Usage: ede-idle [--restart]
@@ -73,10 +73,11 @@ set --
 [ "$lock_after" -gt 0 ] 2> /dev/null && set -- "$@" timeout $((lock_after * 60)) "$lock"
 
 if [ "$screen_off_after" -gt 0 ] 2> /dev/null; then
-	if command -v wlopm > /dev/null 2>&1; then
-		set -- "$@" timeout $((screen_off_after * 60)) "wlopm --off '*'" resume "wlopm --on '*'"
+	# the compositor's output power management (wlr-output-power-management), no wlopm needed
+	if command -v ede-output-power > /dev/null 2>&1; then
+		set -- "$@" timeout $((screen_off_after * 60)) "ede-output-power --off" resume "ede-output-power --on"
 	else
-		echo "$program: wlopm is not installed, the screen will not be turned off" >&2
+		echo "$program: ede-output-power is missing, the screen will not be turned off" >&2
 	fi
 fi
 

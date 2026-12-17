@@ -1,6 +1,6 @@
 # ede-screen-lock
 
-Bloqueo de pantalla (swaylock/gtklock/waylock) e inactividad (ede-idle: swayidle + swaylock + wlopm).
+Bloqueo de pantalla (swaylock/gtklock/waylock, con `ext-session-lock`; atajo Super+L del compositor) e inactividad (ede-idle: swayidle + swaylock + `ede-output-power`). `ede-output-power --off|--on [SALIDA]|--list` (C, `wlr-output-power-management`) sustituye a wlopm.
 
 Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
 Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
@@ -26,6 +26,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Pruebas en la VM
 
+- ⬜ Super+L bloquea con el compositor propio; `ede-output-power --off` apaga la pantalla y `--on` (o mover el ratón con `ede-idle`) la enciende.
 - ⬜ Screen Lock y desbloqueo con contraseña.
 - ⬜ Inactividad: bloqueo y apagado de pantalla tras el tiempo configurado.
 
