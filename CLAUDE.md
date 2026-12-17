@@ -6,13 +6,13 @@ Language: everything pushed to GitHub is in English; game translations are the e
 
 ## Status
 
-Imported on 2026-12-17. Nothing has been ported or built yet: eFLTK is abandoned, so the code does not build on a current system.
+Imported on 2026-12-17. The five games (eck, equbix, ecasino, emastermind, exbill) are ported to FLTK 1.4, C++23 and CMake on `claude/port-fltk14`, with a warning-free build. Not yet tested: full XBill gameplay, the eMaster Mind win/loss path, sanitizer runs for eck and equbix, full `cmake --install`, and translation installs.
 
 ## Target
 
 FLTK 1.4 (Wayland only, no X11), CMake, C++23, like the rest of EDE.
 
-## Games, in proposed porting order
+## Games, in porting order (all ported)
 
 Line counts are `.cpp` and `.h` only. The difficulty is an estimate from the includes and a text search, not from a build.
 
@@ -28,6 +28,6 @@ Line counts are `.cpp` and `.h` only. The difficulty is an estimate from the inc
 
 - `emame`: **discarded** (decision of 2026-12-17). It is a front end for `xmame`, which is obsolete. It stays in the original import and is not ported.
 
-## First step
+## Done
 
-Port `eck` to solve the eFLTK to FLTK 1.4 conversion and the CMake layout once, then reuse both for the others. The games do not block the compositor work (phase 8.1).
+The port solved the eFLTK to FLTK 1.4 conversion and the CMake layout once (`eck`), and the other games reuse them. The games do not block the compositor work (phase 8.1).
