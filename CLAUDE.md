@@ -35,6 +35,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Pruebas en la VM
 
+- ⬜ (8.1.7) Log out en el compositor propio termina la sesión (`exit` por el IPC); apagar y reiniciar siguen bien con polkitd.
 - ✅ Cerrar sesión, apagar y reiniciar.
 
 ## Normas
