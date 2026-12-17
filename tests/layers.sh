@@ -52,6 +52,16 @@ grep -q "popup HEADLESS-2 10 30 100x40" "$dir/panel.log" || fail "popup in the w
 grep -q "output HEADLESS-2 usable area 0,30 1280x690" "$dir/log" || fail "the usable area does not leave the panel out"
 grep -q "output HEADLESS-1 usable area 1280,30 1280x690" "$dir/log" || fail "second output: wrong usable area"
 
+# A popup of a panel at the bottom that would go below it is moved up, above the panel and not
+# over it: the compositor keeps popups inside what the panels leave free (the start menu covered
+# its own button before). The popup is 40 high and asked for just under the panel, so it ends
+# where the panel starts: y = -40 in the panel's own coordinates.
+"$panel" --anchor bottom --height 30 --exclusive 30 --popup >"$dir/bottom.log" 2>&1 &
+bpid=$!
+wait_for "$dir/bottom.log" "popup HEADLESS-2 10 -40 100x40" 50 || fail "the popup of a bottom panel is not above the panel: $(grep popup "$dir/bottom.log" | tr "\n" ";")"
+kill "$bpid" 2>/dev/null || true
+wait "$bpid" 2>/dev/null || true
+
 # A size of 0 asked for an axis that is not anchored to both edges is a protocol error: the
 # client is disconnected and nobody gets the whole output (a panel as tall as the screen
 # after a console switch: FLTK asked for 0x0 while it had no screen). A size of 0 along an

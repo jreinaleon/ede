@@ -116,6 +116,9 @@ static void panel_make_popup(struct panel *panel)
 	xdg_positioner_set_anchor_rect(positioner, 10, 0, 20, opt_height);
 	xdg_positioner_set_anchor(positioner, XDG_POSITIONER_ANCHOR_BOTTOM_LEFT);
 	xdg_positioner_set_gravity(positioner, XDG_POSITIONER_GRAVITY_BOTTOM_RIGHT);
+	// Like FLTK menus: slide into the free area when it would stick out.
+	xdg_positioner_set_constraint_adjustment(positioner,
+		XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X | XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_Y);
 	panel->popup = xdg_surface_get_popup(panel->popup_xdg, nullptr, positioner);
 	xdg_popup_add_listener(panel->popup, &popup_listener, panel);
 	zwlr_layer_surface_v1_get_popup(panel->layer_surface, panel->popup);

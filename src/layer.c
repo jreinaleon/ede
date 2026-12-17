@@ -237,10 +237,14 @@ static void layer_popup_commit(struct wl_listener *listener, void *)
 		return;
 	}
 	if (popup->xdg_popup->base->initial_commit) {
-		// Keep the popup on the output of its layer surface (box in the layer surface's coordinates).
-		struct wlr_box box;
-		wlr_output_layout_get_box(popup->layer->server->output_layout,
-			popup->layer->output->wlr_output, &box);
+		// Keep the popup inside what the panels leave free of the output of its layer surface, so a
+		// menu of the panel opens above (or below) the panel and not over it (box in the layer
+		// surface's coordinates). Without a free area (all taken) the whole output is used.
+		struct wlr_box box = popup->layer->output->usable;
+		if (box.width <= 0 || box.height <= 0) {
+			wlr_output_layout_get_box(popup->layer->server->output_layout,
+				popup->layer->output->wlr_output, &box);
+		}
 		int lx = 0;
 		int ly = 0;
 		wlr_scene_node_coords(&popup->layer->scene->tree->node, &lx, &ly);
