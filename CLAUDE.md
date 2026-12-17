@@ -1,42 +1,42 @@
 # ede-launch
 
-Lanzador (Run Program… y lanzamientos de EDE) y servicio D-Bus org.equinoxproject.Launch.
+Launcher (Run Program… and EDE launches) and the D-Bus service org.equinoxproject.Launch.
 
-Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
-Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
-`jreinaleon/ede`, carpeta `docs/`. Para trabajar en este componente basta con este fichero y
-el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
+repository, folder `docs/`. To work on this component this file and the code of this repo are
+enough; read `docs/` only if the task crosses components.
 
-## Depende de
+## Depends on
 
-- ede-core (edelib y reglas CMake: find_package(ede-core 3.0))
+- ede-core (edelib and CMake rules: find_package(ede-core 3.0))
 - ede-bug-tools
 
-## Compilar
+## Build
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
 cmake --build build && cmake --install build
 ```
 
-Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede-work/install`, en el paquete `/opt/ede`).
+With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
-## Especificación
+## Specification
 
-- El hijo hereda stdin/stdout/stderr; argumentos sin límite; orden vacía = «no encontrado».
-- Aplicaciones preferidas por defecto: x-terminal-emulator y x-www-browser.
+- The child inherits stdin/stdout/stderr; no limit on the arguments; an empty command = "not found".
+- Default preferred applications: x-terminal-emulator and x-www-browser.
 
-## Pendiente
+## Pending
 
-- xdg-activation como sustituto de startup-notification (FLTK 1.5).
-- Nombre D-Bus org.equinoxproject.* según la decisión sobre upstream.
+- xdg-activation as a replacement for startup-notification (FLTK 1.5).
+- D-Bus name org.equinoxproject.* according to the decision on upstream (left pending by Jose, 2026-12-17).
 
-## Pruebas en la VM
+## Tests in the VM
 
 - ⬜ Run Program…
 
-## Normas
+## Rules
 
-- Comentarios del código y mensajes de commit en inglés.
-- Solo Wayland: nada de X11. Plataforma mínima: Debian 13.
-- Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+- Code comments and commit messages in English.
+- Wayland only: no X11. Platform: Debian sid.
+- If anything in this file (state, pending) changes, update it in the same commit.
