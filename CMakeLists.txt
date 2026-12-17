@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(edelib VERSION 3.2.0 LANGUAGES C CXX)
+project(edelib VERSION 3.3.0 LANGUAGES C CXX)
 
 option(EDELIB_ENABLE_RTTI "Definir EDELIB_HAVE_RTTI" ON)
 
