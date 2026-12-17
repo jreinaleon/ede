@@ -18,6 +18,7 @@ INSERT INTO settings (key, value) VALUES
     ('decoration.inactive_fg',  '#c0c0c0'),
     ('window.placement',        'cascade'),
     ('window.double_click_ms',  '400'),
+    ('window.taskbar_all_workspaces', '0'),
     ('desktop.color',         '1866896640'),
     ('desktop.wallpaper_use', '1'),
     -- a name without a directory is looked up in the wallpapers of the data directories
