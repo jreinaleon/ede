@@ -62,7 +62,13 @@ static void signal_pipe_cb(int fd, void *) {
  */
 static void reopen_cb(void *) {
 	reopen_pending = false;
-	if(!quitting) panel->show();
+	if(quitting) return;
+	panel->show();
+	/* no output yet (the panel did not get a surface): try again */
+	if(!panel->shown()) {
+		reopen_pending = true;
+		Fl::add_timeout(1.0, reopen_cb);
+	}
 }
 
 static void layer_closed_cb(Fl_Widget *, void *) {
@@ -86,6 +92,10 @@ int main(int argc, char **argv) {
 	panel = new Panel();
 	panel->callback(layer_closed_cb);
 	panel->show();
+	if(!panel->shown()) { /* started with no output: wait for one */
+		reopen_pending = true;
+		Fl::add_timeout(1.0, reopen_cb);
+	}
 
 	/* not Fl::run(): it returns while the surface waits to be recreated */
 	while(!quitting && (panel->shown() || reopen_pending))

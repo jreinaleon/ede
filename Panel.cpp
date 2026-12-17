@@ -382,6 +382,15 @@ void Panel::update_size_and_pos(bool create) {
 	int X, Y, W, H;
 	Fl::screen_xywh(X, Y, W, H);
 
+	/*
+	 * Without an output (after a console switch, until the screen comes back) FLTK reports
+	 * a screen of 0x0 with scale 0, and the layer surface would be asked for size 0x0: a
+	 * compositor that does not reject it gives the panel the whole output. Create nothing;
+	 * the caller tries again later.
+	 */
+	if(create && (W <= 0 || H <= 0))
+		return;
+
 	screen_x = X;
 	screen_y = Y;
 	screen_w = W;
