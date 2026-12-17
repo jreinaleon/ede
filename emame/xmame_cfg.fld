@@ -1,0 +1,100 @@
+# data file for the FLTK User Interface Designer (FLUID)
+version 2.0003 
+header_name {.h} 
+code_name {.cpp} 
+gridx 5 
+gridy 5 
+snap 3
+decl {\#include "mameconf.h"} {} 
+
+decl {\#include "callbacks.h"} {} 
+
+decl {int actual_tp = YES_NO;} {} 
+
+decl {extern Fl_Window* mame_cfg_win;} {public
+} 
+
+Function {make_mame_cfg_win()} {open
+} {
+  Fl_Window {} {
+    label {MAME Configuration} open
+    xywh {194 172 450 325} visible
+  } {
+    Fl_Browser xm_opt_list {
+      label Options
+      callback cb_opt_list_select open
+      xywh {10 20 125 295} align 5 when CHANGED
+    } {}
+    Fl_Group {} {
+      label Value open
+      xywh {145 35 155 85} align 5 box ENGRAVED_BOX
+    } {
+      Fl_Group value_group {open
+        private xywh {0 0 155 85} hide
+      } {
+        Fl_Input xm_value_inp {
+          label String
+          callback cb_xm_bv_set
+          xywh {15 35 115 25} align 5 when CHANGED
+        }
+      }
+      Fl_Group yes_no_group {open
+        private xywh {0 0 155 85}
+      } {
+        Fl_Check_Button xm_yes_butt {
+          label Yes
+          callback cb_xm_yn_set
+          xywh {20 15 60 25} type RADIO
+        }
+        Fl_Check_Button xm_no_butt {
+          label No
+          callback cb_xm_yn_set
+          xywh {85 15 60 25} type RADIO
+        }
+        Fl_Check_Button xm_yesno_def_butt {
+          label Default
+          callback cb_xm_yn_set
+          xywh {20 50 130 25} type RADIO
+        }
+      }
+    }
+    Fl_Output xm_opt_fullname {
+      label {Option Name}
+      xywh {310 35 125 25} align 5 box THIN_UP_BOX color 0x5495d000
+    }
+    Fl_Output xm_opt_shortnm {
+      label {Short Name} selected
+      xywh {310 90 125 25} align 5 box THIN_UP_BOX color 0x5495d000
+    }
+    Fl_Output xm_descr_out {
+      label Description
+      xywh {145 150 290 130} type Wordwrap align 5 box THIN_DOWN_BOX color 55
+      extra_code {o->readonly();}
+    }
+    Fl_Return_Button {} {
+      label OK
+      callback {mame_cfg_win->hide();
+set_init_opt();}
+      xywh {360 290 60 30} shortcut 0xd
+    }
+    Fl_Button {} {
+      label Save
+      callback {if (write_user_config())
+  user_opt = current_opt;}
+      xywh {285 290 60 30}
+    }
+  }
+  code {mopt_init_win();} {}
+} 
+
+Function {select_box_type(int tp)} {open return_type void
+} {
+  code {if (tp == BY_VALUE && actual_tp != BY_VALUE) {
+  yes_no_group->hide();
+  value_group->show();
+} else if (tp != BY_VALUE && actual_tp == BY_VALUE) {
+  value_group->hide();
+  yes_no_group->show();
+}
+actual_tp = tp;} {}
+} 

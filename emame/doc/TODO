@@ -1,0 +1,14 @@
+- unificare msg_buffer e Fl_Text_Buffer in "mameout.h" visto
+- Usare un Fl_Double_Window per la finestra dell'output
+- Questione delle Fl_Window non inizializzate a 0
+- Problema dell'hide della finestra modale "Inizializzazione DB" :
+  se la finestra scompare quando il workspace è un'altro succede un
+  pasticcio
+- Mettere una Progress Bar quando si fa l'Init. DB ?
+- l'avvio è lento perchè legge il file zippato...
+- Questione del Fl_Menu_Divider (bug di efluid)
+- Evitare l'uso delle libstdc++ evitando di usare vector, map,
+  list etc.
+- problema delle Fl_Window non inizializzate a 0
+- quando l'eseguibile non viene trovato bisognerebbe avvertire
+  l'utente

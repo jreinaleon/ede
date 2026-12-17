@@ -1,0 +1,160 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Free Software Foundation, Inc.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+
+msgid ""
+msgstr ""
+"Project-Id-Version: ecasino\n"
+"POT-Creation-Date: 2002-11-11 18:15+0000\n"
+"PO-Revision-Date: 2002-11-11 18:15+0200\n"
+"Last-Translator: Martin Pekar <cortex@nextra.sk>\n"
+"Language-Team: Slovak <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: cards.cpp:280
+msgid "eCasino game help"
+msgstr "Nápoveda ku hre eCasino"
+
+#: cards.cpp:464
+msgid "The maximum sum is 13!"
+msgstr "Maximálna súčet je 13!"
+
+#: cards.cpp:469
+msgid "Please choose at least one card from you!"
+msgstr "Prosím zvoľte si aspoň jednu kartu!"
+
+#: cards.cpp:481
+msgid "Please choose at least one card from the desk!"
+msgstr "Prosím zvoľte si aspoň jednu kartu z kopy!"
+
+#: cards.cpp:486
+msgid "Invalid sum !"
+msgstr "Chybný súčet!"
+
+#: cards.cpp:492
+msgid "You can't do that !"
+msgstr "Toto nemôžte urobiť !"
+
+#: cards.cpp:495
+msgid "You can do this only in two steps!"
+msgstr "Môžete to urobiť iba v dvoch krokoch!"
+
+#: cards.cpp:515
+msgid "You have to select exactly one card to drop!"
+msgstr "Musíte zvoliť iba jednu kartu na drop!"
+
+#: cards.cpp:547
+#, c-format
+msgid "Internal error: card whithout owner: %d"
+msgstr "Interná chyba: karta bez vlastníka: %d"
+
+#: cards.cpp:561
+#, c-format
+msgid "I won ! (%d:%d)"
+msgstr "Vyhral som ! (%d:%d)"
+
+#: cards.cpp:564
+#, c-format
+msgid "You won ! (%d:%d)"
+msgstr "Vyhral si ! (%d:%d)"
+
+#: cards.cpp:566
+#, c-format
+msgid "Equality ! (%d:%d)"
+msgstr "Nerozhodne ! (%d:%d)"
+
+#: main.cpp:16
+msgid "Error loading cards!"
+msgstr "Chyba pri načítavaní kariet!"
+
+#: mainwindow.cpp:37
+msgid "ecasino"
+msgstr "ecasino"
+
+#: mainwindow.cpp:41
+msgid "New game"
+msgstr "Nová hra"
+
+#: mainwindow.cpp:45
+msgid "Start new game"
+msgstr "Začať novú hru"
+
+#: mainwindow.cpp:47
+msgid "Help"
+msgstr "Nápoveda"
+
+#: mainwindow.cpp:50
+msgid "ECasino help documentation"
+msgstr "ECasino dokumentácia"
+
+#: mainwindow.cpp:52
+msgid "Exit"
+msgstr "Koniec"
+
+#: mainwindow.cpp:55
+msgid "Exit ECasino"
+msgstr "Ukončiť ECasino"
+
+#: mainwindow.cpp:61
+msgid "Hint"
+msgstr "Pomoc"
+
+#: mainwindow.cpp:64
+msgid "Gives hint about next move"
+msgstr "Zobrazí nápovedu pre ďalší ťah"
+
+#: mainwindow.cpp:68
+msgid "Click 'New Game' to start !"
+msgstr "Klikni na 'Nová hra' keď chceš začať !"
+
+#: mainwindow.cpp:79
+msgid "Score board"
+msgstr "Záznam scóre"
+
+#: mainwindow.cpp:83
+msgid "Me:"
+msgstr "Ja:"
+
+#: mainwindow.cpp:89
+msgid "My score"
+msgstr "Moje scóre"
+
+#: mainwindow.cpp:91
+msgid "You:"
+msgstr "Ty:"
+
+#: mainwindow.cpp:97
+msgid "Your score"
+msgstr "Tvoje scóre"
+
+#: mainwindow.cpp:99
+msgid "Drop"
+msgstr "Drop"
+
+#: mainwindow.cpp:102
+msgid "Drop selected card"
+msgstr "Dropnúť zvolenú kartu"
+
+#: mainwindow.cpp:104
+msgid "Get"
+msgstr "Vziať si"
+
+#: mainwindow.cpp:107
+msgid "Get selected cards"
+msgstr "Vybrať zvolené karty"
+
+#: mainwindow.cpp:112 mainwindow.cpp:117 mainwindow.cpp:122 mainwindow.cpp:126
+#: mainwindow.cpp:145 mainwindow.cpp:148 mainwindow.cpp:153 mainwindow.cpp:158
+msgid "A"
+msgstr "A"
+
+#: mainwindow.cpp:130 mainwindow.cpp:163
+msgid "10"
+msgstr "10"
+
+#: mainwindow.cpp:135 mainwindow.cpp:140
+msgid "2"
+msgstr "2"

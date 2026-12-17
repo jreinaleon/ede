@@ -1,0 +1,41 @@
+# data file for the FLTK User Interface Designer (FLUID)
+version 2.0003 
+header_name {.h} 
+code_name {.cpp} 
+gridx 5 
+gridy 5 
+snap 3
+decl {\#include "mameout.h"} {} 
+
+decl {extern Fl_Window* output_win;} {public
+} 
+
+Function {make_output_win()} {open private
+} {
+  Fl_Window {} {
+    label {MAME's Output} open
+    xywh {85 75 480 465} hide
+  } {
+    Fl_Return_Button outwin_done_button {
+      label OK
+      callback {output_win->hide();}
+      private xywh {395 430 75 25} shortcut 0xff0d
+    }
+    Fl_Box {} {
+      label {MAME's Output}
+      private xywh {135 10 205 35} box SHADOW_BOX label_font 1 color 43 label_size 14
+    }
+    Fl_Text_Display stdout_box {
+      xywh {10 55 460 370} box THIN_DOWN_BOX text_font 13 color 55
+      extra_code {o->buffer(&text_buffer);}
+    }
+  }
+} 
+
+Function {show_output_win()} {open return_type void
+} {
+  code {if (!output_win)
+  output_win = make_output_win();
+output_win->show();} {selected
+  }
+} 

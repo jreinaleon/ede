@@ -1,0 +1,195 @@
+# data file for the FLTK User Interface Designer (FLUID)
+version 2.0003 
+header_name {.h} 
+code_name {.cpp} 
+gridx 5 
+gridy 5 
+snap 3
+decl {\#include "callbacks.h"} {} 
+
+decl {\#include "mquery.h"} {} 
+
+decl {\#include "about.h"} {} 
+
+decl {\#include "output_win.h"} {} 
+
+decl {\#include "gameslist.h"} {} 
+
+decl {\#include "xmame_cfg.h"} {} 
+
+decl {\#include "general_opt.h"} {} 
+
+decl {extern Fl_Window* db_wait_window;} {public
+} 
+
+decl {extern Fl_Window* main_window;} {public
+} 
+
+Function {make_main_window()} {open
+} {
+  Fl_Window {} {
+    label EMame open
+    xywh {217 103 550 420} visible
+  } {
+    Fl_Menu_Bar {} {open
+      xywh {0 0 550 25}
+    } {
+      Fl_Item_Group {} {
+        label {&File} open
+        } {
+        Fl_Item {} {
+          label {&Start Game}
+          callback {start_selected_game();}
+          }
+        Fl_Item {} {
+          label {Find ROMS}
+          callback {if (stdopt) {
+  load_games_list(games_browser);
+}}
+          }
+        Fl_Item {} {
+          label {Initialize DB}
+          callback cb_init_db
+          }
+        Fl_Item {} {
+          label {&Quit}
+          callback cb_mainwin_exit
+          shortcut 0x40071
+        }
+      }
+      Fl_Item_Group {} {
+        label {&Options} open
+        } {
+        Fl_Item {} {
+          label {MAME Options}
+          callback {if (! mame_cfg_win)
+  mame_cfg_win = make_mame_cfg_win();
+mame_cfg_win->show();}
+          }
+        Fl_Item {} {
+          label {General Options}
+          callback {if (!gen_options_win)
+  gen_options_win = make_general_opt_win();
+gen_options_win->show();}
+          }
+        Fl_Item {} {
+          label {Show Output}
+          callback {show_output_win();}
+          }
+      }
+      Fl_Item_Group {} {
+        label {&Help} open
+        } {
+        Fl_Item {} {
+          label Info
+          callback {fl_start_child_process ("ehelpbook " PREFIX \\
+ "/share/ede/apps/emame/help/index.html &");} selected
+          shortcut 0x40069
+        }
+        Fl_Item {} {
+          label {&About}
+          callback {show_about_window()}
+          shortcut 0x40061
+        }
+      }
+    }
+    Fl_Browser games_browser {
+      label Games
+      callback cb_games_browser
+      xywh {10 40 115 370} align 5 when NEVER
+      extra_code {o->when(FL_WHEN_CHANGED|FL_WHEN_ENTER_KEY);}
+    } {}
+    Fl_Group info_group {open
+      xywh {135 75 410 90} box ENGRAVED_BOX
+    } {
+      Fl_Box {} {
+        label Manufacturer
+        private xywh {10 10 90 25} align 24 label_font 1 label_color 0xa200
+      }
+      Fl_Box info_box1 {
+        xywh {100 10 295 25} align 84 box BORDER_BOX label_font 14 color 55 label_size 14
+      }
+      Fl_Box info_box2 {
+        xywh {55 55 65 25} align 20 box BORDER_BOX label_font 14 color 55 label_size 14
+      }
+      Fl_Box info_box3 {
+        xywh {220 55 170 25} align 20 box BORDER_BOX label_font 14 color 55 label_size 14
+      }
+      Fl_Box {} {
+        label Year
+        private xywh {15 55 40 25} align 24 label_font 1 label_color 0xa200
+      }
+      Fl_Box {} {
+        label {Video Mode}
+        private xywh {135 55 85 25} align 24 label_font 1 label_color 0xa200
+      }
+    }
+    Fl_Group {} {
+      label Video open
+      xywh {135 170 185 200} align 21 box ENGRAVED_BOX label_font 1 label_color 0xa200
+    } {
+      Fl_Check_Button {videob[0]} {
+        label Fullscreen
+        xywh {15 25 155 25}
+      }
+      Fl_Check_Button {videob[1]} {
+        label {MIT shared memory}
+        xywh {15 55 160 25}
+      }
+      Fl_Group {} {
+        label Scale open
+        xywh {60 85 75 55} align 4
+      } {
+        Fl_Check_Button {videob[2]} {
+          label 1
+          xywh {10 0 25 25} type RADIO
+        }
+        Fl_Check_Button {videob[3]} {
+          label 2
+          xywh {10 25 25 25} type RADIO
+        }
+      }
+      Fl_Input bpp_inp {
+        label bpp
+        xywh {20 150 65 25} align 8
+      }
+    }
+    Fl_Group {} {
+      label Audio open
+      xywh {325 170 220 100} align 21 box ENGRAVED_BOX label_font 1 label_color 0xa200
+    } {
+      Fl_Check_Button {audiob[0]} {
+        label Sound
+        xywh {10 25 110 25}
+      }
+      Fl_Input freq_inp {
+        label Frequency
+        xywh {10 55 95 25} align 8
+      }
+    }
+    Fl_Group {} {
+      label {Other options} open
+      xywh {325 275 220 95} align 21 box ENGRAVED_BOX label_font 1 label_color 0xa200
+    } {
+      Fl_Input other_inp {
+        xywh {15 20 190 25}
+      }
+      Fl_Input jt_inp {
+        label Joystick
+        xywh {15 55 70 25} align 8
+      }
+    }
+    Fl_Button {} {
+      label Start
+      callback {start_selected_game();}
+      xywh {450 380 90 30} label_font 14 image {/home/francesco/sviluppo/emame/src/icons/exec.xpm} label_color 0xa200 shortcut 0xff0d
+    }
+    Fl_Box game_title {
+      label {M.A.M.E.}
+      xywh {135 40 410 30} align 84 box BORDER_BOX label_font 1 color 0x5495d000 label_size 18
+    }
+  }
+  code {read_mame_config();
+set_init_opt();
+load_games_list(games_browser);} {}
+} 

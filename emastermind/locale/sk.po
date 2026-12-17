@@ -1,0 +1,96 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Free Software Foundation, Inc.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+
+msgid ""
+msgstr ""
+"Project-Id-Version: emastermind 1.0\n"
+"POT-Creation-Date: 2002-07-30 10:10+0200\n"
+"PO-Revision-Date: 2002-07-30 10:10+0200\n"
+"Last-Translator: Martin Pekar <cortex@nextra.sk>\n"
+"Language-Team: Slovak <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: mm.cpp:464
+#, c-format
+msgid ""
+"Congratulations!\n"
+"You found the code in %d moves\n"
+"Play again?"
+msgstr ""
+"Gratulujem!\n"
+"Našiel si kód po %d ťahoch\n"
+"Chceš hrať znova?"
+
+#: mm.cpp:478
+msgid ""
+"Sorry You could not solve the puzzle!\n"
+"Try again?"
+msgstr ""
+"Je mi ľúto ale nevyriešiť si úlohu!\n"
+"Chceš skúsiť znova?"
+
+#: mm.cpp:711
+msgid "About eMaster Mind"
+msgstr "O programe eMaster Mind"
+
+#: ui.cpp:1135
+msgid "About              "
+msgstr "O programe        "
+
+#: ui.cpp:1141
+msgid "Rules               "
+msgstr "Pravidlá           "
+
+#: ui.cpp:1147
+msgid "Reset               "
+msgstr "Resetovať          "
+
+#: ui.cpp:1153
+msgid "Quit                 "
+msgstr "Koniec              "
+
+#: ui.cpp:1194
+msgid "eMaster Mind rules"
+msgstr "Pravidlá eMaster Mindu"
+
+#: ui.cpp:1203
+msgid "Rules"
+msgstr "Pravidlá"
+
+#: ui.cpp:1211
+msgid ""
+"The computer makes a secret code with four colors picked from six colors at "
+"the top of the window. Note, the same color can repeat.\n"
+"Your goal is to find the secret code. You start by guessing four colors. The "
+"computer will give score for your guess with black and white pegs at the "
+"right side of the window\n"
+"\n"
+"."
+msgstr ""
+"Počítač vytvorí tajný kód zo štyroch farieb vybraných zo šiestich "
+"farieb na vrchu okna. Každá farba sa však môže opakovať.\n"
+"Tvojim cieľom je nájsť tajný kód. Začne hľadaním štyroch farieb. "
+"Počítač bude zobrazovať správnosť tvojho odhadu s čiernymi a bielymi "
+"guľkami v pravej strane okna\n"
+"\n"
+"."
+
+#: ui.cpp:1220
+msgid "black peg -  right color and right position"
+msgstr "čierna guľka - správna farba a správna pozícia"
+
+#: ui.cpp:1227
+msgid "red peg -  right color  but wrong position"
+msgstr "červená guľka -  správna farba ale zlá pozícia"
+
+#: ui.cpp:1237
+msgid "Note: the scoring pegs do not idicate the order your guessed colors."
+msgstr "Poznámka: guľky nezobrazujú poradie hádaných farieb."
+
+#: ui.cpp:1246
+msgid "&Close"
+msgstr "&Zavrieť"

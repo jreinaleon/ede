@@ -1,0 +1,159 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Free Software Foundation, Inc.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ecasino\n"
+"POT-Creation-Date: 2002-11-11 18:15+0000\n"
+"PO-Revision-Date: 2002-11-29 16:50+0700\n"
+"Last-Translator: Bambang Purnomosidi D. P. <i-am-the-boss@bpdp.org>\n"
+"Language-Team: id <i-am-the-boss@bpdp.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=iso-8859-2\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: cards.cpp:280
+msgid "eCasino game help"
+msgstr "Pertolongan untuk Permainan eCasino"
+
+#: cards.cpp:464
+msgid "The maximum sum is 13!"
+msgstr "Jumlah maksimum adalah 13!"
+
+#: cards.cpp:469
+msgid "Please choose at least one card from you!"
+msgstr "Silahkan memilih sedikitnya satu kartu dari anda!"
+
+#: cards.cpp:481
+msgid "Please choose at least one card from the desk!"
+msgstr "Silahkan pilih sedikitnya satu kartu dari meja!"
+
+#: cards.cpp:486
+msgid "Invalid sum !"
+msgstr "Jumlah tidak sah !"
+
+#: cards.cpp:492
+msgid "You can't do that !"
+msgstr "Anda tidak bisa melakukan hal itu !"
+
+#: cards.cpp:495
+msgid "You can do this only in two steps!"
+msgstr "Anda bisa melakukan hal itu hanya dalam dua langkah!"
+
+#: cards.cpp:515
+msgid "You have to select exactly one card to drop!"
+msgstr "Anda harus memilih tepat satu kartu untuk di drop!"
+
+#: cards.cpp:547
+#, c-format
+msgid "Internal error: card whithout owner: %d"
+msgstr "Kesalahan internal: kartu tanpa pemilik: %d"
+
+#: cards.cpp:561
+#, c-format
+msgid "I won ! (%d:%d)"
+msgstr "Saya menang ! (%d:%d)"
+
+#: cards.cpp:564
+#, c-format
+msgid "You won ! (%d:%d)"
+msgstr "Anda menang ! (%d:%d)"
+
+#: cards.cpp:566
+#, c-format
+msgid "Equality ! (%d:%d)"
+msgstr "Ekualitas ! (%d:%d)"
+
+#: main.cpp:16
+msgid "Error loading cards!"
+msgstr "Kesalahan loading kartu!"
+
+#: mainwindow.cpp:37
+msgid "ecasino"
+msgstr "ecasino"
+
+#: mainwindow.cpp:41
+msgid "New game"
+msgstr "Permainan baru"
+
+#: mainwindow.cpp:45
+msgid "Start new game"
+msgstr "Memulai permainan baru"
+
+#: mainwindow.cpp:47
+msgid "Help"
+msgstr "Pertolongan"
+
+#: mainwindow.cpp:50
+msgid "ECasino help documentation"
+msgstr "Dokumentasi pertolongan ECasino"
+
+#: mainwindow.cpp:52
+msgid "Exit"
+msgstr "Keluar"
+
+#: mainwindow.cpp:55
+msgid "Exit ECasino"
+msgstr "Keluar dari ECasino"
+
+#: mainwindow.cpp:61
+msgid "Hint"
+msgstr "Saran"
+
+#: mainwindow.cpp:64
+msgid "Gives hint about next move"
+msgstr "Memberikan saran tentang gerakan berikutnya"
+
+#: mainwindow.cpp:68
+msgid "Click 'New Game' to start !"
+msgstr "Klik 'Permainan Baru' untuk memulai !"
+
+#: mainwindow.cpp:79
+msgid "Score board"
+msgstr "Papan skor"
+
+#: mainwindow.cpp:83
+msgid "Me:"
+msgstr "Saya:"
+
+#: mainwindow.cpp:89
+msgid "My score"
+msgstr "Skor saya"
+
+#: mainwindow.cpp:91
+msgid "You:"
+msgstr "Anda:"
+
+#: mainwindow.cpp:97
+msgid "Your score"
+msgstr "Skor anda"
+
+#: mainwindow.cpp:99
+msgid "Drop"
+msgstr "Jatuhkan"
+
+#: mainwindow.cpp:102
+msgid "Drop selected card"
+msgstr "Jatuhkan kartu terpilih"
+
+#: mainwindow.cpp:104
+msgid "Get"
+msgstr "Dapatkan"
+
+#: mainwindow.cpp:107
+msgid "Get selected cards"
+msgstr "Dapatkan kartu terpilih"
+
+#: mainwindow.cpp:112 mainwindow.cpp:117 mainwindow.cpp:122 mainwindow.cpp:126
+#: mainwindow.cpp:145 mainwindow.cpp:148 mainwindow.cpp:153 mainwindow.cpp:158
+msgid "A"
+msgstr "A"
+
+#: mainwindow.cpp:130 mainwindow.cpp:163
+msgid "10"
+msgstr "10"
+
+#: mainwindow.cpp:135 mainwindow.cpp:140
+msgid "2"
+msgstr "2"

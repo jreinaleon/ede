@@ -1,0 +1,537 @@
+# data file for the FLTK User Interface Designer (FLUID)
+version 2,0003 
+i18n 
+header_name {.h} 
+code_name {.cpp} 
+gridx 5 
+gridy 5 
+snap 3
+decl {\#include <stdio.h>} {} 
+
+decl {\#include <stdlib.h>} {} 
+
+decl {\#include <efltk/Fl_Image.h>} {} 
+
+decl {\#include <efltk/Fl_Locale.h>} {} 
+
+decl {\#include "mm.h"} {} 
+
+decl {int col_selected;} {} 
+
+Function {make_window()} {selected
+} {
+  Fl_Window main_window {
+    label {eMaster Mind}
+    callback mainWindowExitCb open
+    xywh {302 34 228 417} type Double hide box HOR_SHADE_FLAT_BOX color 29
+  } {
+    Fl_Box {} {
+      label {eMaster Mind}
+      xywh {5 5 220 30} box VERT_SHADE_UP_BOX color 0x79a4ff00 label_color 32 label_size 18
+    }
+    Fl_Box arrow0 {
+      label {@->}
+      xywh {0 120 15 15} label_type SYMBOL_LABEL label_color 159
+    }
+    Fl_Box arrow1 {
+      label {@->}
+      xywh {0 150 15 15} hide label_type SYMBOL_LABEL label_color 159
+    }
+    Fl_Box arrow2 {
+      label {@->}
+      xywh {0 180 15 15} hide label_type SYMBOL_LABEL label_color 159
+    }
+    Fl_Box arrow3 {
+      label {@->}
+      xywh {0 210 15 15} hide label_type SYMBOL_LABEL label_color 159
+    }
+    Fl_Box arrow4 {
+      label {@->}
+      xywh {0 240 15 15} hide label_type SYMBOL_LABEL label_color 159
+    }
+    Fl_Box arrow5 {
+      label {@->}
+      xywh {0 270 15 15} hide label_type SYMBOL_LABEL label_color 159
+    }
+    Fl_Box arrow6 {
+      label {@->}
+      xywh {0 300 15 15} hide label_type SYMBOL_LABEL label_color 159
+    }
+    Fl_Box arrow7 {
+      label {@->}
+      xywh {0 330 15 15} hide label_type SYMBOL_LABEL label_color 159
+    }
+    Fl_Box arrow8 {
+      label {@->}
+      xywh {0 360 15 15} hide label_type SYMBOL_LABEL label_color 159
+    }
+    Fl_Box arrow9 {
+      label {@->}
+      xywh {0 390 15 15} hide label_type SYMBOL_LABEL label_color 159
+    }
+    Fl_Box {} {
+      xywh {5 40 220 35} box THIN_UP_BOX
+    }
+    Fl_Button red {
+      label r
+      callback {colSelectCb(RED_BALL);}
+      xywh {5 45 35 25} box NO_BOX
+    }
+    Fl_Button green {
+      label g
+      callback {colSelectCb(GREEN_BALL);}
+      xywh {40 45 35 25} box NO_BOX
+    }
+    Fl_Button blue {
+      label b
+      callback {colSelectCb(BLUE_BALL);}
+      xywh {75 45 35 25} box NO_BOX
+    }
+    Fl_Button yellow {
+      label y
+      callback {colSelectCb(YELLOW_BALL);}
+      xywh {110 45 35 25} box NO_BOX
+    }
+    Fl_Button cyan {
+      label c
+      callback {colSelectCb(CYAN_BALL);}
+      xywh {145 45 35 25} box NO_BOX
+    }
+    Fl_Button magenta {
+      label m
+      callback {colSelectCb(MAGENTA_BALL);}
+      xywh {185 45 40 25} box NO_BOX
+    }
+    Fl_Button hidden0 {
+      label {??}
+      xywh {20 80 25 25} deactivate box NO_BOX color 15 label_color 3
+    }
+    Fl_Button hidden1 {
+      label {??}
+      xywh {50 80 25 25} deactivate box NO_BOX color 15 label_color 3
+    }
+    Fl_Button hidden2 {
+      label {??}
+      xywh {80 80 25 25} deactivate box NO_BOX color 15 label_color 3
+    }
+    Fl_Button hidden3 {
+      label {??}
+      xywh {110 80 25 25} deactivate box NO_BOX color 15 label_color 3
+    }
+    Fl_Group {} {open
+      xywh {15 110 125 305} color 41
+    } {
+      Fl_Box {} {
+        xywh {0 0 125 305} box BORDER_FRAME
+      }
+      Fl_Button r0c0 {
+        callback {colSetCb(0);}
+        xywh {5 5 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r0c1 {
+        callback {colSetCb(1);}
+        xywh {35 5 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r0c2 {
+        callback {colSetCb(2);}
+        xywh {65 5 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r0c3 {
+        callback {colSetCb(3);}
+        xywh {95 5 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r1c0 {
+        callback {colSetCb(4);}
+        xywh {5 35 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r1c1 {
+        callback {colSetCb(5);}
+        xywh {35 35 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r1c2 {
+        callback {colSetCb(6);}
+        xywh {65 35 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r1c3 {
+        callback {colSetCb(7);}
+        xywh {95 35 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r2c0 {
+        callback {colSetCb(8);}
+        xywh {5 65 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r2c1 {
+        callback {colSetCb(9);}
+        xywh {35 65 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r2c2 {
+        callback {colSetCb(10);}
+        xywh {65 65 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r2c3 {
+        callback {colSetCb(11);}
+        xywh {95 65 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r3c0 {
+        callback {colSetCb(12);}
+        xywh {5 95 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r3c1 {
+        callback {colSetCb(13);}
+        xywh {35 95 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r3c2 {
+        callback {colSetCb(14);}
+        xywh {65 95 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r3c3 {
+        callback {colSetCb(15);}
+        xywh {95 95 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r4c0 {
+        callback {colSetCb(16);}
+        xywh {5 125 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r4c1 {
+        callback {colSetCb(17);}
+        xywh {35 125 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r4c2 {
+        callback {colSetCb(18);}
+        xywh {65 125 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r4c3 {
+        callback {colSetCb(19);}
+        xywh {95 125 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r5c0 {
+        callback {colSetCb(20);}
+        xywh {5 155 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r5c1 {
+        callback {colSetCb(21);}
+        xywh {35 155 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r5c2 {
+        callback {colSetCb(22);}
+        xywh {65 155 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r5c3 {
+        callback {colSetCb(23);}
+        xywh {95 155 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r6c0 {
+        callback {colSetCb(24);}
+        xywh {5 185 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r6c1 {
+        callback {colSetCb(25);}
+        xywh {35 185 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r6c2 {
+        callback {colSetCb(26);}
+        xywh {65 185 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r6c3 {
+        callback {colSetCb(27);}
+        xywh {95 185 25 25} when RELEASE_ALWAYS box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r7c0 {
+        callback {colSetCb(28);}
+        xywh {5 215 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r7c1 {
+        callback {colSetCb(29);}
+        xywh {35 215 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r7c2 {
+        callback {colSetCb(30);}
+        xywh {65 215 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r7c3 {
+        callback {colSetCb(31);}
+        xywh {95 215 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r8c0 {
+        callback {colSetCb(32);}
+        xywh {5 245 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r8c1 {
+        callback {colSetCb(33);}
+        xywh {35 245 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r8c2 {
+        callback {colSetCb(34);}
+        xywh {65 245 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r8c3 {
+        callback {colSetCb(35);}
+        xywh {95 245 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r9c0 {
+        callback {colSetCb(36);}
+        xywh {5 275 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r9c1 {
+        callback {colSetCb(37);}
+        xywh {35 275 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r9c2 {
+        callback {colSetCb(38);}
+        xywh {65 275 25 25} box ROUND_DOWN_BOX color 3
+      }
+      Fl_Button r9c3 {
+        callback {colSetCb(39);}
+        xywh {95 275 25 25} box ROUND_DOWN_BOX color 3
+      }
+    }
+    Fl_Group {} {open
+      xywh {140 110 85 305} color 41
+    } {
+      Fl_Box {} {
+        xywh {0 0 85 305} box BORDER_FRAME
+      }
+      Fl_Round_Button sr0c0 {
+        label radiobutton
+        xywh {1 5 19 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr0c1 {
+        label radiobutton
+        xywh {20 5 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr0c2 {
+        label radiobutton
+        xywh {40 5 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr0c3 {
+        label radiobutton
+        xywh {60 5 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr1c0 {
+        label radiobutton
+        xywh {1 35 19 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr1c1 {
+        label radiobutton
+        xywh {20 35 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr1c2 {
+        label radiobutton
+        xywh {40 35 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr1c3 {
+        label radiobutton
+        xywh {60 35 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr2c0 {
+        label radiobutton
+        xywh {1 65 19 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr2c1 {
+        label radiobutton
+        xywh {20 65 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr2c2 {
+        label radiobutton
+        xywh {40 65 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr2c3 {
+        label radiobutton
+        xywh {60 65 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr3c0 {
+        label radiobutton
+        xywh {1 95 19 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr3c1 {
+        label radiobutton
+        xywh {20 95 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr3c2 {
+        label radiobutton
+        xywh {40 95 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr3c3 {
+        label radiobutton
+        xywh {60 95 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr4c0 {
+        label radiobutton
+        xywh {1 125 19 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr4c1 {
+        label radiobutton
+        xywh {20 125 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr4c2 {
+        label radiobutton
+        xywh {40 125 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr4c3 {
+        label radiobutton
+        xywh {60 125 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr5c0 {
+        label radiobutton
+        xywh {1 155 19 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr5c1 {
+        label radiobutton
+        xywh {20 155 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr5c2 {
+        label radiobutton
+        xywh {40 155 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr5c3 {
+        label radiobutton
+        xywh {60 155 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr6c0 {
+        label radiobutton
+        xywh {1 185 19 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr6c1 {
+        label radiobutton
+        xywh {20 185 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr6c2 {
+        label radiobutton
+        xywh {40 185 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr6c3 {
+        label radiobutton
+        xywh {60 185 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr7c0 {
+        label radiobutton
+        xywh {1 215 19 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr7c1 {
+        label radiobutton
+        xywh {20 215 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr7c2 {
+        label radiobutton
+        xywh {40 215 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr7c3 {
+        label radiobutton
+        xywh {60 215 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr8c0 {
+        label radiobutton
+        xywh {1 245 19 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr8c1 {
+        label radiobutton
+        xywh {20 245 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr8c2 {
+        label radiobutton
+        xywh {40 245 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr8c3 {
+        label radiobutton
+        xywh {60 245 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr9c0 {
+        label radiobutton
+        xywh {1 275 19 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr9c1 {
+        label radiobutton
+        xywh {20 275 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr9c2 {
+        label radiobutton
+        xywh {40 275 20 25} label_type NO_LABEL selection_color 49
+      }
+      Fl_Round_Button sr9c3 {
+        label radiobutton
+        xywh {60 275 20 25} label_type NO_LABEL selection_color 49
+      }
+    }
+    Fl_Menu_Button popup_menu {open
+      xywh {0 0 230 415} type POPUP3 hide
+    } {
+      Fl_Item {} {
+        label {About              }
+        callback {aboutCb();}
+        }
+      Fl_Item {} {
+        label {Rules               }
+        callback {rulesCb();}
+        }
+      Fl_Item {} {
+        label {Reset               }
+        callback {resetBoard();}
+        }
+      Fl_Item {} {
+        label {Quit                 }
+        callback {exit(0);}
+        }
+    }
+  }
+} 
+
+Function {} {} {
+  code {col_selected=1; fl_init_locale_support("emastermind", PREFIX"/share/locale");
+    Fl_Double_Window *w=make_window();
+    w->show();
+
+    popup_menu->show();
+    makeCode();
+    roundButtonArray();
+    
+    setColorPixmap();
+    highlightRedBall();
+    makeRulesWindow();} {}
+} 
+
+decl {int x;} {} 
+
+Function {makeRulesWindow()} {} {
+  Fl_Window rules_window {
+    label {eMaster Mind rules} open
+    xywh {133 152 366 269} hide
+  } {
+    Fl_Group {} {open
+      xywh {0 0 365 235} box THIN_DOWN_BOX color 7
+      extra_code {o->label(_(o->label()));}
+    } {
+      Fl_Box {} {
+        label Rules
+        xywh {5 5 360 25} align 20 label_font 1 label_color 13
+      }
+      Fl_Box {} {
+        label {The computer makes a secret code with four colors picked from six colors at the top of the window. Note, the same color can repeat.
+Your goal is to find the secret code. You start by guessing four colors. The computer will give score for your guess with black and white pegs at the right side of the window
+
+.}
+        xywh {5 30 360 95} align 149
+      }
+      Fl_Box {} {
+        label {black peg -  right color and right position}
+        xywh {5 125 360 25} align 20 label_font 1
+      }
+      Fl_Box {} {
+        label {red peg -  right color  but wrong position}
+        xywh {5 150 355 25} align 20 label_font 1
+      }
+    }
+    Fl_Box {} {
+      label {Note: the scoring pegs do not idicate the order your guessed colors.}
+      xywh {5 185 355 40} align 149 box FLAT_BOX color 0xecbf7600 label_color 7
+    }
+    Fl_Button {} {
+      label {&Close}
+      callback {rules_window->hide();}
+      xywh {285 240 80 25}
+    }
+  }
+} 
+
+Function {mainWindowExitCb(Fl_Widget *widget,void *)} {} {
+  code {exit(0);} {}
+} 
