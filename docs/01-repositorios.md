@@ -11,7 +11,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede` | meta: these documents, `build-all.sh`, `make-deb.sh`, reusable CI workflow, general manual | — |
 | `efiler` | file manager, from the original efiler (to be ported) | ede-core |
 | `ede-themes` | EDE 1.x window themes, to be converted into labwc themes | — |
-| `ede-fltk` | Wayland-only FLTK 1.4.3 + patches 0001–0004 + `build-fltk.sh` | — |
+| `ede-fltk` | Wayland-only FLTK 1.4.3 + patches 0001–0006 + `build-fltk.sh` | — |
 | `ede-core` | the shared edelib (core, GUI, D-Bus) and the `ede-core` CMake package with the common rules (`ede_program`, `ede_manual`, `ede_wayland_protocol`…) | ede-fltk |
 | `ede-data` | edeneu icon themes, wallpapers, MIME types, `ede-settings.conf` | ede-core |
 | `ede-session` | labwc session: `startede-labwc`, autostart, `rc.xml`, theme | ede-core (at run time: desktop, panel, notifications) |

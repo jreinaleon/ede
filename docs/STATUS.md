@@ -39,7 +39,7 @@ Also recorded in [`06-problemas-vm.md`](06-problemas-vm.md) (merged into `main`)
 | `ede-compositor` | `claude/8.1.4-debug` | `--debug` log of full screen, maximize and restore | yes |
 | `ede-compositor` | `claude/docs-state` | `CLAUDE.md` with the real state of each phase | yes |
 | `ede-panel` | `claude/panel-no-output` | no layer surface without a screen | yes |
-| `ede-fltk` | `claude/keep-windows-on-output-removal` | patch 0006: keep the windows of a screen that is removed | no |
+| `ede-fltk` | `claude/keep-windows-on-output-removal` | patch 0006: keep the windows of a screen that is removed; draft of the request to FLTK (not sent) | yes |
 | `ede` | `claude/docs-english-status` | English-only rule in `00-directrices.md`, this file, and `08-compositor.md` translated with the findings of 2026-12-17 | yes |
 
 ### Next, in order
