@@ -3,7 +3,7 @@ project(ede-appearance VERSION 3.0.0 LANGUAGES C CXX)
 
 # Standalone: against an installed ede-core. Inside a bigger tree the rules are already loaded.
 if(NOT COMMAND ede_program)
-  find_package(ede-core 3.0 REQUIRED)
+  find_package(ede-core 3.3 REQUIRED)
 endif()
 
 # ede-appearance: colors, widget scheme, font size and icon theme of EDE programs

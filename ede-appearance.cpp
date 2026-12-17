@@ -46,6 +46,7 @@
 #include <edelib/IconTheme.h>
 #include <edelib/MessageBox.h>
 #include <edelib/ForeignCallback.h>
+#include <edelib/CompositorSession.h>
 
 #define SETTINGS_NAME     "ede-settings"
 #define DEFAULT_FONT_SIZE 12   /* edelib's default, see Window.cpp */
@@ -53,6 +54,9 @@
 EDELIB_NS_USING_AS(Window, AppWindow)
 EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(alert)
+EDELIB_NS_USING(compositor_session)
+EDELIB_NS_USING(compositor_setting)
+EDELIB_NS_USING(compositor_setting_set)
 EDELIB_NS_USING(user_config_dir)
 EDELIB_NS_USING(system_data_dirs)
 EDELIB_NS_USING(user_data_dir)
@@ -190,6 +194,64 @@ static void defaults_cb(Fl_Widget *, void *) {
 	font_size->value(DEFAULT_FONT_SIZE);
 }
 
+/*
+ * Window frames drawn by the EDE compositor (decoration.* settings of its database): the
+ * title bar colors of the active and the inactive window and the height of the title bar.
+ * Only offered in a compositor session; each change reaches the running compositor at once.
+ */
+struct FrameColor {
+	const char *key;    /* setting name */
+	const char *label;
+	Fl_Button *button;
+	uchar r, g, b;
+};
+
+static FrameColor frame_colors[] = {
+	{"decoration.active_bg",   N_("Active title bar"),   0, 0, 0, 0},
+	{"decoration.active_fg",   N_("Active title text"),  0, 0, 0, 0},
+	{"decoration.inactive_bg", N_("Inactive title bar"), 0, 0, 0, 0},
+	{"decoration.inactive_fg", N_("Inactive title text"), 0, 0, 0, 0},
+};
+static const int NFRAME_COLORS = sizeof(frame_colors) / sizeof(frame_colors[0]);
+static Fl_Spinner *title_height;
+
+static void show_frame_color(FrameColor &c) {
+	c.button->color(fl_rgb_color(c.r, c.g, c.b));
+	c.button->redraw();
+}
+
+static void frame_color_cb(Fl_Widget *, void *d) {
+	FrameColor *c = (FrameColor*)d;
+	uchar r = c->r, g = c->g, b = c->b;
+
+	if(fl_color_chooser(_(c->label), r, g, b)) {
+		c->r = r; c->g = g; c->b = b;
+		show_frame_color(*c);
+	}
+}
+
+static void load_frame_colors(void) {
+	for(int i = 0; i < NFRAME_COLORS; i++) {
+		std::string v = compositor_setting(frame_colors[i].key, "#808080");
+		unsigned int r = 128, g = 128, b = 128;
+		if(v.size() == 7 && v[0] == '#') sscanf(v.c_str() + 1, "%2x%2x%2x", &r, &g, &b);
+		frame_colors[i].r = (uchar)r;
+		frame_colors[i].g = (uchar)g;
+		frame_colors[i].b = (uchar)b;
+	}
+}
+
+static bool save_frame_settings(void) {
+	bool ok = true;
+	for(int i = 0; i < NFRAME_COLORS; i++) {
+		char hex[16];
+		snprintf(hex, sizeof(hex), "#%02x%02x%02x", frame_colors[i].r, frame_colors[i].g, frame_colors[i].b);
+		ok = compositor_setting_set(frame_colors[i].key, hex) && ok;
+	}
+	ok = compositor_setting_set("decoration.title_height", std::to_string((int)title_height->value())) && ok;
+	return ok;
+}
+
 static bool save_settings(void) {
 	for(int i = 0; i < NCOLORS; i++) {
 		pugi::xml_node e = setting(colors[i].name, "color");
@@ -218,6 +280,11 @@ static bool save_settings(void) {
 
 	/* running EDE programs (this one included) reload the file */
 	foreign_callback_call(SETTINGS_NAME);
+
+	if(title_height && !save_frame_settings()) {
+		alert(_("The window frame settings could not be applied"));
+		return false;
+	}
 	return true;
 }
 
@@ -239,7 +306,11 @@ int main(int argc, char **argv) {
 	load_settings();
 	find_icon_themes();
 
-	win = new AppWindow(360, 300, _("Appearance"));
+	bool frames = compositor_session();
+	int extra = frames ? 135 : 0;
+	if(frames) load_frame_colors();
+
+	win = new AppWindow(360, 300 + extra, _("Appearance"));
 	win->begin();
 		Fl_Group *cg = new Fl_Group(10, 25, 340, 120, _("Colors"));
 		cg->box(FL_ENGRAVED_BOX);
@@ -284,13 +355,34 @@ int main(int argc, char **argv) {
 			else if(icon_choice->value() < 0) icon_choice->value(0);
 		wg->end();
 
-		Fl_Button *dfl = new Fl_Button(10, 265, 80, 25, _("&Defaults"));
+		if(frames) {
+			Fl_Group *fg = new Fl_Group(10, 280, 340, 115, _("Window frames"));
+			fg->box(FL_ENGRAVED_BOX);
+			fg->align(FL_ALIGN_TOP_LEFT);
+			fg->begin();
+				for(int i = 0; i < NFRAME_COLORS; i++) {
+					int col = i % 2, row = i / 2;
+					Fl_Box *l = new Fl_Box(20 + col * 165, 290 + row * 30, 95, 25, _(frame_colors[i].label));
+					l->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
+					l->labelsize(11);
+					frame_colors[i].button = new Fl_Button(120 + col * 165, 290 + row * 30, 55, 25);
+					frame_colors[i].button->tooltip(_("Click to choose the color"));
+					frame_colors[i].button->callback(frame_color_cb, &frame_colors[i]);
+					show_frame_color(frame_colors[i]);
+				}
+				title_height = new Fl_Spinner(260, 355, 60, 25, _("Title bar height (pixels):"));
+				title_height->range(16, 64);
+				title_height->value(atoi(compositor_setting("decoration.title_height", "24").c_str()));
+			fg->end();
+		}
+
+		Fl_Button *dfl = new Fl_Button(10, 265 + extra, 80, 25, _("&Defaults"));
 		dfl->callback(defaults_cb);
-		Fl_Button *ok = new Fl_Button(105, 265, 75, 25, _("&OK"));
+		Fl_Button *ok = new Fl_Button(105, 265 + extra, 75, 25, _("&OK"));
 		ok->callback(ok_cb);
-		Fl_Button *ap = new Fl_Button(185, 265, 80, 25, _("&Apply"));
+		Fl_Button *ap = new Fl_Button(185, 265 + extra, 80, 25, _("&Apply"));
 		ap->callback(apply_cb);
-		Fl_Button *cancel = new Fl_Button(270, 265, 80, 25, _("&Cancel"));
+		Fl_Button *cancel = new Fl_Button(270, 265 + extra, 80, 25, _("&Cancel"));
 		cancel->callback(cancel_cb);
 	win->end();
 	win->callback(cancel_cb);
