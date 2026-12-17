@@ -1,45 +1,45 @@
 # ede-shutdown
 
-Diálogo de salida: cerrar sesión (SIGTERM a LABWC_PID), apagar y reiniciar por logind.
+Exit dialog: log out (it sends `exit` to the compositor through its IPC; SIGTERM to LABWC_PID under the frozen labwc session), shut down and restart through logind.
 
-Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
-Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
-`jreinaleon/ede`, carpeta `docs/`. Para trabajar en este componente basta con este fichero y
-el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
+repository, folder `docs/`. To work on this component this file and the code of this repo are
+enough; read `docs/` only if the task crosses components.
 
-## Depende de
+## Depends on
 
-- ede-core (edelib y reglas CMake: find_package(ede-core 3.3))
+- ede-core (edelib and CMake rules: find_package(ede-core 3.3))
 
-## Compilar
+## Build
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
 cmake --build build && cmake --install build
 ```
 
-Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede-work/install`, en el paquete `/opt/ede`).
+With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
-## Especificación
+## Specification
 
-- CanPowerOff/CanReboot → PowerOff/Reboot(true); sin logind, preguntar si usar shutdown.
-- Todo lo privilegiado pasa por polkit.
+- CanPowerOff/CanReboot → PowerOff/Reboot(true); without logind, ask whether to use shutdown.
+- Everything privileged goes through polkit.
 
-## Pendiente
+## Pending
 
-- Suspender e hibernar (CanSuspend/Suspend).
+- Suspend and hibernate (CanSuspend/Suspend).
 
-## Cómo probar
+## How to test
 
-- Bus de sistema privado con logind simulado.
+- Private system bus with a simulated logind.
 
-## Pruebas en la VM
+## Tests in the VM
 
-- ⬜ (8.1.7) Log out en el compositor propio termina la sesión (`exit` por el IPC); apagar y reiniciar siguen bien con polkitd.
-- ✅ Cerrar sesión, apagar y reiniciar.
+- ⬜ (8.1.7) Log out on the own compositor ends the session (`exit` through the IPC); shut down and restart still work with polkitd.
+- ✅ Log out, shut down and restart.
 
-## Normas
+## Rules
 
-- Comentarios del código y mensajes de commit en inglés.
-- Solo Wayland: nada de X11. Plataforma mínima: Debian 13.
-- Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+- Code comments and commit messages in English.
+- Wayland only: no X11. Platform: Debian sid.
+- If anything in this file (state, pending) changes, update it in the same commit.
