@@ -1,129 +1,129 @@
-# EDE Desktop 3.0 — Catálogo de aplicaciones (KDE / GNOME → EDE)
+# EDE Desktop 3.0: Application catalog (KDE / GNOME → EDE)
 
-Planificación del 2026-12-08 (actualizada el 2026-12-11). Objetivo: un escritorio **completo**, sin perder la filosofía minimalista de EDE. Muchas aplicaciones serán **frontends FLTK de herramientas de línea de comandos o servicios D-Bus que ya existen**, en lugar de reimplementar su lógica.
+Planned on 2026-12-08 (updated 2026-12-17). Goal: a **complete** desktop that keeps EDE's minimalist philosophy. Many applications will be **FLTK front ends to command line tools or D-Bus services that already exist**, instead of reimplementing their logic.
 
-## Criterios
+## Criteria
 
-- **Prioridad**: P1 = sin ella el escritorio no se puede usar a diario; P2 = la echa de menos casi cualquier usuario; P3 = completa el escritorio; P4 = opcional o de nicho.
-- **Tipo**:
-  - **Nativa**: lógica propia en C++23/FLTK, con edelib.
-  - **Frontend**: interfaz FLTK sobre una herramienta existente. Se llama a la herramienta con `Run`/`ede-launch`, o se usa su API D-Bus con Edbus. Siempre se prefiere D-Bus o una salida pensada para máquinas (`--json`, `-t`, IPC) a analizar texto.
-  - **Externa**: se usa la aplicación de otro proyecto y EDE solo la configura como preferida (`ede-preferred-applications`).
-- **Esfuerzo**: S (días), M (1–3 semanas), L (más de un mes).
-- **Wayland**: todo debe funcionar en la sesión labwc; X11 puro solo como compatibilidad.
-- Nombre provisional de los programas: `ede-<función>` (salvo los que recuperan un nombre histórico de EDE, como `efiler`).
+- **Priority**: P1 = the desktop cannot be used daily without it; P2 = almost every user misses it; P3 = completes the desktop; P4 = optional or niche.
+- **Type**:
+  - **Native**: own logic in C++23/FLTK, with edelib.
+  - **Front end**: FLTK interface on an existing tool. The tool is run with `Run`/`ede-launch`, or its D-Bus API is used with Edbus. D-Bus or machine-readable output (`--json`, `-t`, IPC) is always preferred over parsing text.
+  - **External**: another project's application is used and EDE only sets it as preferred (`ede-preferred-applications`).
+- **Effort**: S (days), M (1–3 weeks), L (more than a month).
+- **Wayland**: everything must work in the labwc session; pure X11 only for compatibility.
+- Provisional program names: `ede-<function>` (except those that recover a historical EDE name, such as `efiler`).
 
-## P1 — Imprescindibles
+## P1: Essential
 
-| # | Función | KDE | GNOME | EDE hoy | Propuesta EDE | Tipo / backend | Esf. |
+| # | Function | KDE | GNOME | EDE today | EDE proposal | Type / backend | Eff. |
 |---|---|---|---|---|---|---|---|
-| 1 | Agente de autenticación polkit | polkit-kde-agent | (integrado en gnome-shell) | — (ede-timedate y apagado lo necesitan) | `ede-polkit-agent` | Nativa sobre `polkit-agent-1` (libpolkit-agent) | M |
-| 2 | Gestor de archivos | Dolphin | Files (Nautilus) | — | **`efiler`** (decisión de Jose, 2026-12-11): partir del efiler original de EDE (ver «Código recuperable del EDE original»); panel lateral, iconos/lista, copiar/mover con progreso, papelera XDG, abrir con (MimeType de edelib) | Nativa; montaje con udisks2 (D-Bus) | L (menos partiendo del original) |
-| 3 | Montaje de dispositivos extraíbles | (Dolphin + Solid) | (Files + gvfs) | emountd retirado (7.3) | Servicio + applet de aviso y expulsión | Frontend D-Bus de **udisks2** | M |
-| 4 | Editor de texto | Kate / KWrite | Text Editor | — | `ede-edit` con Fl_Text_Editor: pestañas, buscar/reemplazar, resaltado básico | Nativa | M |
-| 5 | Terminal | Konsole | Console / Ptyxis | xterm/uxterm externo | Usar **foot** (Wayland) como terminal preferido por defecto; terminal propio solo si se decide más tarde | Externa | S |
-| 6 | Red (Wi-Fi, cable, VPN) | Plasma NM | Ajustes → Red | — (bandeja SNI admite `nm-applet --indicator`) | Applet de red + diálogo de conexiones | Frontend D-Bus de **NetworkManager** (`nmcli` como plan B) | M |
-| 7 | Mezclador de audio | Plasma PA | Ajustes → Sonido | applet de volumen con deslizador emergente (wpctl/pactl); mezclador provisional pavucontrol | `ede-mixer`: salidas/entradas, volumen por aplicación | Frontend de `wpctl`/`pactl` (más adelante la API de PipeWire) | M |
-| 8 | Pantallas (resolución, posición, escala) | KScreen | Ajustes → Pantallas | — | `ede-display-conf` | Frontend de **wlr-randr**; guardar con **kanshi** | M |
-| 9 | Capturas de pantalla | Spectacle | Screenshot (integrado) | — | `ede-screenshot`: pantalla, ventana, región, retardo, copiar/guardar | Frontend de **grim + slurp** (+ `wl-copy`) | S |
-| 10 | Energía, inactividad y brillo | PowerDevil | Ajustes → Energía | ede-screensaver-conf (inactividad con swayidle) | Completar con brillo | Frontend de **swayidle/swaylock** y **brightnessctl** | S |
-| 11 | Monitor del sistema | System Monitor | System Monitor | applets de CPU y memoria | `ede-sysmon`: procesos (terminar, prioridad), CPU, memoria, red, discos | Nativa sobre `/proc` | M |
-| 12 | Visor de PDF y documentos | Okular | Papers / Document Viewer | — | `ede-docview` | Nativa sobre **libmupdf** o **poppler-cpp** (por decidir) | M |
+| 1 | polkit authentication agent | polkit-kde-agent | (built into gnome-shell) | — (ede-timedate and shutdown need it) | `ede-polkit-agent` | Native on `polkit-agent-1` (libpolkit-agent) | M |
+| 2 | File manager | Dolphin | Files (Nautilus) | — | **`efiler`** (Jose's decision, 2026-12-11): start from EDE's original efiler (see "Code recoverable from the original EDE"); side panel, icons/list, copy/move with progress, XDG trash, open with (edelib MimeType) | Native; mounting with udisks2 (D-Bus) | L (less starting from the original) |
+| 3 | Mounting removable devices | (Dolphin + Solid) | (Files + gvfs) | emountd removed (7.3) | Service + applet to notify and eject | D-Bus front end to **udisks2** | M |
+| 4 | Text editor | Kate / KWrite | Text Editor | — | `ede-edit` with Fl_Text_Editor: tabs, find/replace, basic highlighting | Native | M |
+| 5 | Terminal | Konsole | Console / Ptyxis | external xterm/uxterm | Use **foot** (Wayland) as the default preferred terminal; an own terminal only if decided later | External | S |
+| 6 | Network (Wi-Fi, wired, VPN) | Plasma NM | Settings → Network | — (the SNI tray accepts `nm-applet --indicator`) | Network applet + connections dialog | D-Bus front end to **NetworkManager** (`nmcli` as fallback) | M |
+| 7 | Audio mixer | Plasma PA | Settings → Sound | volume applet with popup slider (wpctl/pactl); pavucontrol as interim mixer | `ede-mixer`: outputs/inputs, per-application volume | Front end to `wpctl`/`pactl` (later the PipeWire API) | M |
+| 8 | Displays (resolution, position, scale) | KScreen | Settings → Displays | — | `ede-display-conf` | Front end to **wlr-randr**; save with **kanshi** | M |
+| 9 | Screenshots | Spectacle | Screenshot (built in) | — | `ede-screenshot`: screen, window, region, delay, copy/save | Front end to **grim + slurp** (+ `wl-copy`) | S |
+| 10 | Power, idle and brightness | PowerDevil | Settings → Power | ede-screensaver-conf (idle with swayidle) | Add brightness | Front end to **swayidle/swaylock** and **brightnessctl** | S |
+| 11 | System monitor | System Monitor | System Monitor | CPU and memory applets | `ede-sysmon`: processes (kill, priority), CPU, memory, network, disks | Native on `/proc` | M |
+| 12 | PDF and document viewer | Okular | Papers / Document Viewer | — | `ede-docview` | Native on **libmupdf** or **poppler-cpp** (to be decided) | M |
 
-## P2 — Muy recomendables
+## P2: Highly recommended
 
-| # | Función | KDE | GNOME | EDE hoy | Propuesta EDE | Tipo / backend | Esf. |
+| # | Function | KDE | GNOME | EDE today | EDE proposal | Type / backend | Eff. |
 |---|---|---|---|---|---|---|---|
-| 13 | Gestor de archivadores | Ark | File Roller | — | `ede-archive`: ver, extraer, crear | Frontend de **bsdtar** (libarchive) y `7z` | S |
-| 14 | Reproductor de vídeo | Dragon / Haruna | Showtime / Videos | — | `ede-player` (vídeo y audio sueltos) | Frontend de **mpv** por su IPC JSON | M |
-| 15 | Reproductor de música | Elisa | Music / Decibels | — | `ede-music`: biblioteca y listas | Frontend de **mpd** (`mpc` o protocolo directo) | M |
-| 16 | Portapapeles con historial | Klipper | (extensión) | — | Applet de portapapeles | Frontend de **wl-clipboard + cliphist** | S |
-| 17 | Bluetooth | Bluedevil | Ajustes → Bluetooth | — | Applet + diálogo de emparejado | Frontend D-Bus de **BlueZ** (`bluetoothctl` como plan B) | M |
-| 18 | Impresoras | Printer Manager | Ajustes → Impresoras | — | `ede-printers` | Frontend de **CUPS** (`lpstat`, `lpadmin`, o la API de libcups) | M |
-| 19 | Editor del menú | KMenuEdit | Alacarte / Menu Main | — | `ede-menu-edit` | Nativa sobre XdgMenuReader y DesktopFile (edelib) | S |
-| 20 | Actualizaciones y software | Discover | Software | — | `ede-updates`: avisar y aplicar actualizaciones; instalar paquetes | Frontend de **PackageKit** (D-Bus/`pkcon`) o `apt` | M |
-| 21 | Uso de disco | Filelight | Disk Usage Analyzer | — | `ede-diskusage` | Nativa (recorrido propio) o `du` | S |
-| 22 | Búsqueda de archivos | KFind | (Files / Tracker) | — | `ede-find` | Frontend de **plocate** y `find` | S |
-| 23 | Apariencia | Ajustes → Apariencia | Tweaks | `ede-appearance` (colores, estilo, letra, iconos) | Ampliar: cursor y **tema de labwc** (elegir entre los temas de `ede-themes`) | Nativa + `themerc` de labwc | M |
-| 24 | Ratón y panel táctil | Ajustes → Ratón | Ajustes → Ratón | — | Integrar en ede-conf | Escribe `rc.xml` de labwc (libinput) y recarga | S |
-| 25 | Visor de registros | KSystemLog | Logs | — | `ede-logs` | Frontend de **journalctl** `-o json` | S |
-| 26 | Calendario | KOrganizer / popup del reloj | Calendar | applet de reloj | Calendario emergente en el reloj (como el deslizador del volumen); agenda más adelante | Nativa (Fl_Calendar de edelib si existe) | S |
+| 13 | Archive manager | Ark | File Roller | — | `ede-archive`: view, extract, create | Front end to **bsdtar** (libarchive) and `7z` | S |
+| 14 | Video player | Dragon / Haruna | Showtime / Videos | — | `ede-player` (single video and audio files) | Front end to **mpv** through its JSON IPC | M |
+| 15 | Music player | Elisa | Music / Decibels | — | `ede-music`: library and playlists | Front end to **mpd** (`mpc` or the protocol directly) | M |
+| 16 | Clipboard with history | Klipper | (extension) | — | Clipboard applet | Front end to **wl-clipboard + cliphist** | S |
+| 17 | Bluetooth | Bluedevil | Settings → Bluetooth | — | Applet + pairing dialog | D-Bus front end to **BlueZ** (`bluetoothctl` as fallback) | M |
+| 18 | Printers | Printer Manager | Settings → Printers | — | `ede-printers` | Front end to **CUPS** (`lpstat`, `lpadmin`, or the libcups API) | M |
+| 19 | Menu editor | KMenuEdit | Alacarte / Menu Main | — | `ede-menu-edit` | Native on XdgMenuReader and DesktopFile (edelib) | S |
+| 20 | Updates and software | Discover | Software | — | `ede-updates`: notify and apply updates; install packages | Front end to **PackageKit** (D-Bus/`pkcon`) or `apt` | M |
+| 21 | Disk usage | Filelight | Disk Usage Analyzer | — | `ede-diskusage` | Native (own traversal) or `du` | S |
+| 22 | File search | KFind | (Files / Tracker) | — | `ede-find` | Front end to **plocate** and `find` | S |
+| 23 | Appearance | Settings → Appearance | Tweaks | `ede-appearance` (colors, style, font, icons) | Extend: cursor and **labwc theme** (choose among the `ede-themes` themes) | Native + labwc `themerc` | M |
+| 24 | Mouse and touchpad | Settings → Mouse | Settings → Mouse | — | Integrate into ede-conf | Writes labwc's `rc.xml` (libinput) and reloads | S |
+| 25 | Log viewer | KSystemLog | Logs | — | `ede-logs` | Front end to **journalctl** `-o json` | S |
+| 26 | Calendar | KOrganizer / clock popup | Calendar | clock applet | Popup calendar on the clock (like the volume slider); agenda later | Native (edelib's Fl_Calendar if there is one) | S |
 
-## P3 — Completan el escritorio
+## P3: Complete the desktop
 
-| # | Función | KDE | GNOME | Propuesta EDE | Tipo / backend | Esf. |
+| # | Function | KDE | GNOME | EDE proposal | Type / backend | Eff. |
 |---|---|---|---|---|---|---|
-| 27 | Información del sistema | Info Center | Ajustes → Acerca de | ampliar `ede-about` o `ede-sysinfo` | Frontend de `lscpu`, `lsblk`, `lspci`, `/etc/os-release` | S |
-| 28 | Discos y particiones | Partition Manager | Disks | `ede-disks`: SMART, formatear, montar | Frontend D-Bus de **udisks2** | L |
-| 29 | Gestor de contraseñas y llavero | KWalletManager | Passwords and Keys (Seahorse) | Usar **gnome-keyring** como Secret Service; visor sencillo | Externa / frontend de Secret Service | S |
-| 30 | Usuarios | Ajustes → Usuarios | Ajustes → Usuarios | `ede-users` | Frontend D-Bus de **accountsservice** | M |
-| 31 | Mapa de caracteres y emoji | KCharSelect | Characters | `ede-charmap` | Nativa (FLTK + fontconfig) | S |
-| 32 | Visor de fuentes | Font Viewer (KFontView) | Fonts | `ede-fonts` | Nativa (fontconfig) | S |
-| 33 | Grabador de pantalla | Spectacle (vídeo) | (integrado) | Opción de `ede-screenshot` | Frontend de **wf-recorder** | S |
-| 34 | Selector de color | KColorChooser | (extensiones) | `ede-colorpicker` | grim + lectura del píxel | S |
-| 35 | Notas | KNotes | (Notes) | `ede-notes` | Nativa | S |
-| 36 | Relojes, alarmas y temporizadores | KClock | Clocks | Funciones del applet de reloj | Nativa + notificaciones | S |
-| 37 | Escáner | Skanlite | Document Scanner | `ede-scan` | Frontend de **scanimage** (SANE) | S |
-| 38 | Escritorio remoto | KRDC | Connections | `ede-remote` | Frontend de **xfreerdp** / **wlvncc** | S |
-| 39 | Comparar archivos | Kompare | Meld (externo) | `ede-diff` | Frontend de `diff -u` | S |
-| 40 | Tiempo meteorológico | KWeather | Weather | applet | Frontend de un servicio web (p. ej. wttr.in con `curl`) | S |
-| 41 | Cámara web | Kamoso | Camera (Snapshot) | `ede-camera` | Frontend de **ffmpeg** / v4l2 | M |
-| 49 | Temas del escritorio | (temas globales) | (temas) | — (repartido: iconos en `ede-data`, tema «EDE» de labwc en `ede-session`, colores en `ede-settings.conf`) | **`ede-themes`** (decisión de Jose, 2026-12-11): los 19 temas de decoración de ventanas de EDE 1.x convertidos a temas de labwc; más adelante, reunir aquí los temas que hoy están repartidos | Datos (temas de labwc: `themerc` + botones XPM/PNG) | S–M |
+| 27 | System information | Info Center | Settings → About | extend `ede-about` or `ede-sysinfo` | Front end to `lscpu`, `lsblk`, `lspci`, `/etc/os-release` | S |
+| 28 | Disks and partitions | Partition Manager | Disks | `ede-disks`: SMART, format, mount | D-Bus front end to **udisks2** | L |
+| 29 | Password manager and keyring | KWalletManager | Passwords and Keys (Seahorse) | Use **gnome-keyring** as Secret Service; simple viewer | External / Secret Service front end | S |
+| 30 | Users | Settings → Users | Settings → Users | `ede-users` | D-Bus front end to **accountsservice** | M |
+| 31 | Character and emoji map | KCharSelect | Characters | `ede-charmap` | Native (FLTK + fontconfig) | S |
+| 32 | Font viewer | Font Viewer (KFontView) | Fonts | `ede-fonts` | Native (fontconfig) | S |
+| 33 | Screen recorder | Spectacle (video) | (built in) | Option in `ede-screenshot` | Front end to **wf-recorder** | S |
+| 34 | Color picker | KColorChooser | (extensions) | `ede-colorpicker` | grim + reading the pixel | S |
+| 35 | Notes | KNotes | (Notes) | `ede-notes` | Native | S |
+| 36 | Clocks, alarms and timers | KClock | Clocks | Functions of the clock applet | Native + notifications | S |
+| 37 | Scanner | Skanlite | Document Scanner | `ede-scan` | Front end to **scanimage** (SANE) | S |
+| 38 | Remote desktop | KRDC | Connections | `ede-remote` | Front end to **xfreerdp** / **wlvncc** | S |
+| 39 | File comparison | Kompare | Meld (external) | `ede-diff` | Front end to `diff -u` | S |
+| 40 | Weather | KWeather | Weather | applet | Front end to a web service (e.g. wttr.in with `curl`) | S |
+| 41 | Webcam | Kamoso | Camera (Snapshot) | `ede-camera` | Front end to **ffmpeg** / v4l2 | M |
+| 49 | Desktop themes | (global themes) | (themes) | — (scattered: icons in `ede-data`, the labwc "EDE" theme in `ede-session`, colors in `ede-settings.conf`) | **`ede-themes`** (Jose's decision, 2026-12-11): the 19 EDE 1.x window decoration themes converted into labwc themes; later, gather here the themes that are now scattered | Data (labwc themes: `themerc` + XPM/PNG buttons) | S–M |
 
-## P4 — Opcionales o de nicho
+## P4: Optional or niche
 
-| # | Función | KDE | GNOME | Propuesta |
+| # | Function | KDE | GNOME | Proposal |
 |---|---|---|---|---|
-| 42 | Grabación de discos | K3b | Brasero | Frontend de `xorriso` (solo si se pide) |
-| 43 | Torrents | KTorrent | (Transmission) | Externa: Transmission |
-| 44 | Cortafuegos | Ajustes → Cortafuegos | (Gufw) | Frontend de `ufw` |
-| 45 | Editor hexadecimal | Okteta | (GHex) | Nativa |
-| 46 | Diccionario | (KDE dict) | Dictionary | Frontend de `dict` |
-| 47 | Lupa y accesibilidad | KMag, Orca | Magnifier, Orca | Investigar con labwc |
-| 48 | Juegos sencillos | KPatience, KMines… | Mines, Sudoku… | Fuera del alcance |
+| 42 | Disc burning | K3b | Brasero | Front end to `xorriso` (only if requested) |
+| 43 | Torrents | KTorrent | (Transmission) | External: Transmission |
+| 44 | Firewall | Settings → Firewall | (Gufw) | Front end to `ufw` |
+| 45 | Hex editor | Okteta | (GHex) | Native |
+| 46 | Dictionary | (KDE dict) | Dictionary | Front end to `dict` |
+| 47 | Magnifier and accessibility | KMag, Orca | Magnifier, Orca | Investigate with labwc |
+| 48 | Simple games | KPatience, KMines… | Mines, Sudoku… | **`ede-games`** (decision of 2026-12-17): port the original EDE 1.x games to FLTK 1.4 (eCK, eQubix, eCasino, eMastermind, eXBill; `emame` is discarded). No other new games planned |
 
-## Código recuperable del EDE original
+## Code recoverable from the original EDE
 
-El historial completo de EDE antes de git está en **`github.com/edeproject/svn`** («Copy of old EDE subversion repository with full history. Obsolete.»): 9390 commits de septiembre de 2002 a junio de 2016 (Sanel Zukan, Mikko Lahteenmaki, Alexey Parshin, Vedran Ljubovic, Dejan Lekic y otros). Carpetas: `ede`, `edelib` (con trunk, ramas y etiquetas), `ede-1.x`, `themes-1.x`, `efltk`, `efiler`, `jam`, `attic` (gestor de ventanas, escritorio y servicios abandonados), `www`, `art`; 36 ramas.
+EDE's complete history before git is in **`github.com/edeproject/svn`** ("Copy of old EDE subversion repository with full history. Obsolete."): 9390 commits from September 2002 to June 2016 (Sanel Zukan, Mikko Lahteenmaki, Alexey Parshin, Vedran Ljubovic, Dejan Lekic and others). Folders: `ede`, `edelib` (with trunk, branches and tags), `ede-1.x`, `themes-1.x`, `efltk`, `efiler`, `jam`, `attic` (abandoned window manager, desktop and services), `www`, `art`; 36 branches.
 
-- **`efiler`** → base del gestor de archivos `efiler` (n.º 2), repo `jreinaleon/efiler` (creado el 2026-12-11 con su historial). Unas 250 KB de C++ (Vedran Ljubovic, 2006–2008; casi sin cambios desde 2009): `EDE_FileIconView`, `EDE_FileDetailsView`, `EDE_DirTree`, `EDE_Browser`, `OpenWith`, `Properties`, `fileops`, `filesystem`, `mailcap`. Está hecho sobre **FLTK 1.x y edelib**; hay que quitar lo de X11 (`X11/xpm.h`, `FL/x.H` para el icono) y adaptar lo que use partes de edelib ya retiradas. Se conservan los copyright originales.
-- **`themes-1.x`** → base de `ede-themes` (n.º 49), repo `jreinaleon/ede-themes` (creado el 2026-12-11 con su historial). 19 temas de decoración de ventanas (barra de título y botones con XPM y un `.theme`): EdeAirlock, EdeBox, EdeDetroit, EdeOpus3, EdeOpusBlue, EdeSmoke, WrongCrack, brux, classic, classic2, eflat, eflat-dark, google, microGUI, oOX, stx, xp, entre otros. labwc acepta botones XPM/PNG en sus temas, así que se pueden convertir. Elegibles desde `ede-appearance` (n.º 23).
-- **`ede-1.x`** (EDE 1.2 sobre eFLTK) → modelo de interfaz para reescribir utilidades y cuadros de configuración (editor del menú, búsqueda de archivos, pantalla, mezclador, atajos…); el código no se porta tal cual porque eFLTK deriva de FLTK 2. Se compila y se prueba en una VM de referencia: ver `05-vms-referencia.md`.
+- **`efiler`** → base of the `efiler` file manager (no. 2), repo `jreinaleon/efiler` (created 2026-12-11 with its history). About 250 KB of C++ (Vedran Ljubovic, 2006–2008; almost unchanged since 2009): `EDE_FileIconView`, `EDE_FileDetailsView`, `EDE_DirTree`, `EDE_Browser`, `OpenWith`, `Properties`, `fileops`, `filesystem`, `mailcap`. It is built on **FLTK 1.x and edelib**; the X11 parts have to go (`X11/xpm.h`, `FL/x.H` for the icon) and whatever uses removed parts of edelib has to be adapted. The original copyrights are kept.
+- **`themes-1.x`** → base of `ede-themes` (no. 49), repo `jreinaleon/ede-themes` (created 2026-12-11 with its history). 19 window decoration themes (title bar and buttons with XPM and a `.theme`): EdeAirlock, EdeBox, EdeDetroit, EdeOpus3, EdeOpusBlue, EdeSmoke, WrongCrack, brux, classic, classic2, eflat, eflat-dark, google, microGUI, oOX, stx, xp, among others. labwc accepts XPM/PNG buttons in its themes, so they can be converted. Selectable from `ede-appearance` (no. 23).
+- **`ede-1.x`** (EDE 1.2 on eFLTK) → interface model for rewriting utilities and settings dialogs (menu editor, file search, display, mixer, shortcuts…); the code is not ported as is because eFLTK derives from FLTK 2. It is built and tested in a reference VM: see `05-vms-referencia.md`. The games are the exception: they are ported (no. 48).
 
-## Externas (no se reimplementan)
+## External (not reimplemented)
 
-Navegador, correo (Thunderbird), ofimática (LibreOffice), edición de imágenes (GIMP/Krita), mensajería y similares. EDE los integra como aplicaciones preferidas y con entradas de menú correctas.
+Browser, mail (Thunderbird), office (LibreOffice), image editing (GIMP/Krita), messaging and similar. EDE integrates them as preferred applications with correct menu entries.
 
-**Navegador (decisión 2026-12-09):**
-- Navegador web por defecto: **Firefox ESR** (en Debian el ejecutable es `firefox-esr`), o el que apunte `x-www-browser`. Chromium como alternativa.
-- **Dillo** (navegador FLTK sin JavaScript; 3.3.0 de abril de 2026, primera con FLTK 1.4) como visor recomendado para la **ayuda de EDE**, que es HTML estático. No sirve para webs modernas: no tiene JavaScript, y sus plugins (procesos externos por stdin/stdout) no pueden añadirlo.
-- Firefox no se puede usar como motor dentro de una interfaz FLTK: Gecko no se puede incrustar en escritorio (XULRunner abandonado; GeckoView solo Android).
-- Pendiente en `ede-preferred-applications`: actualizar las listas (anticuadas: Midori, Seamonkey, `firefox` en vez de `firefox-esr`) y mostrar solo los programas instalados.
+**Browser (decision of 2026-12-09):**
+- Default web browser: **Firefox ESR** (in Debian the executable is `firefox-esr`), or whatever `x-www-browser` points to. Chromium as an alternative.
+- **Dillo** (FLTK browser without JavaScript; 3.3.0 of April 2026 is the first with FLTK 1.4) as the recommended viewer for the **EDE help**, which is static HTML. It is no good for modern websites: it has no JavaScript, and its plugins (external processes over stdin/stdout) cannot add it.
+- Firefox cannot be used as an engine inside an FLTK interface: Gecko cannot be embedded on the desktop (XULRunner abandoned; GeckoView is Android only).
+- Pending in `ede-preferred-applications`: update the lists (outdated: Midori, Seamonkey, `firefox` instead of `firefox-esr`) and show only installed programs.
 
-## Muy largo plazo
+## Very long term
 
-- **Navegador propio de EDE** (`ede-browser`): interfaz FLTK sobre **WPE WebKit** (WebKit sin toolkit, pensado para Wayland); Servo como alternativa a vigilar. Decisión de Jose (2026-12-09): **solo a muy largo plazo**, cuando el escritorio esté completo.
+- **EDE's own browser** (`ede-browser`): FLTK interface on **WPE WebKit** (WebKit without a toolkit, designed for Wayland); Servo as an alternative to watch. Jose's decision (2026-12-09): **only in the very long term**, when the desktop is complete.
 
-## Infraestructura que exigen estas aplicaciones
+## Infrastructure these applications require
 
-- **xdg-desktop-portal** con backend `-wlr` (capturas, compartir pantalla) y, a largo plazo, un backend propio para el selector de archivos.
-- **Diálogo de archivos de edelib** común para todas las aplicaciones (vista de lista, lugares, vista previa); hoy se usa el de FLTK. Las vistas de `efiler` pueden servir también aquí.
-- **Asociaciones MIME y "Abrir con"** (MimeType/DesktopFile de edelib) compartidas por el gestor de archivos, el escritorio y los visores.
-- **Notificaciones** (ya existen) para descargas, montajes, capturas y actualizaciones.
-- **ede-conf** como centro de configuración que agrupe 6–10, 17, 18, 23, 24 y 30.
-- Cada programa con ventana tiene su `.desktop` con el mismo nombre que su app_id (la barra de tareas saca de ahí el icono).
+- **xdg-desktop-portal** with the `-wlr` backend (screenshots, screen sharing) and, long term, an own backend for the file chooser.
+- A common **edelib file dialog** for all applications (list view, places, preview); FLTK's is used today. The `efiler` views can serve here too.
+- **MIME associations and "Open with"** (edelib MimeType/DesktopFile) shared by the file manager, the desktop and the viewers.
+- **Notifications** (already there) for downloads, mounts, screenshots and updates.
+- **ede-conf** as the control center grouping 6–10, 17, 18, 23, 24 and 30.
+- Each program with a window has its `.desktop` with the same name as its app_id (the taskbar takes the icon from there).
 
-## Orden propuesto de implementación
+## Proposed implementation order
 
-1. **1 polkit agent**: lo necesitan servicios que ya existen.
-2. **5 terminal** (foot como preferido) y **9 capturas**: muy útiles con muy poco esfuerzo.
-3. **4 editor de texto** y **13 archivadores**: necesarios para el día a día y prueban el diálogo de archivos de edelib.
-4. **3 montaje (udisks2)** y **2 gestor de archivos `efiler`**, partiendo del efiler original: primero portarlo tal cual (compilar, quitar X11, navegar, copiar, papelera, abrir con) y luego ampliarlo.
-5. **6 red**, **7 mezclador**, **10 energía/brillo** y **8 pantallas**, integrados en ede-conf.
-6. **11 monitor del sistema**, **12 visor de PDF**, **14 vídeo** y **15 música**.
-7. El resto de P2 y después P3 (incluido **49 `ede-themes`**), según lo que se eche de menos en el uso real.
+1. **1 polkit agent**: services that already exist need it.
+2. **5 terminal** (foot as preferred) and **9 screenshots**: very useful for very little effort.
+3. **4 text editor** and **13 archives**: needed day to day, and they exercise the edelib file dialog.
+4. **3 mounting (udisks2)** and **2 file manager `efiler`**, starting from the original efiler: first port it as is (build, remove X11, browse, copy, trash, open with) and then extend it.
+5. **6 network**, **7 mixer**, **10 power/brightness** and **8 displays**, integrated into ede-conf.
+6. **11 system monitor**, **12 PDF viewer**, **14 video** and **15 music**.
+7. The rest of P2 and then P3 (including **49 `ede-themes`**), depending on what is missed in real use.
 
-## Encaje en los repositorios
+## Fit in the repositories
 
-- **Un repositorio por componente nuevo** (decisión 2026-12-10): `efiler`, `ede-themes`, `ede-polkit-agent`, `ede-applet-<nombre>` para applets nuevos, etc. Cada uno con su `CLAUDE.md` (plantilla en cualquier repo existente), la CI reutilizable del repo `ede` y su línea en `tools/repos.txt` y `docs/01-repositorios.md`.
-- Si solo necesita una ventana FLTK, sin edelib (como ede-calc), para que sirva en cualquier escritorio.
+- **One repository per new component** (decision of 2026-12-10): `efiler`, `ede-themes`, `ede-polkit-agent`, `ede-applet-<name>` for new applets, etc. Each with its `CLAUDE.md` (template in any existing repo), the reusable CI from the `ede` repo and its line in `tools/repos.txt` and `docs/01-repositorios.md`.
+- If it only needs an FLTK window, no edelib (like ede-calc), so that it works on any desktop.
