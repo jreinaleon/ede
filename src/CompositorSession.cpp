@@ -17,6 +17,15 @@
 
 namespace edelib {
 
+/* The package database may not be installed (a build tree, a test): then there are no defaults,
+   only what the user has set. */
+static bool open_db(Db &db, bool writable) {
+	std::string package = Db::package_path();
+	struct stat st;
+	if(stat(package.c_str(), &st) != 0) package.clear();
+	return db.open(package, Db::user_path(), writable);
+}
+
 /* Safeguard: how long to wait for one reply. */
 static const int REPLY_TIMEOUT_S = 3;
 
@@ -125,7 +134,7 @@ SystemKeyboard system_keyboard(const char *path) {
 
 std::string compositor_setting(std::string_view key, std::string_view fallback) {
 	Db db;
-	if(db.open_default(false)) {
+	if(open_db(db, false)) {
 		std::optional<std::string> v = db.get(key);
 		if(v) return *v;
 	}
@@ -140,7 +149,7 @@ std::string compositor_setting(std::string_view key, std::string_view fallback) 
 
 bool compositor_setting_set(std::string_view key, std::string_view value) {
 	Db db;
-	if(!db.open_default(true) || !db.set(key, value)) return false;
+	if(!open_db(db, true) || !db.set(key, value)) return false;
 	db.close();
 
 	if(!compositor_session()) return true;
@@ -160,7 +169,7 @@ bool compositor_binding_set(std::string_view combo, std::string_view action, std
 		return false;
 
 	Db db;
-	return db.open_default(true) && db.bind(combo, action, arg);
+	return open_db(db, true) && db.bind(combo, action, arg);
 }
 
 bool compositor_binding_remove(std::string_view combo) {
@@ -169,7 +178,7 @@ bool compositor_binding_remove(std::string_view combo) {
 	if(combo.empty()) return false;
 
 	Db db;
-	if(!db.open_default(true) || !db.unbind(combo)) return false;
+	if(!open_db(db, true) || !db.unbind(combo)) return false;
 	db.close();
 
 	return !compositor_session() || compositor_command("unbind " + std::string(combo));
