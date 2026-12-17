@@ -1,5 +1,5 @@
 # EDE cloud test environment: source this in every shell (". tools/cloud/env.sh").
-# Prefix and sources live under $EDE_CLOUD (default ~/ede-cloud); see docs/00-directrices.md.
+# Prefix and sources live under $EDE_CLOUD (default ~/ede-cloud); see docs/00-guidelines.md.
 export EDE_CLOUD="${EDE_CLOUD:-$HOME/ede-cloud}"
 export P="$EDE_CLOUD/install"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp/xdg}"

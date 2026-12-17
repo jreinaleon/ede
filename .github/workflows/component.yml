@@ -7,7 +7,7 @@
 #       with:
 #         panel-sdk: false   # true for ede-applet-* repositories
 #
-# On Debian 13 it builds FLTK with EDE's patches (ede-fltk), installs ede-core (edelib)
+# On Debian sid it builds FLTK with EDE's patches (ede-fltk), installs ede-core (edelib)
 # and, for applets, ede-panel (its SDK), then configures, builds, tests (if the component
 # has tests) and installs the component.
 name: EDE component
@@ -23,7 +23,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: debian:trixie
+    container: debian:sid
     env:
       PREFIX: /opt/ede
     steps:
@@ -41,7 +41,7 @@ jobs:
           git clone --depth 1 https://github.com/${{ github.repository_owner }}/ede.git ede
           git clone --depth 1 https://github.com/${{ github.repository_owner }}/ede-fltk.git ede-fltk
           git clone --depth 1 https://github.com/${{ github.repository_owner }}/ede-core.git ede-core
-          apt-get install -y --no-install-recommends $(ede/tools/build-ede.sh --list-deps)
+          apt-get install -y --no-install-recommends $(grep -hvE '^\s*(#|$)' ede/tools/deps-build.txt)
 
       - name: FLTK with EDE's patches
         run: |

@@ -1,8 +1,8 @@
 # EDE Desktop 3.0 — Plan for the own compositor (`ede-compositor`)
 
-Item **8.1** of the plan. Sub-items are quoted as 8.1.N. Written and reviewed point by point with Jose on 2026-12-16. Translated to English on 2026-12-17 (see `00-directrices.md`, section 3); the decisions below are kept as they were taken.
+Item **8.1** of the plan. Sub-items are quoted as 8.1.N. Written and reviewed point by point with Jose on 2026-12-16. Translated to English on 2026-12-17 (see `00-guidelines.md`, section 3); the decisions below are kept as they were taken.
 
-**State:** plan reviewed, D0–D3 decided. Phases 8.1.0 to 8.1.4 are merged into `main` and 8.1.5 is accepted on the real screen (branch `claude/8.1.5`, to be merged); the state of each phase, what is tested on the real screen and what is open is in `STATUS.md` (that file is the single restart point; this one is the plan and the decision log).
+**State:** plan reviewed, D0–D3 decided. Phases 8.1.0 to 8.1.7 are merged into `main` (8.1.0 to 8.1.5 accepted on the real screen; 8.1.6 and 8.1.7 not tested there yet); the state of each phase, what is tested on the real screen and what is open is in `STATUS.md` (that file is the single restart point; this one is the plan and the decision log).
 
 ## 1. Principles
 
@@ -40,7 +40,7 @@ Item **8.1** of the plan. Sub-items are quoted as 8.1.N. Written and reviewed po
 - **wlroots 0.20, the distribution's.** Work only happens on distributions that ship it; no private copy is built. Debian 13 is outside the plan.
 - Development in a VM with **sid**, over SSH from the Claude desktop application.
 - EDE's private libraries (the patched FLTK) only through RPATH (not `LD_LIBRARY_PATH`).
-- **New work goes in a `next` branch** of each repo; `main` stays as it is until the reimplementation is complete, and its fixes are passed to `next`.
+- **Branches (decided 2026-12-16, changed in practice):** it was planned to work in a `next` branch of each repo and leave `main` untouched until the reimplementation was complete. It was **not done that way**: the work went in `claude/8.1.N` branches that Jose merged into `main` after testing, so there is no `next` branch anywhere. `tools/repos-next.txt` is a different thing: the list of repositories that need Debian sid.
 
 ## 5. Compositor
 
@@ -149,7 +149,7 @@ Jose left Claude to choose the safeguards and fixed the scope of `ede-core` (no 
 - **Applier:** `ede-compositor-apply`, in `ede-core` (it is the one that talks to SQLite), reads the database, sends `set`/`bind`/`ready` through the IPC socket (section 6) and ends. The compositor launches it with `--applier PATH`; `--ready-timeout S` sets the wait (safeguard: 5 s).
 - **IPC:** the line parser is a separate module (`ipc_parse.c`, with no wlroots dependencies) so that a libFuzzer fuzzer and ASan/UBSan tests can be run on it.
 - **CI of `ede-core`:** needs `libsqlite3-dev` (Debian 13 brings 3.46; enough).
-- **Branches:** `ede-core` has no `next`; `claude/8.1.2` comes from `main` in `ede-core`, `ede` and `ede-compositor`, and will be passed to `next` when Jose decides to create it.
+- **Branches:** `claude/8.1.2` came from `main` in `ede-core`, `ede` and `ede-compositor` and was merged into `main` (no `next` branch was created, see section 4).
 - **Done in 8.1.2 (2026-12-16):** `edelib::Db` and `ede-db-build` (`ede-core` 3.2.0); `ede-compositor-apply` (`ede-core`); IPC with a separate parser and a fuzzing test (fixed seed in `ctest`; the libFuzzer target, `-DEDE_FUZZ=ON`, could not be tested: the VM `ede-sid` has no libFuzzer runtime); commands `set` (keyboard: layout, variant, options, repeat), `bind`/`unbind` (keys and buttons; actions `switch-vt`, `exit`, `exec`, `move-window`, `resize-window`) and `ready`; the compositor starts without input until `ready` or until `--ready-timeout` (5 s). The `ctest` tests pass in Release, with ASan/UBSan, with `gcc -fanalyzer -Werror` and with clang-tidy (which now checks every `.c` in CI).
 - **A keyboard `set` that does not compile** keeps the previous map and keeps the value: layout and variant arrive one by one, so the applier tolerates the error of the first of a pair that is only valid together.
 - **Pending from 8.1.2:** that `Db` validates references between the package's and the user's database when the package is built (section 3); run the complete `run_tests` of `ede-core` (the VM `ede-sid` has no patched FLTK).
@@ -228,7 +228,7 @@ Branch `claude/8.1.6` in `ede-compositor` and `ede`. Claude decided the technica
 
 ## 18. Technical decisions of 8.1.7 (2026-12-17)
 
-Branches `claude/8.1.7` in `ede-compositor`, `ede-core`, `ede-session`, `ede-screen-lock`, `ede-shutdown`, `ede-keyboard-conf`, `ede-applet-keyboard-layout`, `ede-appearance`, `ede-desktop`, `ede-panel` (no change yet) and `ede`; two new repositories, `ede-input-conf` and `ede-shortcuts-conf`, local only until Jose creates them on GitHub. Jose's instruction: do the whole of 8.1.7 and test it afterwards, so **nothing here has been tried on the real screen**; what was tried is headless (compositor on the headless backend, screenshots with `grim`, input with `vinput`) and unit tests. The 8.1.6 list is still pending on the real screen as well.
+Branches `claude/8.1.7` in `ede-compositor`, `ede-core`, `ede-session`, `ede-screen-lock`, `ede-shutdown`, `ede-keyboard-conf`, `ede-applet-keyboard-layout`, `ede-appearance`, `ede-desktop`, `ede-panel` (no change yet) and `ede`; two new repositories, `ede-input-conf` and `ede-shortcuts-conf` (created on GitHub by Jose; all of it merged into `main`). Jose's instruction: do the whole of 8.1.7 and test it afterwards, so **nothing here has been tried on the real screen yet**; what was tried is headless (compositor on the headless backend, screenshots with `grim`, input with `vinput`) and unit tests. The 8.1.6 list is still pending on the real screen as well.
 
 **Order of the sub-phases (chosen by Claude, built in this order):**
 1. *System keyboard* and `edelib::CompositorSession` (the base of the rest).
@@ -248,5 +248,5 @@ Branches `claude/8.1.7` in `ede-compositor`, `ede-core`, `ede-session`, `ede-scr
 - **Desktop icons that overlap.** `Desktop::place_free()`: the wanted place if it is free, else the free cell of the `arrange_icons()` grid nearest to it. Used for a new icon with no saved position and for dropped icons. A saved position is respected as it is on loading.
 - **Dialogs instead of labwc-tweaks.** `ede-input-conf` (mouse, touchpad, cursor), `ede-shortcuts-conf` (the bindings table: list, add or change, remove; keys written as text because pressing them would run the existing binding; no "restore default" yet) and a "Window frames" group in `ede-appearance` (title bar and text colours of the active and inactive window, title bar height). All of them save through `CompositorSession` and apply at once; outside the EDE compositor they say so (or hide the group) and leave the tool of the other compositor to do it.
 - **Package (`tools/make-deb.sh`).** It builds the repositories of `repos.txt` and `repos-next.txt` with `build-all.sh` and the prefix `/opt/ede`, so the database path, the RPATH and the paths in the scripts are right by construction. To build without root and without touching the system the script runs the build in a user and mount namespace where `/opt` is an empty tmpfs (`unshare --user --map-root-user --mount`), and copies `/opt/ede` into the package. The patched FLTK is built in that run and installed in `/opt/ede/lib` (decision of 2026-12-11). Dependencies: `dpkg-shlibdeps` plus `polkitd` and `xkb-data`; recommends `foot | xterm`, `papirus-icon-theme`, `swaylock`, `swayidle`, a session bus and sound tools; suggests `labwc` and `xwayland`. The package is for Debian sid (wlroots 0.20); entries of `wayland-sessions` and `/usr/bin` links for the two start scripts. `build-ede.sh` stays only for `--list-deps` (without `wlopm`).
-- **Not done, on purpose:** a lock timeout; polkit agent of our own; keyboard variant and options in `ede-keyboard-conf`; touchpad gestures and scroll methods; per-device settings (all mice share one set); restoring a default binding; Xwayland (the compositor has none: X11 programs do not run on it yet); a fallback output when the last one goes (section 15).
+- **Not done, on purpose:** Super opening the start menu with any focus (section 5; still planned); a lock timeout; polkit agent of our own; keyboard variant and options in `ede-keyboard-conf`; touchpad gestures and scroll methods; per-device settings (all mice share one set); restoring a default binding; Xwayland (the compositor has none: X11 programs do not run on it yet); a fallback output when the last one goes (section 15).
 - **Pending on the real screen:** the list at the end of the Tests section of `ede-compositor/CLAUDE.md` (it adds the 8.1.7 items to the 8.1.6 ones).

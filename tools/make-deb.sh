@@ -34,16 +34,8 @@ version=
 deps=0
 namespace=1
 
-# Build dependencies of everything, the compositor included (build-all.sh --deps knows the
-# Debian 13 part; these are for sid)
-DEPS=(
-  build-essential cmake ninja-build pkg-config git dpkg-dev dbus-daemon
-  libwlroots-0.20-dev libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev
-  libinput-dev libpixman-1-dev libfcft-dev libsqlite3-dev
-  libdbus-1-dev libsystemd-dev libpcre2-dev libpugixml-dev
-  libfontconfig1-dev libharfbuzz-dev libpango1.0-dev libcairo2-dev
-  libjpeg-dev libpng-dev zlib1g-dev
-)
+# Build dependencies of everything, the compositor included: tools/deps-build.txt
+mapfile -t DEPS < <(grep -vE '^\s*(#|$)' "$meta/tools/deps-build.txt")
 
 # What the session needs at run time and the package cannot find out by itself
 DEPENDS_EXTRA="polkitd, xkb-data"

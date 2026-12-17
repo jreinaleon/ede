@@ -1,6 +1,6 @@
 # EDE Desktop 3.0: Application catalog (KDE / GNOME → EDE)
 
-Planned on 2026-12-08 (updated 2026-12-17). Goal: a **complete** desktop that keeps EDE's minimalist philosophy. Many applications will be **FLTK front ends to command line tools or D-Bus services that already exist**, instead of reimplementing their logic.
+Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop that keeps EDE's minimalist philosophy. Many applications will be **FLTK front ends to command line tools or D-Bus services that already exist**, instead of reimplementing their logic.
 
 ## Criteria
 
@@ -10,7 +10,7 @@ Planned on 2026-12-08 (updated 2026-12-17). Goal: a **complete** desktop that ke
   - **Front end**: FLTK interface on an existing tool. The tool is run with `Run`/`ede-launch`, or its D-Bus API is used with Edbus. D-Bus or machine-readable output (`--json`, `-t`, IPC) is always preferred over parsing text.
   - **External**: another project's application is used and EDE only sets it as preferred (`ede-preferred-applications`).
 - **Effort**: S (days), M (1–3 weeks), L (more than a month).
-- **Wayland**: everything must work in the labwc session; pure X11 only for compatibility.
+- **Wayland**: everything must work on the EDE compositor (Wayland only, no Xwayland); there is no X11 support.
 - Provisional program names: `ede-<function>` (except those that recover a historical EDE name, such as `efiler`).
 
 ## P1: Essential
@@ -24,7 +24,7 @@ Planned on 2026-12-08 (updated 2026-12-17). Goal: a **complete** desktop that ke
 | 5 | Terminal | Konsole | Console / Ptyxis | external xterm/uxterm | Use **foot** (Wayland) as the default preferred terminal; an own terminal only if decided later | External | S |
 | 6 | Network (Wi-Fi, wired, VPN) | Plasma NM | Settings → Network | — (the SNI tray accepts `nm-applet --indicator`) | Network applet + connections dialog | D-Bus front end to **NetworkManager** (`nmcli` as fallback) | M |
 | 7 | Audio mixer | Plasma PA | Settings → Sound | volume applet with popup slider (wpctl/pactl); pavucontrol as interim mixer | `ede-mixer`: outputs/inputs, per-application volume | Front end to `wpctl`/`pactl` (later the PipeWire API) | M |
-| 8 | Displays (resolution, position, scale) | KScreen | Settings → Displays | — | `ede-display-conf` | Front end to **wlr-randr**; save with **kanshi** | M |
+| 8 | Displays (resolution, position, scale) | KScreen | Settings → Displays | — | `ede-display-conf` | Needs the `wlr-output-management` protocol in the compositor (08 §7: it waits for this program); until then the compositor uses each output's preferred mode and `output.NAME.scale` through the IPC | M |
 | 9 | Screenshots | Spectacle | Screenshot (built in) | — | `ede-screenshot`: screen, window, region, delay, copy/save | Front end to **grim + slurp** (+ `wl-copy`) | S |
 | 10 | Power, idle and brightness | PowerDevil | Settings → Power | ede-screensaver-conf (idle with swayidle) | Add brightness | Front end to **swayidle/swaylock** and **brightnessctl** | S |
 | 11 | System monitor | System Monitor | System Monitor | CPU and memory applets | `ede-sysmon`: processes (kill, priority), CPU, memory, network, disks | Native on `/proc` | M |
@@ -37,15 +37,15 @@ Planned on 2026-12-08 (updated 2026-12-17). Goal: a **complete** desktop that ke
 | 13 | Archive manager | Ark | File Roller | — | `ede-archive`: view, extract, create | Front end to **bsdtar** (libarchive) and `7z` | S |
 | 14 | Video player | Dragon / Haruna | Showtime / Videos | — | `ede-player` (single video and audio files) | Front end to **mpv** through its JSON IPC | M |
 | 15 | Music player | Elisa | Music / Decibels | — | `ede-music`: library and playlists | Front end to **mpd** (`mpc` or the protocol directly) | M |
-| 16 | Clipboard with history | Klipper | (extension) | — | Clipboard applet | Front end to **wl-clipboard + cliphist** | S |
+| 16 | Clipboard with history | Klipper | (extension) | — | Clipboard applet | Needs `data-control` in the compositor (08 §7: it waits for this program); then front end to **wl-clipboard + cliphist** | S |
 | 17 | Bluetooth | Bluedevil | Settings → Bluetooth | — | Applet + pairing dialog | D-Bus front end to **BlueZ** (`bluetoothctl` as fallback) | M |
 | 18 | Printers | Printer Manager | Settings → Printers | — | `ede-printers` | Front end to **CUPS** (`lpstat`, `lpadmin`, or the libcups API) | M |
 | 19 | Menu editor | KMenuEdit | Alacarte / Menu Main | — | `ede-menu-edit` | Native on XdgMenuReader and DesktopFile (edelib) | S |
 | 20 | Updates and software | Discover | Software | — | `ede-updates`: notify and apply updates; install packages | Front end to **PackageKit** (D-Bus/`pkcon`) or `apt` | M |
 | 21 | Disk usage | Filelight | Disk Usage Analyzer | — | `ede-diskusage` | Native (own traversal) or `du` | S |
 | 22 | File search | KFind | (Files / Tracker) | — | `ede-find` | Front end to **plocate** and `find` | S |
-| 23 | Appearance | Settings → Appearance | Tweaks | `ede-appearance` (colors, style, font, icons) | Extend: cursor and **labwc theme** (choose among the `ede-themes` themes) | Native + labwc `themerc` | M |
-| 24 | Mouse and touchpad | Settings → Mouse | Settings → Mouse | — | Integrate into ede-conf | Writes labwc's `rc.xml` (libinput) and reloads | S |
+| 23 | Appearance | Settings → Appearance | Tweaks | `ede-appearance` (colors, style, font, icons; window frames of the EDE compositor since 8.1.7) | Extend: cursor (`ede-input-conf` already has it) | Native; the compositor reads `decoration.*` from the database | M |
+| 24 | Mouse and touchpad | Settings → Mouse | Settings → Mouse | **`ede-input-conf`** (8.1.7: mouse, touchpad and cursor of the EDE compositor) | Integrate into ede-conf | Sends `pointer.*`, `touchpad.*`, `cursor.*` to the compositor through `CompositorSession` | S |
 | 25 | Log viewer | KSystemLog | Logs | — | `ede-logs` | Front end to **journalctl** `-o json` | S |
 | 26 | Calendar | KOrganizer / clock popup | Calendar | clock applet | Popup calendar on the clock (like the volume slider); agenda later | Native (edelib's Fl_Calendar if there is one) | S |
 
@@ -68,7 +68,7 @@ Planned on 2026-12-08 (updated 2026-12-17). Goal: a **complete** desktop that ke
 | 39 | File comparison | Kompare | Meld (external) | `ede-diff` | Front end to `diff -u` | S |
 | 40 | Weather | KWeather | Weather | applet | Front end to a web service (e.g. wttr.in with `curl`) | S |
 | 41 | Webcam | Kamoso | Camera (Snapshot) | `ede-camera` | Front end to **ffmpeg** / v4l2 | M |
-| 49 | Desktop themes | (global themes) | (themes) | — (scattered: icons in `ede-data`, the labwc "EDE" theme in `ede-session`, colors in `ede-settings.conf`) | **`ede-themes`** (Jose's decision, 2026-12-11): the 19 EDE 1.x window decoration themes converted into labwc themes; later, gather here the themes that are now scattered | Data (labwc themes: `themerc` + XPM/PNG buttons) | S–M |
+| 49 | Desktop themes | (global themes) | (themes) | — (scattered: icons in `ede-data`, colors in `ede-settings.conf`, window frames in `decoration.*` of the database) | **PARKED** (Jose, 2026-12-17). `ede-themes` (decision of 2026-12-11) holds the 19 EDE 1.x themes, which are window-manager themes (20×20 XPM buttons and a frame colour), not widget themes; they cannot be applied to FLTK. With the own compositor drawing the decorations, the plan to convert them into labwc themes no longer applies; it is to be redefined when the compositor is in daily use | Data | S–M |
 
 ## P4: Optional or niche
 
@@ -79,7 +79,7 @@ Planned on 2026-12-08 (updated 2026-12-17). Goal: a **complete** desktop that ke
 | 44 | Firewall | Settings → Firewall | (Gufw) | Front end to `ufw` |
 | 45 | Hex editor | Okteta | (GHex) | Native |
 | 46 | Dictionary | (KDE dict) | Dictionary | Front end to `dict` |
-| 47 | Magnifier and accessibility | KMag, Orca | Magnifier, Orca | Investigate with labwc |
+| 47 | Magnifier and accessibility | KMag, Orca | Magnifier, Orca | Investigate (needs support in the compositor) |
 | 48 | Simple games | KPatience, KMines… | Mines, Sudoku… | **`ede-games`** (decision of 2026-12-17): port the original EDE 1.x games to FLTK 1.4 (eCK, eQubix, eCasino, eMastermind, eXBill; `emame` is discarded). No other new games planned |
 
 ## Code recoverable from the original EDE
@@ -87,8 +87,8 @@ Planned on 2026-12-08 (updated 2026-12-17). Goal: a **complete** desktop that ke
 EDE's complete history before git is in **`github.com/edeproject/svn`** ("Copy of old EDE subversion repository with full history. Obsolete."): 9390 commits from September 2002 to June 2016 (Sanel Zukan, Mikko Lahteenmaki, Alexey Parshin, Vedran Ljubovic, Dejan Lekic and others). Folders: `ede`, `edelib` (with trunk, branches and tags), `ede-1.x`, `themes-1.x`, `efltk`, `efiler`, `jam`, `attic` (abandoned window manager, desktop and services), `www`, `art`; 36 branches.
 
 - **`efiler`** → base of the `efiler` file manager (no. 2), repo `jreinaleon/efiler` (created 2026-12-11 with its history). About 250 KB of C++ (Vedran Ljubovic, 2006–2008; almost unchanged since 2009): `EDE_FileIconView`, `EDE_FileDetailsView`, `EDE_DirTree`, `EDE_Browser`, `OpenWith`, `Properties`, `fileops`, `filesystem`, `mailcap`. It is built on **FLTK 1.x and edelib**; the X11 parts have to go (`X11/xpm.h`, `FL/x.H` for the icon) and whatever uses removed parts of edelib has to be adapted. The original copyrights are kept.
-- **`themes-1.x`** → base of `ede-themes` (no. 49), repo `jreinaleon/ede-themes` (created 2026-12-11 with its history). 19 window decoration themes (title bar and buttons with XPM and a `.theme`): EdeAirlock, EdeBox, EdeDetroit, EdeOpus3, EdeOpusBlue, EdeSmoke, WrongCrack, brux, classic, classic2, eflat, eflat-dark, google, microGUI, oOX, stx, xp, among others. labwc accepts XPM/PNG buttons in its themes, so they can be converted. Selectable from `ede-appearance` (no. 23).
-- **`ede-1.x`** (EDE 1.2 on eFLTK) → interface model for rewriting utilities and settings dialogs (menu editor, file search, display, mixer, shortcuts…); the code is not ported as is because eFLTK derives from FLTK 2. It is built and tested in a reference VM: see `05-vms-referencia.md`. The games are the exception: they are ported (no. 48).
+- **`themes-1.x`** → base of `ede-themes` (no. 49), repo `jreinaleon/ede-themes` (created 2026-12-11 with its history). 19 window decoration themes (title bar and buttons with XPM and a `.theme`): EdeAirlock, EdeBox, EdeDetroit, EdeOpus3, EdeOpusBlue, EdeSmoke, WrongCrack, brux, classic, classic2, eflat, eflat-dark, google, microGUI, oOX, stx, xp, among others. They are window-manager themes of EDE 1 and do not apply to FLTK widgets. Parked (2026-12-17): labwc accepted XPM/PNG buttons, but the own compositor draws its frames itself.
+- **`ede-1.x`** (EDE 1.2 on eFLTK) → interface model for rewriting utilities and settings dialogs (menu editor, file search, display, mixer, shortcuts…); the code is not ported as is because eFLTK derives from FLTK 2. It is built and tested in a reference VM: see `05-reference-vms.md`. The games are the exception: they are ported (no. 48).
 
 ## External (not reimplemented)
 
@@ -125,5 +125,5 @@ Browser, mail (Thunderbird), office (LibreOffice), image editing (GIMP/Krita), m
 
 ## Fit in the repositories
 
-- **One repository per new component** (decision of 2026-12-10): `efiler`, `ede-themes`, `ede-polkit-agent`, `ede-applet-<name>` for new applets, etc. Each with its `CLAUDE.md` (template in any existing repo), the reusable CI from the `ede` repo and its line in `tools/repos.txt` and `docs/01-repositorios.md`.
+- **One repository per new component** (decision of 2026-12-10): `efiler`, `ede-themes`, `ede-polkit-agent`, `ede-applet-<name>` for new applets, etc. Each with its `CLAUDE.md` (template in any existing repo), the reusable CI from the `ede` repo and its line in `tools/repos.txt` and `docs/01-repositories.md`.
 - If it only needs an FLTK window, no edelib (like ede-calc), so that it works on any desktop.

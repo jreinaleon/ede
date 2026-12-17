@@ -1,0 +1,11 @@
+# Debian sid packages the desktop uses at run time and that nothing pulls in by itself
+# (one per line). Read by tools/build-all.sh --deps; the .deb lists its own in make-deb.sh.
+polkitd
+xkb-data
+foot
+swaylock
+swayidle
+papirus-icon-theme
+adwaita-icon-theme
+pipewire-audio
+pavucontrol

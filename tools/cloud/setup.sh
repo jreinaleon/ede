@@ -17,8 +17,9 @@ mkdir -p "$src" "$build" "$P" "$EDE_HOME/Desktop"
 
 log() { printf '== %s\n' "$*"; }
 
-# same list as tools/build-ede.sh --list-deps, without audio, plus what the tests use
-# (grim for screenshots); labwc in the cloud is an older version than in the VM
+# like tools/deps-build.txt, without the compositor and audio, plus what the tests use
+# (grim for screenshots). This environment runs labwc (an older version than in the VM): it
+# is for the frozen labwc session; the own compositor is tested in the VM ede-sid
 log "apt dependencies"
 sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq >/dev/null
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \

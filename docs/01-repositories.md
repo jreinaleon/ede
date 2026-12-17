@@ -9,12 +9,12 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | Repo | Contents | Depends on |
 |---|---|---|
 | `ede` | meta: these documents, `build-all.sh`, `make-deb.sh`, reusable CI workflow, general manual | — |
-| `efiler` | file manager, from the original efiler (to be ported) | ede-core |
-| `ede-themes` | EDE 1.x window themes, to be converted into labwc themes | — |
+| `efiler` | file manager, from the original efiler (to be ported; has a `CLAUDE.md`, README and CI that fails until it is ported) | ede-core |
+| `ede-themes` | the 19 window-manager themes of EDE 1.x (20×20 XPM and a frame colour); **parked** (2026-12-17) | — |
 | `ede-fltk` | Wayland-only FLTK 1.4.3 + patches 0001–0006 + `build-fltk.sh` | — |
 | `ede-core` | the shared edelib (core, GUI, D-Bus) and the `ede-core` CMake package with the common rules (`ede_program`, `ede_manual`, `ede_wayland_protocol`…) | ede-fltk |
 | `ede-data` | edeneu icon themes, wallpapers, MIME types, `ede-settings.conf` | ede-core |
-| `ede-session` | sessions: `startede-compositor` (own compositor), `ede-session-autostart`, wayland-sessions entries; and for labwc `startede-labwc`, autostart, `rc.xml`, theme | ede-core (at run time: desktop, panel, notifications) |
+| `ede-session` | sessions: `startede-compositor` (own compositor), `ede-session-autostart`, wayland-sessions entries; and, **frozen** (not maintained), for labwc `startede-labwc`, autostart, `rc.xml`, theme | ede-core (at run time: desktop, panel, notifications) |
 
 ## Programs
 
@@ -31,14 +31,14 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-dialog` | dialogs for scripts |
 | `ede-help` | opens the help in the browser |
 | `ede-image-view` | image viewer |
-| `ede-input-conf` | mouse, touchpad and cursor of the EDE compositor (new in 8.1.7, local until created on GitHub) |
+| `ede-input-conf` | mouse, touchpad and cursor of the EDE compositor (new in 8.1.7) |
 | `ede-keyboard-conf` | keyboard layout (compositor settings, or the labwc environment) |
 | `ede-launch` | launcher and D-Bus launch service |
 | `ede-notify-daemon` | notifications (layers) |
 | `ede-preferred-applications` | preferred applications |
 | `ede-screen-lock` | locking and idle (swaylock, swayidle, `ede-output-power`) |
 | `ede-screensaver-conf` | idle settings |
-| `ede-shortcuts-conf` | keyboard shortcuts of the EDE compositor (new in 8.1.7, local until created on GitHub) |
+| `ede-shortcuts-conf` | keyboard shortcuts of the EDE compositor (new in 8.1.7) |
 | `ede-shutdown` | log out, shut down, restart (logind) |
 | `ede-timedate` | date, time and time zone (timedated) |
 | `ede-tip` | tips of the day |
@@ -71,7 +71,7 @@ It is not listed in `tools/repos.txt` until it builds, because `build-all.sh` wo
 
 ## Repositories for Debian sid (separate list)
 
-Listed in `tools/repos-next.txt`, outside `repos.txt` (`build-all.sh` and the Debian 13 CI do not read it).
+Listed in `tools/repos-next.txt`, outside `repos.txt` (`build-all.sh` and the component CI do not read it).
 
 | Repo | Contents |
 |---|---|
@@ -86,4 +86,4 @@ Listed in `tools/repos-next.txt`, outside `repos.txt` (`build-all.sh` and the De
 
 ## CI
 
-Each repository calls `jreinaleon/ede/.github/workflows/component.yml@main` (Debian 13: builds ede-fltk, ede-core and, for applets, ede-panel, then the component, with its tests if it has any). `ede-fltk` and `ede-core` have their own CI. `ede-compositor` has its own CI on `debian:sid` (it needs wlroots 0.20, which Debian 13 lacks) and does not use this workflow.
+Each repository calls `jreinaleon/ede/.github/workflows/component.yml@main` (Debian sid, since 2026-12-17: builds ede-fltk, ede-core and, for applets, ede-panel, then the component, with its tests if it has any). `ede-fltk` and `ede-core` have their own CI. `ede-compositor` has its own CI on `debian:sid` (it needs wlroots 0.20) and does not use this workflow. The packages the CI installs are those of `tools/deps-build.txt`.

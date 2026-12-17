@@ -1,0 +1,30 @@
+# Debian sid packages needed to build every EDE repository (one per line).
+# Read by tools/build-all.sh, tools/make-deb.sh and the reusable CI workflow.
+build-essential
+cmake
+ninja-build
+pkg-config
+git
+dpkg-dev
+dbus-daemon
+libdbus-1-dev
+libsystemd-dev
+libpcre2-dev
+libpugixml-dev
+libsqlite3-dev
+libfontconfig1-dev
+libharfbuzz-dev
+libpango1.0-dev
+libcairo2-dev
+libjpeg-dev
+libpng-dev
+zlib1g-dev
+wayland-protocols
+libwayland-dev
+libwayland-bin
+libxkbcommon-dev
+# ede-compositor
+libwlroots-0.20-dev
+libinput-dev
+libpixman-1-dev
+libfcft-dev

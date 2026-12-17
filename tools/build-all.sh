@@ -2,7 +2,7 @@
 # Build and install the whole EDE desktop from its repositories (tools/repos.txt).
 #
 # Usage: tools/build-all.sh [--deps] [--tests] [--pull] [--prefix DIR] [--src DIR] [--only REPO...]
-#   --deps        install the build and runtime dependencies with apt (Debian 13)
+#   --deps        install the build and runtime dependencies with apt (Debian sid; tools/deps-build.txt and tools/deps-runtime.txt)
 #   --tests       run each repository's tests (ctest) before installing it
 #   --pull        update the repositories that are already cloned (git pull --ff-only)
 #   --prefix DIR  installation prefix (default: /usr/local)
@@ -12,8 +12,8 @@
 # Missing repositories are cloned from https://github.com/$EDE_OWNER (default jreinaleon).
 # Environment: BUILD_DIR (default: <src>/build), FLTK_TAG (see ede-fltk/build-fltk.sh),
 # EDE_REPOS_FILE (the list of repositories; default tools/repos.txt; tools/repos-next.txt has
-# the compositor, which needs Debian sid).
-# After installing, start the session from a text console with <prefix>/bin/startede-labwc.
+# the compositor).
+# After installing, start the session from a text console with <prefix>/bin/startede-compositor.
 set -euo pipefail
 
 meta=$(cd "$(dirname "$0")/.." && pwd)
@@ -40,7 +40,7 @@ mkdir -p "$BUILD_DIR"
 
 if [ "$deps" = 1 ]; then
   # shellcheck disable=SC2046
-  sudo apt-get install -y $("$meta/tools/build-ede.sh" --list-deps)
+  sudo apt-get install -y $(grep -hvE '^\s*(#|$)' "$meta/tools/deps-build.txt" "$meta/tools/deps-runtime.txt")
 fi
 
 SUDO=""

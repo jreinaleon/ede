@@ -1,0 +1,56 @@
+# EDE Desktop 3.0 — Problems found in the VM
+
+Report by Jose of 2026-12-15 (working VM, labwc session), split by component, with the later findings of 2026-12-17 (own compositor, VM `ede-sid`). When a point is fixed, it is moved to the `CLAUDE.md` of its repository ("Tests in the VM") and marked here. Translated to English and brought up to date on 2026-12-17: the numbering had two points 17; the keyboard flag is now **19**.
+
+Legend: ❌ fails · 🔧 fixed on a branch, to test in the VM · 💡 improvement asked for · ✅ works · ❓ to clarify · 🔍 probable cause (read in the code, unconfirmed).
+
+## Common to several components
+
+1. ✅ **Several instances of the same dialog.** Tested in the VM in `ede-desktop-conf` and `ede-keyboard-conf` (2026-12-15); the other dialogs are missing. Clicking the panel flag several times opened several `ede-keyboard-conf`; `ede-desktop-conf` also allowed several.
+   - 🔍 `ede-applet-keyboard-layout` (`KeyLayout.cpp`) calls `run_async("ede-keyboard-conf")` on every click, without checking anything.
+   - **Done (2026-12-15):** `edelib::single_instance()` in `ede-core` 3.1. It does not use D-Bus: the first process reserves an abstract Unix socket per user and program; a second start passes its arguments to it, asks the compositor to raise the window with that app_id (wlr-foreign-toplevel-management, also if minimised) and exits. FLTK 1.4.3 has no xdg-activation. Applied in `ede-desktop-conf` (switches to the requested tab) and `ede-keyboard-conf`. Tested in the VM.
+   - Still to apply to the other dialogs and configuration programs that must not open twice (`ede-appearance`, `ede-timedate`, `ede-preferred-applications`, `ede-screensaver-conf`, `ede-about`, `ede-conf`…): two lines in each `main()` and `find_package(ede-core 3.1)`.
+2. ✅ **Dialogs and the calculator could be maximised**: when maximised a large empty area remained; they should not be maximisable.
+   - History: under labwc, `size_range(w, h, w, h)` does **not** prevent maximising (checked 2026-12-15): FLTK sends equal `set_min_size` and `set_max_size` and labwc maximises anyway. Jose discarded removing the server decoration, blocking maximising from `rc.xml` and `un_maximize()` (2026-12-16), and asked about it in labwc#1294 (parked, see `STATUS.md`).
+   - **Solved by the own compositor (8.1.4, accepted on the real screen 2026-12-17):** a window whose minimum size equals its maximum has no maximise button and no borders; a dialog (with a parent) has only the close button. The programs keep `size_range(w, h, w, h)` (`MessageBox` of ede-core, `IconDialog` of ede-desktop) as the "fixed size" signal.
+   - To do: review every program with a fixed-size window (`ede-calc`, dialogs of `ede-desktop`, the `*-conf`, `ede-dialog`, `ede-about`…) and give it `size_range(w, h, w, h)`. A candidate for a rule in `00-guidelines.md`.
+3. 💡 **A simple file manager is needed** to check the options being tested (folders, launchers, open with…). Jose's decision (2026-12-15): `efiler` (catalogue no. 2) is brought forward, starting from the port of the original.
+
+## `ede-desktop`
+
+4. ✅ **Create launcher: the dialog froze when clicking the icon to change it.** Fixed on branch `claude/icon-picker` and tested in the VM (2026-12-15), with the touch-ups asked for: title like the menu, gear by default, and asking for it again brings it to the front in its place, with what was typed and with the focus. Afterwards, opening the panel menu left the desktop with only the background and the icons disappeared.
+   - **Confirmed cause:** the theme is Papirus, with about 19 000 SVG of 64×64; `icon_chooser()` decoded all of them before showing the window, inside a modal loop of the desktop itself, and left them in the image cache.
+   - **Done:** new non-modal picker (`IconPicker.cpp`): it lists only the names and decodes each icon when it becomes visible, little by little; categories, search, keyboard, double click and Browse. The launcher dialog is no longer modal, only one at a time, fixed size, Enter confirms. Also fixed: the desktop menu and the icon menu opened wrongly with a desktop dialog open.
+5. ✅ **Create folder**: pressing Enter after typing the name did not create the folder or close the dialog. Cause: in `edelib::input()` OK was a normal button; fixed in `ede-core` (OK as `Fl_Return_Button`, also in `password()`).
+6. ✅ Arrange icons.
+17. ✅ **Desktop icons could not be renamed** (Jose, 2026-12-15): the entry was disabled in the code. Now Rename... in the icon menu (launcher: its Name; folder: on disk) and, as in Cinnamon, on the label itself: a click on the label of the selected icon or F2.
+7. 💡 As in Cinnamon: **icon size**, **sort criteria** (name, type, date…), **orientation** of the placement and **switching automatic sorting** on or off.
+20. ✅ **Icons overlapping** when a new one is put on an occupied cell (2026-12-17): `Desktop::place_free()` (8.1.7, to check on the real screen).
+
+## `ede-desktop-conf` (Icons settings)
+
+Fixes for 8–10 (2026-12-15): the font is saved by name (`label_fontname`), `font_chooser()` returned size 0 and did not open on the current font, the desktop did not measure the labels again on reload and the single click was not implemented. Tested in the VM.
+
+8. ✅ **Label font and size changed nothing**, and reopening the dialog went back to the defaults.
+9. ✅ **Label width** had no effect.
+10. ✅ **"Engage with just one click"** had no effect (`one_click_exec` was read but never used).
+11. ✅ Label and background colours, show or hide labels, wallpapers and the other desktop options.
+12. ✅ Supports several instances (point 1). Tested in the VM: a single dialog that switches to the requested tab.
+
+## `ede-applet-keyboard-layout` / `ede-keyboard-conf`
+
+13. ✅ Several instances when clicking the flag (point 1). Tested in the VM (2026-12-15).
+19. 🔧 **The flag and the keyboard layout were English (US) although the system is Spanish** (Jose, 2026-12-17; `localectl`: `X11 Layout: es`). Cause: the default of `keyboard.layout` in `ede-core/data/defaults.sql` was `us` and nothing read the system configuration. Fixed in 8.1.7 (merged): no default layout; `ede-compositor-apply` and the applet read the user's value or the system keyboard (`/etc/default/keyboard`). **To check on the real screen** (item 8 of the 8.1.7 list in `ede-compositor/CLAUDE.md`).
+
+## `ede-session`
+
+14. ❓ **No loading screen when logging in.** Not a matter of speed: EDE 3.0 has no loading screen. `evoke`'s was not used in the labwc session. It remains to decide whether one is wanted.
+
+## `ede-screen-lock`
+
+15. ✅ **Locking works**: typing the password lights a central grey circle in green in steps; Enter returns to the desktop. Still open from `STATUS.md`: it must not come out blank (EDE background or a dark colour).
+
+## `ede-panel` and applets
+
+16. ✅ The panel and the applets work; the start menu launches the programs and they open.
+18. 🔧 **After switching to another tty and back, the panel filled the whole screen** (Jose, 2026-12-17, own compositor on `ede-sid`). Cause: with no output FLTK reports a 0×0 screen and `ede-panel` asked for a layer surface of size 0×0. Fixed in two places (both merged): `ede-panel` creates no surface while there is no screen, and the compositor refuses a size of 0 on an axis not anchored to both edges (`invalid_size`). Passed on the real screen (see `STATUS.md`).
