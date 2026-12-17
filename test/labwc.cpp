@@ -64,3 +64,40 @@ UT_FUNC(LabwcEnvironmentTest, "Test labwc environment file helpers")
 	else
 		edelib_setenv("XDG_CONFIG_HOME", saved.c_str(), 1);
 }
+
+#include <edelib/CompositorSession.h>
+
+UT_FUNC(CompositorSystemKeyboardTest, "Test reading the keyboard of the system")
+{
+	char tmpl[] = "/tmp/edelib-kbd-XXXXXX";
+	char *dir = mkdtemp(tmpl);
+	UT_VERIFY(dir != NULL);
+	std::string path = std::string(dir) + "/keyboard";
+	{
+		std::ofstream out(path);
+		out << "# KEYBOARD CONFIGURATION FILE\nXKBMODEL=\"pc105\"\nXKBLAYOUT=\"es\"\nXKBVARIANT=''\nXKBOPTIONS=\"ctrl:nocaps,grp:alt_shift_toggle\"\nBACKSPACE=\"guess\"\n";
+	}
+
+	SystemKeyboard k = system_keyboard(path.c_str());
+	UT_VERIFY( k.model == "pc105" );
+	UT_VERIFY( k.layout == "es" );
+	UT_VERIFY( k.variant == "" );
+	UT_VERIFY( k.options == "ctrl:nocaps,grp:alt_shift_toggle" );
+
+	/* a file that does not exist, and no variables: nothing known */
+	edelib_unsetenv("XKB_DEFAULT_LAYOUT");
+	SystemKeyboard n = system_keyboard("/nonexistent/keyboard");
+	UT_VERIFY( n.layout == "" );
+
+	/* no session: no socket, and commands fail instead of hanging */
+	edelib_setenv("XDG_RUNTIME_DIR", dir, 1);
+	edelib_setenv("WAYLAND_DISPLAY", "wayland-test", 1);
+	UT_VERIFY( compositor_session() == false );
+	UT_VERIFY( compositor_command("ready") == false );
+	UT_VERIFY( compositor_command("set a\nb") == false );
+	edelib_unsetenv("WAYLAND_DISPLAY");
+	UT_VERIFY( compositor_socket_path().empty() );
+
+	unlink(path.c_str());
+	rmdir(dir);
+}

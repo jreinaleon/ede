@@ -17,6 +17,7 @@
  */
 
 #include <edelib/LabwcSession.h>
+#include <edelib/CompositorSession.h>
 #include <edelib/Util.h>
 #include <edelib/Directory.h>
 
@@ -123,7 +124,9 @@ bool labwc_reconfigure(void) {
 
 std::string session_keyboard_layout(void) {
 	std::string layout;
-	if(!labwc_environment_get("XKB_DEFAULT_LAYOUT", layout)) {
+	if(compositor_session()) {
+		layout = compositor_setting("keyboard.layout");
+	} else if(!labwc_environment_get("XKB_DEFAULT_LAYOUT", layout)) {
 		const char *env = getenv("XKB_DEFAULT_LAYOUT");
 		if(env) layout = env;
 	}

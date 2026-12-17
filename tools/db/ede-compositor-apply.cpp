@@ -11,6 +11,7 @@
  *
  * Copyright (c) 2026 EDE authors. GPL-2+.
  */
+#include <edelib/CompositorSession.h>
 #include <edelib/Db.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,6 +22,7 @@
 #include <unistd.h>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace {
 
@@ -138,8 +140,21 @@ int main(int argc, char** argv)
 		// first of a pair that is only valid together, and the last one makes it right.
 		// Settings of the compositor: the keyboard, the outputs (output.NAME.scale), the window
 		// frames (decoration.*) and where windows open (window.*).
+		// Layout, variant and options have no package default: without the user's own value the
+		// keyboard of the system (/etc/default/keyboard) is used, so a Spanish system types Spanish.
+		edelib::SystemKeyboard system = edelib::system_keyboard();
+		auto keyboard = db.list("keyboard.");
+		for(auto [key, system_value] : {std::pair<const char*, std::string>{"keyboard.layout", system.layout},
+		                                {"keyboard.variant", system.variant}, {"keyboard.options", system.options}}) {
+			bool have = false;
+			for(const auto& item : keyboard)
+				have = have || item.first == key;
+			if(!have && !system_value.empty())
+				keyboard.emplace_back(key, system_value);
+		}
 		for(const char* prefix : {"keyboard.", "output.", "decoration.", "window."}) {
-			for(const auto& [key, value] : db.list(prefix)) {
+			auto items = std::string_view(prefix) == "keyboard." ? keyboard : db.list(prefix);
+			for(const auto& [key, value] : items) {
 				if(!clean(key) || !clean(value)) {
 					fprintf(stderr, "ede-compositor-apply: '%s' has control characters: skipped\n", key.c_str());
 					status = 1;

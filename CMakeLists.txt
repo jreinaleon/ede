@@ -104,7 +104,7 @@ configure_file(edelib/Version.h.in ${PROJECT_BINARY_DIR}/edelib/Version.h @ONLY)
 set(EDELIB_SOURCES
   src/Missing.c src/Debug.c src/Color.cpp src/Config.cpp
   src/DateTime.cpp src/Db.cpp src/DesktopFile.cpp src/Directory.cpp src/File.cpp src/FileTest.cpp
-  src/IconTheme.cpp src/LabwcSession.cpp src/MimeType.cpp src/Nls.cpp
+  src/IconTheme.cpp src/LabwcSession.cpp src/CompositorSession.cpp src/MimeType.cpp src/Nls.cpp
   src/Regex.cpp src/Resource.cpp src/Run.cpp
   src/StrUtil.cpp src/TempFile.cpp
   src/Util.cpp src/Xml.cpp

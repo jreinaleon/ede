@@ -3,9 +3,8 @@
 -- safeguards, see ede/docs/00-directrices.md).
 
 INSERT INTO settings (key, value) VALUES
-    ('keyboard.layout',       'us'),
-    ('keyboard.variant',      ''),
-    ('keyboard.options',      ''),
+    -- keyboard.layout, .variant and .options have no default on purpose: without the
+    -- user's own value the system keyboard is used (edelib/CompositorSession.h)
     ('keyboard.repeat_rate',  '25'),
     ('keyboard.repeat_delay', '600'),
     -- window frames drawn by the compositor and where windows open (colours are #rrggbb)
