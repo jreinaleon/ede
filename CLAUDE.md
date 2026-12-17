@@ -1,47 +1,46 @@
 # ede-applet-taskbar
 
-Barra de tareas con wlr-foreign-toplevel: todas las ventanas, nativas y XWayland.
+Taskbar with wlr-foreign-toplevel: all the windows (EDE is Wayland only: there is no XWayland).
 
-Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
-Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
-`jreinaleon/ede`, carpeta `docs/`. Para trabajar en este componente basta con este fichero y
-el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
+repository, folder `docs/`. To work on this component this file and the code of this repo are
+enough; read `docs/` only if the task crosses components.
 
-## Depende de
+## Depends on
 
-- ede-core (edelib y reglas CMake: find_package(ede-core 3.0))
-- ede-panel instalado, por su SDK (find_package(ede-panel-sdk 3.0))
+- ede-core (edelib and CMake rules: find_package(ede-core 3.0))
+- ede-panel installed, for its SDK (find_package(ede-panel-sdk 3.0))
 
-## Compilar
+## Build
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
 cmake --build build && cmake --install build
 ```
 
-Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede-work/install`, en el paquete `/opt/ede`).
+With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
-## Especificación
+## Specification
 
-- Excluye ede-panel, ede-desktop y ede-notify-daemon. Icono del .desktop del app_id (con caché), si no el app_id, si no el genérico.
-- Botones de 175 px como máximo y títulos con «…».
-- Muestra las ventanas de todos los escritorios (decisión de Jose).
+- Excludes ede-panel, ede-desktop and ede-notify-daemon. Icon of the .desktop of the app_id (cached), else the app_id, else the generic one.
+- Buttons of 175 px at most and titles with "…".
+- Shows the windows of all workspaces (Jose's decision); the compositor can limit the list to the workspace shown (`window.taskbar_all_workspaces`, 8.1.5).
 
-## Pendiente
+## Pending
 
-- Opción «solo el escritorio actual» cuando un protocolo lo permita.
-- Agrupar por app_id; filtrar por salida.
+- "Current desktop only" option in the applet (the compositor already supports it).
+- Group by app_id; filter by output.
 
-## Pruebas en la VM
+## Tests in the VM
 
-- ✅ Botones, activar, minimizar, restaurar, cerrar, iconos de EDE.
-- 🔶 Anchura máxima de 175 px y «…».
-- ⬜ Menú del clic derecho.
-- ⬜ Ventana de otro escritorio: ¿cambia de escritorio?
-- ⬜ xterm (XWayland).
+- ✅ Buttons, activate, minimise, restore, close, EDE icons.
+- 🔶 Maximum width of 175 px and "…".
+- ⬜ Right-click menu.
+- ⬜ Window of another workspace: does it switch workspace?
 
-## Normas
+## Rules
 
-- Comentarios del código y mensajes de commit en inglés.
-- Solo Wayland: nada de X11. Plataforma mínima: Debian 13.
-- Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+- Code comments and commit messages in English.
+- Wayland only: no X11. Platform: Debian sid.
+- If anything in this file (state, pending) changes, update it in the same commit.
