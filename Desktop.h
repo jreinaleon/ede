@@ -100,6 +100,8 @@ public:
 	void select_only(DesktopIcon *ic);
 	bool in_selection(const DesktopIcon *ic);
 	void move_selection(int x, int y, bool apply);
+	bool spot_taken(const DesktopIcon *self, int X, int Y, int W, int H);
+	void place_free(DesktopIcon *icon, int X, int Y);
 
 	DesktopIcon *below_mouse(int px, int py);
 	DesktopIcon *label_below_mouse(int px, int py);

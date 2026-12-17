@@ -34,6 +34,8 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 - Menú de un icono: Open, Edit (solo lanzadores), Rename... y Delete. Rename: un lanzador cambia su Name (del idioma actual) y conserva el fichero; una carpeta se renombra en disco (no si el nombre ya existe o lleva «/») y conserva su posición.
 - Create launcher: títulos «Create launcher» y «Edit launcher», como las entradas del menú; icono por defecto `application-x-executable` (el estándar de freedesktop, con Papirus un engranaje) y, si no está, `empty` del tema de EDE (un documento en blanco, que parecía «sin icono»); si no hay ninguno, el botón dice «Choose icon...» y se guarda igual. Tamaño fijo con `size_range(w, h, w, h)` e Intro en un campo confirma (OK es `Fl_Return_Button`).
 
+- **Iconos que no se solapan (8.1.7):** un icono ocupa su caja y la etiqueta bajo ella; `Desktop::place_free()` conserva el sitio pedido si está libre y si no toma la celda libre de la rejilla (la de `arrange_icons()`) más cercana. Se aplica a un icono nuevo sin posición guardada y al soltar iconos arrastrados. Una posición guardada se respeta tal cual al cargar. Probado en headless sobre `ede-compositor` (8 iconos nuevos sin solaparse; un icono soltado sobre otro va a la celda libre más cercana).
+
 ## Pendiente
 
 - Create launcher: retoques que pida Jose (botón del icono que no parece pulsable, «Use startup notification» inútil en Wayland, elegir un programa instalado como en Cinnamon). Los botones «...» de Execute y Working directory siguen con `fl_file_chooser`/`fl_dir_chooser` (bucle modal anidado: el escritorio se redibuja pero no recibe clics mientras están abiertos).

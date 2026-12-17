@@ -429,15 +429,70 @@ DesktopIcon *Desktop::read_desktop_file(const char *path, const char *base, Desk
 		Y = (int)pos->get_long(icon_pos_key(base, 'y'), Y);
 	}
 
-	E_DEBUG("Setting icon '%s' (%i,%i)\n", base, X, Y);
-	ret->position(X, Y);
-
 	/* use loaded icon options */
 	ret->set_options(icon_opts.get());
+
+	/* a saved place is kept as it is; a new icon takes a free one */
+	bool saved = base && pos && pos->is_open() && pos->get(icon_pos_key(base, 'x')).has_value();
+	E_DEBUG("Setting icon '%s' (%i,%i)\n", base, X, Y);
+	if(saved) ret->position(X, Y);
+	else      place_free(ret, X, Y);
 	ret->set_path(path);
 	return ret;
 }
 
+
+/*
+ * Icons must not sit on top of each other. An icon occupies its box and the label below it
+ * (half the box height more, the spacing arrange_icons() uses) and, sideways, a cell as wide as
+ * the label can be. place_free() keeps the wanted spot if nothing else is there and otherwise
+ * takes the free cell of the grid nearest to it, so a new icon or a dropped one never lands on another.
+ */
+bool Desktop::spot_taken(const DesktopIcon *self, int X, int Y, int W, int H) {
+	for(int i = 0; i < children(); i++) {
+		if(NOT_SELECTABLE(child(i))) continue;
+
+		const DesktopIcon *o = (const DesktopIcon*)child(i);
+		if(o == self || !o->visible()) continue;
+		if(X < o->x() + o->w() && o->x() < X + W && Y < o->y() + o->h() + o->h() / 2 && o->y() < Y + H)
+			return true;
+	}
+	return false;
+}
+
+void Desktop::place_free(DesktopIcon *icon, int X, int Y) {
+	const int W = icon->w();
+	const int H = icon->h() + icon->h() / 2;
+
+	if(!spot_taken(icon, X, Y, W, H)) {
+		icon->position(X, Y);
+		return;
+	}
+
+	int lw = icon_opts ? icon_opts->label_maxwidth : 75;
+	int stepx = lw + (W / 2);
+	int stepy = H;
+	int x0 = (lw / 5) + 10;
+	int y0 = 10;
+	int cols = (w() - x0) / stepx;
+	int rows = (h() - y0) / stepy;
+
+	long best = -1;
+	int bx = X, by = Y;
+	for(int c = 0; c < cols; c++) {
+		for(int r = 0; r < rows; r++) {
+			int cx = x0 + c * stepx, cy = y0 + r * stepy;
+			long d = (long)(cx - X) * (cx - X) + (long)(cy - Y) * (cy - Y);
+			if((best < 0 || d < best) && !spot_taken(icon, cx, cy, W, H)) {
+				best = d;
+				bx = cx;
+				by = cy;
+			}
+		}
+	}
+	/* no free cell at all: the wanted spot is the least bad */
+	icon->position(bx, by);
+}
 
 void Desktop::arrange_icons(void) {
 	int lw = icon_opts ? icon_opts->label_maxwidth : 75;
@@ -658,6 +713,9 @@ void Desktop::move_selection(int x, int y, bool apply) {
 	insert(*ic, children());
 	
 	if(apply) {
+		/* dropped on other icons: each one goes to the nearest free place */
+		for(DesktopIcon *moved : selectionbuf)
+			place_free(moved, moved->x(), moved->y());
 		redraw();
 		save_icons_positions();
 	}
