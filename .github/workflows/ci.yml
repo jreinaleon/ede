@@ -1,0 +1,15 @@
+name: CI
+
+# This repository is not ported yet (it has no CMakeLists.txt), so this CI fails
+# until the port is done. That is known and accepted (see CLAUDE.md).
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: jreinaleon/ede/.github/workflows/component.yml@main
+    with:
+      panel-sdk: false
