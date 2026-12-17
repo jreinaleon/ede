@@ -1,0 +1,24 @@
+name: CI
+
+# There is no code in this repository, so the reusable component build does not apply.
+# It only checks that every theme folder has its default.theme.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every theme has a default.theme
+        run: |
+          missing=0
+          for d in */; do
+            d=${d%/}
+            case "$d" in EdeBox|oOX) continue ;; esac   # known to have none (see CLAUDE.md)
+            [ -f "$d/default.theme" ] || { echo "missing: $d/default.theme"; missing=1; }
+          done
+          exit $missing
