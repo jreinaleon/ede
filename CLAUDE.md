@@ -28,6 +28,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Pruebas en la VM
 
+- ⬜ (8.1.7) Con el compositor propio: cambiar la distribución se aplica al momento y la bandera del panel la sigue; sin distribución guardada, sale la del sistema (español).
 - ⬜ Cambiar la distribución; la bandera del panel y labwc la siguen.
 - ✅ Instancia única (doc 06, puntos 1 y 13; VM 2026-12-15): varios clics en la bandera abren un solo cuadro, que se pone delante (también minimizado).
 
