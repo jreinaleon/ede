@@ -165,6 +165,7 @@ static void keyboard_key(struct wl_listener *listener, void *data)
 	bool pressed = event->state == WL_KEYBOARD_KEY_STATE_PRESSED;
 	// The keycode may come from a virtual keyboard: never index out of range.
 	bool tracked = event->keycode < sizeof(server->consumed) / sizeof(server->consumed[0]);
+	idle_activity(server);
 
 	if (pressed) {
 		// A stale flag (a console switch can eat the release) must not hide this press.
@@ -183,7 +184,7 @@ static void keyboard_key(struct wl_listener *listener, void *data)
 				return;
 			}
 		}
-		if (server->input_enabled) {
+		if (server->input_enabled && !lock_active(server)) {
 			const struct binding *binding = config_find_key(server, syms, nsyms, modifiers);
 			if (binding != nullptr) {
 				run_key_binding(server, binding);
@@ -192,7 +193,7 @@ static void keyboard_key(struct wl_listener *listener, void *data)
 				}
 				return;
 			}
-		} else {
+		} else if (!server->input_enabled) {
 			// Before `ready` nothing reaches the clients; the release is dropped too.
 			if (tracked) {
 				server->consumed[event->keycode] = true;
@@ -344,6 +345,7 @@ static void process_cursor_move(struct server *server)
 	struct toplevel *toplevel = server->grabbed_toplevel;
 	wlr_scene_node_set_position(&toplevel->scene_tree->node,
 		(int)(server->cursor->x - server->grab_x), (int)(server->cursor->y - server->grab_y));
+	decor_update(toplevel); // it may have crossed to an output of another scale
 }
 
 static void process_cursor_resize(struct server *server)
@@ -414,6 +416,15 @@ static void process_cursor_motion(struct server *server, uint32_t time)
 	double sx = 0;
 	double sy = 0;
 	struct wlr_surface *surface = nullptr;
+	if (lock_active(server)) { // only the locker's surfaces see the pointer
+		if (lock_surface_at(server, server->cursor->x, server->cursor->y, &surface, &sx, &sy)) {
+			wlr_seat_pointer_notify_enter(server->seat, surface, sx, sy);
+			wlr_seat_pointer_notify_motion(server->seat, time, sx, sy);
+		} else {
+			wlr_seat_pointer_clear_focus(server->seat);
+		}
+		return;
+	}
 	struct toplevel *toplevel = view_at(server, server->cursor->x, server->cursor->y,
 		&surface, &sx, &sy);
 	if (toplevel != nullptr && surface == nullptr) {
@@ -448,6 +459,7 @@ static void server_cursor_motion(struct wl_listener *listener, void *data)
 		return; // before `ready` the pointer does nothing
 	}
 	const struct wlr_pointer_motion_event *event = data;
+	idle_activity(server);
 	wlr_cursor_move(server->cursor, &event->pointer->base, event->delta_x, event->delta_y);
 	process_cursor_motion(server, event->time_msec);
 }
@@ -459,6 +471,7 @@ static void server_cursor_motion_absolute(struct wl_listener *listener, void *da
 		return; // before `ready` the pointer does nothing
 	}
 	const struct wlr_pointer_motion_absolute_event *event = data;
+	idle_activity(server);
 	wlr_cursor_warp_absolute(server->cursor, &event->pointer->base, event->x, event->y);
 	process_cursor_motion(server, event->time_msec);
 }
@@ -522,6 +535,7 @@ static void server_cursor_button(struct wl_listener *listener, void *data)
 		return; // before `ready` the pointer does nothing
 	}
 	const struct wlr_pointer_button_event *event = data;
+	idle_activity(server);
 
 	if (event->state == WL_POINTER_BUTTON_STATE_RELEASED) {
 		bool consumed = server->cursor_mode != CURSOR_PASSTHROUGH && server->grab_by_compositor;
@@ -537,6 +551,10 @@ static void server_cursor_button(struct wl_listener *listener, void *data)
 		return;
 	}
 
+	if (lock_active(server)) { // the locker's surface has the pointer focus: nothing else is clickable
+		wlr_seat_pointer_notify_button(server->seat, event->time_msec, event->button, event->state);
+		return;
+	}
 	if (begin_mouse_binding(server, event->button)) {
 		return;
 	}
@@ -567,6 +585,7 @@ static void server_cursor_axis(struct wl_listener *listener, void *data)
 		return; // before `ready` the pointer does nothing
 	}
 	const struct wlr_pointer_axis_event *event = data;
+	idle_activity(server);
 	wlr_seat_pointer_notify_axis(server->seat, event->time_msec, event->orientation,
 		event->delta, event->delta_discrete, event->source, event->relative_direction);
 }

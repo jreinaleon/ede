@@ -12,6 +12,7 @@
 #include <unistd.h>
 
 #include <wlr/types/wlr_compositor.h>
+#include <wlr/types/wlr_fractional_scale_v1.h>
 #include <wlr/types/wlr_data_device.h>
 #include <wlr/types/wlr_screencopy_v1.h>
 #include <wlr/types/wlr_subcompositor.h>
@@ -167,6 +168,8 @@ static void server_finish(struct server *server)
 	if (server->display != nullptr) {
 		wl_display_destroy_clients(server->display);
 	}
+	lock_finish(server);
+	idle_finish(server);
 	protocols_finish(server);
 	input_finish(server);
 	workspace_finish(server);
@@ -229,7 +232,8 @@ static bool server_init(struct server *server)
 
 	if (wlr_compositor_create(server->display, 5, server->renderer) == nullptr ||
 	    wlr_subcompositor_create(server->display) == nullptr ||
-	    wlr_data_device_manager_create(server->display) == nullptr) {
+	    wlr_data_device_manager_create(server->display) == nullptr ||
+	    wlr_fractional_scale_manager_v1_create(server->display, 1) == nullptr) {
 		wlr_log(WLR_ERROR, "cannot create the core protocols");
 		return false;
 	}
@@ -260,7 +264,7 @@ static bool server_init(struct server *server)
 	config_init(server);
 	return output_init(server) && layer_init(server) && view_init(server) &&
 		foreign_init(server) && workspace_init(server) && input_init(server) &&
-		protocols_init(server);
+		protocols_init(server) && idle_init(server) && lock_init(server);
 }
 
 int main(int argc, char **argv)

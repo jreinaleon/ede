@@ -38,6 +38,7 @@ static void update_visibility(struct toplevel *toplevel)
 {
 	wlr_scene_node_set_enabled(&toplevel->scene_tree->node, view_visible(toplevel));
 	foreign_sync(toplevel);
+	idle_update_inhibit(toplevel->server);
 }
 
 // Keyboard focus only; pointer focus follows the cursor.
@@ -47,8 +48,8 @@ void view_focus(struct toplevel *toplevel)
 		return;
 	}
 	struct server *server = toplevel->server;
-	if (server->exclusive_layer != nullptr) {
-		return; // a layer surface (a launcher, the lock screen) holds the keyboard
+	if (server->exclusive_layer != nullptr || lock_active(server)) {
+		return; // a layer surface (a launcher) or the session locker holds the keyboard
 	}
 	struct wlr_seat *seat = server->seat;
 	struct wlr_surface *surface = toplevel->xdg_toplevel->base->surface;
@@ -638,6 +639,7 @@ static void toplevel_unmap(struct wl_listener *listener, void *)
 	foreign_remove(toplevel);
 	toplevel->mapped = false;
 	toplevel->minimized = false;
+	idle_update_inhibit(server);
 	wlr_scene_node_set_enabled(&toplevel->scene_tree->node, true);
 	toplevel->active = false;
 	wl_list_remove(&toplevel->link);

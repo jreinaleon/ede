@@ -76,7 +76,7 @@ static struct output_config *find_config(struct server *server, const char *name
 	if (create && free_slot != nullptr) {
 		free_slot->used = true;
 		snprintf(free_slot->name, sizeof(free_slot->name), "%s", name);
-		free_slot->scale = 1;
+		free_slot->scale = 1.0f;
 	}
 	return create ? free_slot : nullptr;
 }
@@ -88,7 +88,7 @@ static void load_cursor_scale(struct server *server, float scale)
 	}
 }
 
-const char *output_set_scale(struct server *server, const char *name, int scale)
+const char *output_set_scale(struct server *server, const char *name, float scale)
 {
 	if (strlen(name) >= sizeof(server->output_configs[0].name)) {
 		return "bad output name";
@@ -105,14 +105,15 @@ const char *output_set_scale(struct server *server, const char *name, int scale)
 		}
 		struct wlr_output_state state;
 		wlr_output_state_init(&state);
-		wlr_output_state_set_scale(&state, (float)scale);
+		wlr_output_state_set_scale(&state, scale);
 		bool committed = wlr_output_commit_state(output->wlr_output, &state);
 		wlr_output_state_finish(&state);
 		if (!committed) {
 			return "the output refused the scale";
 		}
-		load_cursor_scale(server, (float)scale);
+		load_cursor_scale(server, scale);
 		layer_arrange(output);
+		decor_reload(server); // the frames are drawn for the scale
 	}
 	return nullptr;
 }
@@ -131,6 +132,12 @@ struct output *output_at_cursor(struct server *server)
 	}
 	struct output *first = wl_container_of(server->outputs.next, first, link);
 	return first;
+}
+
+float output_scale_at(struct server *server, double lx, double ly)
+{
+	struct wlr_output *wlr_output = wlr_output_layout_output_at(server->output_layout, lx, ly);
+	return wlr_output != nullptr && wlr_output->scale >= 1.0f ? wlr_output->scale : 1.0f;
 }
 
 // ---- new outputs ----
@@ -160,7 +167,7 @@ static void server_new_output(struct wl_listener *listener, void *data)
 		wlr_output_state_set_mode(&state, mode);
 	}
 	const struct output_config *config = find_config(server, wlr_output->name, false);
-	float scale = config != nullptr ? (float)config->scale : 1.0f;
+	float scale = config != nullptr ? config->scale : 1.0f;
 	wlr_output_state_set_scale(&state, scale);
 	bool committed = wlr_output_commit_state(wlr_output, &state);
 	wlr_output_state_finish(&state);
@@ -207,6 +214,8 @@ static void layout_change(struct wl_listener *listener, void *)
 		layer_arrange(output);
 	}
 	view_rescue_offscreen(server);
+	lock_arrange(server);
+	decor_rescale(server);
 }
 
 // ---- test only: outputs that come and go on the headless backend ----

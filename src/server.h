@@ -13,6 +13,9 @@
 #include <wlr/types/wlr_cursor.h>
 #include <wlr/types/wlr_ext_workspace_v1.h>
 #include <wlr/types/wlr_foreign_toplevel_management_v1.h>
+#include <wlr/types/wlr_idle_inhibit_v1.h>
+#include <wlr/types/wlr_idle_notify_v1.h>
+#include <wlr/types/wlr_session_lock_v1.h>
 #include <wlr/types/wlr_layer_shell_v1.h>
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_scene.h>
@@ -38,7 +41,7 @@ constexpr int MAX_OUTPUT_CONFIGS = 16;
 struct output_config {
 	bool used;
 	char name[64];
-	int scale;
+	float scale; // 1.0 to 4.0, in steps of 1/120 (what wp-fractional-scale can say)
 };
 
 struct layer; // layer.c
@@ -74,6 +77,14 @@ enum decor_part {
 struct decor_hit {
 	enum decor_part part;
 	uint32_t edges; // WLR_EDGE_* when part is DECOR_EDGE
+};
+
+// Session lock (lock.c).
+enum lock_state {
+	LOCK_NONE,
+	LOCK_LOCKING, // asked; `locked` is not sent yet
+	LOCK_LOCKED,
+	LOCK_ORPHAN,  // the locking client died: still locked, a new lock can take over
 };
 
 enum cursor_mode {
@@ -122,7 +133,11 @@ struct server {
 	struct wlr_xdg_decoration_manager_v1 *xdg_decoration_manager;
 	struct wl_listener new_xdg_decoration;
 	struct decor_config decor;
-	struct fcft_font *decor_font; // nullptr: titles are drawn without text
+	// Title fonts, one per scale in use (frames of outputs with different scales); a scale
+	// whose font cannot be loaded draws titles without text.
+	struct fcft_font *decor_fonts[4];
+	float decor_font_scales[4];
+	bool decor_font_failed; // the configured name did not load: say it once
 	int cascade_step;
 	struct toplevel *focused; // the window drawn as active (kept even with no keyboard)
 	bool view_ready;
@@ -136,6 +151,24 @@ struct server {
 	// wlr-foreign-toplevel-management (foreign.c): the taskbar
 	struct wlr_foreign_toplevel_manager_v1 *foreign_manager;
 	bool taskbar_all_workspaces; // list the windows of every workspace, not only the shown one
+
+	// idle and power (idle.c)
+	struct wlr_idle_notifier_v1 *idle_notifier;
+	struct wlr_idle_inhibit_manager_v1 *idle_inhibit;
+	struct wl_listener new_idle_inhibitor;
+	struct wl_listener power_set_mode;
+	bool idle_ready;
+
+	// session lock (lock.c)
+	enum lock_state lock_state;
+	struct wlr_session_lock_v1 *lock;
+	struct wlr_scene_tree *lock_tree; // above everything; disabled while not locked
+	struct wlr_scene_rect *lock_background;
+	struct wl_listener new_lock;
+	struct wl_listener lock_new_surface;
+	struct wl_listener lock_unlock;
+	struct wl_listener lock_destroy;
+	bool lock_ready;
 
 	// input (input.c)
 	struct wlr_cursor *cursor;
@@ -263,7 +296,9 @@ bool output_init(struct server *server);
 void output_finish(struct server *server);
 struct output *output_at_cursor(struct server *server);
 // Applies `output.NAME.scale` (kept for an output that is not there yet). Returns a reason or nullptr.
-const char *output_set_scale(struct server *server, const char *name, int scale);
+const char *output_set_scale(struct server *server, const char *name, float scale);
+// What a window frame is drawn for: the scale of the output under the point (1 if none).
+float output_scale_at(struct server *server, double lx, double ly);
 // Test only (--test-protocols, headless backend): add an output / remove one by name.
 const char *output_test_add(struct server *server, char *name, size_t size);
 const char *output_test_remove(struct server *server, const char *name);
@@ -288,6 +323,7 @@ struct decor_insets decor_insets(const struct toplevel *toplevel);
 void decor_update(struct toplevel *toplevel);       // layout and drawing after any change
 void decor_destroy(struct toplevel *toplevel);
 void decor_reload(struct server *server);           // the configuration changed
+void decor_rescale(struct server *server);          // an output changed: redraw frames whose scale changed
 struct decor_hit decor_hit(const struct toplevel *toplevel, double lx, double ly);
 bool decor_can_maximize(const struct toplevel *toplevel);
 bool decor_can_resize(const struct toplevel *toplevel);
@@ -339,6 +375,20 @@ void view_decoration_press(struct toplevel *toplevel, struct decor_hit hit, uint
 void view_decoration_release(struct server *server);
 void view_begin_interactive(struct toplevel *toplevel, enum cursor_mode mode,
 	uint32_t edges, bool by_compositor);
+
+// idle.c: ext-idle-notify, idle-inhibit, output power
+bool idle_init(struct server *server);
+void idle_finish(struct server *server);
+void idle_activity(struct server *server);       // an input event: the user is there
+void idle_update_inhibit(struct server *server); // a window appeared, hid or went away
+
+// lock.c: ext-session-lock
+bool lock_init(struct server *server);
+void lock_finish(struct server *server);
+bool lock_active(const struct server *server);   // locked or being locked: input goes to the locker
+void lock_arrange(struct server *server);        // the layout changed
+bool lock_surface_at(struct server *server, double lx, double ly, struct wlr_surface **surface,
+	double *sx, double *sy);
 
 // protocols.c: primary selection, viewporter, cursor-shape, xdg-activation (after input_init)
 bool protocols_init(struct server *server);

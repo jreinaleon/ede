@@ -76,6 +76,7 @@ struct decor {
 	int drawn_width, drawn_height;
 	bool drawn_active, drawn_maximized, drawn_has_max, drawn_has_min;
 	char drawn_title[256];
+	float drawn_scale;
 	bool valid;
 };
 
@@ -358,10 +359,50 @@ static uint32_t next_codepoint(const char **text, const char *end)
 	return cp > 0x10ffff ? 0xfffd : cp;
 }
 
-static void draw_text(struct server *server, pixman_image_t *image, const char *text, int x,
+// The title font for a scale: the same face at 96 dpi times the scale. Loaded when first needed.
+static struct fcft_font *font_for_scale(struct server *server, float scale)
+{
+	int free_slot = -1;
+	for (int i = 0; i < 4; i++) {
+		if (server->decor_fonts[i] != nullptr && server->decor_font_scales[i] == scale) {
+			return server->decor_fonts[i];
+		}
+		if (server->decor_fonts[i] == nullptr && free_slot < 0) {
+			free_slot = i;
+		}
+	}
+	if (free_slot < 0) { // four scales at once is more than any desktop has: start again
+		for (int i = 0; i < 4; i++) {
+			fcft_destroy(server->decor_fonts[i]);
+			server->decor_fonts[i] = nullptr;
+		}
+		free_slot = 0;
+	}
+	char attributes[32];
+	snprintf(attributes, sizeof(attributes), "dpi=%d", (int)(96.0f * scale + 0.5f));
+	const char *names[] = {server->decor.font};
+	struct fcft_font *font = fcft_from_name(1, names, attributes);
+	if (font == nullptr) {
+		if (!server->decor_font_failed) {
+			wlr_log(WLR_ERROR, "cannot load the title font '%s': titles are drawn without text",
+				server->decor.font);
+		}
+		server->decor_font_failed = true;
+		return nullptr;
+	}
+	server->decor_fonts[free_slot] = font;
+	server->decor_font_scales[free_slot] = scale;
+	return font;
+}
+
+static int scaled(int value, float scale)
+{
+	return (int)((float)value * scale + 0.5f);
+}
+
+static void draw_text(struct fcft_font *font, pixman_image_t *image, const char *text, int x,
 	int max_x, int height, uint32_t fg)
 {
-	struct fcft_font *font = server->decor_font;
 	if (font == nullptr || text[0] == '\0') {
 		return;
 	}
@@ -392,19 +433,24 @@ static void draw_text(struct server *server, pixman_image_t *image, const char *
 	pixman_image_unref(source);
 }
 
+// Draws the title bar into a buffer of `scale` times the logical size (width x height).
+// Where the buttons are comes from the logical size, as in decor_hit(), so what is drawn is
+// what is clicked.
 static void draw_title_bar(struct toplevel *toplevel, struct decor_buffer *buffer, int width,
-	int height, bool active, const char *title)
+	int height, float scale, bool active, const char *title)
 {
 	struct server *server = toplevel->server;
 	const struct decor_config *config = &server->decor;
 	uint32_t bg = active ? config->active_bg : config->inactive_bg;
 	uint32_t fg = active ? config->active_fg : config->inactive_fg;
-	pixman_image_t *image = pixman_image_create_bits(PIXMAN_a8r8g8b8, width, height,
+	int pixel_width = scaled(width, scale);
+	int pixel_height = scaled(height, scale);
+	pixman_image_t *image = pixman_image_create_bits(PIXMAN_a8r8g8b8, pixel_width, pixel_height,
 		buffer->data, (int)buffer->stride);
 	if (image == nullptr) {
 		return;
 	}
-	fill(image, bg, 0, 0, width, height);
+	fill(image, bg, 0, 0, pixel_width, pixel_height);
 	bool has_max = decor_can_maximize(toplevel);
 	bool has_min = can_minimize(toplevel);
 	uint32_t button_bg = mix(bg, fg, 18);
@@ -415,11 +461,15 @@ static void draw_title_bar(struct toplevel *toplevel, struct decor_buffer *buffe
 		if (!button_box(width, height, parts[i], has_max, has_min, &box)) {
 			continue;
 		}
-		draw_glyph_button(image, parts[i], box, button_bg, fg, toplevel->maximized);
+		struct wlr_box pixels = {scaled(box.x, scale), scaled(box.y, scale),
+			scaled(box.x + box.width, scale) - scaled(box.x, scale),
+			scaled(box.y + box.height, scale) - scaled(box.y, scale)};
+		draw_glyph_button(image, parts[i], pixels, button_bg, fg, toplevel->maximized);
 		text_end = box.x;
 	}
 	int pad = height / 6 < 2 ? 2 : height / 6;
-	draw_text(server, image, title, 2 * pad, text_end - pad, height, fg);
+	draw_text(font_for_scale(server, scale), image, title, scaled(2 * pad, scale),
+		scaled(text_end - pad, scale), pixel_height, fg);
 	pixman_image_unref(image);
 }
 
@@ -511,12 +561,15 @@ void decor_update(struct toplevel *toplevel)
 	wlr_scene_node_set_enabled(&decor->bottom->node, in.bottom > 0);
 
 	int total = width + in.left + in.right;
+	struct wlr_box client = view_client_box(toplevel);
+	float scale = output_scale_at(server, client.x + client.width / 2.0, client.y + client.height / 2.0);
 	const char *title = toplevel->xdg_toplevel->title != nullptr ? toplevel->xdg_toplevel->title : "";
 	bool has_max = decor_can_maximize(toplevel);
 	bool has_min = can_minimize(toplevel);
 	if (decor->valid && decor->drawn_width == total && decor->drawn_height == in.top &&
 	    decor->drawn_active == active && decor->drawn_maximized == toplevel->maximized &&
 	    decor->drawn_has_max == has_max && decor->drawn_has_min == has_min &&
+	    decor->drawn_scale == scale &&
 	    strncmp(decor->drawn_title, title, sizeof(decor->drawn_title) - 1) == 0) {
 		return;
 	}
@@ -525,13 +578,14 @@ void decor_update(struct toplevel *toplevel)
 	memcpy(shown, title, length);
 	shown[length] = '\0';
 
-	struct decor_buffer *buffer = decor_buffer_create(total, in.top);
+	struct decor_buffer *buffer = decor_buffer_create(scaled(total, scale), scaled(in.top, scale));
 	if (buffer == nullptr) {
 		wlr_log(WLR_ERROR, "cannot make the title bar");
 		return;
 	}
-	draw_title_bar(toplevel, buffer, total, in.top, active, shown);
+	draw_title_bar(toplevel, buffer, total, in.top, scale, active, shown);
 	wlr_scene_buffer_set_buffer(decor->title, &buffer->base);
+	wlr_scene_buffer_set_dest_size(decor->title, total, in.top); // logical size: sharp at any scale
 	wlr_buffer_drop(&buffer->base);
 	wlr_scene_node_set_position(&decor->title->node, -in.left, -in.top);
 	decor->drawn_width = total;
@@ -540,25 +594,39 @@ void decor_update(struct toplevel *toplevel)
 	decor->drawn_maximized = toplevel->maximized;
 	decor->drawn_has_max = has_max;
 	decor->drawn_has_min = has_min;
+	decor->drawn_scale = scale;
 	memcpy(decor->drawn_title, shown, length + 1);
 	decor->valid = true;
 }
 
 // ---- setup ----
 
-// A new configuration (or the first one): load the font and redraw every frame.
+static void drop_fonts(struct server *server)
+{
+	for (int i = 0; i < 4; i++) {
+		if (server->decor_fonts[i] != nullptr) {
+			fcft_destroy(server->decor_fonts[i]);
+			server->decor_fonts[i] = nullptr;
+		}
+	}
+	server->decor_font_failed = false;
+}
+
+// The scale of an output changed or a window moved to another one: redraw what needs it.
+void decor_rescale(struct server *server)
+{
+	struct toplevel *toplevel;
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		if (toplevel->decor != nullptr) {
+			decor_update(toplevel);
+		}
+	}
+}
+
+// A new configuration (or the first one): forget the fonts and redraw every frame.
 void decor_reload(struct server *server)
 {
-	if (server->decor_font != nullptr) {
-		fcft_destroy(server->decor_font);
-		server->decor_font = nullptr;
-	}
-	const char *names[] = {server->decor.font};
-	server->decor_font = fcft_from_name(1, names, nullptr);
-	if (server->decor_font == nullptr) {
-		wlr_log(WLR_ERROR, "cannot load the title font '%s': titles are drawn without text",
-			server->decor.font);
-	}
+	drop_fonts(server);
 	struct toplevel *toplevel;
 	wl_list_for_each(toplevel, &server->toplevels, link) {
 		if (toplevel->decor != nullptr) {
@@ -594,9 +662,6 @@ bool decor_init(struct server *server)
 
 void decor_finish(struct server *server)
 {
-	if (server->decor_font != nullptr) {
-		fcft_destroy(server->decor_font);
-		server->decor_font = nullptr;
-	}
+	drop_fonts(server);
 	fcft_fini();
 }

@@ -300,7 +300,34 @@ struct xkb_keymap *config_make_keymap(const struct server *server)
 	return keymap;
 }
 
-// output.NAME.scale N: the scale of an output (whole numbers; fractional comes with 8.1.6).
+// "1", "1.5", "2.25": digits with at most one point, 1.0 to 4.0. The result is a multiple of 1/120,
+// which is all wp-fractional-scale can express, so what the output uses is what clients are told.
+static const char *parse_scale(const char *text, float *out)
+{
+	size_t length = strlen(text);
+	if (length == 0 || length > 8) {
+		return "bad value";
+	}
+	int points = 0;
+	for (size_t i = 0; i < length; i++) {
+		if (text[i] == '.') {
+			points++;
+		} else if (text[i] < '0' || text[i] > '9') {
+			return "bad value";
+		}
+	}
+	if (points > 1 || text[0] == '.' || text[length - 1] == '.') {
+		return "bad value";
+	}
+	double value = strtod(text, nullptr);
+	if (value < 1.0 || value > 4.0) {
+		return "out of range";
+	}
+	*out = (float)((double)(long)(value * 120.0 + 0.5) / 120.0);
+	return nullptr;
+}
+
+// output.NAME.scale N: the scale of an output (whole or fractional, 1 to 4).
 static const char *set_output(struct server *server, const struct ipc_command *command)
 {
 	const char *name = command->name + strlen("output.");
@@ -315,8 +342,8 @@ static const char *set_output(struct server *server, const struct ipc_command *c
 	}
 	memcpy(output_name, name, length);
 	output_name[length] = '\0';
-	int scale = 1;
-	const char *reason = parse_range(command->text, 1, 4, &scale);
+	float scale = 1.0f;
+	const char *reason = parse_scale(command->text, &scale);
 	if (reason != nullptr) {
 		return reason;
 	}

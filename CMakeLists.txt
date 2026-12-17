@@ -39,7 +39,15 @@ add_custom_command(
   COMMAND ${CMAKE_COMMAND} -E make_directory ${ede_proto_dir}
   COMMAND ${WAYLAND_SCANNER} server-header ${ede_layer_xml} ${ede_proto_dir}/wlr-layer-shell-unstable-v1-protocol.h
   DEPENDS ${ede_layer_xml})
-add_custom_target(ede_protocols DEPENDS ${ede_proto_dir}/wlr-layer-shell-unstable-v1-protocol.h)
+# wlr-output-power-management: wlroots includes the generated header in its own, so we make it.
+set(ede_power_xml ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-output-power-management-unstable-v1.xml)
+add_custom_command(
+  OUTPUT ${ede_proto_dir}/wlr-output-power-management-unstable-v1-protocol.h
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${ede_proto_dir}
+  COMMAND ${WAYLAND_SCANNER} server-header ${ede_power_xml} ${ede_proto_dir}/wlr-output-power-management-unstable-v1-protocol.h
+  DEPENDS ${ede_power_xml})
+add_custom_target(ede_protocols DEPENDS ${ede_proto_dir}/wlr-layer-shell-unstable-v1-protocol.h
+  ${ede_proto_dir}/wlr-output-power-management-unstable-v1-protocol.h)
 
 # --- Section 5.1 of docs/08-compositor.md (ede repository): security measures ---
 
@@ -99,6 +107,8 @@ add_executable(ede-compositor
   src/workspace.c
   src/decor.c
   src/protocols.c
+  src/idle.c
+  src/lock.c
   src/input.c)
 add_dependencies(ede-compositor ede_protocols)
 target_include_directories(ede-compositor SYSTEM PRIVATE ${ede_proto_dir})
@@ -149,7 +159,26 @@ if(WAYLAND_CLIENT_FOUND AND ede_wayland_protocols)
     ${ede_proto_dir}/wlr-foreign-toplevel-management-unstable-v1-protocol-client.c
     ${ede_proto_dir}/ext-workspace-v1-client-protocol.h ${ede_proto_dir}/ext-workspace-v1-protocol-client.c
     ${ede_proto_dir}/primary-selection-unstable-v1-client-protocol.h
-    ${ede_proto_dir}/primary-selection-unstable-v1-protocol-client.c)
+    ${ede_proto_dir}/primary-selection-unstable-v1-protocol-client.c
+    ${ede_proto_dir}/ext-session-lock-v1-client-protocol.h ${ede_proto_dir}/ext-session-lock-v1-protocol-client.c
+    ${ede_proto_dir}/ext-idle-notify-v1-client-protocol.h ${ede_proto_dir}/ext-idle-notify-v1-protocol-client.c
+    ${ede_proto_dir}/fractional-scale-v1-client-protocol.h ${ede_proto_dir}/fractional-scale-v1-protocol-client.c
+    ${ede_proto_dir}/idle-inhibit-unstable-v1-client-protocol.h ${ede_proto_dir}/idle-inhibit-unstable-v1-protocol-client.c
+    ${ede_proto_dir}/wlr-output-power-management-unstable-v1-client-protocol.h
+    ${ede_proto_dir}/wlr-output-power-management-unstable-v1-protocol-client.c)
+  set(ede_session_xmls
+    ${ede_wayland_protocols}/staging/ext-session-lock/ext-session-lock-v1.xml
+    ${ede_wayland_protocols}/staging/ext-idle-notify/ext-idle-notify-v1.xml
+    ${ede_wayland_protocols}/staging/fractional-scale/fractional-scale-v1.xml
+    ${ede_wayland_protocols}/unstable/idle-inhibit/idle-inhibit-unstable-v1.xml
+    ${ede_power_xml})
+  set(ede_session_gen_cmds)
+  foreach(xml IN LISTS ede_session_xmls)
+    get_filename_component(xml_name ${xml} NAME_WE)
+    list(APPEND ede_session_gen_cmds
+      COMMAND ${WAYLAND_SCANNER} client-header ${xml} ${ede_proto_dir}/${xml_name}-client-protocol.h
+      COMMAND ${WAYLAND_SCANNER} private-code ${xml} ${ede_proto_dir}/${xml_name}-protocol-client.c)
+  endforeach()
   set(ede_primary_xml ${ede_wayland_protocols}/unstable/primary-selection/primary-selection-unstable-v1.xml)
   set(ede_decoration_xml ${ede_wayland_protocols}/unstable/xdg-decoration/xdg-decoration-unstable-v1.xml)
   set(ede_foreign_xml ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-foreign-toplevel-management-unstable-v1.xml)
@@ -168,8 +197,9 @@ if(WAYLAND_CLIENT_FOUND AND ede_wayland_protocols)
     COMMAND ${WAYLAND_SCANNER} private-code ${ede_workspace_xml} ${ede_proto_dir}/ext-workspace-v1-protocol-client.c
     COMMAND ${WAYLAND_SCANNER} client-header ${ede_primary_xml} ${ede_proto_dir}/primary-selection-unstable-v1-client-protocol.h
     COMMAND ${WAYLAND_SCANNER} private-code ${ede_primary_xml} ${ede_proto_dir}/primary-selection-unstable-v1-protocol-client.c
+    ${ede_session_gen_cmds}
     DEPENDS ${ede_layer_xml} ${ede_xdg_xml} ${ede_decoration_xml} ${ede_foreign_xml} ${ede_workspace_xml}
-      ${ede_primary_xml})
+      ${ede_primary_xml} ${ede_session_xmls})
   add_executable(layer-client tests/layer_client.c ${ede_client_gen})
   target_include_directories(layer-client PRIVATE ${ede_proto_dir})
   target_compile_options(layer-client PRIVATE -Wall -Wextra ${ede_sanitize})
