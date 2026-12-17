@@ -9,7 +9,7 @@ el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
 
 ## Depende de
 
-- ede-core (edelib y reglas CMake: find_package(ede-core 3.0))
+- ede-core (edelib y reglas CMake: find_package(ede-core 3.3))
 
 ## Compilar
 
