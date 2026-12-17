@@ -1,68 +1,67 @@
 # ede-desktop
 
-Escritorio: capa background de layer-shell con fondo, iconos de ~/Desktop y menú contextual; enlaces por defecto (desktop-links).
+Desktop: a layer-shell background layer with the wallpaper, the icons of ~/Desktop and a context menu; default links (desktop-links).
 
-Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
-Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
-`jreinaleon/ede`, carpeta `docs/`. Para trabajar en este componente basta con este fichero y
-el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
+repository, folder `docs/`. To work on this component this file and the code of this repo are
+enough; read `docs/` only if the task crosses components.
 
-## Depende de
+## Depends on
 
-- ede-core ≥ 3.1 (edelib y reglas CMake; `toplevel_raise()`)
+- ede-core ≥ 3.1 (edelib and CMake rules; `toplevel_raise()`)
 - ede-data
 - ede-fltk
 
-## Compilar
+## Build
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
 cmake --build build && cmake --install build
 ```
 
-Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede-work/install`, en el paquete `/opt/ede`).
+With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
-## Especificación
+## Specification
 
-- Configuración en `edelib::Db` (sin `.conf`, migrado 2026-12-16): claves `desktop.*` (`color`, `wallpaper_use`, `wallpaper`, `wallpaper_mode`) e `icons.*` (`label_*`, `one_click_exec`); los valores por defecto, con un fondo que existe, están en `ede-core/data/defaults.sql` (un fondo sin directorio es uno de los instalados en `wallpapers/`). Las posiciones de los iconos van a la base del usuario como `icons.pos.NOMBRE.x` / `.y`. Se relee la base entera al recibir el aviso de `ede-desktop-conf`. Probado en headless sobre `ede-compositor` (valor por defecto y valor del usuario); pendiente: arrastrar un icono y ver que se guarda.
-- Si el compositor cierra la capa (su salida desaparece) la vuelve a crear en otra salida, reintentando cada segundo.
-- SIGTERM: el manejador solo escribe en un self-pipe; el cierre se hace en el bucle principal.
-- Cuadros (Create/Edit launcher y selector de iconos) **no modales**: el escritorio sigue respondiendo con ellos abiertos. Un solo cuadro de lanzador a la vez: si está abierto, pedirlo otra vez (Create launcher o Edit) lo pone delante donde esté, con lo escrito, también si está minimizado, y al selector de iconos encima (`edelib::toplevel_raise`, por app_id y título). Los menús del escritorio y de los iconos se anclan a la capa del escritorio pasando su botón a `popup()`; sin él, FLTK los cuelga de la última ventana enfocada (un cuadro abierto) y se cierran solos. Solo los `DesktopIcon` son seleccionables (`dynamic_cast`), porque edelib añade un botón oculto al escritorio mientras hay un menú abierto.
-- **Selector de iconos** (`IconPicker.cpp`, sustituye a `edelib::icon_chooser`, que decodificaba los ~19 000 SVG de 64×64 de Papirus antes de mostrarse, en un bucle modal: congelaba el escritorio y dejaba las imágenes en la caché). Ahora solo se listan los nombres del tema; cada icono se decodifica al hacerse visible, desde un idle de 15 ms como máximo, escalado a 48 px, y se suelta la imagen grande. Categorías por el directorio (apps, places, devices, mimetypes…), búsqueda mientras se escribe, teclado (flechas, RePág/AvPág, Inicio/Fin, Intro) y doble clic; Browse con `Fl_File_Chooser` y callback (sin bucle anidado). Devuelve el nombre del tema o la ruta del fichero. Se crea la primera vez y se reutiliza.
-- Opciones de iconos: al recibir la configuración nueva (`ede-desktop-conf`) se vuelven a medir las etiquetas de todos los iconos, así que fuente, tamaño y ancho se aplican al momento. «Engage with just one click» (`one_click_exec`): un clic con el botón izquierdo abre el icono (no tras arrastrarlo ni con Mayús); sin la opción, doble clic.
-- **Renombrar en la etiqueta**, como en Cinnamon: un clic en la etiqueta del icono ya seleccionado (solo, y sin «un clic» para abrir) o F2 ponen en lugar de la etiqueta (que no se dibuja mientras tanto) un campo transparente de varias líneas, con su fuente, su ancho, sus colores y un borde de puntos (con fondo si las etiquetas lo tienen; `draw_rename_field()` redibuja lo de debajo en cada cambio), el nombre seleccionado y la altura justa, que crece al escribir; Intro o un clic fuera lo aplican, Escape lo cancela; un doble clic en la etiqueta abre el icono (el cambio de nombre espera 0,5 s). La etiqueta se dibuja fuera del widget del icono: un clic en ella cuenta como clic en el icono (`label_below_mouse()`). Necesita que labwc dé el teclado a la capa del escritorio al pulsar en ella (`on_demand`): 0.8.3 sí, 0.7.1 (nube) no.
-- Menú de un icono: Open, Edit (solo lanzadores), Rename... y Delete. Rename: un lanzador cambia su Name (del idioma actual) y conserva el fichero; una carpeta se renombra en disco (no si el nombre ya existe o lleva «/») y conserva su posición.
-- Create launcher: títulos «Create launcher» y «Edit launcher», como las entradas del menú; icono por defecto `application-x-executable` (el estándar de freedesktop, con Papirus un engranaje) y, si no está, `empty` del tema de EDE (un documento en blanco, que parecía «sin icono»); si no hay ninguno, el botón dice «Choose icon...» y se guarda igual. Tamaño fijo con `size_range(w, h, w, h)` e Intro en un campo confirma (OK es `Fl_Return_Button`).
+- Configuration in `edelib::Db` (no `.conf`, migrated 2026-12-16): keys `desktop.*` (`color`, `wallpaper_use`, `wallpaper`, `wallpaper_mode`) and `icons.*` (`label_*`, `one_click_exec`); the default values, with a wallpaper that exists, are in `ede-core/data/defaults.sql` (a wallpaper with no directory is one of those installed in `wallpapers/`). The icon positions go to the user database as `icons.pos.NAME.x` / `.y`. The whole database is read again when the notice from `ede-desktop-conf` arrives. Tested headless on `ede-compositor` (default value and user value); pending: drag an icon and see that it is saved.
+- If the compositor closes the layer (its output disappears) it creates it again on another output, retrying every second.
+- SIGTERM: the handler only writes to a self-pipe; the shutdown is done in the main loop.
+- Dialogs (Create/Edit launcher and icon chooser) are **non-modal**: the desktop keeps answering with them open. Only one launcher dialog at a time: if it is open, asking for it again (Create launcher or Edit) brings it to the front wherever it is, with what was typed, also if minimised, and the icon chooser on top (`edelib::toplevel_raise`, by app_id and title). The desktop and icon menus are anchored to the desktop layer by passing their button to `popup()`; without it FLTK hangs them from the last focused window (an open dialog) and they close by themselves. Only `DesktopIcon`s are selectable (`dynamic_cast`), because edelib adds a hidden button to the desktop while a menu is open.
+- **Icon chooser** (`IconPicker.cpp`, replaces `edelib::icon_chooser`, which decoded the ~19 000 64×64 SVG of Papirus before showing, in a modal loop: it froze the desktop and left the images in the cache). Now only the theme names are listed; each icon is decoded when it becomes visible, from an idle of 15 ms at most, scaled to 48 px, and the large image is dropped. Categories by directory (apps, places, devices, mimetypes…), search while typing, keyboard (arrows, PgUp/PgDn, Home/End, Enter) and double click; Browse with `Fl_File_Chooser` and a callback (no nested loop). It returns the theme name or the file path. It is created the first time and reused.
+- Icon options: when the new configuration arrives (`ede-desktop-conf`) the labels of all the icons are measured again, so font, size and width apply at once. "Engage with just one click" (`one_click_exec`): a left click opens the icon (not after dragging it or with Shift); without the option, double click.
+- **Rename in the label**, as in Cinnamon: a click on the label of the already selected icon (alone, and without "one click" to open) or F2 puts, in place of the label (not drawn meanwhile), a transparent multi-line field, with its font, width, colours and a dotted border (with background if the labels have it; `draw_rename_field()` redraws what is underneath at every change), the name selected and the exact height, which grows as you type; Enter or a click outside applies it, Escape cancels; a double click on the label opens the icon (the rename waits 0.5 s). The label is drawn outside the icon widget: a click on it counts as a click on the icon (`label_below_mouse()`). It needs the compositor to give the keyboard to the desktop layer when it is clicked (`on_demand`): `ede-compositor` does.
+- Icon menu: Open, Edit (launchers only), Rename... and Delete. Rename: a launcher changes its Name (of the current language) and keeps the file; a folder is renamed on disk (not if the name already exists or contains "/") and keeps its position.
+- Create launcher: titles "Create launcher" and "Edit launcher", like the menu entries; default icon `application-x-executable` (the freedesktop standard, a gear with Papirus) and, if it is missing, `empty` of the EDE theme (a blank document, which looked like "no icon"); if there is none, the button says "Choose icon..." and it is saved anyway. Fixed size with `size_range(w, h, w, h)` and Enter in a field confirms (OK is an `Fl_Return_Button`).
+- **Icons that do not overlap (8.1.7):** an icon takes its box and the label under it; `Desktop::place_free()` keeps the requested place if it is free and otherwise takes the nearest free cell of the grid (that of `arrange_icons()`). It applies to a new icon with no saved position and when dropping dragged icons. A saved position is respected as it is on loading. Tested headless on `ede-compositor` (8 new icons without overlapping; an icon dropped on another goes to the nearest free cell).
 
-- **Iconos que no se solapan (8.1.7):** un icono ocupa su caja y la etiqueta bajo ella; `Desktop::place_free()` conserva el sitio pedido si está libre y si no toma la celda libre de la rejilla (la de `arrange_icons()`) más cercana. Se aplica a un icono nuevo sin posición guardada y al soltar iconos arrastrados. Una posición guardada se respeta tal cual al cargar. Probado en headless sobre `ede-compositor` (8 iconos nuevos sin solaparse; un icono soltado sobre otro va a la celda libre más cercana).
+## Pending
 
-## Pendiente
+- Create launcher: touch-ups Jose asks for (icon button that does not look clickable, "Use startup notification" useless on Wayland, choosing an installed program as in Cinnamon). The "..." buttons of Execute and Working directory still use `fl_file_chooser`/`fl_dir_chooser` (nested modal loop: the desktop redraws but gets no clicks while they are open).
+- Maximise: solved by the own compositor (8.1.4), which respects `size_range(w, h, w, h)` (doc 06, point 2).
+- With a modal edelib dialog open (`ask`, `input`, `alert`: nested loop), SIGTERM does not close the desktop until the dialog is closed (the self-pipe is only served in the main loop).
+- Optional: move the chooser to edelib (replace `IconChooser`) if another component needs it.
+- fix_position(): do not cover the icons with the panel (panel area and label) and put them back in place when the area grows again.
+- Wallpaper on multi-monitor and HiDPI.
 
-- Create launcher: retoques que pida Jose (botón del icono que no parece pulsable, «Use startup notification» inútil en Wayland, elegir un programa instalado como en Cinnamon). Los botones «...» de Execute y Working directory siguen con `fl_file_chooser`/`fl_dir_chooser` (bucle modal anidado: el escritorio se redibuja pero no recibe clics mientras están abiertos).
-- Maximizar: `size_range(w, h, w, h)` no lo impide (doc 06, punto 2): labwc maximiza igual y xdg-shell obliga al cliente a aceptar el tamaño. Pendiente de la decisión de Jose y de labwc#1294.
-- Con un cuadro modal de edelib abierto (`ask`, `input`, `alert`: bucle anidado), SIGTERM no cierra el escritorio hasta que se cierra el cuadro (el self-pipe solo se atiende en el bucle principal).
-- Opcional: llevar el selector a edelib (sustituir `IconChooser`) si otro componente lo necesita.
-- fix_position(): no tapar los iconos con el panel (zona del panel y etiqueta) y devolverlos a su sitio cuando el área vuelve a crecer.
-- Fondo en multimonitor y HiDPI.
+## How to test
 
-## Cómo probar
+- Headless on `ede-compositor` (grim for screenshots; input with vinput, persistent virtual mouse and keyboard).
 
-- Nube: labwc headless, capturas con grim; entrada con vinput (ratón y teclado virtuales persistentes).
+## Tests in the VM
 
-## Pruebas en la VM
+- ⬜ (8.1.7) Icons that do not overlap: create several new launchers and drop an icon on another; it goes to the nearest free cell.
+- ✅ Wallpaper (image and colour), icons (double click, drag), context menu.
+- ✅ Create launcher: title, default gear, and asking for it again with the dialog open brings it to the front in its place, with what was typed and with focus (VM 2026-12-15).
+- ⬜ That the created launcher works.
+- ✅ Icon chooser (doc 06, point 4; VM 2026-12-15, with ASan/UBSan too): it opens in under half a second; search, categories, "All icons", keyboard, double click and Browse; the desktop menu and an icon's menu work with the dialog and the chooser open; with the dialog open, Create launcher or Edit bring it to the front where it is, with what was typed (also minimised).
+- ✅ Create folder with Enter (doc 06, point 5; VM 2026-12-15; fix in ede-core, `input()` with OK `Fl_Return_Button`).
+- ✅ Rename in the label (click on the label of the selected icon, F2; transparent field) and with Rename... (launcher and folder), one click, font, size and label width, no leftovers when deselecting (doc 06, points 8–10 and 17; VM 2026-12-15).
+- ⬜ Arrange icons, delete icons.
+- ⬜ Icon of the "Calculator" launcher: its icon and not the generic one.
 
-- ⬜ (8.1.7) Iconos que no se solapan: crear varios lanzadores nuevos y soltar un icono sobre otro; va a la celda libre más cercana.
-- ✅ Fondo (imagen y color), iconos (doble clic, arrastrar), menú contextual.
-- ✅ Create launcher: título, engranaje por defecto, y pedirlo otra vez con el cuadro abierto lo pone delante en su sitio, con lo escrito y con el foco (VM 2026-12-15).
-- ⬜ Que el lanzador creado funcione.
-- ✅ Selector de iconos (doc 06, punto 4; VM 2026-12-15; probado también en la nube, labwc 0.7.1 + Papirus, con ASan/UBSan): se abre en menos de medio segundo; búsqueda, categorías, «All icons», teclado, doble clic y Browse; el menú del escritorio y el de un icono funcionan con el cuadro y el selector abiertos; con el cuadro abierto, Create launcher o Edit lo ponen delante donde está, con lo escrito (también minimizado).
-- ✅ Create folder con Intro (doc 06, punto 5; VM 2026-12-15; arreglo en ede-core, `input()` con OK `Fl_Return_Button`).
-- ✅ Renombrar en la etiqueta (clic en la etiqueta del icono seleccionado, F2; campo transparente) y con Rename... (lanzador y carpeta), un clic, fuente, tamaño y ancho de etiqueta, sin restos al deseleccionar (doc 06, puntos 8–10 y 17; VM 2026-12-15).
-- ⬜ Arrange icons, borrar iconos.
-- ⬜ Icono del lanzador «Calculator»: su icono y no el genérico.
+## Rules
 
-## Normas
-
-- Comentarios del código y mensajes de commit en inglés.
-- Solo Wayland: nada de X11. Plataforma mínima: Debian 13.
-- Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+- Code comments and commit messages in English.
+- Wayland only: no X11. Platform: Debian sid.
+- If anything in this file (state, pending) changes, update it in the same commit.
