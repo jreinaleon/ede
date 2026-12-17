@@ -101,3 +101,36 @@ UT_FUNC(CompositorSystemKeyboardTest, "Test reading the keyboard of the system")
 	unlink(path.c_str());
 	rmdir(dir);
 }
+
+#include <edelib/Db.h>
+
+UT_FUNC(CompositorBindingTest, "Test saving and removing bindings without a compositor")
+{
+	char tmpl[] = "/tmp/edelib-bind-XXXXXX";
+	char *dir = mkdtemp(tmpl);
+	UT_VERIFY(dir != NULL);
+	edelib_setenv("XDG_CONFIG_HOME", dir, 1);
+	edelib_unsetenv("WAYLAND_DISPLAY");
+
+	UT_VERIFY( compositor_binding_set("Super+L", "exec", "ede-screen-lock") );
+	UT_VERIFY( compositor_binding_set("Super+L\nx", "exec", "") == false );
+	UT_VERIFY( compositor_binding_set("", "exec", "") == false );
+	UT_VERIFY( compositor_binding_set("Super+Q", "close-window") );
+
+	Db db;
+	UT_VERIFY( db.open("", Db::user_path()) );
+	bool found = false;
+	for(const Db::Binding &b : db.bindings())
+		if(b.combo == "Super+L" && b.action == "exec" && b.arg == "ede-screen-lock") found = true;
+	UT_VERIFY( found );
+	db.close();
+
+	UT_VERIFY( compositor_binding_remove("Super+Q") );
+	UT_VERIFY( db.open("", Db::user_path()) );
+	for(const Db::Binding &b : db.bindings())
+		UT_VERIFY( b.combo != "Super+Q" );
+	db.close();
+
+	std::string cmd = std::string("rm -rf ") + dir;
+	if(system(cmd.c_str()) != 0) { }
+}

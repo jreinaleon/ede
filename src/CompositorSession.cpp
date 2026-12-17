@@ -147,4 +147,32 @@ bool compositor_setting_set(std::string_view key, std::string_view value) {
 	return compositor_command("set " + std::string(key) + (value.empty() ? "" : " " + std::string(value)));
 }
 
+bool compositor_binding_set(std::string_view combo, std::string_view action, std::string_view arg) {
+	/* what a line of the IPC cannot carry is refused before anything is saved */
+	for(std::string_view t : {combo, action, arg})
+		for(unsigned char c : t)
+			if(c < 0x20 || c == 0x7f) return false;
+	if(combo.empty() || action.empty()) return false;
+
+	/* the compositor first: it knows the combos and the actions, so a bad one is not saved */
+	if(compositor_session() && !compositor_command("bind " + std::string(combo) + " " + std::string(action) +
+	   (arg.empty() ? "" : " " + std::string(arg))))
+		return false;
+
+	Db db;
+	return db.open_default(true) && db.bind(combo, action, arg);
+}
+
+bool compositor_binding_remove(std::string_view combo) {
+	for(unsigned char c : combo)
+		if(c < 0x20 || c == 0x7f) return false;
+	if(combo.empty()) return false;
+
+	Db db;
+	if(!db.open_default(true) || !db.unbind(combo)) return false;
+	db.close();
+
+	return !compositor_session() || compositor_command("unbind " + std::string(combo));
+}
+
 }

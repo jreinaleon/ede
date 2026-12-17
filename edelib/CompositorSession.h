@@ -90,5 +90,20 @@ EDELIB_API std::string compositor_setting(std::string_view key, std::string_view
  */
 EDELIB_API bool compositor_setting_set(std::string_view key, std::string_view value);
 
+/**
+ * \ingroup compositor
+ * Binds <i>combo</i> (such as "Super+L") to <i>action</i> with an optional argument: saves it in
+ * the user's database and sends <tt>bind</tt> to the running compositor. The compositor is the one
+ * that knows the combos and the actions; it refuses what it does not understand (false).
+ */
+EDELIB_API bool compositor_binding_set(std::string_view combo, std::string_view action, std::string_view arg = {});
+
+/**
+ * \ingroup compositor
+ * Removes the binding of <i>combo</i> (a binding of the package is hidden, not deleted), in the
+ * user's database and in the running compositor.
+ */
+EDELIB_API bool compositor_binding_remove(std::string_view combo);
+
 }
 #endif
