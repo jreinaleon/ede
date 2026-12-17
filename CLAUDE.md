@@ -1,49 +1,49 @@
 # ede-applet-start-menu
 
-Menú de inicio XDG (y el menú ede-applications.menu con sus .directory y la entrada xterm).
+XDG start menu (and the ede-applications.menu menu with its .directory files and the xterm entry).
 
-Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
-Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
-`jreinaleon/ede`, carpeta `docs/`. Para trabajar en este componente basta con este fichero y
-el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
+repository, folder `docs/`. To work on this component this file and the code of this repo are
+enough; read `docs/` only if the task crosses components.
 
-## Depende de
+## Depends on
 
-- ede-core (edelib y reglas CMake: find_package(ede-core 3.0))
-- ede-panel instalado, por su SDK (find_package(ede-panel-sdk 3.0))
+- ede-core (edelib and CMake rules: find_package(ede-core 3.0))
+- ede-panel installed, for its SDK (find_package(ede-panel-sdk 3.0))
 
-## Compilar
+## Build
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
 cmake --build build && cmake --install build
 ```
 
-Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede-work/install`, en el paquete `/opt/ede`).
+With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
-## Especificación
+## Specification
 
-- Lee $XDG_CONFIG_DIRS/menus/${XDG_MENU_PREFIX}applications.menu; respeta NoDisplay, Hidden, OnlyShowIn/NotShowIn, TryExec.
-- Super abre el menú (FL_SHORTCUT, con cualquier foco del panel). Se cierra al pulsar fuera (parche FLTK 0002).
-- Sin XDG_MENU_PREFIX=ede- el menú sale vacío.
+- Reads $XDG_CONFIG_DIRS/menus/${XDG_MENU_PREFIX}applications.menu; respects NoDisplay, Hidden, OnlyShowIn/NotShowIn, TryExec.
+- Super opens the menu (FL_SHORTCUT, with any panel focus; Super with any focus is still to do in the compositor, see `ede/docs/08-compositor.md`). It closes on a click outside (FLTK patch 0002). Since 8.1.7 its popup stays inside the free area and does not cover the panel.
+- Without XDG_MENU_PREFIX=ede- the menu is empty.
 
-## Pendiente
+## Pending
 
-- Idiomas mezclados (Name[es] o traducir, aparcado).
-- Iconos que faltan en el tema para algunas entradas.
-- Búsqueda (opcional).
+- Mixed languages (Name[es] or translate; parked).
+- Icons missing in the theme for some entries.
+- Search (optional).
 
-## Cómo probar
+## How to test
 
-- xdg_menu_dump_for_test_suite vuelca el menú sin interfaz.
+- xdg_menu_dump_for_test_suite dumps the menu with no interface.
 
-## Pruebas en la VM
+## Tests in the VM
 
-- ✅ Abre, submenús, se cierra al pulsar fuera, submenú Settings.
-- ⬜ Todas las entradas lanzan su programa.
+- ✅ Opens, submenus, closes on a click outside, Settings submenu.
+- ⬜ Every entry launches its program.
 
-## Normas
+## Rules
 
-- Comentarios del código y mensajes de commit en inglés.
-- Solo Wayland: nada de X11. Plataforma mínima: Debian 13.
-- Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+- Code comments and commit messages in English.
+- Wayland only: no X11. Platform: Debian sid.
+- If anything in this file (state, pending) changes, update it in the same commit.
