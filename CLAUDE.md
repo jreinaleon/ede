@@ -1,48 +1,48 @@
 # ede-applet-system-tray
 
-Bandeja StatusNotifierItem: watcher, host y menús dbusmenu.
+StatusNotifierItem tray: watcher, host and dbusmenu menus.
 
-Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
-Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
-`jreinaleon/ede`, carpeta `docs/`. Para trabajar en este componente basta con este fichero y
-el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
+repository, folder `docs/`. To work on this component this file and the code of this repo are
+enough; read `docs/` only if the task crosses components.
 
-## Depende de
+## Depends on
 
-- ede-core (edelib y reglas CMake: find_package(ede-core 3.0))
-- ede-panel instalado, por su SDK (find_package(ede-panel-sdk 3.0))
+- ede-core (edelib and CMake rules: find_package(ede-core 3.0))
+- ede-panel installed, for its SDK (find_package(ede-panel-sdk 3.0))
 
-## Compilar
+## Build
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
 cmake --build build && cmake --install build
 ```
 
-Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede-work/install`, en el paquete `/opt/ede`).
+With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
-## Especificación
+## Specification
 
-- Watcher org.kde.StatusNotifierWatcher (o host si ya hay otro); icono de IconName o IconPixmap; Passive oculto.
-- Clic izquierdo Activate, central SecondaryActivate, derecho menú com.canonical.dbusmenu o ContextMenu.
+- Watcher org.kde.StatusNotifierWatcher (or host if there is already one); icon from IconName or IconPixmap; Passive hidden.
+- Left click Activate, middle SecondaryActivate, right click the com.canonical.dbusmenu menu or ContextMenu.
 
-## Pendiente
+## Pending
 
-- IconThemePath con SVG; AttentionIconName.
-- Rueda → Scroll.
-- LayoutUpdated con el menú abierto.
+- IconThemePath with SVG; AttentionIconName.
+- Wheel → Scroll.
+- LayoutUpdated with the menu open.
 
-## Cómo probar
+## How to test
 
-- Elemento simulado (tests/sni-item.py) en un bus de sesión privado.
+- Simulated item (tests/sni-item.py) on a private session bus.
 
-## Pruebas en la VM
+## Tests in the VM
 
-- ⬜ nm-applet --indicator u otro real: icono, menú y clic.
-- ⬜ Vacía no ocupa sitio.
+- ⬜ nm-applet --indicator or another real one: icon, menu and click.
+- ⬜ Empty, it takes no room.
 
-## Normas
+## Rules
 
-- Comentarios del código y mensajes de commit en inglés.
-- Solo Wayland: nada de X11. Plataforma mínima: Debian 13.
-- Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+- Code comments and commit messages in English.
+- Wayland only: no X11. Platform: Debian sid.
+- If anything in this file (state, pending) changes, update it in the same commit.
