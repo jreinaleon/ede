@@ -167,7 +167,7 @@ int main(int argc, char **argv) {
 	 *
 	 * TODO: this hack needs appropriate solution in edelib.
 	 */
-	EdelibWindow *win = new EdelibWindow(-100, -100, 0, 0);
+	EdelibWindow *win = new EdelibWindow(-100, -100, 1, 1);
 	win->show();
 	Fl::wait(0.2);
 	win->hide();

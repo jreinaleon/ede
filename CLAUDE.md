@@ -22,7 +22,7 @@ Con `$PREFIX` donde están instalados FLTK parcheada y ede-core (en la VM `~/ede
 
 ## Pruebas en la VM
 
-- ⬜ ede-dialog desde un script.
+- ⬜ ede-dialog desde un script (`ede-dialog --error "texto"` debe mostrar el aviso; con la ventana de 0x0 de antes se cerraba con SIGSEGV y dejaba un `core`, 2026-12-17).
 
 ## Normas
 
