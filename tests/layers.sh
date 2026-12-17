@@ -52,6 +52,15 @@ grep -q "popup HEADLESS-2 10 30 100x40" "$dir/panel.log" || fail "popup in the w
 grep -q "output HEADLESS-2 usable area 0,30 1280x690" "$dir/log" || fail "the usable area does not leave the panel out"
 grep -q "output HEADLESS-1 usable area 1280,30 1280x690" "$dir/log" || fail "second output: wrong usable area"
 
+# A size of 0 asked for an axis that is not anchored to both edges is a protocol error: the
+# client is disconnected and nobody gets the whole output (a panel as tall as the screen
+# after a console switch: FLTK asked for 0x0 while it had no screen). A size of 0 along an
+# axis anchored to both edges is fine and is checked above (the bar is 1280 wide).
+"$panel" --anchor bottom --height 0 --exclusive 0 >"$dir/zero.log" 2>&1 || true
+grep -q "size 0x0 with anchor 14 is invalid" "$dir/log" || fail "the invalid size was not reported"
+kill -0 "$pid" 2>/dev/null || fail "the compositor did not survive an invalid layer surface"
+grep -q "^configured" "$dir/zero.log" && fail "the invalid surface was configured"
+
 # What is on screen: red bar, green popup, black below.
 sleep 0.5
 grim -o HEADLESS-2 -t ppm "$dir/one.ppm" || fail "grim"

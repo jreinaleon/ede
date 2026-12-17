@@ -166,6 +166,20 @@ static void layer_commit(struct wl_listener *listener, void *)
 {
 	struct layer *layer = wl_container_of(listener, layer, commit);
 	struct wlr_layer_surface_v1 *layer_surface = layer->layer_surface;
+	// The protocol allows a size of 0 only along an axis anchored to both edges (the
+	// compositor then chooses it). wlroots does not check it, and a client that asks for
+	// height 0 anchored to one edge would get the whole output (a panel as tall as the screen).
+	const struct wlr_layer_surface_v1_state *asked = &layer_surface->pending;
+	const uint32_t both_horizontal = ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT | ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT;
+	const uint32_t both_vertical = ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM;
+	if ((asked->desired_width == 0 && (asked->anchor & both_horizontal) != both_horizontal) ||
+	    (asked->desired_height == 0 && (asked->anchor & both_vertical) != both_vertical)) {
+		wlr_log(WLR_ERROR, "layer surface '%s': size %ux%u with anchor %u is invalid; client disconnected",
+			layer_surface->namespace, asked->desired_width, asked->desired_height, asked->anchor);
+		wl_resource_post_error(layer_surface->resource, ZWLR_LAYER_SURFACE_V1_ERROR_INVALID_SIZE,
+			"a size of 0 needs the surface anchored to both opposite edges");
+		return;
+	}
 	if (!layer_surface->initialized) {
 		return;
 	}
