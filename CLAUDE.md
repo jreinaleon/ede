@@ -1,47 +1,47 @@
 # ede-core
 
-edelib, la biblioteca común de EDE Desktop 3.0 (núcleo, GUI y D-Bus), como librerías compartidas (`libedelib`, `libedelib_gui`, `libedelib_dbus`, SONAME 3), y el paquete CMake `ede-core` con las reglas comunes de todos los repos de componentes.
+edelib, the common library of EDE Desktop 3.0 (core, GUI and D-Bus), as shared libraries (`libedelib`, `libedelib_gui`, `libedelib_dbus`, SONAME 3), and the CMake package `ede-core` with the rules shared by all the component repositories.
 
-Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo `jreinaleon/ede`, carpeta `docs/`. Para trabajar aquí basta con este fichero y el código; consulta `docs/` solo si la tarea cruza componentes. Un cambio de API obliga a recompilar los que dependen: anotarlo en el commit y subir la versión.
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede` repository, folder `docs/`. To work here this file and the code are enough; read `docs/` only if the task crosses components. An API change forces the dependants to be rebuilt: say so in the commit and raise the version.
 
-## Depende de
-- FLTK 1.4 parcheada (`ede-fltk`) para `edelib_gui`; PCRE2, SQLite ≥ 3.37 (`Db.h`; tablas STRICT), pugixml (parte de la API: `Xml.h`), libsystemd (sd-bus) para `edelib_dbus`; wayland-client y wayland-scanner para `edelib_gui` (`single_instance()`).
+## Depends on
+- Patched FLTK 1.4 (`ede-fltk`) for `edelib_gui`; PCRE2, SQLite ≥ 3.37 (`Db.h`; STRICT tables), pugixml (part of the API: `Xml.h`), libsystemd (sd-bus) for `edelib_dbus`; wayland-client and wayland-scanner for `edelib_gui` (`single_instance()`).
 
-## Compilar y probar
+## Build and test
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
 cmake --build build && ctest --test-dir build --output-on-failure && cmake --install build
 ```
-Suite en Release **y** con ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 errores, 0 fugas. El test `EdbusRoundTrip` necesita `dbus-daemon` (se salta sin él).
+The suite in Release **and** with ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 errors, 0 leaks. The `EdbusRoundTrip` test needs `dbus-daemon` (it is skipped without it).
 
-## Paquete CMake ede-core (`cmake/ede-coreConfig.cmake.in`, `cmake/EdeCore.cmake`)
-- `find_package(ede-core 3.0)` da `ede::edelib`, `ede::edelib_gui`, `ede::edelib_dbus` (si hay sd-bus), `ede::fltk`, `ede::fltk_bare` (desde `fltk-config`, primero en el prefijo de ede-core).
-- Directorios `EDE_*_DIR`, RPATH por defecto al `lib` de ede-core, un `config.h` mínimo (`PACKAGE_VERSION`, `PREFIX`…).
-- Funciones: `ede_program()`, `ede_translation_strings()`, `ede_manual()` (asciidoc del sistema), `ede_wayland_protocol()`, `ede_require_layer_shell()`.
+## CMake package ede-core (`cmake/ede-coreConfig.cmake.in`, `cmake/EdeCore.cmake`)
+- `find_package(ede-core 3.3)` gives `ede::edelib`, `ede::edelib_gui`, `ede::edelib_dbus` (if sd-bus is there), `ede::fltk`, `ede::fltk_bare` (from `fltk-config`, first in the ede-core prefix). The version a component asks for is the one it really needs: 3.1 for `SingleInstance.h`, 3.3 for `CompositorSession.h`.
+- `EDE_*_DIR` directories, default RPATH to the `lib` of ede-core, a minimal `config.h` (`PACKAGE_VERSION`, `PREFIX`…).
+- Functions: `ede_program()`, `ede_translation_strings()`, `ede_manual()` (system asciidoc), `ede_wayland_protocol()`, `ede_require_layer_shell()`.
 
-## Especificación
-- **Db** (`Db.h`, 8.1.2 del compositor; plan en `ede/docs/08-compositor.md`, secciones 3 y 12): la configuración en SQLite, único código de EDE que habla con SQLite. Ve juntas la base del paquete (solo lectura, `PREFIX/share/ede/ede.db`, hecha al compilar con `ede-db-build` desde `data/schema.sql` y `data/defaults.sql`) y la del usuario (`~/.config/ede/ede.db`, solo lo que cambia y manda sobre el paquete; se crea con su directorio en la primera apertura con escritura). `get`/`get_long`/`list`, `set`/`unset`, `bindings`/`bind`/`unbind` (quitar un atajo del paquete guarda una fila con acción vacía). Sin importar `.conf`, sin `Config`. Claves de `defaults.sql` además de `keyboard.*`: `desktop.*`, `icons.*` y `panel.*` (8.1.3, usadas por `ede-desktop`, `ede-desktop-conf` y `ede-panel`). Consultas siempre con parámetros; modo defensivo, sin disparadores. El esquema (`data/schema.sql`, `PRAGMA user_version`) se incrusta en la biblioteca al configurar. Tests aparte, sin FLTK: `run_db_tests` (`ctest -R edelib-db`). **Aplicador** `ede-compositor-apply [--package F] [--user F]`: lee `Db`, manda al compositor por su socket (`$XDG_RUNTIME_DIR/ede-compositor-$WAYLAND_DISPLAY.sock`) los `keyboard.*` como `set` y los atajos como `bind`, y termina con `ready` (también si la base no se puede leer, para que el compositor no espere); salida 0 todo aplicado, 1 algo rechazado, 2 sin conexión. Lo lanza el compositor (`--applier`); la prueba de extremo a extremo está en `ede-compositor/tests/applier.sh` (`EDE_CORE_TOOLS` = `build/tools` de aquí).
-- **Núcleo**: Config (claves exactas; leer nunca modifica; se retirará cuando el último programa esté migrado a `Db`), Resource (XDG), Run (`run_sync`/`run_async` sin límite de longitud, comillas como un shell mínimo, sin expansiones), File, DesktopFile, MimeType (xdgmime), Regex (PCRE2), DateTime, Xml (pugixml; acepta la cabecera antigua `<? xml`), LabwcSession (entorno de labwc, SIGHUP a `LABWC_PID`), **CompositorSession** (3.3, 8.1.7: `compositor_session()`, `compositor_command()` por el socket del compositor, `compositor_setting()`/`compositor_setting_set()` (base de datos de usuario + `set` al compositor; para `keyboard.layout/variant/options` sin valor se usa el teclado del sistema, `/etc/default/keyboard`), `compositor_binding_set()`/`_remove()`; `ede-compositor-apply` también manda `pointer.*`, `touchpad.*` y `cursor.*`, y no hay distribución por defecto en `defaults.sql`), IconTheme según la especificación (PNG, SVG, XPM; tema elegido → padres → edeneu → hicolor; por defecto Papirus).
-- **GUI**: `edelib::Window` (lee `ede-settings.conf`; `foreign_callback_call("ede-settings")` lo recarga), `EDE_APPLICATION` (app_id = nombre del programa), IconLoader, menús sobre los de FLTK, MessageBox, ForeignCallback (sockets Unix abstractos), selectores de fuente e icono. Solo Wayland. MessageBox: tamaño fijo (`size_range(w, h, w, h)`); en `input()` y `password()` el OK es `Fl_Return_Button` (Intro en el campo confirma).
-- **Instancia única** (`SingleInstance.h`, desde 3.1): `single_instance(name, argc, argv)` al principio de `main()`. El primero reserva un socket Unix abstracto (`edelib-single-instance/<uid>/<name>`, lo libera el kernel al salir, también si se cae) y lo atiende desde el bucle de FLTK. Un segundo arranque le manda sus argumentos (`single_instance_callback()`), pide a labwc que ponga delante la ventana con ese app_id (wlr-foreign-toplevel-management, con conexión Wayland propia: la restaura si está minimizada y la activa) y devuelve false para salir. `toplevel_raise(app_id, title)` pone delante una ventana concreta con el mismo protocolo (FLTK 1.4 no tiene xdg-activation). Si el socket falla, devuelve true (mejor dos ventanas que ninguna). Usada por `ede-desktop-conf` y `ede-keyboard-conf`.
-- **D-Bus (Edbus sobre sd-bus)**: cada `EdbusConnection` con su conexión privada; filtro único y `AddMatch`; integración con `Fl::add_fd`; arrays de tipos básicos conservan su tipo; una conexión no sirve en el hijo de un `fork()`; nada bloqueante en un callback.
+## Specification
+- **Db** (`Db.h`, 8.1.2 of the compositor; plan in `ede/docs/08-compositor.md`, sections 3 and 12): the configuration in SQLite, the only EDE code that talks to SQLite. It sees together the package database (read-only, `PREFIX/share/ede/ede.db`, built at compile time with `ede-db-build` from `data/schema.sql` and `data/defaults.sql`) and the user's (`~/.config/ede/ede.db`, only what changes, and it overrides the package; created with its directory on the first open with write access). `get`/`get_long`/`list`, `set`/`unset`, `bindings`/`bind`/`unbind` (removing a package shortcut stores a row with an empty action). No `.conf` import, no `Config`. Keys of `defaults.sql` besides `keyboard.*`: `desktop.*`, `icons.*` and `panel.*` (8.1.3, used by `ede-desktop`, `ede-desktop-conf` and `ede-panel`). Queries always with parameters; defensive mode, no triggers. The schema (`data/schema.sql`, `PRAGMA user_version`) is embedded in the library at configure time. Separate tests, without FLTK: `run_db_tests` (`ctest -R edelib-db`). **Applier** `ede-compositor-apply [--package F] [--user F]`: reads `Db`, sends the compositor through its socket (`$XDG_RUNTIME_DIR/ede-compositor-$WAYLAND_DISPLAY.sock`) the `keyboard.*` as `set` and the shortcuts as `bind`, and ends with `ready` (also if the database cannot be read, so that the compositor does not wait); exit 0 all applied, 1 something rejected, 2 no connection. The compositor starts it (`--applier`); the end-to-end test is `ede-compositor/tests/applier.sh` (`EDE_CORE_TOOLS` = `build/tools` here).
+- **Core**: Config (exact keys; reading never modifies; to be removed when the last program is migrated to `Db`), Resource (XDG), Run (`run_sync`/`run_async` with no length limit, quotes like a minimal shell, no expansions), File, DesktopFile, MimeType (xdgmime), Regex (PCRE2), DateTime, Xml (pugixml; accepts the old `<? xml` header), LabwcSession (labwc environment, SIGHUP to `LABWC_PID`; **frozen** with the labwc session), **CompositorSession** (3.3, 8.1.7: `compositor_session()`, `compositor_command()` through the compositor socket, `compositor_setting()`/`compositor_setting_set()` (user database + `set` to the compositor; for `keyboard.layout/variant/options` with no value the system keyboard is used, `/etc/default/keyboard`), `compositor_binding_set()`/`_remove()`; `ede-compositor-apply` also sends `pointer.*`, `touchpad.*` and `cursor.*`, and `defaults.sql` has no default layout), IconTheme per the specification (PNG, SVG, XPM; chosen theme → parents → edeneu → hicolor; Papirus by default).
+- **GUI**: `edelib::Window` (reads `ede-settings.conf`; `foreign_callback_call("ede-settings")` reloads it), `EDE_APPLICATION` (app_id = program name), IconLoader, menus on top of FLTK's, MessageBox, ForeignCallback (abstract Unix sockets), font and icon choosers. Wayland only. MessageBox: fixed size (`size_range(w, h, w, h)`); in `input()` and `password()` the OK is an `Fl_Return_Button` (Enter in the field confirms).
+- **Single instance** (`SingleInstance.h`, since 3.1): `single_instance(name, argc, argv)` at the start of `main()`. The first one reserves an abstract Unix socket (`edelib-single-instance/<uid>/<name>`, released by the kernel on exit, also on a crash) and serves it from the FLTK loop. A second start sends it its arguments (`single_instance_callback()`), asks the compositor to bring the window with that app_id to the front (wlr-foreign-toplevel-management, with its own Wayland connection: it restores it if minimised and activates it) and returns false so that it exits. `toplevel_raise(app_id, title)` raises a given window with the same protocol (FLTK 1.4 has no xdg-activation). If the socket fails it returns true (better two windows than none). Used by `ede-desktop-conf` and `ede-keyboard-conf`.
+- **D-Bus (Edbus on sd-bus)**: each `EdbusConnection` with its own private connection; a single filter and `AddMatch`; integration with `Fl::add_fd`; arrays of basic types keep their type; a connection is not usable in the child of a `fork()`; nothing blocking in a callback.
 
-## Pendiente
-- `icon_chooser()` decodifica todos los iconos del tamaño antes de mostrarse, en un bucle modal (con Papirus, ~19 000 SVG: minutos). `ede-desktop` ya no lo usa (tiene su `IconPicker`); retirarlo o reescribirlo igual si nadie más lo necesita.
-- Instancia única en el resto de cuadros y programas de configuración (doc 06, punto 1).
-- Maximizar: `size_range(w, h, w, h)` no lo impide en labwc (ver `ede/docs/06-problemas-vm.md`, punto 2).
-- Punto 5 del plan de dependencias, poco a poco: File/Directory/FileTest/TempFile → `std::filesystem`; DateTime → `std::chrono`; Debug/StrUtil/Functional/Missing → estándar; DirWatch solo inotify.
+## Pending
+- `icon_chooser()` decodes all the icons of the size before it is shown, in a modal loop (with Papirus, ~19 000 SVG: minutes). `ede-desktop` no longer uses it (it has its own `IconPicker`); remove it or rewrite it the same way if nobody else needs it.
+- Single instance in the rest of the dialogs and configuration programs (doc 06, point 1).
+- Point 5 of the dependency plan, little by little: File/Directory/FileTest/TempFile → `std::filesystem`; DateTime → `std::chrono`; Debug/StrUtil/Functional/Missing → standard; DirWatch only inotify.
 - 4.3 (RAII): DesktopFile, MimeType, DirWatch, TempFile, `EdbusData`, `MenuItem.cpp`.
-- Iconos: nombres estándar freedesktop, iconos propios también en hicolor, caché `icon-theme.cache`.
-- `realloc` sin comprobar en `Missing.c` (scandir).
-- Menú XDG: partes sin implementar (Merge*, Move, LegacyDir…).
-- Arrays y diccionarios vacíos de tipos compuestos en Edbus.
-- HiDPI: escala de FLTK y tamaños de iconos.
-- Referencias a equinox-project.org en `doc/Mainpage.dox` (decisión sobre upstream).
+- Icons: standard freedesktop names, own icons in hicolor too, `icon-theme.cache`.
+- Unchecked `realloc` in `Missing.c` (scandir).
+- XDG menu: parts not implemented (Merge*, Move, LegacyDir…).
+- Empty arrays and dictionaries of compound types in Edbus.
+- HiDPI: FLTK scale and icon sizes.
+- References to equinox-project.org in `doc/Mainpage.dox` (decision on upstream pending, 2026-12-17).
+- Maximise: solved by the own compositor (8.1.4); `size_range(w, h, w, h)` is respected there.
 
-## Pruebas en la VM
-- ⬜ Servicios reales por D-Bus: UPower (batería), logind (salir, apagar), timedated (ede-timedate).
+## Tests in the VM
+- ⬜ Real services over D-Bus: UPower (battery), logind (log out, shut down), timedated (ede-timedate).
 
-## Normas
-- Comentarios del código y mensajes de commit en inglés. Solo Wayland. Plataforma mínima Debian 13.
-- Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+## Rules
+- Code comments and commit messages in English. Wayland only. Platform: Debian sid.
+- If anything in this file (state, pending) changes, update it in the same commit.

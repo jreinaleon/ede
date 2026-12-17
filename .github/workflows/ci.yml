@@ -1,4 +1,4 @@
-# Build edelib and run its test suite on Debian 13 (the distribution of the development VM),
+# Build edelib and run its test suite on Debian sid (the distribution of the development VM),
 # once normally and once with AddressSanitizer and UndefinedBehaviorSanitizer (plan point 9.2).
 name: CI
 
@@ -11,7 +11,7 @@ jobs:
   build:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
-    container: debian:trixie
+    container: debian:sid
     strategy:
       fail-fast: false
       matrix:
