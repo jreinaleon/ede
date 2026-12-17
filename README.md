@@ -1,9 +1,10 @@
 # FLTK patches
 
-EDE needs features that FLTK 1.4 does not have yet. `tools/build-ede.sh` clones
+EDE needs features that FLTK 1.4 does not have yet. `build-fltk.sh` (in this
+repository; `tools/build-all.sh` of the `ede` repository calls it) clones
 FLTK (`FLTK_TAG`, default `release-1.4.3`), applies these patches in order with
-`git am`, builds it for Wayland only (`tools/build-fltk.sh`) and installs it in the
-EDE prefix. EDE does not build with an unpatched FLTK.
+`git am`, builds it for Wayland only and installs it in the EDE prefix.
+EDE does not build with an unpatched FLTK.
 
 | Patch | Why |
 |---|---|

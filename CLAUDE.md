@@ -1,39 +1,39 @@
 # ede-fltk
 
-FLTK 1.4.3 solo Wayland con los parches de EDE (layer-shell, cierre de menús de capas, tooltips sin entrada, seat sin wl_seat, coordenadas de los clics) y el script que la compila.
+FLTK 1.4.3, Wayland only, with the EDE patches (layer-shell, closing of layer menus, tooltips without input, seat without wl_seat, click coordinates, screens that are removed) and the script that builds it.
 
-Componente de EDE Desktop 3.0 (Wayland nativo sobre labwc, FLTK 1.4 parcheada, C++23).
-Las normas comunes (directrices, lista de repositorios, orden de pruebas) están en el repo
-`jreinaleon/ede`, carpeta `docs/`. Para trabajar en este componente basta con este fichero y
-el código de este repo; consulta `docs/` solo si la tarea cruza componentes.
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
+repository, folder `docs/`. To work on this component this file and the code of this repo are
+enough; read `docs/` only if the task crosses components.
 
-## Compilar
+## Build
 
 ```sh
 ./build-fltk.sh BUILD_DIR PREFIX && cmake --install BUILD_DIR/fltk
 ```
 
-## Especificación
+## Specification
 
-- build-fltk.sh BUILD_DIR PREFIX: clona release-$FLTK_TAG, aplica patches/*.patch con git am y compila (Wayland, sin X11 ni OpenGL, librerías compartidas).
-- Estado en upstream y ramas del fork jreinaleon/fltk en README.md («Upstream status»).
-- Lo que falle en un parche se corrige aquí y en la rama del fork con commits nuevos, sin reescribir wayland-layer-shell (enviada a FLTK).
+- build-fltk.sh BUILD_DIR PREFIX: clones release-$FLTK_TAG, applies patches/*.patch with git am and builds (Wayland, no X11 or OpenGL, shared libraries).
+- The patches are 0001 to 0006 (layer-shell windows; closing the menus of layer surfaces; tooltips without pointer input; seat without wl_seat; button coordinates; windows kept when a screen is removed). Their meaning and their status upstream, and the branches of the fork jreinaleon/fltk, are in README.md ("Upstream status").
+- 0006 (the compositor removes an output, for example on a console switch with wlroots 0.19 or later) is needed by the own compositor: without it every FLTK program exits when its screen goes away.
+- A fault in a patch is fixed here and in the fork branch with new commits, without rewriting wayland-layer-shell (sent to FLTK).
 
-## Pendiente
+## Pending
 
-- Proponer 0003 (tooltips) y 0004 (seat sin wl_seat) a FLTK; 0001/0002 esperan revisión (no abrir PR hasta que lo pidan).
-- Subir FLTK_TAG a 1.4.5 y comprobar si trae la protección de wl_keyboard_modifiers sin mapa de teclas (master la tiene).
-- Posible fl_wl_layer_set_anchor() para plegar el panel sin depender del ancho de la salida.
-- 1 px perdido con zoom de FLTK no entero (ceil); se podría recortar con wp_viewporter.
+- Propose 0003 (tooltips) and 0004 (seat without wl_seat) to FLTK; 0001/0002 wait for review (do not open a PR until they ask); 0006 is drafted in `upstream/output-removal-branch-1.4.md`, to send after the real-screen test.
+- Raise FLTK_TAG to 1.4.5 and check whether it brings the protection of wl_keyboard_modifiers without a keymap (master has it).
+- Possible fl_wl_layer_set_anchor() to fold the panel without depending on the output width.
+- 1 px lost with a non-integer FLTK zoom (ceil); it could be cropped with wp_viewporter.
 
-## Cómo probar
+## How to test
 
-- Programa `test/wayland_layer_shell` de la rama `wayland-layer-shell` del fork: probado en la VM (labwc 0.8.3) el 2026-12-11; la prueba 8 (menú del fondo que se abría en su posición anterior tras cerrarlo con un clic fuera) dio lugar al 0005. Pendiente: repetirla en la VM con el 0005.
+- Program `test/wayland_layer_shell` of the `wayland-layer-shell` branch of the fork: tested in the VM on 2026-12-11; its test 8 (a background menu that opened at its old position after being closed with a click outside) led to 0005. Pending: repeat it in the VM with 0005.
+- Full verification of 2026-12-10 in `docs/04-fltk-patch-verification.md` of the ede repository (scaling, ASan, layer cycles, weston, closed, menus).
 
-- Verificación completa del 2026-12-10 en docs/04-verificacion-parches-fltk.md del repo ede (escalado, ASan, ciclos de capa, weston, closed, menús).
+## Rules
 
-## Normas
-
-- Comentarios del código y mensajes de commit en inglés.
-- Solo Wayland: nada de X11. Plataforma mínima: Debian 13.
-- Si se cambia algo de este fichero (estado, pendientes), actualizarlo en el mismo commit.
+- Code comments and commit messages in English.
+- Wayland only: no X11. Platform: Debian sid.
+- If anything in this file (state, pending) changes, update it in the same commit.
