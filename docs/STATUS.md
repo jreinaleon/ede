@@ -4,7 +4,7 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 ## RESTART POINT (2026-12-17)
 
-**Where we are:** the own compositor (`ede-compositor`, plan in [`08-compositor.md`](08-compositor.md), section 8.1) runs the EDE desktop and panel on the real screen of the VM `ede-sid`. Phases 8.1.0 to 8.1.4 are merged into `main` on GitHub. Phase 8.1.4 (window management, decisions in section 14 of `08-compositor.md`) is **only partly tested on the real screen**; Jose found two faults on 2026-12-17 and fixes are waiting for his test. Do not start 8.1.5 until Jose says 8.1.4 is accepted.
+**Where we are:** the own compositor (`ede-compositor`, plan in [`08-compositor.md`](08-compositor.md), section 8.1) runs the EDE desktop and panel on the real screen of the VM `ede-sid`. Phases 8.1.0 to 8.1.4 are merged into `main` on GitHub. Phase 8.1.4 (window management, decisions in section 14 of `08-compositor.md`) was **tested on the real screen and accepted by Jose on 2026-12-17** ("everything is fine"), with the known problems listed below, none of them in the compositor. **The next step is 8.1.5.** Before it, Jose merges the branches of the table of open branches (the fixes of faults 1 and 3 passed his test).
 
 ### State of each phase
 
@@ -14,7 +14,7 @@ Updated at the end of each session. There is **one** restart point, the next sec
 | 8.1.1 | windows, focus, move, console switch, exit | yes | tested 2026-12-16 (Alt+drag cannot be tested on this host) |
 | 8.1.2 | IPC, `Db`, applier, `ready` | yes | tested 2026-12-16 |
 | 8.1.3 | outputs, scale, layer-shell; panel and desktop on `Db` | yes (the three `Db` migrations were pushed on 2026-12-17) | tested 2026-12-16: desktop, panel, menus, layer keyboard, icon drag, dialogs save to `Db` |
-| 8.1.4 | server-side frames, maximize, full screen, minimize, placement | yes | **partly**: frames draw with the system font; two faults found (below); resize, maximize, fixed-size and dialog windows, console switch with windows still to be reported |
+| 8.1.4 | server-side frames, maximize, full screen, minimize, placement | yes | tested and accepted 2026-12-17: frames, move, resize, maximize, minimize, fixed-size and dialog windows, console switch with windows open (with the fixes below); known problems below |
 | 8.1.5 | workspaces, foreign-toplevel, ext-workspace, Super+Tab | not started | — |
 
 **Note:** the `claude/db-migration` branches of `ede-panel`, `ede-desktop` and `ede-desktop-conf` were merged into the local `main` of the VM clones and pushed by Jose on 2026-12-17 (GitHub `main`: `ede-panel` 543091a, `ede-desktop` 9cb29ad, `ede-desktop-conf` 7445080).
@@ -31,6 +31,14 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 Also recorded in [`06-problemas-vm.md`](06-problemas-vm.md) (merged into `main`): point 17, the keyboard flag and layout are US although the system is Spanish (the default `keyboard.layout` in `ede-core/data/defaults.sql` is `us` and nothing reads the system configuration); point 18, the panel fault above. Not recorded anywhere else: the desktop icons overlap when a new one is put on an occupied cell (`ede-desktop`, to fix).
 
+### Known problems (2026-12-17; none is a fault of the compositor as far as we know)
+
+- **A blue line below a window while it is moved or resized, in `ede-sid` only.** It is the bottom border of the frame seen at a stale place. It is not in `grim` captures nor in the screenshots of the VM, it disappears after a console switch (full repaint), and `WLR_SCENE_DEBUG_DAMAGE=rerender` (repaint everything each frame) made it appear *more*. Everything points to the VM display (VMSVGA/vmwgfx with pixman, no 3D), not to the scene. Not reproducible in headless. Option to try: another graphics controller in VirtualBox; reopen only if it shows up on a real machine.
+- **A white box with a dotted border that stays on the desktop after maximizing** (once, with the desktop menu open): it looks like the rubber-band selection of `ede-desktop` left behind (the release went to another surface). Jose could not reproduce it. Look at `ede-desktop` if it comes back.
+- **`bash` in `foot` repeats its prompt many times while a border is dragged for a while.** `foot` signals the shell for every row or column the window crosses and `bash` redraws the prompt each time. The compositor asks a size for every pointer motion; asking only after the client committed the previous one (branch `claude/resize-throttle` of `ede-compositor`, local, not pushed) made it **worse** (probably `foot` delays the reflow while configures arrive quickly), so it was dropped. `resize-delay-ms` in `foot.ini` lengthens that delay. Leave it.
+- **Window shifted and smaller after F11 in foot and back:** never reproduced; the `--debug` log of `claude/8.1.4-debug` stays ready. Jose's later tests (F11 with `fullscreen=F11` in `foot.ini`) came back right.
+- Not part of 8.1.4: desktop icons overlap (`ede-desktop`), keyboard flag US (`06`, point 17), start menu covers its button (pending popup item).
+
 ### Open branches (none merged; Jose merges with `--ff-only` after testing)
 
 | Repo | Branch | What | Pushed |
@@ -40,12 +48,13 @@ Also recorded in [`06-problemas-vm.md`](06-problemas-vm.md) (merged into `main`)
 | `ede-compositor` | `claude/docs-state` | `CLAUDE.md` with the real state of each phase | yes |
 | `ede-panel` | `claude/panel-no-output` | no layer surface without a screen | yes |
 | `ede-fltk` | `claude/keep-windows-on-output-removal` | patch 0006: keep the windows of a screen that is removed; draft of the request to FLTK (not sent) | yes |
+| `ede-compositor` | `claude/resize-throttle` | one size at a time during a resize: **dropped** (more prompts in `foot`); only local, can be deleted | no |
 | `ede` | `claude/docs-english-status` | English-only rule in `00-directrices.md`, this file, and `08-compositor.md` translated with the findings of 2026-12-17 | yes |
 
 ### Next, in order
 
-1. Jose tests on the real screen: the three faults above, then the rest of 8.1.4 (frame look, move, resize by every border and corner, maximize and restore by button and by double click, fixed-size and dialog windows, full screen, console switch with windows open). Fix what fails before anything else.
-2. Jose merges the branches that pass.
+1. Jose merges the branches of the table above with `--ff-only` (compositor: `claude/layer-invalid-size`, `claude/8.1.4-debug`, `claude/docs-state`; `ede-panel` `claude/panel-no-output`; `ede-fltk` `claude/keep-windows-on-output-removal`; `ede` `claude/docs-english-status`). The test branch `test/8.1.4-real-screen` of `ede-compositor` is local and only joins them; it is not merged. The request to port the FLTK fix to branch-1.4 is drafted in `ede-fltk/upstream/output-removal-branch-1.4.md`; Jose sends it himself.
+2. Start 8.1.5 (below) on a new branch `claude/8.1.5` from `main` after those merges.
 3. Keyboard layout from the system (`06`, point 17): seed `keyboard.layout`, variant and options from `localectl`/`/etc/default/keyboard` on first start, and make the applet's flag follow what the compositor really uses.
 4. **8.1.5**: workspaces, foreign-toplevel (taskbar, restore from minimized), ext-workspace, Super+Tab. Then 8.1.6 (fractional scale of the frames) and the rest of section 8 of `08-compositor.md`.
 
