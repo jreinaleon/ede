@@ -48,6 +48,8 @@ Arreglos de 8–10 (2026-12-15) en las ramas `claude/icon-options` de `ede-deskt
 ## `ede-applet-keyboard-layout` / `ede-keyboard-conf`
 
 13. ✅ Varias instancias al pulsar la bandera (punto 1). Probado en la VM (2026-12-15).
+17. ❓ **La bandera y la distribución del teclado salen en inglés (EE. UU.) aunque el sistema está en español** (Jose, 2026-12-17, sesión sobre `ede-compositor`; `localectl`: `X11 Layout: es`, `LANG=es_ES.UTF-8`).
+    - 🔍 Causa probable: el valor por defecto de `keyboard.layout` en `ede-core/data/defaults.sql` es `us` y ningún componente lee la configuración del sistema (localectl/`/etc/default/keyboard`) para sembrarlo. Con labwc lo leía `ede-session`/el entorno de labwc; al pasar al compositor propio ese paso se perdió. **Revisar por qué no lee bien la configuración del sistema** (en 8.1.x o en la migración a `Db`): sembrar el valor desde el sistema en el primer arranque, y que la bandera del applet siga lo que de verdad usa el compositor.
 
 ## `ede-session`
 
@@ -61,3 +63,5 @@ Arreglos de 8–10 (2026-12-15) en las ramas `claude/icon-options` de `ede-deskt
 ## `ede-panel` y applets
 
 16. ✅ El panel y los applets funcionan; el menú de inicio lanza los programas y se abren.
+18. ❓ **Tras cambiar a otro tty y volver, el panel ocupa toda la pantalla** (Jose, 2026-12-17, compositor propio en la VM `ede-sid`; los applets quedan centrados en vertical).
+    - 🔍 Al cambiar de consola desaparece la salida y el compositor cierra las capas; `ede-panel` reintenta cada segundo y, sin pantalla, pide `set_size(0, 0)`. Reproducido una vez en headless quitando la única salida y volviéndola a añadir (después no se repitió: depende del momento). Pendiente: no crear la superficie sin salida o con alto 0 en `ede-panel`, y rechazar o limitar en el compositor un alto 0 sin los dos anclajes.
