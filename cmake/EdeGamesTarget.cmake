@@ -45,3 +45,38 @@ function(ede_game_executable)
             DESTINATION share/ede-games/${ARG_DATA_SUBDIR})
     endif()
 endfunction()
+
+# ede_game_translations(DOMAIN <name> DIR <dir>)
+#
+# Compiles every <lang>.po in DIR into <lang>/LC_MESSAGES/<name>.mo and installs
+# it under share/locale. Skipped with a warning when msgfmt is not installed.
+function(ede_game_translations)
+    cmake_parse_arguments(ARG "" "DOMAIN;DIR" "" ${ARGN})
+
+    file(GLOB po_files CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${ARG_DIR}/*.po")
+    if(NOT po_files)
+        return()
+    endif()
+
+    find_program(MSGFMT_EXECUTABLE msgfmt)
+    if(NOT MSGFMT_EXECUTABLE)
+        message(WARNING "msgfmt not found: translations of ${ARG_DOMAIN} are not built")
+        return()
+    endif()
+
+    set(mo_files)
+    foreach(po IN LISTS po_files)
+        get_filename_component(lang "${po}" NAME_WE)
+        set(mo "${CMAKE_CURRENT_BINARY_DIR}/locale/${lang}/LC_MESSAGES/${ARG_DOMAIN}.mo")
+        add_custom_command(
+            OUTPUT "${mo}"
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/locale/${lang}/LC_MESSAGES"
+            COMMAND ${MSGFMT_EXECUTABLE} -o "${mo}" "${po}"
+            DEPENDS "${po}"
+            VERBATIM)
+        list(APPEND mo_files "${mo}")
+        install(FILES "${mo}" DESTINATION share/locale/${lang}/LC_MESSAGES)
+    endforeach()
+
+    add_custom_target(${ARG_DOMAIN}-translations ALL DEPENDS ${mo_files})
+endfunction()
