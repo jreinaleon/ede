@@ -80,4 +80,3 @@ done
 
 echo ">>> Done. Start the session from a text console with:"
 echo "    $prefix/bin/startede-compositor   (EDE compositor, Debian sid)"
-echo "    $prefix/bin/startede-labwc        (labwc)"
