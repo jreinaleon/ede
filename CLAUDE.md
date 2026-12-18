@@ -8,6 +8,10 @@ Language: everything pushed to GitHub is in English; game translations are the e
 
 Imported on 2026-12-17. The five games (eck, equbix, ecasino, emastermind, exbill) are ported to FLTK 1.4, C++23 and CMake (merged into `main`), with a warning-free build. `tools/check/no-x11.sh` of the `ede` repository finds no X11 code in the ported games (checked 2026-12-18). Not yet tested: full XBill gameplay, the eMaster Mind win/loss path, sanitizer runs for eck and equbix, full `cmake --install`, and translation installs.
 
+## Version
+
+In the common series (`project(ede-games VERSION 2.99.0)`; the original ede-games was 1.0 and the games keep their own history in `AUTHORS`). It does not use `ede-core`, so the third digit is not computed from git: it stays 0. **Pending:** `--version` in the five games (only `exbill -v` prints, and it still says "eXBill version 1.0").
+
 ## Target
 
 FLTK 1.4 (Wayland only, no X11), CMake, C++23, like the rest of EDE.

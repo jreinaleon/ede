@@ -11,8 +11,10 @@
 
 cmake_minimum_required(VERSION 3.20)
 
+# The series (x.y) is shared by all the EDE components; the third digit stays 0 here: this
+# component does not use ede-core, which is where it is computed from git.
 project(ede-games
-    VERSION 1.1.0
+    VERSION 2.99.0
     DESCRIPTION "Collection of games for the Equinox Desktop Environment"
     LANGUAGES CXX)
 
