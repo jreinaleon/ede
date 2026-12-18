@@ -8,7 +8,7 @@ Everything that goes to GitHub is in English (documents, code, comments, commits
 
 ## Depends on
 
-- ede-core ≥ 3.3 (edelib, `CompositorSession.h`, `single_instance()`)
+- ede-core (edelib, `CompositorSession.h`, `single_instance()`)
 - At run time: the EDE compositor (`pointer.*`, `touchpad.*`, `cursor.*` settings, 8.1.7).
 
 ## Build
