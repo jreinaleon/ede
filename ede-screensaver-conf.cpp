@@ -1,5 +1,4 @@
 /*
- * $Id: ede-screensaver-conf.cpp 3272 2012-05-07 08:53:13Z karijes $
  *
  * ede-screensaver-conf, a tool to configure screen locking and blanking when idle
  * Part of Equinox Desktop Environment (EDE).
