@@ -1,0 +1,19 @@
+version = 1
+
+[[annotations]]
+path = [
+  ".github/workflows/ci.yml",
+  ".gitignore",
+  "CLAUDE.md",
+  "CMakeLists.txt",
+  "README.md",
+  "ede-launch.conf",
+  "ede-launch.desktop",
+  "fl/ede-launch.fl",
+  "icons/run.xpm",
+  "services/CMakeLists.txt",
+  "services/org.equinoxproject.Launch.service.in",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Jose Reina Leon"
+SPDX-License-Identifier = "GPL-2.0-or-later"
