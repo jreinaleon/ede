@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  * Taskbar windows from the Wayland compositor (wlr-foreign-toplevel-management)
  * Copyright (C) 2026 EDE Authors
