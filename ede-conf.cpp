@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2008 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  *
  * ede-conf, a control panel for EDE
