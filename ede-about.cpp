@@ -140,7 +140,7 @@ int main(int argc, char **argv) {
 			Fl_Box* image_box = new Fl_Box(5, 5, 60, 55);
 			image_box->image(image_ede);
 
-			Fl_Box* ede_label_box = new Fl_Box(70, 10, 300, 25, "Equinox Deskop Environment " PACKAGE_VERSION);
+			Fl_Box* ede_label_box = new Fl_Box(70, 10, 300, 25, "Equinox Desktop Environment " EDE_SERIES);
 			ede_label_box->labelfont(1);
 			ede_label_box->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
 
