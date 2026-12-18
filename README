@@ -77,7 +77,7 @@ Each level has a README.md with its own documentation:
   panel-and-desktop/     the panel, the desktop and applets/
   settings/              the control centre and tools/ (the settings tools)
   apps/                  applications and data
-  games/                 ede-games
+  games/                 the games (the repository ede-games itself)
   artwork/               visual material (window themes; more to come)
   original/              (planned) archive of the original EDE
 

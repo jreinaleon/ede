@@ -116,7 +116,7 @@
 	path = apps/ede-image-view
 	url = https://github.com/jreinaleon/ede-image-view.git
 [submodule "ede-games"]
-	path = games/ede-games
+	path = games
 	url = https://github.com/jreinaleon/ede-games.git
 [submodule "efiler"]
 	path = apps/efiler
