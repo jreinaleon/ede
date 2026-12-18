@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2007-2008 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  *
  * Desktop configuration tool
