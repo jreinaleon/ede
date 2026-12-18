@@ -9,7 +9,7 @@ enough; read `docs/` only if the task crosses components.
 
 ## Depends on
 
-- ede-core (edelib and CMake rules: find_package(ede-core 3.3))
+- ede-core (edelib and CMake rules: find_package(ede-core))
 
 ## Build
 
