@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #ifndef __BUGIMAGE_H__
 #define __BUGIMAGE_H__
 

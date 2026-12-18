@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2009-2026 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  * ede-bug-report, a tool to report EDE bugs
  * Part of Equinox Desktop Environment (EDE).
