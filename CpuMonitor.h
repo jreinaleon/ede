@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #ifndef __CPUMONITOR_H__
 #define __CPUMONITOR_H__
 

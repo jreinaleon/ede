@@ -21,6 +21,10 @@ cmake --build build && cmake --install build
 
 With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
+## Pending
+
+- `CpuMonitor.cpp` has no SPDX header on purpose: it comes from IceWM (Marko Macek, 1998-2001; the file does not state the licence) and contains the `percentages()` function of `top` (William LeFebvre; free to redistribute if the comment stays intact). Find out the real licence of both and then add the header (`reuse lint` fails on this file until then).
+
 ## How to test
 
 - yes > /dev/null to load the CPU.
