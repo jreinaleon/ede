@@ -1,5 +1,4 @@
 /*
- * $Id: ede-about.cpp 3580 2014-06-21 20:55:47Z karijes $
  *
  * Eabout, display version and authors
  * Part of Equinox Desktop Environment (EDE).
