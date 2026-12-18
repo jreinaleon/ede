@@ -346,6 +346,8 @@ void nextpic() { prevnext(1); }
 void prevpic() { prevnext(0); }
 
 int main (int argc, char **argv) {
+	EDE_APPLICATION("ede-image-view");
+
 	// Parse command line - this must come first
 	int unknown=0;
 	Fl::args(argc,argv,unknown);
@@ -377,8 +379,6 @@ int main (int argc, char **argv) {
 			newdir(); // rebuild char[] directory from filename
 		}
 	}
-
-	EDE_APPLICATION("ede-image-view");
 
 	fl_open_display();
 	fl_register_images();
