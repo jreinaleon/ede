@@ -1,6 +1,6 @@
 # Versions, licences and file headers
 
-**Status:** decided by Jose on 2026-12-18; it is applied to all repositories in a single pass that has **not been done yet**. Until then the components keep their old versions; do not start changing them one by one.
+**Status:** decided by Jose on 2026-12-18. Done so far (2026-12-18): `COPYING` in the program repositories, the `$Id$` stamps removed, the SPDX headers with `REUSE.toml` and `LICENSES/`, and the `reuse lint` job in the CI. **Not done yet:** the versions (2.99.0, `--version`, the third digit from git) and `tools/check/version-traces.sh`; do not change versions one component at a time.
 
 ## Versions
 - Everything starts at `2.99.0`, including `ede-compositor`. An odd minor is development, an even minor is a release with a maintenance branch (`2.99.x` → `3.0.x` release → `3.1.x` development → `3.2.x` …).
@@ -12,7 +12,10 @@
 ## Traces in the code
 - No `$Id$`, revision or date stamps, and no hand-written version or modification date in any source file. The date is git's.
 - The copyright and licence notices of reused code are kept.
-- Own files carry a fixed header: `SPDX-FileCopyrightText: <year> Jose Reina Leon` and `SPDX-License-Identifier: <id>`, checked with `reuse lint`.
+- Own files carry a fixed header: `SPDX-FileCopyrightText: <year> Jose Reina Leon` and `SPDX-License-Identifier: <id>`, checked with `reuse lint` (job `reuse` of `.github/workflows/component.yml`; `reuse-strict: false` only for a repository that waits for a licence to be clarified, and its `CLAUDE.md` says which file).
+- A file that already has a copyright notice keeps it, and the header repeats its holder and years (`2006-2013 Sanel Zukan`): the original authors are never replaced. A file with no notice gets `<year of creation> Jose Reina Leon`, a single year, no ranges.
+- C and C++ sources carry the header in the file. Everything else (docs, build files, data, icons) is covered by the repository's `REUSE.toml`. `LICENSES/<id>.txt` holds the licence text (`reuse download <id>`), next to `COPYING`.
+- A file that comes from another project (FLTK, xdgmime, IceWM, …) is not given our header: its own notice and licence stay, and it is listed in the `CLAUDE.md` of its repository until the licence is clarified or the file is removed.
 
 ## Licences
 - Programs and the compositor: `GPL-2.0-or-later`. `ede-core` (edelib): `LGPL-2.0-or-later`. No move to GPL 3.

@@ -6,6 +6,13 @@
 #       uses: jreinaleon/ede/.github/workflows/component.yml@main
 #       with:
 #         panel-sdk: false   # true for ede-applet-* repositories
+#         reuse-strict: true # false only while a repository has files without a licence header
+#
+# Besides the build there is a `reuse lint` job: every file must carry its copyright and licence
+# (SPDX headers or REUSE.toml, see docs/rules/versions-and-headers.md). With `reuse-strict: false`
+# the job still runs and shows its findings, but a failure does not fail the workflow. Do not use
+# that to hide a new file without a header: fix the file. It is meant for the few repositories
+# that wait for a licence to be clarified (their CLAUDE.md says which file and why).
 #
 # On Debian sid it builds FLTK with EDE's patches (ede-fltk), installs ede-core (edelib)
 # and, for applets, ede-panel (its SDK), then configures, builds, tests (if the component
@@ -19,8 +26,27 @@ on:
         description: Also build and install ede-panel, for its applet SDK
         type: boolean
         default: false
+      reuse-strict:
+        description: Fail the workflow when `reuse lint` finds a file without copyright or licence
+        type: boolean
+        default: true
 
 jobs:
+  reuse:
+    runs-on: ubuntu-latest
+    container: debian:sid
+    continue-on-error: ${{ !inputs.reuse-strict }}
+    steps:
+      - name: Install git and reuse
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates reuse
+
+      - uses: actions/checkout@v4
+
+      - name: reuse lint
+        run: reuse lint
+
   build:
     runs-on: ubuntu-latest
     container: debian:sid
