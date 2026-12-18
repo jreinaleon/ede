@@ -82,7 +82,7 @@ static std::string session_info(void) {
 	const char *desktop = getenv("XDG_CURRENT_DESKTOP");
 	const char *wayland = getenv("WAYLAND_DISPLAY");
 
-	std::string ret = "\n\n---\nEDE " PACKAGE_VERSION;
+	std::string ret = "\n\n---\nEDE " EDE_SERIES;
 	ret += ", session: ";
 	ret += desktop ? desktop : "unknown";
 	ret += wayland ? " (Wayland)" : "";

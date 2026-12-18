@@ -97,7 +97,7 @@ static void write_host_info(void) {
 	txt_buf->append(wl ? wl : "none");
 
 	txt_buf->append("\nFLTK version: " FLTK_VERSION);
-	txt_buf->append("\nEDE version: " PACKAGE_VERSION);
+	txt_buf->append("\nEDE version: " EDE_SERIES);
 	txt_buf->append("\nedelib version: " EDELIB_VERSION);
 
 	char buf[256];
