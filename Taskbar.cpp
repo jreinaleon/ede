@@ -1,5 +1,4 @@
 /*
- * $Id: Taskbar.cpp 3520 2013-01-17 23:53:11Z karijes $
  *
  * Copyright (C) 2012-2013 Sanel Zukan
  * 

@@ -1,5 +1,4 @@
 /*
- * $Id: Taskbar.h 3490 2013-01-04 13:05:42Z karijes $
  *
  * Copyright (C) 2012 Sanel Zukan
  * 
