@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2009-2026 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  * ede-shutdown, a command to quit EDE
  * Part of Equinox Desktop Environment (EDE).

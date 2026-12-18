@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2008-2026 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  * ede-shutdown: logout, restart and shutdown
  * Part of Equinox Desktop Environment (EDE).
