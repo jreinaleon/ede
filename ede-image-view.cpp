@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2006-2007 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  *
  * ede-image-view, EDE image viewer
