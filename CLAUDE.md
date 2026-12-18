@@ -10,7 +10,7 @@ Imported on 2026-12-17. The five games (eck, equbix, ecasino, emastermind, exbil
 
 ## Version
 
-In the common series (`project(ede-games VERSION 2.99.0)`; the original ede-games was 1.0 and the games keep their own history in `AUTHORS`). It does not use `ede-core`, so the third digit is not computed from git: it stays 0. **Pending:** `--version` in the five games (only `exbill -v` prints, and it still says "eXBill version 1.0").
+In the common series (`project(ede-games VERSION 2.99.0)`; the original ede-games was 1.0 and the games keep their own history in `AUTHORS`). It does not use `ede-core`, so the third digit is not computed from git: it stays 0. Every game answers `--version` with `<game> x.y.z` (`common/Version.h`, `EDE_PROGRAM_VERSION` from `ede_game_executable()`; `exbill -v` too). CI (`.github/workflows/ci.yml`): builds on Debian sid with warnings as errors and runs `--version` of each game.
 
 ## Target
 

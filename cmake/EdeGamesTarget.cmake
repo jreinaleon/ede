@@ -16,6 +16,9 @@ function(ede_game_executable)
 
     add_executable(${ARG_NAME} ${ARG_SOURCES})
     target_link_libraries(${ARG_NAME} PRIVATE fltk::fltk fltk::images)
+    # "--version" (common/Version.h) prints the version of the project
+    target_include_directories(${ARG_NAME} PRIVATE ${PROJECT_SOURCE_DIR}/common)
+    target_compile_definitions(${ARG_NAME} PRIVATE EDE_PROGRAM_VERSION="${PROJECT_VERSION}")
 
     if(ARG_DATA_SUBDIR)
         set(_data_dir "${CMAKE_INSTALL_FULL_DATADIR}/ede-games/${ARG_DATA_SUBDIR}")

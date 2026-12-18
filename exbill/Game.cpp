@@ -21,6 +21,7 @@
 #include <ctime>
 #include <random>
 #include <unistd.h>
+#include "Version.h"
 
 #ifndef EXBILL_LOCALEDIR
 #define EXBILL_LOCALEDIR "/usr/local/share/locale"
@@ -323,14 +324,16 @@ void Game::main(int argc, char **argv)
 
 int main(int argc, char **argv)
 {
+	if (ede_games_version(argc, argv, "exbill"))
+		return 0;
 	if (argc>1 && !std::strcmp(argv[1], "-v"))
 	{
-		std::puts("eXBill version 1.0\n");
+		std::printf("exbill %s\n", EDE_PROGRAM_VERSION);
 		return 0;
 	}
 	if (argc>1 && !std::strcmp(argv[1], "-h"))
 	{
-		std::puts("eXBill version 1.0");
+		std::printf("exbill %s\n", EDE_PROGRAM_VERSION);
 		std::fputs(_("Options:\n"), stdout);
 		std::fputs(_("-l n, -L n\tStart at level n.\n"), stdout);
 		std::fputs(_("-v\t\tPrint version number and exit.\n"), stdout);

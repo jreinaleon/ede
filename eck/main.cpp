@@ -11,6 +11,7 @@
 #include <FL/Enumerations.H>
 
 #include <string>
+#include "Version.h"
 
 namespace {
 
@@ -99,8 +100,11 @@ private:
 
 } // namespace
 
-int main()
+int main(int argc, char *argv[])
 {
+    if (ede_games_version(argc, argv, "eck"))
+        return 0;
+
     fl_register_images();  // GIF/PNG/JPEG loaders for the board background
 
     MainWindow window;

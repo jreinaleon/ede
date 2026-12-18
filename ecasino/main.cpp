@@ -25,6 +25,7 @@
 #include <memory>
 #include <string>
 #include <thread>
+#include "Version.h"
 
 #ifndef EDE_GAMES_DATA_DIR
 #define EDE_GAMES_DATA_DIR "/usr/local/share/ede-games/ecasino"
@@ -462,6 +463,9 @@ private:
 
 int main(int argc, char *argv[])
 {
+    if (ede_games_version(argc, argv, "ecasino"))
+        return 0;
+
     setlocale(LC_ALL, "");
     bindtextdomain("ecasino", ECASINO_LOCALEDIR);
     textdomain("ecasino");

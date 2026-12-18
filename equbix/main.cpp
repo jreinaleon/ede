@@ -17,6 +17,7 @@
 #include <cstdlib>
 #include <memory>
 #include <string>
+#include "Version.h"
 
 #ifndef EQUBIX_LOCALEDIR
 #define EQUBIX_LOCALEDIR "/usr/local/share/locale"
@@ -180,8 +181,11 @@ private:
 
 } // namespace
 
-int main()
+int main(int argc, char *argv[])
 {
+    if (ede_games_version(argc, argv, "equbix"))
+        return 0;
+
     std::setlocale(LC_ALL, "");
     bindtextdomain("equbix", EQUBIX_LOCALEDIR);
     textdomain("equbix");

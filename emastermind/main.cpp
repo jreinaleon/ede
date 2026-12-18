@@ -37,6 +37,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <memory>
+#include "Version.h"
 
 #ifndef EMASTERMIND_LOCALEDIR
 #define EMASTERMIND_LOCALEDIR "/usr/local/share/locale"
@@ -353,6 +354,9 @@ private:
 
 int main(int argc, char *argv[])
 {
+    if (ede_games_version(argc, argv, "emastermind"))
+        return 0;
+
     setlocale(LC_ALL, "");
     bindtextdomain("emastermind", EMASTERMIND_LOCALEDIR);
     textdomain("emastermind");
