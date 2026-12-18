@@ -1,5 +1,4 @@
 /*
- * $Id: ede-dialog.cpp 3027 2010-03-28 12:54:45Z karijes $
  *
  * ede-dialog, a dialog displayer
  * Part of Equinox Desktop Environment (EDE).
