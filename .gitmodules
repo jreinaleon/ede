@@ -29,7 +29,7 @@
 	path = session/ede-notify-daemon
 	url = https://github.com/jreinaleon/ede-notify-daemon.git
 [submodule "ede-bug-tools"]
-	path = apps/ede-bug-tools
+	path = session/ede-bug-tools
 	url = https://github.com/jreinaleon/ede-bug-tools.git
 [submodule "ede-dialog"]
 	path = apps/ede-dialog
