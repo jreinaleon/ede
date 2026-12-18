@@ -1,4 +1,4 @@
-# ede-panel-sdk: find_package(ede-panel-sdk 3.0) in an applet repository.
+# ede-panel-sdk: find_package(ede-panel-sdk) in an applet repository.
 @PACKAGE_INIT@
 
 include(CMakeFindDependencyMacro)
