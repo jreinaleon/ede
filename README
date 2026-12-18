@@ -72,7 +72,8 @@ On the branch claude/restructure the components appear as git submodules, groupe
 Each level has a README.md with its own documentation:
 
   base/                  ede-core, ede-fltk, ede-data
-  session/               the compositor and the services of the session
+  compositor/            ede-compositor
+  session/               the services of the session
   panel-and-desktop/     the panel, the desktop and applets/
   settings/              the control centre and tools/ (the settings tools)
   apps/                  applications and data

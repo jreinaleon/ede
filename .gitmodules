@@ -8,7 +8,7 @@
 	path = base/ede-data
 	url = https://github.com/jreinaleon/ede-data.git
 [submodule "ede-compositor"]
-	path = session/ede-compositor
+	path = compositor/ede-compositor
 	url = https://github.com/jreinaleon/ede-compositor.git
 [submodule "ede-session"]
 	path = session/ede-session
@@ -29,10 +29,10 @@
 	path = session/ede-notify-daemon
 	url = https://github.com/jreinaleon/ede-notify-daemon.git
 [submodule "ede-bug-tools"]
-	path = session/ede-bug-tools
+	path = apps/ede-bug-tools
 	url = https://github.com/jreinaleon/ede-bug-tools.git
 [submodule "ede-dialog"]
-	path = session/ede-dialog
+	path = apps/ede-dialog
 	url = https://github.com/jreinaleon/ede-dialog.git
 [submodule "ede-panel"]
 	path = panel-and-desktop/ede-panel
