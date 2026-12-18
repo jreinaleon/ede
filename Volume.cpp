@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  * Volume applet for ede-panel (PipeWire through wpctl, or PulseAudio through pactl)
  * Copyright (C) 2026 EDE Authors
