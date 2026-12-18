@@ -56,7 +56,36 @@ static void syslog_logger(int t, const char *domain, const char *msg) {
 		syslog(pr, "(%s) %s", str, msg);
 }
 
+/* true if the first argument after the program name is exactly 'what' (read from /proc: the macro has no argv) */
+static bool first_argument_is(const char *what) {
+	FILE *f = fopen("/proc/self/cmdline", "r");
+	if(!f)
+		return false;
+
+	char buf[4096];
+	size_t n = fread(buf, 1, sizeof(buf) - 1, f);
+	fclose(f);
+	buf[n] = '\0';
+
+	size_t first = strlen(buf) + 1; /* skip argv[0] */
+	return first < n && strcmp(buf + first, what) == 0;
+}
+
 ApplicationBootstrap::ApplicationBootstrap(const char *name, const char *path) : flags(0) {
+	init(name, path);
+}
+
+ApplicationBootstrap::ApplicationBootstrap(const char *name, const char *path, const char *version) : flags(0) {
+	/* before anything else is started: no window, no theme, no display needed */
+	if(version && first_argument_is("--version")) {
+		printf("%s %s\n", name ? name : "ede", version);
+		fflush(stdout);
+		exit(0);
+	}
+	init(name, path);
+}
+
+void ApplicationBootstrap::init(const char *name, const char *path) {
 	nls_support_init(name, path);
 
 	/*

@@ -229,6 +229,15 @@ if(EDELIB_BUILD_TESTS AND TARGET edelib_gui)
   endforeach()
 
   add_test(NAME edelib COMMAND run_tests WORKING_DIRECTORY ${PROJECT_BINARY_DIR}/test)
+
+  # EDE_APPLICATION answers "--version" with the version ede_program() gives the program
+  add_executable(version_arg ${PROJECT_SOURCE_DIR}/test/version_arg.cpp)
+  set_target_properties(version_arg PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/test)
+  target_compile_definitions(version_arg PRIVATE HAVE_CONFIG_H "EDE_PROGRAM_VERSION=\"9.8.7\"")
+  target_compile_options(version_arg PRIVATE -Wall ${FLTK_CXXFLAGS_LIST})
+  target_link_libraries(version_arg PRIVATE edelib_gui)
+  add_test(NAME version-arg COMMAND version_arg --version)
+  set_tests_properties(version-arg PROPERTIES PASS_REGULAR_EXPRESSION "version-test 9\\.8\\.7")
 endif()
 
 message(STATUS "edelib ${PROJECT_VERSION}: gui=${FLTK_CONFIG} dbus (sd-bus)=${DBUS_FOUND}")

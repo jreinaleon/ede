@@ -34,6 +34,8 @@ jobs:
             libfontconfig1-dev libjpeg-dev libpng-dev zlib1g-dev
 
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the third digit of the version is the number of commits since the tag
 
       - name: Configure
         run: |

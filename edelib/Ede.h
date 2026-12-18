@@ -38,25 +38,40 @@ namespace edelib {
 class EDELIB_API ApplicationBootstrap {
 private:
 	int flags;
+	void init(const char *name, const char *nls_path);
 public:
 	/** Initialize constructor. */
 	ApplicationBootstrap(const char *name, const char *nls_path);
+	/**
+	 * Same, and if the first argument of the program is "--version" it prints "name version" and
+	 * exits before anything else is started. EDE_APPLICATION passes the version of the program
+	 * (EDE_PROGRAM_VERSION, set by ede_program()); it can be null.
+	 */
+	ApplicationBootstrap(const char *name, const char *nls_path, const char *version);
 	/** Cleanup. */
 	~ApplicationBootstrap();
 };
 
 }
 
+/* version printed by "--version"; ede_program() defines EDE_PROGRAM_VERSION */
+#ifdef EDE_PROGRAM_VERSION
+# define EDE_BOOTSTRAP_VERSION_ EDE_PROGRAM_VERSION
+#else
+# define EDE_BOOTSTRAP_VERSION_ ((const char *)0)
+#endif
+
 /**
  * \def EDE_APPLICATION_WITH_NLS_PATH
  * \ingroup macros
  *
  * Initialize common EDE code with application name (must be binary name) and full path to locale directory.
+ * With ede_program() the program also answers "--version" (see ApplicationBootstrap).
  */
 #define EDE_APPLICATION_WITH_NLS_PATH(name, path)   \
 	extern int FL_NORMAL_SIZE;                      \
 	FL_NORMAL_SIZE = 12;                            \
-	EDELIB_NS_PREPEND(ApplicationBootstrap) __ede_application_bootstrap(name, path)
+	EDELIB_NS_PREPEND(ApplicationBootstrap) __ede_application_bootstrap(name, path, EDE_BOOTSTRAP_VERSION_)
 
 /**
  * \def EDE_CONSOLE_APPLICATION_WITH_NLS_PATH
