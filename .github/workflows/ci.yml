@@ -38,3 +38,6 @@ jobs:
 
       - name: Language of the repository
         run: bash tools/check/english.sh
+
+      - name: Dependencies of the modules
+        run: bash tools/check/modules.sh

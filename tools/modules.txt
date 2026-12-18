@@ -1,0 +1,50 @@
+# Dependencies of every module, declared once (read by tools/build.sh, checked by tools/check/modules.sh).
+#
+#   module: BUILD-DEPENDENCIES | RUN-DEPENDENCIES
+#
+# BUILD: the modules that must be installed to compile the module (the ede-* packages of its
+#        find_package(); ede-panel stands for ede-panel-sdk). Only direct ones: the others come
+#        through them (everything that uses ede-core gets ede-fltk). No cycles.
+# RUN:   the modules it needs at run time (started or read by it); build.sh --run adds them.
+# The order of tools/repos.txt (and repos-next.txt) is a valid build order.
+# When a CMakeLists.txt or the "Depends on" of a CLAUDE.md changes, change this file too:
+# tools/check/modules.sh compares them.
+ede-fltk:  | 
+ede-core: ede-fltk | 
+ede-data: ede-core | 
+ede-session: ede-core | ede-desktop ede-panel ede-notify-daemon ede-autostart
+ede-about: ede-core | 
+ede-appearance: ede-core | ede-data
+ede-autostart: ede-core | 
+ede-bug-tools: ede-core | ede-launch
+ede-calc: ede-core | 
+ede-conf: ede-core | 
+ede-desktop: ede-core | ede-data
+ede-desktop-conf: ede-core | ede-desktop
+ede-dialog: ede-core | 
+ede-help: ede-core | ede-launch
+ede-input-conf: ede-core | 
+ede-image-view: ede-core | 
+ede-keyboard-conf: ede-core | ede-session
+ede-launch: ede-core | ede-bug-tools
+ede-notify-daemon: ede-core | 
+ede-preferred-applications: ede-core | ede-launch
+ede-screen-lock: ede-core | 
+ede-screensaver-conf: ede-core | ede-screen-lock
+ede-shortcuts-conf: ede-core | 
+ede-shutdown: ede-core | 
+ede-timedate: ede-core | 
+ede-tip: ede-core | 
+ede-panel: ede-core | ede-data
+ede-applet-battery-monitor: ede-panel | 
+ede-applet-clock: ede-panel | ede-timedate
+ede-applet-cpu-monitor: ede-panel | 
+ede-applet-keyboard-layout: ede-panel | 
+ede-applet-mem-monitor: ede-panel | 
+ede-applet-pager: ede-panel | 
+ede-applet-quick-launch: ede-panel | ede-launch
+ede-applet-start-menu: ede-panel | 
+ede-applet-system-tray: ede-panel | 
+ede-applet-taskbar: ede-panel | 
+ede-applet-volume: ede-panel | 
+ede-compositor:  | 
