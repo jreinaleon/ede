@@ -398,14 +398,14 @@ static void another_instance_cb(int argc, const char *const *argv, void*) {
 }
 
 int main(int argc, char** argv) {
+	EDE_APPLICATION("ede-desktop-conf");
+
 	/* one dialog at a time; a later start raises this one and selects its tab here */
 	if(!edelib::single_instance("ede-desktop-conf", argc, argv))
 		return 0;
 
 	int show_group = group_from_args(argc - 1, argv + 1);
 	if(show_group == 0) show_group = 1;
-
-	EDE_APPLICATION("ede-desktop-conf");
 
 	edelib::Window* win = new edelib::Window(550, 285, _("Desktop options"), edelib::WIN_INIT_IMAGES);
 	win->begin();
