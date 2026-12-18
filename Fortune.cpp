@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2009 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  *
  * Etip, show some tips!
