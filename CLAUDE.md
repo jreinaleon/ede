@@ -9,7 +9,7 @@ enough; read `docs/` only if the task crosses components.
 
 ## Depends on
 
-- ede-core ≥ 3.1 (edelib and CMake rules; `toplevel_raise()`)
+- ede-core (edelib and CMake rules; `toplevel_raise()`)
 - ede-data
 - ede-fltk
 

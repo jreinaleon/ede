@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
-project(ede-desktop VERSION 3.0.0 LANGUAGES C CXX)
+project(ede-desktop VERSION 2.99.0 LANGUAGES C CXX)
 
 # Standalone: against an installed ede-core. Inside a bigger tree the rules are already loaded.
 if(NOT COMMAND ede_program)
-  find_package(ede-core 3.1 REQUIRED)
+  find_package(ede-core REQUIRED)
 endif()
 
 ede_require_layer_shell()
