@@ -10,6 +10,7 @@ endif()
 add_executable(ede-output-power ede-output-power.c)
 set_target_properties(ede-output-power PROPERTIES C_STANDARD 23)
 target_compile_options(ede-output-power PRIVATE -Wall -Wextra)
+target_compile_definitions(ede-output-power PRIVATE "EDE_PROGRAM_VERSION=\"${EDE_VERSION}\"")
 ede_wayland_protocol(ede-output-power protocols/wlr-output-power-management-unstable-v1.xml)
 install(TARGETS ede-output-power RUNTIME DESTINATION ${EDE_BIN_DIR})
 

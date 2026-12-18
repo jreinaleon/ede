@@ -84,8 +84,16 @@ static const struct wl_registry_listener registry_listener = {
 	.global = registry_global, .global_remove = registry_remove,
 };
 
+#ifndef EDE_PROGRAM_VERSION
+# define EDE_PROGRAM_VERSION "unknown"
+#endif
+
 int main(int argc, char **argv)
 {
+	if (argc > 1 && strcmp(argv[1], "--version") == 0) {
+		puts("ede-output-power " EDE_PROGRAM_VERSION);
+		return 0;
+	}
 	int want = -1; // 0 off, 1 on
 	int list = 0;
 	const char *target = "*";
