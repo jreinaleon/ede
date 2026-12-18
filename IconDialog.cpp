@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2006-2014 Sanel Zukan
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  *
  * Copyright (C) 2006-2014 Sanel Zukan
