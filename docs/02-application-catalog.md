@@ -11,14 +11,14 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
   - **External**: another project's application is used and EDE only sets it as preferred (`ede-preferred-applications`).
 - **Effort**: S (days), M (1–3 weeks), L (more than a month).
 - **Wayland**: everything must work on the EDE compositor (Wayland only, no Xwayland); there is no X11 support.
-- Provisional program names: `ede-<function>` (except those that recover a historical EDE name, such as `efiler`).
+- Provisional program names: `ede-<function>` (except those that recover a historical EDE name).
 
 ## P1: Essential
 
 | # | Function | KDE | GNOME | EDE today | EDE proposal | Type / backend | Eff. |
 |---|---|---|---|---|---|---|---|
 | 1 | polkit authentication agent | polkit-kde-agent | (built into gnome-shell) | — (ede-timedate and shutdown need it) | `ede-polkit-agent` | Native on `polkit-agent-1` (libpolkit-agent) | M |
-| 2 | File manager | Dolphin | Files (Nautilus) | — | **`efiler`** (Jose's decision, 2026-12-11): start from EDE's original efiler (see "Code recoverable from the original EDE"); side panel, icons/list, copy/move with progress, XDG trash, open with (edelib MimeType) | Native; mounting with udisks2 (D-Bus) | L (less starting from the original) |
+| 2 | File manager | Dolphin | Files (Nautilus) | — | **`ede-files`** (Jose's decision, 2026-12-11): start from EDE's original efiler (see "Code recoverable from the original EDE"); side panel, icons/list, copy/move with progress, XDG trash, open with (edelib MimeType) | Native; mounting with udisks2 (D-Bus) | L (less starting from the original) |
 | 3 | Mounting removable devices | (Dolphin + Solid) | (Files + gvfs) | emountd removed (7.3) | Service + applet to notify and eject | D-Bus front end to **udisks2** | M |
 | 4 | Text editor | Kate / KWrite | Text Editor | — | `ede-edit` with Fl_Text_Editor: tabs, find/replace, basic highlighting | Native | M |
 | 5 | Terminal | Konsole | Console / Ptyxis | external xterm/uxterm | Use **foot** (Wayland) as the default preferred terminal; an own terminal only if decided later | External | S |
@@ -86,7 +86,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 
 EDE's complete history before git is in **`github.com/edeproject/svn`** ("Copy of old EDE subversion repository with full history. Obsolete."): 9390 commits from September 2002 to June 2016 (Sanel Zukan, Mikko Lahteenmaki, Alexey Parshin, Vedran Ljubovic, Dejan Lekic and others). Folders: `ede`, `edelib` (with trunk, branches and tags), `ede-1.x`, `themes-1.x`, `efltk`, `efiler`, `jam`, `attic` (abandoned window manager, desktop and services), `www`, `art`; 36 branches.
 
-- **`efiler`** → base of the `efiler` file manager (no. 2), repo `jreinaleon/efiler` (created 2026-12-11 with its history). About 250 KB of C++ (Vedran Ljubovic, 2006–2008; almost unchanged since 2009): `EDE_FileIconView`, `EDE_FileDetailsView`, `EDE_DirTree`, `EDE_Browser`, `OpenWith`, `Properties`, `fileops`, `filesystem`, `mailcap`. It is built on **FLTK 1.x and edelib**; the X11 parts have to go (`X11/xpm.h`, `FL/x.H` for the icon) and whatever uses removed parts of edelib has to be adapted. The original copyrights are kept.
+- **`efiler`** → base of the `ede-files` file manager (no. 2), repo `jreinaleon/ede-files` (created 2026-12-11 with its history as `efiler`; renamed on 2026-12-18). About 250 KB of C++ (Vedran Ljubovic, 2006–2008; almost unchanged since 2009): `EDE_FileIconView`, `EDE_FileDetailsView`, `EDE_DirTree`, `EDE_Browser`, `OpenWith`, `Properties`, `fileops`, `filesystem`, `mailcap`. It is built on **FLTK 1.x and edelib**; the X11 parts have to go (`X11/xpm.h`, `FL/x.H` for the icon) and whatever uses removed parts of edelib has to be adapted. The original copyrights are kept.
 - **`themes-1.x`** → base of `ede-themes` (no. 49), repo `jreinaleon/ede-themes` (created 2026-12-11 with its history). 17 window decoration themes (title bar and buttons with XPM and a `.theme`): EdeAirlock, EdeBox, EdeDetroit, EdeOpus3, EdeOpusBlue, EdeSmoke, WrongCrack, brux, classic, classic2, eflat, eflat-dark, google, microGUI, oOX, stx, xp. They are window-manager themes of EDE 1 and do not apply to FLTK widgets. Parked (2026-12-17): labwc accepted XPM/PNG buttons, but the own compositor draws its frames itself.
 - **`ede-1.x`** (EDE 1.2 on eFLTK) → interface model for rewriting utilities and settings dialogs (menu editor, file search, display, mixer, shortcuts…); the code is not ported as is because eFLTK derives from FLTK 2. It is built and tested in a reference VM: see `05-reference-vms.md`. The games are the exception: they are ported (no. 48).
 
@@ -107,7 +107,7 @@ Browser, mail (Thunderbird), office (LibreOffice), image editing (GIMP/Krita), m
 ## Infrastructure these applications require
 
 - **xdg-desktop-portal** with the `-wlr` backend (screenshots, screen sharing) and, long term, an own backend for the file chooser.
-- A common **edelib file dialog** for all applications (list view, places, preview); FLTK's is used today. The `efiler` views can serve here too.
+- A common **edelib file dialog** for all applications (list view, places, preview); FLTK's is used today. The `ede-files` views can serve here too.
 - **MIME associations and "Open with"** (edelib MimeType/DesktopFile) shared by the file manager, the desktop and the viewers.
 - **Notifications** (already there) for downloads, mounts, screenshots and updates.
 - **ede-conf** as the control center grouping 6–10, 17, 18, 23, 24 and 30.
@@ -118,12 +118,12 @@ Browser, mail (Thunderbird), office (LibreOffice), image editing (GIMP/Krita), m
 1. **1 polkit agent**: services that already exist need it.
 2. **5 terminal** (foot as preferred) and **9 screenshots**: very useful for very little effort.
 3. **4 text editor** and **13 archives**: needed day to day, and they exercise the edelib file dialog.
-4. **3 mounting (udisks2)** and **2 file manager `efiler`**, starting from the original efiler: first port it as is (build, remove X11, browse, copy, trash, open with) and then extend it.
+4. **3 mounting (udisks2)** and **2 file manager `ede-files`**, starting from the original efiler: first port it as is (build, remove X11, browse, copy, trash, open with) and then extend it.
 5. **6 network**, **7 mixer**, **10 power/brightness** and **8 displays**, integrated into ede-conf.
 6. **11 system monitor**, **12 PDF viewer**, **14 video** and **15 music**.
 7. The rest of P2 and then P3 (including **49 `ede-themes`**), depending on what is missed in real use.
 
 ## Fit in the repositories
 
-- **One repository per new component** (decision of 2026-12-10): `efiler`, `ede-themes`, `ede-polkit-agent`, `ede-applet-<name>` for new applets, etc. Each with its `CLAUDE.md` (template in any existing repo), the reusable CI from the `ede` repo and its line in `tools/repos.txt` and `docs/01-repositories.md`.
+- **One repository per new component** (decision of 2026-12-10): `ede-files`, `ede-themes`, `ede-polkit-agent`, `ede-applet-<name>` for new applets, etc. Each with its `CLAUDE.md` (template in any existing repo), the reusable CI from the `ede` repo and its line in `tools/repos.txt` and `docs/01-repositories.md`.
 - If it only needs an FLTK window, no edelib (like ede-calc), so that it works on any desktop.

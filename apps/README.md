@@ -11,7 +11,7 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-tip`](ede-tip/) | Tips of the day (ede-tip-compiler and tips/) |
 | [`ede-calc`](ede-calc/) | Scientific calculator |
 | [`ede-image-view`](ede-image-view/) | Image viewer |
-| [`efiler`](efiler/) | File manager of EDE Desktop 3.0 |
+| [`ede-files`](ede-files/) | File manager of EDE Desktop 3.0 |
 | [`ede-dialog`](ede-dialog/) | Dialogs for scripts (messages, questions, inputs) |
 
-`efiler` is not ported yet; see its `CLAUDE.md`.
+`ede-files` is not ported yet; see its `CLAUDE.md`.

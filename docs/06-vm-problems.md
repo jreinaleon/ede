@@ -14,7 +14,7 @@ Legend: ❌ fails · 🔧 fixed on a branch, to test in the VM · 💡 improveme
    - History: under labwc, `size_range(w, h, w, h)` does **not** prevent maximising (checked 2026-12-15): FLTK sends equal `set_min_size` and `set_max_size` and labwc maximises anyway. Jose discarded removing the server decoration, blocking maximising from `rc.xml` and `un_maximize()` (2026-12-16), and asked about it in labwc#1294 (parked, see `STATUS.md`).
    - **Solved by the own compositor (8.1.4, accepted on the real screen 2026-12-17):** a window whose minimum size equals its maximum has no maximise button and no borders; a dialog (with a parent) has only the close button. The programs keep `size_range(w, h, w, h)` (`MessageBox` of ede-core, `IconDialog` of ede-desktop) as the "fixed size" signal.
    - To do: review every program with a fixed-size window (`ede-calc`, dialogs of `ede-desktop`, the `*-conf`, `ede-dialog`, `ede-about`…) and give it `size_range(w, h, w, h)`. A candidate for a rule in `00-guidelines.md`.
-3. 💡 **A simple file manager is needed** to check the options being tested (folders, launchers, open with…). Jose's decision (2026-12-15): `efiler` (catalogue no. 2) is brought forward, starting from the port of the original.
+3. 💡 **A simple file manager is needed** to check the options being tested (folders, launchers, open with…). Jose's decision (2026-12-15): `ede-files` (catalogue no. 2) is brought forward, starting from the port of the original.
 
 ## `ede-desktop`
 

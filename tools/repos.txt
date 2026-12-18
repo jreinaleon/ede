@@ -38,7 +38,7 @@ ede-applet-start-menu
 ede-applet-system-tray
 ede-applet-taskbar
 ede-applet-volume
-# Not built yet (2026-12-17): efiler has to be ported (no CMakeLists.txt) and ede-themes holds data
-# only and is parked. Uncomment efiler when it builds.
-# efiler
+# Not built yet (2026-12-17): ede-files has to be ported (no CMakeLists.txt) and ede-themes holds data
+# only and is parked. Uncomment ede-files when it builds.
+# ede-files
 # ede-themes
