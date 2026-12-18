@@ -1,5 +1,4 @@
 /*
- * $Id: Logout.h 2462 2009-02-17 12:24:55Z karijes $
  *
  * ede-shutdown: logout, restart and shutdown
  * Part of Equinox Desktop Environment (EDE).
