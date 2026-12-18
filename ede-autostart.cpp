@@ -1,5 +1,4 @@
 /*
- * $Id: ede-autostart.cpp 3523 2013-02-04 00:02:28Z karijes $
  *
  * ede-autostart
  * Part of Equinox Desktop Environment (EDE).
