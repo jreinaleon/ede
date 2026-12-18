@@ -1,6 +1,6 @@
-# efiler
+# ede-files
 
-File manager of EDE Desktop 3.0 (catalogue no. 2, `ede/docs/02-application-catalog.md`). **Not ported yet**: the code is the original EDE 1.x/2.x `efiler` (Vedran Ljubovic, 2006–2008; last commit in 2016), which does not build on EDE 3.
+File manager of EDE Desktop 3.0 (catalogue no. 2, `ede/docs/02-application-catalog.md`). **Not ported yet**: the code is the original EDE 1.x/2.x `efiler` (this repository was called `efiler` until 2026-12-18; the program name is decided when it is ported) (Vedran Ljubovic, 2006–2008; last commit in 2016), which does not build on EDE 3.
 
 Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
 The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
