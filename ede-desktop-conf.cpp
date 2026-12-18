@@ -1,5 +1,4 @@
 /*
- * $Id: ede-desktop-conf.cpp 3272 2012-05-07 08:53:13Z karijes $
  *
  * Desktop configuration tool
  * Part of Equinox Desktop Environment (EDE).
