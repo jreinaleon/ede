@@ -83,6 +83,16 @@ Every `claude/8.1.N` branch and every topic branch of the component repositories
 - **FLTK:** patches 0001/0002 and the test program (a014068) are under review in fltk.coredev (Albrecht; Manolo will review; Jose's messages are moderated: do not send twice); 0003 and 0004 still to propose; 0006 is drafted and not sent; raising `FLTK_TAG` from 1.4.3 to 1.4.5 is a small pending item. The labwc#1294 line is **parked** (2026-12-17): with the own compositor a PR to labwc has no use.
 - **Other pending:** rewrite `ede-about`; the references to equinox-project.org and the D-Bus names `org.equinoxproject.*` stay **pending** (Jose, 2026-12-17); review the ~26 commits of `edeproject/ede` since 2016; the labwc session (`ede-session`: `startede-labwc`, `rc.xml`, theme; `edelib/LabwcSession.h`) is **frozen**: not maintained, to be deleted when Jose decides.
 
+## Parked technical debt
+
+Each item has an id (`TD-n`), the date it was parked and a **re-check trigger**, so it can be picked up again without searching. The git tag `td-n-<date>` marks the commit of the project at the moment it was parked.
+
+- **TD-1 — labwc does not honour a fixed size (labwc#1294), parked 2026-12-17 (tag `td-1-2026-12-17`).**
+  - **What:** under labwc, `size_range(w, h, w, h)` does not stop a window from being maximised: FLTK sends equal `set_min_size` and `set_max_size` and labwc maximises anyway (checked 2026-12-15). Nothing in EDE depends on it: `ede-compositor` (8.1.4) gives a fixed-size window no maximise button.
+  - **Versions seen:** labwc 0.7.1 (cloud environment), 0.8.3 (Debian 13, VM review of 2026-12-15), 0.20.3 (fallback-output test of 2026-12-17). The problem was only checked on 0.8.3.
+  - **Re-check trigger:** before changing any component for labwc, or when the labwc session is unfrozen: find out which labwc version Debian sid ships, repeat the `size_range` test on it and only then decide between a PR to labwc, a workaround or nothing.
+  - **Not done:** no report or PR sent to labwc. Jose sends anything that goes upstream.
+
 ## Compositor 8.1.0 — versions and the measures of 5.1 checked (2026-12-16)
 
 VM Debian forky/sid x86_64. **Compositor development VM:** `ede-sid`, a clone of a clean Debian 13 installation moved to sid; access with `ssh ede-sid` (127.0.0.1:2225, user `jose`), passwordless sudo. **Versions:** wlroots 0.20.2, wayland 1.26.0, wayland-protocols 1.50, xkbcommon 1.13.1, pixman 0.46.4, fcft 3.3.3, SQLite 3.55.0, GCC 16.2.0, clang and clang-tidy 23.1.7, CMake 4.4.5, Ninja 1.13.2.
