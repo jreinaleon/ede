@@ -28,6 +28,8 @@ The suite in Release **and** with ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 
 
 ## Pending
 - `icon_chooser()` decodes all the icons of the size before it is shown, in a modal loop (with Papirus, ~19 000 SVG: minutes). `ede-desktop` no longer uses it (it has its own `IconPicker`); remove it or rewrite it the same way if nobody else needs it.
+- The menu classes (`edelib/Menu{Bar,Base,Button,Item}.h`, `src/Menu{Bar,Base,Button,Item}.cpp`, `Menu_add.cpp`, `Menu_global.cpp`) are forks of the FLTK 1.x menus with the FLTK copyright (Bill Spitzak and others, LGPL 2+) and one addition: an image per menu item. FLTK 1.4.3 already has `Fl_Menu_Bar`, `Fl_Menu_Button`, `Fl_Menu_Item`, `Fl_Menu_::add` and images in items (`Fl_Multi_Label`). Decision of 2026-12-18 (Jose): **remove these 11 files** and migrate `ede-desktop`, `ede-applet-taskbar` and `ede-applet-start-menu` to FLTK's own classes, in a branch of its own, tested on the real screen. Until then they get no SPDX header (they are going away); the SPDX pass skips them.
+- `MenuTooltip.cpp` (FLTK 1998-2011 and edelib 2012) and `WindowUtils.cpp` (`window_center_on_screen`, FLTK 1998-2006 and edelib 2009-2011) also carry the FLTK copyright. Undecided: move their functions into edelib proper or find FLTK replacements (check whether `Fl_Tooltip` covers `MenuTooltip`).
 - Single instance in the rest of the dialogs and configuration programs (doc 06, point 1).
 - Point 5 of the dependency plan, little by little: File/Directory/FileTest/TempFile → `std::filesystem`; DateTime → `std::chrono`; Debug/StrUtil/Functional/Missing → standard; DirWatch only inotify.
 - 4.3 (RAII): DesktopFile, MimeType, DirWatch, TempFile, `EdbusData`, `MenuItem.cpp`.
