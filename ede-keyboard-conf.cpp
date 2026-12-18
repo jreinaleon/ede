@@ -1,5 +1,4 @@
 /*
- * $Id: ede-keyboard-conf.cpp 3272 2012-05-07 08:53:13Z karijes $
  *
  * ede-keyboard-conf, a tool to configure keyboard
  * Part of Equinox Desktop Environment (EDE).
