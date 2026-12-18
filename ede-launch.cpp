@@ -1,5 +1,4 @@
 /*
- * $Id: ede-launch.cpp 3574 2014-06-20 09:27:40Z karijes $
  *
  * Copyright (C) 2012-2014 Sanel Zukan
  * 
