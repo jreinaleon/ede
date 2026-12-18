@@ -65,10 +65,10 @@ the reusable workflow .github/workflows/component.yml (Debian sid).
 
 EDE was started as Equinox Desktop Environment; see AUTHORS and COPYING.
 
-Repository layout (preview)
----------------------------
+Repository layout
+-----------------
 
-On the branch claude/restructure the components appear as git submodules, grouped by level.
+The components are git submodules, grouped by level.
 Each level has a README.md with its own documentation:
 
   base/                  ede-core, ede-fltk, ede-data

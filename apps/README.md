@@ -1,6 +1,6 @@
 # apps
 
-> **Preview.** This layout is a proposal on the branch `claude/restructure`. Every folder below is a git submodule pinned to the `main` of its repository; nothing in the component repositories has changed.
+Every folder below is a git submodule: a repository of its own, pinned to a commit of its `main`.
 
 Applications and data of EDE that are neither session services nor settings tools.
 

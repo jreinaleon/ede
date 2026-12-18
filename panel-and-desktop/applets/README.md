@@ -1,6 +1,6 @@
 # applets
 
-> **Preview.** This layout is a proposal on the branch `claude/restructure`. Every folder below is a git submodule pinned to the `main` of its repository; nothing in the component repositories has changed.
+Every folder below is a git submodule: a repository of its own, pinned to a commit of its `main`.
 
 Applets of the panel. An applet is built against the `ede-panel` SDK (`find_package(ede-panel-sdk)`), so `ede-panel` has to be installed first.
 

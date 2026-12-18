@@ -1,6 +1,6 @@
 # tools
 
-> **Preview.** This layout is a proposal on the branch `claude/restructure`. Every folder below is a git submodule pinned to the `main` of its repository; nothing in the component repositories has changed.
+Every folder below is a git submodule: a repository of its own, pinned to a commit of its `main`.
 
 Settings tools of EDE. Each one is a separate program that `ede-conf` shows as an icon.
 
