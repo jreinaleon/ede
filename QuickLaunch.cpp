@@ -1,5 +1,4 @@
 /*
- * $Id: QuickLaunch.cpp 3489 2013-01-04 10:33:53Z karijes $
  *
  * Copyright (C) 2012 Sanel Zukan
  * 
