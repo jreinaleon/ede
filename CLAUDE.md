@@ -9,7 +9,7 @@ enough; read `docs/` only if the task crosses components.
 
 ## Depends on
 
-- ede-core ≥ 3.3 (`CompositorSession.h`; edelib and CMake rules; `single_instance()`)
+- ede-core (`CompositorSession.h`; edelib and CMake rules; `single_instance()`)
 - ede-session
 
 ## Build
