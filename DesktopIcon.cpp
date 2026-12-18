@@ -1,5 +1,4 @@
 /*
- * $Id: DesktopIcon.cpp 3572 2014-02-25 18:16:10Z karijes $
  *
  * Copyright (C) 2006-2013 Sanel Zukan
  * 

@@ -1,5 +1,4 @@
 /*
- * $Id: ede-desktop.cpp 3567 2013-10-28 23:42:40Z karijes $
  *
  * Copyright (C) 2013 Sanel Zukan
  * 

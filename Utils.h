@@ -1,5 +1,4 @@
 /*
- * $Id: Utils.h 3555 2013-06-05 16:34:06Z karijes $
  *
  * Copyright (C) 2006-2013 Sanel Zukan
  * 

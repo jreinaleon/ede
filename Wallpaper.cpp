@@ -1,5 +1,4 @@
 /*
- * $Id: Wallpaper.cpp 3562 2013-06-24 14:40:28Z karijes $
  *
  * Copyright (C) 2006-2013 Sanel Zukan
  * 

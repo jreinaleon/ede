@@ -1,5 +1,4 @@
 /*
- * $Id: Wallpaper.h 3546 2013-05-30 13:07:49Z karijes $
  *
  * Copyright (C) 2006-2013 Sanel Zukan
  * 
