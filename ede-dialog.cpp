@@ -83,6 +83,8 @@ static void help(void) {
 }
 
 int main(int argc, char **argv) {
+	EDE_APPLICATION("ede-dialog");
+
 	const char *title, *txt;
 	int         opt = OPT_NONE;
 	int         ret = EDE_DIALOG_ERROR_RET;
@@ -160,8 +162,6 @@ int main(int argc, char **argv) {
 		puts("Missing one of the flags that will describe the dialog. Run program with '--help' for the details");
 		return EDE_DIALOG_ERROR_RET;
 	}
-
-	EDE_APPLICATION("ede-dialog");
 
 	/* 
 	 * Use a trick to load icon theme and colors from ede-settings.conf. edelib::Window will load them
