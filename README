@@ -78,6 +78,7 @@ Each level has a README.md with its own documentation:
   settings/              the control centre and tools/ (the settings tools)
   apps/                  applications and data
   games/                 ede-games
+  artwork/               visual material (window themes; more to come)
   original/              (planned) archive of the original EDE
 
 Clone with submodules (git clone --recurse-submodules) or fetch only what you need with

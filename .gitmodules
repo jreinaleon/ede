@@ -122,5 +122,5 @@
 	path = apps/efiler
 	url = https://github.com/jreinaleon/efiler.git
 [submodule "ede-themes"]
-	path = apps/ede-themes
+	path = artwork/ede-themes
 	url = https://github.com/jreinaleon/ede-themes.git
