@@ -1,5 +1,4 @@
 /*
- * $Id: Fortune.cpp 2684 2009-04-24 20:12:53Z karijes $
  *
  * Etip, show some tips!
  * Part of Equinox Desktop Environment (EDE).

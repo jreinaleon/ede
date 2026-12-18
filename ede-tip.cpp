@@ -1,5 +1,4 @@
 /*
- * $Id: etip.cpp 1664 2006-06-14 00:21:44Z karijes $
  *
  * ede-tip, show some tips!
  * Part of Equinox Desktop Environment (EDE).
