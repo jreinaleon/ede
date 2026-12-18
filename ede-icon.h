@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #ifndef __EDE_ICON_H__
 #define __EDE_ICON_H__
 
