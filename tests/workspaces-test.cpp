@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /* Client side of tests/run.sh: list, active workspace and activate through WaylandWorkspaces.cpp */
 #include <FL/Fl.H>
 #include <stdio.h>

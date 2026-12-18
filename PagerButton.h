@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #ifndef __PAGERBUTTON_H__
 #define __PAGERBUTTON_H__
 

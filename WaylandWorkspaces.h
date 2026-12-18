@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  * Workspaces from the Wayland compositor (ext-workspace-v1)
  * Copyright (C) 2026 EDE Authors
