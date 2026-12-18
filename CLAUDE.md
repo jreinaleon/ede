@@ -1,8 +1,8 @@
 # ede-core
 
-edelib, the common library of EDE Desktop 3.0 (core, GUI and D-Bus), as shared libraries (`libedelib`, `libedelib_gui`, `libedelib_dbus`, SONAME 3), and the CMake package `ede-core` with the rules shared by all the component repositories.
+edelib, the common library of EDE Desktop 3.0 (core, GUI and D-Bus), as shared libraries (`libedelib`, `libedelib_gui`, `libedelib_dbus`, SONAME = major version), and the CMake package `ede-core` with the rules shared by all the component repositories.
 
-The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede` repository, folder `docs/`. To work here this file and the code are enough; read `docs/` only if the task crosses components. An API change forces the dependants to be rebuilt: say so in the commit and raise the version.
+The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede` repository, folder `docs/`. To work here this file and the code are enough; read `docs/` only if the task crosses components. An API change forces the dependants to be rebuilt: say so in the commit. Nobody raises a version by hand (see Version below).
 
 ## Depends on
 - Patched FLTK 1.4 (`ede-fltk`) for `edelib_gui`; PCRE2, SQLite ≥ 3.37 (`Db.h`; STRICT tables), pugixml (part of the API: `Xml.h`), libsystemd (sd-bus) for `edelib_dbus`; wayland-client and wayland-scanner for `edelib_gui` (`single_instance()`).
@@ -15,9 +15,12 @@ cmake --build build && ctest --test-dir build --output-on-failure && cmake --ins
 The suite in Release **and** with ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 errors, 0 leaks. The `EdbusRoundTrip` test needs `dbus-daemon` (it is skipped without it).
 
 ## CMake package ede-core (`cmake/ede-coreConfig.cmake.in`, `cmake/EdeCore.cmake`)
-- `find_package(ede-core 3.3)` gives `ede::edelib`, `ede::edelib_gui`, `ede::edelib_dbus` (if sd-bus is there), `ede::fltk`, `ede::fltk_bare` (from `fltk-config`, first in the ede-core prefix). The version a component asks for is the one it really needs: 3.1 for `SingleInstance.h`, 3.3 for `CompositorSession.h`.
-- `EDE_*_DIR` directories, default RPATH to the `lib` of ede-core, a minimal `config.h` (`PACKAGE_VERSION`, `PREFIX`…).
+- `find_package(ede-core REQUIRED)` gives `ede::edelib`, `ede::edelib_gui`, `ede::edelib_dbus` (if sd-bus is there), `ede::fltk`, `ede::fltk_bare` (from `fltk-config`, first in the ede-core prefix). In a development series (odd minor) a component asks for no minimum version; `cmake/ede-coreConfigVersion.cmake.in` has the rule, which from a release series on is: same major version and not older than what is asked.
+- `EDE_*_DIR` directories, default RPATH to the `lib` of ede-core, a minimal `config.h` (`PACKAGE_VERSION` and `EDE_SERIES` of the component that is built, `PREFIX`…).
 - Functions: `ede_program()`, `ede_translation_strings()`, `ede_manual()` (system asciidoc), `ede_wayland_protocol()`, `ede_require_layer_shell()`.
+
+## Version
+- `project(edelib VERSION x.y.0)` in `CMakeLists.txt` is the only place where the series is written. The third digit is the number of commits since the tag `v<x.y>.0` (`cmake/EdeVersion.cmake`, function `ede_git_version()`); without git or tag it comes from `.ede-version` (tarballs) or is 0. Components get the same function through `EdeCore.cmake`, so their `config.h` carries their own version. CI needs `fetch-depth: 0`.
 
 ## Specification
 - **Db** (`Db.h`, 8.1.2 of the compositor; plan in `ede/docs/08-compositor.md`, sections 3 and 12): the configuration in SQLite, the only EDE code that talks to SQLite. It sees together the package database (read-only, `PREFIX/share/ede/ede.db`, built at compile time with `ede-db-build` from `data/schema.sql` and `data/defaults.sql`) and the user's (`~/.config/ede/ede.db`, only what changes, and it overrides the package; created with its directory on the first open with write access). `get`/`get_long`/`list`, `set`/`unset`, `bindings`/`bind`/`unbind` (removing a package shortcut stores a row with an empty action). No `.conf` import, no `Config`. Keys of `defaults.sql` besides `keyboard.*`: `desktop.*`, `icons.*` and `panel.*` (8.1.3, used by `ede-desktop`, `ede-desktop-conf` and `ede-panel`). Queries always with parameters; defensive mode, no triggers. The schema (`data/schema.sql`, `PRAGMA user_version`) is embedded in the library at configure time. Separate tests, without FLTK: `run_db_tests` (`ctest -R edelib-db`). **Applier** `ede-compositor-apply [--package F] [--user F]`: reads `Db`, sends the compositor through its socket (`$XDG_RUNTIME_DIR/ede-compositor-$WAYLAND_DISPLAY.sock`) the `keyboard.*` as `set` and the shortcuts as `bind`, and ends with `ready` (also if the database cannot be read, so that the compositor does not wait); exit 0 all applied, 1 something rejected, 2 no connection. The compositor starts it (`--applier`); the end-to-end test is `ede-compositor/tests/applier.sh` (`EDE_CORE_TOOLS` = `build/tools` here).

@@ -1,6 +1,6 @@
 # ede-core: edelib and the common rules of the EDE component repositories.
 #
-#   find_package(ede-core 3.0 REQUIRED)
+#   find_package(ede-core REQUIRED)
 #
 # gives the targets ede::edelib, ede::edelib_gui, ede::edelib_dbus (if edelib was built
 # with sd-bus), ede::fltk and ede::fltk_bare, the EDE_*_DIR install directories and the

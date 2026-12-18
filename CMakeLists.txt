@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
-project(edelib VERSION 3.3.0 LANGUAGES C CXX)
+# The series (x.y) is defined here and nowhere else; the third digit comes from git (cmake/EdeVersion.cmake).
+project(edelib VERSION 2.99.0 LANGUAGES C CXX)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/EdeVersion.cmake)
+ede_git_version()
 
 option(EDELIB_ENABLE_RTTI "Definir EDELIB_HAVE_RTTI" ON)
 
@@ -234,7 +237,7 @@ include(cmake/install-pc.cmake)
 include(cmake/install-headers.cmake)
 
 # Install the libraries (only the targets that were actually defined) and the ede-core CMake
-# package: find_package(ede-core 3.0) gives ede::edelib, ede::edelib_gui, ede::edelib_dbus,
+# package: find_package(ede-core REQUIRED) gives ede::edelib, ede::edelib_gui, ede::edelib_dbus,
 # ede::fltk and the common EDE rules (cmake/EdeCore.cmake) to every component repository.
 set(_ede_core_targets "")
 foreach(_t edelib edelib_gui edelib_dbus)
@@ -248,10 +251,11 @@ install(EXPORT ede-core-targets NAMESPACE ede:: DESTINATION lib/cmake/ede-core)
 include(CMakePackageConfigHelpers)
 configure_package_config_file(cmake/ede-coreConfig.cmake.in
   ${PROJECT_BINARY_DIR}/ede-coreConfig.cmake INSTALL_DESTINATION lib/cmake/ede-core)
-write_basic_package_version_file(${PROJECT_BINARY_DIR}/ede-coreConfigVersion.cmake
-  COMPATIBILITY SameMajorVersion)
+# An odd minor is a development series: there the components ask for no minimum version of ede-core.
+math(EXPR EDE_SERIES_IS_DEVELOPMENT "${PROJECT_VERSION_MINOR} % 2")
+configure_file(cmake/ede-coreConfigVersion.cmake.in ${PROJECT_BINARY_DIR}/ede-coreConfigVersion.cmake @ONLY)
 install(FILES ${PROJECT_BINARY_DIR}/ede-coreConfig.cmake ${PROJECT_BINARY_DIR}/ede-coreConfigVersion.cmake
-              cmake/EdeCore.cmake DESTINATION lib/cmake/ede-core)
+              cmake/EdeCore.cmake cmake/EdeVersion.cmake DESTINATION lib/cmake/ede-core)
 
 # Install the color database and the top-level documentation files
 install(FILES README INSTALL COPYING DESTINATION share/doc/edelib-${EDELIB_API_VERSION})
