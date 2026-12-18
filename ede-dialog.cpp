@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2005-2009 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  *
  * ede-dialog, a dialog displayer
