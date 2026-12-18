@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2009 Sanel Zukan <karijes@equinox-project.org>
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  *
  * ede-screensaver-conf, a tool to configure screen locking and blanking when idle
