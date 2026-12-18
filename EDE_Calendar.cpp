@@ -1,5 +1,4 @@
 /*
- * $Id$
  *
  * Application for setting system date, time and local timezone
  * Part of Equinox Desktop Environment (EDE).
