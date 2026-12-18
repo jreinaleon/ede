@@ -1,5 +1,4 @@
 /*
- * $Id: ede-conf.cpp 3027 2010-03-28 12:54:45Z karijes $
  *
  * ede-conf, a control panel for EDE
  * Part of Equinox Desktop Environment (EDE).
