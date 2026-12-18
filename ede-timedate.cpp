@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2000-2006 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  *
  * Application for setting system date, time and local timezone
