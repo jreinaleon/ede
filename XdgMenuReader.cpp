@@ -1,5 +1,4 @@
 /*
- * $Id: XdgMenuReader.cpp 3516 2013-01-09 16:06:45Z karijes $
  *
  * Copyright (C) 2012 Sanel Zukan
  * 

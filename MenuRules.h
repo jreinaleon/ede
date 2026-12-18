@@ -1,5 +1,4 @@
 /*
- * $Id: MenuRules.h 3453 2012-12-05 15:31:29Z karijes $
  *
  * Copyright (C) 2012 Sanel Zukan
  * 
