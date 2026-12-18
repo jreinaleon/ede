@@ -1,29 +1,32 @@
-# Prompt for the next session (written 2026-12-17, end of the 8.1.7 session)
+# Prompt for the next session (written 2026-12-18, end of the housekeeping session)
 
 Paste this into a new chat. Talk to Jose in Spanish; everything that goes to GitHub is in English.
 
 ---
 
-Hi. Continue the EDE project (own compositor), after 8.1.7.
+Hi. Continue the EDE project (own compositor, Wayland, patched FLTK 1.4, C++23).
 
-Start by reading, as the CLAUDE.md of `~/ede-work/repos/ede` says: the core rules of `CLAUDE.md`, `docs/STATUS.md`, `docs/01-repositories.md` and the `CLAUDE.md` of `ede-compositor`. Then sections 17 and 18 of `docs/08-compositor.md`.
+Start by reading, as the root `CLAUDE.md` of `~/ede-work/repos/ede` says: its core rules, `docs/STATUS.md` (the restart point), `docs/01-repositories.md` and the `CLAUDE.md` of the repository you work in. Install the hooks in each clone you use (`tools/hooks/install.sh`). Do not read `docs/for-jose/`: those documents are for me.
 
-State (2026-12-17): phases 8.1.0 to 8.1.7 are merged into `main` and pushed in every repo (`ede-compositor`, `ede-core` 3.3, `ede-session`, `ede-screen-lock`, `ede-shutdown`, `ede-keyboard-conf`, `ede-applet-keyboard-layout`, `ede-appearance`, `ede-desktop`, `ede`) and the two new repositories `ede-input-conf` and `ede-shortcuts-conf`; CI is green everywhere. On the evening of 2026-12-17 the documentation was audited and brought up to date (branch `claude/docs-audit` in `ede` and in each component; documents renamed to English, labwc session frozen, everything on Debian sid): read `docs/STATUS.md` for what was decided. 8.1.0 to 8.1.5 are accepted on the real screen. **8.1.6 and 8.1.7 have not been tried on the real screen**: Jose asked to do all of 8.1.7 first and test afterwards. Everything is installed in `~/ede-work/install` (the session that was running when it was installed still uses the old binaries: restart it).
+State (2026-12-18): phases 8.1.0 to 8.1.7 of the compositor are merged into `main` everywhere; 8.1.0 to 8.1.5 are accepted on the real screen and **8.1.6 and 8.1.7 are not tried on it yet**. On 2026-12-18 only housekeeping was done, no code of the compositor changed: all components are in the series 2.99 (the third digit counts commits since the tag `v2.99.0`, which now exists), nobody asks for a minimum version of another EDE package, every program answers `--version`, every repository has `COPYING` and SPDX headers (`reuse lint` in the common CI), `tools/build.sh MODULE` builds a module with only what it needs (`tools/modules.txt`), `ede-calc` also builds with only FLTK, and the quality checks (`tools/check/`, `tools/hooks/`, CI) are described in `docs/rules/quality.md`. CI is green on the `main` of every repository; the pins of `ede` are up to date.
 
-What I want now:
-1. Ask me what results I have from the pending tests: `docs/STATUS.md` ("PENDING TESTS") and the Tests section of `ede-compositor/CLAUDE.md` (8.1.7 items 1 to 15 and the 8.1.6 list). If something fails, fix it on `claude/<topic>` before anything else; tests (ctest, ASan/UBSan, clang-tidy, -fanalyzer) must pass before saying it is done.
-2. When they pass, mark them in the `CLAUDE.md` files ("Tests in the VM" / "Tests on the real screen"), update `STATUS.md`, and close 8.1.7: the criterion of section 8 is "Jose uses it daily". Then propose what comes next (see "Not done, on purpose" in section 18, the `.deb` on a clean sid VM, Xwayland, a polkit agent of our own, restoring default shortcuts, the catalogue of applications in `docs/02-application-catalog.md`).
+What is waiting for me (ask me which one to start; do not start one by yourself):
+1. The real-screen tests of 8.1.6 and 8.1.7: lists in `docs/STATUS.md` ("PENDING TESTS") and in the Tests section of `ede-compositor/CLAUDE.md`. If something fails, fix it on `claude/<topic>` first; the tests (ctest, ASan/UBSan, clang-tidy, -fanalyzer) must pass before saying it is done.
+2. Licences of `ede-data`, `ede-fltk`, `ede-themes` and `ede-files` (none has `COPYING` yet).
+3. Remove the 11 menu classes of `ede-core` that are copies of FLTK's (and decide about `MenuTooltip.cpp` and `WindowUtils.cpp`), migrating `ede-desktop`, `ede-applet-taskbar` and `ede-applet-start-menu` to FLTK 1.4.3's classes; it needs a test on the real screen. Details in the `CLAUDE.md` of `ede-core`.
+4. The licence of `flCalc` in `ede-calc` (is the SourceForge project `flcalc`, GPL 2, the same program?); after that its SPDX headers.
+Later: `ede-files` port, Super for the start menu, the first `.deb` on a clean sid VM, the catalogue of applications.
 
 Decisions of mine you must not reopen:
-- Do NOT change the default bindings in `defaults.sql` (Ctrl+Alt+Backspace, Ctrl+Alt+Fn, Ctrl+Alt+Left/Right, Ctrl+Alt+1..4): they clash with the host, I use the VirtualBox virtual keyboard.
-- The resize throttle is dropped for good.
-- The middle button and Ctrl+V are different selections (primary and clipboard); FLTK has no primary selection on Wayland and will not be touched.
+- Do NOT change the default bindings in `defaults.sql` (Ctrl+Alt+Backspace, Ctrl+Alt+Fn, Ctrl+Alt+Left/Right, Ctrl+Alt+1..4): they clash with the host; I use the VirtualBox virtual keyboard.
+- The resize throttle is dropped for good. FLTK has no primary selection on Wayland and will not be touched.
+- Versions: the series, the third digit from git, no hand-written versions (`docs/rules/versions-and-headers.md`). `ede-compositor` and `ede-games` keep a third digit of 0.
 
-Things learned:
-- The database path is compiled into libedelib from `CMAKE_INSTALL_PREFIX` (ede-core): install ede-core configuring with `-DCMAKE_INSTALL_PREFIX=$HOME/ede-work/install`; `cmake --install --prefix` is not enough.
-- Real screen: `sudo chvt 1; pkill -TERM ede-compositor`, empty `~/compositor.log`, then the launch command of `ede-compositor/CLAUDE.md`, or `startede-compositor` (log in `~/.local/state/ede/compositor.log`). Logs have binary bytes: `grep -a`.
-- Headless tests: `tests/session.sh` and `tests/session_client.c` are the base for new protocols; a headless session with panel, desktop and `vinput` plus `grim` works for screenshots (see `docs/STATUS.md`, "How to resume"). The compositor's `--debug` shows the IPC lines.
-- The `.deb` is built with `tools/make-deb.sh` (a user and mount namespace, no root); the package only was checked unpacked and headless.
-- CI of the component repositories installs the packages of `tools/deps-build.txt` (on `debian:sid`); `ede-core` has its own list in `.github/workflows/ci.yml`.
+How to work:
+- **Merging:** I gave permission to merge without asking only for the conversation of 2026-12-18. It does not carry over: in this one, never push to `main` without my explicit OK for that push (then `--ff-only`, and check the remote; the `pre-push` hook needs `EDE_ALLOW_MAIN=1` for that one command).
+- Deleting branches and pushing tags are mine (the proxy refuses them). Give me one command per answer, with `git --no-pager`, as a single file to download if it is long, **with a new file name each time** (two downloads with the same name made me run an old script).
+- When you build a list of branches to delete, take it from `git ls-remote`, subtract every branch that `STATUS.md` says to keep (`ede-core`: `master`, `claude/C01-deps`, `claude/C15-wayland`, `claude/split-prep`), and only then send it.
+- There is no FLTK in the cloud session: the compiled code is checked by the CI on GitHub, so look at the run.
+- New branch `claude/<topic>` from `main` in each repository you touch; update that component's `CLAUDE.md` in the same commit and `STATUS.md` after the merge. The helpers `tools/helpers/commit.sh` and `tools/helpers/spdx.py` are copies of the ones used in the cloud session.
 
-How to work: decide the technical side and document it (section 19 of `08-compositor.md` for the next phase); ask me only about plan changes, irreversible things and manual steps. New branch `claude/<topic>` from `main` in each repo you touch. Pushing to `main`, rerunning CI and deleting branches on GitHub need my explicit OK each time. Commits with my identity (Jose Reina Leon <jreinaleon@gmail.com>); local and GitHub copies must match (no local-only branches).
+Things learned (still true): the database path is compiled into `libedelib` from `CMAKE_INSTALL_PREFIX` (install `ede-core` configuring with `-DCMAKE_INSTALL_PREFIX=$HOME/ede-work/install`); on the real screen `sudo chvt 1; pkill -TERM ede-compositor`, empty `~/compositor.log`, then the launch command of `ede-compositor/CLAUDE.md` or `startede-compositor`; logs have binary bytes (`grep -a`); the headless tests use `tests/session.sh` and `vinput` plus `grim`; the `.deb` is built with `tools/make-deb.sh`.
