@@ -1,5 +1,4 @@
 /*
- * $Id: CrashDialog.cpp 3439 2012-10-23 11:17:30Z karijes $
  *
  * ede-crasher, a crash handler tool
  * Part of Equinox Desktop Environment (EDE).

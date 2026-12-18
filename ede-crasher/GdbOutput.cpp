@@ -1,5 +1,4 @@
 /*
- * $Id: GdbOutput.cpp 3438 2012-10-23 10:31:27Z karijes $
  *
  * ede-crasher, a crash handler tool
  * Part of Equinox Desktop Environment (EDE).

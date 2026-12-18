@@ -1,5 +1,4 @@
 /*
- * $Id: CrashDialog.h 2729 2009-07-06 11:51:25Z karijes $
  *
  * ede-crasher, a crash handler tool
  * Part of Equinox Desktop Environment (EDE).
