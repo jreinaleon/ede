@@ -10,3 +10,4 @@ jobs:
     uses: jreinaleon/ede/.github/workflows/component.yml@main
     with:
       panel-sdk: true
+      reuse-strict: false
