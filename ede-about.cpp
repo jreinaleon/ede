@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2008-2014 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  *
  * Eabout, display version and authors
