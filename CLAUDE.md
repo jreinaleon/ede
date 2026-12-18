@@ -9,8 +9,8 @@ enough; read `docs/` only if the task crosses components.
 
 ## Depends on
 
-- ede-core (edelib and CMake rules: find_package(ede-core 3.0))
-- ede-panel installed, for its SDK (find_package(ede-panel-sdk 3.0))
+- ede-core (edelib and CMake rules: find_package(ede-core))
+- ede-panel installed, for its SDK (find_package(ede-panel-sdk))
 - ede-timedate
 
 ## Build
