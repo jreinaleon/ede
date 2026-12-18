@@ -8,6 +8,16 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 **Where we are:** the own compositor (`ede-compositor`, plan in [`08-compositor.md`](08-compositor.md), section 8.1) runs the EDE desktop and panel on the real screen of the VM `ede-sid`. Phases 8.1.0 to 8.1.7 are merged into `main` on GitHub. Phase 8.1.4 (window management, decisions in section 14 of `08-compositor.md`) was **tested on the real screen and accepted by Jose on 2026-12-17** ("everything is fine"), with the known problems listed below, none of them in the compositor. **8.1.5 (workspaces, taskbar, pager, Super+Tab) passed Jose's real-screen test on 2026-12-17.** **8.1.6 and 8.1.7 are merged with all headless tests passing (also ASan/UBSan, clang-tidy, `-fanalyzer`), but only the clipboard was checked on the real screen: the rest is NOT tested there** (list below, point 4 and 6 of "Next, in order"). Decisions in sections 17 and 18 of `08-compositor.md`.
 
+### Repository housekeeping (2026-12-18)
+
+Merged into `main` everywhere, CI green; none of it touches the compositor work:
+
+- **Structure and rules:** the tree of 42 submodules by level (`base/`, `compositor/`, `session/`, `panel-and-desktop/`, `settings/`, `apps/`, `games/`, `artwork/`, `original/`); `efiler` is now `ede-files`; the rules are a core of 10 in the root `CLAUDE.md` plus `docs/rules/` by topic, checked by `tools/check/` and `tools/hooks/`.
+- **Licences and headers:** `COPYING` in 35 repositories, `$Id$` stamps removed, SPDX headers plus `REUSE.toml` and a `reuse lint` job in the common CI. Still open: licences of `ede-data`, `ede-fltk`, `ede-themes`, `ede-files`; the FLTK-copyright files of `ede-core` (see its `CLAUDE.md`); `ede-calc` and `CpuMonitor.cpp` (origin unclear).
+- **Versions:** every component is series 2.99; the third digit comes from git (commits since tag `v2.99.0`, now pushed); no minimum versions between components in a development series; every program answers `--version` (the common CI checks it); About and bug reports show only the series. Rules in `rules/versions-and-headers.md`; `tools/new-series.sh` starts a new series.
+- **Build one module:** `tools/build.sh <module>` builds it with what it needs (`tools/modules.txt`, checked by `tools/check/modules.sh`). `ede-calc` also builds with only FLTK, without ede-core.
+- No topic branch is open in the component repositories (see Branches below).
+
 ### State of each phase
 
 | Phase | What | Merged into `main` | Real screen (`ede-sid`) |
@@ -43,9 +53,9 @@ Also recorded in [`06-vm-problems.md`](06-vm-problems.md) (merged into `main`): 
 - **Window shifted and smaller after F11 in foot and back:** never reproduced; the `--debug` option of the compositor logs the saved box and the geometry asked for (`~/compositor.log`). Jose's later tests (F11 with `fullscreen=F11` in `foot.ini`) came back right.
 - Not part of 8.1.4: desktop icons overlap (`ede-desktop`), keyboard flag US (`06`, point 19; fixed in 8.1.7, to check), start menu covers its button (pending popup item).
 
-### Branches (2026-12-17)
+### Branches
 
-Every `claude/8.1.N` branch and every topic branch of the component repositories is merged into `main` (checked with `git merge-base --is-ancestor`); only `claude/docs-audit` (this documentation pass, in `ede` and in each component) is open. The old branches can be deleted on Jose's word: `ede-compositor` `claude/8.1.0` to `8.1.6`, `8.1.6-handover`, `docs-state`, `8.1.7`; the same kind of branches in the other repositories; and about 30 in `ede` (some may hold unmerged work: `claude/cloud-test-env`, `claude/problemas-vm-17-18` and `wayland-native-labwc` were not checked). `ede-core` keeps on purpose `cmake`, `master`, `cloud-work`, `claude/C01-deps`, `claude/C15-wayland` and `claude/split-prep` (history of the monolithic repository). `claude/resize-throttle` was dropped and never pushed.
+On 2026-12-18 every merged `claude/*` branch was deleted, except on purpose in `ede-core`: `master`, `claude/C01-deps`, `claude/C15-wayland` and `claude/split-prep` (history of the monolithic repository; the three `claude/*` ones were deleted by mistake that day and recreated at the same commits). `cmake` and `cloud-work` of `ede-core` no longer exist on GitHub. `claude/resize-throttle` was dropped and never pushed.
 
 ### Next, in order
 
