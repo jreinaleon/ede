@@ -9,7 +9,7 @@ enough; read `docs/` only if the task crosses components.
 
 ## Depends on
 
-- ede-core (edelib and CMake rules: find_package(ede-core))
+- ede-core (CMake rules: find_package(ede-core)); optional, ede-calc also builds with only FLTK
 
 ## Build
 
@@ -22,7 +22,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Specification
 
-- It is built with KIND fltk-bare.
+- It is built with KIND fltk-bare. Without ede-core installed it falls back to plain CMake against FLTK 1.4 (no manual, third digit of the version 0); CI has a job for that.
 
 ## Pending
 
