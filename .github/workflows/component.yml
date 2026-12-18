@@ -61,6 +61,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: component
+          fetch-depth: 0   # the third digit of the version is the number of commits since the tag
 
       - name: Get the EDE build scripts and dependencies
         run: |
@@ -107,3 +108,23 @@ jobs:
 
       - name: Install
         run: DESTDIR="$PWD/stage" cmake --install build/component
+
+      # Every program answers "--version" with "<name> x.y.z" before it starts anything (no display
+      # needed). Scripts are skipped: only compiled programs are checked.
+      - name: Programs answer --version
+        run: |
+          export LD_LIBRARY_PATH="$PREFIX/lib:$PREFIX/lib/x86_64-linux-gnu:$PWD/stage$PREFIX/lib:$PWD/stage$PREFIX/lib/x86_64-linux-gnu"
+          bad=0
+          for f in "$PWD/stage$PREFIX"/bin/*; do
+            [ -f "$f" ] && [ -x "$f" ] || continue
+            [ "$(head -c4 "$f" | tail -c3)" = ELF ] || continue
+            name=$(basename "$f")
+            out=$("$f" --version 2>&1) || true
+            if printf '%s\n' "$out" | grep -Eqx "$name [0-9]+\.[0-9]+\.[0-9]+"; then
+              echo "ok: $out"
+            else
+              echo "FAIL: $name --version printed: $out"
+              bad=1
+            fi
+          done
+          exit $bad

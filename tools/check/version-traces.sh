@@ -17,7 +17,7 @@
 #   Without arguments it checks every component checked out under the meta repository and, if
 #   none is there, the repository it runs in. With DIR it checks that repository (or those).
 set -u
-cd "$(git rev-parse --show-toplevel)" || exit 2
+cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit 2
 root=$PWD
 
 dirs=("$@")
