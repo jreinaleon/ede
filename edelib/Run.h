@@ -1,5 +1,4 @@
 /*
- * $Id: Run.h 3499 2013-01-05 03:18:47Z karijes $
  *
  * Run external program
  * Copyright (c) 2005-2013 edelib authors

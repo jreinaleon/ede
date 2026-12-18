@@ -1,5 +1,4 @@
 /*
- * $Id: Resource.cpp 2794 2009-09-03 14:22:19Z karijes $
  *
  * Resource reader and writer
  * Copyright (c) 2008-2009 edelib authors

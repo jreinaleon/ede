@@ -1,5 +1,4 @@
 /*
- * $Id: FontChooser.h 3149 2011-11-08 16:56:35Z karijes $
  *
  * Font chooser
  * Copyright (c) 2005-2007 edelib authors

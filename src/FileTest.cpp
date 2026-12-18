@@ -1,5 +1,4 @@
 /*
- * $Id: FileTest.cpp 2613 2009-03-27 15:12:05Z karijes $
  *
  * File info facility
  * Copyright (c) 2009 edelib authors

@@ -1,5 +1,4 @@
 //
-// "$Id: MenuItem.cpp 3341 2012-06-07 09:25:54Z karijes $"
 //
 // Menu code for the Fast Light Tool Kit (FLTK).
 //

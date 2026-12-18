@@ -1,5 +1,4 @@
 /*
- * $Id: Window.h 2925 2009-11-10 11:06:08Z karijes $
  *
  * Window class
  * Copyright (c) 2005-2007 edelib authors

@@ -1,5 +1,4 @@
 /*
- * $Id: Directory.h 2844 2009-09-29 10:10:26Z karijes $
  *
  * Directory handlers
  * Copyright (c) 2005-2007 edelib authors

@@ -1,5 +1,4 @@
 /*
- * $Id: Debug.h 3444 2012-11-05 14:29:38Z karijes $
  *
  * Debug functions
  * Copyright (c) 2005-2011 edelib authors

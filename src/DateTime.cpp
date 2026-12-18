@@ -1,5 +1,4 @@
 /*
- * $Id: DateTime.cpp 3328 2012-05-25 14:24:02Z karijes $
  *
  * Classes related to date/time and timezones.
  * Copyright (c) 2005-2007 edelib authors

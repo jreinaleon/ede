@@ -1,5 +1,4 @@
 /*
- * $Id: File.h 2967 2009-12-02 14:31:34Z karijes $
  *
  * List of the fonts known to FLTK
  * Copyright (c) 2005-2011 edelib authors

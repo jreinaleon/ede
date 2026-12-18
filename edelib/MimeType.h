@@ -1,5 +1,4 @@
 /*
- * $Id: MimeType.h 2839 2009-09-28 11:36:20Z karijes $
  *
  * Mime handling class
  * Copyright (c) 2005-2007 edelib authors

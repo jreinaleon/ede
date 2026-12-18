@@ -1,5 +1,4 @@
 /*
- * $Id: IconChooser.h 3475 2012-12-26 01:52:24Z karijes $
  *
  * Icon chooser
  * Copyright (c) 2005-2007 edelib authors

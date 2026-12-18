@@ -1,5 +1,4 @@
 /*
- * $Id: EdbusList.h 2839 2009-09-28 11:36:20Z karijes $
  *
  * D-BUS stuff
  * Copyright (c) 2008 edelib authors

@@ -1,5 +1,4 @@
 /*
- * $Id: ForeignCallback.h 2961 2009-11-25 13:28:03Z karijes $
  *
  * Foreign callbacks
  * Copyright (c) 2005-2009 edelib authors

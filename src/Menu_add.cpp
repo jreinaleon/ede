@@ -1,5 +1,4 @@
 //
-// "$Id: Menu_add.cpp 2717 2009-06-30 13:42:42Z karijes $"
 //
 // Menu utilities for the Fast Light Tool Kit (FLTK).
 //

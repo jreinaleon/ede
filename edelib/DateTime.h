@@ -1,5 +1,4 @@
 /*
- * $Id: DateTime.h 2967 2009-12-02 14:31:34Z karijes $
  *
  * Classes related to date/time and timezones.
  * Copyright (c) 2005-2007 edelib authors

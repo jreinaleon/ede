@@ -1,5 +1,4 @@
 /*
- * $Id: Directory.cpp 3477 2012-12-27 11:45:29Z karijes $
  *
  * Directory handlers
  * Copyright (c) 2005-2007 edelib authors

@@ -1,5 +1,4 @@
 /*
- * $Id: Regex.cpp 2687 2009-05-11 15:35:28Z karijes $
  *
  * Regex class
  * Copyright (c) 2007-2009 edelib authors

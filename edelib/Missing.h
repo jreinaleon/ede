@@ -1,5 +1,4 @@
 /*
- * $Id: Missing.h 2944 2009-11-17 13:20:31Z karijes $
  *
  * Provides the missing functions
  * Copyright (c) 2005-2007 edelib authors

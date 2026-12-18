@@ -1,5 +1,4 @@
 /*
- * $Id: DirWatchGeneric.cpp 2504 2009-02-23 13:16:02Z karijes $
  *
  * Directory changes notifier
  * Copyright (c) 2005-2007 edelib authors

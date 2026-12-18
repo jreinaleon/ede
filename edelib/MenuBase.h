@@ -1,5 +1,4 @@
 //
-// "$Id: MenuBase.h 2839 2009-09-28 11:36:20Z karijes $"
 //
 // Menu base class header file for the Fast Light Tool Kit (FLTK).
 //

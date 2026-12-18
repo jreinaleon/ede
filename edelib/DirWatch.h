@@ -1,5 +1,4 @@
 /*
- * $Id: DirWatch.h 2839 2009-09-28 11:36:20Z karijes $
  *
  * Directory changes notifier
  * Copyright (c) 2005-2007 edelib authors

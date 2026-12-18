@@ -1,5 +1,4 @@
 /*
- * $Id: IconTheme.h 3441 2012-11-01 20:40:30Z karijes $
  *
  * Icon theme
  * Copyright (c) 2005-2009 edelib authors

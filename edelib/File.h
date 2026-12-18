@@ -1,5 +1,4 @@
 /*
- * $Id: File.h 2967 2009-12-02 14:31:34Z karijes $
  *
  * File IO stream
  * Copyright (c) 2005-2007 edelib authors

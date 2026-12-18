@@ -1,5 +1,4 @@
 /*
- * $Id: TempFile.h 3385 2012-08-22 21:09:54Z karijes $
  *
  * Temporary file handler
  * Copyright (c) 2005-2007 edelib authors

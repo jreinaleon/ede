@@ -1,5 +1,4 @@
 /*
- * $Id: Namespace.h 2504 2009-02-23 13:16:02Z karijes $
  *
  * Copyright (c) 2005-2007 edelib authors
  *

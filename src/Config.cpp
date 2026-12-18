@@ -1,5 +1,4 @@
 /*
- * $Id: Config.cpp 3576 2014-06-20 10:04:55Z karijes $
  *
  * Config file reader and writer
  * Copyright (c) 2005-2007 edelib authors

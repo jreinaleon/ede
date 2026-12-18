@@ -1,5 +1,4 @@
 /*
- * $Id: EdbusError.h 3385 2012-08-22 21:09:54Z karijes $
  *
  * D-BUS stuff
  * Copyright (c) 2008 edelib authors

@@ -1,5 +1,4 @@
 /*
- * $Id: EdbusDict.h 3295 2012-05-15 12:52:41Z karijes $
  *
  * D-BUS stuff
  * Copyright (c) 2008 edelib authors

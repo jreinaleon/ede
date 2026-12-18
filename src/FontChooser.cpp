@@ -1,5 +1,4 @@
 /*
- * $Id: FontChooser.cpp 3495 2013-01-04 15:28:00Z karijes $
  *
  * Font chooser
  * Copyright (c) 2005-2012 edelib authors

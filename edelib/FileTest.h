@@ -1,5 +1,4 @@
 /*
- * $Id: FileTest.h 2839 2009-09-28 11:36:20Z karijes $
  *
  * File info facility
  * Copyright (c) 2009 edelib authors

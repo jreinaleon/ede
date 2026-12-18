@@ -1,5 +1,4 @@
 /*
- * $Id: StrUtil.h 3427 2012-10-08 12:55:32Z karijes $
  *
  * Basic functions for C string handling
  * Copyright (c) 2005-2007 edelib authors

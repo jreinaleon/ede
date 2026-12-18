@@ -1,5 +1,4 @@
 //
-// "$Id: MenuButton.cpp 2935 2009-11-12 15:56:05Z karijes $"
 //
 // Menu button widget for the Fast Light Tool Kit (FLTK).
 //

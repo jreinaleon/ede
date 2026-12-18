@@ -1,5 +1,4 @@
 /*
- * $Id: IconLoader.cpp 2929 2009-11-12 11:45:27Z karijes $
  *
  * Icon loader via IconTheme
  * Copyright (c) 2009 edelib authors

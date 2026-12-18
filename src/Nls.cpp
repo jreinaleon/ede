@@ -1,5 +1,4 @@
 /*
- * $Id: Nls.cpp 3025 2010-03-28 01:14:54Z karijes $
  *
  * Locale functions
  * Copyright (c) 2005-2007 edelib authors

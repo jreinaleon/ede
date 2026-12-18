@@ -1,5 +1,4 @@
 /*
- * $Id: IconChooser.cpp 3505 2013-01-08 14:58:54Z karijes $
  *
  * Icon chooser
  * Copyright (c) 2005-2012 edelib authors

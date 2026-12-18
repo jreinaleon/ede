@@ -1,5 +1,4 @@
 /*
- * $Id: Config.h 3441 2012-11-01 20:40:30Z karijes $
  *
  * Config file reader and writer
  * Copyright (c) 2005-2007 edelib authors

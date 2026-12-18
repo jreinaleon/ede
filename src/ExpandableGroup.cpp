@@ -1,5 +1,4 @@
 /*
- * $Id: ExpandableGroup.cpp 3505 2013-01-08 14:58:54Z karijes $
  *
  * Group with applied layout on childs
  * Copyright (c) 2005-2013 edelib authors

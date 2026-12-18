@@ -1,5 +1,4 @@
 /*
- * $Id: Run.cpp 3499 2013-01-05 03:18:47Z karijes $
  *
  * Run external program
  * Copyright (c) 2005-2009 edelib authors

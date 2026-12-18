@@ -1,5 +1,4 @@
 //
-// "$Id: Menu_global.cpp 2717 2009-06-30 13:42:42Z karijes $"
 //
 // Global menu shortcut code for the Fast Light Tool Kit (FLTK).
 //

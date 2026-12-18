@@ -1,5 +1,4 @@
 /*
- * $Id: IconTheme.cpp 3570 2014-02-19 04:20:43Z karijes $
  *
  * Icon theme
  * Copyright (c) 2005-2014 edelib authors

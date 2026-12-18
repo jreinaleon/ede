@@ -1,5 +1,4 @@
 /*
- * $Id: DesktopFile.h 3576 2014-06-20 10:04:55Z karijes $
  *
  * .desktop file reader and writer
  * Copyright (c) 2005-2014 edelib authors

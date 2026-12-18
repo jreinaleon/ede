@@ -1,5 +1,4 @@
 /*
- * $Id: Color.cpp 2618 2009-04-02 11:43:23Z karijes $
  *
  * Color conversion functions
  * Copyright (c) 2005-2009 edelib authors

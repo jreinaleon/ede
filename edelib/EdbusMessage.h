@@ -1,5 +1,4 @@
 /*
- * $Id: EdbusMessage.h 3401 2012-08-29 07:57:30Z karijes $
  *
  * D-BUS stuff
  * Copyright (c) 2008 edelib authors

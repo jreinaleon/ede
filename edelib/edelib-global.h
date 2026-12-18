@@ -1,5 +1,4 @@
 /*
- * $Id: edelib-global.h 3328 2012-05-25 14:24:02Z karijes $
  *
  * Base defs for edelib
  * Copyright (c) 2005-2009 edelib authors

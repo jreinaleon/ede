@@ -1,5 +1,4 @@
 /*
- * $Id: MessageBox.cpp 2967 2009-12-02 14:31:34Z karijes $
  *
  * Message dialog
  * Copyright (c) 2005-2007 edelib authors

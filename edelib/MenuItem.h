@@ -1,5 +1,4 @@
 //
-// "$Id: MenuItem.h 3340 2012-06-06 14:38:11Z karijes $"
 //
 // Menu item header file for the Fast Light Tool Kit (FLTK).
 //
