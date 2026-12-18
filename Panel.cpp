@@ -1,5 +1,4 @@
 /*
- * $Id: Panel.cpp 3568 2013-10-28 23:47:11Z karijes $
  *
  * Copyright (C) 2012-2013 Sanel Zukan
  * 

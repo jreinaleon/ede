@@ -1,5 +1,4 @@
 /*
- * $Id: AppletManager.h 3515 2013-01-09 16:01:35Z karijes $
  *
  * Copyright (C) 2012 Sanel Zukan
  * 

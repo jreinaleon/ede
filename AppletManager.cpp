@@ -1,5 +1,4 @@
 /*
- * $Id: AppletManager.cpp 3552 2013-06-03 17:39:50Z karijes $
  *
  * Copyright (C) 2012 Sanel Zukan
  * 
