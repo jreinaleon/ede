@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Flags Spanish text in the tracked files of this repository.
+#
+# WHY THIS EXISTS: everything pushed to GitHub is in English (Jose, 2026-12-17); the only
+# exception is the translations of the desktop and of the compositor. A Spanish sentence is
+# the easiest thing to push by accident, because the conversation with Jose is in Spanish.
+#
+# It is a HEURISTIC: it looks for letters and marks that English does not use (accented
+# vowels, n with tilde, inverted ? and !). It cannot see Spanish written without them, so it
+# does not replace reading what you write. Translation catalogues and binary files are exempt.
+# DO NOT add a file to the exemptions to make a change pass: translate it. If a file really
+# must contain such characters (a name, a quotation), say why in docs/rules/language.md.
+# Whole UTF-8 sequences are matched with an alternation, not a bracket expression: in a locale
+# that is not UTF-8 a bracket compares single bytes and would also match symbols such as the
+# plus-minus sign or arrows, which share bytes with the accented letters.
+export LC_ALL=C
+pat='(á|é|í|ó|ú|ñ|Á|É|Í|Ó|Ú|Ñ|¿|¡)'
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 2
+fail=0
+while IFS= read -r f; do
+  [ -f "$f" ] || continue
+  case "$f" in
+    *.po|*.pot|*.png|*.jpg|*.jpeg|*.xpm|*.svg|*.gif|*.ico|*.tar|*.gz|*.xz|*.zip|*.ttf|*.otf) continue ;;
+  esac
+  if grep -IqE "$pat" -- "$f"; then
+    n=$(grep -cE "$pat" -- "$f")
+    echo "english: $f has $n line(s) with Spanish characters"
+    fail=1
+  fi
+done < <(git ls-files)
+[ "$fail" -eq 0 ] && echo "english: OK"
+exit "$fail"

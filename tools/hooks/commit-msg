@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Checks a commit message: attribution line present and no Spanish text.
+#
+# WHY THIS EXISTS: Jose's rules (docs/rules/workflow.md and language.md): commit messages are
+# in English, and the session's attribution line ends every commit made with Claude.
+# DO NOT remove this hook to make a commit pass; fix the message.
+msg=$(cat "$1")
+case "$msg" in Merge\ *|Revert\ *) exit 0 ;; esac   # messages that git writes itself
+if ! grep -q '^Co-Authored-By: Claude <noreply@anthropic.com>$' "$1"; then
+  echo "commit-msg: the message must end with the line 'Co-Authored-By: Claude <noreply@anthropic.com>'." >&2
+  exit 1
+fi
+if LC_ALL=C grep -qE '(á|é|í|ó|ú|ñ|Á|É|Í|Ó|Ú|Ñ|¿|¡)' "$1"; then
+  echo "commit-msg: commit messages are in English (accented letters found)." >&2
+  exit 1
+fi
+exit 0

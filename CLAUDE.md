@@ -2,10 +2,23 @@
 
 Central repository of EDE Desktop 3.0: the general documents (`docs/`), the scripts that build everything (`tools/build-all.sh`, `tools/repos.txt`, `tools/repos-next.txt`, the dependency lists `tools/deps-*.txt`), the packaging script (`tools/make-deb.sh`), the cloud test environment (`tools/cloud/`, for the frozen labwc session; see `docs/00-guidelines.md`, section 8), the legacy reference-VM scripts (`tools/legacy/`), the reusable CI workflow of the components (`.github/workflows/component.yml`) and the sources of the general manual (`doc/`).
 
-Each component is a repository of its own with its own `CLAUDE.md`. At the start of a session read `docs/00-guidelines.md`, `docs/STATUS.md` (the restart point), `docs/01-repositories.md` and the `CLAUDE.md` of the repository you work in. All the documentation of the project lives here (Jose's decision, 2026-12-11); the claude.ai project only points to this repository.
+Each component is a repository of its own with its own `CLAUDE.md`. At the start of a session read the core rules below, `docs/STATUS.md` (the restart point), `docs/01-repositories.md` and the `CLAUDE.md` of the repository you work in. All the documentation of the project lives here (Jose's decision, 2026-12-11); the claude.ai project only points to this repository.
+
+## Core rules (always apply)
+
+1. Everything pushed to GitHub is in English (code, comments, commits, documents); only the translations of the desktop and of the compositor are not. Conversation with Jose is in Spanish.
+2. Work on `claude/<topic>` branches. **Never push to `main` without Jose's explicit OK for that push** (then `--ff-only`, and check the remote). Deleting branches and pushing tags are done by Jose.
+3. Commits as `Jose Reina Leon <jreinaleon@gmail.com>`, ending with `Co-Authored-By: Claude <noreply@anthropic.com>`.
+4. Wayland only: no X11 code, no XWayland. Nothing configurable in the code: only safeguards.
+5. Degrade gracefully: without a service or protocol, hide or warn; never hang.
+6. Update the component's `CLAUDE.md` in the same commit; `docs/STATUS.md` after the merge, not before.
+7. Done means: it builds with no new warnings, the tests pass, it was tested for real, the `CLAUDE.md` is up to date, the branch is on GitHub.
+8. To Jose: one thing to run per answer, `git --no-pager`, one question at a time.
+9. A version, a date or a revision stamp is never written by hand in a source file (see `docs/rules/versions-and-headers.md`).
+10. Before doing any of the things in the table of `docs/rules/README.md` (structure, code, versions, settings tools, building and testing, new component), read the file it names. Do not weaken a check in `tools/check/` or `tools/hooks/`: change the rule first, with Jose. Install the hooks with `tools/hooks/install.sh`.
 
 Documents:
-- `docs/00-guidelines.md`: common rules.
+- `docs/00-guidelines.md`: index of the common rules; `docs/rules/`: the rules by topic.
 - `docs/STATUS.md`: state and restart point.
 - `docs/01-repositories.md`: list of repositories, dependencies, remaining couplings, CI.
 - `docs/02-application-catalog.md`: planned applications (KDE/GNOME → EDE), priorities and recoverable code of the original EDE.

@@ -17,7 +17,7 @@ jobs:
 
       - name: Shell syntax
         run: |
-          for f in tools/*.sh tools/cloud/*.sh; do
+          for f in tools/*.sh tools/cloud/*.sh tools/check/*.sh tools/hooks/*; do
             echo "bash -n $f"
             bash -n "$f"
           done
@@ -30,3 +30,11 @@ jobs:
           done
           both=$(grep -vE '^\s*(#|$)' tools/repos.txt tools/repos-next.txt | cut -d: -f2 | sort | uniq -d)
           if [ -n "$both" ]; then echo "in both lists: $both"; exit 1; fi
+
+      # The rules that a script can check (docs/rules/README.md says which). They read only the
+      # index and the tracked files, so the submodules are not needed.
+      - name: Structure of the tree
+        run: bash tools/check/structure.sh
+
+      - name: Language of the repository
+        run: bash tools/check/english.sh

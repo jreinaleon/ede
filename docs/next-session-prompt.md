@@ -6,7 +6,7 @@ Paste this into a new chat. Talk to Jose in Spanish; everything that goes to Git
 
 Hi. Continue the EDE project (own compositor), after 8.1.7.
 
-Start by reading, as the CLAUDE.md of `~/ede-work/repos/ede` says: `docs/00-guidelines.md`, `docs/STATUS.md`, `docs/01-repositories.md` and the `CLAUDE.md` of `ede-compositor`. Then sections 17 and 18 of `docs/08-compositor.md`.
+Start by reading, as the CLAUDE.md of `~/ede-work/repos/ede` says: the core rules of `CLAUDE.md`, `docs/STATUS.md`, `docs/01-repositories.md` and the `CLAUDE.md` of `ede-compositor`. Then sections 17 and 18 of `docs/08-compositor.md`.
 
 State (2026-12-17): phases 8.1.0 to 8.1.7 are merged into `main` and pushed in every repo (`ede-compositor`, `ede-core` 3.3, `ede-session`, `ede-screen-lock`, `ede-shutdown`, `ede-keyboard-conf`, `ede-applet-keyboard-layout`, `ede-appearance`, `ede-desktop`, `ede`) and the two new repositories `ede-input-conf` and `ede-shortcuts-conf`; CI is green everywhere. On the evening of 2026-12-17 the documentation was audited and brought up to date (branch `claude/docs-audit` in `ede` and in each component; documents renamed to English, labwc session frozen, everything on Debian sid): read `docs/STATUS.md` for what was decided. 8.1.0 to 8.1.5 are accepted on the real screen. **8.1.6 and 8.1.7 have not been tried on the real screen**: Jose asked to do all of 8.1.7 first and test afterwards. Everything is installed in `~/ede-work/install` (the session that was running when it was installed still uses the old binaries: restart it).
 

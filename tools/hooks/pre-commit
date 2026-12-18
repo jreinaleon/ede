@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Checks the identity of the commit.
+#
+# WHY THIS EXISTS: every commit is made as Jose Reina Leon <jreinaleon@gmail.com>
+# (docs/rules/workflow.md); a wrong identity is hard to fix once it is pushed.
+# DO NOT remove this hook; set the identity (git -c user.name=... -c user.email=...).
+ident=$(git var GIT_AUTHOR_IDENT)
+case "$ident" in
+  "Jose Reina Leon <jreinaleon@gmail.com> "*) exit 0 ;;
+esac
+echo "pre-commit: the identity must be 'Jose Reina Leon <jreinaleon@gmail.com>', not: ${ident% * *}" >&2
+exit 1
