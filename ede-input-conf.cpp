@@ -177,10 +177,10 @@ static void cancel_cb(Fl_Widget *, void *) {
 }
 
 int main(int argc, char **argv) {
+	EDE_APPLICATION("ede-input-conf");
+
 	if(!edelib::single_instance("ede-input-conf", argc, argv))
 		return 0;
-
-	EDE_APPLICATION("ede-input-conf");
 
 	if(!compositor_session()) {
 		alert(_("The mouse and touchpad settings need the EDE compositor. Under another compositor, use its own tool."));
