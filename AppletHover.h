@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  * Hover shade for clickable panel applets
  * Copyright (C) 2026 EDE Authors

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include "Applet.h"
 #include <FL/Fl_Button.H>
 #include <FL/Fl.H>
