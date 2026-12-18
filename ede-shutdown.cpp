@@ -17,6 +17,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <signal.h>
 #include <sys/types.h>
 
@@ -28,6 +29,10 @@
 
 #include "Logout.h"
 #include "SystemPower.h"
+
+#ifndef EDE_PROGRAM_VERSION
+# define EDE_PROGRAM_VERSION "unknown"
+#endif
 
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(compositor_session)
@@ -61,6 +66,11 @@ static int quit_session(pid_t labwc_pid) {
 }
 
 int main(int argc, char** argv) {
+	if(argc > 1 && strcmp(argv[1], "--version") == 0) {
+		puts("ede-shutdown " EDE_PROGRAM_VERSION);
+		return 0;
+	}
+
 	/* the EDE compositor first (its socket answers); else labwc, which exports its process id
 	   to the programs it starts (the EDE autostart included) */
 	pid_t pid = 0;
