@@ -6,7 +6,7 @@ Language: everything pushed to GitHub is in English; game translations are the e
 
 ## Status
 
-Imported on 2026-12-17. The five games (eck, equbix, ecasino, emastermind, exbill) are ported to FLTK 1.4, C++23 and CMake on `claude/port-fltk14`, with a warning-free build. Not yet tested: full XBill gameplay, the eMaster Mind win/loss path, sanitizer runs for eck and equbix, full `cmake --install`, and translation installs.
+Imported on 2026-12-17. The five games (eck, equbix, ecasino, emastermind, exbill) are ported to FLTK 1.4, C++23 and CMake on `claude/port-fltk14`, with a warning-free build. `tools/check/no-x11.sh` of the `ede` repository finds no X11 code in the ported games (checked 2026-12-18). Not yet tested: full XBill gameplay, the eMaster Mind win/loss path, sanitizer runs for eck and equbix, full `cmake --install`, and translation installs.
 
 ## Target
 
