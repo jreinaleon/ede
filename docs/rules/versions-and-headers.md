@@ -1,13 +1,13 @@
 # Versions, licences and file headers
 
-**Status:** decided by Jose on 2026-12-18. Done so far (2026-12-18): `COPYING` in the program repositories, the `$Id$` stamps removed, the SPDX headers with `REUSE.toml` and `LICENSES/`, and the `reuse lint` job in the CI. **Not done yet:** the versions (2.99.0, `--version`, the third digit from git) and `tools/check/version-traces.sh`; do not change versions one component at a time.
+**Status:** decided by Jose on 2026-12-18. Done so far (2026-12-18): `COPYING` in the program repositories, the `$Id$` stamps removed, the SPDX headers with `REUSE.toml` and `LICENSES/`, and the `reuse lint` job in the CI. **Done too:** `ede-core` is at 2.99.0 with the third digit from git (`cmake/EdeVersion.cmake`) and accepts any `find_package(ede-core <version>)` while the series is a development one. **Not done yet:** the other components (their `project()` to 2.99.0, no minimum versions, `--version`, About showing `EDE_SERIES`) and the start tags `v2.99.0`.
 
 ## Versions
 - Everything starts at `2.99.0`, including `ede-compositor`. An odd minor is development, an even minor is a release with a maintenance branch (`2.99.x` → `3.0.x` release → `3.1.x` development → `3.2.x` …).
 - **All components share the same `x.y` in a given release; only the third digit differs per component.** It is computed by git, not written: the number of commits since the start tag of the series (`git describe --tags --long --match 'v*.*.0'`). CI needs `fetch-depth: 0`; a tarball without `.git` gets a version file written at release time.
 - A version is only ever a **reference to where it is defined**: `project(VERSION)` in `CMakeLists.txt` generates `config.h` and the `.pc` files. It is never written by hand in code or documents. `--version` prints `x.y.z` and exits 0 before opening any window; at run time only `x.y` is shown (About).
 - No minimum versions between components while in development (`find_package(ede-core REQUIRED)`); they come back at the first release and feed the `Depends:` lines of the packages.
-- A change of series tags every repository and `ede` at once (`tools/new-series.sh`, planned). Jose says when the series changes; Claude handles the third digit.
+- A change of series is done by `tools/new-series.sh X.Y` (writes X.Y.0 in the `project()` of every component) and then `tools/new-series.sh --tags X.Y` (prints the commands that tag every repository and `ede`; Jose runs them). Jose says when the series changes; Claude handles the third digit.
 
 ## Traces in the code
 - No `$Id$`, revision or date stamps, and no hand-written version or modification date in any source file. The date is git's.
@@ -20,4 +20,4 @@
 ## Licences
 - Programs and the compositor: `GPL-2.0-or-later`. `ede-core` (edelib): `LGPL-2.0-or-later`. No move to GPL 3.
 - Every repository has a `COPYING` with its licence (only 4 have one today).
-- `tools/check/version-traces.sh` (planned, written together with the pass) flags stamps and version strings that no longer match their definition.
+- `tools/check/version-traces.sh [DIR ...]` flags a `project()` that is not in the common series or does not end in `.0`, and a minimum version of an EDE package (in `find_package` or in a document) in a development series.
