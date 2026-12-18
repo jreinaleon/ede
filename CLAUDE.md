@@ -26,6 +26,8 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Pending
 
+- No SPDX headers yet, on purpose: ede-calc is based on flCalc by Yves Usson (2000, see `README`) and no source file states a licence. A SourceForge project called flcalc says GPL 2, but it is not confirmed that it is the same program. Confirm it, then add the headers and `REUSE.toml`.
+
 - Show "Error" instead of inf/-nan (1/0, log 0, root of a negative).
 
 ## Tests in the VM
