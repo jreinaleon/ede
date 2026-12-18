@@ -10,7 +10,7 @@ if ! grep -q '^Co-Authored-By: Claude <noreply@anthropic.com>$' "$1"; then
   echo "commit-msg: the message must end with the line 'Co-Authored-By: Claude <noreply@anthropic.com>'." >&2
   exit 1
 fi
-if LC_ALL=C grep -qE '(á|é|í|ó|ú|ñ|Á|É|Í|Ó|Ú|Ñ|¿|¡)' "$1"; then
+if LC_ALL=C grep -qE $'(\xc3\xa1|\xc3\xa9|\xc3\xad|\xc3\xb3|\xc3\xba|\xc3\xb1|\xc3\x81|\xc3\x89|\xc3\x8d|\xc3\x93|\xc3\x9a|\xc3\x91|\xc2\xbf|\xc2\xa1)' "$1"; then
   echo "commit-msg: commit messages are in English (accented letters found)." >&2
   exit 1
 fi

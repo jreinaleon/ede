@@ -14,7 +14,8 @@
 # that is not UTF-8 a bracket compares single bytes and would also match symbols such as the
 # plus-minus sign or arrows, which share bytes with the accented letters.
 export LC_ALL=C
-pat='(á|é|í|ó|ú|ñ|Á|É|Í|Ó|Ú|Ñ|¿|¡)'
+# Written as UTF-8 byte escapes so that this file does not match its own check.
+pat=$'(\xc3\xa1|\xc3\xa9|\xc3\xad|\xc3\xb3|\xc3\xba|\xc3\xb1|\xc3\x81|\xc3\x89|\xc3\x8d|\xc3\x93|\xc3\x9a|\xc3\x91|\xc2\xbf|\xc2\xa1)'
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 2
 fail=0
