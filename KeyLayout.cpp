@@ -1,5 +1,4 @@
 /*
- * $Id: KeyLayout.cpp 3411 2012-09-03 13:00:09Z karijes $
  *
  * Copyright (C) 2011-2012 Sanel Zukan
  * 
