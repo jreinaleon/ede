@@ -27,6 +27,8 @@ The idea behind all of it: **a rule that only lives in someone's memory gets for
 | 6 | Per-component test lists | "Tests in the VM" / "Tests on the real screen" in each `CLAUDE.md` | when you test | anything only a real screen shows |
 | 7 | You, on the real screen | `ede-sid` | before a merge that matters | everything above cannot see |
 
+Claude's memory is not a layer of quality: it keeps only your decisions and pointers (where things are), in Spanish, so that you do not have to repeat yourself. The rules and their reasons live in this repository, never only in memory.
+
 What "done" means (rule 7 of the core): it builds with no new warnings, the tests pass (also with the sanitizers where they exist), it was tested for real, the commit explains the cause and how it was tested, the component's `CLAUDE.md` is up to date, and the branch is on GitHub.
 
 ## 3. Decisions: what, why, how
@@ -123,7 +125,8 @@ Real events of 2026-12-17 and 2026-12-18, so you can see the system working and 
 5. **Nothing checks that a `CLAUDE.md` was updated in the same commit** or that `STATUS.md` was updated after a merge; they are conventions.
 6. **No compiled-code verification in the cloud session** (no FLTK): every claim that something builds rests on the CI.
 7. **Real-screen tests pending:** 8.1.6 and 8.1.7.
-8. **`ede-files` CI fails by design** until it is ported, and `ede-fltk`, `ede-themes` and `ede-files` have no CMake project of their own yet.
+8. **The rules by topic depend on Claude consulting the table.** Only the 10 core rules are always loaded; the others (`docs/rules/*.md`) are read when Claude is about to do that kind of thing. If it acts without looking at `docs/rules/README.md`, that rule is not in play, unless a script also enforces it (hooks and checks do not depend on Claude's attention; the rest of the rules do). Core rule 10 exists to reduce this risk, but nothing checks that it was followed.
+9. **`ede-files` CI fails by design** until it is ported, and `ede-fltk`, `ede-themes` and `ede-files` have no CMake project of their own yet.
 
 ## 6. Running the checks by hand
 
