@@ -2,6 +2,10 @@
 
 The EDE Wayland compositor on top of wlroots 0.20, written in **C23** (GPL-2+). Plan, phases and decisions: `ede/docs/08-compositor.md`. Common rules: `ede/docs/00-guidelines.md`. Everything that goes to GitHub is in English (documents, code, comments, commits); the only exception is the translations of the desktop and the compositor. The single restart point of the project is in `ede/docs/STATUS.md`.
 
+## Version
+
+It is in the common series (`project(... VERSION 2.99.0)`, see `ede/docs/rules/versions-and-headers.md`). It does not use `ede-core`, so the third digit is not computed from git: it stays 0 until the component has a mechanism of its own. `ede-compositor --version` prints `ede-compositor x.y.z` and exits (ctest `version`).
+
 ## Status
 
 State on 2026-12-17. Phases 8.1.0 to 8.1.7 are merged into `main` on GitHub (8.1.6 and 8.1.7 on 2026-12-17); 8.1.0 to 8.1.5 are accepted on the real screen, 8.1.6 only has the clipboard tested and 8.1.7 is untested there. "Real screen" means the VM `ede-sid` (VirtualBox, `vmwgfx`, no 3D, `WLR_RENDERER=pixman`).

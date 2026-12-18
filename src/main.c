@@ -40,7 +40,7 @@ static constexpr int SAFE_READY_TIMEOUT_S = 5;
 static void usage(const char *program)
 {
 	fprintf(stderr,
-		"usage: %s [--init-only] [--debug] [--test-protocols] [--timeout SECONDS]\n"
+		"usage: %s [--version] [--init-only] [--debug] [--test-protocols] [--timeout SECONDS]\n"
 		"          [--applier PROGRAM] [--ready-timeout SECONDS] [-- PROGRAM [ARGS...]]\n",
 		program);
 }
@@ -267,8 +267,17 @@ static bool server_init(struct server *server)
 		protocols_init(server) && idle_init(server) && lock_init(server);
 }
 
+#ifndef EDE_PROGRAM_VERSION
+# define EDE_PROGRAM_VERSION "unknown"
+#endif
+
 int main(int argc, char **argv)
 {
+	if (argc > 1 && strcmp(argv[1], "--version") == 0) {
+		printf("ede-compositor %s\n", EDE_PROGRAM_VERSION);
+		return EXIT_SUCCESS;
+	}
+
 	struct options options = {};
 	if (!parse_args(argc, argv, &options)) {
 		usage(argv[0]);

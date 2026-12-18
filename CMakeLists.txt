@@ -1,6 +1,8 @@
 # ede-compositor: the EDE Wayland compositor, on top of wlroots. GPL-2+.
 cmake_minimum_required(VERSION 3.25)
-project(ede-compositor VERSION 0.0.1 LANGUAGES C)
+# The series (x.y) is shared by all the EDE components; the third digit stays 0 here: this
+# component does not use ede-core, which is where it is computed from git.
+project(ede-compositor VERSION 2.99.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -114,7 +116,8 @@ add_executable(ede-compositor
   src/input.c)
 add_dependencies(ede-compositor ede_protocols)
 target_include_directories(ede-compositor SYSTEM PRIVATE ${ede_proto_dir})
-target_compile_definitions(ede-compositor PRIVATE WLR_USE_UNSTABLE _GNU_SOURCE)
+target_compile_definitions(ede-compositor PRIVATE WLR_USE_UNSTABLE _GNU_SOURCE
+  "EDE_PROGRAM_VERSION=\"${PROJECT_VERSION}\"")
 target_compile_options(ede-compositor PRIVATE
   ${ede_warnings} ${ede_hardening} ${ede_fortify} ${ede_sanitize} ${ede_analyzer})
 target_link_options(ede-compositor PRIVATE ${ede_link} ${ede_sanitize})
@@ -131,6 +134,9 @@ target_compile_options(ipc-parse-test PRIVATE
   ${ede_warnings} ${ede_hardening} ${ede_fortify} ${ede_sanitize} ${ede_analyzer})
 target_link_options(ipc-parse-test PRIVATE ${ede_link} ${ede_sanitize})
 add_test(NAME ipc-parse COMMAND ipc-parse-test)
+# --version answers before anything is started
+add_test(NAME version COMMAND ede-compositor --version)
+set_tests_properties(version PROPERTIES PASS_REGULAR_EXPRESSION "ede-compositor [0-9]+\\.[0-9]+\\.[0-9]+")
 
 # libFuzzer target of the same code (needs clang with the fuzzer runtime): cmake -DEDE_FUZZ=ON
 option(EDE_FUZZ "Build the libFuzzer target of the IPC parser (clang)" OFF)
