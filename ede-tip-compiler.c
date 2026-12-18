@@ -434,6 +434,10 @@ void randomize(void)
  *      CHUNKSIZE blocks; if the latter, we just write each pointer,
  *      and then seek back to the beginning to write in the table.
  */
+#ifndef EDE_PROGRAM_VERSION
+# define EDE_PROGRAM_VERSION "unknown"
+#endif
+
 int main(int ac, char **av)
 {
     register unsigned char *sp;
@@ -443,6 +447,12 @@ int main(int ac, char **av)
     register char *nsp;
     register STR *fp;
     static char string[257];
+
+    if (ac > 1 && strcmp(av[1], "--version") == 0)
+    {
+	puts("ede-tip-compiler " EDE_PROGRAM_VERSION);
+	return 0;
+    }
 
     getargs(ac, av);		/* evalute arguments */
     if ((inf = fopen(Infile, "r")) == NULL)
