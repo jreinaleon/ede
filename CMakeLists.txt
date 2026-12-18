@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
-project(ede-applet-start-menu VERSION 3.0.0 LANGUAGES C CXX)
+project(ede-applet-start-menu VERSION 2.99.0 LANGUAGES C CXX)
 
 # Standalone: against an installed ede-panel-sdk. Inside a bigger tree the rules are already loaded.
 if(NOT COMMAND ede_panel_applet)
-  find_package(ede-panel-sdk 3.0 REQUIRED)
+  find_package(ede-panel-sdk REQUIRED)
 endif()
 
 ede_panel_applet(start_menu SOURCES StartMenu.cpp XdgMenuReader.cpp DesktopEntry.cpp MenuRules.cpp)
