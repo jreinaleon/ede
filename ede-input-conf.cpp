@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  * ede-input-conf, mouse, touchpad and cursor of the EDE compositor
  * Part of Equinox Desktop Environment (EDE).
