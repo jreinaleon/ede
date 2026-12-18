@@ -64,3 +64,20 @@ checks the scripts and the repository lists (.github/workflows/ci.yml); each com
 the reusable workflow .github/workflows/component.yml (Debian sid).
 
 EDE was started as Equinox Desktop Environment; see AUTHORS and COPYING.
+
+Repository layout (preview)
+---------------------------
+
+On the branch claude/restructure the components appear as git submodules, grouped by level.
+Each level has a README.md with its own documentation:
+
+  base/                  ede-core, ede-fltk, ede-data
+  session/               the compositor and the services of the session
+  panel-and-desktop/     the panel, the desktop and applets/
+  settings/              the control centre and tools/ (the settings tools)
+  apps/                  applications and data
+  original/              (planned) archive of the original EDE
+
+Clone with submodules (git clone --recurse-submodules) or fetch only what you need with
+"git submodule update --init <path>". Each component builds on its own with the
+dependencies listed in its CLAUDE.md.
