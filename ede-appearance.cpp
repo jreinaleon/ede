@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 EDE Authors
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 /*
  * ede-appearance, a tool to set the look of EDE programs
  * Part of Equinox Desktop Environment (EDE).
