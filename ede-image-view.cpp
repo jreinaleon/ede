@@ -1,5 +1,4 @@
 /*
- * $Id$
  *
  * ede-image-view, EDE image viewer
  * Part of Equinox Desktop Environment (EDE).
