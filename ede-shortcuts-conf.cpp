@@ -149,10 +149,10 @@ static void close_cb(Fl_Widget *, void *) {
 }
 
 int main(int argc, char **argv) {
+	EDE_APPLICATION("ede-shortcuts-conf");
+
 	if(!edelib::single_instance("ede-shortcuts-conf", argc, argv))
 		return 0;
-
-	EDE_APPLICATION("ede-shortcuts-conf");
 
 	if(!compositor_session()) {
 		alert(_("The shortcuts need the EDE compositor. Under another compositor, use its own tool."));
