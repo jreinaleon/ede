@@ -13,3 +13,4 @@ The rules that apply to **every** action are in the core section of the root `CL
 | give Jose a command to run, or write to him | [`talking-with-jose.md`](talking-with-jose.md) | not checkable |
 | write or translate any text that goes to GitHub | [`language.md`](language.md) | `tools/check/english.sh` |
 | create a new component | [`new-component.md`](new-component.md) | `tools/check/structure.sh` |
+| find out where a rule is enforced, or add a check | [`quality.md`](quality.md) | `tools/check/`, `tools/hooks/`, CI |

@@ -17,10 +17,13 @@ jobs:
 
       - name: Shell syntax
         run: |
-          for f in tools/*.sh tools/cloud/*.sh tools/check/*.sh tools/hooks/*; do
+          for f in tools/*.sh tools/cloud/*.sh tools/check/*.sh tools/hooks/* tools/helpers/*.sh; do
             echo "bash -n $f"
             bash -n "$f"
           done
+
+      - name: Python helpers compile
+        run: python3 -m py_compile tools/helpers/spdx.py
 
       - name: Repository lists
         run: |
