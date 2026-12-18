@@ -1,5 +1,4 @@
 /*
- * $Id$
  *
  * EDE Browser class
  * Part of edelib.
@@ -212,6 +211,5 @@ public:
 #endif
 
 //
-// End of "$Id$".
 //
 

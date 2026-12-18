@@ -1,4 +1,3 @@
-// $Id: Flu_Wrap_Group.cpp,v 1.8 2004/01/27 21:44:24 jbryan Exp $
 
 /***************************************************************
  *                FLU - FLTK Utility Widgets 

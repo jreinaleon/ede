@@ -1,7 +1,6 @@
 
 // Icon Browser - modified from Fl_Browser.cxx by Vedran Ljubovic
 
-// "$Id: Fl_Icon_Browser.cxx 5190 2006-06-09 16:16:34Z mike $"
 //
 // Browser widget for the Fast Light Tool Kit (FLTK).
 //
@@ -871,5 +870,4 @@ int Fl_Icon_Browser::handle(int e) {
 
 
 //
-// End of "$Id: Fl_Icon_Browser.cxx 5190 2006-06-09 16:16:34Z mike $".
 //

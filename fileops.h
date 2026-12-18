@@ -1,5 +1,4 @@
 /*
- * $Id$
  *
  * EFiler - EDE File Manager
  * Part of Equinox Desktop Environment (EDE).

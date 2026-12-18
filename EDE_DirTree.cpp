@@ -1,5 +1,4 @@
 /*
- * $Id$
  *
  * EDE Directory tree class
  * Part of edelib.
@@ -344,5 +343,4 @@ int DirTree::find_best_match(const char* path, int parent) {
 
 
 //
-// End of "$Id: FileBrowser.cxx 5071 2006-05-02 21:57:08Z fabien $".
 //

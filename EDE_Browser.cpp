@@ -1,5 +1,4 @@
 /*
- * $Id$
  *
  * EDE Browser class
  * Part of edelib.

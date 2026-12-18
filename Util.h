@@ -1,5 +1,4 @@
 /*
- * $Id$
  *
  * Library of useful functions
  * Part of Equinox Desktop Environment (EDE).

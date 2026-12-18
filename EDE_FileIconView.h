@@ -1,5 +1,4 @@
 /*
- * $Id$
  *
  * EDE FileView class
  * Part of edelib.
@@ -207,4 +206,3 @@ public:
 
 #endif
 
-/* $Id */

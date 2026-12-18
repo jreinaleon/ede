@@ -1,5 +1,4 @@
 /*
- * $Id$
  *
  * EDE Directory tree class
  * Part of edelib.
@@ -70,5 +69,4 @@ public:
 
 
 //
-// End of "$Id: FileBrowser.h 4926 2006-04-10 21:03:29Z fabien $".
 //

@@ -1,5 +1,4 @@
 /*
- * $Id$
  *
  * EDE FileView class
  * Part of edelib.
@@ -514,4 +513,3 @@ EDEBUG(DBG "-- '%s' (%d)\n",Fl::event_text(),Fl::event_length());
 }
 
 
-/* $Id */

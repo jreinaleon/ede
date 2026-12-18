@@ -1,7 +1,6 @@
 
 // Icon Browser - modified from Fl_Browser.h by Vedran Ljubovic
 
-// "$Id: Fl_Browser.H 4288 2005-04-16 00:13:17Z mike $"
 //
 // Browser header file for the Fast Light Tool Kit (FLTK).
 //
@@ -156,5 +155,4 @@ public:
 #endif
 
 //
-// End of "$Id: Fl_Browser.H 4288 2005-04-16 00:13:17Z mike $".
 //
