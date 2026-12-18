@@ -6,7 +6,7 @@ Language: everything pushed to GitHub is in English; game translations are the e
 
 ## Status
 
-Imported on 2026-12-17. The five games (eck, equbix, ecasino, emastermind, exbill) are ported to FLTK 1.4, C++23 and CMake on `claude/port-fltk14`, with a warning-free build. `tools/check/no-x11.sh` of the `ede` repository finds no X11 code in the ported games (checked 2026-12-18). Not yet tested: full XBill gameplay, the eMaster Mind win/loss path, sanitizer runs for eck and equbix, full `cmake --install`, and translation installs.
+Imported on 2026-12-17. The five games (eck, equbix, ecasino, emastermind, exbill) are ported to FLTK 1.4, C++23 and CMake (merged into `main`), with a warning-free build. `tools/check/no-x11.sh` of the `ede` repository finds no X11 code in the ported games (checked 2026-12-18). Not yet tested: full XBill gameplay, the eMaster Mind win/loss path, sanitizer runs for eck and equbix, full `cmake --install`, and translation installs.
 
 ## Target
 
@@ -14,15 +14,15 @@ FLTK 1.4 (Wayland only, no X11), CMake, C++23, like the rest of EDE.
 
 ## Games, in porting order (all ported)
 
-Line counts are `.cpp` and `.h` only. The difficulty is an estimate from the includes and a text search, not from a build.
+Line counts are `.cpp` and `.h` only. The estimate is the difficulty expected before the port, from the includes and a text search; the X11 parts it mentions are already removed.
 
 | Directory | What it is | Lines | Estimate |
 |---|---|---|---|
 | `eck` | board game | 511 | low, no X11 |
 | `equbix` | Qubix | 1054 | low to medium, no X11 |
 | `ecasino` | card game | 1271 | medium, no X11 |
-| `emastermind` | Mastermind | 1884 | medium, some X11 to remove |
-| `exbill` | XBill | 1877 | high: its X11 drawing layer (`x11.cpp`, `x11-fltk.cpp`) has to be rewritten |
+| `emastermind` | Mastermind | 1884 | medium, some X11 to remove (done) |
+| `exbill` | XBill | 1877 | high: its X11 drawing layer (`x11.cpp`, `x11-fltk.cpp`) had to be rewritten (done) |
 
 ## Discarded
 
