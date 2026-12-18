@@ -1,0 +1,18 @@
+version = 1
+
+[[annotations]]
+path = [
+  ".github/workflows/ci.yml",
+  ".gitignore",
+  "CLAUDE.md",
+  "CMakeLists.txt",
+  "README.md",
+  "ede-idle",
+  "ede-idle.conf",
+  "ede-screen-lock",
+  "ede-screen-lock.desktop",
+  "protocols/wlr-output-power-management-unstable-v1.xml",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Jose Reina Leon"
+SPDX-License-Identifier = "GPL-2.0-or-later"
