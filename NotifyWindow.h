@@ -1,5 +1,4 @@
 /*
- * $Id: ede-panel.cpp 3330 2012-05-28 10:57:50Z karijes $
  *
  * Copyright (C) 2012 Sanel Zukan
  * 
