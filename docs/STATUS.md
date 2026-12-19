@@ -57,7 +57,7 @@ Also recorded in [`06-vm-problems.md`](06-vm-problems.md) (merged into `main`): 
 
 ### Branches
 
-On 2026-12-18 every merged `claude/*` branch was deleted, except on purpose in `ede-core`: `master`, `claude/C01-deps`, `claude/C15-wayland` and `claude/split-prep` (history of the monolithic repository; the three `claude/*` ones were deleted by mistake that day and recreated at the same commits). `cmake` and `cloud-work` of `ede-core` no longer exist on GitHub. `claude/resize-throttle` was dropped and never pushed.
+On 2026-12-18 every merged `claude/*` branch was deleted, except on purpose in `ede-core`: `master`, `claude/C01-deps`, `claude/C15-wayland` and `claude/split-prep` (history of the monolithic repository; the three `claude/*` ones were deleted by mistake that day and recreated at the same commits). `cmake` and `cloud-work` of `ede-core` no longer exist on GitHub. `claude/resize-throttle` was dropped and never pushed. **Since 2026-12-19** those four branches live in `ede` as `ede-core/master`, `ede-core/claude/C01-deps`, `ede-core/claude/C15-wayland` and `ede-core/claude/split-prep` (their commits were already in the history of `main`, so only the names were missing); the original `ede-core` repository on GitHub is therefore redundant and can be deleted by Jose. Do not delete these four branches.
 
 ### Next, in order
 
