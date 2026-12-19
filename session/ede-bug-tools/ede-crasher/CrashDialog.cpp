@@ -40,7 +40,7 @@
 #include <edelib/MessageBox.h>
 #include <edelib/Run.h>
 #include <edelib/File.h>
-#include <edelib/TempFile.h>
+#include "TempFile.h"
 
 #include "CrashDialog.h"
 #include "GdbOutput.h"
@@ -56,7 +56,6 @@
 #define FLTK_VERSION BUILD_VERSION_STR(FL_MAJOR_VERSION, FL_MINOR_VERSION, FL_PATCH_VERSION)
 
 using std::string;
-EDELIB_NS_USING(TempFile)
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(run_async)
 EDELIB_NS_USING(file_remove)

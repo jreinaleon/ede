@@ -3,7 +3,7 @@ set(_hdr_core
   Config.h DateTime.h Db.h Debug.h DesktopFile.h Directory.h File.h
   CompositorSession.h FileTest.h  IconTheme.h LabwcSession.h MimeType.h Missing.h
   Namespace.h Nls.h Resource.h Run.h
-   StrUtil.h TempFile.h Util.h Xml.h for-each-macro.h edelib-global.h)
+   StrUtil.h Util.h Xml.h for-each-macro.h edelib-global.h)
 
 set(_hdr_gui
   DirWatch.h Ede.h ExpandableGroup.h FontCache.h FontChooser.h

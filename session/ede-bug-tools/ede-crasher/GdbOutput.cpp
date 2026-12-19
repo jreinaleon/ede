@@ -22,14 +22,13 @@
 #include <edelib/Debug.h>
 #include <edelib/File.h>
 #include <edelib/FileTest.h>
-#include <edelib/TempFile.h>
+#include "TempFile.h"
 
 #include "GdbOutput.h"
 
 #define CORE_FILE "core"
 
 using std::string;
-EDELIB_NS_USING(TempFile)
 EDELIB_NS_USING(file_path)
 EDELIB_NS_USING(file_test)
 EDELIB_NS_USING(file_remove)

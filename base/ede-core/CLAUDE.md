@@ -35,8 +35,8 @@ The suite in Release **and** with ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 
 - Menus (branch `claude/menu-fltk14-migration`, 2026-12-19, decision of 2026-12-18 by Jose): the 11 edelib menu files (`edelib/Menu*.h`, `src/Menu*.cpp`, `Menu_add.cpp`, `Menu_global.cpp`, `MenuTooltip.cpp`) are removed and `ede-desktop`, `ede-applet-taskbar` and `ede-applet-start-menu` use `Fl_Menu_Bar`/`Fl_Menu_Button`/`Fl_Menu_Item`. An item's icon is an `Fl_Multi_Label` (image on the left, text on the right). Dropped: the tooltip of each menu item (FLTK 1.4 has none). `examples/menu.{cpp,fl}` removed. API change: the dependants were rebuilt against this version. Pending: the test on the real screen before merging the branch.
 - The last FLTK-derived file is gone: `window_center_on_screen()` now lives in `src/Window.cpp`, with a note that it comes from FLTK (Copyright 1998-2006 by Bill Spitzak and others). The body uses only FLTK 1.4 calls.
 - Single instance in the rest of the dialogs and configuration programs (doc 06, point 1).
-- Point 5 of the dependency plan, little by little: File/Directory/FileTest/TempFile → `std::filesystem`; DateTime → `std::chrono`; Debug/StrUtil/Missing → standard; DirWatch only inotify.
-- 4.3 (RAII): DesktopFile, MimeType, DirWatch, TempFile, `MenuItem.cpp`.
+- Point 5 of the dependency plan, little by little: File/Directory/FileTest → `std::filesystem`; DateTime → `std::chrono`; Debug/StrUtil/Missing → standard; DirWatch only inotify.
+- 4.3 (RAII): DesktopFile, MimeType, DirWatch, `MenuItem.cpp`.
 - Icons: standard freedesktop names, own icons in hicolor too, `icon-theme.cache`.
 - Unchecked `realloc` in `Missing.c` (scandir).
 - XDG menu: parts not implemented (Merge*, Move, LegacyDir…).
@@ -44,7 +44,7 @@ The suite in Release **and** with ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 
 - References to equinox-project.org in `doc/Mainpage.dox` (decision on upstream pending, 2026-12-17).
 - Maximise: solved by the own compositor (8.1.4); `size_range(w, h, w, h)` is respected there.
 
-- Removed on 2026-12-19 (edelib slimming, `claude/edelib-slim`): the `Edbus*` classes (replaced by sdbus-c++), `Color` (FLTK's `fl_rgb_color`/`Fl::get_color`), `Regex` (`std::regex`; PCRE2 is no longer a dependency), `Functional`, `IconChooser` and their tests/examples.
+- Removed on 2026-12-19 (edelib slimming, `claude/edelib-slim`): the `Edbus*` classes (replaced by sdbus-c++), `Color` (FLTK's `fl_rgb_color`/`Fl::get_color`), `Regex` (`std::regex`; PCRE2 is no longer a dependency), `Functional`, `IconChooser`, `TempFile` (`mkstemp` in `Config::save`; ede-crasher has its own small `TempFile.h`) and their tests/examples.
 
 ## Tests in the VM
 - ⬜ Real services over D-Bus: UPower (battery), logind (log out, shut down), timedated (ede-timedate).

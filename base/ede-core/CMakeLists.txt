@@ -105,7 +105,7 @@ set(EDELIB_SOURCES
   src/DateTime.cpp src/Db.cpp src/DesktopFile.cpp src/Directory.cpp src/File.cpp src/FileTest.cpp
   src/IconTheme.cpp src/LabwcSession.cpp src/CompositorSession.cpp src/MimeType.cpp src/Nls.cpp
   src/Resource.cpp src/Run.cpp
-  src/StrUtil.cpp src/TempFile.cpp
+  src/StrUtil.cpp
   src/Util.cpp src/Xml.cpp
   src/xdgmime/xdgmime.c src/xdgmime/xdgmimealias.c src/xdgmime/xdgmimecache.c
   src/xdgmime/xdgmimeglob.c src/xdgmime/xdgmimeicon.c src/xdgmime/xdgmimeint.c
@@ -190,7 +190,7 @@ if(EDELIB_BUILD_TESTS AND TARGET edelib_gui)
   set(EDELIB_TEST_SOURCES
     UnitTest.cpp utest.cpp util.cpp missing.cpp strutil.cpp file.cpp file_test.cpp
     directory.cpp datetime.cpp conf.cpp resource.cpp desktopfile.cpp string.cpp
-    xml.cpp mime.cpp temp_file.cpp run.cpp
+    xml.cpp mime.cpp run.cpp
     labwc.cpp icontheme.cpp run_tests.cpp)
   list(TRANSFORM EDELIB_TEST_SOURCES PREPEND ${PROJECT_SOURCE_DIR}/test/)
 
