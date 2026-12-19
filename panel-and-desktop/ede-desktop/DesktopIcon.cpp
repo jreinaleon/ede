@@ -32,7 +32,8 @@
 #include <FL/fl_draw.H>
 #include <edelib/Debug.h>
 #include <edelib/IconLoader.h>
-#include <edelib/MenuItem.h>
+#include <FL/Fl_Menu_Button.H>
+#include <FL/Fl_Multi_Label.H>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
 #include <edelib/Run.h>
@@ -53,8 +54,6 @@
 
 EDELIB_NS_USING(IconLoader)
 using std::string;
-EDELIB_NS_USING(MenuButton)
-EDELIB_NS_USING(MenuItem)
 EDELIB_NS_USING(run_async)
 EDELIB_NS_USING(ask)
 EDELIB_NS_USING(alert)
@@ -69,7 +68,26 @@ static void delete_cb(Fl_Widget*, void* d);
 
 enum { MENU_OPEN, MENU_EDIT, MENU_RENAME, MENU_DELETE };
 
-static MenuItem icon_menu[] = {
+/* label storage for the icons of the menu (the menu keeps a pointer to it) */
+static Fl_Multi_Label icon_menu_ml[MENU_DELETE + 1];
+
+/*
+ * FLTK 1.4 menu items have no image: an icon and a text are drawn with a
+ * multi label (image on the left, text on the right). The first call keeps the
+ * text; later calls only change the image.
+ */
+static void set_menu_icon(Fl_Menu_Item *item, Fl_Multi_Label *ml, const Fl_Image *img) {
+	if(!img) return;
+	if(item->labeltype_ != FL_MULTI_LABEL) {
+		ml->labelb = item->text;
+		ml->typeb = FL_NORMAL_LABEL;
+		item->multi_label(ml);
+	}
+	ml->typea = FL_IMAGE_LABEL;
+	ml->labela = (const char*)img;
+}
+
+static Fl_Menu_Item icon_menu[] = {
 	{_("&Open"),      0, open_cb, 0},
 	{_("&Edit"),      0, edit_cb, 0},
 	{_("&Rename..."), 0, rename_cb, 0},
@@ -78,7 +96,7 @@ static MenuItem icon_menu[] = {
 };
 
 #if 0
-static MenuItem icon_trash_menu[] = {
+static Fl_Menu_Item icon_trash_menu[] = {
 	{_("&Open"),       0, 0},
 	{_("&Properties"), 0, 0, 0, FL_MENU_DIVIDER},
 	{_("&Empty"),      0, 0},
@@ -128,7 +146,7 @@ DesktopIcon::DesktopIcon(const char *l, int W, int H) : Fl_Widget(1, 1, W, H, l)
 	lwidth = lheight = 0;
 	focused = false;
 
-	icon_menu[MENU_DELETE].image((Fl_Image*)IconLoader::get("edit-delete", ICON_SIZE_TINY));
+	set_menu_icon(&icon_menu[MENU_DELETE], &icon_menu_ml[MENU_DELETE], IconLoader::get("edit-delete", ICON_SIZE_TINY));
 }
 
 DesktopIcon::~DesktopIcon() {
@@ -352,12 +370,12 @@ int DesktopIcon::handle(int event) {
 				 * have menu instance seeded to all icons
 				 */
 				if(!imenu) {
-					imenu.reset(new MenuButton(0, 0, 0, 0));
+					imenu.reset(new Fl_Menu_Button(0, 0, 0, 0));
 					imenu->menu(icon_menu);
 				}
 
 				/*
-				 * MenuItem::popup() by default does not call callbacks. The button is in the
+				 * Fl_Menu_Item::popup() by default does not call callbacks. The button is in the
 				 * desktop while the menu is open, so FLTK attaches the menu to the desktop
 				 * surface and not to an open dialog (the window focused last).
 				 */
@@ -367,7 +385,7 @@ int DesktopIcon::handle(int event) {
 
 				Fl_Group *desk = parent();
 				if(desk) desk->add(imenu.get());
-				const MenuItem *m = imenu->menu()->popup(Fl::event_x(), Fl::event_y(), 0, 0, imenu.get());
+				const Fl_Menu_Item *m = imenu->menu()->popup(Fl::event_x(), Fl::event_y(), 0, 0, imenu.get());
 				if(desk) desk->remove(imenu.get());
 
 				/* call menu callbacks, passing correct parameters */

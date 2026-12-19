@@ -24,6 +24,10 @@
 #include <dirent.h>
 #include <string.h>
 #include <stdlib.h>
+#include <deque>
+
+#include <FL/Fl_Menu_Item.H>
+#include <FL/Fl_Multi_Label.H>
 
 #include <FL/Fl_Shared_Image.H>
 #include <edelib/Xml.h>
@@ -734,7 +738,7 @@ static void menu_parse_context_list_to_menu_context_list(MenuParseList &parse_li
 
 /* 
  * Count the number of items in each submenu + submenu node itself; used to allocate 
- * array for edelib::MenuItem list.
+ * array for Fl_Menu_Item list.
  */
 static unsigned int menu_context_list_count(MenuContextList &lst) {
 	if(lst.empty())
@@ -752,7 +756,7 @@ static unsigned int menu_context_list_count(MenuContextList &lst) {
 		ret += menu_context_list_count(cc->submenus);
 
 		/* 
-		 * a room for NULL to deduce submenus in edelib::MenuItem, no matter if submenus are empty
+		 * a room for NULL to deduce submenus in Fl_Menu_Item, no matter if submenus are empty
 		 * in case empty menus are going to be displayed
 		 */
 		ret += 1;
@@ -875,11 +879,14 @@ void xdg_menu_dump_for_test_suite(void) {
 /* public API */
 
 struct XdgMenuContent {
-	std::unique_ptr<MenuItem[]> fltk_menu;
+	std::unique_ptr<Fl_Menu_Item[]> fltk_menu;
+
+	/* icon and text labels of the items; the items keep pointers to them */
+	std::deque<Fl_Multi_Label> icon_labels;
 
 	/*
 	 * We are keeping them as fltk_menu references some objects, like text.
-	 * This is since FLTK menu can't free label strings as MenuItem is plain struct.
+	 * This is since FLTK menu can't free label strings as Fl_Menu_Item is plain struct.
 	 */
 	MenuParseList   parse_list;
 	MenuContextList context_list;
@@ -896,7 +903,19 @@ static void logout_cb(Fl_Widget*, void*) {
 	run_async("ede-shutdown");
 }
 
-static unsigned int construct_edelib_menu(MenuContextList &lst, MenuItem *mi, unsigned int pos) {
+/* FLTK 1.4 menu items have no image: image on the left, text on the right (a multi label) */
+static void set_icon(Fl_Menu_Item *item, std::deque<Fl_Multi_Label> &labels, const Fl_Image *img) {
+	if(!img) return;
+
+	Fl_Multi_Label &ml = labels.emplace_back();
+	ml.typea = FL_IMAGE_LABEL;
+	ml.labela = (const char*)img;
+	ml.typeb = FL_NORMAL_LABEL;
+	ml.labelb = item->text;
+	item->multi_label(&ml);
+}
+
+static unsigned int construct_fltk_menu(MenuContextList &lst, Fl_Menu_Item *mi, std::deque<Fl_Multi_Label> &labels, unsigned int pos) {
 	if(lst.empty())
 		return pos;
 
@@ -929,19 +948,18 @@ static unsigned int construct_edelib_menu(MenuContextList &lst, MenuItem *mi, un
 		mi[pos].labelsize_ = FL_NORMAL_SIZE;
 		mi[pos].labelcolor_ = FL_BLACK;
 
-		MenuItem::init_extensions(&mi[pos]);
 
 		/* set image for menu */
 		if(cc->icon && IconLoader::inited()) {
 			Fl_Image *img = IconLoader::get(cc->icon->c_str(), ICON_SIZE_SMALL);
-			mi[pos].image(img);
+			set_icon(&mi[pos], labels, img);
 		}
 
 		/* a room for an item */
 		pos++;
 
 		/* try with nested submenus first, so submenus be before desktop entries in current menu node */
-		pos = construct_edelib_menu(cc->submenus, mi, pos);
+		pos = construct_fltk_menu(cc->submenus, mi, labels, pos);
 
 		/* now, add the real items if they exists*/
 		if(!cc->items.empty()) {
@@ -965,16 +983,13 @@ static unsigned int construct_edelib_menu(MenuContextList &lst, MenuItem *mi, un
 				mi[pos].labelfont_ = FL_HELVETICA;
 				mi[pos].labelsize_ = FL_NORMAL_SIZE;
 				mi[pos].labelcolor_ = FL_BLACK;
-				MenuItem::init_extensions(&mi[pos]);
 
 				/* set image for menu item*/
 				if((*ds)->get_icon() && IconLoader::inited()) {
 					Fl_Image *img = IconLoader::get((*ds)->get_icon(), ICON_SIZE_SMALL);
-					mi[pos].image(img);
+					set_icon(&mi[pos], labels, img);
 				}
 
-				/* set tooltip if we have; it is actually a comment from .desktop file */
-				mi[pos].tooltip((*ds)->get_comment());
 			}
 		}
 
@@ -993,7 +1008,6 @@ static unsigned int construct_edelib_menu(MenuContextList &lst, MenuItem *mi, un
 			mi[pos].labelfont_ = FL_HELVETICA;
 			mi[pos].labelsize_ = FL_NORMAL_SIZE;
 			mi[pos].labelcolor_ = FL_BLACK;
-			MenuItem::init_extensions(&mi[pos]);
 
 			/* set callback and callback data to be current entry */
 			mi[pos].callback_ = logout_cb;
@@ -1001,7 +1015,7 @@ static unsigned int construct_edelib_menu(MenuContextList &lst, MenuItem *mi, un
 	
 			if(IconLoader::inited()) {
 				Fl_Image *img = IconLoader::get("system-log-out", ICON_SIZE_SMALL);
-				mi[pos].image(img);
+				set_icon(&mi[pos], labels, img);
 			}
 
 			pos++;
@@ -1009,7 +1023,6 @@ static unsigned int construct_edelib_menu(MenuContextList &lst, MenuItem *mi, un
 
 		/* end this menu */
 		mi[pos].text = NULL;
-		MenuItem::init_extensions(&mi[pos]);
 
 		//E_DEBUG("{0}\n");
 
@@ -1055,16 +1068,11 @@ XdgMenuContent *xdg_menu_load(void) {
 		return NULL;
 	}
 
-	std::unique_ptr<MenuItem[]> mi(new MenuItem[sz + 2]()); /* plus logout + ending NULL; () zeroes unset fields */
+	std::unique_ptr<Fl_Menu_Item[]> mi(new Fl_Menu_Item[sz + 2]()); /* plus logout + ending NULL; () zeroes unset fields */
 
-	unsigned int pos = construct_edelib_menu(content->context_list, mi.get(), 0);
+	unsigned int pos = construct_fltk_menu(content->context_list, mi.get(), content->icon_labels, 0);
 	mi[pos].text = NULL;
 
-	/* 
-	 * MenuItem does not have constructor, so everywhere where we access MenuItem object, image
-	 * member must be NULL-ed too
-	 */
-	MenuItem::init_extensions(&mi[pos]);
 
 	E_ASSERT(pos <= sz + 2);
 
@@ -1080,7 +1088,7 @@ void xdg_menu_delete(XdgMenuContent *m) {
 	delete m;
 }
 
-MenuItem *xdg_menu_to_fltk_menu(XdgMenuContent *m) {
+Fl_Menu_Item *xdg_menu_to_fltk_menu(XdgMenuContent *m) {
 	E_RETURN_VAL_IF_FAIL(m != NULL, NULL);
 	return m->fltk_menu.get();
 }

@@ -29,6 +29,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Pending
 
+- Item tooltips (the comment of each `.desktop` file) were removed in the move to FLTK 1.4 menus (branch `claude/menu-fltk14-migration`, 2026-12-19): FLTK 1.4 has no tooltip per menu item. Decide whether to show them another way.
 - Mixed languages (Name[es] or translate; parked).
 - Icons missing in the theme for some entries.
 - Search (optional).
@@ -41,6 +42,8 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 - ✅ Opens, submenus, closes on a click outside, Settings submenu.
 - ⬜ Every entry launches its program.
+
+- ⬜ (2026-12-19, branch `claude/menu-fltk14-migration`) The menu opens with an icon on each item, submenus close as before, and every entry launches its program.
 
 ## Rules
 
