@@ -5,11 +5,12 @@ unless Jose asks for it in the current conversation.
 
 # Modular structure of EDE Desktop 3.0
 
-> **For Jose, not for Claude.** Situation of 2026-12-18. The data of the big table are generated from `tools/modules.txt` and `.gitmodules` on that day; **the repository wins** if they differ.
+> **For Jose, not for Claude.** Situation of 2026-12-18. The data of the big table are generated from `tools/modules.txt` and `.gitmodules` on that day (later, `tools/components.sh`); **the repository wins** if they differ.
+> **Update 2026-12-19:** the components are now subtrees of `ede` (full history), not submodules. The tree is the source of truth; the original repositories are to be archived. See `docs/rules/structure.md`.
 
 ## 1. The idea
 
-EDE is not one program but **42 components, each one a repository of its own** under `github.com/jreinaleon`, and a **meta-repository `ede`** that holds the documents, the scripts and, as git *submodules*, a pointer to a specific commit of every component. You asked for three things, and the structure is built around them:
+EDE is not one program but **42 components, each one a repository of its own** under `github.com/jreinaleon`, and a **meta-repository `ede`** that holds the documents, the scripts and, as *subtrees* (folders with their full history), every component. You asked for three things, and the structure is built around them:
 
 1. **Each module compiles on its own.** `ede-calc` does not even need the common library; an application with two or three dependencies compiles with only those.
 2. **You can work with only a part** of the project, without downloading or building everything.
@@ -19,7 +20,7 @@ Discarded alternatives: a single repository with everything (a monorepo) and git
 
 ## 2. The levels
 
-The submodules are arranged in folders by level, from what everything stands on to what the user sees. Each level has a `README.md` with a table of its components.
+The components are arranged in folders by level, from what everything stands on to what the user sees. Each level has a `README.md` with a table of its components.
 
 ```text
 ede/
@@ -121,26 +122,26 @@ Full table (build and run dependencies of every component):
 - **Release:** a tag of `ede` that pins every component. The start tag of a series (`v2.99.0`) is also set in every component repository, and it is what makes the third digit of each version count commits.
 - **Versions:** every component is in the same series (`2.99`); only the third digit differs, and git computes it. `ede-compositor` and `ede-games` do not use `ede-core`, so their third digit stays 0.
 - **CI:** a component's `ci.yml` only calls the shared workflow `ede/.github/workflows/component.yml`, which builds on Debian sid, tests, installs, checks `--version` and `reuse lint`. A change to what every component must pass is made once, there. The compositor, `ede-core`, `ede-games`, `ede-fltk` and `ede-themes` have their own CI.
-- **Consistency of the tree:** `tools/check/structure.sh` (submodules, `.gitmodules`, level READMEs and repository lists agree) and `tools/check/modules.sh` (`modules.txt` agrees with the lists and with the real dependencies of the code) run in the CI of `ede`.
+- **Consistency of the tree:** `tools/check/structure.sh` (no submodule is left, level READMEs and repository lists agree with the component folders) and `tools/check/modules.sh` (`modules.txt` agrees with the lists and with the real dependencies of the code) run in the CI of `ede`.
 
 ## 6. Adding, moving or renaming a component
 
 All of this changes together, and `structure.sh` fails if the first four disagree:
 
-1. the submodule (path and url in `.gitmodules`);
+1. the component folder (added with `git subtree add`, full history; `tools/components.sh` lists it);
 2. the row in the `README.md` of its level;
 3. the layout section of the root `README`, if a level is new;
 4. `tools/repos.txt` (or `repos-next.txt`, or the commented block for those that do not build yet);
 5. `tools/modules.txt` (its build and run dependencies);
 6. `docs/01-repositories.md` and the component's own `CLAUDE.md`.
 
-Renaming a repository on GitHub is something you do (`gh api -X PATCH repos/jreinaleon/OLD -f name=NEW`); then the submodule, the lists and the documents follow. Do not use `git add -A` in the meta-repository after moving submodules: a submodule whose folder is empty is dropped from the index.
+Renaming a repository on GitHub is something you do (`gh api -X PATCH repos/jreinaleon/OLD -f name=NEW`); then the folder, the lists and the documents follow.
 
 ## 7. What is still open in the structure
 
 - `ede-fltk`, `ede-themes` and `ede-files` have no CMake project of their own yet, so they have no `v2.99.0` tag and are not in `modules.txt`. `ede-files` is not ported (its CI fails until it is) and `ede-themes` is parked.
 - `ede-original` (the archive of EDE 1.x, 2.0 and 2.1) does not exist: it needs the listing of your tarballs.
 - Wallpapers and icon themes live inside `ede-data`; splitting them into repositories under `artwork/` is proposed, not decided.
-- A way to check out only some submodules (sparse working) is not set up; today you clone the components you need, or use `build.sh`, which clones what it needs.
+- Working with only some components (sparse checkout) is not set up; `ede` holds all of them now, and `build-all.sh` builds the ones you name with `--only`.
 - The control centre (`ede-conf`) shows only EDE tools; its grouping and whether it is a list or a grid are not decided.
 - The number of Debian packages is not decided.

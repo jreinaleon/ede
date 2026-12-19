@@ -7,8 +7,9 @@
 #  - it never pushes to main or master (the pre-push hook would refuse anyway);
 #  - the identity and the attribution line are always set;
 #  - in a repository with submodules, `git add -A` drops every submodule whose folder is empty,
-#    so the submodules that HEAD has are registered again afterwards. If a submodule was moved
-#    or removed on purpose, commit by hand with `git update-index` instead of using this script.
+#    so the submodules that HEAD has are registered again afterwards. The meta-repository `ede`
+#    has no submodules any more (its components are subtrees), so this only matters for the
+#    component repositories that still have some.
 cd /home/claude/$1 || exit 1
 branch=$(git branch --show-current)
 case "$branch" in

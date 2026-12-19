@@ -19,9 +19,11 @@
 #      `v<x.y>.0` marks the start of the series and the number after it is the third digit.
 #      The tag must be the one of the series of project(VERSION); a tag of another series is
 #      ignored. CI needs the full history and the tags (actions/checkout with fetch-depth: 0).
-#   2. A file `.ede-version` in the source directory with one line `x.y.z`, written when a
+#   2. Inside the tree of `ede` (the component is a subtree: no .git in its folder): the number
+#      of commits that touch the component's folder since the tag `v<x.y>.0` of `ede`.
+#   3. A file `.ede-version` in the source directory with one line `x.y.z`, written when a
 #      tarball is made (a tarball has no .git). Its x.y must be the one of project(VERSION).
-#   3. The third digit of project(VERSION), that is 0.
+#   4. The third digit of project(VERSION), that is 0.
 
 function(ede_git_version)
   set(_x ${PROJECT_VERSION_MAJOR})
@@ -41,6 +43,25 @@ function(ede_git_version)
     if(_rc EQUAL 0 AND _desc MATCHES "^v([0-9]+)\\.([0-9]+)\\.0-([0-9]+)-g[0-9a-f]+$")
       if(CMAKE_MATCH_1 STREQUAL _x AND CMAKE_MATCH_2 STREQUAL _y)
         set(_z ${CMAKE_MATCH_3})
+        set(_found TRUE)
+      endif()
+    endif()
+  endif()
+
+  # 2. the subtree case: the folder is part of the repository `ede`, so count the commits of
+  #    this folder since the series tag of `ede`
+  if(NOT _found AND GIT_FOUND AND NOT EXISTS "${PROJECT_SOURCE_DIR}/.git")
+    execute_process(
+      COMMAND ${GIT_EXECUTABLE} rev-parse -q --verify "refs/tags/v${_x}.${_y}.0^{commit}"
+      WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+      OUTPUT_VARIABLE _tag_sha ERROR_QUIET RESULT_VARIABLE _rc OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(_rc EQUAL 0 AND NOT _tag_sha STREQUAL "")
+      execute_process(
+        COMMAND ${GIT_EXECUTABLE} rev-list --count ${_tag_sha}..HEAD -- .
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+        OUTPUT_VARIABLE _count ERROR_QUIET RESULT_VARIABLE _rc2 OUTPUT_STRIP_TRAILING_WHITESPACE)
+      if(_rc2 EQUAL 0 AND _count MATCHES "^[0-9]+$")
+        set(_z ${_count})
         set(_found TRUE)
       endif()
     endif()

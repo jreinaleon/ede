@@ -3,6 +3,9 @@ NOT FOR CLAUDE. This report was written for Jose. Claude must not read, quote or
 unless Jose asks for it in the current conversation.
 -->
 
+> **Update 2026-12-19:** the components are now subtrees of `ede`, not submodules. The checks in this report (`structure.sh`, `version-traces.sh`, `new-series.sh`, `build-all.sh`) now read `tools/components.sh`; the code shown below is the state of 2026-12-18.
+
+
 # Quality report for Jose
 
 > **For Jose, not for Claude.** Claude does not read this folder unless you ask it to in the conversation. The rules Claude does follow are in [`../rules/`](../rules/README.md), starting with [`../rules/quality.md`](../rules/quality.md).
