@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Encoding=UTF-8
+Exec=ede-shortcuts-conf
+Icon=preferences-desktop-keyboard-shortcuts
+Categories=X-EDE;Settings;
+Name=Keyboard shortcuts
+Comment=Configure the keyboard shortcuts of the desktop
