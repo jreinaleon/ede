@@ -72,7 +72,7 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 
 	k+=strlen(file)-strlen(filename);
 	if (k>FL_PATH_MAX-1) k=FL_PATH_MAX-1;
-	strncpy(filepath, file, k);
+	memcpy(filepath, file, k);
 	filepath[k]='\0';
 
 
@@ -83,14 +83,15 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 	bool stat_succeeded = false; // shouldn't happen
 	struct stat64 stat_buffer;
 
-	const char* owner_name, *group_name;
 	bool can_rename=false, can_chown=false, can_chmod=false;
 	int is_executable=0, n_owner=0, n_group=0, n_others=0;
 	char mode_nr[5];
 
-	int owner_uid=0, owner_gid=0;
+	uid_t owner_uid=0;
+	gid_t owner_gid=0;
 
-	int user_uid=getuid(), user_gid=getgid();
+	uid_t user_uid=getuid();
+	gid_t user_gid=getgid();
 	if (user_uid==0) can_chown=true; // FIXME
 
 	if (!stat64(file,&stat_buffer)) { 
@@ -102,10 +103,18 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 		// Read modes
 		mode_t mode = stat_buffer.st_mode;
 		int m0=0, m1=0, m2=0, m3=0;
-		if (mode&S_ISUID) m0+=4; if (mode&S_ISGID) m0+=2; if (mode&S_ISVTX) m0+=1;
-		if (mode&S_IRUSR) m1+=4; if (mode&S_IWUSR) m1+=2; if (mode&S_IXUSR) m1+=1;
-		if (mode&S_IRGRP) m2+=4; if (mode&S_IWGRP) m2+=2; if (mode&S_IXGRP) m2+=1;
-		if (mode&S_IROTH) m3+=4; if (mode&S_IWOTH) m3+=2; if (mode&S_IXOTH) m3+=1;
+		if (mode&S_ISUID) m0+=4;
+		if (mode&S_ISGID) m0+=2;
+		if (mode&S_ISVTX) m0+=1;
+		if (mode&S_IRUSR) m1+=4;
+		if (mode&S_IWUSR) m1+=2;
+		if (mode&S_IXUSR) m1+=1;
+		if (mode&S_IRGRP) m2+=4;
+		if (mode&S_IWGRP) m2+=2;
+		if (mode&S_IXGRP) m2+=1;
+		if (mode&S_IROTH) m3+=4;
+		if (mode&S_IWOTH) m3+=2;
+		if (mode&S_IXOTH) m3+=1;
 		snprintf(mode_nr, 5, "%d%d%d%d", m0, m1, m2, m3);
 
 		// Simple modes
@@ -133,7 +142,7 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 	for (int i=0; i<65535; i++) users_list[i]=0;
 	struct passwd *pwent;
 	setpwent();
-	while (pwent = getpwent()) {
+	while ((pwent = getpwent()) != nullptr) {
 		if (strcmp(pwent->pw_gecos, pwent->pw_name)==0 || strlen(pwent->pw_gecos)<2) // just one char
 			users_list[pwent->pw_uid] = strdup(pwent->pw_name);
 		else
@@ -146,7 +155,7 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 	for (int i=0; i<65535; i++) groups_list[i]=0;
 	struct group *grent;
 	setgrent();
-	while (grent = getgrent()) {
+	while ((grent = getgrent()) != nullptr) {
 		groups_list[grent->gr_gid] = strdup(grent->gr_name);
 	}
 	endgrent();
@@ -225,7 +234,7 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 						owner->add(users_list[i]);
 						free(users_list[i]);
 						j++;
-						if (i==owner_uid) selected=j;
+						if (static_cast<uid_t>(i)==owner_uid) selected=j;
 					}
 				owner->value(selected);
 				if (!can_chown) owner->deactivate();
@@ -240,7 +249,7 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 						group->add(groups_list[i]);
 						free(groups_list[i]);
 						j++;
-						if (i==owner_gid) selected=j;
+						if (static_cast<gid_t>(i)==owner_gid) selected=j;
 					}
 				group->value(selected);
 				if (!can_chown) group->deactivate();

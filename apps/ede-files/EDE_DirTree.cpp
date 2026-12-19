@@ -11,6 +11,7 @@
 
 
 
+#include <string>
 #include "EDE_DirTree.h"
 
 #include <stdio.h>
@@ -178,7 +179,7 @@ void DirTree::init()
 	snprintf(buffer,PATH_MAX,_("%s's Home"), getenv("USER"));
 	add(strdup(buffer));
 	set_icon(2, Fl_Shared_Image::get(edelib::IconLoader::get_path("user-home",edelib::ICON_SIZE_TINY).c_str()));
-	strncpy(buffer,getenv("HOME"),PATH_MAX);
+	snprintf(buffer,sizeof(buffer),"%s",getenv("HOME") ? getenv("HOME") : "/");
 	make_end_with_slash(buffer);
 	data(2, strdup(buffer));
 	indent(2,1);
@@ -288,7 +289,9 @@ bool DirTree::subdir_scan(int line) {
 		// hide files with dot except .. (up directory)
 		if (!show_hidden_ && (n[0] == '.') && (strcmp(n,"..")!=0)) continue;
 
-		snprintf (fullpath,FL_PATH_MAX-1,"%s%s/",directory,n); // all dirs should end with /
+		std::string full = std::string(directory) + n + "/"; // all dirs should end with /
+		if (full.size() >= sizeof(fullpath)) continue; // path too long
+		memcpy(fullpath, full.c_str(), full.size() + 1);
 		if (stat(fullpath,&buf)) continue; // happens when user has traverse but not read privilege
 		if (!S_ISDIR(buf.st_mode)) continue; // not a directory
 

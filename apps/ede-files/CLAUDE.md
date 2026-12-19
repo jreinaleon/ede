@@ -16,7 +16,7 @@ enough; read `docs/` only if the task crosses components.
 - Debug prints (`retval`) removed.
 - `--version` answers through `EDE_APPLICATION` (prints `efiler x.y.z`).
 - **Checked:** builds with FLTK 1.4.3 and the ede-fltk patches (cloud session, Ubuntu 24.04, ede-core installed to a prefix); starts and runs for 8 to 12 seconds on headless Weston with ASan and UBSan without reports; `tools/check/no-x11.sh` OK.
-- **Warnings left (about 4, legacy C string code in `fileops.cpp` and `efiler.cpp`):** `strncpy`/`strncat`/`snprintf` with bounds that depend on the source length, and one `maybe-uninitialized`. They come from the original code and are replaced with `std::string` / `std::filesystem` in the next step.
+- **Warnings: none** (clean build with GCC 13 and the default flags). The legacy C string code (`strcpy`/`strcat`/`snprintf` with fixed buffers) was made bounded: `snprintf` with `sizeof`, `memcpy` with a checked length, `std::string` for the directory paths, and the dead `get_sys_dir()` and `DOC_PATH` removed. Fixed on the same pass: the `start` pointer in the whitespace trimmer (set by the loop before), the size formatting overflow above 10 GB, a NULL mailcap printed with `%s`, and the uid/gid types in Properties.
 - **Not tested:** copying, moving, deleting, the trash (the freedesktop Trash protocol is still an idea), drag and drop, the mailcap "open with" flow, and the real screen.
 
 ## Depends on

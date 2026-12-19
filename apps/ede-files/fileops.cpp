@@ -111,7 +111,7 @@ const char* my_filename_dir(const char* path) {
 	if (pathlen>=FL_PATH_MAX) pathlen=FL_PATH_MAX-1;
  
 	static char buffer[FL_PATH_MAX];
-	strncpy(buffer, path, pathlen);
+	memcpy(buffer, path, pathlen);
 	buffer[pathlen]='\0';
 	return buffer; // This is pointer to static buffer!! warning!
 }
@@ -146,7 +146,7 @@ void do_cut_copy(bool m_copy) {
 				buf = (char*)realloc(buf,sizeof(char)*bufsize);
 			}
 			strcat(buf, "file://");
-			strncat(buf,p,strlen(p));
+			strcat(buf, p);
 			strcat(buf, "\r\n");
 			if (operation == CUT) view->gray(i);
 			nselected++;
@@ -157,7 +157,7 @@ void do_cut_copy(bool m_copy) {
 		char* p = (char*)view->path(i);
 		// an individual path should never be longer > 10000 chars!
 		strcat(buf, "file://");
-		strncat(buf,p,strlen(p));
+		strcat(buf, p);
 		strcat(buf, "\r\n");
 		nselected=1;
 	}
@@ -315,7 +315,7 @@ bool expand_dirs(const char* src, char** &list, int &list_size, int &list_capaci
 		int num_files = fl_filename_list(src, &files, fl_casenumericsort);
 		for (int i=0; i<num_files; i++) {
 			if (strcmp(files[i]->d_name,"./")==0 || strcmp(files[i]->d_name,"../")==0) continue;
-			snprintf(new_src, PATH_MAX, "%s%s", src, files[i]->d_name);
+			snprintf(new_src, sizeof(new_src), "%s%s", src, files[i]->d_name);
 			Fl::check(); // update gui
 			if (stop_now || !expand_dirs(new_src, list, list_size, list_capacity))
 				return false;
@@ -583,7 +583,7 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 
 		// Prepare dest filename
 		char *srcfile = files_list[i] + strlen(srcdir);
-		snprintf (dest, PATH_MAX, "%s%s", to, srcfile);
+		snprintf (dest, sizeof(dest), "%s%s", to, srcfile);
 		char *src = files_list[i]; // shortcut
 
 		if (operation == COPY)

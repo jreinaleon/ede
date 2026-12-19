@@ -19,12 +19,6 @@
 //namespace edelib {
 
 
-// Constants
-//#define SYSTEM_PATH PREFIX"/share/ede"
-#define SYSTEM_PATH "/usr/share/ede"
-#define DOC_PATH SYSTEM_PATH"/doc"
-
-
 // Cross-platform test if path is absolute or relative
 int is_path_rooted(const char *fn);
 
@@ -33,9 +27,6 @@ bool make_path( const char *path );
 
 // Create the path needed for file using make_path
 bool make_path_for_file( const char *path );
-
-// Cross-platform function for system files location
-char* get_sys_dir();
 
 // strcat() that also does realloc if needed. Useful if
 // e.g. you have a loop which grows string in each pass

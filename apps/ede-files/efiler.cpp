@@ -112,7 +112,7 @@ public:
 	int handle(int e) {
 		// Have F8 function as switch between active views
 		if (e == FL_KEYBOARD && Fl::event_key()==FL_F+8) {
-			void*p;
+			void* p = nullptr;
 			if (view->type() == FILE_DETAILS_VIEW) {
 				iconsview_cb(main_menu,p);
 			} else {
@@ -284,7 +284,7 @@ void loaddir(const char *path) {
 
 
 	char old_dir[FL_PATH_MAX];
-	strncpy(old_dir,current_dir,strlen(current_dir)); // Restore olddir in case of error
+	snprintf(old_dir, sizeof(old_dir), "%s", current_dir); // Restore olddir in case of error
 
 	// Sometimes path is just a pointer to current_dir
 	char* tmpath = strdup(path);
@@ -299,7 +299,7 @@ void loaddir(const char *path) {
 			else if (path[0] == '.' && path[1] != '.') t+=1;
 			snprintf(current_dir,FL_PATH_MAX,"%s/%s",edelib::dir_current().c_str(),t);
 		} else {
-			if (path!=current_dir) strncpy(current_dir,tmpath,strlen(tmpath)+1);
+			if (path!=current_dir) snprintf(current_dir,FL_PATH_MAX,"%s",tmpath);
 		}
 	} else {
 		edelib::alert(_("Directory not found: %s"),path);
@@ -372,7 +372,9 @@ void loaddir(const char *path) {
 		if (!showhidden && (n[strlen(n)-1] == '~')) continue;
 
 		char fullpath[FL_PATH_MAX];
-		snprintf (fullpath,FL_PATH_MAX-1,"%s%s",current_dir,n);
+		std::string full = std::string(current_dir) + n;
+		if (full.size() >= sizeof(fullpath)) continue; // path too long
+		memcpy(fullpath, full.c_str(), full.size() + 1);
 
 		if (stat64(fullpath,&stat_buffer)) continue; // happens when user has traverse but not read privilege
 
@@ -1038,7 +1040,7 @@ int main (int argc, char **argv) {
 			printf(_("Options:\n -ic[ons] icon theme\n%s\n"),Fl::help);
 			return 1;
 		}
-		strncpy(current_dir, argv[unknown], strlen(argv[unknown])+1);
+		snprintf(current_dir, FL_PATH_MAX, "%s", argv[unknown]);
 	}
 
 	edelib::DirWatch::init();

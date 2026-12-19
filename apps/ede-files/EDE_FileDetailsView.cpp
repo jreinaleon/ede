@@ -81,8 +81,8 @@ void FileDetailsView::show_editbox(int row) {
 
 	// make the row "invisible"
 	char* ntext = (char*)malloc(sizeof(char)*(strlen(text(row))+8)); // add 7 places for format chars
-	strncpy(ntext+7, text(row), strlen(text(row)));
-	strncpy(ntext, "@C255@.", 7);
+	memcpy(ntext+7, text(row), strlen(text(row)));
+	memcpy(ntext, "@C255@.", 7);
 	ntext[strlen(text(row))+7]='\0';
 	text(row,ntext);
 	bucket.add(ntext);
@@ -93,7 +93,7 @@ void FileDetailsView::show_editbox(int row) {
 	int X=x()+get_icon(row)->w()+8; 
 	int W=150; 
 	int H=get_icon(row)->h()+2;
-	int Y=y()+2 - position();
+	int Y=y()+2 - vposition();
 	void* item = item_first();
 	for (int i=1; i<row; i++) {
 		Y+=item_height(item);
@@ -301,8 +301,8 @@ void FileDetailsView::gray(int row) {
 	if (text(row)[0] == '@' && text(row)[1] == 'C') return; // already greyed
 
 	char *ntext = (char*)malloc(sizeof(char)*(strlen(text(row))+7)); // add 6 places for format chars
-	strncpy(ntext+6, text(row), strlen(text(row)));
-	strncpy(ntext, "@C25@.", 6);
+	memcpy(ntext+6, text(row), strlen(text(row)));
+	memcpy(ntext, "@C25@.", 6);
 	ntext[strlen(text(row))+6]='\0';
 	text(row,ntext);
 	bucket.add(ntext);
@@ -346,7 +346,7 @@ int FileDetailsView::handle(int e) {
 
 	if (e==FL_RELEASE && Fl::event_button()==3) {
 		void* item = item_first();
-		int itemy=y()-position();
+		int itemy=y()-vposition();
 		int i;
 		for (i=1; i<=size(); i++) {
 			itemy+=item_height(item);
@@ -396,7 +396,7 @@ int FileDetailsView::handle(int e) {
 
 			// Is clicked item also focused?
 			void* item = item_first();
-			int focusy=y()-position();
+			int focusy=y()-vposition();
 			for (int i=1; i<get_focus(); i++) {
 				focusy+=item_height(item);
 				if (focusy>Fl::event_y()) break;
@@ -436,9 +436,9 @@ int FileDetailsView::handle(int e) {
 		// Scroll the view by dragging to border (only works on heading... :( )
 		if (e==FL_DND_LEAVE) {
 			if (Fl::event_y()<y())
-				position(position()-1);
+				vposition(vposition()-1);
 			if (Fl::event_y()>y()+h())
-				position(position()+1);
+				vposition(vposition()+1);
 			return 1;
 		}
 
@@ -497,7 +497,7 @@ EDEBUG(DBG "-- '%s' (%d)\n",Fl::event_text(),Fl::event_length());
 
 			// Find item where stuff is dropped
 			void* item = item_first();
-			int itemy=y()-position();
+			int itemy=y()-vposition();
 			int i;
 			for (i=1; i<=size(); i++) {
 				itemy+=item_height(item);

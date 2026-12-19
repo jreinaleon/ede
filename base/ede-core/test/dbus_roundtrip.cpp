@@ -133,7 +133,8 @@ static EdbusData sample_data(void) {
 	s.append(EdbusData::from_int64(-1234567890123LL));
 	s.append(EdbusData::from_uint64(12345678901234ULL));
 	s.append(EdbusData::from_double(3.25));
-	s.append(EdbusData::from_string("ñandú \"quoted\""));
+	// UTF-8 bytes of an n-tilde, a u-acute and a quoted word, as escapes to keep the source ASCII
+	s.append(EdbusData::from_string("\xc3\xb1" "and\xc3\xba \"quoted\""));
 	s.append(EdbusData::from_object_path(EdbusObjectPath("/a/b/c")));
 
 	EdbusList strs = EdbusList::create_array();

@@ -99,27 +99,6 @@ bool make_path_for_file( const char *path )
 }
 
 
-// Cross-platform function for system path
-char* get_sys_dir() 
-{
-#ifndef _WIN32
-	return SYSTEM_PATH;
-#else
-	static char path[PATH_MAX];
-	HKEY hKey;
-	if(RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"Software\\Microsoft\\Windows\\CurrentVersion", 0, KEY_READ, &hKey)==ERROR_SUCCESS)
-	{
-		DWORD size=4096;
-		RegQueryValueExW(hKey, L"CommonFilesDir", NULL, NULL, (LPBYTE)path, &size);
-		RegCloseKey(hKey);
-		return path;
-	}
-	return "C:\\EDE\\";
-#endif
-}
-
-
-
 // Cross-platform function for home directory...
 // I don't see the purpose since getenv("HOME") works just fine
 /*char* get_homedir() {
@@ -174,8 +153,9 @@ char* wstrim(char *string)
 		*p = 0;
 	}
 	
-	for(start = string; *start && isspace (*start); start++);
-		memmove(string, start, strlen(start) + 1);
+	start = string;
+	while (*start && isspace(*start)) start++;
+	memmove(string, start, strlen(start) + 1);
 	
 	return string;
 }
@@ -217,7 +197,7 @@ const char* nice_size(double size) {
 		snprintf(buffer,255,"%.1f MB",size/(1024*1024));
 	} else if (size<1024*1024*1024) {
 		snprintf(buffer,255,"%.0f MB",size/(1024*1024));
-	} else if (size<1024*1024*1024*10) {
+	} else if (size<10LL*1024*1024*1024) {
 		snprintf(buffer,255,"%.2f GB",size/(1024*1024*1024));
 	} else {
 		snprintf(buffer,255,"%.1f GB",size/(1024*1024*1024));

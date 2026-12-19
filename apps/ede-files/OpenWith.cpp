@@ -59,8 +59,7 @@ void openwith_ok_cb(Fl_Widget*w, void*i) {
 	}
 
 	// Run program
-	int k = edelib::run_async("%s '%s'", inpt->value(), win->_file);
-	fprintf(stderr, "-- openwith_ok_cb: %s '%s'", inpt->value(), win->_file);
+	edelib::run_async("%s '%s'", inpt->value(), win->_file);
 	win->hide();
 }
 
@@ -79,7 +78,7 @@ void program_input_cb(Fl_Widget*w, void*p) {
 	if (Fl::event()==FL_KEYDOWN && Fl::event_key()!=FL_BackSpace && Fl::event_key()!=FL_Delete) {
 		const char* loc = inpt->value(); // shortcut
 		if (strlen(loc)<1 || loc[strlen(loc)-1]=='/') return;
-		uint pos = inpt->position();
+		uint pos = inpt->insert_position();
 		if (pos!=strlen(loc)) return; // cursor in the middle
 		int mark = inpt->mark();
 
@@ -100,7 +99,7 @@ void program_input_cb(Fl_Widget*w, void*p) {
 		if (it1==it2) return;
 
 		inpt->replace(pos, mark, (*it1).c_str()+pos);
-		inpt->position(pos);
+		inpt->insert_position(pos, pos);
 		inpt->mark(strlen((*it1).c_str()));
 	}
 }
@@ -117,7 +116,6 @@ OpenWith::OpenWith()  : edelib::Window(DIALOG_WIDTH, DIALOG_HEIGHT, _("Choose pr
 	struct stat buf;
 	char pn[FL_PATH_MAX];
 
-	Fl_Group *gr;
 	Fl_Box *img;
 	Fl_Image* i;
 	Fl_Button *but1, *but2, *but3;

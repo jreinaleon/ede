@@ -133,14 +133,13 @@ void read_files()
 		}
 	}
 
-	fprintf(stderr, " ------ mailcap: %s\n", mailcap);
+	fprintf(stderr, " ------ mailcap: %s\n", mailcap ? mailcap : "(none)");
 
 	// If mailcap was not found, create an empty one in the user's home
 	// directory. 
 	if (mailcap == NULL) {
 		fprintf(stderr,
-			" --- Missing mailcap. Crating a new mailcap: %s\n",
-			mailcap);
+			" --- Missing mailcap. Creating a new mailcap\n");
 		using namespace std;
 		string tmpvar =
 		    (string) dir_home().c_str() + E_DIR_SEPARATOR_STR +
