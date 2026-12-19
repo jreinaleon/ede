@@ -32,6 +32,7 @@
 #include <FL/platform.H>
 
 #include <edelib/Window.h>
+#include <edelib/WindowUtils.h>
 #include <edelib/MessageBox.h>
 #include <edelib/IconLoader.h>
 #include <edelib/IconTheme.h>
@@ -195,6 +196,16 @@ void Window::show(void) {
 
 	Fl_Tooltip::exit(this);
 	Fl_Double_Window::show();
+}
+
+/*
+ * window_center_on_screen() was moved here from WindowUtils.cpp, where it was
+ * derived from FLTK (Copyright 1998-2006 by Bill Spitzak and others).
+ */
+void window_center_on_screen(Fl_Window *win) {
+	int X, Y, W, H;
+	Fl::screen_xywh(X, Y, W, H);
+	win->position(X + W/2 - win->w()/2, Y + H/2 - win->h()/2);
 }
 
 }

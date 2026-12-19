@@ -120,7 +120,7 @@ set(EDELIB_GUI_SOURCES
   src/FontCache.cpp src/FontChooser.cpp src/ForeignCallback.cpp src/IconChooser.cpp
   src/IconLoader.cpp
   src/MessageBox.cpp src/SingleInstance.cpp
-  src/Window.cpp src/WindowUtils.cpp)
+  src/Window.cpp)
 
 set(EDELIB_DBUS_SOURCES
   src/EdbusConnection.cpp src/EdbusData.cpp src/EdbusDict.cpp src/EdbusError.cpp
