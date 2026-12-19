@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=echess
+Icon=applications-games
+Categories=Game;BoardGame;
+Name=Chess
+Comment=Play chess against the computer

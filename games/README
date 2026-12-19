@@ -4,7 +4,7 @@ ede-games
 Collection of small games for the Equinox Desktop Environment (EDE 3.0).
 
 Games: eck, equbix, ecasino (a card game against the computer, and a solitaire), emastermind,
-exbill, emines (minesweeper), esudoku.
+exbill, emines (minesweeper), esudoku, echess (chess against the computer).
 emame (a front end for xmame) is not built: it was discarded.
 
 Requirements
