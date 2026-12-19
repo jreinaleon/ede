@@ -51,7 +51,7 @@
 #include <edelib/Run.h>
 #include <edelib/MessageBox.h>
 #include <edelib/IconLoader.h>
-#include <edelib/FontCache.h>
+#include <edelib/FontFind.h>
 #include <edelib/FileTest.h>
 #include <edelib/File.h>
 
@@ -76,7 +76,7 @@ EDELIB_NS_USING(alert)
 EDELIB_NS_USING(dir_create)
 EDELIB_NS_USING(file_test)
 EDELIB_NS_USING(file_remove)
-EDELIB_NS_USING(font_cache_find)
+EDELIB_NS_USING(font_find)
 EDELIB_NS_USING(FILE_TEST_IS_DIR)
 EDELIB_NS_USING(FILE_TEST_IS_REGULAR)
 EDELIB_NS_USING(FILE_TEST_IS_SYMLINK)
@@ -340,7 +340,7 @@ void Desktop::read_config(void) {
 	/* the font as "face size" */
 	std::string fontname = conf->get("icons.label_fontname", "");
 	if(!fontname.empty()) {
-		if(!font_cache_find(fontname.c_str(), (Fl_Font&)icon_opts->label_font, icon_opts->label_fontsize))
+		if(!font_find(fontname.c_str(), (Fl_Font&)icon_opts->label_font, icon_opts->label_fontsize))
 			E_WARNING(E_STRLOC ": Unable to find '%s' font. Using default values...\n", fontname.c_str());
 	}
 

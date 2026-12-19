@@ -6,7 +6,7 @@ set(_hdr_core
    StrUtil.h Util.h Xml.h for-each-macro.h edelib-global.h)
 
 set(_hdr_gui
-  DirWatch.h Ede.h ExpandableGroup.h FontCache.h FontChooser.h
+  DirWatch.h Ede.h ExpandableGroup.h FontFind.h
   ForeignCallback.h IconLoader.h MessageBox.h SingleInstance.h
   Window.h WindowUtils.h)
 

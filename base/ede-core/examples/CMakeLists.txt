@@ -2,7 +2,7 @@
 
 # Examples that need the GUI library
 if(TARGET edelib_gui)
-  foreach(_e egroup egroup2 font_chooser dirwatch)
+  foreach(_e egroup egroup2 dirwatch)
     add_executable(${_e} ${_e}.cpp)
     target_compile_options(${_e} PRIVATE ${FLTK_CXXFLAGS_LIST})
     target_link_libraries(${_e} PRIVATE edelib_gui)

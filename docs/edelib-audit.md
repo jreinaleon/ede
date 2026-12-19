@@ -198,7 +198,9 @@ simulated UPower, including `PropertiesChanged`. Not tried (needs input or a rea
 and the item menu of the tray, `Activate`, and logind and timedated calls; they stay in the VM
 tests of each `CLAUDE.md`.
 
-Left for later, by order of cost: FontCache and FontChooser (ede-desktop and ede-desktop-conf use
-`font_cache_find`), DateTime (the calendar of ede-timedate uses `edelib::Date` all over), TempFile
-(ede-crasher and `Config.cpp`), MimeType (ede-files), and the functions of group A (`DirWatch`,
+Done afterwards, one branch each: TempFile (`claude/edelib-slim`), DateTime (`claude/calendar-chrono`:
+the calendar of ede-timedate has its own `Date` on `std::chrono`) and FontCache and FontChooser
+(`claude/font-simple`: `edelib::font_find()` plus a plain list-and-size dialog in ede-desktop-conf).
+
+Left for later: MimeType (ede-files) and the functions of group A (`DirWatch`,
 `IconLoader::repoll`, `Window::single_buffer`), which touch overrides inside `Window.h`.
