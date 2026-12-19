@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Encoding=UTF-8
+Exec=ede-desktop-conf
+Icon=preferences-desktop-wallpaper
+Categories=X-EDE;Settings;
+Name=Background and Icons
+Comment=Configure the desktop background and icons
