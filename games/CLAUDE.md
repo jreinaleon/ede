@@ -28,6 +28,14 @@ Line counts are `.cpp` and `.h` only. The estimate is the difficulty expected be
 | `emastermind` | Mastermind | 1884 | medium, some X11 to remove (done) |
 | `exbill` | XBill | 1877 | high: its X11 drawing layer (`x11.cpp`, `x11-fltk.cpp`) had to be rewritten (done) |
 
+## New games (2026-12-19, branch `claude/new-games`)
+
+Written for EDE, not ported (own code, `SPDX-FileCopyrightText: 2026 Jose Reina Leon`). Each keeps its rules in a file with no FLTK, which a test in `tests/` checks alone (`ede_game_test()` in `cmake/EdeGamesTarget.cmake`, run by `ctest`). Each has a `.desktop` file; the five ported games still have none.
+
+| Directory | What it is | State |
+|---|---|---|
+| `emines` | minesweeper: 3 levels, flags, chord (click on a number or middle button), keyboard play (arrows, space, `f`), first click never a mine | rules test passes with ASan/UBSan; drawn offscreen and looked at; not played on a real screen |
+
 ## Clean-up (2026-12-19)
 
 - Removed the autotools files of the top level and of the subdirectories (`configure.in`, `Makefile.am`, `Makefile.in`, `aclocal.m4`, `config.*`, `depcomp`, `install-sh`, `missing`, `mkinstalldirs`, `stamp-h.in`, `config.h.in`, `build.gcc`), `ede-games.spec` (it still required efltk), `vcpp/` (VC++ projects), `INSTALL`, `ChangeLog`, `NEWS`. `README` is rewritten for the CMake build.

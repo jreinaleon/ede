@@ -29,6 +29,7 @@ option(EDE_GAMES_SANITIZERS "Build with AddressSanitizer and UndefinedBehaviorSa
 find_package(FLTK 1.4 CONFIG REQUIRED)
 
 include(GNUInstallDirs)
+enable_testing()
 include(cmake/EdeGamesTarget.cmake)
 
 add_subdirectory(eck)
@@ -36,3 +37,4 @@ add_subdirectory(equbix)
 add_subdirectory(ecasino)
 add_subdirectory(emastermind)
 add_subdirectory(exbill)
+add_subdirectory(emines)
