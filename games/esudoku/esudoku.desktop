@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=esudoku
+Icon=applications-games
+Categories=Game;LogicGame;
+Name=Sudoku
+Comment=Fill the grid so that no digit repeats

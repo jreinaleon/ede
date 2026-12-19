@@ -35,6 +35,7 @@ Written for EDE, not ported (own code, `SPDX-FileCopyrightText: 2026 Jose Reina 
 | Directory | What it is | State |
 |---|---|---|
 | `emines` | minesweeper: 3 levels, flags, chord (click on a number or middle button), keyboard play (arrows, space, `f`), first click never a mine | rules test passes with ASan/UBSan; drawn offscreen and looked at; not played on a real screen |
+| `esudoku` | sudoku: generator with one solution (easy, medium and hard by the number of clues), pencil marks, hint, check, keypad buttons and keyboard play | rules test passes with ASan/UBSan; drawn offscreen and looked at; not played on a real screen |
 
 ## Clean-up (2026-12-19)
 
