@@ -69,6 +69,46 @@ Nothing in EDE calls these. **Nothing has been removed**; every line is a propos
 - `ApplicationBootstrap` (`libedelib_gui`): no use outside edelib.
 - `TimeZone` and `ConfigSection` (`libedelib`): used only inside edelib (the time zone data and the configuration reader).
 
+## Part 2: what FLTK 1.4 and C++23 already cover
+
+Question from Jose (2026-12-19): why so many functions? Answer: besides the GUI helpers, edelib does the work of Glib, GIO and libdbus. This part sorts the classes by what could replace them.
+
+**Limits.** The FLTK 1.4 and C++23 equivalents come from knowledge of those APIs, **not checked against the patched FLTK headers** (there is no FLTK in the cloud session unless `tools/cloud/` is used). The usage counts are files of the other EDE components that contain the whole word, so they are upper bounds (`File`, `Window` and `Time` are common words). Done on the `claude/edelib-audit` branch, which still has the menu classes.
+
+### 1. Covered by FLTK 1.4
+
+| edelib | FLTK 1.4 | Note |
+|---|---|---|
+| `MenuBar`, `MenuButton`, `MenuItem`, `MenuBase` | `Fl_Menu_Bar`, `Fl_Menu_Button`, `Fl_Menu_Item` | Already done by `claude/menu-fltk14-migration`; the per-item tooltip is lost. |
+| `MenuTooltip` | `Fl_Tooltip` | 0 uses outside edelib; goes with the migration. |
+| `MessageBox` | `fl_message`, `fl_alert`, `fl_choice`, `fl_input` | Covers the basic cases; edelib adds themed icons and custom buttons. About 20 files use it. |
+| `FontCache` | `Fl::set_fonts`, `Fl::get_font_name` | 2 uses. The `font_chooser` dialog has no FLTK equivalent. |
+| `Window` | `Fl_Double_Window` | A wrapper that reloads EDE settings; about 23 files. |
+| `Config` | `Fl_Preferences` | Different file format; 1 file uses it directly, and `DesktopFile` derives from it. |
+| `IconChooser`, `IconBox` | `Fl_Native_File_Chooser` | Used only by edelib examples. |
+
+### 2. Covered by C++23 (Linux and Wayland only)
+
+| edelib | C++23 | Note |
+|---|---|---|
+| `Date`, `Time`, `DateTime`, `TimeZone` | `std::chrono` (calendar, time zones) | `TimeZone`: 0 uses outside edelib. |
+| `Regex` | `std::regex` | 1 use. |
+| `TempFile`, `Directory`, `FileTest`, directory helpers of `Util` | `std::filesystem` | 1 to 7 uses each. |
+| `str_format`, `str_trim` (`StrUtil`) | `std::format`, `std::string` | `str_format`: 2 uses. |
+| `Functional.h` | `std::ranges` | No use seen. |
+| `Missing.c/h` (`setenv`, `strlcpy`, `scandir`, `daemon`) | modern glibc | Compatibility with old systems. Not counted: check with grep before removing. |
+| `Color` (HTML conversion) | `fl_rgb_color` | 0 uses outside edelib. |
+
+### 3. No equivalent (this is what edelib does instead of Glib, GIO and libdbus)
+
+- freedesktop standards: `DesktopFile`, `MimeType`, `IconTheme`, `IconLoader`.
+- desktop settings: `Db` (SQLite) and `Resource`.
+- system: `DirWatch` (inotify), `SingleInstance`, `Run`.
+- D-Bus: the `Edbus*` family.
+- `ExpandableGroup` and `Xml` (a pugixml wrapper).
+
+Removing everything in groups 1 and 2 would drop about 14 classes or files with no loss of function; groups 3 stays.
+
 ## Pending
 
 | # | Item | Kind |
@@ -77,3 +117,5 @@ Nothing in EDE calls these. **Nothing has been removed**; every line is a propos
 | 2 | Decide on the 22 used only by examples and tests: keep as API or remove with their examples | D |
 | 3 | Repeat the audit with a symbol-level check (build every component and read the undefined symbols of each binary), which removes the name-match limit | I |
 | 4 | Repeat after `claude/menu-fltk14-migration` is merged | I |
+| 5 | Check the FLTK 1.4 and C++23 equivalents of part 2 against the patched FLTK headers, and grep the uses of `Missing.h` and `Functional.h` | I |
+| 6 | Decide which classes of part 2, groups 1 and 2, are replaced and removed (Jose) | D |
