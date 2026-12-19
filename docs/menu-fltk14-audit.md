@@ -1,7 +1,10 @@
 # Audit: FLTK-derived menu and window code in ede-core
 
-Status: audit only. Nothing has been removed. Each file is marked with the
-replacement it would need and whether it is safe to delete after testing.
+Status (2026-12-19): done on branch `claude/menu-fltk14-migration`, not merged.
+The 11 edelib menu files and `examples/menu.*` are removed; `ede-desktop`,
+`ede-applet-taskbar` and `ede-applet-start-menu` use FLTK 1.4 menus, built with no
+warnings. `WindowUtils.cpp` is kept. The real-screen test is still pending.
+The table below is the audit made before the migration.
 
 Date: 2026-12-19. Branch: `claude/menu-fltk14-audit`.
 FLTK headers checked: `/home/claude/prefix/include/FL` (FLTK 1.4.3 with the
