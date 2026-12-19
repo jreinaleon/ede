@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Encoding=UTF-8
+Exec=ede-input-conf
+Icon=input-mouse
+Categories=X-EDE;Settings;
+Name=Mouse and touchpad
+Comment=Configure the mouse, the touchpad and the cursor
