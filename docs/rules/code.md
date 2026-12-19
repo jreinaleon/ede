@@ -9,3 +9,4 @@
 - **Nothing configurable in the code** (Jose, 2026-12-16): values, keys and texts live outside; in the code only safeguards. Configuration and texts in SQLite, details in `docs/08-compositor.md` (sections 2 and 3).
 - **Security to the maximum** (Jose, 2026-12-16): strict warnings, static analysis, hardened binaries, ASan/UBSan and checking of every input. Measures in `docs/08-compositor.md` (5.1).
 - A version, a date of modification or a revision stamp is never written in a source file: see `versions-and-headers.md`.
+- **Reuse before writing.** Before adding a helper (paths, desktop files, icons, running a program, settings, dialogs, file watching, MIME types, dates, fonts), read `docs/edelib-inventory.md`. A generic helper written inside a component is added to its section 4 in the same commit; a new or removed public edelib class updates sections 1 to 3.
