@@ -109,6 +109,31 @@ Question from Jose (2026-12-19): why so many functions? Answer: besides the GUI 
 
 Removing everything in groups 1 and 2 would drop about 14 classes or files with no loss of function; groups 3 stays.
 
+## Part 3: the tests of edelib
+
+Question from Jose (2026-12-19): tests that nothing uses should be marked for removal; what do they test? The tests **are** used: `ctest` runs `edelib` (the `run_tests` executable), `edelib-db` (`run_db_tests`) and `version-arg` (`base/ede-core/CMakeLists.txt`). What goes is the test of a class that is removed. Matching of test file to class is by file name and includes; not run (no FLTK in the cloud session).
+
+**Rule:** when a class or function is removed, its test is removed in the same commit.
+
+| Test file | Tests | If the class goes |
+|---|---|---|
+| `conf`, `resource`, `desktopfile`, `mime`, `icontheme` | `Config`, `Resource`, `DesktopFile`, `MimeType`, `IconTheme` | Kept (part 2, group 3). |
+| `db` (`run_db_tests`) | `Db` | Kept. |
+| `dbus`, `dbus_roundtrip` | `Edbus*` | Kept. |
+| `run`, `util` | `Run`, XDG paths of `Util` | Kept (the directory helpers of `util` follow `std::filesystem`). |
+| `xml` | `Xml` | Kept. |
+| `version_arg` | `--version` of the applications | Kept. |
+| `labwc` | `LabwcSession` | Not audited. |
+| `color` | `Color` | Candidate (0 uses outside edelib). |
+| `datetime` | `Date`, `Time`, `DateTime` | Candidate (`std::chrono`). |
+| `regex` | `Regex` | Candidate (`std::regex`). |
+| `temp_file`, `directory`, `file_test`, `file` | `TempFile`, `Directory`, `FileTest`, `File` | Candidates (`std::filesystem`). |
+| `strutil`, `string` | `StrUtil` (`string` seems to repeat it) | Candidates (`std::format`). |
+| `functional`, `missing` | `Functional.h`, `Missing.h` | Candidates (`std::ranges`, glibc). |
+| `utest`, `UnitTest`, `run_tests` | the own test framework | Kept while any test remains. |
+
+Not wired into CMake: `test/perf/` (benchmarks; only `perf/asciidoc.html` is copied), `run-all.sh` and `abicheck.sh` (inherited scripts, not read in full). `test/xdg/icon-theme.cpp` is built but is not a `ctest` test.
+
 ## Pending
 
 | # | Item | Kind |
@@ -119,3 +144,4 @@ Removing everything in groups 1 and 2 would drop about 14 classes or files with 
 | 4 | Repeat after `claude/menu-fltk14-migration` is merged | I |
 | 5 | Check the FLTK 1.4 and C++23 equivalents of part 2 against the patched FLTK headers, and grep the uses of `Missing.h` and `Functional.h` | I |
 | 6 | Decide which classes of part 2, groups 1 and 2, are replaced and removed (Jose) | D |
+| 7 | Decide on `test/perf/`, `run-all.sh`, `abicheck.sh` (unwired) and audit `LabwcSession` and its test | D |
