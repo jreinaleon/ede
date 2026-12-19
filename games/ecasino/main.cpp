@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // eCasino: the card game window, the card table and the score boxes (FLTK 1.4).
 
+#include "cards.h"
 #include "casino.h"
+#include "solitaire_window.h"
 
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
@@ -37,12 +39,13 @@
 
 namespace {
 
-using casino::kCards;
+using ecasino::Images;
+using ecasino::image_index;
+using ecasino::kCardH;
+using ecasino::kCardW;
 using casino::kComputer;
 using casino::kPlayer;
 
-constexpr int kCardW = 72;
-constexpr int kCardH = 96;
 constexpr int kCardStep = 80;
 constexpr int kMargin = 10;
 constexpr int kTableTop = 48;
@@ -69,33 +72,6 @@ void show_result(const char *format, int computer, int player)
     fl_message(format, computer, player);
 }
 #pragma GCC diagnostic pop
-
-// Card images: images[k] is the file k+1.gif; the deck is shown face down.
-struct Images {
-    std::array<Fl_Image *, kCards> cards{};
-    Fl_Image *deck = nullptr;
-
-    bool load(const std::string &dir)
-    {
-        for (std::size_t k = 0; k < cards.size(); ++k) {
-            const std::string path = dir + "/" + std::to_string(k + 1) + ".gif";
-            cards[k] = Fl_Shared_Image::get(path.c_str());
-            if (cards[k] == nullptr)
-                return false;
-        }
-        deck = Fl_Shared_Image::get((dir + "/deck.gif").c_str());
-        return deck != nullptr;
-    }
-};
-
-// Image index for a card: the original numbering puts the aces first and the
-// other values in reverse order.
-int image_index(int card)
-{
-    if (card < 4)
-        return card;
-    return (13 - card / 4) * 4 + card % 4;
-}
 
 struct Layout {
     int mine_x = 0;
@@ -248,7 +224,8 @@ public:
         auto *hint_button = new Fl_Button(105, 5, 100, 35, tr("Hint"));
         auto *help_button = new Fl_Button(205, 5, 100, 35, tr("Help"));
         auto *exit_button = new Fl_Button(305, 5, 100, 35, tr("Exit"));
-        for (Fl_Button *b : {new_button, hint_button, help_button, exit_button}) {
+        auto *solitaire_button = new Fl_Button(405, 5, 100, 35, tr("Solitaire"));
+        for (Fl_Button *b : {new_button, hint_button, help_button, exit_button, solitaire_button}) {
             b->box(FL_UP_BOX);
             b->labelsize(18);
         }
@@ -256,10 +233,14 @@ public:
         hint_button->tooltip(tr("Gives hint about next move"));
         help_button->tooltip(tr("ECasino help documentation"));
         exit_button->tooltip(tr("Exit ECasino"));
+        solitaire_button->tooltip(tr("Play solitaire instead"));
         new_button->callback([](Fl_Widget *, void *d) { static_cast<MainWindow *>(d)->new_game(); }, this);
         hint_button->callback([](Fl_Widget *, void *d) { static_cast<MainWindow *>(d)->hint(); }, this);
         help_button->callback([](Fl_Widget *, void *d) { static_cast<MainWindow *>(d)->help(); }, this);
-        exit_button->callback([](Fl_Widget *, void *d) { static_cast<MainWindow *>(d)->hide(); }, this);
+        exit_button->callback([](Fl_Widget *, void *d) { static_cast<MainWindow *>(d)->leave(ecasino::Next::quit); }, this);
+        solitaire_button->callback([](Fl_Widget *, void *d) {
+            static_cast<MainWindow *>(d)->leave(ecasino::Next::solitaire);
+        }, this);
 
         table_ = new Table(1, kTableTop, 100, 100, game_, images_);
 
@@ -306,6 +287,9 @@ public:
         layout();
         changed();
     }
+
+    // What the program does when this window closes.
+    [[nodiscard]] ecasino::Next next() const noexcept { return next_; }
 
     void resize(int x, int y, int w, int h) override
     {
@@ -390,6 +374,16 @@ private:
         progress_->resize(left + 4, h - kBottomRow, right - left - 8, 35);
     }
 
+    // The help window would keep the program running after this one closes.
+    void leave(ecasino::Next next)
+    {
+        if (game_.busy())
+            return;
+        next_ = next;
+        help_dialog_.reset();
+        hide();
+    }
+
     void new_game()
     {
         if (game_.busy())
@@ -457,6 +451,7 @@ private:
     Fl_Button *get_button_ = nullptr;
     Fl_Button *drop_button_ = nullptr;
     std::unique_ptr<Fl_Help_Dialog> help_dialog_;
+    ecasino::Next next_ = ecasino::Next::quit;
 };
 
 } // namespace
@@ -477,7 +472,31 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    MainWindow window(images);
-    window.show(argc, argv);
-    return Fl::run();
+    // One window at a time: the buttons "Solitaire" and "Casino" close one and open the other.
+    ecasino::Next next = ecasino::Next::casino;
+    bool first = true;
+    while (next != ecasino::Next::quit) {
+        if (next == ecasino::Next::casino) {
+            MainWindow window(images);
+            window.xclass("ecasino");
+            if (first)
+                window.show(argc, argv);
+            else
+                window.show();
+            first = false;
+            Fl::run();
+            next = window.next();
+        } else {
+            ecasino::SolitaireWindow window(images);
+            window.xclass("ecasino");
+            if (first)
+                window.show(argc, argv);
+            else
+                window.show();
+            first = false;
+            Fl::run();
+            next = window.next();
+        }
+    }
+    return 0;
 }

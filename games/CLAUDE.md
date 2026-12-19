@@ -24,18 +24,19 @@ Line counts are `.cpp` and `.h` only. The estimate is the difficulty expected be
 |---|---|---|---|
 | `eck` | board game | 511 | low, no X11 |
 | `equbix` | Qubix | 1054 | low to medium, no X11 |
-| `ecasino` | card game | 1271 | medium, no X11 |
+| `ecasino` | card game (and, since 2026-12-19, a solitaire, see below) | 1271 | medium, no X11 |
 | `emastermind` | Mastermind | 1884 | medium, some X11 to remove (done) |
 | `exbill` | XBill | 1877 | high: its X11 drawing layer (`x11.cpp`, `x11-fltk.cpp`) had to be rewritten (done) |
 
 ## New games (2026-12-19, branch `claude/new-games`)
 
-Written for EDE, not ported (own code, `SPDX-FileCopyrightText: 2026 Jose Reina Leon`). Each keeps its rules in a file with no FLTK, which a test in `tests/` checks alone (`ede_game_test()` in `cmake/EdeGamesTarget.cmake`, run by `ctest`). Each has a `.desktop` file; the five ported games still have none.
+Written for EDE, not ported (own code, `SPDX-FileCopyrightText: 2026 Jose Reina Leon`). Each keeps its rules in a file with no FLTK, which a test in `tests/` checks alone (`ede_game_test()` in `cmake/EdeGamesTarget.cmake`, run by `ctest`). Each new program has a `.desktop` file; the five ported games still have none.
 
 | Directory | What it is | State |
 |---|---|---|
 | `emines` | minesweeper: 3 levels, flags, chord (click on a number or middle button), keyboard play (arrows, space, `f`), first click never a mine | rules test passes with ASan/UBSan; drawn offscreen and looked at; not played on a real screen |
 | `esudoku` | sudoku: generator with one solution (easy, medium and hard by the number of clues), pencil marks, hint, check, keypad buttons and keyboard play | rules test passes with ASan/UBSan; drawn offscreen and looked at; not played on a real screen |
+| `ecasino` (solitaire) | Klondike added to ecasino: draw one or three, undo, click to pick up and click to put down, double click or right button to send a card to its foundation. `solitaire.cpp` has the rules; `solitaire_window.cpp` the window; `cards.h` the card images shared with the casino. The "Solitaire" and "Casino" buttons switch between the two games (one window at a time; a new window is opened after the first closes) | rules test (including 40 random games that never lose or repeat a card) passes with ASan/UBSan; the switch was tested with a loop under headless Weston; drawn offscreen and looked at; not played on a real screen |
 
 ## Clean-up (2026-12-19)
 

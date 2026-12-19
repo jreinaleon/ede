@@ -31,6 +31,10 @@ jobs:
       - name: Build
         run: cmake --build build
 
+      # the rules of the new games are tested without a display
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
       - name: Install
         run: DESTDIR="$PWD/stage" cmake --install build
 
