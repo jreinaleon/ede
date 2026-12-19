@@ -1,6 +1,6 @@
 # base
 
-Every folder below is a git submodule: a repository of its own, pinned to a commit of its `main`.
+Every folder below is a component: a folder of this repository (a subtree with its full history) that is also a repository of its own on GitHub.
 
 What the rest of EDE is built on. Build these first; the order for everything is in [`tools/repos.txt`](../tools/repos.txt).
 

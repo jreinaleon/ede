@@ -68,7 +68,8 @@ EDE was started as Equinox Desktop Environment; see AUTHORS and COPYING.
 Repository layout
 -----------------
 
-The components are git submodules, grouped by level.
+The components are folders of this repository (subtrees with their full history), grouped by level.
+Each one is also a repository of its own on GitHub, from which it is built alone.
 Each level has a README.md with its own documentation:
 
   base/                  ede-core, ede-fltk, ede-data
@@ -81,6 +82,6 @@ Each level has a README.md with its own documentation:
   artwork/               visual material (window themes; more to come)
   original/              (planned) archive of the original EDE
 
-Clone with submodules (git clone --recurse-submodules) or fetch only what you need with
-"git submodule update --init <path>". Each component builds on its own with the
-dependencies listed in its CLAUDE.md.
+Clone this repository and you have the whole tree. Each component builds on its own with the
+dependencies listed in its CLAUDE.md, or with tools/build-all.sh for all of them.
+tools/components.sh lists the components (name and folder).

@@ -24,7 +24,7 @@ dirs=("$@")
 if [ ${#dirs[@]} -eq 0 ]; then
   while read -r path; do
     [ -f "$path/CMakeLists.txt" ] && dirs+=("$root/$path")
-  done < <(git config -f .gitmodules --get-regexp '^submodule\..*\.path$' 2>/dev/null | awk '{print $2}')
+  done < <("$root/tools/components.sh" 2>/dev/null | cut -f2)
   [ ${#dirs[@]} -eq 0 ] && dirs=("$root")
 fi
 

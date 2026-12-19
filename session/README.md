@@ -1,6 +1,6 @@
 # session
 
-Every folder below is a git submodule: a repository of its own, pinned to a commit of its `main`.
+Every folder below is a component: a folder of this repository (a subtree with its full history) that is also a repository of its own on GitHub.
 
 The services that make a session: start-up, launching programs, notifications, screen lock, shut down and crash reports. The compositor has its own level, [`compositor/`](../compositor/).
 

@@ -55,11 +55,16 @@ wanted() {
 
 grep -vE '^\s*(#|$)' "${EDE_REPOS_FILE:-$meta/tools/repos.txt}" | while read -r repo; do
   wanted "$repo" || continue
-  dir=$src/$repo
-  if [ ! -d "$dir/.git" ]; then
-    git clone -q "https://github.com/$EDE_OWNER/$repo.git" "$dir"
-  elif [ "$pull" = 1 ]; then
-    git -C "$dir" pull -q --ff-only
+  path=$(awk -F'\t' -v n="$repo" '$1 == n { print $2 }' < <("$meta/tools/components.sh"))
+  if [ -n "$path" ]; then
+    dir=$meta/$path   # the component is a folder of this tree (subtree)
+  else
+    dir=$src/$repo
+    if [ ! -d "$dir/.git" ]; then
+      git clone -q "https://github.com/$EDE_OWNER/$repo.git" "$dir"
+    elif [ "$pull" = 1 ]; then
+      git -C "$dir" pull -q --ff-only
+    fi
   fi
   echo ">>> $repo"
   if [ "$repo" = ede-fltk ]; then

@@ -1,6 +1,6 @@
 # settings
 
-Every folder below is a git submodule: a repository of its own, pinned to a commit of its `main`.
+Every folder below is a component: a folder of this repository (a subtree with its full history) that is also a repository of its own on GitHub.
 
 The control centre, `ede-conf`, and the settings tools it lists (in [`tools/`](tools/)).
 

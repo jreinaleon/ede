@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: no-x11.sh [DIR]   (default: the current directory)
 # Looks for X11 code in the sources under DIR. Run it inside a component, or over the whole
-# tree after `git submodule update --init`.
+# tree (the components are part of it).
 #
 # WHY THIS EXISTS: EDE 3.0 is Wayland only (Jose, 2026-12-16): no X11 code and no XWayland.
 # Old code recovered from EDE 1.x and 2.x is full of it (X11/Xlib.h, FL/x.H, XOpenDisplay...).
