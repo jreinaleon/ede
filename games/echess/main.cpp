@@ -5,6 +5,7 @@
 // the game needs no image files and no particular font.
 
 #include "chess.h"
+#include "book.h"
 #include "engine.h"
 
 #include <FL/Fl.H>
@@ -523,6 +524,14 @@ private:
     {
         auto *self = static_cast<MainWindow *>(data);
         const Level &level = kLevels[static_cast<std::size_t>(std::clamp(self->level_->value(), 0, static_cast<int>(kLevels.size()) - 1))];
+        // From Casual up the computer follows the opening book while the game is in it.
+        chess::Move book{};
+        if (level.depth >= 2 && chess::book_move(self->game_, self->rng_, book)) {
+            self->thinking_ = false;
+            (void)self->game_.play(book);
+            self->sync();
+            return;
+        }
         const chess::Choice c = chess::choose(self->game_.position(), level.depth, kNodeLimit, &self->rng_, level.randomness);
         self->thinking_ = false;
         if (c.valid)

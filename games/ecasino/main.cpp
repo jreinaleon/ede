@@ -15,17 +15,20 @@
 #include <FL/Fl_Progress.H>
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_Widget.H>
+#include <FL/Fl_Window.H>
 #include <FL/fl_ask.H>
 #include <FL/fl_draw.H>
 
 #include <libintl.h>
 #include <array>
 #include <chrono>
+#include <deque>
 #include <clocale>
 #include <cstddef>
 #include <cstdio>
 #include <memory>
 #include <string>
+#include <vector>
 #include <thread>
 #include "Version.h"
 
@@ -454,6 +457,58 @@ private:
     ecasino::Next next_ = ecasino::Next::quit;
 };
 
+// The first window: which game to play. Closing it quits.
+class Chooser : public Fl_Window {
+public:
+    Chooser() : Fl_Window(300, 150, "eCasino")
+    {
+        label_ = new Fl_Box(10, 10, 280, 30, tr("What would you like to play?"));
+        label_->labelfont(FL_HELVETICA_BOLD);
+        add_button(tr("Casino"), 10, ecasino::Next::casino);
+        add_button(tr("Solitaire"), 110, ecasino::Next::solitaire);
+        add_button(tr("Quit"), 210, ecasino::Next::quit);
+        end();
+        callback(close_cb, this);
+        xclass("ecasino");
+    }
+
+    [[nodiscard]] ecasino::Next choice() const noexcept { return choice_; }
+
+private:
+    void add_button(const char *text, int x, ecasino::Next what)
+    {
+        auto *b = new Fl_Button(x, 60, 80, 40, text);
+        picks_.push_back({this, what});
+        buttons_.push_back(b);
+        b->callback(pick_cb, &picks_.back());
+    }
+
+    static void pick_cb(Fl_Widget *w, void *data)
+    {
+        (void)w;
+        auto *pick = static_cast<Pick *>(data);
+        pick->self->choice_ = pick->what;
+        pick->self->hide();
+    }
+
+    static void close_cb(Fl_Widget *, void *data)
+    {
+        auto *self = static_cast<Chooser *>(data);
+        self->choice_ = ecasino::Next::quit;
+        self->hide();
+    }
+
+    struct Pick {
+        Chooser *self;
+        ecasino::Next what;
+    };
+
+    Fl_Box *label_ = nullptr;
+    std::vector<Fl_Button *> buttons_;
+    std::deque<Pick> picks_;   // a deque: the buttons point at its elements
+    ecasino::Next choice_ = ecasino::Next::quit;
+};
+
 } // namespace
 
 int main(int argc, char *argv[])
@@ -473,8 +528,16 @@ int main(int argc, char *argv[])
     }
 
     // One window at a time: the buttons "Solitaire" and "Casino" close one and open the other.
-    ecasino::Next next = ecasino::Next::casino;
     bool first = true;
+    ecasino::Next next;
+    {
+        Chooser chooser;
+        chooser.show(argc, argv);
+        first = false;
+        while (chooser.shown())
+            Fl::wait(0.1);
+        next = chooser.choice();
+    }
     while (next != ecasino::Next::quit) {
         if (next == ecasino::Next::casino) {
             MainWindow window(images);

@@ -7,10 +7,13 @@
 // for the start position and for five positions made to catch the usual mistakes of a
 // move generator: castling, en passant, promotions and pins.
 
+#include "book.h"
 #include "chess.h"
 #include "engine.h"
 
 #include <cstdio>
+#include <random>
+#include <sstream>
 #include <string>
 
 namespace {
@@ -247,6 +250,54 @@ void test_engine()
 
 } // namespace
 
+// Every line of the book must be legal from the start; the book follows it and leaves it.
+void test_book()
+{
+    const auto lines = chess::book_lines();
+    CHECK(lines.size() > 40);
+    std::size_t bytes = 0;
+    for (const char *line : lines) {
+        bytes += std::string(line).size() + 1;
+        chess::Position pos = chess::Position::start();
+        std::istringstream in(line);
+        int n = 0;
+        bool legal = true;
+        for (std::string word; in >> word && legal; ++n) {
+            chess::Move m;
+            legal = chess::parse_move(pos, word, m) && pos.is_legal(m);
+            if (legal)
+                pos = pos.after(m);
+            else
+                std::printf("illegal book move %s (#%d) in: %s\n", word.c_str(), n + 1, line);
+        }
+        CHECK(legal);
+    }
+    CHECK(bytes < 6000);
+
+    std::mt19937 rng(1);
+    chess::Game game;
+    chess::Move m;
+    CHECK(chess::book_move(game, rng, m));
+    CHECK(game.play(m));
+    // A game that has left the book gets no move; so does a game from another position.
+    chess::Game odd;
+    CHECK(odd.load("8/8/8/8/8/8/k7/4K2R w K - 0 1"));
+    CHECK(!chess::book_move(odd, rng, m));
+    chess::Game off;
+    for (const char *mv : {"a2a3", "a7a6", "h2h3", "h7h6"}) {
+        chess::Move x;
+        CHECK(chess::parse_move(off.position(), mv, x) && off.play(x));
+    }
+    CHECK(!chess::book_move(off, rng, m));
+    // Playing the book against itself stays legal until it ends.
+    for (int g = 0; g < 50; ++g) {
+        chess::Game self;
+        while (chess::book_move(self, rng, m))
+            CHECK(self.play(m));
+        CHECK(self.plies() >= 6);
+    }
+}
+
 int main()
 {
     test_perft();
@@ -256,6 +307,7 @@ int main()
     test_rules_details();
     test_san();
     test_engine();
+    test_book();
     if (failures != 0) {
         std::printf("%d failure(s)\n", failures);
         return 1;
