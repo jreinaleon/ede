@@ -25,9 +25,10 @@
 #include <FL/filename.H>
 
 #include <edelib/File.h>
+#include <edelib/FileTest.h>
 #include <edelib/Directory.h>
 #include <edelib/Nls.h>
-#include <edelib/String.h>
+#include <string>
 #include <edelib/StrUtil.h>
 #include <edelib/MimeType.h>
 #include <edelib/MessageBox.h>
@@ -192,7 +193,7 @@ bool my_copy(const char* src, const char* dest) {
 		return true;
 
 	// This case is already checked in do_paste() so it shouldn't happen here
-	if (edelib::file_exists(dest))
+	if (edelib::file_test(dest, edelib::FILE_TEST_EXISTS))
 		return true;
 
 	if (my_isdir(src)) {
@@ -207,25 +208,25 @@ bool my_copy(const char* src, const char* dest) {
 		if (q == 1) return true; else return false;
 	}
 
-	if ( !edelib::file_readable(src) ) {
+	if ( !edelib::file_test(src, edelib::FILE_TEST_IS_READABLE) ) {
 		int q = ede_choice_alert(tsprintf(_("Cannot read file\n\t%s\n%s"),src,strerror(errno)), _("&Stop"), _("&Continue"), 0);
 		if (q == 1) return true; else return false;
 	}
 
-	// edelib::file_writeable() returns false if dest doesn't exist
-	if (edelib::file_exists(dest) && !edelib::file_writeable(dest)) {
+	// file_test(dest, FILE_TEST_IS_WRITEABLE) is false if dest doesn't exist
+	if (edelib::file_test(dest, edelib::FILE_TEST_EXISTS) && !edelib::file_test(dest, edelib::FILE_TEST_IS_WRITEABLE)) {
 		int q = ede_choice_alert(tsprintf(_("You don't have permission to overwrite file\n\t%s"),dest), _("&Stop"), _("&Continue"), 0);
 		if (q == 1) return true; else return false;
 		// this is redundant ATM cause dest is removed in do_paste()
 	}
 
-	if (!edelib::dir_exists(my_filename_dir(dest))) {
+	if (!edelib::file_test(my_filename_dir(dest), edelib::FILE_TEST_IS_DIR)) {
 		// Shouldn't happen, unless someone is deleting stuff behind our back
 		int q = ede_choice_alert(tsprintf(_("Directory\n\t%s\ndoesn't exist."), my_filename_dir(dest)), _("&Stop"), _("&Continue"), 0);
 		if (q == 1) return true; else return false;
 	}
 
-	if (!edelib::file_exists(dest) && !edelib::dir_writeable(my_filename_dir(dest))) {
+	if (!edelib::file_test(dest, edelib::FILE_TEST_EXISTS) && !edelib::file_test(my_filename_dir(dest), edelib::FILE_TEST_IS_WRITEABLE)) {
 		int q = ede_choice_alert(tsprintf(_("Cannot create file in directory\n\t%s\nYou don't have permission."), my_filename_dir(dest)), _("&Stop"), _("&Continue"), 0);
 		if (q == 1) return true; else return false;
 	}
@@ -268,10 +269,12 @@ bool my_copy(const char* src, const char* dest) {
 	if (ferror(fold) || ferror(fnew)) {
 		// This is probably a filesystem error (such as ejected disk or bad sector)
 
-		fclose(fold); // don't flush error buffer before calling ferror
+		// read the error flag before closing: the stream must not be used after fclose()
+		bool read_error = ferror(fold);
+		fclose(fold);
 		fclose(fnew);
 		int q;
-		if (ferror(fold))
+		if (read_error)
 			q = ede_choice_alert(tsprintf(_("Error while reading file\n\t%s\n%s"), src, strerror(errno)), _("&Stop"), _("&Continue"), 0);
 		else
 			q = ede_choice_alert(tsprintf(_("Error while writing file\n\t%s\n%s"), dest, strerror(errno)), _("&Stop"), _("&Continue"), 0);
@@ -389,7 +392,7 @@ void do_rename(const char* newname) {
 	snprintf(oldpath, FL_PATH_MAX-1, "%s%s", current_dir, oldname);
 	snprintf(newpath, FL_PATH_MAX-1, "%s%s", current_dir, newname);
 	
-	if (edelib::file_exists(newpath))
+	if (edelib::file_test(newpath, edelib::FILE_TEST_EXISTS))
 		edelib::alert(_("Filename already in use: %s"), newname);
 	else if (!edelib::file_rename(oldpath,newpath))
 		edelib::alert(_("Rename %s to %s failed!"), oldname, newname);
@@ -589,7 +592,7 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 			caption->copy_label(tsprintf(_("Moving %d of %d files to %s"), i, list_size, to));
 		caption->redraw();
 
-		if (edelib::file_exists(dest)) {
+		if (edelib::file_test(dest, edelib::FILE_TEST_EXISTS)) {
 
 			// if both src and dest are directories, do nothing
 			if (my_isdir(src) && my_isdir(dest))
@@ -691,7 +694,7 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 			item->size = nice_size(buf.st_size);
 			edelib::MimeType mt;
 			mt.set(from[i]);
-			edelib::String desc,icon;
+			std::string desc,icon;
 			desc = mt.comment();
 			// First letter of desc should be upper case:
 			if (desc.length()>0 && desc[0]>='a' && desc[0]<='z') desc[0] = desc[0]-'a'+'A';

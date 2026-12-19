@@ -17,8 +17,8 @@
 
 #include "mailcap.h"
 
-#include <edelib/String.h>
-#include <edelib/List.h>
+#include <string>
+#include <list>
 #include <edelib/Util.h>
 #include <edelib/Directory.h>
 #include <edelib/File.h>
@@ -36,7 +36,7 @@
 #define TERM "xterm"
 
 // Maximum length of a mailcap spec
-// We could've used edelib::String, but that would make the whole code a bit 
+// We could've used std::string, but that would make the whole code a bit 
 // more complex and a bit slower. There's no reason for mailcap to be longer
 // (very long mailcaps are usually application specific codes /e.g. mutt/ which
 // isn't useful to us)
@@ -45,17 +45,17 @@
 using namespace edelib;		// this drastically shortened the code...
 
 struct mime_db_struct {
-	String type;
-	String viewcmd;
-	String createcmd;
-	String editcmd;
-	String printcmd;
+	std::string type;
+	std::string viewcmd;
+	std::string createcmd;
+	std::string editcmd;
+	std::string printcmd;
 	bool copiousoutput;
 	bool needsterminal;
 };
 
 // database of parsed mimetypes
-list < mime_db_struct > mime_db;
+std::list< mime_db_struct > mime_db;
 
 // flag to know if we should call read_files()
 bool files_read = false;
@@ -63,17 +63,17 @@ bool files_read = false;
 // Expand various macros in mailcap command spec and prevent
 // certain security issues
 
-String mailcap_sanitize(char *cmd, String type)
+std::string mailcap_sanitize(char *cmd, std::string type)
 {
-	String s(cmd);
+	std::string s(cmd);
 
 	// no %s, file should be piped to stdin
 	unsigned int k = s.find("%s");
-	if (k == String::npos) {
-		s = String("cat '%s' | ") + cmd;
+	if (k == std::string::npos) {
+		s = std::string("cat '%s' | ") + cmd;
 	} else {
 		// replace %s with '%s' (see: [1])
-		while (k != String::npos) {
+		while (k != std::string::npos) {
 			s = s.substr(0, k) + "'%s'" + s.substr(k + 2);
 			k = s.find("%s", k + 2);
 		}
@@ -81,22 +81,22 @@ String mailcap_sanitize(char *cmd, String type)
 
 	// replace %t with mimetype
 	k = s.find("%t");
-	while (k != String::npos) {
+	while (k != std::string::npos) {
 		s = s.substr(0, k) + type + s.substr(k + 2);
 		k = s.find("%t", k + 1);
 	}
 	// we don't know the charset
 	k = s.find("%{charset}");
-	while (k != String::npos) {
+	while (k != std::string::npos) {
 		s = s.substr(0, k) + "us-ascii" + s.substr(k + 10);
 		k = s.find("%{charset}", k + 1);
 	}
 	// ignore other mutt specific codes
 	k = s.find("%{");
-	while (k != String::npos) {
+	while (k != std::string::npos) {
 		s = s.substr(0, k) + s.substr(k + 2);
 		k = s.find("}", k);	// there has to be a closing brace...
-		if (k != String::npos)
+		if (k != std::string::npos)
 			s = s.substr(0, k) + s.substr(k + 1);
 		k = s.find("%{", k + 1);
 	}
@@ -107,10 +107,10 @@ String mailcap_sanitize(char *cmd, String type)
 
 void read_files()
 {
-	list < String > locations;
+	std::list< std::string > locations;
 
 	// RFC compliant list of mailcap locations
-	stringtok(locations, String(MAILCAPS), ":");
+	stringtok(locations, std::string(MAILCAPS), ":");
 	// Add ~/.mailcap
 	locations.push_front(dir_home() + E_DIR_SEPARATOR_STR ".mailcap");
 	// Add EDE specific configuration
@@ -122,7 +122,7 @@ void read_files()
 	// Test all these locations
 	const char *mailcap = NULL;
 	{
-		list < String >::iterator it = locations.begin(), it_end =
+		std::list< std::string >::iterator it = locations.begin(), it_end =
 		    locations.end();
 
 		for (; it != it_end; ++it) {
@@ -162,7 +162,7 @@ void read_files()
 
 				// Multiline
 				if (buffer[strlen(buffer) - 1] == '\\') {
-					String line(buffer);	//Use string for dynamic growing
+					std::string line(buffer);	//Use string for dynamic growing
 					while (fgets(buffer, BUFLEN, fp)) {
 						str_trim(buffer);
 						line =
@@ -234,9 +234,9 @@ void read_files()
 
 // Helper function for searching mime_db
 
-list < mime_db_struct >::iterator find_type(const char *type)
+std::list< mime_db_struct >::iterator find_type(const char *type)
 {
-	list < mime_db_struct >::iterator it = mime_db.begin(), it_end =
+	std::list< mime_db_struct >::iterator it = mime_db.begin(), it_end =
 	    mime_db.end();
 	for (; it != it_end; ++it)
 		if ((*it).type == type)
@@ -244,12 +244,12 @@ list < mime_db_struct >::iterator find_type(const char *type)
 
 	it = mime_db.begin();
 	for (; it != it_end; ++it) {
-		String s((*it).type);
+		std::string s((*it).type);
 		if (s[s.length() - 1] == '*'
 		    && strncmp(type, s.c_str(), s.length() - 1) == 0)
 			return it;
 	}
-	return 0;
+	return mime_db.end();
 }
 
 // Command for performing given action on files of given type
@@ -259,8 +259,8 @@ const char *mailcap_opener(const char *type, MailcapAction action)
 	static char buffer[BUFLEN];
 	if (!files_read)
 		read_files();
-	list < mime_db_struct >::iterator it = find_type(type);
-	if (it == 0)
+	std::list< mime_db_struct >::iterator it = find_type(type);
+	if (it == mime_db.end())
 		return 0;
 
 	if (action == MAILCAP_VIEW) {
@@ -293,8 +293,8 @@ int mailcap_actions(const char *type)
 {
 	if (!files_read)
 		read_files();
-	list < mime_db_struct >::iterator it = find_type(type);
-	if (it == 0)
+	std::list< mime_db_struct >::iterator it = find_type(type);
+	if (it == mime_db.end())
 		return 0;
 	int result = 0;
 	if ((*it).viewcmd != "")
@@ -317,8 +317,8 @@ int mailcap_actions(const char *type)
 void mailcap_add_type(const char *type, const char *opener)
 {
 	// Find old type, edit if it exists
-	list < mime_db_struct >::iterator it = find_type(type);
-	if (it != 0) {
+	std::list< mime_db_struct >::iterator it = find_type(type);
+	if (it != mime_db.end()) {
 		(*it).viewcmd = opener;
 		(*it).viewcmd += " %s";
 	} else {
@@ -335,13 +335,13 @@ void mailcap_add_type(const char *type, const char *opener)
 	}
 
 	// Write mime_db contents to file
-	String ede_mailcap =
+	std::string ede_mailcap =
 	    user_config_dir() +
 	    E_DIR_SEPARATOR_STR "ede" E_DIR_SEPARATOR_STR "mailcap";
 	FILE *fp = fopen(ede_mailcap.c_str(), "w");
 
 	it = mime_db.begin();
-	list < mime_db_struct >::iterator it_end = mime_db.end();
+	std::list< mime_db_struct >::iterator it_end = mime_db.end();
 	while (it != it_end) {
 		char buffer[BUFLEN];
 		snprintf(buffer, BUFLEN - 1, "%s; %s", (*it).type.c_str(),

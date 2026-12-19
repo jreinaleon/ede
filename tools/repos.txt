@@ -9,6 +9,7 @@ ede-appearance
 ede-autostart
 ede-bug-tools
 ede-calc
+ede-files
 ede-conf
 ede-desktop
 ede-desktop-conf
@@ -38,7 +39,5 @@ ede-applet-start-menu
 ede-applet-system-tray
 ede-applet-taskbar
 ede-applet-volume
-# Not built yet (2026-12-17): ede-files has to be ported (no CMakeLists.txt) and ede-themes holds data
-# only and is parked. Uncomment ede-files when it builds.
-# ede-files
+# Not built yet: ede-themes holds data only and is parked.
 # ede-themes

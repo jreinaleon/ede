@@ -14,7 +14,7 @@
 #define EDE_FileIconView_H
 
 
-#include <edelib/String.h>
+#include <string>
 
 //#include "EDE_FileView.h"
 
@@ -51,7 +51,7 @@ private:
 	int select_x1,select_y1,select_x2,select_y2;
 
 	// Find the widget corresponding to real path (encoded in user_data())
-	Fl_Widget* find_icon(edelib::String realpath) {
+	Fl_Widget* find_icon(std::string realpath) {
 		for (int i=0; i<children(); i++) {
 			Fl_Widget* w = child(i);
 			char *tmp = (char*)w->user_data();
@@ -77,7 +77,7 @@ private:
 	void finish_rename();
 
 	// Try various names and sizes for icons
-	Fl_Image* try_icon(edelib::String icon_name);
+	Fl_Image* try_icon(std::string icon_name);
 
 
 public:

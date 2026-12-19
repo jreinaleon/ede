@@ -21,7 +21,7 @@
 #include <edelib/Nls.h>
 #include <edelib/IconTheme.h>
 #include <edelib/IconLoader.h>
-#include <edelib/String.h>
+#include <string>
 #include <edelib/Debug.h>
 
 #include "EDE_Browser.h"
@@ -174,9 +174,9 @@ FileDetailsView::FileDetailsView(int X, int Y, int W, int H, char*label) : EDE_B
 
 
 // Try various names and sizes for icons
-Fl_Image* FileDetailsView::try_icon(edelib::String icon_name) {
-	edelib::String icon_path;
-	edelib::String tmpname;
+Fl_Image* FileDetailsView::try_icon(std::string icon_name) {
+	std::string icon_path;
+	std::string tmpname;
 
 fprintf (stderr, "-- Trying %s\n", icon_name.c_str());
 
@@ -206,7 +206,7 @@ fprintf (stderr, "-- Trying %s\n", icon_name.c_str());
 		if (tmpimage) return tmpimage;
 
 		// Try generic icons without last part
-		if (icon_name.find('-',0) != edelib::String::npos) {
+		if (icon_name.find('-',0) != std::string::npos) {
 			tmpname = icon_name.substr(0,icon_name.find('-',0));
 			tmpimage = try_icon(tmpname);
 			if (tmpimage) return tmpimage;
@@ -236,11 +236,11 @@ fprintf (stderr, "-- Trying %s\n", icon_name.c_str());
 // struct FileItem (defined in EDE_FileView.h)
 
 void FileDetailsView::insert(int row, FileItem *item) {
-	// edelib::String doesn't support adding plain char
+	// std::string doesn't support adding plain char
 	char cc[2]; cc[0]=column_char(); cc[1]='\0';
 
 	// Construct browser line
-	edelib::String value = item->name + cc + item->description + cc + item->size + cc + item->date + cc + item->permissions;
+	std::string value = item->name + cc + item->description + cc + item->size + cc + item->date + cc + item->permissions;
 	char* realpath = strdup(item->realpath.c_str());
 	EDE_Browser::insert(row, value.c_str(), realpath); // put realpath into data
 	bucket.add(realpath);
@@ -262,11 +262,11 @@ void FileDetailsView::update(FileItem *item) {
 	//  c) causes browser to lose focus, making it impossible to click on something while
 	//  directory is loading
 
-	// edelib::String doesn't support adding plain char
+	// std::string doesn't support adding plain char
 	char cc[2]; cc[0]=column_char(); cc[1]='\0';
 
 	// Construct browser line
-	edelib::String value = item->name + cc + item->description + cc + item->size + cc + item->date + cc + item->permissions;
+	std::string value = item->name + cc + item->description + cc + item->size + cc + item->date + cc + item->permissions;
 	char* realpath = strdup(item->realpath.c_str());
 	text(row, value.c_str());
 	data(row, realpath);
@@ -288,7 +288,7 @@ void FileDetailsView::update_path(const char* oldpath,const char* newpath) {
 
 	// Update filename in list
 	const char* oldline = strchr(text(row), column_char());
-	edelib::String line = fl_filename_name(newpath);
+	std::string line = fl_filename_name(newpath);
 	line += oldline;
 	text(row, line.c_str());
 }
@@ -447,7 +447,7 @@ int FileDetailsView::handle(int e) {
 	
 		static int dragx,dragy; // to check min drag distance
 		if (e==FL_DRAG) {
-			edelib::String selected_items;
+			std::string selected_items;
 			for (int i=1; i<=size(); i++)
 				if (selected(i)==1) {
 					selected_items += "file://";

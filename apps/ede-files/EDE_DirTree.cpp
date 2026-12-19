@@ -185,7 +185,7 @@ void DirTree::init()
 
 	// Root icon
 	add(_("Whole disk"));
-	edelib::String root_icon = edelib::IconLoader::get_path("folder_red",edelib::ICON_SIZE_TINY);
+	std::string root_icon = edelib::IconLoader::get_path("folder_red",edelib::ICON_SIZE_TINY);
 	if (root_icon=="") // sigh...
 		root_icon = edelib::IconLoader::get_path("folder",edelib::ICON_SIZE_TINY);
 	set_icon(3, Fl_Shared_Image::get(root_icon.c_str()));

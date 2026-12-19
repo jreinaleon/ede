@@ -50,16 +50,16 @@
 #define EDE_FileView_H
 
 
-#include <edelib/String.h>
+#include <string>
 
 struct FileItem {
-	edelib::String name; // just the name
-	edelib::String icon;
-	edelib::String size;
-	edelib::String realpath; // whatever the caller uses to access the file - can be VFS
-	edelib::String description;
-	edelib::String date;
-	edelib::String permissions;
+	std::string name; // just the name
+	std::string icon;
+	std::string size;
+	std::string realpath; // whatever the caller uses to access the file - can be VFS
+	std::string description;
+	std::string date;
+	std::string permissions;
 };
 
 // Type for callbacks

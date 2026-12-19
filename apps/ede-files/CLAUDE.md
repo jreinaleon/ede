@@ -1,6 +1,6 @@
 # ede-files
 
-File manager of EDE Desktop 3.0 (catalogue no. 2, `ede/docs/02-application-catalog.md`). **Not ported yet**: the code is the original EDE 1.x/2.x `efiler` (this repository was called `efiler` until 2026-12-18; the program name is decided when it is ported) (Vedran Ljubovic, 2006–2008; last commit in 2016), which does not build on EDE 3.
+File manager of EDE Desktop 3.0 (catalogue no. 2, `ede/docs/02-application-catalog.md`). Ported to FLTK 1.4, CMake and Wayland on 2026-12-19 (see State). The code is the original EDE 1.x/2.x `efiler` (Vedran Ljubovic, 2006–2008; last commit in 2016); this repository was called `efiler` until 2026-12-18.
 
 Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
 The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
@@ -9,22 +9,27 @@ enough; read `docs/` only if the task crosses components.
 
 ## State
 
-- No `CMakeLists.txt` yet (the original build is `Makefile` and `Jamfile`, both obsolete). **The CI of this repository fails until the port is done**; Jose knows and accepts it (2026-12-17). The repository is not in the active list of `tools/repos.txt` for the same reason.
-- About 250 KB of C++: `EDE_FileIconView`, `EDE_FileDetailsView`, `EDE_DirTree`, `EDE_Browser`, `OpenWith`, `Properties`, `fileops`, `filesystem`, `mailcap`, with the FLU wrap group and `Fl_Icon_Browser`. The original copyrights are kept.
+- **Ported (2026-12-19).** `CMakeLists.txt` builds `efiler` with `ede_program()` from ede-core (the binary keeps the name of the original program until the final name is decided). The original Makefile and Jamfile are removed.
+- X11 removed: the `X11/xpm.h` and `FL/x.H` includes and the window-icon call (`edelib::Window::window_icon`, gone from ede-core). The icon on Wayland comes from the desktop entry (to check when the program has one).
+- `edelib/String.h` and `edelib/List.h` (retired) replaced by `std::string` and `std::list`. Deprecated calls replaced: `edelib::file_exists`/`file_readable`/`file_writeable`/`dir_exists`/`dir_writeable` by `edelib::file_test()`; FLTK 1.4 `Fl_Tile::position` by `move_intersection`, `Fl_Input::position` by `insert_position`.
+- Bugs fixed while porting: a use of a stream after `fclose()` in the copy error path; a `printf` with a directory name as its format; an unsigned loop index in the location bar that never ended; and a `Fl::check()` inside the directory-watch callback that re-entered the same callback until the stack overflowed (found with ASan).
+- Debug prints (`retval`) removed.
+- `--version` answers through `EDE_APPLICATION` (prints `efiler x.y.z`).
+- **Checked:** builds with FLTK 1.4.3 and the ede-fltk patches (cloud session, Ubuntu 24.04, ede-core installed to a prefix); starts and runs for 8 to 12 seconds on headless Weston with ASan and UBSan without reports; `tools/check/no-x11.sh` OK.
+- **Warnings left (about 4, legacy C string code in `fileops.cpp` and `efiler.cpp`):** `strncpy`/`strncat`/`snprintf` with bounds that depend on the source length, and one `maybe-uninitialized`. They come from the original code and are replaced with `std::string` / `std::filesystem` in the next step.
+- **Not tested:** copying, moving, deleting, the trash (the freedesktop Trash protocol is still an idea), drag and drop, the mailcap "open with" flow, and the real screen.
 
 ## Depends on
 
-- ede-core (edelib and CMake rules: find_package(ede-core 3.3))
-- ede-data
-- ede-fltk
+- ede-core (`find_package(ede-core)`, `ede_program()`)
+- ede-fltk (FLTK 1.4 with the Wayland patches)
 
-## Pending (to port)
+## Pending
 
-- Add a `CMakeLists.txt` that uses the rules of ede-core (`ede_program()`), and add the repository to `tools/repos.txt` of `jreinaleon/ede`.
-- Remove the X11 parts (`X11/xpm.h`, `FL/x.H` for the window icon) and adapt what uses parts of edelib that were removed (Config, etc.).
-- Wayland only: no XWayland, no X11 drag and drop.
-- Replace the old file functions with `std::filesystem` where it is simple.
+- Decide the final program name (the repository was `efiler` until 2026-12-18); then rename the target, the `.desktop` entry and the `--version` string.
+- Replace the remaining C string code with `std::string` / `std::filesystem` where it is simple.
 - The ideas of the original `TODO` file (drag and drop in the tree, notifications from edelib, the freedesktop Trash protocol).
+- Licence: no `COPYING` yet (decision of Jose, see `docs/STATUS.md`); the files carry the original copyright notices.
 
 ## Rules
 

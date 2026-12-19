@@ -18,6 +18,7 @@ ede-appearance: ede-core | ede-data
 ede-autostart: ede-core | 
 ede-bug-tools: ede-core | ede-launch
 ede-calc: ede-core | 
+ede-files: ede-core | 
 ede-conf: ede-core | 
 ede-desktop: ede-core | ede-data
 ede-desktop-conf: ede-core | ede-desktop

@@ -17,18 +17,13 @@
 #include <sys/resource.h> // for core dumps
 #include <unistd.h> // for getuid & getgid
 
-// for application icon:
-#include <X11/xpm.h>
-#include <FL/x.H> 
-#include "efiler.xpm"
-
-
 #include <FL/Fl.H>
 #include <FL/Fl_Menu_Bar.H>
 #include <FL/Fl_Menu_Button.H>
 #include <FL/filename.H>
 #include <FL/Fl_File_Input.H> // location bar
 
+#include <edelib/Ede.h>
 #include <edelib/Directory.h>
 #include <edelib/DirWatch.h>
 #include <edelib/FileTest.h>
@@ -38,7 +33,7 @@
 #include <edelib/Nls.h>
 #include <edelib/Resource.h>
 #include <edelib/Run.h>
-#include <edelib/String.h>
+#include <string>
 #include <edelib/StrUtil.h>
 #include <edelib/Window.h>
 
@@ -159,23 +154,23 @@ public:
 			if (Fl::event_state(FL_CTRL)) {
 				const char* v = value();
 				if (Fl::event_key()==FL_Left) {
-					for (uint i=position()-2; i>=0; i--)
+					for (int i=static_cast<int>(insert_position())-2; i>=0; i--)
 						if (v[i]=='/') {
 							if (Fl::event_state(FL_SHIFT))
-								position(i+1,mark()); 
+								insert_position(i+1,mark()); 
 							else
-								position(i+1,i+1); 
+								insert_position(i+1,i+1); 
 							break; 
 						}
 					return 1; // don't go out
 				}
 				if (Fl::event_key()==FL_Right) {
-					for (uint i=position()+1; i<strlen(v); i++)
+					for (int i=static_cast<int>(insert_position())+1; i<static_cast<int>(strlen(v)); i++)
 						if (v[i]=='/') { 
 							if (Fl::event_state(FL_SHIFT))
-								position(i+1,mark()); 
+								insert_position(i+1,mark()); 
 							else
-								position(i+1,i+1); 
+								insert_position(i+1,i+1); 
 							break; 
 						}
 					return 1; // don't go out
@@ -435,7 +430,7 @@ void loaddir(const char *path) {
 	for (int i=0; i<fsize; i++) {
 		if (item_list[i]->description != "Directory" && item_list[i]->description != "Go up") {
 			mime_resolver.set(item_list[i]->realpath.c_str());
-			edelib::String desc,icon;
+			std::string desc,icon;
 			desc = mime_resolver.comment();
 			// First letter of desc should be upper case:
 			if (desc.length()>0 && desc[0]>='a' && desc[0]<='z') desc[0] = desc[0]-'a'+'A';
@@ -499,7 +494,7 @@ void file_open(const char* path, MailcapAction action) {
 
 	if (action == MAILCAP_EXEC) {
 		// File is an executable - run it
-		int k=edelib::run_async(path); fprintf(stderr, "Xretval: %d\n", k); 
+		edelib::run_async(path);
 	} else if (mime_resolver.type() == "application/x-executable") {
 		edelib::MessageBox mb;
 		mb.label(_("Warning"));
@@ -508,9 +503,9 @@ void file_open(const char* path, MailcapAction action) {
 		mb.add_button(_("&No"), edelib::MSGBOX_BUTTON_RETURN);
 		mb.add_button(_("&Yes"));
 		int k=mb.run();
-		if (k==1) k=edelib::run_async(path); fprintf(stderr, "retval: %d\n", k); 
+		if (k==1) k=edelib::run_async(path);
 	} else if (opener) {
-		int k=edelib::run_async(o2); fprintf(stderr, "retval: %d\n", k); 
+		edelib::run_async(o2);
 	} else {
 		// Show "Open with..." dialog
 		ow->show(path, mime_resolver.type().c_str(), mime_resolver.type().c_str());
@@ -562,7 +557,7 @@ void open_cb(Fl_Widget*w, void*data) {
 void openwith_cb(Fl_Widget*, void*) {
 
 	const char* file;
-	if(file = view->path(view->get_focus())){
+	if((file = view->path(view->get_focus()))){
 		mime_resolver.set(file);
 		ow->show(file, mime_resolver.type().c_str(), mime_resolver.comment().c_str());
 	}
@@ -592,10 +587,10 @@ void showtree_cb(Fl_Widget*, void*) {
 	showtree = !showtree;
 	if (!showtree) {
 		tree_width = dirtree->w();
-		tile->position(default_tree_width, 1, 1, 1); // NOTE this doesn't always work!
+		tile->move_intersection(default_tree_width, 1, 1, 1); // NOTE this doesn't always work!
 	} else {
 		int currentw = dirtree->w();
-		tile->position(currentw, 1, tree_width, 1);
+		tile->move_intersection(currentw, 1, tree_width, 1);
 		dirtree->set_current(current_dir);
 	}
 }
@@ -727,7 +722,7 @@ void location_input_cb(Fl_Widget*, void*) {
 
 		const char* loc = location_input->value(); // shortcut
 		if (strlen(loc)<1 || loc[strlen(loc)-1]=='/') return;
-		uint pos = location_input->position();
+		uint pos = location_input->insert_position();
 		if (pos!=strlen(loc)) return; // cursor in the middle
 		int mark = location_input->mark();
 
@@ -742,7 +737,7 @@ void location_input_cb(Fl_Widget*, void*) {
 
 			if (i<=view->size()) {
 				location_input->replace(pos, mark, view->path(i)+pos);
-				location_input->position(pos);
+				location_input->insert_position(pos, pos);
 				location_input->mark(strlen(view->path(i)));
 			}
 			// else beep();  ??
@@ -775,7 +770,7 @@ void location_input_cb(Fl_Widget*, void*) {
 			free(files); free(updir);
 			if (i<size) {
 				location_input->replace(pos, mark, p+pos);
-				location_input->position(pos);
+				location_input->insert_position(pos, pos);
 				location_input->mark(strlen(p));
 			}
 			// else beep();  ??
@@ -830,10 +825,9 @@ void directory_change_cb(const char* dir, const char* what_changed, int flags, v
 
 	view->add(item);
 	view->redraw();
-	Fl::check(); // update interface to give time for mimetype resolver
 
 	mime_resolver.set(fullpath);
-	edelib::String desc,icon;
+	std::string desc,icon;
 	desc = mime_resolver.comment();
 	// First letter of desc should be upper case:
 	if (desc.length()>0 && desc[0]>='a' && desc[0]<='z') desc[0] = desc[0]-'a'+'A';
@@ -952,12 +946,13 @@ Fl_Menu_Item main_menu_definition[] = {
 // (needs to come after the menu definition)
 void update_menu_item(const char* label, bool value) {
 	Fl_Menu_Item *k = main_menu_definition;
-	while(k!=0 && k+1!=0) {
+	while(k!=0) {
 		if (k->label()!=0 && strcmp(k->label(),label)==0) break;
 		k++;
 	}
-	if (k!=0)
+	if (k!=0) {
 		if (value) k->set(); else k->clear();
+	}
 }
 
 
@@ -988,14 +983,18 @@ void context_cb(Fl_Widget*, void*) {
 	// Update context menu to show only options relevant to this file type
 	Fl_Menu_Item *k = context_menu_definition;
 	while(k->label()!=0) {
-		if (k->label()!=0 && strcmp(k->label(),_("&Open"))==0)
+		if (k->label()!=0 && strcmp(k->label(),_("&Open"))==0) {
 			if (actions&MAILCAP_EDIT) k->hide(); else k->show();
-		if (k->label()!=0 && (strcmp(k->label(),_("&View"))==0 || strcmp(k->label(),_("&Edit"))==0))
+		}
+		if (k->label()!=0 && (strcmp(k->label(),_("&View"))==0 || strcmp(k->label(),_("&Edit"))==0)) {
 			if (actions&MAILCAP_EDIT) k->show(); else k->hide();
-		if (k->label()!=0 && strcmp(k->label(),_("Pri&nt"))==0)
+		}
+		if (k->label()!=0 && strcmp(k->label(),_("Pri&nt"))==0) {
 			if (actions&MAILCAP_PRINT) k->show(); else k->hide();
-		if (k->label()!=0 && strcmp(k->label(),_("&Execute"))==0)
+		}
+		if (k->label()!=0 && strcmp(k->label(),_("&Execute"))==0) {
 			if (file_test(path, edelib::FILE_TEST_IS_EXECUTABLE)) k->show(); else k->hide();
+		}
 		k++;
 	}
 
@@ -1023,12 +1022,15 @@ int parsecmd(int argc, char**argv, int &index) {
 extern int FL_NORMAL_SIZE;
 int main (int argc, char **argv) {
 
+	// Answers "--version" before any window is opened
+	EDE_APPLICATION("efiler");
+
 	// Parse command line - this must come first
 	int unknown=0;
 	new_icon_theme=0;
 	Fl::args(argc,argv,unknown,parsecmd);
 	if (unknown==argc)
-		snprintf(current_dir, FL_PATH_MAX, edelib::dir_home().c_str());
+		snprintf(current_dir, FL_PATH_MAX, "%s", edelib::dir_home().c_str());
 	else {
 		if (strcmp(argv[unknown],"--help")==0) {
 			printf(_("EFiler - EDE File Manager\nPart of Equinox Desktop Environment (EDE).\nCopyright (c) 2000-2007 EDE Authors.\n\nThis program is licenced under terms of the\nGNU General Public Licence version 2 or newer.\nSee COPYING for details.\n\n"));
@@ -1112,7 +1114,6 @@ FL_NORMAL_SIZE=12;
 
 	// Set application (window manager) icon
 	// TODO: use icon from theme (e.g. system-file-manager)
-	win->window_icon(efiler_xpm); // new method in edelib::Window
 
 	// We need to init dirtree before loading anything into it
 	dirtree->init();

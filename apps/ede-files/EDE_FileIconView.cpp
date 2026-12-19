@@ -20,7 +20,7 @@
 #include <FL/Fl_Window.H> // for window() used in ctor
 
 #include <edelib/Nls.h>
-#include <edelib/String.h>
+#include <string>
 #include <edelib/IconTheme.h>
 #include <edelib/IconLoader.h>
 #include <edelib/Debug.h>
@@ -177,9 +177,9 @@ FileIconView::FileIconView(int X, int Y, int W, int H, char*label) : edelib::Exp
 
 
 // Try various names and sizes for icons
-Fl_Image* FileIconView::try_icon(edelib::String icon_name) {
-	edelib::String icon_path;
-	edelib::String tmpname;
+Fl_Image* FileIconView::try_icon(std::string icon_name) {
+	std::string icon_path;
+	std::string tmpname;
 
 fprintf (stderr, "-- Trying %s\n", icon_name.c_str());
 
@@ -209,7 +209,7 @@ fprintf (stderr, "-- Trying %s\n", icon_name.c_str());
 		if (tmpimage) return tmpimage;
 
 		// Try generic icons without last part
-		if (icon_name.find('-',0) != edelib::String::npos) {
+		if (icon_name.find('-',0) != std::string::npos) {
 			tmpname = icon_name.substr(0,icon_name.find('-',0));
 			tmpimage = try_icon(tmpname);
 			if (tmpimage) return tmpimage;
@@ -288,7 +288,7 @@ void FileIconView::insert(int row, FileItem *item) {
 	b->copy_label(buffer);
 
 	// Tooltip text
-	edelib::String tooltip = _("Name: ")+item->name;
+	std::string tooltip = _("Name: ")+item->name;
 	if (item->size != "") tooltip += _("\nSize: ")+item->size;
 	tooltip += _("\nType: ")+item->description+_("\nDate: ")+item->date+_("\nPermissions: ")+item->permissions;
 	b->tooltip(strdup(tooltip.c_str()));
@@ -339,7 +339,7 @@ void FileIconView::update(FileItem *item) {
 	if (!w) return;
 
 	// Tooltip text
-	edelib::String tooltip = _("Name: ")+item->name+_("\nSize: ")+item->size+_("\nType: ")+item->description+_("\nDate: ")+item->date+_("\nPermissions: ")+item->permissions;
+	std::string tooltip = _("Name: ")+item->name+_("\nSize: ")+item->size+_("\nType: ")+item->description+_("\nDate: ")+item->date+_("\nPermissions: ")+item->permissions;
 	w->tooltip(strdup(tooltip.c_str()));
 
 	// Don't crash if try_icon returns nothing
@@ -769,7 +769,7 @@ EDEBUG(DBG"scrolling\n");
 				}
 	
 				// Construct dnd string and start dnd
-				edelib::String selected_items;
+				std::string selected_items;
 				for (int i=1; i<=children(); i++)
 					if (selected(i)==1) {
 						selected_items += "file://";
