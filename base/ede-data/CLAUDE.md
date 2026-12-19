@@ -24,7 +24,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 - Default wallpaper raindrops-1600x1200.jpg (used by ede-desktop).
 - Default icon theme: Papirus (from the system); edeneu as a fallback.
-- Themes (`themes/`, 2026-12-19): a folder with a `theme.conf` that sets style, colours, icon theme and window-frame colours in one step; format in `themes/README.md`. Installed in `share/ede/themes/`. Two themes (light, dark). The wallpaper is not part of a theme. `ede-appearance` lists them (choice "Theme:") and fills its controls; nothing is saved until Apply or OK.
+- Themes (`themes/`, 2026-12-19): a folder with a `theme.conf` that sets style, colours, icon theme and window-frame colours in one step; format in `themes/README.md`. Installed in `share/ede/themes/`. Ten themes: the EDE defaults (light, dark) and eight from known palettes (Nord, Dracula, Solarized, Gruvbox, Catppuccin); sources and licences in `themes/README.md` (the Gruvbox licence is not confirmed). The wallpaper is not part of a theme. `ede-appearance` lists them (choice "Theme:") and fills its controls; nothing is saved until Apply or OK.
 
 ## Rules
 
