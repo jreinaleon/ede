@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.20)
+project(ede-screen-lock VERSION 2.99.0 LANGUAGES C CXX)
+
+# Standalone: against an installed ede-core. Inside a bigger tree the rules are already loaded.
+if(NOT COMMAND ede_program)
+  find_package(ede-core REQUIRED)
+endif()
+
+# ede-output-power: turns outputs off and on (replaces wlopm in ede-idle)
+add_executable(ede-output-power ede-output-power.c)
+set_target_properties(ede-output-power PROPERTIES C_STANDARD 23)
+target_compile_options(ede-output-power PRIVATE -Wall -Wextra)
+target_compile_definitions(ede-output-power PRIVATE "EDE_PROGRAM_VERSION=\"${EDE_VERSION}\"")
+ede_wayland_protocol(ede-output-power protocols/wlr-output-power-management-unstable-v1.xml)
+install(TARGETS ede-output-power RUNTIME DESTINATION ${EDE_BIN_DIR})
+
+# ede-screen-lock and ede-idle: scripts installed as they are
+install(PROGRAMS ede-screen-lock ede-idle DESTINATION ${EDE_BIN_DIR})
+# default idle settings of the Wayland session (ede-idle)
+install(FILES ede-idle.conf DESTINATION ${EDE_CONFIG_DIR})
+
+install(FILES ede-screen-lock.desktop DESTINATION ${EDE_APPLICATIONS_DIR})
