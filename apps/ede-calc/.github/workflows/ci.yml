@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: jreinaleon/ede/.github/workflows/component.yml@main
+    with:
+      panel-sdk: false
+      reuse-strict: false
+
+  # ede-calc needs only FLTK: it must also build with no ede-core installed (plain CMake fallback)
+  standalone:
+    runs-on: ubuntu-latest
+    container: debian:sid
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config git ca-certificates \
+            libfltk1.4-dev fluid libegl-dev libgl-dev libglu1-mesa-dev libwayland-dev wayland-protocols \
+            libxkbcommon-dev libdbus-1-dev libcairo2-dev libpango1.0-dev libdecor-0-dev \
+            libx11-dev libxext-dev libxfixes-dev libxft-dev libxinerama-dev libxcursor-dev libxrender-dev \
+            libxpm-dev libfontconfig1-dev libjpeg-dev libpng-dev zlib1g-dev
+      - uses: actions/checkout@v4
+      - name: Build without ede-core
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr/local 2>&1 | tee cfg.log
+          grep -q "plain CMake" cfg.log
+          cmake --build build
+          DESTDIR="$PWD/stage" cmake --install build
+      - name: Answers --version
+        run: |
+          out=$(stage/usr/local/bin/ede-calc --version)
+          echo "$out"
+          printf '%s\n' "$out" | grep -Eqx 'ede-calc [0-9]+\.[0-9]+\.[0-9]+'
