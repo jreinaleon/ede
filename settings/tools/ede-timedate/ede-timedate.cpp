@@ -289,7 +289,7 @@ static bool apply_timezone() {
 }
 
 static bool apply_date_time() {
-	edelib::Date date = calendar->active_date();
+	Date date = calendar->active_date();
 
 	struct tm t;
 	memset(&t, 0, sizeof(t));
