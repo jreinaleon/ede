@@ -198,7 +198,15 @@ simulated UPower, including `PropertiesChanged`. Not tried (needs input or a rea
 and the item menu of the tray, `Activate`, and logind and timedated calls; they stay in the VM
 tests of each `CLAUDE.md`.
 
-Left for later, by order of cost: FontCache and FontChooser (ede-desktop and ede-desktop-conf use
-`font_cache_find`), DateTime (the calendar of ede-timedate uses `edelib::Date` all over), TempFile
-(ede-crasher and `Config.cpp`), MimeType (ede-files), and the functions of group A (`DirWatch`,
-`IconLoader::repoll`, `Window::single_buffer`), which touch overrides inside `Window.h`.
+Second round (same day): TempFile is gone (`Config::save()` uses `mkstemp()`; ede-crasher has a
+70-line `TempFile.h` of its own). On the branch `claude/calendar-chrono`, which stacks on this one
+and needs Jose's look at the calendar on screen, DateTime is gone too: ede-timedate has a small
+`Date.h` on `std::chrono` (weekday, days per month and validity identical to `edelib::Date` for all
+73,414 dates from 1900 to 2100; names come from the locale, so they need no translation of their
+own). That also drops `Time` and `TimeZone`, which nobody used.
+
+Left for later, by order of cost: MimeType (ede-files), the functions of group A (`DirWatch`,
+`IconLoader::repoll`, `Window::single_buffer`), which touch overrides inside `Window.h`, and
+FontCache plus FontChooser. These two go together (the chooser uses the cache inside) and only
+ede-desktop-conf calls the chooser; FLTK 1.4 has no font chooser, so removing them means replacing
+that dialog with a plain font list and size field. That is a visible change and Jose decides.

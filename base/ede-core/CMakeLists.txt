@@ -42,7 +42,6 @@ set(USE_NLS ${HAVE_LIBINTL_H})
 set(CMAKE_REQUIRED_DEFINITIONS -D_GNU_SOURCE)
 check_symbol_exists(gmtime_r time.h HAVE_GMTIME_R)
 check_symbol_exists(localtime_r time.h HAVE_LOCALTIME_R)
-check_symbol_exists(daylight time.h HAVE_DAYLIGHT)
 check_symbol_exists(stime time.h HAVE_STIME)
 check_symbol_exists(grantpt stdlib.h HAVE_GRANTPT)
 check_symbol_exists(ptsname stdlib.h HAVE_PTSNAME)
@@ -51,7 +50,6 @@ check_symbol_exists(_getpty stdlib.h HAVE__GETPTY)
 check_symbol_exists(setenv stdlib.h HAVE_SETENV)
 check_symbol_exists(unsetenv stdlib.h HAVE_UNSETENV)
 check_symbol_exists(daemon unistd.h HAVE_DAEMON)
-check_symbol_exists(settimeofday sys/time.h HAVE_SETTIMEOFDAY)
 check_symbol_exists(snprintf stdio.h HAVE_SNPRINTF)
 check_symbol_exists(vsnprintf stdio.h HAVE_VSNPRINTF)
 check_symbol_exists(mmap sys/mman.h HAVE_MMAP)
@@ -102,7 +100,7 @@ configure_file(edelib/Version.h.in ${PROJECT_BINARY_DIR}/edelib/Version.h @ONLY)
 # ---------------------------------------------------------------- bibliotecas
 set(EDELIB_SOURCES
   src/Missing.c src/Debug.c src/Config.cpp
-  src/DateTime.cpp src/Db.cpp src/DesktopFile.cpp src/Directory.cpp src/File.cpp src/FileTest.cpp
+  src/Db.cpp src/DesktopFile.cpp src/Directory.cpp src/File.cpp src/FileTest.cpp
   src/IconTheme.cpp src/LabwcSession.cpp src/CompositorSession.cpp src/MimeType.cpp src/Nls.cpp
   src/Resource.cpp src/Run.cpp
   src/StrUtil.cpp
@@ -189,7 +187,7 @@ if(EDELIB_BUILD_TESTS AND TARGET edelib_gui)
 
   set(EDELIB_TEST_SOURCES
     UnitTest.cpp utest.cpp util.cpp missing.cpp strutil.cpp file.cpp file_test.cpp
-    directory.cpp datetime.cpp conf.cpp resource.cpp desktopfile.cpp string.cpp
+    directory.cpp conf.cpp resource.cpp desktopfile.cpp string.cpp
     xml.cpp mime.cpp run.cpp
     labwc.cpp icontheme.cpp run_tests.cpp)
   list(TRANSFORM EDELIB_TEST_SOURCES PREPEND ${PROJECT_SOURCE_DIR}/test/)

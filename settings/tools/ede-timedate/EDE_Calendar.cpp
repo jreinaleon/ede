@@ -33,10 +33,10 @@
 typedef unsigned int uint;
 
 
-// TODO: replace this with a simple loop when operator++ is implemented in edelib::Date
-long date_distance(edelib::Date da1, edelib::Date da2) {
+// TODO: replace this with a simple loop when operator++ is implemented in Date
+long date_distance(Date da1, Date da2) {
 	if (da1 > da2) {
-		edelib::Date tmp = da2;
+		Date tmp = da2;
 		da2=da1;
 		da1=tmp;
 	}
@@ -79,7 +79,7 @@ const bool weekStartsOnMonday = false;
 
 void EDE_Calendar::cbSwitchButtonClicked(Fl_Widget *button, long month_change) {
 	EDE_Calendar* thecalendar = (EDE_Calendar*)button->parent();
-	edelib::Date d = thecalendar->active_date();
+	Date d = thecalendar->active_date();
 	int year = d.year();
 	int month = d.month()+month_change;
 	int day = d.day();
@@ -117,7 +117,7 @@ EDE_Calendar::EDE_Calendar(int x,int y,int w,int h,const char *lbl)
 		m_dayNameBoxes[i]->color(fl_color_average(color(), FL_GREEN, 0.8));
 		
 		// get first two letters of day name
-		edelib::Date d;
+		Date d;
 		d.set(1900,1,7+i); // 1.1.1900 was Monday
 		char tmp[3];
 		snprintf(tmp,3,"%s", d.day_name());
@@ -196,7 +196,7 @@ void EDE_Calendar::layout(int X, int Y, int W, int H) {
 		m_dayNameBoxes[i]->resize( bx[i], by[1], bw[i], bh[1] );
 	
 	// Find first day of week
-	edelib::Date d=active_date_;
+	Date d=active_date_;
 	d.set(d.year(), d.month(), 1);
 	uint day_of_week = d.day_of_week()-1;
 	
@@ -256,7 +256,7 @@ void EDE_Calendar::update_calendar() {
 	unsigned int i;
 	
 	// Find first day of week
-	edelib::Date d=active_date_;
+	Date d=active_date_;
 	d.set(d.year(), d.month(), 1);
 	int day_of_week = d.day_of_week()-1;
 	
@@ -332,7 +332,7 @@ void EDE_Calendar::update_calendar() {
 		int ymonths=0;
 		
 		// Find lower date, first part of tooltip
-		edelib::Date d1,d2;
+		Date d1,d2;
 		if (today_date_ < active_date_) {
 			d1=today_date_;
 			d2=active_date_;
@@ -398,7 +398,7 @@ int EDE_Calendar::handle(int e) {
 	if (e==FL_RELEASE) {
 		for (int i=0; i<31; i++)
 			if (Fl::event_inside(m_dayButtons[i])) {
-				edelib::Date d = active_date_;
+				Date d = active_date_;
 				d.set(d.year(), d.month(), i+1);
 				if (Fl::event_clicks() == 1)
 					today_date(d);
@@ -413,7 +413,7 @@ int EDE_Calendar::handle(int e) {
 
 		// arrow navigation
 		if (k==FL_Up || k==FL_Down || k==FL_Left || k==FL_Right) {
-			edelib::Date ad = active_date_;
+			Date ad = active_date_;
 			int d = ad.day();
 			int m = ad.month();
 			int y = ad.year();
