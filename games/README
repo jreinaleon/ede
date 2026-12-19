@@ -1,32 +1,23 @@
--------------------------------------------------------------------------------
-               Collection of games for Equinox Desktop Environment
-  	    		         Version: 1.0
--------------------------------------------------------------------------------
+ede-games
+=========
 
-What is required:
+Collection of small games for the Equinox Desktop Environment (EDE 3.0).
+
+Games: eck, equbix, ecasino, emastermind, exbill.
+emame (a front end for xmame) is not built: it was discarded.
+
+Requirements
+------------
+- FLTK 1.4 (Wayland, no X11), built with the EDE patches (see ede-fltk).
+- CMake 3.20 or later, a C++23 compiler, msgfmt (gettext) for the translations.
+
+Build and install
 -----------------
--> eFast Light Tool Kit 
--> Equinox Desktop Environment (optional but recommended)
--------------------------------------------------------------------------------
+    cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
+    cmake --build build
+    cmake --install build
 
--------------------------------------------------------------------------------
-To report bugs or wishes visit EDE project page 
-at http://sourceforge.net/projects/ede
--------------------------------------------------------------------------------
+The games do not need ede-core.
 
--------------------------------------------------------------------------------
-This program is free software; you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation; either version 2 of the License, or (at
-your option) any later version.
-
-This program is distributed in the hope that it will be useful, but
-WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this library; if not, write to the Free Software
-Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307
-USA.
--------------------------------------------------------------------------------
+Translations are in <game>/locale (*.po). Authors and origins of each game: AUTHORS.
+Licence: GNU General Public License, version 2 or later (COPYING).

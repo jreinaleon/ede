@@ -19,8 +19,6 @@ jobs:
             build-essential cmake ninja-build pkg-config git ca-certificates gettext \
             libfltk1.4-dev fluid libegl-dev libgl-dev libglu1-mesa-dev libwayland-dev wayland-protocols libxkbcommon-dev libdbus-1-dev \
             libcairo2-dev libpango1.0-dev libdecor-0-dev \
-            libx11-dev libxext-dev libxfixes-dev libxft-dev libxinerama-dev \
-            libxcursor-dev libxrender-dev libxpm-dev \
             libfontconfig1-dev libjpeg-dev libpng-dev zlib1g-dev
 
       - uses: actions/checkout@v4

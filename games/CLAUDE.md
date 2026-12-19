@@ -1,6 +1,6 @@
 # ede-games
 
-Small games for EDE. `main` holds the original **ede-games 1.0** sources (eFLTK, autotools, GPL-2+), unmodified except that the CVS metadata directories were left out. Authors and origins of each game: `AUTHORS`.
+Small games for EDE. `main` holds the ported **ede-games** sources (FLTK 1.4, CMake, GPL-2+). The original ede-games 1.0 was eFLTK with autotools; its build files, Visual C++ projects, RPM spec and GNU boilerplate were removed on 2026-12-19. The `emame` directory is the original, not built. Authors and origins of each game: `AUTHORS`.
 
 Language: everything pushed to GitHub is in English; game translations are the exception. Work goes in `claude/<topic>` branches.
 
@@ -27,6 +27,13 @@ Line counts are `.cpp` and `.h` only. The estimate is the difficulty expected be
 | `ecasino` | card game | 1271 | medium, no X11 |
 | `emastermind` | Mastermind | 1884 | medium, some X11 to remove (done) |
 | `exbill` | XBill | 1877 | high: its X11 drawing layer (`x11.cpp`, `x11-fltk.cpp`) had to be rewritten (done) |
+
+## Clean-up (2026-12-19)
+
+- Removed the autotools files of the top level and of the subdirectories (`configure.in`, `Makefile.am`, `Makefile.in`, `aclocal.m4`, `config.*`, `depcomp`, `install-sh`, `missing`, `mkinstalldirs`, `stamp-h.in`, `config.h.in`, `build.gcc`), `ede-games.spec` (it still required efltk), `vcpp/` (VC++ projects), `INSTALL`, `ChangeLog`, `NEWS`. `README` is rewritten for the CMake build.
+- CI (`.github/workflows/ci.yml`): the X11 development packages are no longer listed; the games need only FLTK 1.4 and Wayland packages.
+- `tools/check/no-x11.sh` finds no X11 code in `games/`. **Note:** the patched FLTK (`ede-fltk`) still links `libX11.so.6` in this build, so the games do too, through the library, not through their code. Open in FLTK's build, not here.
+- Checked on 2026-12-19 with FLTK 1.4.3 + the ede-fltk patches (Wayland, no X11, built in a cloud session): all five games build with `-Werror` and with `-fsanitize=address,undefined`; each answers `--version`; each starts and stays running for 6 to 8 seconds on headless Weston with no ASan or UBSan report. Still **not tested**: gameplay (XBill, the eMastermind win and loss path), the full `cmake --install`, translation installs, and the screen.
 
 ## Discarded
 
