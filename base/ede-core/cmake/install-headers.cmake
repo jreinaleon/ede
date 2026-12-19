@@ -1,7 +1,7 @@
 # Install the headers (mirrors edelib/Jamfile)
 set(_hdr_core
-  Config.h Db.h Debug.h DesktopFile.h Directory.h File.h
-  CompositorSession.h FileTest.h  IconTheme.h LabwcSession.h MimeType.h Missing.h
+  Config.h Db.h Debug.h DesktopFile.h
+  CompositorSession.h IconTheme.h LabwcSession.h MimeType.h
   Namespace.h Nls.h Resource.h Run.h
    StrUtil.h Util.h Xml.h for-each-macro.h edelib-global.h)
 

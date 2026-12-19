@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <strings.h>
 #include <edelib/MimeType.h>
-#include <edelib/Directory.h>
+#include "TestIo.h"
 
 #include "UnitTest.h"
 
@@ -62,21 +62,21 @@ UT_FUNC(MimeTypeTestCaveat, "Test MimeType caveats")
 {
 	MimeType mt;
 
-	dir_create(".e");
+	std::filesystem::create_directory(".e");
 	mt.set(".e");
 
 	UT_VERIFY( mt.type() == "inode/directory" );
 	UT_VERIFY( mt.icon_name() == "folder") ;
 
-	dir_remove(".e");
+	std::filesystem::remove(".e");
 
-	dir_create(".emacs.d");
+	std::filesystem::create_directory(".emacs.d");
 	mt.set(".emacs.d");
 
 	UT_VERIFY( mt.type() == "inode/directory" );
 	UT_VERIFY( mt.icon_name() == "folder") ;
 
-	dir_remove(".emacs.d");
+	std::filesystem::remove(".emacs.d");
 
 	/* this would crash previous xdgmime changes on NetBSD (Bug 155) */
 	mt.set("/");

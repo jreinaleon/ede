@@ -44,8 +44,6 @@
 #include <string>
 #include <edelib/DesktopFile.h>
 #include <edelib/Debug.h>
-#include <edelib/Directory.h>
-#include <edelib/File.h>
 #include <edelib/StrUtil.h>
 #include <edelib/Util.h>
 #include <edelib/MessageBox.h>
@@ -59,12 +57,10 @@
 #include "Globals.h"
 
 using std::string;
-EDELIB_NS_USING_LIST(10, (str_tolower,
-						  dir_home,
+EDELIB_NS_USING_LIST(8, (dir_home,
 						  build_filename,
 						  alert,
 						  ask,
-						  file_remove,
 						  ICON_SIZE_HUGE,
 						  IconLoader,
 						  DesktopFile,
@@ -145,9 +141,8 @@ static void ok_cb(Fl_Widget*, void *d) {
 
 	/* determine filename and save it */
 	std::string file = name->value();
-	const char *fp = file.c_str();
-
-	str_tolower((unsigned char*)fp);
+	for(char &c : file)
+		c = (char)tolower((unsigned char)c);
 	file += EDE_DESKTOP_DESKTOP_EXT;
 
 	/* go through the file and replace spaces with '_' */

@@ -48,7 +48,6 @@
 #include <edelib/Debug.h>
 #include <edelib/Util.h>
 #include <edelib/FontFind.h>
-#include <edelib/Directory.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/Ede.h>
 #include <edelib/SingleInstance.h>

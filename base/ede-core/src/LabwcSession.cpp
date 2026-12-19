@@ -19,7 +19,7 @@
 #include <edelib/LabwcSession.h>
 #include <edelib/CompositorSession.h>
 #include <edelib/Util.h>
-#include <edelib/Directory.h>
+#include <filesystem>
 
 #include <stdlib.h>
 #include <signal.h>
@@ -98,7 +98,8 @@ bool labwc_environment_set(const char *name, const char *value) {
 		lines.push_back(std::string(name) + "=" + value);
 
 	std::string dir = user_config_dir() + "/labwc";
-	dir_create_with_parents(dir.c_str());
+	std::error_code ec;
+	std::filesystem::create_directories(dir, ec);
 
 	std::string tmp = path + ".tmp";
 	{

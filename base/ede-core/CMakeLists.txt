@@ -99,8 +99,8 @@ configure_file(edelib/Version.h.in ${PROJECT_BINARY_DIR}/edelib/Version.h @ONLY)
 
 # ---------------------------------------------------------------- bibliotecas
 set(EDELIB_SOURCES
-  src/Missing.c src/Debug.c src/Config.cpp
-  src/Db.cpp src/DesktopFile.cpp src/Directory.cpp src/File.cpp src/FileTest.cpp
+  src/Debug.c src/Config.cpp
+  src/Db.cpp src/DesktopFile.cpp
   src/IconTheme.cpp src/LabwcSession.cpp src/CompositorSession.cpp src/MimeType.cpp src/Nls.cpp
   src/Resource.cpp src/Run.cpp
   src/StrUtil.cpp
@@ -186,8 +186,8 @@ if(EDELIB_BUILD_TESTS AND TARGET edelib_gui)
   file(COPY ${PROJECT_SOURCE_DIR}/test/ DESTINATION ${PROJECT_BINARY_DIR}/test PATTERN "xdg" EXCLUDE)
 
   set(EDELIB_TEST_SOURCES
-    UnitTest.cpp utest.cpp util.cpp missing.cpp strutil.cpp file.cpp file_test.cpp
-    directory.cpp conf.cpp resource.cpp desktopfile.cpp string.cpp
+    UnitTest.cpp utest.cpp util.cpp strutil.cpp
+    conf.cpp resource.cpp desktopfile.cpp string.cpp
     xml.cpp mime.cpp run.cpp
     labwc.cpp icontheme.cpp run_tests.cpp)
   list(TRANSFORM EDELIB_TEST_SOURCES PREPEND ${PROJECT_SOURCE_DIR}/test/)

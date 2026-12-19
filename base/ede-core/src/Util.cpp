@@ -23,7 +23,10 @@
 #include <edelib/Debug.h>
 #include <edelib/Util.h>
 #include <edelib/StrUtil.h>
-#include <edelib/Directory.h>
+#include <sys/types.h>
+#include <unistd.h>  // access, getuid, sysconf
+#include <pwd.h>     // getpwuid_r
+#include <filesystem>
 
 namespace edelib {
 
@@ -135,7 +138,7 @@ std::string build_filename(const char* p1, const char* p2, const char* p3) {
 	E_ASSERT(p1 != NULL);
 	
 	std::string ret;
-	int separator_len = strlen(E_DIR_SEPARATOR_STR);
+	int separator_len = strlen("/");
 	int keep_trailing = 1;
 
 	// see if we have other params so can keep trailing separator
@@ -144,25 +147,76 @@ std::string build_filename(const char* p1, const char* p2, const char* p3) {
 	else
 		keep_trailing = 0;
 
-	_build_path_segment(E_DIR_SEPARATOR_STR, separator_len, p1, 1, keep_trailing, ret);
+	_build_path_segment("/", separator_len, p1, 1, keep_trailing, ret);
 
 	if(p2) {
-		ret += E_DIR_SEPARATOR_STR;
+		ret += "/";
 
 		if(p3)
 			keep_trailing = 0;
 		else
 			keep_trailing = 1;
 
-		_build_path_segment(E_DIR_SEPARATOR_STR, separator_len, p2, 0, keep_trailing, ret);
+		_build_path_segment("/", separator_len, p2, 0, keep_trailing, ret);
 	}
 
 	if(p3) {
-		ret += E_DIR_SEPARATOR_STR;
-		_build_path_segment(E_DIR_SEPARATOR_STR, separator_len, p3, 0, 1, ret);
+		ret += "/";
+		_build_path_segment("/", separator_len, p3, 0, 1, ret);
 	}
 
 	return ret;
+}
+
+std::string dir_home(void) {
+	const char* p = getenv("HOME");
+	if(E_LIKELY(p)) return p;
+
+	/* fall back to the passwd entry */
+	long bufsz = sysconf(_SC_GETPW_R_SIZE_MAX);
+	if(bufsz <= 0) bufsz = 1024;
+
+	std::string buf(bufsz, '\0');
+	struct passwd pwd, *pw = NULL;
+	if(getpwuid_r(getuid(), &pwd, &buf[0], buf.size(), &pw) != 0 || !pw)
+		return "";
+
+	return pw->pw_dir;
+}
+
+std::string file_path(const char* fname, bool skip_link) {
+	E_ASSERT(fname != NULL);
+	namespace fs = std::filesystem;
+
+	/* a regular file that can be executed */
+	auto runnable = [](const std::string& path) {
+		std::error_code ec;
+		return fs::is_regular_file(path, ec) && access(path.c_str(), X_OK) == 0;
+	};
+
+	if(runnable(fname))
+		return fname;
+
+	const char* val = getenv("PATH");
+	if(!val)
+		return "";
+
+	StringList vs;
+	stringtok(vs, val, ":");
+
+	for(StringListIter it = vs.begin(); it != vs.end(); ++it) {
+		std::string path = *it + "/" + fname;
+		if(!runnable(path))
+			continue;
+
+		std::error_code ec;
+		if(skip_link && fs::is_symlink(path, ec))
+			continue;
+
+		return path;
+	}
+
+	return "";
 }
 
 }

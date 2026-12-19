@@ -39,7 +39,7 @@
 #include <edelib/Version.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Run.h>
-#include <edelib/File.h>
+#include <edelib/Util.h>
 #include "TempFile.h"
 
 #include "CrashDialog.h"
@@ -58,7 +58,6 @@
 using std::string;
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(run_async)
-EDELIB_NS_USING(file_remove)
 EDELIB_NS_USING(file_path)
 
 static edelib::Window       *win;
@@ -209,10 +208,13 @@ int crash_dialog_show(const ProgramDetails& p) {
 		image_box->image(image_core);
 
 		std::string s;
-		if(p.name)
-			s = edelib::str_format(_("Program '%s' quit unexpectedly."), p.name);
-		else
+		if(p.name) {
+			char msg[512];
+			snprintf(msg, sizeof(msg), _("Program '%s' quit unexpectedly."), p.name);
+			s = msg;
+		} else {
 			s = _("Program quit unexpectedly.");
+		}
 		s += _("\n\nYou can inspect the details about this crash by clicking on \'Show details\' below");
 
 		Fl_Box* txt_box = new Fl_Box(85, 10, 285, 75, s.c_str());

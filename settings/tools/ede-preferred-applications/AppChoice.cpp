@@ -4,7 +4,7 @@
 #include <string.h>
 #include <FL/Fl_File_Chooser.H>
 #include <edelib/Debug.h>
-#include <edelib/File.h>
+#include <edelib/Util.h>
 #include "AppChoice.h"
 
 #define STR_CMP(s1, s2) (strcmp(s1, s2) == 0)

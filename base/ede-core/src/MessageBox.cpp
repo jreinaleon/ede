@@ -31,7 +31,6 @@
 #include <edelib/IconLoader.h>
 #include <edelib/Nls.h>
 #include <edelib/Debug.h>
-#include <edelib/Missing.h>
 
 #include "icons/info.xpm"
 #include "icons/critical.xpm"
@@ -339,11 +338,11 @@ void MessageBox::focus_button(int b) {
 void MessageBox::set_themed_icons(const char* msg, const char* alert, const char* ask, 
 			const char* input, const char* password) 
 {
-	edelib_strlcpy(msg_icon, msg, BUF_LEN);
-	edelib_strlcpy(alert_icon, alert, BUF_LEN);
-	edelib_strlcpy(ask_icon, ask, BUF_LEN);
-	edelib_strlcpy(input_icon, input, BUF_LEN);
-	edelib_strlcpy(passwd_icon, password, BUF_LEN);
+	strlcpy(msg_icon, msg, BUF_LEN);
+	strlcpy(alert_icon, alert, BUF_LEN);
+	strlcpy(ask_icon, ask, BUF_LEN);
+	strlcpy(input_icon, input, BUF_LEN);
+	strlcpy(passwd_icon, password, BUF_LEN);
 }
 
 /* static */

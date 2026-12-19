@@ -11,7 +11,7 @@ enough; read `docs/` only if the task crosses components.
 
 - **Ported (2026-12-19).** `CMakeLists.txt` builds `efiler` with `ede_program()` from ede-core (the binary keeps the name of the original program until the final name is decided). The original Makefile and Jamfile are removed.
 - X11 removed: the `X11/xpm.h` and `FL/x.H` includes and the window-icon call (`edelib::Window::window_icon`, gone from ede-core). The icon on Wayland comes from the desktop entry (to check when the program has one).
-- `edelib/String.h` and `edelib/List.h` (retired) replaced by `std::string` and `std::list`. Deprecated calls replaced: `edelib::file_exists`/`file_readable`/`file_writeable`/`dir_exists`/`dir_writeable` by `edelib::file_test()`; FLTK 1.4 `Fl_Tile::position` by `move_intersection`, `Fl_Input::position` by `insert_position`.
+- `edelib/String.h` and `edelib/List.h` (retired) replaced by `std::string` and `std::list`. Deprecated calls replaced: `edelib::file_exists`/`file_readable`/`file_writeable`/`dir_exists`/`dir_writeable` by `access()` and `std::filesystem` (edelib has no `file_test()` any more); FLTK 1.4 `Fl_Tile::position` by `move_intersection`, `Fl_Input::position` by `insert_position`.
 - Bugs fixed while porting: a use of a stream after `fclose()` in the copy error path; a `printf` with a directory name as its format; an unsigned loop index in the location bar that never ended; and a `Fl::check()` inside the directory-watch callback that re-entered the same callback until the stack overflowed (found with ASan).
 - Debug prints (`retval`) removed.
 - `--version` answers through `EDE_APPLICATION` (prints `efiler x.y.z`).

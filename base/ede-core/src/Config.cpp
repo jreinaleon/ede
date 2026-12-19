@@ -29,6 +29,8 @@
 #include <edelib/Config.h>
 #include <edelib/Debug.h>
 #include <edelib/StrUtil.h>
+#include <functional>
+#include <string_view>
 #include <edelib/Nls.h>
 
 #define ESECT_MAX         128 /* max section len */
@@ -44,12 +46,18 @@
 
 namespace edelib {
 
+/* only used to compare names quickly; never stored or sent anywhere */
+static unsigned int config_hash(const char* str) {
+	return (unsigned int)std::hash<std::string_view>{}(str);
+}
+
+
 struct ConfigEntry {
 	std::string  key;
 	std::string  value;
 	unsigned int hash;
 
-	ConfigEntry(const char* k, const char* v) : key(k), value(v), hash(str_hash(k)) {}
+	ConfigEntry(const char* k, const char* v) : key(k), value(v), hash(config_hash(k)) {}
 };
 
 typedef std::list<ConfigEntry> EntryList;
@@ -191,7 +199,7 @@ static bool scan_keyvalues(char* line, char* key, char* val, int linesz, int key
 /*
  * ConfigSection methods
  */
-ConfigSection::ConfigSection(const char* n) : sname(n ? n : ""), shash(str_hash(sname.c_str())) {
+ConfigSection::ConfigSection(const char* n) : sname(n ? n : ""), shash(config_hash(sname.c_str())) {
 	E_ASSERT(n != NULL);
 }
 
@@ -214,7 +222,7 @@ void ConfigSection::add_entry(const char* key, const char* value) {
 void ConfigSection::remove_entry(const char* key) {
 	E_ASSERT(key != NULL);
 
-	unsigned int hh = str_hash(key);
+	unsigned int hh = config_hash(key);
 	EntryListIter it = entry_list.begin();
 
 	/* erase() returns the next element, so the loop never touches an invalidated iterator */
@@ -229,7 +237,7 @@ void ConfigSection::remove_entry(const char* key) {
 ConfigEntry* ConfigSection::find_entry(const char* key) {
 	E_ASSERT(key != NULL);
 
-	unsigned int hh = str_hash(key);
+	unsigned int hh = config_hash(key);
 	EntryListIter it = entry_list.begin(), it_end = entry_list.end();
 
 	for (; it != it_end; ++it) {
@@ -404,7 +412,7 @@ ConfigSection* Config::add_section(const char* section) {
 ConfigSection* Config::find_section(const char* section) {
 	E_ASSERT(section != NULL);
 
-	unsigned int hh = str_hash(section);
+	unsigned int hh = config_hash(section);
 
 	// check if we have cached section
 	if (cached && cached->matches(section, hh))

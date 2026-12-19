@@ -12,6 +12,8 @@
  * See COPYING for details.
  */
 
+#include <filesystem>
+#include <string>
 #include <edelib/StrUtil.h>
 #include <stdio.h>
 #include <string.h>
@@ -20,8 +22,7 @@
 #include <sys/wait.h>
 
 #include <edelib/Debug.h>
-#include <edelib/File.h>
-#include <edelib/FileTest.h>
+#include <edelib/Util.h>
 #include "TempFile.h"
 
 #include "GdbOutput.h"
@@ -30,9 +31,6 @@
 
 using std::string;
 EDELIB_NS_USING(file_path)
-EDELIB_NS_USING(file_test)
-EDELIB_NS_USING(file_remove)
-EDELIB_NS_USING(FILE_TEST_IS_REGULAR)
 
 static int write_str(int fd, const char *str) {
 	int len = strlen(str);
@@ -79,17 +77,18 @@ bool gdb_output_generate(const char *path, TempFile &t, int pid) {
 	 * we got PID (default on linux); if does not exists, try to open 'core'; everything is
 	 * assumed current folder, whatever it was set
 	 */
+	std::error_code ec;
 	bool   core_found = false;
 	std::string core_path;
 	if(pid > -1) {
-		core_path = edelib::str_format("%s.%i", CORE_FILE, pid);
-		if(file_test(core_path.c_str(), FILE_TEST_IS_REGULAR))
+		core_path = std::string(CORE_FILE) + "." + std::to_string(pid);
+		if(std::filesystem::is_regular_file(core_path, ec))
 			core_found = true;
 	}
 
 	if(!core_found) {
 		core_path = CORE_FILE;
-		if(file_test(core_path.c_str(), FILE_TEST_IS_REGULAR))
+		if(std::filesystem::is_regular_file(core_path, ec))
 			core_found = true;
 	}
 
@@ -132,6 +131,6 @@ bool gdb_output_generate(const char *path, TempFile &t, int pid) {
 		}
     }
 
-	file_remove(core_path.c_str());
+	std::filesystem::remove(core_path, ec);
 	return true;
 }

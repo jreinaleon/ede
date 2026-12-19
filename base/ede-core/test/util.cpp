@@ -1,5 +1,5 @@
 #include <edelib/Util.h>
-#include <edelib/Missing.h>
+#include "TestIo.h"
 #include <edelib/edelib-global.h>
 #include <string.h>
 #include <string>
@@ -20,7 +20,7 @@ do {                             \
 } while(0)
 
 /*
- * Ironically, we will use edelib_setenv() for actual setting.
+ * Ironically, we will use setenv() for actual setting.
  * Hoping before this call, everything was passed fine ;-).
  *
  * Hey, these are test; I'm not expecting they save the world if
@@ -29,7 +29,7 @@ do {                             \
 #define RESTORE_ENV(name, from)               \
 do {                                          \
 	if(!from.empty())                         \
-		edelib_setenv(name, from.c_str(), 1); \
+		setenv(name, from.c_str(), 1); \
 } while(0)
 
 UT_FUNC(XDGPathTest, "Test XDG paths")
@@ -44,30 +44,30 @@ UT_FUNC(XDGPathTest, "Test XDG paths")
 	STORE_ENV("XDG_DATA_DIRS", data_dirs, p);
 	STORE_ENV("XDG_CONFIG_DIRS", config_dirs, p);
 
-	edelib_setenv("XDG_CONFIG_HOME", "/dummy/place", 1);
+	setenv("XDG_CONFIG_HOME", "/dummy/place", 1);
 	UT_VERIFY( STR_EQUAL(user_config_dir(), "/dummy/place") );
-	edelib_unsetenv("XDG_CONFIG_HOME");
+	unsetenv("XDG_CONFIG_HOME");
 
-	edelib_setenv("XDG_DATA_HOME", "/", 1);
+	setenv("XDG_DATA_HOME", "/", 1);
 	UT_VERIFY( STR_EQUAL(user_data_dir(), "/") );
 
-	edelib_setenv("XDG_DATA_HOME", "/baz", 1);
+	setenv("XDG_DATA_HOME", "/baz", 1);
 	UT_VERIFY( STR_EQUAL(user_data_dir(), "/baz") );
-	edelib_unsetenv("XDG_DATA_HOME");
+	unsetenv("XDG_DATA_HOME");
 
-	edelib_setenv("XDG_CACHE_HOME", "/", 1);
+	setenv("XDG_CACHE_HOME", "/", 1);
 	UT_VERIFY( STR_EQUAL(user_cache_dir(), "/") );
 
-	edelib_setenv("XDG_CACHE_HOME", "/home/foo", 1);
+	setenv("XDG_CACHE_HOME", "/home/foo", 1);
 	UT_VERIFY( STR_EQUAL(user_cache_dir(), "/home/foo") );
-	edelib_unsetenv("XDG_CACHE_HOME");
+	unsetenv("XDG_CACHE_HOME");
 
-	edelib_setenv("XDG_CACHE_HOME", "/home/foo/withslash/", 1);
+	setenv("XDG_CACHE_HOME", "/home/foo/withslash/", 1);
 	UT_VERIFY( STR_EQUAL(user_cache_dir(), "/home/foo/withslash") );
-	edelib_unsetenv("XDG_CACHE_HOME");
+	unsetenv("XDG_CACHE_HOME");
 
 	std::list<std::string> lst;
-	edelib_setenv("XDG_DATA_DIRS", "/home/foo:/home/baz:/home/taz", 1);
+	setenv("XDG_DATA_DIRS", "/home/foo:/home/baz:/home/taz", 1);
 	int ret = system_data_dirs(lst);
 
 	std::list<std::string>::iterator it = lst.begin();
@@ -79,17 +79,17 @@ UT_FUNC(XDGPathTest, "Test XDG paths")
 	++it;
 	UT_VERIFY( (*it) == "/home/taz" );
 
-	edelib_unsetenv("XDG_DATA_DIRS");
+	unsetenv("XDG_DATA_DIRS");
 	lst.clear();
 
-	edelib_setenv("XDG_DATA_DIRS", "/home/foo", 1);
+	setenv("XDG_DATA_DIRS", "/home/foo", 1);
 	ret = system_data_dirs(lst);
 	it = lst.begin();
 
 	UT_VERIFY( ret == 1 );
 	UT_VERIFY( (*it) == "/home/foo" );
 
-	edelib_unsetenv("XDG_DATA_DIRS");
+	unsetenv("XDG_DATA_DIRS");
 	lst.clear();
 
 	// in case of empty XDG_DATA_DIRS
@@ -106,7 +106,7 @@ UT_FUNC(XDGPathTest, "Test XDG paths")
 
 	lst.clear();
 
-	edelib_setenv("XDG_CONFIG_DIRS", "/etc/myconf:/etc/yourconf:/usr/local/share/conf:/some/path/conf", 1);
+	setenv("XDG_CONFIG_DIRS", "/etc/myconf:/etc/yourconf:/usr/local/share/conf:/some/path/conf", 1);
 	ret = system_config_dirs(lst);
 	it = lst.begin();
 
@@ -122,10 +122,10 @@ UT_FUNC(XDGPathTest, "Test XDG paths")
 		UT_VERIFY( (*it) == "/some/path/conf" );
 	}
 
-	edelib_unsetenv("XDG_CONFIG_DIRS");
+	unsetenv("XDG_CONFIG_DIRS");
 	lst.clear();
 
-	edelib_setenv("XDG_CONFIG_DIRS", "/etc/mydirconf", 1);
+	setenv("XDG_CONFIG_DIRS", "/etc/mydirconf", 1);
 	ret = system_config_dirs(lst);
 	it = lst.begin();
 
@@ -133,7 +133,7 @@ UT_FUNC(XDGPathTest, "Test XDG paths")
 	UT_VERIFY( lst.size() == 1 );
 	UT_VERIFY( (*it) == "/etc/mydirconf" );
 
-	edelib_unsetenv("XDG_CONFIG_DIRS");
+	unsetenv("XDG_CONFIG_DIRS");
 	lst.clear();
 
 	// in case of empty XDG_CONFIG_DIRS
@@ -178,4 +178,36 @@ UT_FUNC(PathBuildTest, "Test build_filename")
 
 	s = build_filename("//////foo/////baz/////", "taz", "///gaz//////");
 	UT_VERIFY( s == "//////foo/////baz/taz/gaz//////" );
+}
+
+UT_FUNC(DirHomeTest, "Test dir_home()")
+{
+	const char *old = getenv("HOME");
+	std::string keep = old ? old : "";
+	setenv("HOME", "/some/home", 1);
+	UT_VERIFY( dir_home() == "/some/home" );
+
+	/* without $HOME it comes from the passwd entry, which is an absolute path */
+	unsetenv("HOME");
+	std::string h = dir_home();
+	UT_VERIFY( h.empty() || h[0] == '/' );
+
+	if(old) setenv("HOME", keep.c_str(), 1);
+}
+
+UT_FUNC(FilePathTest, "Test file_path()")
+{
+	UT_VERIFY( file_path("env") == "/usr/bin/env" || file_path("env") == "/bin/env" );
+	UT_VERIFY( file_path("/bin/sh") == "/bin/sh" );
+	UT_VERIFY( file_path("this-should-not-exists") == "" );
+	UT_VERIFY( file_path("") == "" );
+	UT_VERIFY( file_path("x/y/z") == "" );
+
+	/* a directory is not a program, and a missing PATH finds nothing */
+	UT_VERIFY( file_path("/usr/bin") == "" );
+	char *saved = getenv("PATH");
+	std::string keep = saved ? saved : "";
+	unsetenv("PATH");
+	UT_VERIFY( file_path("env") == "" );
+	setenv("PATH", keep.c_str(), 1);
 }

@@ -1,6 +1,5 @@
 #include <edelib/Config.h>
-#include <edelib/Missing.h>
-#include <edelib/File.h>
+#include "TestIo.h"
 #include <string.h>
 #include "UnitTest.h"
 
@@ -87,79 +86,79 @@ UT_FUNC(ConfigTestLocaleRead, "Test Config locale read")
 		UT_FAIL("No test.desktop, but expected to be");
 	else {
 		char buff[128];
-		edelib_setenv("LANG", "en_US", 1);
+		setenv("LANG", "en_US", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Home Folder") );
-		edelib_unsetenv("LANG");
+		unsetenv("LANG");
 
 		// the real stuff :P
-		edelib_setenv("LANG", "es_PE", 1);
+		setenv("LANG", "es_PE", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Carpeta personal") );
-		edelib_unsetenv("LANG");
+		unsetenv("LANG");
 
-		edelib_setenv("LANG", "et_EE", 1);
+		setenv("LANG", "et_EE", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Kodukataloog") );
-		edelib_unsetenv("LANG");
+		unsetenv("LANG");
 
-		edelib_setenv("LANG", "et_EE.iso885915", 1);
+		setenv("LANG", "et_EE.iso885915", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Kodukataloog") );
-		edelib_unsetenv("LANG");
+		unsetenv("LANG");
 
-		edelib_setenv("LANG", "et_EE.utf8", 1);
+		setenv("LANG", "et_EE.utf8", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Kodukataloog") );
-		edelib_unsetenv("LANG");
+		unsetenv("LANG");
 
-		edelib_setenv("LANG", "eu_ES@euro", 1);
+		setenv("LANG", "eu_ES@euro", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Etxea") );
-		edelib_unsetenv("LANG");
+		unsetenv("LANG");
 
-		edelib_setenv("LANG", "eu_ES.utf8", 1);
+		setenv("LANG", "eu_ES.utf8", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "EtxeaUTF8") );
-		edelib_unsetenv("LANG");
+		unsetenv("LANG");
 
-		edelib_setenv("LANG", "eu_ES", 1);
+		setenv("LANG", "eu_ES", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Etxea") );
-		edelib_unsetenv("LANG");
+		unsetenv("LANG");
 
-		edelib_setenv("LANG", "fr_BE", 1);
+		setenv("LANG", "fr_BE", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Dossier personnel") );
-		edelib_unsetenv("LANG");
+		unsetenv("LANG");
 
-		edelib_setenv("LANG", "fr_LU@Latin", 1);
+		setenv("LANG", "fr_LU@Latin", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Dossier personnel Latin") );
-		edelib_unsetenv("LANG");
+		unsetenv("LANG");
 
 		/* no translation for the language: the untranslated value (it failed before) */
-		edelib_setenv("LANG", "xx_YY.UTF-8", 1);
+		setenv("LANG", "xx_YY.UTF-8", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Home Folder") );
 
 		/* LC_ALL and LC_MESSAGES come before LANG, as in gettext */
-		edelib_setenv("LC_MESSAGES", "es_PE", 1);
+		setenv("LC_MESSAGES", "es_PE", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Carpeta personal") );
-		edelib_setenv("LC_ALL", "et_EE", 1);
+		setenv("LC_ALL", "et_EE", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Kodukataloog") );
-		edelib_unsetenv("LC_ALL");
-		edelib_unsetenv("LC_MESSAGES");
-		edelib_unsetenv("LANG");
+		unsetenv("LC_ALL");
+		unsetenv("LC_MESSAGES");
+		unsetenv("LANG");
 
-		edelib_setenv("LANG", "fr_CH.utf8", 1);
+		setenv("LANG", "fr_CH.utf8", 1);
 		UT_VERIFY(c.get_localized("Desktop Entry", "Name", buff, 128) == true);
 		UT_VERIFY( STR_EQUAL(buff, "Dossier personnel UTF8") );
-		edelib_unsetenv("LANG");
+		unsetenv("LANG");
 
-		edelib_setenv("LANG", "en_US", 1);
+		setenv("LANG", "en_US", 1);
 	}
 }
 
@@ -167,21 +166,21 @@ UT_FUNC(ConfigTestLocaleSave, "Test Config locale save")
 {
 	Config c;
 
-	edelib_setenv("LANG", "fr_CH.utf8", 1);
+	setenv("LANG", "fr_CH.utf8", 1);
 	c.set_localized("Sample", "Key", "value fr_CH.utf8");
-	edelib_unsetenv("LANG");
+	unsetenv("LANG");
 
-	edelib_setenv("LANG", "en_US", 1);
+	setenv("LANG", "en_US", 1);
 	c.set_localized("Sample", "Key", "value en_US");
-	edelib_unsetenv("LANG");
+	unsetenv("LANG");
 
-	edelib_setenv("LANG", "et_EE", 1);
+	setenv("LANG", "et_EE", 1);
 	c.set_localized("Sample", "Key", "value et_EE");
-	edelib_unsetenv("LANG");
+	unsetenv("LANG");
 
-	edelib_setenv("LANG", "eu_ES@euro", 1);
+	setenv("LANG", "eu_ES@euro", 1);
 	c.set_localized("Sample", "Key", "value eu_ES@euro");
-	edelib_unsetenv("LANG");
+	unsetenv("LANG");
 
 	c.save("foo.conf");
 
@@ -193,31 +192,31 @@ UT_FUNC(ConfigTestLocaleSave, "Test Config locale save")
 	}
 
 	char buff[128];
-	edelib_setenv("LANG", "fr_CH.utf8", 1);
+	setenv("LANG", "fr_CH.utf8", 1);
 	UT_VERIFY( c.get_localized("Sample", "Key", buff, 128) == true );
 	UT_VERIFY( STR_EQUAL(buff, "value fr_CH.utf8") );
-	edelib_unsetenv("LANG");
+	unsetenv("LANG");
 
-	edelib_setenv("LANG", "en_US", 1);
+	setenv("LANG", "en_US", 1);
 	UT_VERIFY( c.get_localized("Sample", "Key", buff, 128) == true );
 	UT_VERIFY( STR_EQUAL(buff, "value en_US") );
-	edelib_unsetenv("LANG");
+	unsetenv("LANG");
 
-	edelib_setenv("LANG", "et_EE", 1);
+	setenv("LANG", "et_EE", 1);
 	UT_VERIFY( c.get_localized("Sample", "Key", buff, 128) == true );
 	UT_VERIFY( STR_EQUAL(buff, "value et_EE") );
-	edelib_unsetenv("LANG");
+	unsetenv("LANG");
 
-	edelib_setenv("LANG", "eu_ES@euro", 1);
+	setenv("LANG", "eu_ES@euro", 1);
 	UT_VERIFY( c.get_localized("Sample", "Key", buff, 128) == true );
 	UT_VERIFY( STR_EQUAL(buff, "value eu_ES@euro") );
-	edelib_unsetenv("LANG");
+	unsetenv("LANG");
 
 	// empty one
 	UT_VERIFY( c.get_localized("Sample", "Key", buff, 128) == true );
 	UT_VERIFY( STR_EQUAL(buff, "value en_US") );
 
-	file_remove("foo.conf");
+	std::filesystem::remove("foo.conf");
 }
 
 

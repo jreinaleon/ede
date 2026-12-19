@@ -20,6 +20,8 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+#include <filesystem>
+#include <string_view>
 #include <sys/types.h>
 #include <dirent.h>
 #include <string.h>
@@ -34,8 +36,6 @@
 #include <edelib/Debug.h>
 #include <edelib/StrUtil.h>
 #include <edelib/Util.h>
-#include <edelib/FileTest.h>
-#include <edelib/Directory.h>
 #include <edelib/DesktopFile.h>
 #include <edelib/IconLoader.h>
 #include <edelib/Nls.h>
@@ -51,11 +51,8 @@ EDELIB_NS_USING(system_config_dirs)
 EDELIB_NS_USING(system_data_dirs)
 EDELIB_NS_USING(user_data_dir)
 EDELIB_NS_USING(build_filename)
-EDELIB_NS_USING(file_test)
-EDELIB_NS_USING(str_ends)
 EDELIB_NS_USING(run_async)
 EDELIB_NS_USING(xml_load_file)
-EDELIB_NS_USING(FILE_TEST_IS_DIR)
 EDELIB_NS_USING(DESK_FILE_TYPE_DIRECTORY)
 EDELIB_NS_USING(ICON_SIZE_SMALL)
 
@@ -193,6 +190,7 @@ static void menu_parse_context_append_desktop_files(MenuParseContext *ctx, const
 
 	dirent       *dp;
 	DesktopEntry *entry;
+	std::error_code ec;
 
 	while((dp = readdir(ds)) != NULL) {
 		/* skip dots and (possibly) hidden files */
@@ -202,7 +200,7 @@ static void menu_parse_context_append_desktop_files(MenuParseContext *ctx, const
 		entry = new DesktopEntry;
 		entry->assign_path(dir, dp->d_name, basedir);
 
-		if(file_test(entry->get_path(), FILE_TEST_IS_DIR)) {
+		if(std::filesystem::is_directory(entry->get_path(), ec)) {
 			/* recurse if needed; the spec said we must */
 			menu_parse_context_append_desktop_files(ctx, entry->get_path(), basedir);
 
@@ -212,7 +210,7 @@ static void menu_parse_context_append_desktop_files(MenuParseContext *ctx, const
 		}
 
 		/* files must ends with this extension */
-		if(str_ends(entry->get_path(), ".desktop")) {
+		if(std::string_view(entry->get_path()).ends_with(".desktop")) {
 			ctx->desk_files.push_back(entry);
 		} else {
 			/* clear non .desktop items */
@@ -313,7 +311,7 @@ static void scan_menu_tag(pugi::xml_node menu, MenuParseList &parse_list) {
 		if(ELEMENT_IS(elem, "Directory")) {
 			txt = ELEMENT_GET_TEXT(elem);
 			/* entries must ends with .directory */
-			if(txt && str_ends(txt, ".directory")) {
+			if(txt && std::string_view(txt).ends_with(".directory")) {
 				/* push it at the top */
 				ctx->dir_files.push_front(txt);
 			}

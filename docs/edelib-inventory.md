@@ -11,7 +11,8 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 | Program start-up, `--version`, NLS | `Ede.h`, `Nls.h` | `EDE_APPLICATION(name)`, `EDE_CONSOLE_APPLICATION(name)`, `ede_program()` in CMake, `nls_support_init`, `nls_locale_to_c`/`nls_locale_from_c` | 20 and 16 | Every program uses the macro: it initialises gettext and answers `--version`. Do not write your own `main` prologue. |
 | Settings of the desktop (SQLite) | `Db.h` | `Db::open_default`, `get`, `get_long`, `set`, `unset`, `bind`/`unbind`/`bindings`, `exec_script`, `package_path`, `user_path` | 4 | The only place for configurable values (package database read-only, user database holds changes only). New settings go here, not in `.conf` files. |
 | Settings in `.conf` files (old) | `Config.h`, `Resource.h` | `Config::get/set/load/save`, `Resource::load/save/get/set`, `Resource::find_config/find_data/find_in_config_dir` | 1 and 12 | Being replaced by `Db`; `Resource::find_data` is still the way to find files under `share/ede`. `DesktopFile` derives from `Config`. |
-| XDG directories | `Util.h` | `user_config_dir`, `user_data_dir`, `user_cache_dir`, `system_config_dirs`, `system_data_dirs`, `build_filename` | 9 | Use these, never `getenv("HOME")` plus a string. |
+| XDG directories, home, programs in `PATH` | `Util.h` | `user_config_dir`, `user_data_dir`, `user_cache_dir`, `system_config_dirs`, `system_data_dirs`, `build_filename`, `dir_home`, `file_path` | 14 | Use these, never `getenv("HOME")` plus a string. `file_path(name)` finds a runnable program (the name itself or the first match in `$PATH`; `skip_link` ignores symbolic links). |
+| Trim and split strings | `StrUtil.h` | `str_trim`, `str_trimleft`, `str_trimright` (for `char*` and `std::string`), `stringtok(container, str, delimiters)` | 10 | The standard library has no trim, and `stringtok` takes a set of delimiter characters and skips empty pieces. Everything else that was in `StrUtil` is standard now (section 3). |
 | Run a program | `Run.h` | `run_sync`, `run_async`, `run_async_with_pid` | 14 | printf-style format, quotes like a minimal shell, no expansions, no length limit. The only sanctioned way to start a command (no `system()` with user text). |
 | `.desktop` files | `DesktopFile.h` | `load`, `save`, `create_new`, `name`, `generic_name`, `comment`, `icon`, `exec`, `try_exec`, `path`, `url`, `mime_type`, `no_display`, `hidden`, `terminal`, `only_show_in`, `not_show_in`, setters | 6 | Localised keys supported. Used for menus, autostart, launcher, tips. |
 | Icon themes (specification) | `IconTheme.h`, `IconLoader.h` | `IconLoader::init/get/get_path/set/reload/set_fallback_icon`, `IconTheme::find_icon/query_icons` | 10 and 4 | Resolves chosen theme, parents, `edeneu`, `hicolor`; PNG, SVG, XPM; keeps a cache of `Fl_Shared_Image`. Panel, menus, tray and file manager share it. |
@@ -29,14 +30,13 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 | D-Bus in the FLTK loop | `SdbusFltk.h` | `edelib::SdbusFltk` (sdbus-c++ connection driven by `Fl::add_fd`/`Fl::add_timeout`) | 3 | Use it for every D-Bus connection; never a thread or a second loop. |
 | Logging and checks | `Debug.h` | `E_DEBUG`, `E_WARNING`, `E_FATAL`, `E_ASSERT`, `E_RETURN_IF_FAIL`, `E_RETURN_VAL_IF_FAIL` | 20 | |
 
-## 2. Still in edelib, replacement planned or pending
+## 2. Still in edelib with a partial equivalent, on purpose
 
-| Header | Replacement | Why it is still here |
+| Header | Nearest equivalent | Why it stays |
 |---|---|---|
-| `Directory.h`, `File.h`, `FileTest.h`, directory helpers | `std::filesystem` | Proposed in `edelib-audit.md`; not removed yet. Do not use them in new code: use `std::filesystem`. |
-| `StrUtil.h` | `std::format`, `std::string` | Same. |
-| `Missing.h` | modern glibc | Compatibility shims; check with grep before removing. |
-| `DateTime.h` | `std::chrono` | Removed on the branch `claude/calendar-chrono` (ede-timedate has its own `Date.h`). |
+| `MessageBox.h` | `fl_message` family | No themed icons, no custom buttons. |
+| `Window.h` | `Fl_Double_Window` | Reloads the desktop settings. |
+| `Config.h` | `Fl_Preferences` | Other file format; goes when the last program uses `Db`. |
 
 ## 3. Already gone: use this instead
 
@@ -46,6 +46,14 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 | `Menu*` classes | `Fl_Menu_Bar`, `Fl_Menu_Button`, `Fl_Menu_Item`, `Fl_Multi_Label` for icons |
 | `Color`, `Regex`, `Functional`, `IconChooser`, `TempFile` | `fl_rgb_color`/`Fl::get_color`, `std::regex`, `std::ranges`, nothing, `mkstemp` |
 | `FontCache`, `FontChooser` | `font_find()` and the plain dialog (section 4) |
+| `DateTime` (`Date`, `Time`, `TimeZone`) | `std::chrono`; `Date.h` of ede-timedate for a calendar (section 4) |
+| `Directory` (`dir_exists`, `dir_create`, `dir_create_with_parents`, `dir_remove`, `dir_rename`, `dir_empty`, `dir_current`) | `std::filesystem::is_directory`, `create_directory`, `create_directories`, `remove`, `rename`, `is_empty`, `current_path`; always the overloads with `std::error_code` |
+| `dir_list` | `std::filesystem::directory_iterator`; it does not sort or hide dotfiles, so sort and skip names starting with a dot (section 4) |
+| `FileTest` (`file_test`) | `std::filesystem::exists`, `is_regular_file`, `is_directory`, `is_symlink`; for readable, writable and executable `access(path, R_OK/W_OK/X_OK)` |
+| `File` (`FIO_*`, `file_remove`, `file_rename`, `file_copy`) | `std::fstream`, `std::filesystem::remove`, `rename`, `copy_file` (or `unlink`/`rename` of C) |
+| `StrUtil`: `str_ends`, `str_tolower`, `str_toupper`, `str_hash`, `str_format` | `std::string_view::ends_with`, `tolower` per character, `std::hash`, `std::format` (or `snprintf` when the format string is translated and uses `%s`) |
+| `Missing` (`edelib_setenv`, `edelib_strlcpy`, `edelib_scandir`, `edelib_daemon`…) | `setenv`, `unsetenv`, `strlcpy`, `strlcat`, `strndup`, `scandir`, `daemon` of glibc |
+| `E_DIR_SEPARATOR`, `E_DIR_SEPARATOR_STR` | the literal `'/'` and `"/"` (Linux only) |
 
 ## 4. Reusable code that lives inside a component
 
@@ -55,6 +63,7 @@ These are generic, but they are not in edelib. If a second program needs one, mo
 |---|---|---|
 | `settings/tools/ede-timedate/Date.h` | `Date` on `std::chrono` (valid dates, days in month, day of week, names by locale, comparison) | Any calendar, date picker or date arithmetic. |
 | `session/ede-bug-tools/ede-crasher/TempFile.h` | `TempFile` (create, close, unlink, auto delete) | A temporary file that must survive a crash handler. |
+| `base/ede-core/src/IconTheme.cpp` and `session/ede-autostart/ede-autostart.cpp` | `list_dir(dir, list)`: visible entries with their full path, sorted by name | Any "read this folder" code. Two private copies of 15 lines; if a third appears, put it in `Util.h`. |
 | `settings/tools/ede-desktop-conf/ede-desktop-conf.cpp` | `choose_font(font, size)` (modal list drawn in each font plus size spinner) | Any font setting (panel font, clock font). |
 
 ## 5. Keeping it true

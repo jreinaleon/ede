@@ -21,6 +21,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <string_view>
 #include <config.h>
 #endif
 
@@ -47,17 +48,14 @@
 #include <edelib/Resource.h>
 #include <edelib/Window.h>
 #include <edelib/Debug.h>
-#include <edelib/Missing.h>
 #include <edelib/MessageBox.h>
 #include <edelib/edelib-global.h>
 #include <string.h>
 #include <string>
-#include <edelib/File.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/DesktopFile.h>
 #include <edelib/StrUtil.h>
 #include <edelib/Debug.h>
-#include <edelib/Directory.h>
 #include <regex>
 #include <edelib/Util.h>
 #include <edelib/Ede.h>
@@ -95,7 +93,7 @@ static const char *known_terminals[] = {
 EDELIB_NS_USING_AS(Window, LaunchWindow)
 using std::string;
 using std::list;
-EDELIB_NS_USING_LIST(11, (Resource,
+EDELIB_NS_USING_LIST(10, (Resource,
 						  DesktopFile,
 						  RES_USER_ONLY,
 						  DESK_FILE_TYPE_APPLICATION,
@@ -104,7 +102,6 @@ EDELIB_NS_USING_LIST(11, (Resource,
 						  alert,
 						  file_path,
 						  window_center_on_screen,
-						  str_ends,
 						  system_data_dirs))
 
 static Fl_Pixmap        image_run((const char**)run_xpm);
@@ -153,7 +150,7 @@ static const char *resource_get(const char *g, const char *k) {
 }
 
 static char *get_basename(const char* path) {
-	char *p = (char*)strrchr(path, E_DIR_SEPARATOR);
+	char *p = (char*)strrchr(path, '/');
 	return p ? p + 1 : p;
 }
 
@@ -620,7 +617,7 @@ int main(int argc, char** argv) {
 	}
 	
 	/* check if we have .desktop file */
-	if(argv[ca] && str_ends(argv[ca], ".desktop"))
+	if(argv[ca] && std::string_view(argv[ca]).ends_with(".desktop"))
 		return RETURN_FROM_BOOL(start_desktop_file(argv[ca]));
 
 	/* make arguments and exec program */

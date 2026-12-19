@@ -21,6 +21,7 @@
  */
  
 #ifdef HAVE_CONFIG_H
+#include <unistd.h>
 #include <config.h>
 #endif
 
@@ -45,7 +46,7 @@
 
 #include <edelib/SdbusFltk.h>
 #include <edelib/IconLoader.h>
-#include <edelib/Missing.h>
+#include <edelib/Util.h>
 
 #include "NotifyWindow.h"
 
@@ -340,7 +341,7 @@ int main(int argc, char **argv) {
 			return 1;
 		}
 
-		edelib_daemon(0, 0);
+		daemon(0, 0);
 	}
 
 	std::unique_ptr<sdbus::IConnection> dbus;

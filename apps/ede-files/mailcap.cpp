@@ -15,14 +15,12 @@
 // [2] RFC 1524
 // http://www.faqs.org/rfcs/rfc1524.html
 
+#include <unistd.h>
 #include "mailcap.h"
 
 #include <string>
 #include <list>
 #include <edelib/Util.h>
-#include <edelib/Directory.h>
-#include <edelib/File.h>
-#include <edelib/FileTest.h>
 #include <edelib/StrUtil.h>
 
 #include <cstdio>
@@ -112,12 +110,12 @@ void read_files()
 	// RFC compliant list of mailcap locations
 	stringtok(locations, std::string(MAILCAPS), ":");
 	// Add ~/.mailcap
-	locations.push_front(dir_home() + E_DIR_SEPARATOR_STR ".mailcap");
+	locations.push_front(dir_home() + "/" ".mailcap");
 	// Add EDE specific configuration
 	if (user_config_dir() != "")
 		locations.push_front(user_config_dir() +
-				     E_DIR_SEPARATOR_STR "ede"
-				     E_DIR_SEPARATOR_STR "mailcap");
+				     "/" "ede"
+				     "/" "mailcap");
 
 	// Test all these locations
 	const char *mailcap = NULL;
@@ -126,7 +124,7 @@ void read_files()
 		    locations.end();
 
 		for (; it != it_end; ++it) {
-			if (file_test((*it).c_str(), edelib::FILE_TEST_EXISTS)) {
+			if (access((*it).c_str(), F_OK) == 0) {
 				mailcap = (*it).c_str();
 				break;
 			}
@@ -142,7 +140,7 @@ void read_files()
 			" --- Missing mailcap. Creating a new mailcap\n");
 		using namespace std;
 		string tmpvar =
-		    (string) dir_home().c_str() + E_DIR_SEPARATOR_STR +
+		    (string) dir_home().c_str() + "/" +
 		    ".mailcap";
 		ofstream tmpfile;
 		tmpfile.open(tmpvar.c_str());
@@ -336,7 +334,7 @@ void mailcap_add_type(const char *type, const char *opener)
 	// Write mime_db contents to file
 	std::string ede_mailcap =
 	    user_config_dir() +
-	    E_DIR_SEPARATOR_STR "ede" E_DIR_SEPARATOR_STR "mailcap";
+	    "/" "ede" "/" "mailcap";
 	FILE *fp = fopen(ede_mailcap.c_str(), "w");
 
 	it = mime_db.begin();

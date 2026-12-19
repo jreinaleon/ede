@@ -32,7 +32,7 @@
 #include <math.h>
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
-#include <edelib/Missing.h>
+#include <edelib/Util.h>
 
 #define UPDATE_INTERVAL 2.0f
 #define STR_CMP(first, second, n) (strncmp(first, second, n) == 0)
