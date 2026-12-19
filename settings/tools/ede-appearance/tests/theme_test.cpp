@@ -29,12 +29,32 @@ int main(int argc, char **argv) {
 
 	if(argc > 1) {
 		std::vector<Theme> v = theme_find({"/nonexistent", argv[1]});
-		CHECK(v.size() == 2);
-		if(v.size() == 2) {
-			CHECK(v[0].name == "Default Dark" && v[1].name == "Default Light");
-			CHECK(v[1].get("Theme/Scheme") == "gtk+");
-			CHECK(theme_parse_color(v[0].get("Frame/ActiveBackground"), r, g, b));
+		CHECK(v.size() >= 2);
+
+		bool light = false, dark = false;
+		static const char *colors[] = {"Colors/Background", "Colors/TextBackground", "Colors/Text",
+		                               "Frame/ActiveBackground", "Frame/ActiveText",
+		                               "Frame/InactiveBackground", "Frame/InactiveText"};
+		static const char *schemes[] = {"none", "base", "plastic", "gtk+", "gleam", "oxy"};
+
+		for(const Theme &t : v) {
+			if(t.id == "default-light") light = true;
+			if(t.id == "default-dark") dark = true;
+
+			// every theme of ede-data: a name, a known style and all its colours well written
+			CHECK(!t.get("Theme/Name").empty());
+			bool known = false;
+			for(const char *sc : schemes) known = known || t.get("Theme/Scheme") == sc;
+			if(!known) printf("  %s: unknown style '%s'\n", t.id.c_str(), t.get("Theme/Scheme").c_str());
+			CHECK(known);
+
+			for(const char *k : colors) {
+				bool ok = theme_parse_color(t.get(k), r, g, b);
+				if(!ok) printf("  %s: bad colour %s='%s'\n", t.id.c_str(), k, t.get(k).c_str());
+				CHECK(ok);
+			}
 		}
+		CHECK(light && dark);
 	}
 
 	printf(failures ? "theme_test: %d failure(s)\n" : "theme_test: OK\n", failures);

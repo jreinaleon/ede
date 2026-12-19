@@ -27,6 +27,22 @@ INI file, `#` starts a comment, every key is optional.
 The wallpaper is not part of a theme by default: it is the user's own choice
 (`ede-desktop-conf`). A later `Wallpaper` key may be offered as an option.
 
+## Themes installed
+
+| Theme | Colours from | Licence of the palette |
+|---|---|---|
+| `default-light`, `default-dark` | the EDE defaults (`dark` is a plain dark grey chosen for EDE) | EDE |
+| `nord` | Nord, https://github.com/nordtheme/nord | MIT |
+| `dracula` | Dracula, https://github.com/dracula/dracula-theme | MIT |
+| `solarized-light`, `solarized-dark` | Solarized, https://github.com/altercation/solarized | MIT |
+| `gruvbox-light`, `gruvbox-dark` | Gruvbox, https://github.com/morhetz/gruvbox | not confirmed: its source file states none |
+| `catppuccin-latte`, `catppuccin-mocha` | Catppuccin, https://github.com/catppuccin/palette | MIT |
+
+Only the colour values come from those palettes; a theme does not copy any of their files.
+Where the palette's own pair was too faint for a title bar, another colour of the same
+palette (or white) was used, so that the title text has a contrast of at least 4.5 (3 when
+inactive). The new themes do not set an icon theme, so they leave the current one.
+
 ## Not here
 
 - Icon themes: `../icon-themes/`.
