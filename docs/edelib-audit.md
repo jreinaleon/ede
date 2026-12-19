@@ -142,7 +142,7 @@ Question from Jose (2026-12-19): what in edelib can be replaced by external libr
 
 | edelib (lines) | Candidate | Licence | What is known | Verdict |
 |---|---|---|---|---|
-| `Edbus*` (about 2000) | sdbus-c++ | LGPL-2.1 with an exception for header macros, templates and inline code | C++17, needs libsystemd (already a dependency), packaged in Debian | **Only clear replacement.** The API changes in the 5 files that use `Edbus`. Event-loop integration is **not verified** (see pending 8). |
+| `Edbus*` (about 2000) | sdbus-c++ | LGPL-2.1 with an exception for header macros, templates and inline code | C++17, needs libsystemd (already a dependency), packaged in Debian | **Only clear replacement.** The API changes in the 5 files that use `Edbus`. Its documentation describes driving it from an external poll loop (`IConnection::getEventLoopPollData()` before each poll, then `processPendingEvent()` after each wake-up; two fds and a timeout), so no own thread is needed. Verified in the documentation only, not tried with FLTK (`Fl::add_fd`, `Fl::add_timeout`); see pending 8. |
 | `DirWatch` (about 340) | efsw | MIT | inotify on Linux, no dependencies | Not worth it: edelib's own inotify code is 206 lines; whether efsw starts its own thread is not confirmed. |
 | `DesktopFile` (414) | xdg-utils-cxx 1.0.1 | MIT | stdlib only, Desktop Entry 1.2 "mostly complete", Base Dir 0.7 draft, in Debian sid; 9 stars, 127 KB | Not now: not confirmed that it writes `.desktop` files, and `DesktopFile` does (10 files use it). |
 | `IconTheme`, `IconLoader` (about 830) | XDGKit 1.0.0 | LGPL-2.1 | icon lookup by spec v0.13, returns paths and sizes, does not load images; 4 stars, 7 open issues, activity unknown | Not now: covers only the lookup half. |
@@ -164,5 +164,5 @@ Not searched: `Config`, `Resource`, `Run`, `SingleInstance`, `File`.
 | 5 | Check the FLTK 1.4 and C++23 equivalents of part 2 against the patched FLTK headers, and grep the uses of `Missing.h` and `Functional.h` | I |
 | 6 | Decide which classes of part 2, groups 1 and 2, are replaced and removed (Jose) | D |
 | 7 | Decide on `test/perf/`, `run-all.sh`, `abicheck.sh` (unwired) and audit `LabwcSession` and its test | D |
-| 8 | Verify that sdbus-c++ can be driven from the FLTK event loop (poll data and pending-event processing without its own thread) before deciding on `Edbus*` | I |
+| 8 | Documentation confirms sdbus-c++ can be driven from an external poll loop; still to try it with FLTK (two fds, a timeout re-read before each poll, `eventFd` for calls from other threads) in a small test before deciding on `Edbus*` | I |
 | 9 | Decide on `Edbus*` to sdbus-c++ (Jose), after pending 8 | D |
