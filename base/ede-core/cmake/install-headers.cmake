@@ -7,8 +7,7 @@ set(_hdr_core
 
 set(_hdr_gui
   DirWatch.h Ede.h ExpandableGroup.h FontCache.h FontChooser.h
-  ForeignCallback.h IconChooser.h IconLoader.h MenuBar.h MenuBase.h MenuButton.h
-  MenuItem.h MenuTooltip.h MessageBox.h SingleInstance.h
+  ForeignCallback.h IconChooser.h IconLoader.h MessageBox.h SingleInstance.h
   Window.h WindowUtils.h)
 
 set(_hdr_dbus
