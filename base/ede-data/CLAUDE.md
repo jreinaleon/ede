@@ -1,6 +1,6 @@
 # ede-data
 
-Common data: icon themes edeneu and edeneu-svg, wallpapers, MIME types and ede-settings.conf (default appearance).
+Common data: icon themes edeneu and edeneu-svg, wallpapers, MIME types, themes and ede-settings.conf (default appearance).
 
 Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
 The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
@@ -24,6 +24,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 - Default wallpaper raindrops-1600x1200.jpg (used by ede-desktop).
 - Default icon theme: Papirus (from the system); edeneu as a fallback.
+- Themes (`themes/`, 2026-12-19): a folder with a `theme.conf` that sets style, colours, icon theme and window-frame colours in one step; format in `themes/README.md`. Installed in `share/ede/themes/`. Two themes (light, dark). The wallpaper is not part of a theme. `ede-appearance` does not read them yet.
 
 ## Rules
 
