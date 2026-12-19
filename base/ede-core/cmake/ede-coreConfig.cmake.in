@@ -1,0 +1,28 @@
+# ede-core: edelib and the common rules of the EDE component repositories.
+#
+#   find_package(ede-core REQUIRED)
+#
+# gives the targets ede::edelib, ede::edelib_gui, ede::edelib_dbus (if edelib was built
+# with sd-bus), ede::fltk and ede::fltk_bare, the EDE_*_DIR install directories and the
+# functions of EdeCore.cmake (ede_program, ede_translation_strings, ede_manual,
+# ede_wayland_protocol, ede_require_layer_shell).
+
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(PkgConfig)
+pkg_check_modules(EDE_CORE_PUGIXML REQUIRED IMPORTED_TARGET pugixml)
+
+include("${CMAKE_CURRENT_LIST_DIR}/ede-core-targets.cmake")
+set(EDE_CORE_PREFIX "${PACKAGE_PREFIX_DIR}")
+set(EDE_CORE_VERSION "@PROJECT_VERSION@")
+set(EDE_CORE_HAVE_DBUS "@HAVE_DBUS@")
+
+include("${CMAKE_CURRENT_LIST_DIR}/EdeCore.cmake")
+
+set_property(TARGET ede::edelib APPEND PROPERTY INTERFACE_LINK_LIBRARIES PkgConfig::EDE_CORE_PUGIXML)
+if(TARGET ede::edelib_gui)
+  set_property(TARGET ede::edelib_gui APPEND PROPERTY INTERFACE_LINK_LIBRARIES ede::fltk)
+endif()
+
+check_required_components(ede-core)

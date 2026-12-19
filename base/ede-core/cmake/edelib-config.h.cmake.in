@@ -1,0 +1,11 @@
+/* generated file; please modify CMakeLists.txt */
+#ifndef __EDELIB_EDELIB_CONFIG_H__
+#define __EDELIB_EDELIB_CONFIG_H__
+
+#cmakedefine EDELIB_HAVE_ISO_VARARGS 1
+#cmakedefine EDELIB_HAVE_GNUC_VARARGS 1
+#cmakedefine EDELIB_HAVE_DBUS 1
+#define EDELIB_INSTALL_PREFIX "@CMAKE_INSTALL_PREFIX@"
+#cmakedefine EDELIB_HAVE_RTTI 1
+
+#endif

@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Jose Reina Leon
+# SPDX-License-Identifier: LGPL-2.0-or-later
+#
+# Which versions of ede-core satisfy a find_package(ede-core <version>).
+#
+# WHY: while the series is a development one (odd minor) the components of EDE ask for no
+# minimum version of ede-core: they are built together from main, and a number written in a
+# find_package would only go out of date. From a release series (even minor) on, a component
+# is compatible with the same major version and with a version that is not older than the
+# one it asks for.
+
+set(PACKAGE_VERSION "@PROJECT_VERSION@")
+
+if("@EDE_SERIES_IS_DEVELOPMENT@" STREQUAL "1")
+  set(PACKAGE_VERSION_COMPATIBLE TRUE)
+else()
+  if(PACKAGE_FIND_VERSION_MAJOR STREQUAL "@PROJECT_VERSION_MAJOR@" AND PACKAGE_VERSION VERSION_GREATER_EQUAL PACKAGE_FIND_VERSION)
+    set(PACKAGE_VERSION_COMPATIBLE TRUE)
+  else()
+    set(PACKAGE_VERSION_COMPATIBLE FALSE)
+  endif()
+endif()
+
+if(PACKAGE_FIND_VERSION STREQUAL PACKAGE_VERSION)
+  set(PACKAGE_VERSION_EXACT TRUE)
+endif()

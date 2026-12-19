@@ -1,0 +1,5 @@
+/* Generated from data/schema.sql by CMake: do not edit. */
+#ifndef EDELIB_DB_SCHEMA_H
+#define EDELIB_DB_SCHEMA_H
+static const char EDELIB_DB_SCHEMA_SQL[] = R"EDESQL(@EDE_DB_SCHEMA@)EDESQL";
+#endif

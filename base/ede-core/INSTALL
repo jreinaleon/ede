@@ -1,0 +1,60 @@
+edelib installation
+===================
+
+Requirements
+------------
+
+To build the library you will need the following tools and libraries:
+ * C++ compiler with C++23 support (tested with GCC 13)
+ * CMake
+ * pkg-config
+ * FLTK 1.4.x (including FLTK prerequisites)
+ * PCRE2 and pugixml
+ * libsystemd (sd-bus), for the D-Bus library (edelib-dbus)
+ * Doxygen (optional, for building the API documentation)
+
+FLTK library can be obtained from http://www.fltk.org.
+
+Building and installing
+-----------------------
+
+To build edelib, do:
+
+ 1. Configure the build in a separate directory. The default build type is Release:
+
+      cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/usr/local
+
+ 2. Compile the code:
+
+      cmake --build build -j$(nproc)
+
+ 3. Optionally, run the tests (they are built unless EDELIB_BUILD_TESTS is OFF):
+
+      ctest --test-dir build --output-on-failure
+
+    To check memory errors, leaks and undefined behaviour as the continuous integration does,
+    configure a separate build with sanitizers and run the tests there:
+
+      cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug \
+        -DCMAKE_C_FLAGS="-fsanitize=address,undefined" \
+        -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined" \
+        -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+      cmake --build build-asan && ctest --test-dir build-asan --output-on-failure
+
+ 4. Install the library and the needed files:
+
+      cmake --install build
+
+If you install edelib outside the default paths, set PKG_CONFIG_PATH to the directory with the
+installed .pc files when building other programs with pkg-config, or pass EDELIB_PATH when building
+EDE (see the README in the EDE sources).
+
+Build options
+-------------
+
+Options are given to the first cmake command as -DNAME=VALUE:
+
+ * EDELIB_ENABLE_RTTI (default ON): define EDELIB_HAVE_RTTI.
+ * EDELIB_BUILD_TESTS (default ON): build the tests.
+ * EDELIB_BUILD_EXAMPLES (default ON): build the example programs; they are never installed.
+ * CMAKE_BUILD_TYPE (default Release): type of build.
