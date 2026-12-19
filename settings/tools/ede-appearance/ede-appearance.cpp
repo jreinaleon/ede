@@ -248,7 +248,7 @@ static FrameColor frame_colors[] = {
 	{"decoration.inactive_fg", N_("Inactive title text"), 0, 0, 0, 0},
 };
 static const int NFRAME_COLORS = sizeof(frame_colors) / sizeof(frame_colors[0]);
-static Fl_Spinner *title_height;
+static Fl_Spinner *title_height, *cursor_size;
 
 static void show_frame_color(FrameColor &c) {
 	c.button->color(fl_rgb_color(c.r, c.g, c.b));
@@ -284,6 +284,7 @@ static bool save_frame_settings(void) {
 		ok = compositor_setting_set(frame_colors[i].key, hex) && ok;
 	}
 	ok = compositor_setting_set("decoration.title_height", std::to_string((int)title_height->value())) && ok;
+	ok = compositor_setting_set("cursor.size", std::to_string((int)cursor_size->value())) && ok;
 	return ok;
 }
 
@@ -343,6 +344,16 @@ static const char *theme_frame_keys[] = { "Frame/ActiveBackground", "Frame/Activ
  * Choosing a theme only fills the controls (what the theme does not say is left as it is);
  * nothing is saved until Apply or OK.
  */
+/* a whole number of a theme into a spinner, if it is written well and inside the range of the spinner */
+static void theme_number(const Theme &t, const char *key, Fl_Spinner *sp) {
+	const std::string &v = t.get(key);
+	if(!sp || v.empty()) return;
+
+	char *end = nullptr;
+	long n = strtol(v.c_str(), &end, 10);
+	if(*end == '\0' && n >= sp->minimum() && n <= sp->maximum()) sp->value((double)n);
+}
+
 static void theme_cb(Fl_Widget *, void *) {
 	int i = theme_choice->value() - 1;   /* entry 0 is the current settings */
 	if(i < 0 || i >= (int)themes.size()) return;
@@ -350,6 +361,8 @@ static void theme_cb(Fl_Widget *, void *) {
 
 	if(!t.get("Theme/Scheme").empty())
 		scheme_choice->value(scheme_index(t.get("Theme/Scheme").c_str()));
+
+	theme_number(t, "Theme/FontSize", font_size);
 
 	const std::string &ic = t.get("Theme/IconTheme");
 	for(size_t k = 0; k < icon_themes.size() && !ic.empty(); k++)
@@ -364,6 +377,8 @@ static void theme_cb(Fl_Widget *, void *) {
 	}
 
 	if(title_height) {
+		theme_number(t, "Frame/TitleHeight", title_height);
+		theme_number(t, "Cursor/Size", cursor_size);
 		for(int k = 0; k < NFRAME_COLORS; k++) {
 			uchar r, g, b;
 			if(theme_parse_color(t.get(theme_frame_keys[k]), r, g, b)) {
@@ -395,7 +410,7 @@ int main(int argc, char **argv) {
 	themes = theme_find(theme_dirs());
 
 	bool frames = compositor_session();
-	int extra = frames ? 135 : 0;
+	int extra = frames ? 165 : 0;
 	if(frames) load_frame_colors();
 
 	win = new AppWindow(360, 300 + TOP + extra, _("Appearance"));
@@ -449,7 +464,7 @@ int main(int argc, char **argv) {
 		wg->end();
 
 		if(frames) {
-			Fl_Group *fg = new Fl_Group(10, 280 + TOP, 340, 115, _("Window frames"));
+			Fl_Group *fg = new Fl_Group(10, 280 + TOP, 340, 145, _("Window frames"));
 			fg->box(FL_ENGRAVED_BOX);
 			fg->align(FL_ALIGN_TOP_LEFT);
 			fg->begin();
@@ -466,6 +481,10 @@ int main(int argc, char **argv) {
 				title_height = new Fl_Spinner(260, 355 + TOP, 60, 25, _("Title bar height (pixels):"));
 				title_height->range(16, 64);
 				title_height->value(atoi(compositor_setting("decoration.title_height", "24").c_str()));
+
+				cursor_size = new Fl_Spinner(260, 385 + TOP, 60, 25, _("Cursor size (pixels):"));
+				cursor_size->range(8, 128);
+				cursor_size->value(atoi(compositor_setting("cursor.size", "24").c_str()));
 			fg->end();
 		}
 
