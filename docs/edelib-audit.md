@@ -1,0 +1,79 @@
+# edelib audit: which public functions are used
+
+Question from Jose (2026-12-19): how many functions does edelib have, and how many does nothing use? This document is the result. It is a **static estimate by name**, not a proof; read the limits first.
+
+## Method
+
+1. Exported symbols (`nm -DC --defined-only`) of `libedelib`, `libedelib_gui` and `libedelib_dbus` 2.99.0, built from `main`. Overloads are merged: one entry per `Class::name`. Templates and `__`-names are skipped. That gives 372 functions and methods, plus 64 constructors, destructors and operators judged by use of their class.
+2. For each one, a search for the whole word `name` in files that also mention the class name (comments removed), in four groups of files:
+   - **used**: any source of the other EDE components (apps, panel, desktop, session, settings, games, applets, tools). `original/` is not counted.
+   - **internal**: only other files of edelib itself (`base/ede-core/src`, `edelib/`), not the class's own files.
+   - **own class only**: only the class's own `.cpp` and header call it (it is a helper of that class).
+   - **examples/tests only**: only `base/ede-core/{examples,test,tools}`.
+   - **unused**: found nowhere but its declaration and definition.
+
+## Totals (372 functions and methods)
+
+| Library | used by EDE | only inside edelib | own class only | examples/tests only | unused |
+|---|---|---|---|---|---|
+| libedelib | 110 | 57 | 5 | 14 | 12 |
+| libedelib_gui | 52 | 17 | 14 | 0 | 10 |
+| libedelib_dbus | 51 | 10 | 4 | 8 | 8 |
+| **Total** | **213** | **84** | **23** | **22** | **30** |
+
+So 213 (57%) are called by some EDE program. 84 more are needed by edelib itself. The ones that could go are the 30 unused ones and, with a decision, the 22 used only by examples and tests: **52 functions, 14%**.
+
+## Limits of the estimate
+
+- It matches names, not types. A common name (`size`, `get`) can look used because of another class; so **used is an upper bound** and **unused is reliable**.
+- Virtual functions and callbacks that FLTK or D-Bus call by themselves can look unused; each unused entry below was checked by name only.
+- A program that is not in this repository (a third-party applet, a user's script) could call something listed as unused. The `ede-panel` applet SDK is public.
+- The libraries are from `main`: after `claude/menu-fltk14-migration` is merged, the menu classes of `libedelib_gui` are gone and the numbers change.
+- Not counted: the 64 constructors, destructors and operators. Of those, 10 belong to classes nobody uses (see below).
+
+## Unused (30) and candidates to remove
+
+Nothing in EDE calls these. **Nothing has been removed**; every line is a proposal for Jose to decide.
+
+| Library | Class | Unused functions |
+|---|---|---|
+| libedelib | `DesktopFile` | `mime_type`, `set_generic_name`, `set_mime_type`, `set_no_display`, `set_try_exec`, `set_type`, `set_url` |
+| libedelib | `File` | `eof` |
+| libedelib | `IconTheme` | `example_icon`, `stylized_theme_name`, `theme_name` |
+| libedelib | `MimeType` | `subclass_of` |
+| libedelib_dbus | `EdbusConnection` | `add_method_match`, `unregister_object` |
+| libedelib_dbus | `EdbusMessage` | `clear_all`, `is_error_reply`, `is_method_call`, `is_signal` |
+| libedelib_gui | `DirWatch` | `instance` |
+| libedelib_gui | `IconLoader` | `clear_items`, `get_builtin_xpm_icon`, `get_fallback_icon`, `instance`, `repoll_icons`, `set_fallback_icon` |
+| libedelib_gui | `MessageBox` | `clear_themed_icons`, `focus_button` |
+| libedelib_gui | `Window` | `flush` |
+
+## Used only by examples and tests (22)
+
+| Library | Class | Functions |
+|---|---|---|
+| libedelib | `Config` | `exist`, `num_sections` |
+| libedelib | `Db` | `exec_script`, `is_open`, `unset` |
+| libedelib | `DesktopFile` | `set_not_show_in`, `set_only_show_in`, `try_exec`, `url` |
+| libedelib | `File` | `getch`, `putch`, `readline` |
+| libedelib | `Regex` | `split` |
+| libedelib | `Resource` | `get_allocated` |
+| libedelib_dbus | `EdbusConnection` | `setup_listener` |
+| libedelib_dbus | `EdbusDict` | `key_type`, `remove`, `value_type_is_container` |
+| libedelib_dbus | `EdbusList` | `remove`, `remove_all`, `value_type_is_container` |
+| libedelib_dbus | `EdbusMessage` | `signature` |
+
+## Classes nobody uses from outside
+
+- `IconChooser` and `IconBox` (`libedelib_gui`): not used by any program. Only the examples of edelib use them.
+- `ApplicationBootstrap` (`libedelib_gui`): no use outside edelib.
+- `TimeZone` and `ConfigSection` (`libedelib`): used only inside edelib (the time zone data and the configuration reader).
+
+## Pending
+
+| # | Item | Kind |
+|---|---|---|
+| 1 | Decide which unused functions and classes are removed (Jose); remove them in one commit per class with the tests | D |
+| 2 | Decide on the 22 used only by examples and tests: keep as API or remove with their examples | D |
+| 3 | Repeat the audit with a symbol-level check (build every component and read the undefined symbols of each binary), which removes the name-match limit | I |
+| 4 | Repeat after `claude/menu-fltk14-migration` is merged | I |
