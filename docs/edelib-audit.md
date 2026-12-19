@@ -166,3 +166,4 @@ Not searched: `Config`, `Resource`, `Run`, `SingleInstance`, `File`.
 | 7 | Decide on `test/perf/`, `run-all.sh`, `abicheck.sh` (unwired) and audit `LabwcSession` and its test | D |
 | 8 | Documentation confirms sdbus-c++ can be driven from an external poll loop; still to try it with FLTK (two fds, a timeout re-read before each poll, `eventFd` for calls from other threads) in a small test before deciding on `Edbus*` | I |
 | 9 | Decide on `Edbus*` to sdbus-c++ (Jose), after pending 8 | D |
+| 10 | Review `docs/edelib-usage.md` (who uses each function that stays, per component) and decide on the functions with no user outside edelib | D |
