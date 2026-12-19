@@ -1,0 +1,75 @@
+From fefc671d78d7432d284cd37bb567e4674f9c4915 Mon Sep 17 00:00:00 2001
+From: Jose Reina Leon <jreinaleon@gmail.com>
+Date: Thu, 17 Dec 2026 07:41:35 +0100
+Subject: [PATCH] Wayland: keep the windows of a screen that is removed
+
+When a wl_output global was removed, every window that was on it was
+deleted, so an application quit as soon as the compositor removed its only
+output. EDE's compositor removes its outputs while the user is on another
+console (DRM paused), so after a console switch the applications were gone.
+The windows now stay mapped and only forget the screen in their list; they
+enter it again when it comes back. output_scale() no longer reads the first
+screen of a window that has none.
+
+FLTK master stopped deleting the windows in commit 6b9fb46b ("Wayland:
+improve support of addition/removal of displays while FLTK runs", ManoloFLTK,
+2025-03-16); this applies the same idea to 1.4.3. That commit alone is not
+enough with a compositor that sends no wl_surface.leave before it removes the
+output (wlroots): the removed output is freed while the windows still list it,
+and wld_scale() reads it when the output comes back (AddressSanitizer:
+heap-use-after-free, on master and on 1.4.3 with only that hunk). So the screen
+is also removed from every window's list before it is freed. Checked with
+AddressSanitizer: five removals and returns of the only output, no report, the
+window stays and is redrawn.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .../Wayland/Fl_Wayland_Screen_Driver.cxx      | 20 ++++++++++++-------
+ 1 file changed, 13 insertions(+), 7 deletions(-)
+
+diff --git a/src/drivers/Wayland/Fl_Wayland_Screen_Driver.cxx b/src/drivers/Wayland/Fl_Wayland_Screen_Driver.cxx
+index 3fc7f37..5b1a94c 100644
+--- a/src/drivers/Wayland/Fl_Wayland_Screen_Driver.cxx
++++ b/src/drivers/Wayland/Fl_Wayland_Screen_Driver.cxx
+@@ -1172,7 +1172,11 @@ static void output_scale(void *data, struct wl_output *wl_output, int32_t factor
+   while (win) {
+     struct wld_window *xid = fl_wl_xid(win);
+     struct Fl_Wayland_Window_Driver::surface_output *s_output;
+-    // get 1st screen where window appears
++    // get 1st screen where window appears (none while its screen is away)
++    if (wl_list_empty(&xid->outputs)) {
++      win = Fl::next_window(win);
++      continue;
++    }
+     s_output = wl_container_of(xid->outputs.next, s_output, link);
+     if (xid->custom_cursor && output == s_output->output) {
+       Fl_Wayland_Window_Driver *driver = Fl_Wayland_Window_Driver::driver(win);
+@@ -1344,17 +1348,19 @@ static void registry_handle_global_remove(void *data, struct wl_registry *regist
+   Fl_Wayland_Screen_Driver *scr_driver = (Fl_Wayland_Screen_Driver*)Fl::screen_driver();
+   wl_list_for_each_safe(output, tmp, &(scr_driver->outputs), link) { // all screens
+     if (output->id == name) { // the screen being removed
+-      again:
++      // A window that was on this screen is not deleted: the screen can come back (the
++      // compositor removes its outputs while the user is on another console) and the
++      // window stays mapped, waiting for it. Only forget the screen in the window's list.
+       Fl_X *xp = Fl_X::first;
+       while (xp) { // all mapped windows
+         struct wld_window *win = (struct wld_window*)xp->xid;
+-        struct Fl_Wayland_Window_Driver::surface_output *s_output;
+-        wl_list_for_each(s_output, &win->outputs, link) {
++        struct Fl_Wayland_Window_Driver::surface_output *s_output, *s_tmp;
++        wl_list_for_each_safe(s_output, s_tmp, &win->outputs, link) {
+           if (output == s_output->output) {
+-            delete win->fl_win;
+-            goto again;
++            wl_list_remove(&s_output->link);
++            free(s_output);
+           }
+-      }
++        }
+         xp = xp->next;
+       }
+       wl_list_remove(&output->link);
+-- 
+2.55.0
+
