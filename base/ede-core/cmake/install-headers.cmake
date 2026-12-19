@@ -10,9 +10,7 @@ set(_hdr_gui
   ForeignCallback.h IconChooser.h IconLoader.h MessageBox.h SingleInstance.h
   Window.h WindowUtils.h)
 
-set(_hdr_dbus
-  EdbusConnection.h EdbusContainer.h EdbusData.h EdbusDict.h EdbusError.h
-  EdbusList.h EdbusMessage.h EdbusObjectPath.h)
+set(_hdr_dbus SdbusFltk.h)
 
 list(TRANSFORM _hdr_core PREPEND "${PROJECT_SOURCE_DIR}/edelib/")
 list(TRANSFORM _hdr_gui PREPEND "${PROJECT_SOURCE_DIR}/edelib/")

@@ -31,16 +31,19 @@
 #include <edelib/Ede.h>
 #include <edelib/Debug.h>
 
-#ifdef EDELIB_HAVE_DBUS
 #include <FL/Fl.H>
 #include <FL/platform.H>
 #include <FL/Fl_Shared_Image.H>
 
-#include <edelib/EdbusConnection.h>
-#include <edelib/EdbusMessage.h>
-#include <edelib/EdbusData.h>
-#include <edelib/EdbusList.h>
-#include <edelib/EdbusDict.h>
+#include <map>
+#include <memory>
+#include <string>
+#include <tuple>
+#include <vector>
+
+#include <sdbus-c++/sdbus-c++.h>
+
+#include <edelib/SdbusFltk.h>
 #include <edelib/IconLoader.h>
 #include <edelib/Missing.h>
 
@@ -53,6 +56,7 @@
 #define EDE_NOTIFY_DAEMON_SPEC_VERSION "1.2"
 
 #define NOTIFICATIONS_DBUS_PATH         "/org/freedesktop/Notifications"
+#define NOTIFICATIONS_DBUS_INTERFACE    "org.freedesktop.Notifications"
 #define NOTIFICATIONS_DBUS_SERVICE_NAME "org.freedesktop.Notifications"
 
 /* types of urgency levels */
@@ -66,17 +70,10 @@
 /* space between shown windows (on both side) */
 #define WINDOWS_PADDING 10
 
-#define IS_MEMBER(m, s1) (strcmp((m->member()), (s1)) == 0)
-
-EDELIB_NS_USING(EdbusConnection)
-EDELIB_NS_USING(EdbusMessage)
-EDELIB_NS_USING(EdbusData)
-EDELIB_NS_USING(EdbusList)
-EDELIB_NS_USING(EdbusDict)
-EDELIB_NS_USING(EdbusVariant)
 EDELIB_NS_USING(IconLoader)
-EDELIB_NS_USING(EDBUS_SESSION)
-EDELIB_NS_USING(EDBUS_TYPE_INVALID)
+
+/* the 'hints' of Notify: a{sv} */
+typedef std::map<std::string, sdbus::Variant> Hints;
 
 static bool server_running;
 
@@ -87,18 +84,20 @@ static bool server_running;
 static const char *server_caps[] = {"body", "icon-static", 0}; /* "actions" is not implemented */
 
 /* used to emit NotificationClosed when a window closes */
-static EdbusConnection *signal_conn;
+static sdbus::IObject *signal_object;
 
 /* increased every time new notification window is shown; must be less than UINT_MAX */
 static unsigned int notify_id;
 
 static void notification_closed(unsigned int id, int reason) {
-	E_RETURN_IF_FAIL(signal_conn != NULL);
+	E_RETURN_IF_FAIL(signal_object != NULL);
 
-	EdbusMessage sig;
-	sig.create_signal(NOTIFICATIONS_DBUS_PATH, NOTIFICATIONS_DBUS_SERVICE_NAME, "NotificationClosed");
-	sig << EdbusData::from_uint32(id) << EdbusData::from_uint32((unsigned int)reason);
-	signal_conn->send(sig);
+	try {
+		signal_object->emitSignal("NotificationClosed").onInterface(NOTIFICATIONS_DBUS_INTERFACE)
+			.withArguments((uint32_t)id, (uint32_t)reason);
+	} catch(const sdbus::Error &e) {
+		E_WARNING(E_STRLOC ": Unable to send NotificationClosed: %s\n", e.getMessage().c_str());
+	}
 }
 
 static NotifyWindow *find_window(unsigned int id) {
@@ -116,34 +115,32 @@ static bool empty_str(const char *s) {
 	return false;
 }
 
-static byte_t get_urgency_level(EdbusDict &hints) {
-	EdbusData ret = hints.find(EdbusData::from_string("urgency"));
+static uint8_t get_urgency_level(const Hints &hints) {
+	Hints::const_iterator it = hints.find("urgency");
 	/* default */
-	E_RETURN_VAL_IF_FAIL(ret.type() != EDBUS_TYPE_INVALID, URGENCY_NORMAL);
+	if(it == hints.end())
+		return URGENCY_NORMAL;
 
-	/* FIXME: spec said this is byte by I'm getting variant here ??? */
-	E_RETURN_VAL_IF_FAIL(ret.is_variant(), URGENCY_NORMAL);
-
-	EdbusVariant v = ret.to_variant();
 	/* must be byte */
-	E_RETURN_VAL_IF_FAIL(v.value.is_byte(), URGENCY_NORMAL);
-	return v.value.to_byte();
+	E_RETURN_VAL_IF_FAIL(it->second.containsValueOfType<uint8_t>(), URGENCY_NORMAL);
+	return it->second.get<uint8_t>();
 }
 
-static bool get_int_coordinate(const char *n, EdbusDict &hints, int &c) {
-	EdbusData ret = hints.find(EdbusData::from_string(n));
+static bool get_int_coordinate(const char *n, const Hints &hints, int &c) {
+	Hints::const_iterator it = hints.find(n);
 
 	/* it is fine to be not present */
-	if(ret.type() == EDBUS_TYPE_INVALID)
+	if(it == hints.end())
 		return false;
 
-	/* coordinates are 'int'; but which fucking 'int'; int32, int16, int64 ??? */
-	if(ret.is_int32())
-		c = (int)ret.to_int32();
-	else if(ret.is_int16())
-		c = (int)ret.to_int16();
-	else if(ret.is_int64())
-		c = (int)ret.to_int64();
+	/* the specification says 'int' without a size: accept the usual ones */
+	const sdbus::Variant &v = it->second;
+	if(v.containsValueOfType<int32_t>())
+		c = (int)v.get<int32_t>();
+	else if(v.containsValueOfType<int16_t>())
+		c = (int)v.get<int16_t>();
+	else if(v.containsValueOfType<int64_t>())
+		c = (int)v.get<int64_t>();
 	else
 		return false;
 
@@ -156,9 +153,9 @@ static void show_window(unsigned int id,
 						const char *summary,
 						const char *body,
 						int expire_timeout,
-						EdbusDict &hints)
+						const Hints &hints)
 {
-	byte_t u = get_urgency_level(hints);
+	uint8_t u = get_urgency_level(hints);
 
 	NotifyWindow *win = new NotifyWindow();
 
@@ -227,51 +224,9 @@ static void show_window(unsigned int id,
 	win->show();
 }
 
-static int handle_notify(EdbusConnection *dbus, const EdbusMessage *m) {
-	if(m->size() != 8) {
-		E_WARNING(E_STRLOC ": Received malformed 'Notify'. Ignoring...\n");
-		return 0;
-	}
-
-	const char *app_name, *app_icon, *summary, *body;
-	app_name = app_icon = summary = body = NULL;
-	unsigned int replaces_id;
-	int expire_timeout;
-
-	EdbusMessage::const_iterator it = m->begin();
-	E_RETURN_VAL_IF_FAIL(it->is_string(), 0);
-
-	app_name = it->to_string();
-	++it;
-
-	E_RETURN_VAL_IF_FAIL(it->is_uint32(), 0);
-	replaces_id = it->to_uint32();
-	++it;
-
-	E_RETURN_VAL_IF_FAIL(it->is_string(), 0);
-	app_icon = it->to_string();
-	++it;
-
-	E_RETURN_VAL_IF_FAIL(it->is_string(), 0);
-	summary = it->to_string();
-	++it;
-
-	E_RETURN_VAL_IF_FAIL(it->is_string(), 0);
-	body = it->to_string();
-	++it;
-
-	E_RETURN_VAL_IF_FAIL(it->is_array(), 0);
-	EdbusList array = it->to_array();
-	++it;
-
-	E_RETURN_VAL_IF_FAIL(it->is_dict(), 0);
-	/* we are supporting only 'urgency' and x/y hints here */
-	EdbusDict hints = it->to_dict();
-	++it;
-
-	E_RETURN_VAL_IF_FAIL(it->is_int32(), 0);
-	expire_timeout = it->to_int32();
-
+static uint32_t handle_notify(const std::string &app_name, uint32_t replaces_id, const std::string &app_icon,
+							  const std::string &summary, const std::string &body,
+							  const std::vector<std::string> &, const Hints &hints, int32_t expire_timeout) {
 	unsigned int id;
 	NotifyWindow *old = replaces_id ? find_window(replaces_id) : NULL;
 
@@ -285,86 +240,53 @@ static int handle_notify(EdbusConnection *dbus, const EdbusMessage *m) {
 		id = notify_id;
 	}
 
-	show_window(id, app_name, app_icon, summary, body, expire_timeout, hints);
+	/* we are supporting only the 'urgency' and x/y hints */
+	show_window(id, app_name.c_str(), app_icon.c_str(), summary.c_str(), body.c_str(), expire_timeout, hints);
 
 	/* the client needs the id to replace or close the notification later */
-	EdbusMessage reply;
-	reply.create_reply(*m);
-	reply << EdbusData::from_uint32(id);
-	dbus->send(reply);
-
-	return 1;
+	return id;
 }
 
-static int notifications_dbus_method_cb(const EdbusMessage *m, void *d) {
-	EdbusConnection *dbus = (EdbusConnection*)d;
+static void close_notification(uint32_t id) {
+	NotifyWindow *win = find_window(id);
 
-	/* void org.freedesktop.Notifications.GetServerInformation (out STRING name, out STRING vendor, out STRING version) */
-	if(IS_MEMBER(m, "GetServerInformation")) {
-		EdbusMessage reply;
-		reply.create_reply(*m);
-		reply << EdbusData::from_string(EDE_NOTIFY_DAEMON_NAME)
-			  << EdbusData::from_string(EDE_NOTIFY_DAEMON_VENDOR)
-			  << EdbusData::from_string(EDE_NOTIFY_DAEMON_VERSION)
-			  << EdbusData::from_string(EDE_NOTIFY_DAEMON_SPEC_VERSION); /* without this notify-send will not work */
+	/* the spec asks for an error when the notification does not exist */
+	if(!win)
+		throw sdbus::Error(sdbus::Error::Name{"org.freedesktop.DBus.Error.Failed"}, "No such notification");
 
-		dbus->send(reply);
-		return 1;
-	}
+	win->close(NOTIFY_CLOSED_BY_CALL);
+}
 
-	/* STRING_ARRAY org.freedesktop.Notifications.GetCapabilities (void) */
-	if(IS_MEMBER(m, "GetCapabilities")) {
-		EdbusList array = EdbusList::create_array();
+/* the methods of org.freedesktop.Notifications; unknown ones get an error reply from sdbus-c++ itself */
+static void register_notifications(sdbus::IObject &object) {
+	using sdbus::registerMethod;
+
+	/* void GetServerInformation (out STRING name, out STRING vendor, out STRING version, out STRING spec_version) */
+	auto server_info = []() {
+		/* without the spec version notify-send will not work */
+		return std::make_tuple(std::string(EDE_NOTIFY_DAEMON_NAME), std::string(EDE_NOTIFY_DAEMON_VENDOR),
+							   std::string(EDE_NOTIFY_DAEMON_VERSION), std::string(EDE_NOTIFY_DAEMON_SPEC_VERSION));
+	};
+
+	/* STRING_ARRAY GetCapabilities (void) */
+	auto capabilities = []() {
+		std::vector<std::string> caps;
 		for(int i = 0; server_caps[i]; i++)
-			array << EdbusData::from_string(server_caps[i]);
+			caps.push_back(server_caps[i]);
+		return caps;
+	};
 
-		EdbusMessage reply;
-		reply.create_reply(*m);
-		reply << array;
-		dbus->send(reply);
-		return 1;
-	}
-
-	/* UINT32 org.freedesktop.Notifications.Notify (STRING app_name, UINT32 replaces_id, STRING app_icon, STRING summary, STRING body, ARRAY actions, DICT hints, INT32 expire_timeout) */
-	if(IS_MEMBER(m, "Notify"))
-		return handle_notify(dbus, m);
-
-	/* void org.freedesktop.Notifications.CloseNotification (UINT32 id) */
-	if(IS_MEMBER(m, "CloseNotification")) {
-		EdbusMessage reply;
-		EdbusMessage::const_iterator it = m->begin();
-		NotifyWindow *win = NULL;
-
-		if(m->size() == 1 && it->is_uint32())
-			win = find_window(it->to_uint32());
-
-		if(win) {
-			win->close(NOTIFY_CLOSED_BY_CALL);
-			reply.create_reply(*m);
-		} else {
-			/* the spec asks for an error when the notification does not exist */
-			reply.create_error_reply(*m, "No such notification");
-		}
-
-		dbus->send(reply);
-		return 1;
-	}
-
-	/* every method call needs a reply, or the caller waits until its timeout */
-	EdbusMessage reply;
-	reply.create_error_reply(*m, "Unknown method");
-	dbus->send(reply);
-	return 1;
+	object.addVTable(
+		registerMethod("GetServerInformation").implementedAs(server_info),
+		registerMethod("GetCapabilities").implementedAs(capabilities),
+		/* UINT32 Notify (STRING app_name, UINT32 replaces_id, STRING app_icon, STRING summary, STRING body, ARRAY actions, DICT hints, INT32 expire_timeout) */
+		registerMethod("Notify").implementedAs(handle_notify),
+		/* void CloseNotification (UINT32 id) */
+		registerMethod("CloseNotification").implementedAs(close_notification),
+		sdbus::registerSignal("NotificationClosed").withParameters<uint32_t, uint32_t>()
+	).forInterface(NOTIFICATIONS_DBUS_INTERFACE);
 }
 
-#endif /* EDELIB_HAVE_DBUS */
-
-#if 0
-static int notifications_dbus_signal_cb(const EdbusMessage *m, void *d) {
-	E_DEBUG("+=> %s\n", m->member());
-	return 1;
-}	
-#endif
 
 static void help(void) {
 	puts("Usage: ede-notify-daemon [OPTIONS]");
@@ -392,10 +314,8 @@ int main(int argc, char **argv) {
 		}
 	}
 
-#ifdef EDELIB_HAVE_DBUS
 	server_running  = false;
 	notify_id       = 0;
-	EdbusConnection dbus;
 
 	IconLoader::init();
 	fl_register_images();
@@ -407,46 +327,51 @@ int main(int argc, char **argv) {
 	 * shown in the terminal) and the real one is opened in the daemon.
 	 */
 	if(daemonize) {
-		EdbusConnection probe;
-		if(!probe.connect(EDBUS_SESSION)) {
+		try {
+			auto probe = sdbus::createSessionBusConnection();
+			try {
+				probe->requestName(sdbus::ServiceName{NOTIFICATIONS_DBUS_SERVICE_NAME});
+			} catch(const sdbus::Error &) {
+				E_WARNING(E_STRLOC ": Seems notification daemon is already running. Quitting...\n");
+				return 1;
+			}
+		} catch(const sdbus::Error &) {
 			E_WARNING(E_STRLOC ": Unable to connect to session bus. Is your dbus daemon running?\n");
 			return 1;
 		}
 
-		if(!probe.request_name(NOTIFICATIONS_DBUS_SERVICE_NAME)) {
-			E_WARNING(E_STRLOC ": Seems notification daemon is already running. Quitting...\n");
-			return 1;
-		}
-
-		probe.disconnect();
 		edelib_daemon(0, 0);
 	}
 
-	if(!dbus.connect(EDBUS_SESSION)) {
+	std::unique_ptr<sdbus::IConnection> dbus;
+	try {
+		dbus = sdbus::createSessionBusConnection();
+	} catch(const sdbus::Error &) {
 		E_WARNING(E_STRLOC ": Unable to connect to session bus. Is your dbus daemon running?\n");
 		return 1;
 	}
 
-	if(!dbus.request_name(NOTIFICATIONS_DBUS_SERVICE_NAME)) {
+	try {
+		dbus->requestName(sdbus::ServiceName{NOTIFICATIONS_DBUS_SERVICE_NAME});
+	} catch(const sdbus::Error &) {
 		E_WARNING(E_STRLOC ": Seems notification daemon is already running. Quitting...\n");
 		return 1;
 	}
 
-	dbus.register_object(NOTIFICATIONS_DBUS_PATH);
-	dbus.method_callback(notifications_dbus_method_cb, &dbus);
+	std::unique_ptr<sdbus::IObject> object = sdbus::createObject(*dbus, sdbus::ObjectPath{NOTIFICATIONS_DBUS_PATH});
+	register_notifications(*object);
 
-	signal_conn = &dbus;
+	signal_object = object.get();
 	NotifyWindow::closed_callback = notification_closed;
-	//dbus.signal_callback(notifications_dbus_signal_cb, &dbus);
-	dbus.setup_listener_with_fltk();
+
+	/* the connection is driven from the FLTK loop, no thread */
+	edelib::SdbusFltk dbus_loop(*dbus);
 	server_running = true;
 
 	while(server_running)
 		Fl::wait(FOREVER);
-	
+
+	signal_object = NULL;
 	IconLoader::shutdown();
-#else
-	E_WARNING(E_STRLOC ": edelib is compiled without DBus so notification daemon is not able to receive notification messages\n");
-#endif
 	return 0;
 }

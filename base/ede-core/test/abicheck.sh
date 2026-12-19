@@ -14,4 +14,3 @@ function check {
 # to actual checking
 check edelib.symbols      libedelib.a
 check edelib_gui.symbols  libedelib_gui.a
-check edelib_dbus.symbols libedelib_dbus.a

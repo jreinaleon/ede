@@ -1,21 +1,21 @@
 # ede-core
 
-edelib, the common library of EDE Desktop 3.0 (core, GUI and D-Bus), as shared libraries (`libedelib`, `libedelib_gui`, `libedelib_dbus`, SONAME = major version), and the CMake package `ede-core` with the rules shared by all the component repositories.
+edelib, the common library of EDE Desktop 3.0 (core and GUI), as shared libraries (`libedelib`, `libedelib_gui`, SONAME = major version), plus `edelib_dbus`, a header-only target (`edelib/SdbusFltk.h` and sdbus-c++), and the CMake package `ede-core` with the rules shared by all the component repositories.
 
 The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede` repository, folder `docs/`. To work here this file and the code are enough; read `docs/` only if the task crosses components. An API change forces the dependants to be rebuilt: say so in the commit. Nobody raises a version by hand (see Version below).
 
 ## Depends on
-- Patched FLTK 1.4 (`ede-fltk`) for `edelib_gui`; PCRE2, SQLite ≥ 3.37 (`Db.h`; STRICT tables), pugixml (part of the API: `Xml.h`), libsystemd (sd-bus) for `edelib_dbus`; wayland-client and wayland-scanner for `edelib_gui` (`single_instance()`).
+- Patched FLTK 1.4 (`ede-fltk`) for `edelib_gui`; PCRE2, SQLite ≥ 3.37 (`Db.h`; STRICT tables), pugixml (part of the API: `Xml.h`), sdbus-c++ ≥ 2.0 (Debian sid package; on sd-bus) for `edelib_dbus`; wayland-client and wayland-scanner for `edelib_gui` (`single_instance()`).
 
 ## Build and test
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
 cmake --build build && ctest --test-dir build --output-on-failure && cmake --install build
 ```
-The suite in Release **and** with ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 errors, 0 leaks. The `EdbusRoundTrip` test needs `dbus-daemon` (it is skipped without it).
+The suite in Release **and** with ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 errors, 0 leaks.
 
 ## CMake package ede-core (`cmake/ede-coreConfig.cmake.in`, `cmake/EdeCore.cmake`)
-- `find_package(ede-core REQUIRED)` gives `ede::edelib`, `ede::edelib_gui`, `ede::edelib_dbus` (if sd-bus is there), `ede::fltk`, `ede::fltk_bare` (from `fltk-config`, first in the ede-core prefix). In a development series (odd minor) a component asks for no minimum version; `cmake/ede-coreConfigVersion.cmake.in` has the rule, which from a release series on is: same major version and not older than what is asked.
+- `find_package(ede-core REQUIRED)` gives `ede::edelib`, `ede::edelib_gui`, `ede::edelib_dbus` (sdbus-c++ plus the FLTK glue), `ede::fltk`, `ede::fltk_bare` (from `fltk-config`, first in the ede-core prefix). In a development series (odd minor) a component asks for no minimum version; `cmake/ede-coreConfigVersion.cmake.in` has the rule, which from a release series on is: same major version and not older than what is asked.
 - `EDE_*_DIR` directories, default RPATH to the `lib` of ede-core, a minimal `config.h` (`PACKAGE_VERSION` and `EDE_SERIES` of the component that is built, `PREFIX`…).
 - Functions: `ede_program()`, `ede_translation_strings()`, `ede_manual()` (system asciidoc), `ede_wayland_protocol()`, `ede_require_layer_shell()`.
 
@@ -28,7 +28,7 @@ The suite in Release **and** with ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 
 - **Core**: Config (exact keys; reading never modifies; to be removed when the last program is migrated to `Db`), Resource (XDG), Run (`run_sync`/`run_async` with no length limit, quotes like a minimal shell, no expansions), File, DesktopFile, MimeType (xdgmime), Regex (PCRE2), DateTime, Xml (pugixml; accepts the old `<? xml` header), LabwcSession (labwc environment, SIGHUP to `LABWC_PID`; **frozen** with the labwc session), **CompositorSession** (3.3, 8.1.7: `compositor_session()`, `compositor_command()` through the compositor socket, `compositor_setting()`/`compositor_setting_set()` (user database + `set` to the compositor; for `keyboard.layout/variant/options` with no value the system keyboard is used, `/etc/default/keyboard`), `compositor_binding_set()`/`_remove()`; `ede-compositor-apply` also sends `pointer.*`, `touchpad.*` and `cursor.*`, and `defaults.sql` has no default layout), IconTheme per the specification (PNG, SVG, XPM; chosen theme → parents → edeneu → hicolor; Papirus by default).
 - **GUI**: `edelib::Window` (reads `ede-settings.conf`; `foreign_callback_call("ede-settings")` reloads it), `EDE_APPLICATION` (app_id = program name), IconLoader, menus are FLTK 1.4's own `Fl_Menu_*` (the edelib copies were removed on 2026-12-19), MessageBox, ForeignCallback (abstract Unix sockets), font and icon choosers. Wayland only. MessageBox: fixed size (`size_range(w, h, w, h)`); in `input()` and `password()` the OK is an `Fl_Return_Button` (Enter in the field confirms).
 - **Single instance** (`SingleInstance.h`, since 3.1): `single_instance(name, argc, argv)` at the start of `main()`. The first one reserves an abstract Unix socket (`edelib-single-instance/<uid>/<name>`, released by the kernel on exit, also on a crash) and serves it from the FLTK loop. A second start sends it its arguments (`single_instance_callback()`), asks the compositor to bring the window with that app_id to the front (wlr-foreign-toplevel-management, with its own Wayland connection: it restores it if minimised and activates it) and returns false so that it exits. `toplevel_raise(app_id, title)` raises a given window with the same protocol (FLTK 1.4 has no xdg-activation). If the socket fails it returns true (better two windows than none). Used by `ede-desktop-conf` and `ede-keyboard-conf`.
-- **D-Bus (Edbus on sd-bus)**: each `EdbusConnection` with its own private connection; a single filter and `AddMatch`; integration with `Fl::add_fd`; arrays of basic types keep their type; a connection is not usable in the child of a `fork()`; nothing blocking in a callback.
+- **D-Bus (sdbus-c++, decision 2026-12-19; the `Edbus*` classes are gone)**: programs use sdbus-c++ directly; `edelib::SdbusFltk` (`edelib/SdbusFltk.h`) drives a connection from the FLTK loop (`getEventLoopPollData()` → `Fl::add_fd`/`Fl::add_timeout`, `processPendingEvent()`), no thread. A connection is not usable in the child of a `fork()` (probe, daemonize, then connect); nothing blocking in a callback.
 
 ## Pending
 - `icon_chooser()` decodes all the icons of the size before it is shown, in a modal loop (with Papirus, ~19 000 SVG: minutes). `ede-desktop` no longer uses it (it has its own `IconPicker`); remove it or rewrite it the same way if nobody else needs it.
@@ -36,11 +36,10 @@ The suite in Release **and** with ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 
 - The last FLTK-derived file is gone: `window_center_on_screen()` now lives in `src/Window.cpp`, with a note that it comes from FLTK (Copyright 1998-2006 by Bill Spitzak and others). The body uses only FLTK 1.4 calls.
 - Single instance in the rest of the dialogs and configuration programs (doc 06, point 1).
 - Point 5 of the dependency plan, little by little: File/Directory/FileTest/TempFile → `std::filesystem`; DateTime → `std::chrono`; Debug/StrUtil/Functional/Missing → standard; DirWatch only inotify.
-- 4.3 (RAII): DesktopFile, MimeType, DirWatch, TempFile, `EdbusData`, `MenuItem.cpp`.
+- 4.3 (RAII): DesktopFile, MimeType, DirWatch, TempFile, `MenuItem.cpp`.
 - Icons: standard freedesktop names, own icons in hicolor too, `icon-theme.cache`.
 - Unchecked `realloc` in `Missing.c` (scandir).
 - XDG menu: parts not implemented (Merge*, Move, LegacyDir…).
-- Empty arrays and dictionaries of compound types in Edbus.
 - HiDPI: FLTK scale and icon sizes.
 - References to equinox-project.org in `doc/Mainpage.dox` (decision on upstream pending, 2026-12-17).
 - Maximise: solved by the own compositor (8.1.4); `size_range(w, h, w, h)` is respected there.

@@ -72,11 +72,9 @@ int main(void) { a("x"); return 0; }
 ]=] HAVE_GNUC_VARARGS)
 endif()
 
-# D-Bus support (edelib_dbus) is built on sd-bus from libsystemd
-pkg_check_modules(DBUS IMPORTED_TARGET libsystemd>=221)
-if(DBUS_FOUND)
-  set(HAVE_DBUS 1)
-endif()
+# D-Bus: edelib has no D-Bus classes of its own; programs use sdbus-c++ (on sd-bus of libsystemd)
+# and edelib_dbus only adds the header that drives its connection from the FLTK loop
+pkg_check_modules(SDBUSCPP REQUIRED IMPORTED_TARGET sdbus-c++>=2.0)
 
 find_program(FLTK_CONFIG fltk-config)
 if(FLTK_CONFIG)
@@ -92,7 +90,6 @@ endif()
 # ---------------------------------------------------------------- generated files
 set(EDELIB_HAVE_ISO_VARARGS ${HAVE_ISO_VARARGS})
 set(EDELIB_HAVE_GNUC_VARARGS ${HAVE_GNUC_VARARGS})
-set(EDELIB_HAVE_DBUS ${HAVE_DBUS})
 set(EDELIB_HAVE_RTTI ${EDELIB_ENABLE_RTTI})
 
 configure_file(cmake/config.h.cmake.in ${PROJECT_BINARY_DIR}/config.h)
@@ -121,10 +118,6 @@ set(EDELIB_GUI_SOURCES
   src/IconLoader.cpp
   src/MessageBox.cpp src/SingleInstance.cpp
   src/Window.cpp)
-
-set(EDELIB_DBUS_SOURCES
-  src/EdbusConnection.cpp src/EdbusData.cpp src/EdbusDict.cpp src/EdbusError.cpp
-  src/EdbusList.cpp src/EdbusMessage.cpp src/EdbusObjectPath.cpp)
 
 function(edelib_common_settings tgt)
   target_include_directories(${tgt} PUBLIC
@@ -169,11 +162,9 @@ if(FLTK_CONFIG)
   target_include_directories(edelib_gui PRIVATE ${_gen})
   target_link_libraries(edelib_gui PRIVATE PkgConfig::WAYLAND_CLIENT)
 
-  if(DBUS_FOUND)
-    add_library(edelib_dbus SHARED ${EDELIB_DBUS_SOURCES})
-    edelib_common_settings(edelib_dbus)
-    target_link_libraries(edelib_dbus PUBLIC edelib_gui PRIVATE PkgConfig::DBUS)
-  endif()
+  # header only (edelib/SdbusFltk.h): no library is built
+  add_library(edelib_dbus INTERFACE)
+  target_link_libraries(edelib_dbus INTERFACE edelib_gui $<BUILD_INTERFACE:PkgConfig::SDBUSCPP>)
 endif()
 
 # ---------------------------------------------------------------- tests
@@ -202,20 +193,13 @@ if(EDELIB_BUILD_TESTS AND TARGET edelib_gui)
     directory.cpp datetime.cpp conf.cpp resource.cpp desktopfile.cpp string.cpp
     regex.cpp color.cpp xml.cpp mime.cpp temp_file.cpp functional.cpp run.cpp
     labwc.cpp icontheme.cpp run_tests.cpp)
-  if(TARGET edelib_dbus)
-    list(APPEND EDELIB_TEST_SOURCES dbus.cpp dbus_roundtrip.cpp)
-  endif()
   list(TRANSFORM EDELIB_TEST_SOURCES PREPEND ${PROJECT_SOURCE_DIR}/test/)
 
   add_executable(run_tests ${EDELIB_TEST_SOURCES})
   set_target_properties(run_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/test)
   target_compile_definitions(run_tests PRIVATE HAVE_CONFIG_H)
   target_compile_options(run_tests PRIVATE -Wall ${FLTK_CXXFLAGS_LIST})
-  if(TARGET edelib_dbus)
-    target_link_libraries(run_tests PRIVATE edelib_dbus)
-  else()
-    target_link_libraries(run_tests PRIVATE edelib_gui)
-  endif()
+  target_link_libraries(run_tests PRIVATE edelib_gui)
 
   add_executable(icon-theme ${PROJECT_SOURCE_DIR}/test/xdg/icon-theme.cpp)
   set_target_properties(icon-theme PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/test/xdg)
@@ -239,7 +223,7 @@ if(EDELIB_BUILD_TESTS AND TARGET edelib_gui)
   set_tests_properties(version-arg PROPERTIES PASS_REGULAR_EXPRESSION "version-test 9\\.8\\.7")
 endif()
 
-message(STATUS "edelib ${PROJECT_VERSION}: gui=${FLTK_CONFIG} dbus (sd-bus)=${DBUS_FOUND}")
+message(STATUS "edelib ${PROJECT_VERSION}: gui=${FLTK_CONFIG} sdbus-c++=${SDBUSCPP_VERSION}")
 
 include(cmake/install-pc.cmake)
 include(cmake/install-headers.cmake)
