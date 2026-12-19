@@ -1,0 +1,95 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Free Software Foundation, Inc.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: emastermind\n"
+"POT-Creation-Date: 2002-07-30 10:10+0200\n"
+"PO-Revision-Date: 2002-11-12 17:00+0700\n"
+"Last-Translator: Bambang Purnomosidi D. P. <i-am-the-boss@bpdp.org>\n"
+"Language-Team: id <i-am-the-boss@bpdp.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=iso-8859-2\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: mm.cpp:464
+#, c-format
+msgid ""
+"Congratulations!\n"
+"You found the code in %d moves\n"
+"Play again?"
+msgstr ""
+"Selamat!\n"
+"Anda menemukan kode dalam %d gerakan\n"
+"Bermain lagi?"
+
+#: mm.cpp:478
+msgid ""
+"Sorry You could not solve the puzzle!\n"
+"Try again?"
+msgstr ""
+"Maaf, Anda tidak bisa memecahkan puzzle!\n"
+"Coba lagi?"
+
+#: mm.cpp:711
+msgid "About eMaster Mind"
+msgstr "Tentang eMaster Mind"
+
+#: ui.cpp:1135
+msgid "About              "
+msgstr "Tentang            "
+
+#: ui.cpp:1141
+msgid "Rules               "
+msgstr "Peraturan"
+
+#: ui.cpp:1147
+msgid "Reset               "
+msgstr "Reset"
+
+#: ui.cpp:1153
+msgid "Quit                 "
+msgstr "Keluar"
+
+#: ui.cpp:1194
+msgid "eMaster Mind rules"
+msgstr "Peraturan eMaster Mind"
+
+#: ui.cpp:1203
+msgid "Rules"
+msgstr "Peraturan"
+
+#: ui.cpp:1211
+msgid ""
+"The computer makes a secret code with four colors picked from six colors at "
+"the top of the window. Note, the same color can repeat.\n"
+"Your goal is to find the secret code. You start by guessing four colors. The "
+"computer will give score for your guess with black and white pegs at the "
+"right side of the window\n"
+"\n"
+"."
+msgstr ""
+"Komputer membuat kode rahasia dengan empat warna yang diambil dari enam warna pada "
+"bagian atas window. Catatan, warna yang sama dapat berulang.\n"
+"Tujuan anda adalah untuk menemukan kode rahasia. Anda memulai dengan menebak empat warna. "
+"Komputer akan memberikan skor untuk tebakan anda dengan peg hitam dan putih pada "
+"bagian kanan window\n"
+"\n"
+"."
+
+#: ui.cpp:1220
+msgid "black peg -  right color and right position"
+msgstr "peg hitam - warna dan posisi benar"
+
+#: ui.cpp:1227
+msgid "red peg -  right color  but wrong position"
+msgstr "peg merah - warna benar tetapi posisi salah"
+
+#: ui.cpp:1237
+msgid "Note: the scoring pegs do not idicate the order your guessed colors."
+msgstr "Catatan: Pen-skor-an peg tidak mengindikasikan urutan warna tebakan anda."
+
+#: ui.cpp:1246
+msgid "&Close"
+msgstr "&Tutup"

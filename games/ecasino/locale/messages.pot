@@ -1,0 +1,160 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Free Software Foundation, Inc.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 2002-11-11 18:15+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: cards.cpp:280
+msgid "eCasino game help"
+msgstr ""
+
+#: cards.cpp:464
+msgid "The maximum sum is 13!"
+msgstr ""
+
+#: cards.cpp:469
+msgid "Please choose at least one card from you!"
+msgstr ""
+
+#: cards.cpp:481
+msgid "Please choose at least one card from the desk!"
+msgstr ""
+
+#: cards.cpp:486
+msgid "Invalid sum !"
+msgstr ""
+
+#: cards.cpp:492
+msgid "You can't do that !"
+msgstr ""
+
+#: cards.cpp:495
+msgid "You can do this only in two steps!"
+msgstr ""
+
+#: cards.cpp:515
+msgid "You have to select exactly one card to drop!"
+msgstr ""
+
+#: cards.cpp:547
+#, c-format
+msgid "Internal error: card whithout owner: %d"
+msgstr ""
+
+#: cards.cpp:561
+#, c-format
+msgid "I won ! (%d:%d)"
+msgstr ""
+
+#: cards.cpp:564
+#, c-format
+msgid "You won ! (%d:%d)"
+msgstr ""
+
+#: cards.cpp:566
+#, c-format
+msgid "Equality ! (%d:%d)"
+msgstr ""
+
+#: main.cpp:16
+msgid "Error loading cards!"
+msgstr ""
+
+#: mainwindow.cpp:37
+msgid "ecasino"
+msgstr ""
+
+#: mainwindow.cpp:41
+msgid "New game"
+msgstr ""
+
+#: mainwindow.cpp:45
+msgid "Start new game"
+msgstr ""
+
+#: mainwindow.cpp:47
+msgid "Help"
+msgstr ""
+
+#: mainwindow.cpp:50
+msgid "ECasino help documentation"
+msgstr ""
+
+#: mainwindow.cpp:52
+msgid "Exit"
+msgstr ""
+
+#: mainwindow.cpp:55
+msgid "Exit ECasino"
+msgstr ""
+
+#: mainwindow.cpp:61
+msgid "Hint"
+msgstr ""
+
+#: mainwindow.cpp:64
+msgid "Gives hint about next move"
+msgstr ""
+
+#: mainwindow.cpp:68
+msgid "Click 'New Game' to start !"
+msgstr ""
+
+#: mainwindow.cpp:79
+msgid "Score board"
+msgstr ""
+
+#: mainwindow.cpp:83
+msgid "Me:"
+msgstr ""
+
+#: mainwindow.cpp:89
+msgid "My score"
+msgstr ""
+
+#: mainwindow.cpp:91
+msgid "You:"
+msgstr ""
+
+#: mainwindow.cpp:97
+msgid "Your score"
+msgstr ""
+
+#: mainwindow.cpp:99
+msgid "Drop"
+msgstr ""
+
+#: mainwindow.cpp:102
+msgid "Drop selected card"
+msgstr ""
+
+#: mainwindow.cpp:104
+msgid "Get"
+msgstr ""
+
+#: mainwindow.cpp:107
+msgid "Get selected cards"
+msgstr ""
+
+#: mainwindow.cpp:112 mainwindow.cpp:117 mainwindow.cpp:122 mainwindow.cpp:126
+#: mainwindow.cpp:145 mainwindow.cpp:148 mainwindow.cpp:153 mainwindow.cpp:158
+msgid "A"
+msgstr ""
+
+#: mainwindow.cpp:130 mainwindow.cpp:163
+msgid "10"
+msgstr ""
+
+#: mainwindow.cpp:135 mainwindow.cpp:140
+msgid "2"
+msgstr ""

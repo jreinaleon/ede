@@ -1,0 +1,41 @@
+# data file for the FLTK User Interface Designer (FLUID)
+version 2.0003 
+header_name {.h} 
+code_name {.cpp} 
+gridx 5 
+gridy 5 
+snap 3
+decl {\#include "callbacks.h"} {} 
+
+decl {\#include "envinfo.h"} {} 
+
+decl {extern Fl_Window* gen_options_win;} {selected public
+} 
+
+Function {make_general_opt_win()} {open
+} {
+  Fl_Window {} {
+    label {General Options} open
+    xywh {192 50 290 160} visible
+  } {
+    Fl_Group {} {open
+      xywh {15 10 260 110} box ENGRAVED_BOX
+    } {
+      Fl_Input gen_xmame_exec {
+        label {XMame command}
+        xywh {15 25 230 25} align 5
+      }
+      Fl_Input gen_xmame_root {
+        label {XMame Root Directory}
+        xywh {15 70 230 25} align 5
+      }
+    }
+    Fl_Return_Button {} {
+      label OK
+      callback cb_opt_done
+      xywh {205 125 70 25} shortcut 0xd
+    }
+  }
+  code {gen_xmame_exec->value(EnvInfo::mame_exec.cstr());
+gen_xmame_root->value(EnvInfo::sys_wide_dir.cstr());} {}
+} 

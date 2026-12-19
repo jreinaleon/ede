@@ -1,0 +1,97 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"POT-Creation-Date: 2002-11-25 19:02+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: qubix.cpp:71
+msgid "System"
+msgstr ""
+
+#: qubix.cpp:72
+msgid "Quit"
+msgstr ""
+
+#: qubix.cpp:74
+msgid "Game"
+msgstr ""
+
+#: qubix.cpp:75
+msgid "New Game"
+msgstr ""
+
+#: qubix.cpp:76
+msgid "Flip Sides"
+msgstr ""
+
+#: qubix.cpp:77
+msgid "Undo Last Move"
+msgstr ""
+
+#: qubix.cpp:79
+msgid "Info"
+msgstr ""
+
+#: qubix.cpp:80
+msgid "About"
+msgstr ""
+
+#: qubix.cpp:729
+msgid "Rats.  You win."
+msgstr ""
+
+#: qubix.cpp:734 qubix.cpp:740
+msgid "I win!"
+msgstr ""
+
+#: qubix.cpp:746
+msgid "I'll block that."
+msgstr ""
+
+#: qubix.cpp:756
+msgid "Let's see you get out of this..."
+msgstr ""
+
+#: qubix.cpp:765
+msgid "You've had it now..."
+msgstr ""
+
+#: qubix.cpp:770
+msgid "You have to block my triple..."
+msgstr ""
+
+#: qubix.cpp:775
+msgid "Look carefully or you will lose..."
+msgstr ""
+
+#: qubix.cpp:784
+msgid "You'll have to be more clever than that."
+msgstr ""
+
+#: qubix.cpp:792
+msgid "This should mess up your plans."
+msgstr ""
+
+#: qubix.cpp:797
+msgid "Are you trying something?"
+msgstr ""
+
+#: qubix.cpp:817
+msgid "Tie game!"
+msgstr ""
+
+#: qubix.cpp:941
+msgid "Thanks for playing eQubix... Have a nice day!"
+msgstr ""
+

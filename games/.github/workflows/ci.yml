@@ -1,0 +1,53 @@
+# Builds the games on Debian sid (the platform of EDE) with warnings as errors and checks that
+# every game answers "--version". The games need only FLTK 1.4, not ede-core.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:sid
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config git ca-certificates gettext \
+            libfltk1.4-dev fluid libegl-dev libgl-dev libglu1-mesa-dev libwayland-dev wayland-protocols libxkbcommon-dev libdbus-1-dev \
+            libcairo2-dev libpango1.0-dev libdecor-0-dev \
+            libx11-dev libxext-dev libxfixes-dev libxft-dev libxinerama-dev \
+            libxcursor-dev libxrender-dev libxpm-dev \
+            libfontconfig1-dev libjpeg-dev libpng-dev zlib1g-dev
+
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=/opt/ede -DEDE_GAMES_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Install
+        run: DESTDIR="$PWD/stage" cmake --install build
+
+      # --version answers before any window is opened, so no display is needed
+      - name: Games answer --version
+        run: |
+          bad=0
+          for f in "$PWD"/stage/opt/ede/bin/*; do
+            name=$(basename "$f")
+            out=$("$f" --version 2>&1) || true
+            if printf '%s\n' "$out" | grep -Eqx "$name [0-9]+\.[0-9]+\.[0-9]+"; then
+              echo "ok: $out"
+            else
+              echo "FAIL: $name --version printed: $out"
+              bad=1
+            fi
+          done
+          exit $bad

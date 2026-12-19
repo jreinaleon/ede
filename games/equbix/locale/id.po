@@ -1,0 +1,96 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: equbix\n"
+"POT-Creation-Date: 2002-11-25 19:02+0100\n"
+"PO-Revision-Date: 2002-11-29 17:08+0700\n"
+"Last-Translator: Bambang Purnomosidi D. P. <i-am-the-boss@bpdp.org>\n"
+"Language-Team: id <i-am-the-boss@bpdp.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=iso-8859-2\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: qubix.cpp:71
+msgid "System"
+msgstr "Sistem"
+
+#: qubix.cpp:72
+msgid "Quit"
+msgstr "Keluar"
+
+#: qubix.cpp:74
+msgid "Game"
+msgstr "Permainan"
+
+#: qubix.cpp:75
+msgid "New Game"
+msgstr "Permainan Baru"
+
+#: qubix.cpp:76
+msgid "Flip Sides"
+msgstr "Flip Sisi-sisi"
+
+#: qubix.cpp:77
+msgid "Undo Last Move"
+msgstr "Batalkan Gerakan Terakhir"
+
+#: qubix.cpp:79
+msgid "Info"
+msgstr "Info"
+
+#: qubix.cpp:80
+msgid "About"
+msgstr "Tentang"
+
+#: qubix.cpp:729
+msgid "Rats.  You win."
+msgstr "Anda menang."
+
+#: qubix.cpp:734 qubix.cpp:740
+msgid "I win!"
+msgstr "Saya menang"
+
+#: qubix.cpp:746
+msgid "I'll block that."
+msgstr "Saya akan mem-bloknya"
+
+#: qubix.cpp:756
+msgid "Let's see you get out of this..."
+msgstr "Lihat saja anda keluar dari sini..."
+
+#: qubix.cpp:765
+msgid "You've had it now..."
+msgstr "Anda mendapatkannya sekarang..."
+
+#: qubix.cpp:770
+msgid "You have to block my triple..."
+msgstr "Anda harus mem-bok tripel saya..."
+
+#: qubix.cpp:775
+msgid "Look carefully or you will lose..."
+msgstr "Lihat dengan hati-hati atau anda akan kalah..."
+
+#: qubix.cpp:784
+msgid "You'll have to be more clever than that."
+msgstr "Anda harus lebih cerdas daripada itu."
+
+#: qubix.cpp:792
+msgid "This should mess up your plans."
+msgstr "Hal ini akan mengacaukan rencana-rencana anda"
+
+#: qubix.cpp:797
+msgid "Are you trying something?"
+msgstr "Apakah anda mencoba sesuatu?"
+
+#: qubix.cpp:817
+msgid "Tie game!"
+msgstr "Permainan dasi!"
+
+#: qubix.cpp:941
+msgid "Thanks for playing eQubix... Have a nice day!"
+msgstr "Terima kasih untuk memainkan eQubix... Semoga hari anda menyenangkan!"
+
