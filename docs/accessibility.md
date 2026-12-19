@@ -56,6 +56,48 @@ a plan, with what was checked and what was not. Nothing below was tested on a re
   150 lines in edelib) but it has no tree and no text navigation, and it adds a dependency,
   which is a decision for Jose.
 
+## What AT-SPI support in FLTK would mean
+
+Checked: FLTK 1.4.3 has no AT-SPI code (no `atspi` or `at-spi` anywhere in its source), so
+a screen reader sees nothing of an FLTK program. Not measured: the real size of the work.
+
+- AT-SPI is a D-Bus service (`at-spi2-core`). A program publishes a tree of objects, each
+  with a role (button), a name, a state (focused, checked) and sometimes actions or text.
+  The screen reader asks that tree; it does not look at the screen.
+- In FLTK it means: a layer that maps every widget class to a role (about 50 classes, and
+  the EDE widgets), keeping the tree up to date (focus, value and label changes), talking
+  D-Bus to the AT-SPI registry (a new dependency for FLTK), exposing the cursor and the
+  selection of text fields (the hardest part), and covering popup menus and dialogs.
+- Two ways: a patch to `ede-fltk` (every FLTK program benefits; one more patch to carry on
+  each FLTK version) or a layer in edelib only (less code; only EDE programs).
+- Probably weeks of work, with Orca as the continuous test. Not verified.
+- A blocker to check first: on Wayland, Orca needs the compositor to let it listen to the
+  keyboard. How the own compositor would do it is not known.
+- What FLTK has now: keyboard navigation (Tab, arrows), a visible focus indicator
+  (`Fl::visible_focus()`) and, with the Wayland patches, fractional scale.
+
+## Pending
+
+Legend: **I** = to investigate, **D** = to implement. Nothing here is started.
+
+| No. | Item | Kind | State | Depends on |
+|---|---|---|---|---|
+| A.1 | Test Orca with a GTK program on the own compositor | I | pending (Jose) | Jose's test on screen |
+| A.2 | Search whether an AT-SPI patch for FLTK exists outside this tree | I | pending | none |
+| A.3 | How the compositor would let Orca listen to the keyboard on Wayland | I | pending | A.1 |
+| A.4 | AT-SPI for FLTK: patch to `ede-fltk` or layer in edelib | D | pending, only if A.1 and A.3 are positive | A.1, A.3, a decision by Jose |
+| A.5 | Self-voicing in edelib with speech-dispatcher (focused widget, window title) | D | pending, alternative to A.4 | a decision by Jose on the dependency |
+| B.1 | Read how wlroots 0.20 exposes latched modifiers | I | pending | none |
+| B.2 | Sticky, slow and bounce keys in the compositor (`keyboard_key()`) | D | pending | B.1, go-ahead |
+| B.3 | Group for them in `ede-keyboard-conf` and a headless test with a virtual keyboard | D | pending | B.2 |
+| C.1 | How a client gets the output names, for `output.NAME.scale` | I | pending | none |
+| C.2 | Screen zoom control in `ede-appearance` (writes `output.NAME.scale`) | D | pending | C.1 |
+| C.3 | Magnifier: prototype with `wlr_screencopy_v1` and check the self-capture problem | I | pending | none |
+| C.4 | Magnifier (client or inside the compositor) | D | pending | C.3 |
+| D.1 | Test of the high-contrast themes and the cursor size control on screen | I | pending (Jose) | merging the branch |
+| D.2 | Visible focus indicator in all EDE programs (`Fl::visible_focus()`) | I | pending | none |
+| D.3 | `IconTheme` in the dark and high-contrast themes (a dark Papirus, if installed) | I | pending | D.1 |
+
 ## Summary
 
 | Item | Effort | Needs | Depends on |
@@ -64,4 +106,4 @@ a plan, with what was checked and what was not. Nothing below was tested on a re
 | Sticky, slow and bounce keys | medium | compositor work and test | go-ahead |
 | Screen zoom in `ede-appearance` | small | output names | check |
 | Magnifier | medium to large | prototype | go-ahead |
-| Screen reader | unknown | Orca test first | Jose's test |
+| Screen reader | unknown | Orca test first (A.1) | Jose's test |
