@@ -1,0 +1,18 @@
+version = 1
+
+[[annotations]]
+path = [
+  ".github/workflows/ci.yml",
+  ".gitignore",
+  "CLAUDE.md",
+  "CMakeLists.txt",
+  "README.md",
+  "TODO",
+  "ede-timedate.desktop",
+  "ede-timedate.fld",
+  "icons/world.xpm",
+  "icons/world2.xpm",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Jose Reina Leon"
+SPDX-License-Identifier = "GPL-2.0-or-later"
