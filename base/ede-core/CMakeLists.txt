@@ -29,7 +29,6 @@ include(CheckIncludeFile)
 include(CheckSymbolExists)
 include(CheckCSourceCompiles)
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(PCRE2 REQUIRED IMPORTED_TARGET libpcre2-8)
 pkg_check_modules(PUGIXML REQUIRED IMPORTED_TARGET pugixml)
 pkg_check_modules(SQLITE3 REQUIRED IMPORTED_TARGET sqlite3>=3.37)  # STRICT tables
 
@@ -102,10 +101,10 @@ configure_file(edelib/Version.h.in ${PROJECT_BINARY_DIR}/edelib/Version.h @ONLY)
 
 # ---------------------------------------------------------------- bibliotecas
 set(EDELIB_SOURCES
-  src/Missing.c src/Debug.c src/Color.cpp src/Config.cpp
+  src/Missing.c src/Debug.c src/Config.cpp
   src/DateTime.cpp src/Db.cpp src/DesktopFile.cpp src/Directory.cpp src/File.cpp src/FileTest.cpp
   src/IconTheme.cpp src/LabwcSession.cpp src/CompositorSession.cpp src/MimeType.cpp src/Nls.cpp
-  src/Regex.cpp src/Resource.cpp src/Run.cpp
+  src/Resource.cpp src/Run.cpp
   src/StrUtil.cpp src/TempFile.cpp
   src/Util.cpp src/Xml.cpp
   src/xdgmime/xdgmime.c src/xdgmime/xdgmimealias.c src/xdgmime/xdgmimecache.c
@@ -114,7 +113,7 @@ set(EDELIB_SOURCES
 
 set(EDELIB_GUI_SOURCES
   src/DirWatch.cpp src/Ede.cpp src/ExpandableGroup.cpp
-  src/FontCache.cpp src/FontChooser.cpp src/ForeignCallback.cpp src/IconChooser.cpp
+  src/FontCache.cpp src/FontChooser.cpp src/ForeignCallback.cpp
   src/IconLoader.cpp
   src/MessageBox.cpp src/SingleInstance.cpp
   src/Window.cpp)
@@ -135,7 +134,7 @@ endfunction()
 add_library(edelib SHARED ${EDELIB_SOURCES})
 target_compile_definitions(edelib PRIVATE EDE_PACKAGE_DB="${CMAKE_INSTALL_PREFIX}/share/ede/ede.db")
 # pugixml is part of the API (Xml.h); the config file finds it again for the users
-target_link_libraries(edelib PRIVATE PkgConfig::PCRE2 PkgConfig::SQLITE3 PUBLIC $<BUILD_INTERFACE:PkgConfig::PUGIXML>)
+target_link_libraries(edelib PRIVATE PkgConfig::SQLITE3 PUBLIC $<BUILD_INTERFACE:PkgConfig::PUGIXML>)
 edelib_common_settings(edelib)
 
 if(FLTK_CONFIG)
@@ -191,7 +190,7 @@ if(EDELIB_BUILD_TESTS AND TARGET edelib_gui)
   set(EDELIB_TEST_SOURCES
     UnitTest.cpp utest.cpp util.cpp missing.cpp strutil.cpp file.cpp file_test.cpp
     directory.cpp datetime.cpp conf.cpp resource.cpp desktopfile.cpp string.cpp
-    regex.cpp color.cpp xml.cpp mime.cpp temp_file.cpp functional.cpp run.cpp
+    xml.cpp mime.cpp temp_file.cpp run.cpp
     labwc.cpp icontheme.cpp run_tests.cpp)
   list(TRANSFORM EDELIB_TEST_SOURCES PREPEND ${PROJECT_SOURCE_DIR}/test/)
 

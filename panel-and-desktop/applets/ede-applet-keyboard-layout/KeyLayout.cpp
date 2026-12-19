@@ -43,7 +43,6 @@
 #include <edelib/Nls.h>
 #include <edelib/Run.h>
 #include <edelib/ForeignCallback.h>
-#include <edelib/Functional.h>
 
 /* they should match names in ede-keyboard-conf */
 #define PANEL_APPLET_ID "ede-keyboard"

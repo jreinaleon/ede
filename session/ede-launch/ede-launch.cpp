@@ -58,7 +58,7 @@
 #include <edelib/StrUtil.h>
 #include <edelib/Debug.h>
 #include <edelib/Directory.h>
-#include <edelib/Regex.h>
+#include <regex>
 #include <edelib/Util.h>
 #include <edelib/Ede.h>
 
@@ -95,8 +95,7 @@ static const char *known_terminals[] = {
 EDELIB_NS_USING_AS(Window, LaunchWindow)
 using std::string;
 using std::list;
-EDELIB_NS_USING_LIST(12, (Resource,
-						  Regex,
+EDELIB_NS_USING_LIST(11, (Resource,
 						  DesktopFile,
 						  RES_USER_ONLY,
 						  DESK_FILE_TYPE_APPLICATION,
@@ -134,11 +133,13 @@ static void help(void) {
 	puts("   ede-launch ~/Desktop/foo.desktop");
 }
 
+/* 1 when the pattern is found in str, 0 when it is not, -1 for an invalid pattern */
 static int re_match(const char *p, const char *str) {
-	static Regex re;
-
-	E_RETURN_VAL_IF_FAIL(re.compile(p) == true, -1);
-	return re.match(str);
+	try {
+		return std::regex_search(str, std::regex(p)) ? 1 : 0;
+	} catch(const std::regex_error &) {
+		return -1;
+	}
 }
 
 static const char *resource_get(const char *g, const char *k) {

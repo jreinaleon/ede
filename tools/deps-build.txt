@@ -9,7 +9,6 @@ dpkg-dev
 dbus-daemon
 libdbus-1-dev
 libsdbus-c++-dev
-libpcre2-dev
 libpugixml-dev
 libsqlite3-dev
 libfontconfig1-dev

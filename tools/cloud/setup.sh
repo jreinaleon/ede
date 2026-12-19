@@ -25,7 +25,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq >/dev/null
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
 	build-essential cmake ninja-build pkg-config git dpkg-dev dbus-daemon labwc foot \
 	swaylock swayidle wlopm xwayland xkb-data papirus-icon-theme \
-	libdbus-1-dev libsdbus-c++-dev libpcre2-dev libpugixml-dev libfontconfig1-dev \
+	libdbus-1-dev libsdbus-c++-dev libpugixml-dev libfontconfig1-dev \
 	libharfbuzz-dev libpango1.0-dev libcairo2-dev libjpeg-dev libpng-dev zlib1g-dev \
 	wayland-protocols libwayland-dev libwayland-bin libxkbcommon-dev grim >/dev/null
 

@@ -35,7 +35,6 @@
 #include <FL/Fl_Menu_Button.H>
 #include <FL/platform.H>
 
-#include <edelib/Color.h>
 #include <edelib/Window.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/Db.h>
@@ -196,7 +195,7 @@ void disable_wallpaper(bool doit) {
 }
 
 void set_rgb_color(Fl_Button* btn, unsigned char r, unsigned char g, unsigned char b) {
-	Fl_Color c = (Fl_Color)edelib::color_rgb_to_fltk(r, g, b);
+	Fl_Color c = fl_rgb_color(r, g, b);
 	btn->color(c);
 }
 
@@ -208,10 +207,10 @@ void close_cb(Fl_Widget*, void* w) {
 void color_cb(Fl_Widget* btn, void*) {
 	unsigned char r, g, b;
 
-	edelib::color_fltk_to_rgb(btn->color(), r, g, b);
+	Fl::get_color(btn->color(), r, g, b);
 
 	if(fl_color_chooser(_("Choose color"), r, g, b)) {
-		btn->color(edelib::color_rgb_to_fltk(r, g, b));
+		btn->color(fl_rgb_color(r, g, b));
 		btn->redraw();
 	}
 }
@@ -219,10 +218,10 @@ void color_cb(Fl_Widget* btn, void*) {
 void wallpaper_color_cb(Fl_Widget*, void* w) {
 	unsigned char r, g, b;
 
-	edelib::color_fltk_to_rgb(desk_background_color->color(), r, g, b);
+	Fl::get_color(desk_background_color->color(), r, g, b);
 
 	if(fl_color_chooser(_("Choose color"), r, g, b)) {
-		Fl_Color c = (Fl_Color)edelib::color_rgb_to_fltk(r, g, b);
+		Fl_Color c = fl_rgb_color(r, g, b);
 		desk_background_color->color(c);
 		desk_background_color->redraw();
 		wallpaper->color(c);

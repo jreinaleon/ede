@@ -9,7 +9,7 @@ To build the library you will need the following tools and libraries:
  * CMake
  * pkg-config
  * FLTK 1.4.x (including FLTK prerequisites)
- * PCRE2 and pugixml
+ * pugixml
  * sdbus-c++ 2.0 or newer (Debian: libsdbus-c++-dev), for edelib-dbus
  * Doxygen (optional, for building the API documentation)
 

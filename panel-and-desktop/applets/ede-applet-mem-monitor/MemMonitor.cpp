@@ -32,10 +32,7 @@
 #include <math.h>
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
-#include <edelib/Color.h>
 #include <edelib/Missing.h>
-
-EDELIB_NS_USING(color_rgb_to_fltk)
 
 #define UPDATE_INTERVAL 2.0f
 #define STR_CMP(first, second, n) (strncmp(first, second, n) == 0)
@@ -124,8 +121,8 @@ void MemMonitor::draw(void) {
 	mh = height_from_perc(mem_usedp, H);
 	sh = height_from_perc(swap_usedp, H);
 
-	fl_rectf(X, Y + H - mh, W2, mh, (Fl_Color)color_rgb_to_fltk(166, 48, 48));
-	fl_rectf(X + W2, Y + H - sh, W2, sh, (Fl_Color)color_rgb_to_fltk(54, 136, 79));
+	fl_rectf(X, Y + H - mh, W2, mh, (Fl_Color)fl_rgb_color(166, 48, 48));
+	fl_rectf(X + W2, Y + H - sh, W2, sh, (Fl_Color)fl_rgb_color(54, 136, 79));
 
 	/* the used memory as text over the bars, like the CPU monitor: low values left no visible bar */
 	char txt[8];
