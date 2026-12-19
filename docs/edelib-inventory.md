@@ -23,7 +23,7 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 | Compositor IPC | `CompositorSession.h` | `compositor_session`, `compositor_command`, `compositor_setting`, `compositor_setting_set`, `compositor_binding_set/remove`, `system_keyboard` | 5 | The only door to the own compositor for what Wayland protocols do not give. Never open the socket by hand. |
 | labwc session (frozen) | `LabwcSession.h` | `labwc_environment_get/set`, `labwc_reconfigure`, `wayland_session`, `session_keyboard_layout` | 2 | Frozen with the labwc session; do not extend. |
 | Window base class | `Window.h`, `WindowUtils.h` | `edelib::Window` (reads `ede-settings.conf`), `window_center_on_screen` | 16 and 13 | Every EDE window derives from it so theme and font follow the desktop. |
-| Dialogs | `MessageBox.h` | `edelib::message/alert/ask/input`, `MessageBox` class (`add_button`, `set_theme_icon`, `set_icon_from_type`, input field, `run`) | 19 | About 60 calls to `message`/`alert`/`ask` in 19 components and 4 direct users of the class. FLTK's `fl_choice` stops at three buttons, cannot pick the Enter button and has no themed icon; the class is used for 4 buttons and the Enter button (`ede-files`) and by `ede-dialog`. Removed on 2026-12-19, with no caller: `password`, the `fl_*` compatibility pointers, callbacks on buttons and every method not listed here. |
+| Dialogs | `MessageBox.h` | `edelib::message/alert/ask/input` (FLTK dialogs with the themed icon; about 60 calls in 19 components), `MessageBox` class (`add_button`, `set_theme_icon`, `set_icon_from_type`, input field, `run`; 4 direct users) | 19 | The functions call `fl_message`, `fl_alert`, `fl_choice` and `fl_input` and only add the themed icon (put in `fl_message_icon()` for one dialog) and the translated buttons. The class stays for what `fl_choice` cannot do: more than three buttons and the Enter button. See section 2b. Removed on 2026-12-19, with no caller: `password`, the `fl_*` compatibility pointers, callbacks on buttons and every method not listed here. |
 | Scrollable expanding group | `ExpandableGroup.h` | `add`, `clear`, `reposition_childs` | 2 | Used by the file manager and the control centre. |
 | XML | `Xml.h` | `xml_load_file`, `xml_save_file` (pugixml) | 2 | Accepts the old `<? xml` header; menus and appearance files. |
 | Font by name | `FontFind.h` | `font_find("face size", font, size)` | 2 | Header-only. Parses the `label_fontname` setting. |
@@ -37,6 +37,19 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 | `MessageBox.h` | `fl_message` family | No themed icons, at most 3 buttons, no choice of the Enter button. |
 | `Window.h` | `Fl_Double_Window` | Reloads the desktop settings. |
 | `Config.h` | `Fl_Preferences` | Other file format; goes when the last program uses `Db`. |
+
+## 2b. To review: can the `MessageBox` class go too?
+
+Marked on 2026-12-19 at Jose's request: the class is the only part of the dialogs still not on FLTK, and some of the four users may be redesigned without losing functionality. Each one needs a decision (and a look on the real screen) before the class is removed:
+
+| User | What it needs that `fl_choice` lacks | Possible redesign |
+|---|---|---|
+| `ede-files`, `fileops.cpp` `ede_choice_alert` (many calls) | Warning icon (solved by the icon helper); all but one call have 2 or 3 buttons | Only the "file exists" question has 4 buttons (Overwrite, Overwrite all, Skip, Skip all). Could be 3 buttons plus a check box, or a first question (Overwrite/Skip/Cancel) with "apply to all" asked afterwards. |
+| `ede-files`, `efiler.cpp` (run an executable) | "No" must be the Enter button | With `fl_choice` Enter always picks the second button: swap the order so the safe answer is second, or ask with the safe answer as the only default. |
+| `ede-timedate`, `cb_Close` | None: 2 buttons and a warning icon | Move to `fl_choice` with the icon helper. |
+| `ede-dialog` | 3 buttons and an input field in one dialog; the exit codes and the text printed are its interface for scripts | Probably stays, or each mode moves to `fl_choice_n`/`fl_input_str`/`fl_password_str` if the exit codes are kept. |
+
+Open point: the icon helper is private to `MessageBox.cpp`. Moving `ede-timedate` and `ede-files` to `fl_choice` needs it public (a small `choice()` next to `ask()`).
 
 ## 3. Already gone: use this instead
 

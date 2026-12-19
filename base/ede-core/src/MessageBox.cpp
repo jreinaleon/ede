@@ -23,6 +23,7 @@
 
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
+#include <FL/fl_ask.H>
 #include <FL/Fl_Return_Button.H>
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_Pixmap.H>
@@ -241,43 +242,35 @@ void MessageBox::set_xpm_icon(const char* const* arr) {
 }
 
 
-void MessageBox::set_icon_from_type(MessageBoxIconType t) {
+/* Themed icon name set with set_themed_icons() for this kind of dialog; empty if none. */
+static const char* themed_name(MessageBoxIconType t) {
 	switch(t) {
-		case MSGBOX_ICON_TYPE_ALERT:
-			if(alert_icon[0] != 0)
-				set_theme_icon(alert_icon);
-			else
-				set_xpm_icon(critical_xpm);
-			return;
-
-		case MSGBOX_ICON_TYPE_QUESTION:
-			if(ask_icon[0] != 0)
-				set_theme_icon(ask_icon);
-			else
-				set_xpm_icon(question_xpm);
-			return;
-
-		case MSGBOX_ICON_TYPE_INPUT:
-			if(input_icon[0] != 0)
-				set_theme_icon(input_icon);
-			else
-				set_xpm_icon(question_xpm);
-			return;
-
-		case MSGBOX_ICON_TYPE_PASSWORD:
-			if(passwd_icon[0] != 0)
-				set_theme_icon(passwd_icon);
-			else
-				set_xpm_icon(question_xpm);
-			return;
-
-		default:
-			if(msg_icon[0] != 0)
-				set_theme_icon(msg_icon);
-			else
-				set_xpm_icon(info_xpm);
-			return;
+		case MSGBOX_ICON_TYPE_ALERT:    return alert_icon;
+		case MSGBOX_ICON_TYPE_QUESTION: return ask_icon;
+		case MSGBOX_ICON_TYPE_INPUT:    return input_icon;
+		case MSGBOX_ICON_TYPE_PASSWORD: return passwd_icon;
+		default:                        return msg_icon;
 	}
+}
+
+/* Built-in picture used when there is no themed icon. */
+static const char* const* builtin_xpm(MessageBoxIconType t) {
+	switch(t) {
+		case MSGBOX_ICON_TYPE_ALERT:    return critical_xpm;
+		case MSGBOX_ICON_TYPE_QUESTION:
+		case MSGBOX_ICON_TYPE_INPUT:
+		case MSGBOX_ICON_TYPE_PASSWORD: return question_xpm;
+		default:                        return info_xpm;
+	}
+}
+
+void MessageBox::set_icon_from_type(MessageBoxIconType t) {
+	const char* name = themed_name(t);
+
+	if(name[0] != 0)
+		set_theme_icon(name);
+	else
+		set_xpm_icon(builtin_xpm(t));
 }
 
 const char* MessageBox::get_input(void) {
@@ -301,18 +294,73 @@ void MessageBox::set_themed_icons(const char* msg, const char* alert, const char
 	strlcpy(passwd_icon, password, BUF_LEN);
 }
 
+/*
+ * The functions below show FLTK's own dialogs (fl_message(), fl_alert(), fl_choice() and
+ * fl_input()). FLTK copies the icon box returned by fl_message_icon() into every dialog, so the
+ * themed icon is put there for one dialog only and the box is restored afterwards: plain
+ * fl_*() calls elsewhere in the program keep FLTK's default icon.
+ */
+namespace {
+
+class FltkDialogIcon {
+private:
+	Fl_Widget* box_;
+	Fl_Boxtype old_box_;
+	Fl_Shared_Image* shared_;
+	Fl_Pixmap* pix_;
+
+public:
+	FltkDialogIcon(MessageBoxIconType t) : box_(fl_message_icon()), old_box_(box_->box()), shared_(0), pix_(0) {
+		const char* name = themed_name(t);
+
+		if(name[0] != 0 && IconLoader::inited()) {
+			std::string p = IconLoader::get_path(name, ICON_SIZE_MEDIUM);
+			if(!p.empty())
+				shared_ = Fl_Shared_Image::get(p.c_str());
+		}
+
+		if(shared_)
+			box_->image(shared_);
+		else {
+			pix_ = new Fl_Pixmap(builtin_xpm(t));
+			box_->image(pix_);
+		}
+
+		/* the picture replaces FLTK's letter and its frame */
+		box_->label("");
+		box_->box(FL_NO_BOX);
+	}
+
+	~FltkDialogIcon() {
+		box_->image(0);
+		box_->label(0);
+		box_->box(old_box_);
+
+		if(shared_) shared_->release();
+		delete pix_;
+	}
+};
+
+/* FLTK's buttons are translated through these pointers */
+void translate_fltk_buttons(void) {
+	fl_close  = _("&Close");
+	fl_no     = _("&No");
+	fl_yes    = _("&Yes");
+	fl_ok     = _("&OK");
+	fl_cancel = _("&Cancel");
+}
+
+}
+
 void message(const char *fmt, ...) {
 	va_list ap;
 	va_start(ap, fmt);
 	vsnprintf(internal_buf, BUF_LEN, fmt, ap);
 	va_end(ap);
 
-	MessageBox mb;
-	mb.set_text(internal_buf);
-	mb.add_button(_("&Close"));
-
-	mb.set_icon_from_type(MSGBOX_ICON_TYPE_INFO);
-	mb.run();
+	translate_fltk_buttons();
+	FltkDialogIcon icon(MSGBOX_ICON_TYPE_INFO);
+	fl_message("%s", internal_buf);
 }
 
 void alert(const char *fmt, ...) {
@@ -321,32 +369,22 @@ void alert(const char *fmt, ...) {
 	vsnprintf(internal_buf, BUF_LEN, fmt, ap);
 	va_end(ap);
 
-	MessageBox mb;
-	mb.set_text(internal_buf);
-	mb.add_button(_("&Close"));
-
-	mb.set_icon_from_type(MSGBOX_ICON_TYPE_ALERT);
-	mb.set_modal();
-	mb.run();
+	translate_fltk_buttons();
+	FltkDialogIcon icon(MSGBOX_ICON_TYPE_ALERT);
+	fl_alert("%s", internal_buf);
 }
 
 int ask(const char *fmt, ...) {
-	char bufer[BUF_LEN];
 	va_list ap;
-
 	va_start(ap, fmt);
-	vsnprintf(bufer, BUF_LEN - 1, fmt, ap);
+	vsnprintf(internal_buf, BUF_LEN, fmt, ap);
 	va_end(ap);
 
-	MessageBox mb;
-	mb.set_text(bufer);
-	mb.add_button(_("&No"));
-	mb.add_button(_("&Yes"));
+	translate_fltk_buttons();
+	FltkDialogIcon icon(MSGBOX_ICON_TYPE_QUESTION);
 
-	mb.set_icon_from_type(MSGBOX_ICON_TYPE_QUESTION);
-	mb.set_modal();
-	int ret = mb.run();
-	return (ret > 0 ? ret : 0);
+	/* first button is the right-most one; closing the window or Escape gives 0 */
+	return fl_choice("%s", fl_no, fl_yes, 0, internal_buf) == 1 ? 1 : 0;
 }
 
 const char* input(const char *fmt, const char *deflt, ...) {
@@ -355,26 +393,15 @@ const char* input(const char *fmt, const char *deflt, ...) {
 	vsnprintf(internal_buf, BUF_LEN, fmt, ap);
 	va_end(ap);
 
-	MessageBox mb(MSGBOX_INPUT);
-	mb.set_text(internal_buf);
+	translate_fltk_buttons();
+	FltkDialogIcon icon(MSGBOX_ICON_TYPE_INPUT);
 
-	if(deflt)
-		mb.set_input(deflt);
-
-	mb.add_button(_("&Cancel"));
-	/* Enter in the input field confirms, as in the other dialogs */
-	mb.add_button(_("&OK"), MSGBOX_BUTTON_RETURN);
-
-	mb.set_icon_from_type(MSGBOX_ICON_TYPE_INPUT);
-	mb.set_modal();
-	int ret = mb.run();
-
-	if(ret <= 0)
-		return NULL;
-	if(!mb.get_input())
+	const char* ret = fl_input("%s", deflt, internal_buf);
+	if(!ret)
 		return NULL;
 
-	strncpy(internal_ret_buf, mb.get_input(), BUF_LEN);
+	/* FLTK's buffer is reused by the next dialog */
+	strncpy(internal_ret_buf, ret, BUF_LEN);
 	internal_ret_buf[BUF_LEN-1] = 0;
 
 	return internal_ret_buf;
