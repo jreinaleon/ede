@@ -164,6 +164,41 @@ Not searched: `Config`, `Resource`, `Run`, `SingleInstance`, `File`.
 | 5 | Check the FLTK 1.4 and C++23 equivalents of part 2 against the patched FLTK headers, and grep the uses of `Missing.h` and `Functional.h` | I |
 | 6 | Decide which classes of part 2, groups 1 and 2, are replaced and removed (Jose) | D |
 | 7 | Decide on `test/perf/`, `run-all.sh`, `abicheck.sh` (unwired) and audit `LabwcSession` and its test | D |
-| 8 | Documentation confirms sdbus-c++ can be driven from an external poll loop; still to try it with FLTK (two fds, a timeout re-read before each poll, `eventFd` for calls from other threads) in a small test before deciding on `Edbus*` | I |
-| 9 | **Decided by Jose (2026-12-19): the `Edbus*` classes will be replaced.** The replacement library is still open: sdbus-c++ is the candidate, subject to pending 8. Affected components: ede-applet-system-tray, ede-notify-daemon, ede-applet-battery-monitor, ede-timedate, ede-shutdown | D |
+| 8 | ~~Try sdbus-c++ driven from the FLTK loop~~ Done (2026-12-19, `edelib/SdbusFltk.h`): works for the notification server, the tray (watcher plus items), the battery applet and the shutdown and timedate callers; see part 5 | I |
+| 9 | ~~Replace the `Edbus*` classes~~ Done on `claude/edelib-slim` with sdbus-c++ (see part 5) | I |
 | 10 | Review `docs/edelib-usage.md` (who uses each function that stays, per component) and decide on the functions with no user outside edelib | D |
+
+## Part 5: first slimming attempt (branch `claude/edelib-slim`, 2026-12-19)
+
+Jose asked for an aggressive first attempt. What was done, in two commits on top of
+`claude/menu-fltk14-migration`:
+
+1. **Edbus replaced by sdbus-c++** (Debian sid package, LGPL-2.1 with header exception). The 7
+   `Edbus*` classes (4,049 lines with the tests and `DBus.dox`) are gone. `edelib/SdbusFltk.h`
+   (about 100 lines, header only) drives an sdbus connection from the FLTK loop. Ported:
+   ede-shutdown, ede-timedate, ede-notify-daemon (server), ede-applet-battery-monitor and
+   ede-applet-system-tray (watcher, items and dbusmenu; one connection instead of two).
+   `EDELIB_HAVE_DBUS` and the no-D-Bus fallbacks were removed; sdbus-c++ is a hard requirement.
+2. **Color, Regex, Functional and IconChooser removed** (with their tests and examples): Color →
+   `fl_rgb_color()` / `Fl::get_color()`; Regex → `std::regex` (the PCRE2 dependency is gone);
+   Functional and IconChooser had no real user.
+
+Result (whole repository, `git diff --shortstat` against the base of the branch): 66 files
+changed, 698 insertions, 7,189 deletions; inside `base/ede-core`, 6,356 lines fewer. Public
+functions in the headers (raw count, see Method): 495 → 295. Exported symbols of the installed
+libraries: 664 → 541, of which 238 → 170 are used by programs.
+
+Checks: `ctest` 3/3 (edelib, edelib-db, version-arg); all 36 components that use edelib build with
+the same warnings as before (ede-bug-tools 1, ede-files 1, ede-image-view 7, all pre-existing).
+Tried on a private session bus under a headless compositor: all the notification methods
+(`GetServerInformation`, `GetCapabilities`, `Notify` with replacement, `CloseNotification` with
+the error for an unknown id); the tray watcher (properties, introspection, registering an item,
+refresh on `NewIcon`, removal when the owner leaves the bus); the battery applet against a
+simulated UPower, including `PropertiesChanged`. Not tried (needs input or a real system): clicks
+and the item menu of the tray, `Activate`, and logind and timedated calls; they stay in the VM
+tests of each `CLAUDE.md`.
+
+Left for later, by order of cost: FontCache and FontChooser (ede-desktop and ede-desktop-conf use
+`font_cache_find`), DateTime (the calendar of ede-timedate uses `edelib::Date` all over), TempFile
+(ede-crasher and `Config.cpp`), MimeType (ede-files), and the functions of group A (`DirWatch`,
+`IconLoader::repoll`, `Window::single_buffer`), which touch overrides inside `Window.h`.
