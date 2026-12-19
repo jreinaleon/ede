@@ -23,7 +23,7 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 | Compositor IPC | `CompositorSession.h` | `compositor_session`, `compositor_command`, `compositor_setting`, `compositor_setting_set`, `compositor_binding_set/remove`, `system_keyboard` | 5 | The only door to the own compositor for what Wayland protocols do not give. Never open the socket by hand. |
 | labwc session (frozen) | `LabwcSession.h` | `labwc_environment_get/set`, `labwc_reconfigure`, `wayland_session`, `session_keyboard_layout` | 2 | Frozen with the labwc session; do not extend. |
 | Window base class | `Window.h`, `WindowUtils.h` | `edelib::Window` (reads `ede-settings.conf`), `window_center_on_screen` | 16 and 13 | Every EDE window derives from it so theme and font follow the desktop. |
-| Dialogs | `MessageBox.h` | `edelib::message/alert/ask/input/password`, `MessageBox` class with `add_button`, themed icons | 15 | FLTK's `fl_message` family does not do themed icons or custom buttons. |
+| Dialogs | `MessageBox.h` | `edelib::message/alert/ask/input`, `MessageBox` class (`add_button`, `set_theme_icon`, `set_icon_from_type`, input field, `run`) | 19 | About 60 calls to `message`/`alert`/`ask` in 19 components and 4 direct users of the class. FLTK's `fl_choice` stops at three buttons, cannot pick the Enter button and has no themed icon; the class is used for 4 buttons and the Enter button (`ede-files`) and by `ede-dialog`. Removed on 2026-12-19, with no caller: `password`, the `fl_*` compatibility pointers, callbacks on buttons and every method not listed here. |
 | Scrollable expanding group | `ExpandableGroup.h` | `add`, `clear`, `reposition_childs` | 2 | Used by the file manager and the control centre. |
 | XML | `Xml.h` | `xml_load_file`, `xml_save_file` (pugixml) | 2 | Accepts the old `<? xml` header; menus and appearance files. |
 | Font by name | `FontFind.h` | `font_find("face size", font, size)` | 2 | Header-only. Parses the `label_fontname` setting. |
@@ -34,7 +34,7 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 
 | Header | Nearest equivalent | Why it stays |
 |---|---|---|
-| `MessageBox.h` | `fl_message` family | No themed icons, no custom buttons. |
+| `MessageBox.h` | `fl_message` family | No themed icons, at most 3 buttons, no choice of the Enter button. |
 | `Window.h` | `Fl_Double_Window` | Reloads the desktop settings. |
 | `Config.h` | `Fl_Preferences` | Other file format; goes when the last program uses `Db`. |
 

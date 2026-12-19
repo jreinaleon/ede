@@ -45,7 +45,6 @@ Nothing in EDE calls these. **Nothing has been removed**; every line is a propos
 | libedelib_dbus | `EdbusMessage` | `clear_all`, `is_error_reply`, `is_method_call`, `is_signal` |
 | libedelib_gui | `DirWatch` | `instance` |
 | libedelib_gui | `IconLoader` | `clear_items`, `get_builtin_xpm_icon`, `get_fallback_icon`, `instance`, `repoll_icons`, `set_fallback_icon` |
-| libedelib_gui | `MessageBox` | `clear_themed_icons`, `focus_button` |
 | libedelib_gui | `Window` | `flush` |
 
 ## Used only by examples and tests (22)
@@ -81,7 +80,7 @@ Question from Jose (2026-12-19): why so many functions? Answer: besides the GUI 
 |---|---|---|
 | `MenuBar`, `MenuButton`, `MenuItem`, `MenuBase` | `Fl_Menu_Bar`, `Fl_Menu_Button`, `Fl_Menu_Item` | Already done by `claude/menu-fltk14-migration`; the per-item tooltip is lost. |
 | `MenuTooltip` | `Fl_Tooltip` | 0 uses outside edelib; goes with the migration. |
-| `MessageBox` | `fl_message`, `fl_alert`, `fl_choice`, `fl_input` | Covers the basic cases; edelib adds themed icons and custom buttons. About 20 files use it. |
+| `MessageBox` | `fl_message`, `fl_alert`, `fl_choice`, `fl_input` | Covers the basic cases; edelib adds themed icons, up to 4 buttons and the Enter button. Slimmed on 2026-12-19 to what 19 components use (about 60 calls and 4 direct users of the class) (`password`, the `fl_*` pointers and the methods with no caller removed); a full replacement would change the dialogs of `ede-files` and `ede-dialog`. |
 | `FontCache` | `Fl::set_fonts`, `Fl::get_font_name` | 2 uses. The `font_chooser` dialog has no FLTK equivalent. |
 | `Window` | `Fl_Double_Window` | A wrapper that reloads EDE settings; about 23 files. |
 | `Config` | `Fl_Preferences` | Different file format; 1 file uses it directly, and `DesktopFile` derives from it. |

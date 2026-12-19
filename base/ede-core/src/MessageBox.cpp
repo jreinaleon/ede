@@ -85,22 +85,7 @@ void MessageBox::init(void) {
 	gr->end();
 }
 
-void MessageBox::clear(MessageBoxType t) {
-	img = 0; txt = 0; inpt = 0; nbuttons = 0;
-	b_start = 0;
-	mbt = t;
-
-	gr->clear();
-
-	size(WIN_W, WIN_H);
-	gr->size(w(), h());
-
-	init();
-}
-
-void MessageBox::add_button(Fl_Button* b, MessageBoxButtonType bt) {
-	E_RETURN_IF_FAIL(nbuttons < MSGBOX_MAX_BUTTONS);
-	E_RETURN_IF_FAIL(b != NULL);
+void MessageBox::place_button(Fl_Button* b, MessageBoxButtonType bt) {
 
 	int W = 0, H = 0;
 
@@ -127,7 +112,7 @@ void MessageBox::add_button(Fl_Button* b, MessageBoxButtonType bt) {
 	nbuttons++;
 }
 
-void MessageBox::add_button(const char* l, MessageBoxButtonType bt, Fl_Callback cb, void* param) {
+void MessageBox::add_button(const char* l, MessageBoxButtonType bt) {
 	if(nbuttons >= MSGBOX_MAX_BUTTONS)
 		return;
 
@@ -141,10 +126,7 @@ void MessageBox::add_button(const char* l, MessageBoxButtonType bt, Fl_Callback 
 
 	bb->label(l);
 
-	if(cb)
-		bb->callback(cb, param);
-
-	add_button(bb, bt);
+	place_button(bb, bt);
 }
 
 void MessageBox::fix_sizes(void) { 
@@ -193,28 +175,7 @@ void MessageBox::fix_sizes(void) {
 		buttons[n]->position(buttons[n]->x() + xdiff + step, buttons[n]->y() + ydiff);
 }
 
-void MessageBox::run_plain(bool center) {
-	fix_sizes();
-
-	if(center) {
-		int X, Y, W, H;
-		Fl::screen_xywh(X, Y, W, H);
-		position(W/2 - w()/2, H/2 - h()/2);
-	}
-
-	if(!shown())
-		show();
-
-	while(shown())
-		Fl::wait();
-}
-
 int MessageBox::run(bool center) {
-	if(!nbuttons) {
-		run_plain();
-		return -1;
-	}
-		
 	fix_sizes();
 
 	if(center) {
@@ -329,11 +290,6 @@ void MessageBox::set_input(const char* t) {
 		inpt->value(t);
 }
 
-void MessageBox::focus_button(int b) {
-	if(nbuttons && b < nbuttons)
-		buttons[b]->take_focus();
-}
-
 /* static */
 void MessageBox::set_themed_icons(const char* msg, const char* alert, const char* ask, 
 			const char* input, const char* password) 
@@ -343,23 +299,6 @@ void MessageBox::set_themed_icons(const char* msg, const char* alert, const char
 	strlcpy(ask_icon, ask, BUF_LEN);
 	strlcpy(input_icon, input, BUF_LEN);
 	strlcpy(passwd_icon, password, BUF_LEN);
-}
-
-/* static */
-void MessageBox::clear_themed_icons(void) {
-	msg_icon[0]   = 0;
-	alert_icon[0] = 0;
-	ask_icon[0]   = 0;
-	input_icon[0] = 0;
-	passwd_icon [0] = 0;
-}
-
-void themed_dialog_icons(const char* msg, const char* alert, const char* ask, const char* input, const char* password) {
-	MessageBox::set_themed_icons(msg, alert, ask, input, password);
-}
-
-void clear_dialog_icons(void) {
-	MessageBox::clear_themed_icons();
 }
 
 void message(const char *fmt, ...) {
@@ -441,43 +380,4 @@ const char* input(const char *fmt, const char *deflt, ...) {
 	return internal_ret_buf;
 }
 
-const char* password(const char *fmt, const char *deflt, ...) {
-	va_list ap;
-	va_start(ap, deflt);
-	vsnprintf(internal_buf, BUF_LEN, fmt, ap);
-	va_end(ap);
-
-	MessageBox mb(MSGBOX_INPUT_SECRET);
-	mb.set_text(internal_buf);
-
-	if(deflt)
-		mb.set_input(deflt);
-
-	mb.add_button(_("&Cancel"));
-	/* Enter in the input field confirms, as in the other dialogs */
-	mb.add_button(_("&OK"), MSGBOX_BUTTON_RETURN);
-
-	mb.set_icon_from_type(MSGBOX_ICON_TYPE_PASSWORD);
-	mb.set_modal();
-	int ret = mb.run();
-
-	if(ret <= 0)
-		return NULL;
-	if(!mb.get_input())
-		return NULL;
-
-	strncpy(internal_ret_buf, mb.get_input(), BUF_LEN);
-	internal_ret_buf[BUF_LEN-1] = 0;
-
-	return internal_ret_buf;
 }
-
-/* FLTK compatibility */
-void        (*fl_message)(const char* fmt, ...)                     = message;
-void        (*fl_alert)(const char* fmt, ...)                       = alert;
-int         (*fl_ask)(const char* fmt, ...)                         = ask;
-const char* (*fl_input)(const char* fmt, const char* deflt, ...)    = input;
-const char* (*fl_password)(const char* fmt, const char* deflt, ...) = password;
-
-}
-
