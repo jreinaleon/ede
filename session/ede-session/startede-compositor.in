@@ -1,0 +1,45 @@
+#!/bin/sh
+# Start an EDE session on the EDE compositor (ede-compositor, wlroots).
+# EDE programs are native Wayland clients; X11 applications are not supported yet.
+# Configured by CMake; run it from a text console (tty) after logging in, or from a
+# display manager (the "EDE" entry of wayland-sessions).
+#
+# The configuration (keyboard, key bindings, pointer, window frames) comes from the
+# database: the compositor runs ede-compositor-apply, waits for it to say `ready` and then
+# starts ede-session-autostart. Nothing is read from the shell or from labwc files.
+
+prefix="@CMAKE_INSTALL_PREFIX@"
+
+export PATH="$prefix/bin:$PATH"
+export LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export XDG_DATA_DIRS="$prefix/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export XDG_CONFIG_DIRS="$prefix/etc/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
+export XDG_CURRENT_DESKTOP="EDE"
+export XDG_SESSION_DESKTOP="EDE"
+export XDG_MENU_PREFIX="ede-"
+export FLTK_BACKEND=wayland
+
+# Virtual machines often lack working GPU acceleration: use software rendering
+if [ -z "$WLR_RENDERER" ] && command -v systemd-detect-virt >/dev/null 2>&1 &&
+   systemd-detect-virt -q; then
+    export WLR_RENDERER=pixman
+fi
+
+# With DISPLAY set, wlroots would start nested inside an X server
+unset DISPLAY WAYLAND_DISPLAY
+
+# A session bus is needed (notifications, the start menu, logind): systems with
+# dbus-user-session already have one; otherwise start one for this session.
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && [ -z "$EDE_DBUS_STARTED" ] &&
+   command -v dbus-run-session >/dev/null 2>&1; then
+    export EDE_DBUS_STARTED=1
+    exec dbus-run-session -- "$0" "$@"
+fi
+
+# The log of the compositor (wlroots writes it to stderr) goes to a file, as does the session's
+logdir="${XDG_STATE_HOME:-$HOME/.local/state}/ede"
+if mkdir -p "$logdir" 2>/dev/null; then
+    exec 2>>"$logdir/compositor.log"
+fi
+
+exec ede-compositor --applier ede-compositor-apply "$@" -- ede-session-autostart

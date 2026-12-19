@@ -1,0 +1,3 @@
+# EDE session start for labwc; configured by CMake, run by labwc with sh.
+# The programs are the same as in the session of the EDE compositor.
+exec "@CMAKE_INSTALL_PREFIX@/bin/ede-session-autostart"

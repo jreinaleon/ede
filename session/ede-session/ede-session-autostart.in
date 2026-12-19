@@ -1,0 +1,39 @@
+#!/bin/sh
+# The programs of an EDE session: desktop, panel, notifications, idle handling and the XDG
+# autostart list. The compositor starts it when its configuration is in force (after `ready`)
+# and labwc starts it from its autostart file; both then go on without waiting for it.
+# Configured by CMake.
+
+prefix="@CMAKE_INSTALL_PREFIX@"
+export XDG_MENU_PREFIX="ede-"
+export XDG_CURRENT_DESKTOP="EDE"
+export PATH="$prefix/bin:$PATH"
+export LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export XDG_DATA_DIRS="$prefix/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export XDG_CONFIG_DIRS="$prefix/etc/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
+
+logdir="${XDG_RUNTIME_DIR:-/tmp}"
+
+# polkit agent: ede-timedate, shutdown and the like ask logind and polkit for permission,
+# which needs an agent in the session. Only if the system has one and none is running.
+if ! pgrep -u "$(id -u)" -f 'polkit.*agent' >/dev/null 2>&1; then
+    for agent in /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1 \
+                 /usr/libexec/polkit-mate-authentication-agent-1 \
+                 /usr/libexec/polkit-gnome-authentication-agent-1 \
+                 /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 \
+                 /usr/libexec/lxqt-policykit-agent /usr/bin/lxqt-policykit-agent; do
+        if [ -x "$agent" ]; then
+            "$agent" >"$logdir/ede-polkit-agent.log" 2>&1 &
+            break
+        fi
+    done
+fi
+
+ede-desktop >"$logdir/ede-desktop.log" 2>&1 &
+ede-panel >"$logdir/ede-panel.log" 2>&1 &
+ede-notify-daemon --no-daemon >"$logdir/ede-notify-daemon.log" 2>&1 &
+# lock and blank the screen when idle (settings in ede-screensaver-conf)
+ede-idle >"$logdir/ede-idle.log" 2>&1 &
+# XDG autostart programs (/etc/xdg/autostart, ~/.config/autostart), without asking first;
+# 'ede-autostart --safe' shows the list and lets the user choose
+ede-autostart >"$logdir/ede-autostart.log" 2>&1 &
