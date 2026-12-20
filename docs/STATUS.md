@@ -4,6 +4,8 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 ## RESTART POINT (2026-12-19)
 
+**2026-12-20:** `ede-ide` (a code editor inspired by Glimmer, formerly Jose's own `ede-glimmer`) is merged into `main` as `apps/ede-ide`, with its full history; it builds against ede-core or FLTK alone, passes its tests and opened a file in headless `ede-compositor`. Its real-screen test and the pending items of its `CLAUDE.md` (INI settings instead of `Db`, build commands through `/bin/sh`) are still open.
+
 **2026-12-19 (after the subtree layout):** `games/` is finished: autotools, eFLTK-era files and the X11 CI packages are removed; all five games build with `-Werror`, pass ASan/UBSan smoke runs and answer `--version` (`games/CLAUDE.md`). `ede-files` is ported to CMake, FLTK 1.4 and Wayland (no X11, `ede-core` 3.3 API, `--version` works); it starts without reports under ASan on headless Weston after one fix (a `Fl::check()` that re-entered the directory-watch callback). Its real operations (copy, move, delete, trash, drag and drop) are **not tested**; the binary keeps the name `efiler` until Jose decides the final name. Built here with a cloud-session FLTK, not on the VM: Jose's real-screen tests still come first.
 
 
