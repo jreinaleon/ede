@@ -96,6 +96,7 @@ mkfifo "$dir/vinput.fifo" "$dir/shell.fifo"
 pids="$pids $!"
 sleep 0.5
 
+ipc "set workspace.notice_ms 0" # the notice is checked at the end, alone
 ipc "set decoration.title_height 24"
 ipc "set decoration.border_width 4"
 ipc "bind F1 workspace 1"
@@ -211,6 +212,37 @@ expect "^workspace 3 active" "previous workspace"
 key F1
 key F7
 refuse "^workspace" "previous workspace on the first one does nothing"
+
+# ---- the notice: the name of the workspace in the middle of the screen for a moment ----
+# (the box has the colour of the active title bar, 47 93 138 by default)
+notice_shown() { # is that colour anywhere on the middle column?
+	grim -t ppm "$dir/shot.ppm" || fail "grim"
+	python3 -I - "$dir/shot.ppm" <<'PY'
+import sys
+data = open(sys.argv[1], "rb").read()
+parts = data.split(b"\n", 3)
+width, height = (int(v) for v in parts[1].split())
+x = width // 2
+found = any(parts[3][(y * width + x) * 3:(y * width + x) * 3 + 3] == bytes((47, 93, 138))
+            for y in range(height))
+sys.exit(0 if found else 1)
+PY
+}
+ipc "set workspace.2.name Web"
+expect "^workspace Web " "the pager sees the new name of workspace 2"
+for bad in "set workspace.0.name X" "set workspace.5.name X" "set workspace.1.nam X" \
+	"set workspace.1.name" "set workspace.notice_ms -1" "set workspace.notice_ms 10001" \
+	"set workspace.notice_ms x"; do
+	python3 -I "$ipc" "$dir/ede-compositor-wayland-0.sock" send "$bad" >/dev/null 2>&1 && fail "'$bad' should be refused"
+done
+ipc "set workspace.notice_ms 1500"
+key F2
+notice_shown || fail "no notice after switching to workspace 2"
+sleep 1.6
+notice_shown && fail "the notice did not go away"
+ipc "set workspace.notice_ms 0"
+key F1
+notice_shown && fail "a notice with workspace.notice_ms 0"
 
 # ---- a window that is closed leaves the taskbar ----
 say "close C"

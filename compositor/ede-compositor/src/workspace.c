@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // ext-workspace-v1: the workspaces for the pager. There is one group (all the outputs show
 // the same workspace) and WORKSPACE_COUNT workspaces; the pager may ask to activate one.
-// Nothing can be created, removed or reassigned: the number is fixed.
+// Nothing can be created, removed or reassigned: the number is fixed. When the workspace
+// changes, its name is shown for a moment in the middle of every output (the notice).
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include <wlr/types/wlr_output.h>
+#include <wlr/types/wlr_output_layout.h>
 #include <wlr/util/log.h>
 
 #include "server.h"
@@ -38,6 +42,130 @@ void workspace_update(struct server *server)
 	}
 }
 
+// True if the text is well-formed UTF-8 (no overlong forms, no surrogates).
+static bool utf8_ok(const char *text)
+{
+	const unsigned char *s = (const unsigned char *)text;
+	while (*s != 0) {
+		int more;
+		uint32_t cp;
+		if (*s < 0x80) {
+			s++;
+			continue;
+		} else if ((*s & 0xe0) == 0xc0) {
+			more = 1;
+			cp = *s & 0x1fu;
+		} else if ((*s & 0xf0) == 0xe0) {
+			more = 2;
+			cp = *s & 0x0fu;
+		} else if ((*s & 0xf8) == 0xf0) {
+			more = 3;
+			cp = *s & 0x07u;
+		} else {
+			return false;
+		}
+		for (int i = 1; i <= more; i++) {
+			if ((s[i] & 0xc0) != 0x80) {
+				return false;
+			}
+			cp = cp << 6 | (s[i] & 0x3fu);
+		}
+		static const uint32_t least[] = {0, 0x80, 0x800, 0x10000};
+		if (cp < least[more] || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) {
+			return false;
+		}
+		s += more + 1;
+	}
+	return true;
+}
+
+// ---- the notice ----
+
+static void notice_hide(struct server *server)
+{
+	if (server->notice != nullptr) {
+		wlr_scene_node_destroy(&server->notice->node);
+		server->notice = nullptr;
+	}
+}
+
+static int notice_timeout(void *data)
+{
+	notice_hide(data);
+	return 0;
+}
+
+void workspace_notice(struct server *server)
+{
+	notice_hide(server);
+	if (server->notice_layer == nullptr || server->workspace_notice_ms <= 0 ||
+	    server->lock_state != LOCK_NONE) {
+		return;
+	}
+	server->notice = wlr_scene_tree_create(server->notice_layer);
+	if (server->notice == nullptr) {
+		return;
+	}
+	const char *name = server->workspace_names[server->workspace];
+	struct output *output;
+	wl_list_for_each(output, &server->outputs, link) {
+		struct wlr_box box;
+		wlr_output_layout_get_box(server->output_layout, output->wlr_output, &box);
+		if (output->dying || wlr_box_empty(&box)) {
+			continue;
+		}
+		float scale = output->wlr_output->scale >= 1.0f ? output->wlr_output->scale : 1.0f;
+		int width, height;
+		struct wlr_buffer *buffer = decor_label(server, name, scale, &width, &height);
+		if (buffer == nullptr) {
+			continue; // no font: nothing to show, the switch itself is not affected
+		}
+		struct wlr_scene_buffer *label = wlr_scene_buffer_create(server->notice, buffer);
+		wlr_buffer_drop(buffer);
+		if (label == nullptr) {
+			continue;
+		}
+		wlr_scene_buffer_set_dest_size(label, width, height);
+		wlr_scene_node_set_position(&label->node, box.x + (box.width - width) / 2,
+			box.y + (box.height - height) / 2);
+	}
+	wl_event_source_timer_update(server->notice_timer, server->workspace_notice_ms);
+}
+
+const char *workspace_set(struct server *server, const char *key, const char *value)
+{
+	if (strcmp(key, "workspace.notice_ms") == 0) {
+		char *end;
+		long ms = strtol(value, &end, 10);
+		if (value[0] == '\0' || *end != '\0' || ms < 0 || ms > 10000) {
+			return "bad value, use 0 to 10000";
+		}
+		server->workspace_notice_ms = (int)ms;
+		if (ms == 0) {
+			notice_hide(server);
+		}
+		return nullptr;
+	}
+	int n = 0;
+	char rest[8] = "";
+	if (sscanf(key, "workspace.%d.%7s", &n, rest) != 2 || strcmp(rest, "name") != 0 ||
+	    n < 1 || n > WORKSPACE_COUNT) {
+		return "unknown key";
+	}
+	size_t length = strlen(value);
+	if (length == 0 || length >= sizeof(server->workspace_names[0])) {
+		return "bad value, 1 to 63 bytes";
+	}
+	if (!utf8_ok(value)) {
+		return "bad value, not UTF-8"; // the pager gets it as a Wayland string
+	}
+	memcpy(server->workspace_names[n - 1], value, length + 1);
+	if (server->workspace_handles[n - 1] != nullptr) {
+		wlr_ext_workspace_handle_v1_set_name(server->workspace_handles[n - 1], value);
+	}
+	return nullptr;
+}
+
 void workspace_output_added(struct server *server, struct wlr_output *output)
 {
 	if (server->workspace_group != nullptr) {
@@ -64,11 +192,22 @@ bool workspace_init(struct server *server)
 		wlr_log(WLR_ERROR, "cannot create the workspace group");
 		return false;
 	}
+	// The notice goes above everything but the lock screen (created later, so above it).
+	server->notice_layer = wlr_scene_tree_create(&server->scene->tree);
+	server->notice_timer = wl_event_loop_add_timer(wl_display_get_event_loop(server->display),
+		notice_timeout, server);
+	if (server->notice_layer == nullptr || server->notice_timer == nullptr) {
+		wlr_log(WLR_ERROR, "cannot create the workspace notice");
+		return false;
+	}
+	server->workspace_notice_ms = 1000; // safeguard; workspace.notice_ms changes it
 	for (int i = 0; i < WORKSPACE_COUNT; i++) {
-		char name[16];
-		snprintf(name, sizeof(name), "%d", i + 1);
+		char id[16];
+		snprintf(id, sizeof(id), "%d", i + 1);
+		char *name = server->workspace_names[i];
+		memcpy(name, id, strlen(id) + 1); // safeguard; workspace.N.name changes it
 		struct wlr_ext_workspace_handle_v1 *handle = wlr_ext_workspace_handle_v1_create(
-			server->workspace_manager, name,
+			server->workspace_manager, id,
 			EXT_WORKSPACE_HANDLE_V1_WORKSPACE_CAPABILITIES_ACTIVATE);
 		if (handle == nullptr) {
 			wlr_log(WLR_ERROR, "cannot create workspace %d", i + 1);
@@ -88,6 +227,11 @@ bool workspace_init(struct server *server)
 
 void workspace_finish(struct server *server)
 {
+	if (server->notice_timer != nullptr) {
+		wl_event_source_remove(server->notice_timer);
+		server->notice_timer = nullptr;
+	}
+	server->notice = nullptr; // destroyed with the scene
 	if (server->workspace_manager == nullptr) {
 		return;
 	}

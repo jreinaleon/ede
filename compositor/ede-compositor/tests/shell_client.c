@@ -146,6 +146,7 @@ static void ws_name(void *, struct ext_workspace_handle_v1 *h, const char *name)
 	struct workspace *s = space_of(h);
 	if (s != nullptr) {
 		snprintf(s->name, sizeof(s->name), "%s", name);
+		s->dirty = true; // a new name is printed too
 	}
 }
 static void ws_coordinates(void *, struct ext_workspace_handle_v1 *, struct wl_array *) { }

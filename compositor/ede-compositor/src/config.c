@@ -434,6 +434,9 @@ static const char *do_set(struct server *server, const struct ipc_command *comma
 	    strncmp(key, "window.", strlen("window.")) == 0) {
 		return set_window(server, command);
 	}
+	if (strncmp(key, "workspace.", strlen("workspace.")) == 0) {
+		return workspace_set(server, key, value);
+	}
 	if (strncmp(key, "pointer.", strlen("pointer.")) == 0 ||
 	    strncmp(key, "touchpad.", strlen("touchpad.")) == 0 ||
 	    strncmp(key, "cursor.", strlen("cursor.")) == 0) {

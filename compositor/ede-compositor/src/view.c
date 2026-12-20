@@ -400,6 +400,7 @@ void view_switch_workspace(struct server *server, int workspace)
 	}
 	wlr_seat_pointer_clear_focus(server->seat);
 	workspace_update(server);
+	workspace_notice(server);
 	wlr_log(WLR_INFO, "workspace %d", workspace + 1);
 }
 

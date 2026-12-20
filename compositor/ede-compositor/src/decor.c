@@ -473,6 +473,59 @@ static void draw_title_bar(struct toplevel *toplevel, struct decor_buffer *buffe
 	pixman_image_unref(image);
 }
 
+// Width in pixels of a line of text in a font (what draw_text would cover).
+static int text_width(struct fcft_font *font, const char *text)
+{
+	int width = 0;
+	const char *end = text + strlen(text);
+	for (uint32_t cp = next_codepoint(&text, end); cp != 0; cp = next_codepoint(&text, end)) {
+		const struct fcft_glyph *glyph = fcft_rasterize_char_utf32(font, cp, FCFT_SUBPIXEL_NONE);
+		if (glyph != nullptr) {
+			width += glyph->advance.x;
+		}
+	}
+	return width;
+}
+
+struct wlr_buffer *decor_label(struct server *server, const char *text, float scale,
+	int *width, int *height)
+{
+	// Twice the title size: it is read from across the screen, not next to a window.
+	char attributes[32];
+	snprintf(attributes, sizeof(attributes), "dpi=%d", (int)(2.0f * 96.0f * scale + 0.5f));
+	const char *names[] = {server->decor.font};
+	struct fcft_font *font = fcft_from_name(1, names, attributes);
+	if (font == nullptr) {
+		return nullptr; // decor_reload already said the font does not load
+	}
+	const struct decor_config *config = &server->decor;
+	int pad = font->height / 2;
+	int border = scaled(2, scale);
+	int pixel_width = text_width(font, text) + 2 * pad + 2 * border;
+	int pixel_height = font->height + 2 * pad + 2 * border;
+	struct decor_buffer *buffer = decor_buffer_create(pixel_width, pixel_height);
+	pixman_image_t *image = buffer == nullptr ? nullptr :
+		pixman_image_create_bits(PIXMAN_a8r8g8b8, pixel_width, pixel_height, buffer->data,
+			(int)buffer->stride);
+	if (image == nullptr) {
+		if (buffer != nullptr) {
+			wlr_buffer_drop(&buffer->base);
+		}
+		fcft_destroy(font);
+		return nullptr;
+	}
+	fill(image, config->active_bg, 0, 0, pixel_width, pixel_height);
+	outline(image, mix(config->active_bg, config->active_fg, 40), 0, 0, pixel_width,
+		pixel_height, border);
+	draw_text(font, image, text, border + pad, pixel_width - border - pad + 1, pixel_height,
+		config->active_fg);
+	pixman_image_unref(image);
+	fcft_destroy(font);
+	*width = (int)((float)pixel_width / scale + 0.5f);
+	*height = (int)((float)pixel_height / scale + 0.5f);
+	return &buffer->base;
+}
+
 static void set_rect(struct wlr_scene_rect *rect, int x, int y, int w, int h, uint32_t argb)
 {
 	wlr_scene_node_set_position(&rect->node, x, y);

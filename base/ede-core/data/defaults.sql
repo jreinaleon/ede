@@ -26,6 +26,13 @@ INSERT INTO settings (key, value) VALUES
     ('window.placement',        'cascade'),
     ('window.double_click_ms',  '400'),
     ('window.taskbar_all_workspaces', '0'),
+    -- workspaces: their names (the pager and the notice on a switch show them) and how long
+    -- the notice stays, in ms (0: no notice)
+    ('workspace.1.name',      'Workspace 1'),
+    ('workspace.2.name',      'Workspace 2'),
+    ('workspace.3.name',      'Workspace 3'),
+    ('workspace.4.name',      'Workspace 4'),
+    ('workspace.notice_ms',   '1000'),
     ('desktop.color',         '1866896640'),
     ('desktop.wallpaper_use', '1'),
     -- a name without a directory is looked up in the wallpapers of the data directories

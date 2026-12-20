@@ -148,6 +148,11 @@ struct server {
 	struct wlr_ext_workspace_group_handle_v1 *workspace_group;
 	struct wlr_ext_workspace_handle_v1 *workspace_handles[WORKSPACE_COUNT];
 	struct wl_listener workspace_commit;
+	char workspace_names[WORKSPACE_COUNT][64]; // workspace.N.name: the pager and the notice show it
+	int workspace_notice_ms;                 // workspace.notice_ms: how long the name is shown, 0 never
+	struct wlr_scene_tree *notice_layer;     // above the panels and full screen windows
+	struct wlr_scene_tree *notice;           // the name of the workspace just shown, or nullptr
+	struct wl_event_source *notice_timer;
 	// wlr-foreign-toplevel-management (foreign.c): the taskbar
 	struct wlr_foreign_toplevel_manager_v1 *foreign_manager;
 	bool taskbar_all_workspaces; // list the windows of every workspace, not only the shown one
@@ -338,6 +343,11 @@ bool decor_can_maximize(const struct toplevel *toplevel);
 bool decor_can_resize(const struct toplevel *toplevel);
 // Parses "#rrggbb"; false if it is not that.
 bool decor_parse_color(const char *text, uint32_t *argb);
+// A box with one line of text in the colours of the active title bar, drawn at `scale`;
+// `width` and `height` get its logical size. nullptr if the font does not load. The caller
+// drops the buffer.
+struct wlr_buffer *decor_label(struct server *server, const char *text, float scale,
+	int *width, int *height);
 
 // foreign.c: wlr-foreign-toplevel-management for the taskbar
 bool foreign_init(struct server *server);
@@ -353,6 +363,9 @@ void workspace_finish(struct server *server);
 void workspace_update(struct server *server);          // the workspace shown changed
 void workspace_output_added(struct server *server, struct wlr_output *output);
 void workspace_output_removed(struct server *server, struct wlr_output *output);
+// workspace.N.name and workspace.notice_ms. Returns a reason or nullptr.
+const char *workspace_set(struct server *server, const char *key, const char *value);
+void workspace_notice(struct server *server); // shows the name of the workspace for a moment
 
 // view.c
 void view_rescue_offscreen(struct server *server); // windows that lost their output come back
