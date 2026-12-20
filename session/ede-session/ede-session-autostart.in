@@ -5,12 +5,26 @@
 # Configured by CMake.
 
 prefix="@CMAKE_INSTALL_PREFIX@"
+
+# Put $1 in front of the colon-separated list named $2, unless it is already in it (the
+# compositor starts ede-session-autostart, which does the same; without this check every
+# directory would appear twice and programs that scan them would find each file twice).
+prepend() {
+    eval "cur=\${$2}"
+    case ":$cur:" in
+        *":$1:"*) ;;
+        *) eval "export $2=\"\$1\${cur:+:\$cur}\"" ;;
+    esac
+}
+
 export XDG_MENU_PREFIX="ede-"
 export XDG_CURRENT_DESKTOP="EDE"
-export PATH="$prefix/bin:$PATH"
-export LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-export XDG_DATA_DIRS="$prefix/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
-export XDG_CONFIG_DIRS="$prefix/etc/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
+prepend "$prefix/bin" PATH
+prepend "$prefix/lib" LD_LIBRARY_PATH
+XDG_DATA_DIRS="${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+prepend "$prefix/share" XDG_DATA_DIRS
+XDG_CONFIG_DIRS="${XDG_CONFIG_DIRS:-/etc/xdg}"
+prepend "$prefix/etc/xdg" XDG_CONFIG_DIRS
 
 logdir="${XDG_RUNTIME_DIR:-/tmp}"
 

@@ -26,6 +26,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Reads $XDG_CONFIG_DIRS/menus/${XDG_MENU_PREFIX}applications.menu; respects NoDisplay, Hidden, OnlyShowIn/NotShowIn, TryExec.
 - Super opens the menu (FL_SHORTCUT, with any panel focus; Super with any focus is still to do in the compositor, see `ede/docs/08-compositor.md`). It closes on a click outside (FLTK patch 0002). Since 8.1.7 its popup stays inside the free area and does not cover the panel.
 - Without XDG_MENU_PREFIX=ede- the menu is empty.
+- A .desktop file with the same id in several application directories shows once: the one from the first directory of $XDG_DATA_DIRS wins (`desktop_entry_list_remove_duplicates`, sorted by id and then by scan order).
 
 ## Pending
 
@@ -41,6 +42,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 - ✅ Opens, submenus, closes on a click outside, Settings submenu.
 - ⬜ Every entry launches its program.
+- ⬜ No entry twice with the install prefix twice in XDG_DATA_DIRS (duplicates seen on 2026-12-20, fixed in the id sorter).
 
 ## Rules
 

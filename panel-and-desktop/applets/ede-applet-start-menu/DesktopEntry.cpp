@@ -189,9 +189,17 @@ bool DesktopEntry::in_category(const char *cat) {
 	return false;
 }
 
-/* TODO: bug in edelib */
+/*
+ * Order by id, then by age, so that entries with the same id are next to each other and the
+ * oldest one (from the first directory scanned, the most important) comes first. The old
+ * comparator, "id < && age <", was not a strict weak ordering: equal ids did not end up next
+ * to each other and a .desktop file found in two directories showed twice in the menu.
+ */
 static bool id_age_sorter(DesktopEntry* const& u1, DesktopEntry* const& u2) {
-	return (strcmp(u1->get_id(), u2->get_id()) < 0) && (u1->get_age() < u2->get_age()); 
+	int c = strcmp(u1->get_id(), u2->get_id());
+	if(c != 0)
+		return c < 0;
+	return u1->get_age() < u2->get_age();
 }
 
 /* TODO: bug in edelib */
