@@ -8,7 +8,7 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 
 | Need | Header (class or functions) | Entry points | Used by | Notes |
 |---|---|---|---|---|
-| Program start-up, `--version`, NLS | `Ede.h`, `Nls.h` | `EDE_APPLICATION(name)`, `EDE_CONSOLE_APPLICATION(name)`, `ede_program()` in CMake, `nls_support_init`, `nls_locale_to_c`/`nls_locale_from_c` | 20 and 16 | Every program uses the macro: it initialises gettext and answers `--version`. Do not write your own `main` prologue. |
+| Program start-up, `--version`, NLS | `Ede.h`, `Nls.h` | `EDE_APPLICATION(name)`, `EDE_CONSOLE_APPLICATION(name)`, `ede_program()` in CMake, `nls_support_init`, `nls_locale_to_c`/`nls_locale_from_c` | 20 and 16 | Every program uses the macro: it initialises gettext, sets `LC_TIME` from the environment (dates in the user's language) and answers `--version`. Do not write your own `main` prologue. |
 | Settings of the desktop (SQLite) | `Db.h` | `Db::open_default`, `get`, `get_long`, `set`, `unset`, `bind`/`unbind`/`bindings`, `exec_script`, `package_path`, `user_path` | 4 | The only place for configurable values (package database read-only, user database holds changes only). New settings go here, not in `.conf` files. |
 | Settings in `.conf` files (old) | `Config.h`, `Resource.h` | `Config::get/set/load/save`, `Resource::load/save/get/set`, `Resource::find_config/find_data/find_in_config_dir` | 1 and 12 | Being replaced by `Db`; `Resource::find_data` is still the way to find files under `share/ede`. `DesktopFile` derives from `Config`. |
 | XDG directories, home, programs in `PATH` | `Util.h` | `user_config_dir`, `user_data_dir`, `user_cache_dir`, `system_config_dirs`, `system_data_dirs`, `build_filename`, `dir_home`, `file_path` | 14 | Use these, never `getenv("HOME")` plus a string. `file_path(name)` finds a runnable program (the name itself or the first match in `$PATH`; `skip_link` ignores symbolic links). |
@@ -26,6 +26,7 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 | Dialogs | `MessageBox.h` | `edelib::message/alert/ask/input` (FLTK dialogs with the themed icon; about 60 calls in 19 components), `MessageBox` class (`add_button`, `set_theme_icon`, `set_icon_from_type`, input field, `run`; 4 direct users) | 19 | The functions call `fl_message`, `fl_alert`, `fl_choice` and `fl_input` and only add the themed icon (put in `fl_message_icon()` for one dialog) and the translated buttons. The class stays for what `fl_choice` cannot do: more than three buttons and the Enter button. See section 2b. Removed on 2026-12-19, with no caller: `password`, the `fl_*` compatibility pointers, callbacks on buttons and every method not listed here. |
 | Scrollable expanding group | `ExpandableGroup.h` | `add`, `clear`, `reposition_childs` | 2 | Used by the file manager and the control centre. |
 | XML | `Xml.h` | `xml_load_file`, `xml_save_file` (pugixml) | 2 | Accepts the old `<? xml` header; menus and appearance files. |
+| 12 or 24 hour clock | `ClockFormat.h` | `clock_24_hours(db)`, `clock_locale_24_hours`, `clock_time_format(h24, seconds)`, `EDELIB_CLOCK_FORMAT_KEY`, `EDELIB_CLOCK_FORMAT_CHANGED` | 2 (ede-timedate, ede-applet-clock) | Header-only. Any program that shows the time of day must use it. |
 | Font by name | `FontFind.h` | `font_find("face size", font, size)` | 2 | Header-only. Parses the `label_fontname` setting. |
 | D-Bus in the FLTK loop | `SdbusFltk.h` | `edelib::SdbusFltk` (sdbus-c++ connection driven by `Fl::add_fd`/`Fl::add_timeout`) | 3 | Use it for every D-Bus connection; never a thread or a second loop. |
 | Logging and checks | `Debug.h` | `E_DEBUG`, `E_WARNING`, `E_FATAL`, `E_ASSERT`, `E_RETURN_IF_FAIL`, `E_RETURN_VAL_IF_FAIL` | 20 | |
@@ -74,7 +75,7 @@ These are generic, but they are not in edelib. If a second program needs one, mo
 
 | Where | What | Reuse for |
 |---|---|---|
-| `settings/tools/ede-timedate/Date.h` | `Date` on `std::chrono` (valid dates, days in month, day of week, names by locale, comparison) | Any calendar, date picker or date arithmetic. |
+| `settings/tools/ede-timedate/Date.h` | `Date` on `std::chrono` (valid dates, days in month, day of week, first day of the week and names by locale, comparison) | Any calendar, date picker or date arithmetic. |
 | `session/ede-bug-tools/ede-crasher/TempFile.h` | `TempFile` (create, close, unlink, auto delete) | A temporary file that must survive a crash handler. |
 | `base/ede-core/src/IconTheme.cpp` and `session/ede-autostart/ede-autostart.cpp` | `list_dir(dir, list)`: visible entries with their full path, sorted by name | Any "read this folder" code. Two private copies of 15 lines; if a third appears, put it in `Util.h`. |
 | `settings/tools/ede-desktop-conf/ede-desktop-conf.cpp` | `choose_font(font, size)` (modal list drawn in each font plus size spinner) | Any font setting (panel font, clock font). |
