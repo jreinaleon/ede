@@ -10,7 +10,7 @@
 #
 # Example: tools/build.sh --prefix ~/ede-work/install ede-applet-clock
 #   builds ede-fltk, ede-core, ede-panel and ede-applet-clock (the missing repositories are cloned).
-# ede-games is not here: it only needs FLTK 1.4 and has its own CMake project and CI.
+# ede-games needs only FLTK 1.4: tools/build.sh ede-games builds ede-fltk and the games.
 set -euo pipefail
 
 meta=$(cd "$(dirname "$0")/.." && pwd)

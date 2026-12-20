@@ -10,3 +10,5 @@ target_compile_definitions(equbix PRIVATE
     EQUBIX_LOCALEDIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 
 ede_game_translations(DOMAIN equbix DIR locale)
+
+install(FILES equbix.desktop DESTINATION share/applications)

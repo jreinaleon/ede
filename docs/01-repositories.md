@@ -62,13 +62,13 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-applet-taskbar` | taskbar (wlr-foreign-toplevel) |
 | `ede-applet-volume` | volume (wpctl/pactl) |
 
-## Games (not in the build yet)
+## Games
 
 | Repo | Contents |
 |---|---|
-| `ede-games` | the original EDE 1.x games (eCK, eQubix, eCasino, eMastermind, eXBill), to be ported from eFLTK to FLTK 1.4. **Pending: the port is not finished** (the autotools files of the original repository are still at the root of `games/`). `emame` (a front end for the obsolete `xmame`) was discarded on 2026-12-17 but its folder is kept in the tree for now (decision of 2026-12-19) |
+| `ede-games` | games for EDE: the original EDE 1.x games ported from eFLTK to FLTK 1.4 (eCK, eQubix, eCasino with Klondike solitaire, eMastermind, eXBill) and the new ones (eMines, eSudoku, eChess). Needs only FLTK 1.4 (`ede-fltk`), not `ede-core`. Each game installs a `.desktop` file with the `Game` category, so it shows in the Games submenu of the start menu. `emame` (a front end for the obsolete `xmame`) was discarded on 2026-12-17 but its folder is kept in the tree for now (decision of 2026-12-19) |
 
-It is not listed in `tools/repos.txt` until it builds, because `build-all.sh` would fail on it.
+Listed in `tools/repos.txt` right after `ede-fltk` (since 2026-12-20), so `build-all.sh` and `make-deb.sh` build and install it.
 
 ## Repositories for Debian sid (separate list)
 

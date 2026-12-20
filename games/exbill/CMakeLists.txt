@@ -28,3 +28,5 @@ install(DIRECTORY pixmaps
     PATTERN "Makefile*" EXCLUDE)
 
 ede_game_translations(DOMAIN exbill DIR locale)
+
+install(FILES exbill.desktop DESTINATION share/applications)

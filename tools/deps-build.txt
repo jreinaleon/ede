@@ -10,6 +10,8 @@ dbus-daemon
 libdbus-1-dev
 libsdbus-c++-dev
 libpugixml-dev
+# msgfmt, for the translations of the games (without it they are skipped with a warning)
+gettext
 libsqlite3-dev
 libfontconfig1-dev
 libharfbuzz-dev

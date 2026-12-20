@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ecasino
+Icon=applications-games
+Categories=Game;CardGame;
+Name=Cards (Casino and Solitaire)
+Comment=Play Casino against the computer or Klondike solitaire

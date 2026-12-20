@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=eck
+Icon=applications-games
+Categories=Game;LogicGame;
+Name=eColourKiller
+Comment=Remove groups of blocks of the same colour
