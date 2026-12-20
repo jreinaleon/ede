@@ -49,6 +49,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Tests in the VM
 
 - ⬜ Run Program…
+- ✅ Folders (2026-12-20, ede-sid headless): a folder with a space opens in `ede-files` as one argument; `--launch file_manager` with no folder; a preferred file manager that is not installed falls back to `ede-files`.
 - ✅ Without a browser (2026-12-20, ede-sid): "Debian Reference" from the start menu and `ede-launch --launch browser URL`
   show the Spanish "no web browser is installed" box in es_ES.
 

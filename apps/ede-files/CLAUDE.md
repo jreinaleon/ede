@@ -21,6 +21,11 @@ enough; read `docs/` only if the task crosses components.
 - **Warnings: none** (clean build with GCC 13 and the default flags; the GCC of Debian sid also found two unused counters in `Flu_Wrap_Group::layout`, removed on 2026-12-20). The legacy C string code (`strcpy`/`strcat`/`snprintf` with fixed buffers) was made bounded: `snprintf` with `sizeof`, `memcpy` with a checked length, `std::string` for the directory paths, and the dead `get_sys_dir()` and `DOC_PATH` removed. Fixed on the same pass: the `start` pointer in the whitespace trimmer (set by the loop before), the size formatting overflow above 10 GB, a NULL mailcap printed with `%s`, and the uid/gid types in Properties.
 - **Not tested:** copying, moving, deleting, the trash (the freedesktop Trash protocol is still an idea), drag and drop, the mailcap "open with" flow, and the real screen.
 
+## Tests in the VM
+
+- ✅ Headless on `ede-sid` (2026-12-20): `ede-launch "<desktop>/new folder"` opens that folder in `ede-files` (screenshot); `--launch file_manager` alone and a preference that is not installed also start it; the start menu dump lists `ede-files.desktop` under Accessories; Papirus has `system-file-manager`.
+- ⬜ Real screen: "File Manager" in Accessories with its icon; double click on a new folder of the desktop opens it.
+
 ## Depends on
 
 - ede-core (`find_package(ede-core)`, `ede_program()`)
