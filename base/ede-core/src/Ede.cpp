@@ -20,6 +20,7 @@
 #include <FL/Fl_Window.H>
 #include <edelib/Ede.h>
 #include <edelib/Debug.h>
+#include <locale.h>
 #include <stdlib.h>
 #include <string.h>
 #include <syslog.h>
@@ -87,6 +88,13 @@ ApplicationBootstrap::ApplicationBootstrap(const char *name, const char *path, c
 
 void ApplicationBootstrap::init(const char *name, const char *path) {
 	nls_support_init(name, path);
+
+	/*
+	 * Dates in the user's language and calendar conventions (month and day names, first day of
+	 * the week, 12 or 24 hours). Only LC_TIME: LC_NUMERIC would change the decimal point that
+	 * the parsers of numbers in settings and files expect.
+	 */
+	setlocale(LC_TIME, "");
 
 	/*
 	 * Name the windows after the program (WM_CLASS, and the app_id under XWayland); otherwise

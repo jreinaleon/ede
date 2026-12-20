@@ -5,6 +5,8 @@
 INSERT INTO settings (key, value) VALUES
     -- keyboard.layout, .variant and .options have no default on purpose: without the
     -- user's own value the system keyboard is used (edelib/CompositorSession.h)
+    -- clock.format ('12' or '24') has no default on purpose either: without the user's own
+    -- value the locale (LC_TIME) decides (edelib/ClockFormat.h)
     ('keyboard.repeat_rate',  '25'),
     ('keyboard.repeat_delay', '600'),
     -- mice, touchpads and the cursor (a setting that is not here is left to libinput)

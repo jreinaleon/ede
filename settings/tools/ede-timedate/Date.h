@@ -3,8 +3,9 @@
 
 /*
  * The calendar date used by EDE_Calendar, on top of std::chrono (it replaces edelib::Date).
- * Weekdays count from Sunday = 1, as the calendar draws Sunday first; day and month names come
- * from the C library for the current locale, so they need no translation of their own.
+ * Weekdays count from Sunday = 1; the column a weekday takes in the calendar comes from
+ * first_weekday(). Day and month names and the first day of the week come from the C library
+ * for the current LC_TIME, so they need no translation of their own.
  */
 
 #ifndef EDE_TIMEDATE_DATE_H
@@ -12,6 +13,8 @@
 
 #include <chrono>
 #include <string>
+#include <langinfo.h>
+#include <stdint.h>
 #include <time.h>
 
 class Date {
@@ -77,6 +80,29 @@ public:
 		namespace ch = std::chrono;
 		ch::sys_days days{ch::year{y_} / ch::month{(unsigned)m_} / ch::day{(unsigned)d_}};
 		return (int)ch::weekday{days}.c_encoding() + 1;
+	}
+
+	/*
+	 * first day of the week in the current LC_TIME, 0 = Sunday ... 6 = Saturday (Monday in es_ES,
+	 * Sunday in en_US and in the C locale). glibc gives it as a day counted from a reference week
+	 * (week-1stday, a Sunday or a Monday) plus first_weekday (1 = that reference day).
+	 */
+	static int first_weekday(void) {
+#ifdef __GLIBC__
+		const char *first = nl_langinfo(_NL_TIME_FIRST_WEEKDAY);
+		/* the reference day is stored as a number (yyyymmdd), not as text */
+		long origin = (long)(intptr_t)nl_langinfo(_NL_TIME_WEEK_1STDAY);
+		if(!first || first[0] < 1 || first[0] > 7) return 0;
+
+		int ref;
+		if(origin == 19971130)      ref = 0; /* a Sunday */
+		else if(origin == 19971201) ref = 1; /* a Monday */
+		else return 0;
+
+		return (ref + first[0] - 1) % 7;
+#else
+		return 0;
+#endif
 	}
 
 	/* full names of the current locale; the pointer is valid until the next call on this date */

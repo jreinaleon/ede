@@ -43,6 +43,7 @@ private:
 	Fl_Repeat_Button *m_switchButtons[4];
 	Fl_Box		*m_filler[3];
 
+	int   first_wday_; // first day of the week of the locale, 0 = Sunday
 	Date  today_date_;
 	Date  active_date_;
 	
