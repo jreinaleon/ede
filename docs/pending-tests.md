@@ -1,0 +1,130 @@
+# Pending real-screen tests (EDE 3.0, VM ede-sid)
+
+Collected on 2026-12-20 from `docs/STATUS.md`, the `CLAUDE.md` of each component, `docs/accessibility.md` and the commits merged that day. One list for Jose, grouped by area. When a test passes, tick it here and in the component's `CLAUDE.md`; when it fails, the fix goes on a `claude/<topic>` branch. Jose has a Spanish copy of this list outside the repository.
+
+**Marks**
+- **[VM]**: already checked by Claude on `ede-sid` without the screen (headless compositor, `grim` captures, menu dump). Jose still has to look at it.
+- **[Jose]**: can only be checked by looking at the screen with a real mouse and keyboard. Nobody has seen it yet.
+- **[Other thread]**: work in progress; test once it is merged.
+
+## How to report a failure
+
+1. Write in the thread the number of the test (for example "3.4 fails"), what was done and what was seen instead of the expected result.
+2. If something looks wrong, take a capture from `foot`: `grim ~/fail-3.4.png`.
+3. For the compositor or the session, the log is `~/.local/state/ede/compositor.log`.
+4. If a program exits by itself, start it from `foot` and copy what it prints.
+
+## 0. Before starting
+
+- The EDE session starts by itself on tty1 (autologin, `tools/autologin.sh`) from `~/ede-work-v2/install`. The commands below are typed in `foot` inside EDE.
+- `ede-sid` has **no web browser** (no `firefox`, no `x-www-browser`). Tests 1.5, 1.7, 6.3 and 6.4 need one: `sudo apt install firefox-esr`.
+- `swaylock`, `swayidle`, `wlopm`, `grim`, `polkitd` and `adwaita-icon-theme` are installed. There is **no polkit agent** and no `orca`.
+- Safeguard keys (exit, console switch): send them from the VirtualBox menu (Input > Keyboard) if they clash with the host.
+
+## 1. Compositor: phase 8.1.6 (lock, idle, scale)
+
+All of it passes the headless tests **[VM]**; on the screen only the clipboard was tried (foot <-> FLTK, fine).
+
+- [ ] **1.1 Primary selection** [Jose]: select text in one `foot` and paste it with the middle button in another `foot`. (FLTK programs have no primary selection on Wayland; known.)
+- [ ] **1.2 Lock with swaylock** [Jose]: run `swaylock`. The screen is covered; typing the password and Enter brings the windows back. While locked, Ctrl+Alt+Shift+F2 switches console and on return it is still locked.
+- [ ] **1.3 Idle** [Jose]: `swayidle -w timeout 5 'echo idle' resume 'echo resumed'`. After 5 s untouched it prints `idle`; moving the mouse prints `resumed`.
+- [ ] **1.4 Output off and on** [Jose]: `ede-output-power --off` turns the screen off; `ede-output-power --on` (or moving the mouse with `ede-idle` running) turns it on.
+- [ ] **1.5 Idle inhibitor** [Jose] (needs a browser): with the `swayidle` of 1.3 running, play a video in Firefox; it must not print `idle` while it plays.
+- [ ] **1.6 Fractional scale** [Jose]: `python3 ~/ede-work-v2/ede/compositor/ede-compositor/tests/ipc_client.py $XDG_RUNTIME_DIR/ede-compositor-wayland-0.sock send "set output.Virtual-1.scale 1.5"`. Window frames stay sharp and their buttons keep working. Go back with `scale 1`.
+- [ ] **1.7 Cursor shapes and activation** [Jose] (needs a browser): in Firefox the cursor changes (text over a field, hand over a link); opening a link from another program brings Firefox forward.
+
+## 2. Compositor and session: phase 8.1.7
+
+Passes the headless tests **[VM]**; nothing tried on the screen.
+
+- [ ] **2.1 Panel popups** [Jose]: the start menu opens above the panel and does not cover its own button; the volume popup too.
+- [ ] **2.2 Super+L** [Jose]: locks with `swaylock`.
+- [ ] **2.3 ede-output-power** [Jose]: `--list` shows `Virtual-1 on`; `--off` and `--on` work. Then `ede-idle` with a short `screen_off_after` turns the screen off by itself.
+- [ ] **2.4 Start on tty1** [Jose]: after a reboot EDE comes up by itself; `~/.local/state/ede/compositor.log` exists with no serious errors.
+- [ ] **2.5 Log out** [Jose]: "Log out" in the start menu ends EDE and leaves a shell on tty1.
+- [ ] **2.6 Shut down and restart** [Jose]: work from the menu (logind and polkitd; no polkit agent of our own).
+- [ ] **2.7 Pointer settings in the log** [Jose]: with EDE running, `ede-compositor-apply` sends `pointer.*`, `touchpad.*` and `cursor.*` with no error in the log.
+- [ ] **2.8 Workspace notice** [VM] (new on 2026-12-20): on a workspace switch (pager or Ctrl+Alt+Left/Right) the workspace name shows in the middle for 1 s. Checked headless and with the real applier.
+- [ ] **2.9 The .deb** [Jose]: on a clean sid VM, `tools/make-deb.sh --deps`, `sudo apt install ./ede_*.deb`, pick "EDE" in the display manager or run `startede-compositor` from a console: the session comes up.
+- [ ] **2.10 Real hardware** [Jose] (when there is one): touchpad (tap, natural scrolling, typing pause) and mouse speed.
+- [ ] **2.11 Super opens the start menu with any focus**: **not implemented** yet; nothing to test.
+
+## 3. Panel and applets
+
+- [ ] **3.1 No entry twice** [VM]: every program shows once in the start menu (17 duplicates before; the menu dump shows none now).
+- [ ] **3.2 Icons in the menu** [Jose] (FLTK 1.4 menus): every item has its icon, submenus close as before.
+- [ ] **3.3 Every entry launches its program** [Jose].
+- [ ] **3.4 Hider** [Jose]: folds and gets the mouse again; also at scale 1.5 (test 1.6).
+- [ ] **3.5 Super and Escape** [Jose]: still work after another window took the focus.
+- [ ] **3.6 Taskbar button menu** [Jose]: right click shows Restore, Minimize, Maximize and Close, with an icon on Close.
+- [ ] **3.7 Taskbar and another workspace** [Jose]: does activating a window of another workspace switch to it?
+- [ ] **3.8 Volume** [Jose]: slider position at scale 1.5.
+- [ ] **3.9 System tray** [Jose]: empty, it takes no room; with a real indicator (`nm-applet --indicator`, not installed) icon, menu and click work.
+- [ ] **3.10 Battery** [Jose]: with no battery the applet hides without errors.
+- [ ] **3.11 Clock 12/24 h** [VM]: change the format in `ede-timedate`; the panel clock follows at once.
+- [ ] **3.12 Keyboard flag** [Jose]: with no layout chosen it shows the system one (Spanish) and follows a change in `ede-keyboard-conf`.
+
+## 4. Desktop
+
+- [ ] **4.1 Desktop and icon menus** [Jose] (FLTK 1.4): an icon on each item, no grey strip at the top left, both menus anchored while a dialog is open.
+- [ ] **4.2 Icons do not overlap** [Jose]: create several launchers and drop an icon on another; it goes to the nearest free cell.
+- [ ] **4.3 A created launcher works** [Jose].
+- [ ] **4.4 Arrange and delete icons** [Jose].
+- [ ] **4.5 Icon of the "Calculator" launcher** [Jose]: its own, not the generic one.
+
+## 5. Settings tools
+
+- [ ] **5.1 ede-appearance, window frames** [Jose]: title bar colours and height change; open windows are redrawn at once.
+- [ ] **5.2 ede-appearance, live** [Jose]: colours, style, font and icon theme apply without a restart.
+- [ ] **5.3 ede-appearance, themes** [Jose]: the light and dark themes are listed; choosing one changes style, colours, icons and frames; "Apply" saves; "Defaults" goes back to "(current settings)".
+- [ ] **5.4 High contrast** [Jose]: "High Contrast Dark" makes the text large (16), the title bar tall (32) and the cursor large (48) at once; the layout holds with the "Cursor size" control.
+- [ ] **5.5 ede-desktop-conf, font** [Jose]: "Browse" opens a list with every font in its own face and a size spinner (4-96); OK applies and saves; Cancel or closing changes nothing; the font shows in the field and on the icons.
+- [ ] **5.6 ede-input-conf** [Jose]: natural scrolling and speed apply at once; another cursor theme (Adwaita) and size 48 are used by programs started afterwards.
+- [ ] **5.7 ede-shortcuts-conf** [Jose]: add `Super+T` running `foot`, press it, change it, remove it. Remove a default (Alt+F9): it stops at once and stays removed after a restart.
+- [ ] **5.8 ede-keyboard-conf** [Jose]: changing the layout applies at once and the flag follows.
+- [ ] **5.9 ede-timedate, calendar** [VM]: the right weekday for today, week starting on Monday, Spanish names, arrow keys across month and year ends, tooltip with the distance in days or months.
+- [ ] **5.10 ede-timedate, 12/24 h** [VM]: choosing 12 h and 24 h is saved and used by the clock (test 3.11).
+- [ ] **5.11 ede-timedate, time and zone** [Jose]: needs polkit; with no agent it must warn, not hang.
+- [ ] **5.12 ede-preferred-applications** [Jose]: choose browser, terminal and file manager; they are used.
+- [ ] **5.13 ede-screensaver-conf** [Jose]: save and it applies (lock and screen off after the chosen time).
+
+## 6. Applications
+
+- [ ] **6.1 ede-ide** [VM: opened a file headless]: starts from the menu (Development) and from `foot` with `ede-ide file.c:12`; highlighting, search and replace, go to line, bookmarks, tabs (drag, middle click); F9 compiles a C file, a click on an error jumps to it, F5 runs it in `foot`; preferences and session are saved; printing to PDF.
+- [ ] **6.2 ede-dialog** [Jose]: `ede-dialog --error "text"` shows the notice; launching from the menu something with no executable shows the error dialog (no crash, no `core`).
+- [ ] **6.3 ede-help** [Jose] (needs a browser): opens the help in the browser; with none it warns.
+- [ ] **6.4 "Debian Reference" entry** [Other thread]: with no browser it must show a notice box instead of doing nothing.
+- [ ] **6.5 ede-calc** [Jose]: normal sums; 1/0 gives "Error".
+- [ ] **6.6 ede-image-view** [Jose]: opens PNG, JPG and SVG.
+- [ ] **6.7 ede-tip** [Jose]: tips of the day.
+- [ ] **6.8 ede-about** [Jose]: opens (content still to be rewritten).
+- [ ] **6.9 Run Program (ede-launch)** [Jose]: runs what is typed.
+- [ ] **6.10 ede-notify-daemon** [Jose]: several notifications at once without overlapping; actions.
+- [ ] **6.11 ede-bug-tools** [Jose]: `ede-bug-report` opens a GitHub issue; `ede-crasher` shows when a crash is provoked.
+- [ ] **6.12 ede-files (binary `efiler`)** [Jose]: starts with no errors (only tried in the cloud on Weston); copy, move, delete, trash, drag and drop, "open with". None of these operations was ever tested.
+
+## 7. Games
+
+- [ ] **7.1 Icons and menu** [VM]: the eight games are under Games, each with its own icon.
+- [ ] **7.2 emines** [Jose]: three levels, flags, chord (click on a number or middle button), keyboard (arrows, space, `f`); the first click is never a mine.
+- [ ] **7.3 esudoku** [Jose]: easy, medium, hard; pencil marks, hint, check, keypad buttons and keyboard.
+- [ ] **7.4 ecasino** [Jose]: the start window offers "Casino", "Solitaire" or "Quit"; solitaire: draw one or three, undo, click to pick up and put down, double click or right button to the foundation.
+- [ ] **7.5 echess** [Jose]: legal moves, castling, en passant, promotion menu, check and mate, opening book, undo, hint, flip, 4 levels (no move takes much more than 2 s).
+- [ ] **7.6 eck, equbix, emastermind, exbill** [Jose]: playable (win and loss in emastermind, XBill).
+
+## 8. Session
+
+- [ ] **8.1 Autostart** [Jose]: programs of `~/.config/autostart` and `/etc/xdg/autostart` start (OnlyShowIn, NotShowIn, Hidden honoured).
+- [ ] **8.2 Resolution change on the fly** [Jose]: desktop and panel adapt.
+- [ ] **8.3 Spanish keyboard** [Jose]: in every window and on the lock screen.
+- [ ] **8.4 Real D-Bus services** [Jose]: UPower (battery), logind (log out, shut down), timedated (`ede-timedate`).
+
+## 9. Accessibility
+
+- [ ] **9.1 Orca with a GTK program** [Jose]: a first test before any screen-reader work (`sudo apt install orca`); only to learn whether it works on the own compositor (`accessibility.md`, A.1).
+- [ ] **9.2 High-contrast themes and cursor size**: see 5.4 (`accessibility.md`, D.1).
+
+## What Claude can check without Jose
+
+- The CI of `ede` on GitHub after each merge.
+- Repeat test 8 of FLTK's `test/wayland_layer_shell` with patch 0005 on the VM (`base/ede-fltk/CLAUDE.md`).

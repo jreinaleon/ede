@@ -22,6 +22,7 @@ Documents:
 - `docs/STATUS.md`: state and restart point.
 - `docs/01-repositories.md`: list of repositories, dependencies, remaining couplings, CI.
 - `docs/02-application-catalog.md`: planned applications (KDE/GNOME → EDE), priorities and recoverable code of the original EDE.
+- `docs/pending-tests.md`: every test still to do on the real screen, by area, with checkboxes (2026-12-20).
 - `docs/03-test-order.md`: order of the tests in the VM (the cases are in each `CLAUDE.md`).
 - `docs/04-fltk-patch-verification.md`: verification of FLTK's Wayland patches and what is still open in the VM.
 - `docs/05-reference-vms.md`: reference VMs with the original EDE 1.2 and EDE 2.1 (X11), how they are built (`tools/legacy/`) and what can be reused.
