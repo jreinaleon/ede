@@ -541,7 +541,9 @@ void view_decoration_release(struct server *server)
 // ---- placement ----
 
 // A new window opens in what the panels leave free, as the configuration says: stepping
-// down from the corner, or in the middle. A dialog opens in the middle of its parent.
+// down from the corner, or in the middle. A dialog opens in the middle of its parent. A
+// window of fixed size with no parent (a message box, the logout dialog: on Wayland a
+// client cannot place itself) opens in the middle of the free area too.
 static void place(struct toplevel *toplevel)
 {
 	struct server *server = toplevel->server;
@@ -570,7 +572,7 @@ static void place(struct toplevel *toplevel)
 		struct wlr_box pbox = view_client_box(parent);
 		x = pbox.x + (pbox.width - width) / 2;
 		y = pbox.y + (pbox.height - height) / 2;
-	} else if (server->decor.placement == PLACE_CENTER) {
+	} else if (server->decor.placement == PLACE_CENTER || !decor_can_resize(toplevel)) {
 		x = area.x + (area.width - width) / 2;
 		y = area.y + (area.height - height) / 2;
 	} else {
