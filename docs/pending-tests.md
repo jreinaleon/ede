@@ -99,6 +99,7 @@ Passes the headless tests **[VM]**; nothing tried on the screen.
 - [ ] **6.7 ede-tip** [Jose]: tips of the day.
 - [ ] **6.8 ede-about** [Jose]: opens (content still to be rewritten).
 - [ ] **6.9 Run Program (ede-launch)** [Jose]: runs what is typed.
+- [ ] **6.10 Centred dialogs** [VM]: `ede-launch --launch browser` with no browser, and Log out in the start menu: both boxes open in the middle of the screen, and the information icon is level with the first lines of the text, not on the top edge.
 - [ ] **6.10 ede-notify-daemon** [Jose]: several notifications at once without overlapping; actions.
 - [ ] **6.11 ede-bug-tools** [Jose]: `ede-bug-report` opens a GitHub issue; `ede-crasher` shows when a crash is provoked.
 - [ ] **6.12 ede-files (binary `efiler`)** [Jose]: starts with no errors (only tried in the cloud on Weston); copy, move, delete, trash, drag and drop, "open with". None of these operations was ever tested.
