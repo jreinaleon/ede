@@ -1,6 +1,6 @@
 /*
  *
- * EFiler - EDE File Manager
+ * ede-files - EDE File Manager
  * Part of Equinox Desktop Environment (EDE).
  * Copyright (c) 2000-2007 EDE Authors.
  *
@@ -105,10 +105,10 @@ char* new_icon_theme;
 void iconsview_cb(Fl_Widget*, void*);
 void listview_cb(Fl_Widget*, void*); 
 
-class EFiler_Window : public edelib::Window {
+class FilesWindow : public edelib::Window {
 public:
-	EFiler_Window (int W, int H, const char* title=0) : edelib::Window(W,H,title) {}
-	EFiler_Window (int X, int Y, int W, int H, const char* title=0) : 
+	FilesWindow (int W, int H, const char* title=0) : edelib::Window(W,H,title) {}
+	FilesWindow (int X, int Y, int W, int H, const char* title=0) : 
 		edelib::Window(X,Y,W,H,title) {}
 
 	int handle(int e) {
@@ -553,7 +553,7 @@ void open_cb(Fl_Widget*w, void*data) {
 		tm=newtm;
 
 		// Nothing is selected!?
-		// This can happen while efiler is loading
+		// This can happen while ede-files is loading
 		if (view->get_focus()==0) return; 
 
 		file_open(view->path(view->get_focus()), MAILCAP_VIEW);
@@ -572,10 +572,11 @@ void openwith_cb(Fl_Widget*, void*) {
 	// else show a dialog that nothing has been selected (or ignore)
 } 
 
-// File > New (efiler window)
+// File > New (another ede-files window)
 void new_cb(Fl_Widget*, void*) {
 	// FIXME: use program path, in case it's not in PATH
-	edelib::run_async("efiler %s",current_dir); 
+	// quoted: a folder name with spaces was split into two arguments
+	edelib::run_async("ede-files %s", edelib::shell_quote(current_dir).c_str());
 }
 
 // File > Quit
@@ -672,7 +673,7 @@ void listview_cb(Fl_Widget*, void*) {
 	}
 }
 
-// Help > About efiler
+// Help > About ede-files
 void about_cb(Fl_Widget*, void*) { fprintf(stderr, "callback\n"); }
 
 // Help > About EDE
@@ -856,7 +857,7 @@ void load_preferences() {
 	bool icons_view=false;
 	int winw, winh;
 
-	app_config.load("ede/efiler");
+	app_config.load("ede/ede-files");
 	app_config.get("gui","show_hidden",showhidden,false); // Show hidden files
 	app_config.get("gui","dirs_first",dirsfirst,true); // Directories before ordinary files
 	app_config.get("gui","ignore_case",ignorecase,true); // Ignore case when sorting
@@ -900,7 +901,7 @@ void save_preferences() {
 	app_config.set("gui","window_width",win->w()); // Window dimensions
 	app_config.set("gui","window_height",win->h());
 
-	app_config.save("ede/efiler");
+	app_config.save("ede/ede-files");
 }
 
 
@@ -1031,7 +1032,7 @@ extern int FL_NORMAL_SIZE;
 int main (int argc, char **argv) {
 
 	// Answers "--version" before any window is opened
-	EDE_APPLICATION("efiler");
+	EDE_APPLICATION("ede-files");
 
 	// Parse command line - this must come first
 	int unknown=0;
@@ -1041,8 +1042,8 @@ int main (int argc, char **argv) {
 		snprintf(current_dir, FL_PATH_MAX, "%s", edelib::dir_home().c_str());
 	else {
 		if (strcmp(argv[unknown],"--help")==0) {
-			printf(_("EFiler - EDE File Manager\nPart of Equinox Desktop Environment (EDE).\nCopyright (c) 2000-2007 EDE Authors.\n\nThis program is licenced under terms of the\nGNU General Public Licence version 2 or newer.\nSee COPYING for details.\n\n"));
-			printf(_("Usage:\n\tefiler [OPTIONS] [PATH]\n\n"));
+			printf(_("ede-files - EDE File Manager\nPart of Equinox Desktop Environment (EDE).\nCopyright (c) 2000-2007 EDE Authors.\n\nThis program is licenced under terms of the\nGNU General Public Licence version 2 or newer.\nSee COPYING for details.\n\n"));
+			printf(_("Usage:\n\tede-files [OPTIONS] [PATH]\n\n"));
 			printf(_("Options:\n -ic[ons] icon theme\n%s\n"),Fl::help);
 			return 1;
 		}
@@ -1061,7 +1062,7 @@ FL_NORMAL_SIZE=12;
 //fl_message_font(FL_HELVETICA, 12);
 
 	// Main GUI design
-	win = new EFiler_Window(default_window_width, default_window_height);
+	win = new FilesWindow(default_window_width, default_window_height);
 
 	/* Not needeed anymore? - bocke
 	win->init(); // new method required by edelib::Window
@@ -1107,7 +1108,7 @@ FL_NORMAL_SIZE=12;
 			default_window_width-4, statusbar_height-4);
 			statusbar->box(FL_DOWN_BOX);
 			statusbar->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_CLIP);
-			statusbar->label(_("EFiler is starting..."));
+			statusbar->label(_("ede-files is starting..."));
 		sbgroup->end();
 		sbgroup->resizable(statusbar);
 
@@ -1120,8 +1121,7 @@ FL_NORMAL_SIZE=12;
 	win->resizable(tile);
 //	win->resizable(view);
 
-	// Set application (window manager) icon
-	// TODO: use icon from theme (e.g. system-file-manager)
+	// The window icon on Wayland comes from ede-files.desktop (app_id = program name)
 
 	// We need to init dirtree before loading anything into it
 	dirtree->init();

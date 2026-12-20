@@ -101,7 +101,7 @@ Passes the headless tests **[VM]**; nothing tried on the screen.
 - [ ] **6.9 Run Program (ede-launch)** [Jose]: runs what is typed.
 - [ ] **6.10 ede-notify-daemon** [Jose]: several notifications at once without overlapping; actions.
 - [ ] **6.11 ede-bug-tools** [Jose]: `ede-bug-report` opens a GitHub issue; `ede-crasher` shows when a crash is provoked.
-- [ ] **6.12 ede-files (binary `efiler`)** [Jose]: starts with no errors (only tried in the cloud on Weston); copy, move, delete, trash, drag and drop, "open with". None of these operations was ever tested.
+- [ ] **6.12 ede-files** [Jose]: "File Manager" in Accessories of the start menu; double click on a folder of the desktop (also one with spaces, like "new folder") opens it in ede-files; starts with no errors; copy, move, delete, trash, drag and drop, "open with". None of these operations was ever tested.
 
 ## 7. Games
 

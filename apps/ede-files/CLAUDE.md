@@ -9,15 +9,22 @@ enough; read `docs/` only if the task crosses components.
 
 ## State
 
-- **Ported (2026-12-19).** `CMakeLists.txt` builds `efiler` with `ede_program()` from ede-core (the binary keeps the name of the original program until the final name is decided). The original Makefile and Jamfile are removed.
+- **Ported (2026-12-19).** `CMakeLists.txt` builds `ede-files` with `ede_program()` from ede-core. The original Makefile and Jamfile are removed.
+- **Name (2026-12-20):** the program is `ede-files`, like the repository and every other EDE program (`ede-<thing>`); the rule "app_id = program name and a `.desktop` with that name" (`docs/rules/code.md`) needed one name for the three. It was `efiler` until then. The settings are `ede/ede-files` (nothing was saved under the old name on a real system).
+- **Desktop entry (2026-12-20):** `ede-files.desktop` (Accessories through `Utility`, `FileManager`, `MimeType=inode/directory`, icon `system-file-manager`), installed to `${EDE_APPLICATIONS_DIR}`. `ede-launch` opens folders with the preferred file manager (default `ede-files`) and the desktop opens folder icons through `ede-launch`. `Exec` has no field code: the start menu does not expand `%f`/`%F` (they would arrive as a literal path).
 - X11 removed: the `X11/xpm.h` and `FL/x.H` includes and the window-icon call (`edelib::Window::window_icon`, gone from ede-core). The icon on Wayland comes from the desktop entry (to check when the program has one).
 - `edelib/String.h` and `edelib/List.h` (retired) replaced by `std::string` and `std::list`. Deprecated calls replaced: `edelib::file_exists`/`file_readable`/`file_writeable`/`dir_exists`/`dir_writeable` by `access()` and `std::filesystem` (edelib has no `file_test()` any more); FLTK 1.4 `Fl_Tile::position` by `move_intersection`, `Fl_Input::position` by `insert_position`.
 - Bugs fixed while porting: a use of a stream after `fclose()` in the copy error path; a `printf` with a directory name as its format; an unsigned loop index in the location bar that never ended; and a `Fl::check()` inside the directory-watch callback that re-entered the same callback until the stack overflowed (found with ASan).
 - Debug prints (`retval`) removed.
-- `--version` answers through `EDE_APPLICATION` (prints `efiler x.y.z`).
+- `--version` answers through `EDE_APPLICATION` (prints `ede-files x.y.z`). File > New starts `ede-files` with the folder quoted (`edelib::shell_quote`), so names with spaces work.
 - **Checked:** builds with FLTK 1.4.3 and the ede-fltk patches (cloud session, Ubuntu 24.04, ede-core installed to a prefix); starts and runs for 8 to 12 seconds on headless Weston with ASan and UBSan without reports; `tools/check/no-x11.sh` OK.
-- **Warnings: none** (clean build with GCC 13 and the default flags). The legacy C string code (`strcpy`/`strcat`/`snprintf` with fixed buffers) was made bounded: `snprintf` with `sizeof`, `memcpy` with a checked length, `std::string` for the directory paths, and the dead `get_sys_dir()` and `DOC_PATH` removed. Fixed on the same pass: the `start` pointer in the whitespace trimmer (set by the loop before), the size formatting overflow above 10 GB, a NULL mailcap printed with `%s`, and the uid/gid types in Properties.
+- **Warnings: none** (clean build with GCC 13 and the default flags; the GCC of Debian sid also found two unused counters in `Flu_Wrap_Group::layout`, removed on 2026-12-20). The legacy C string code (`strcpy`/`strcat`/`snprintf` with fixed buffers) was made bounded: `snprintf` with `sizeof`, `memcpy` with a checked length, `std::string` for the directory paths, and the dead `get_sys_dir()` and `DOC_PATH` removed. Fixed on the same pass: the `start` pointer in the whitespace trimmer (set by the loop before), the size formatting overflow above 10 GB, a NULL mailcap printed with `%s`, and the uid/gid types in Properties.
 - **Not tested:** copying, moving, deleting, the trash (the freedesktop Trash protocol is still an idea), drag and drop, the mailcap "open with" flow, and the real screen.
+
+## Tests in the VM
+
+- ✅ Headless on `ede-sid` (2026-12-20): `ede-launch "<desktop>/new folder"` opens that folder in `ede-files` (screenshot); `--launch file_manager` alone and a preference that is not installed also start it; the start menu dump lists `ede-files.desktop` under Accessories; Papirus has `system-file-manager`.
+- ⬜ Real screen: "File Manager" in Accessories with its icon; double click on a new folder of the desktop opens it.
 
 ## Depends on
 
@@ -26,7 +33,6 @@ enough; read `docs/` only if the task crosses components.
 
 ## Pending
 
-- Decide the final program name (the repository was `efiler` until 2026-12-18); then rename the target, the `.desktop` entry and the `--version` string.
 - Replace the remaining C string code with `std::string` / `std::filesystem` where it is simple.
 - The ideas of the original `TODO` file (drag and drop in the tree, notifications from edelib, the freedesktop Trash protocol).
 - Licence: no `COPYING` yet (decision of Jose, see `docs/STATUS.md`); the files carry the original copyright notices.

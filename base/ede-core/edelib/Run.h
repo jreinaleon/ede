@@ -22,6 +22,8 @@
 
 #include "edelib-global.h"
 
+#include <string>
+
 namespace edelib {
 
 enum {
@@ -60,6 +62,15 @@ EDELIB_API int run_async(const char *fmt, ...);
  * \param fmt is printf-like formatted string
  */
 EDELIB_API int run_async_with_pid(int *child_pid, const char *fmt, ...);
+
+/**
+ * Quotes one argument for the commands of run_sync() and run_async(): the result is a
+ * single word for them, whatever spaces or quotes the text has (for example a path with
+ * spaces). Use it on every file name or other user text put into a command.
+ * \return the text between single quotes, with each ' written as '\''
+ * \param s is the text; NULL gives ''
+ */
+EDELIB_API std::string shell_quote(const char *s);
 
 }
 #endif

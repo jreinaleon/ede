@@ -33,7 +33,9 @@ static KnownApp app_mails[] = {
 };
 
 static KnownApp app_filemanagers[] = {
+	{"EDE Files", "ede-files"},
 	{"Thunar", "thunar"},
+	{"PCManFM-Qt", "pcmanfm-qt"},
 	{"Nautilus", "nautilus"},
 	{"Dolphin", "dolphin"},
 	{"Konqueror", "konqueror"},

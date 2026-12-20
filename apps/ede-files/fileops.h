@@ -1,6 +1,6 @@
 /*
  *
- * EFiler - EDE File Manager
+ * ede-files - EDE File Manager
  * Part of Equinox Desktop Environment (EDE).
  * Copyright (c) 2000-2007 EDE Authors.
  *
@@ -12,7 +12,7 @@
 // This file implements copy / move / delete operation with files
 // NOT TO BE CONFUSED WITH edelib::File.h !!!
 // Functions here usually call stuff from File.h, but also update
-// efiler interface, display warnings to user etc.
+// ede-files interface, display warnings to user etc.
 
 #include "EDE_FileView.h"
 #include <FL/Fl_Box.H>
@@ -35,7 +35,7 @@ void do_rename(const char*);
 const char* my_filename_name(const char*);
 
 
-// Stuff declared in global scope in efiler.cpp
+// Stuff declared in global scope in ede-files.cpp
 extern FileView* view;
 extern edelib::Window* win;
 extern Fl_Box* statusbar;

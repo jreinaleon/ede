@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-files
+Icon=system-file-manager
+Categories=Utility;FileManager;
+MimeType=inode/directory;
+StartupNotify=false
+Name=File Manager
+Name[es]=Gestor de archivos
+GenericName=File Manager
+GenericName[es]=Gestor de archivos
+Comment=Browse and manage files and folders
+Comment[es]=Explorar y gestionar archivos y carpetas

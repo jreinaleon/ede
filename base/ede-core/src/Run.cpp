@@ -509,4 +509,16 @@ int run_async(const char *fmt, ...) {
 	return ret;
 }
 
+std::string shell_quote(const char *s) {
+	std::string ret = "'";
+	for(; s && *s; s++) {
+		if(*s == '\'')
+			ret += "'\\''";
+		else
+			ret += *s;
+	}
+	ret += '\'';
+	return ret;
+}
+
 }

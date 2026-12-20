@@ -24,6 +24,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Specification
 
 - Default external browser Firefox ESR (in Debian the binary is firefox-esr) or x-www-browser.
+- File manager: EDE Files (`ede-files`) first in the list and the default of `ede-launch.conf` (2026-12-20); `ede-launch` falls back to it when the chosen one is not installed.
 
 ## Pending
 

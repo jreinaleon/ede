@@ -6,10 +6,10 @@ if(NOT COMMAND ede_program)
   find_package(ede-core REQUIRED)
 endif()
 
-# The program name is not decided yet (the repository was called efiler until 2026-12-18):
-# the binary keeps the name of the original program.
-set(EFILER_SOURCES
-    efiler.cpp
+# The program is ede-files, like the repository (it was efiler, the name of the original,
+# until 2026-12-20); app_id and desktop entry carry the same name.
+set(FILES_SOURCES
+    ede-files.cpp
     EDE_Browser.cpp
     EDE_DirTree.cpp
     EDE_FileDetailsView.cpp
@@ -24,5 +24,8 @@ set(EFILER_SOURCES
     filesystem.cpp
     mailcap.cpp)
 
-ede_program(efiler SOURCES ${EFILER_SOURCES})
-ede_translation_strings(${EFILER_SOURCES})
+ede_program(ede-files SOURCES ${FILES_SOURCES})
+ede_translation_strings(${FILES_SOURCES})
+
+# The start menu entry (Accessories) and the handler of folders (inode/directory)
+install(FILES ede-files.desktop DESTINATION ${EDE_APPLICATIONS_DIR})
