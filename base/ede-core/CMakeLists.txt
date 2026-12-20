@@ -127,6 +127,11 @@ function(edelib_common_settings tgt)
   target_include_directories(${tgt} PRIVATE ${PROJECT_SOURCE_DIR}/src)
   target_compile_definitions(${tgt} PRIVATE HAVE_CONFIG_H USE_EDELIB_GETTEXT_DOMAIN "E_LOG_DOMAIN=\"edelib\"")
   target_compile_options(${tgt} PRIVATE -Wall)
+  # Nls.cpp and MessageBox.cpp do not include config.h: without this, nls_support_init() did
+  # not bind the text domains and _() did not translate in the library either
+  if(USE_NLS)
+    target_compile_definitions(${tgt} PRIVATE USE_NLS=1)
+  endif()
 endfunction()
 
 add_library(edelib SHARED ${EDELIB_SOURCES})
