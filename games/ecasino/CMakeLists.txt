@@ -3,7 +3,7 @@
 
 ede_game_executable(
     NAME ecasino
-    SOURCES main.cpp casino.cpp
+    SOURCES main.cpp casino.cpp solitaire.cpp solitaire_window.cpp
     DATA_SUBDIR ecasino
 )
 
@@ -15,3 +15,9 @@ install(DIRECTORY cards help
     PATTERN "Makefile*" EXCLUDE)
 
 ede_game_translations(DOMAIN ecasino DIR locale)
+
+ede_game_test(
+    NAME solitaire_test
+    SOURCES tests/solitaire_test.cpp solitaire.cpp
+    INCLUDE ${CMAKE_CURRENT_SOURCE_DIR}
+)
