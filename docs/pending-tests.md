@@ -23,15 +23,15 @@ Collected on 2026-12-20 from `docs/STATUS.md`, the `CLAUDE.md` of each component
 
 ## 1. Compositor: phase 8.1.6 (lock, idle, scale)
 
-All of it passes the headless tests **[VM]**; on the screen only the clipboard was tried (foot <-> FLTK, fine).
+**Passed on the real screen (Jose, 2026-12-20): all seven.** Also passes the headless tests **[VM]**.
 
-- [ ] **1.1 Primary selection** [Jose]: select text in one `foot` and paste it with the middle button in another `foot`. (FLTK programs have no primary selection on Wayland; known.)
-- [ ] **1.2 Lock with swaylock** [Jose]: run `swaylock`. The screen is covered; typing the password and Enter brings the windows back. While locked, Ctrl+Alt+Shift+F2 switches console and on return it is still locked.
-- [ ] **1.3 Idle** [Jose]: `swayidle -w timeout 5 'echo idle' resume 'echo resumed'`. After 5 s untouched it prints `idle`; moving the mouse prints `resumed`.
-- [ ] **1.4 Output off and on** [Jose]: `ede-output-power --off` turns the screen off; `ede-output-power --on` (or moving the mouse with `ede-idle` running) turns it on.
-- [ ] **1.5 Idle inhibitor** [Jose] (needs a browser): with the `swayidle` of 1.3 running, play a video in Firefox; it must not print `idle` while it plays.
-- [ ] **1.6 Fractional scale** [Jose]: `python3 ~/ede-work-v2/ede/compositor/ede-compositor/tests/ipc_client.py $XDG_RUNTIME_DIR/ede-compositor-wayland-0.sock send "set output.Virtual-1.scale 1.5"`. Window frames stay sharp and their buttons keep working. Go back with `scale 1`.
-- [ ] **1.7 Cursor shapes and activation** [Jose] (needs a browser): in Firefox the cursor changes (text over a field, hand over a link); opening a link from another program brings Firefox forward.
+- [x] **1.1 Primary selection** [Jose]: select text in one `foot` and paste it with the middle button in another `foot`. (FLTK programs have no primary selection on Wayland; known.)
+- [x] **1.2 Lock with swaylock** [Jose]: run `swaylock`. The screen is covered; typing the password and Enter brings the windows back. While locked, Ctrl+Alt+Shift+F2 switches console and on return it is still locked.
+- [x] **1.3 Idle** [Jose]: `swayidle -w timeout 5 'echo idle' resume 'echo resumed'`. After 5 s untouched it prints `idle`; moving the mouse prints `resumed`.
+- [x] **1.4 Output off and on** [Jose]: `ede-output-power --off` turns the screen off; `ede-output-power --on` (or moving the mouse with `ede-idle` running) turns it on.
+- [x] **1.5 Idle inhibitor** [Jose] (needs a browser): with the `swayidle` of 1.3 running, play a video in Firefox; it must not print `idle` while it plays.
+- [x] **1.6 Fractional scale** [Jose]: `python3 ~/ede-work-v2/ede/compositor/ede-compositor/tests/ipc_client.py $XDG_RUNTIME_DIR/ede-compositor-wayland-0.sock send "set output.Virtual-1.scale 1.5"`. Window frames stay sharp and their buttons keep working. Go back with `scale 1`.
+- [x] **1.7 Cursor shapes and activation** [Jose] (needs a browser): in Firefox the cursor changes (text over a field, hand over a link); opening a link from another program brings Firefox forward.
 
 ## 2. Compositor and session: phase 8.1.7
 
