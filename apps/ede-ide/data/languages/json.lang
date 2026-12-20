@@ -1,0 +1,44 @@
+<glimmer-definition>
+   <settings>
+      <language>JSON</language>
+      <compiler>python3 -m json.tool &quot;%f&quot;</compiler>
+   </settings>
+
+   <mime-types>
+      <extension>json</extension>
+      <extension>geojson</extension>
+      <extension>jsonc</extension>
+   </mime-types>
+
+   <syntax-items>
+      <syntax-item>
+         <name>key</name>
+         <start-regex>&quot;</start-regex>
+         <end-regex>\(\\.\|[^\\&quot;\n]\)*&quot;[ \t]*:</end-regex>
+         <style>data_type</style>
+      </syntax-item>
+   </syntax-items>
+
+   <pattern-items>
+      <pattern-item>
+         <name>strings</name>
+         <regex>&quot;\(\\.\|[^\\&quot;\n]\)*&quot;</regex>
+         <style>string</style>
+      </pattern-item>
+      <pattern-item>
+         <name>constants</name>
+         <regex>\b\(true\|false\|null\)\b</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>numbers</name>
+         <regex>-?\b[0-9]+\(\.[0-9]+\)?\([eE][-+]?[0-9]+\)?\b</regex>
+         <style>decimal</style>
+      </pattern-item>
+      <pattern-item>
+         <name>punctuation</name>
+         <regex>[][{},:]</regex>
+         <style>punctuation</style>
+      </pattern-item>
+   </pattern-items>
+</glimmer-definition>

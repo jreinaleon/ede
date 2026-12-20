@@ -1,0 +1,65 @@
+.TH EDE-GLIMMER 1 "December 2026" "ede-glimmer 0.1.0" "EDE"
+.SH NAME
+ede-glimmer \- code editor for EDE, inspired by Glimmer
+.SH SYNOPSIS
+.B ede-glimmer
+[\fIOPTION\fR...] [\fIFILE\fR[:\fILINE\fR[:\fICOLUMN\fR]] | +\fILINE\fR \fIFILE\fR]...
+.SH DESCRIPTION
+.B ede-glimmer
+is a programmer's editor for the Equinox Desktop Environment written with
+FLTK. It follows Glimmer, the GNOME code editor by Chris Phelps: tabs,
+syntax highlighting from Glimmer's language files, search and replace with
+regular expressions, compiling, debugging and running the current file
+with clickable errors, bookmarks, sessions, user scripts and printing.
+.PP
+A file name may end in
+.I :LINE
+or
+.IR :LINE:COLUMN ,
+as compilers print them. When no file is given, the files of the last
+session are opened again.
+.SH OPTIONS
+.TP
+.BR \-n ", " \-\-new\-session
+Do not reopen the files of the last session.
+.TP
+.BR \-s ", " \-\-session " " \fIFILE\fR
+Open a session saved with File > Session > Save Session As.
+.TP
+.BI + LINE
+Go to line \fILINE\fR in the next file.
+.TP
+.B \-\-version
+Show the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Show a short help and exit.
+.PP
+The usual FLTK options, such as
+.BR \-display ,
+.B \-geometry
+and
+.BR \-scheme ,
+are accepted too.
+.SH FILES
+.TP
+.I ~/.config/ede/ede-glimmer.conf
+Preferences and the build commands changed by the user.
+.TP
+.I ~/.config/ede/ede-glimmer/
+Recent files, the last session and saved sessions.
+.TP
+.I ~/.local/share/ede-glimmer/languages/
+Language definitions (.lang) of the user; they replace the installed ones
+with the same name.
+.TP
+.I ~/.local/share/ede-glimmer/scripts/
+Scripts of the Scripts menu. A script reads the selection (or the whole
+document) on standard input; a line "# glimmer-output: replace|insert|new|message|none"
+near the top says what to do with its output.
+.SH ENVIRONMENT
+Scripts get
+.BR GLIMMER_FILE ", " GLIMMER_LANGUAGE ", " GLIMMER_LINE ", " GLIMMER_COLUMN ,
+.BR GLIMMER_SELECTION " and " GLIMMER_TAB_WIDTH .
+.SH SEE ALSO
+.BR ede-launch (1)

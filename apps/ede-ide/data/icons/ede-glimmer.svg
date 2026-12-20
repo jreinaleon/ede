@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <!-- ede-glimmer: a sheet of code with a small spark -->
+  <rect x="7" y="4" width="30" height="40" rx="3" fill="#f7f7f2" stroke="#4b6983" stroke-width="2"/>
+  <rect x="11" y="11" width="10" height="3" rx="1.5" fill="#a52a2a"/>
+  <rect x="23" y="11" width="9" height="3" rx="1.5" fill="#2e8b57"/>
+  <rect x="15" y="18" width="14" height="3" rx="1.5" fill="#4b6983"/>
+  <rect x="15" y="25" width="8" height="3" rx="1.5" fill="#8b008b"/>
+  <rect x="25" y="25" width="6" height="3" rx="1.5" fill="#d2691e"/>
+  <rect x="11" y="32" width="12" height="3" rx="1.5" fill="#0000c0" opacity="0.7"/>
+  <path d="M38 22 L40 30 L48 32 L40 34 L38 42 L36 34 L28 32 L36 30 Z" fill="#f5c211" stroke="#c88800" stroke-width="1" stroke-linejoin="round"/>
+</svg>

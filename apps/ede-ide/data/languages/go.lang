@@ -1,0 +1,80 @@
+<glimmer-definition>
+   <settings>
+      <language>Go</language>
+      <compiler>go build &quot;%f&quot;</compiler>
+      <execution>%term% go run &quot;%f&quot;</execution>
+      <line-comment>//</line-comment>
+      <block-comment-start>/*</block-comment-start>
+      <block-comment-end>*/</block-comment-end>
+      <indent-after>{[ \t]*$</indent-after>
+   </settings>
+
+   <mime-types>
+      <extension>go</extension>
+   </mime-types>
+
+   <syntax-items>
+      <syntax-item>
+         <name>comment</name>
+         <start-regex>//</start-regex>
+         <end-regex>\n</end-regex>
+         <style>comment</style>
+      </syntax-item>
+      <syntax-item>
+         <name>block-comment</name>
+         <start-regex>/\*</start-regex>
+         <end-regex>\*/</end-regex>
+         <style>comment</style>
+      </syntax-item>
+      <syntax-item>
+         <name>string</name>
+         <start-regex>&quot;</start-regex>
+         <end-regex>\(\\.\|[^\\&quot;\n]\)*\(&quot;\|\n\)</end-regex>
+         <style>string</style>
+      </syntax-item>
+      <syntax-item>
+         <name>raw-string</name>
+         <start-regex>`</start-regex>
+         <end-regex>`</end-regex>
+         <style>string</style>
+      </syntax-item>
+   </syntax-items>
+
+   <pattern-items>
+      <pattern-item>
+         <name>chars</name>
+         <regex>'\(\\.\|[^\\']\)'</regex>
+         <style>character</style>
+      </pattern-item>
+      <pattern-item>
+         <name>keywords</name>
+         <regex>\b\(break\|case\|chan\|const\|continue\|default\|defer\|else\|fallthrough\|for\|func\|go\|goto\|if\|import\|interface\|map\|package\|range\|return\|select\|struct\|switch\|type\|var\)\b</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>types</name>
+         <regex>\b\(bool\|byte\|complex64\|complex128\|error\|float32\|float64\|int\|int8\|int16\|int32\|int64\|rune\|string\|uint\|uint8\|uint16\|uint32\|uint64\|uintptr\|any\)\b</regex>
+         <style>data_type</style>
+      </pattern-item>
+      <pattern-item>
+         <name>constants</name>
+         <regex>\b\(true\|false\|nil\|iota\)\b</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>builtins</name>
+         <regex>\b\(append\|cap\|close\|complex\|copy\|delete\|imag\|len\|make\|new\|panic\|print\|println\|real\|recover\|min\|max\|clear\)\b</regex>
+         <style>function</style>
+      </pattern-item>
+      <pattern-item>
+         <name>numbers</name>
+         <regex>\b[0-9][0-9_]*\(\.[0-9_]+\)?\([eE][-+]?[0-9]+\)?\b</regex>
+         <style>decimal</style>
+      </pattern-item>
+      <pattern-item>
+         <name>hex</name>
+         <regex>\b0[xX][0-9a-fA-F_]+\b</regex>
+         <style>hexadecimal</style>
+      </pattern-item>
+   </pattern-items>
+</glimmer-definition>

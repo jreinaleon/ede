@@ -1,0 +1,62 @@
+<glimmer-definition>
+   <settings>
+      <language>CMake</language>
+      <compiler>cmake -S . -B build</compiler>
+      <line-comment>#</line-comment>
+      <indent-after>(\s*$</indent-after>
+   </settings>
+
+   <mime-types>
+      <extension>CMakeLists.txt</extension>
+      <extension>cmake</extension>
+   </mime-types>
+
+   <syntax-items>
+      <syntax-item>
+         <name>bracket-comment</name>
+         <start-regex>#\[\[</start-regex>
+         <end-regex>\]\]</end-regex>
+         <style>comment</style>
+      </syntax-item>
+      <syntax-item>
+         <name>comment</name>
+         <start-regex>#</start-regex>
+         <end-regex>\n</end-regex>
+         <style>comment</style>
+      </syntax-item>
+      <syntax-item>
+         <name>string</name>
+         <start-regex>&quot;</start-regex>
+         <end-regex>\(\\.\|[^\\&quot;\n]\)*\(&quot;\|\n\)</end-regex>
+         <style>string</style>
+      </syntax-item>
+   </syntax-items>
+
+   <pattern-items>
+      <pattern-item>
+         <name>commands</name>
+         <regex>^[ \t]*[a-zA-Z_][a-zA-Z0-9_]*[ \t]*(</regex>
+         <style>function</style>
+      </pattern-item>
+      <pattern-item>
+         <name>variables</name>
+         <regex>\${[^}]*}</regex>
+         <style>variable</style>
+      </pattern-item>
+      <pattern-item>
+         <name>env</name>
+         <regex>\$ENV{[^}]*}</regex>
+         <style>variable</style>
+      </pattern-item>
+      <pattern-item>
+         <name>keywords</name>
+         <regex>\b\(if\|elseif\|else\|endif\|foreach\|endforeach\|while\|endwhile\|function\|endfunction\|macro\|endmacro\|return\|break\|continue\|block\|endblock\)\b</regex>
+         <style>keyword</style>
+      </pattern-item>
+      <pattern-item>
+         <name>arguments</name>
+         <regex>\b[A-Z][A-Z0-9_]+\b</regex>
+         <style>data_type</style>
+      </pattern-item>
+   </pattern-items>
+</glimmer-definition>
