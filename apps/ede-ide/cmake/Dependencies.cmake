@@ -4,6 +4,9 @@ if(TARGET ede::fltk)
   # EDE's patched FLTK and edelib, from ede-core (EdeCore.cmake).
   add_library(glimmer_fltk INTERFACE)
   target_link_libraries(glimmer_fltk INTERFACE ede::fltk)
+  # ede::fltk links FLTK with -L/-l flags, which give no build RPATH: without this the test
+  # programs that do not link edelib do not find libfltk in the build tree.
+  list(APPEND CMAKE_BUILD_RPATH "${EDE_CORE_PREFIX}/lib")
   execute_process(COMMAND "${EDE_FLTK_CONFIG}" --version
     OUTPUT_VARIABLE FLTK_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE)
   execute_process(COMMAND "${EDE_FLTK_CONFIG}" --use-images --ldflags
