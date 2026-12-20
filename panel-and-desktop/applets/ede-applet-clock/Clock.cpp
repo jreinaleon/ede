@@ -5,6 +5,7 @@
 #include "AppletHover.h"
 
 #include <FL/Fl_Box.H>
+#include <FL/Fl_Group.H>
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
 #include <time.h>
