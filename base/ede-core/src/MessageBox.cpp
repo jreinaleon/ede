@@ -306,11 +306,12 @@ class FltkDialogIcon {
 private:
 	Fl_Widget* box_;
 	Fl_Boxtype old_box_;
+	Fl_Align old_align_;
 	Fl_Shared_Image* shared_;
 	Fl_Pixmap* pix_;
 
 public:
-	FltkDialogIcon(MessageBoxIconType t) : box_(fl_message_icon()), old_box_(box_->box()), shared_(0), pix_(0) {
+	FltkDialogIcon(MessageBoxIconType t) : box_(fl_message_icon()), old_box_(box_->box()), old_align_(box_->align()), shared_(0), pix_(0) {
 		const char* name = themed_name(t);
 
 		if(name[0] != 0 && IconLoader::inited()) {
@@ -326,15 +327,21 @@ public:
 			box_->image(pix_);
 		}
 
-		/* the picture replaces FLTK's letter and its frame */
+		/*
+		 * The picture replaces FLTK's letter and its frame. It is drawn as a backdrop, centred in
+		 * the icon box: as an ordinary label image FLTK keeps room under it for one line of the
+		 * empty label (40 points high), which pushed the picture above the box, to the top edge.
+		 */
 		box_->label("");
 		box_->box(FL_NO_BOX);
+		box_->align(FL_ALIGN_IMAGE_BACKDROP);
 	}
 
 	~FltkDialogIcon() {
 		box_->image(0);
 		box_->label(0);
 		box_->box(old_box_);
+		box_->align(old_align_);
 
 		if(shared_) shared_->release();
 		delete pix_;
