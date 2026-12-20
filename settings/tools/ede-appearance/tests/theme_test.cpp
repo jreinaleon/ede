@@ -5,6 +5,7 @@
 #include "../Theme.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 
 static int failures;
 #define CHECK(c) do { if(!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); failures++; } } while(0)
@@ -47,6 +48,19 @@ int main(int argc, char **argv) {
 			for(const char *sc : schemes) known = known || t.get("Theme/Scheme") == sc;
 			if(!known) printf("  %s: unknown style '%s'\n", t.id.c_str(), t.get("Theme/Scheme").c_str());
 			CHECK(known);
+
+			// the numbers are optional, but when they are there they must be inside what the tool accepts
+			static const struct { const char *key; long lo, hi; } numbers[] = {
+				{"Theme/FontSize", 8, 24}, {"Frame/TitleHeight", 16, 64}, {"Cursor/Size", 8, 128}};
+			for(const auto &n : numbers) {
+				const std::string &v = t.get(n.key);
+				if(v.empty()) continue;
+				char *end = nullptr;
+				long x = strtol(v.c_str(), &end, 10);
+				bool ok = *end == '\0' && x >= n.lo && x <= n.hi;
+				if(!ok) printf("  %s: bad number %s='%s'\n", t.id.c_str(), n.key, v.c_str());
+				CHECK(ok);
+			}
 
 			for(const char *k : colors) {
 				bool ok = theme_parse_color(t.get(k), r, g, b);
