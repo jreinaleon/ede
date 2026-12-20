@@ -15,4 +15,4 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-dialog`](ede-dialog/) | Dialogs for scripts (messages, questions, inputs) |
 | [`ede-ide`](ede-ide/) | Code editor with build commands, inspired by Glimmer (formerly ede-glimmer) |
 
-`ede-files` is not ported yet; see its `CLAUDE.md`.
+`ede-files` is ported but its file operations are not tested yet; see its `CLAUDE.md`.

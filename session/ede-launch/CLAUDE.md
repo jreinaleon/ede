@@ -24,7 +24,12 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Specification
 
 - The child inherits stdin/stdout/stderr; no limit on the arguments; an empty command = "not found".
-- Default preferred applications: x-terminal-emulator and x-www-browser.
+- Default preferred applications: x-terminal-emulator, x-www-browser and ede-files (`ede-launch.conf`).
+- Folders (2026-12-20): `ede-launch DIR...` and `ede-launch --launch file_manager [DIR...]` start the preferred file
+  manager if it is installed, otherwise the first installed of `known_file_managers` (`ede-files` first); with none, an
+  information box says so. The folders are passed as whole arguments (no splitting at spaces). Before, a folder was
+  run as a program ("not an executable file"), so a folder on the desktop could not be opened. Callers that build a
+  command for `run_async` must quote the path with `edelib::shell_quote()` (the desktop does).
 - Browser (`--launch browser` and URLs): the preferred one if it is installed, otherwise the first installed of
   `known_browsers` (native Wayland browsers only). With none, an information box says that no web browser is
   installed. A preference that hands the URL back to `$BROWSER` (xdg-open, sensible-browser, ede-browser) is ignored,

@@ -55,6 +55,7 @@
 EDELIB_NS_USING(IconLoader)
 using std::string;
 EDELIB_NS_USING(run_async)
+EDELIB_NS_USING(shell_quote)
 EDELIB_NS_USING(ask)
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(input)
@@ -106,8 +107,8 @@ static Fl_Menu_Item icon_trash_menu[] = {
 
 static void open_cb(Fl_Widget*, void* d) {
 	DesktopIcon *o = (DesktopIcon*)d;
-	/* run .desktop file directly, since it can contain startup details */
-	run_async("ede-launch %s", o->get_path());
+	/* run .desktop file directly, since it can contain startup details; a folder opens in the file manager */
+	run_async("ede-launch %s", shell_quote(o->get_path()).c_str());
 }
 
 static void edit_cb(Fl_Widget*, void* d) {
@@ -406,7 +407,8 @@ int DesktopIcon::handle(int event) {
 			if(open) {
 				/* the second click of a double click must not open it twice */
 				Fl::event_clicks(0);
-				run_async("ede-launch %s", path.c_str());
+				/* quoted: a name with spaces ("new folder") was split into two arguments */
+				run_async("ede-launch %s", shell_quote(path.c_str()).c_str());
 			}
 			return 1;
 		}

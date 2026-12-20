@@ -72,3 +72,16 @@ UT_FUNC(RunTestLongAndQuoted, "Test run_sync with long and quoted arguments")
 	UT_VERIFY( run_sync("/bin/sh -c 'test \"$1\" = \"a\\\"b\"' sh \"a\\\"b\"") == 0 );
 	UT_VERIFY( run_sync("/bin/sh -c 'test $# -eq 2' sh a b") == 0 );
 }
+
+UT_FUNC(RunTestShellQuote, "Test shell_quote() as one word for run_sync")
+{
+	UT_VERIFY( shell_quote("a b") == "'a b'" );
+	UT_VERIFY( shell_quote("it's") == "'it'\\''s'" );
+	UT_VERIFY( shell_quote(NULL) == "''" );
+
+	/* what run_sync gets back is the original text, as one argument */
+	UT_VERIFY( run_sync("/bin/sh -c 'test \"$1\" = \"new folder\"' sh %s", shell_quote("new folder").c_str()) == 0 );
+	/* 8 characters with a quote, double quotes and a space */
+	UT_VERIFY( run_sync("/bin/sh -c 'test ${#1} -eq 8' sh %s", shell_quote("it's \"x\"").c_str()) == 0 );
+	UT_VERIFY( run_sync("/bin/sh -c 'test $# -eq 1' sh %s", shell_quote("a b c").c_str()) == 0 );
+}

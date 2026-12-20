@@ -30,6 +30,7 @@
 #include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <sys/stat.h>
 #include <sys/resource.h>
 #include <unistd.h>
 #include <signal.h>
@@ -52,6 +53,7 @@
 #include <edelib/edelib-global.h>
 #include <string.h>
 #include <string>
+#include <vector>
 #include <edelib/WindowUtils.h>
 #include <edelib/DesktopFile.h>
 #include <edelib/StrUtil.h>
@@ -105,6 +107,21 @@ static const char *known_browsers[] = {
 	"konqueror",
 	"qutebrowser",
 	"midori",
+	0
+};
+
+/*
+ * File managers tried for a folder when the preferred one is not installed: EDE's own
+ * first, then native Wayland ones.
+ */
+static const char *known_file_managers[] = {
+	"ede-files",
+	"thunar",
+	"pcmanfm-qt",
+	"nautilus",
+	"dolphin",
+	"caja",
+	"nemo",
 	0
 };
 
@@ -331,9 +348,10 @@ static void start_crasher(const char* cmd, int sig, int pid) {
 	run_sync(PREFIX "/bin/ede-crasher %s --appname %s --apppath %s --signal %i --pid %i", ede_app_flag, base, cmd, sig, pid);
 }
 
-static int start_child_process(const char* cmd) {
+/* 'argv', when given, is run as it is (words with spaces stay whole); 'cmd' is then only for messages */
+static int start_child_process(const char* cmd, char **argv = NULL) {
 	int pid;
-	char** params = cmd_split(cmd);
+	char** params = argv ? argv : cmd_split(cmd);
 
 	/* an empty command has nothing to execute (execvp(NULL) would crash the child) */
 	if(!params || !params[0]) {
@@ -364,9 +382,11 @@ static int start_child_process(const char* cmd) {
 			break;
 		case -1:
 			E_WARNING(E_STRLOC ": fork() failed with '%s'\n", strerror(errno));
-			for(int i = 0; params[i]; i++)
-				free(params[i]);
-			free(params);
+			if(!argv) {
+				for(int i = 0; params[i]; i++)
+					free(params[i]);
+				free(params);
+			}
 			/* there is no child to wait for */
 			return 1;
 		default:
@@ -375,9 +395,11 @@ static int start_child_process(const char* cmd) {
 	}
 
 	/* cleanup when returns from the child */
-	for(int i = 0; params[i]; i++)
-		free(params[i]);
-	free(params);
+	if(!argv) {
+		for(int i = 0; params[i]; i++)
+			free(params[i]);
+		free(params);
+	}
 
 	int status = 0, ret = 1;
 	errno = 0;
@@ -397,7 +419,7 @@ static int start_child_process(const char* cmd) {
 	return ret;
 }
 
-static int start_child_process_with_core(const char* cmd) {
+static int start_child_process_with_core(const char* cmd, char **argv = NULL) {
 #ifndef __minix
 	/* 
 	 * Minix does not have setrlimit() so we disable everything as by default it
@@ -419,7 +441,7 @@ static int start_child_process_with_core(const char* cmd) {
 		return -1;
 	}
 #endif
-	int ret = start_child_process(cmd);
+	int ret = start_child_process(cmd, argv);
 
 #ifndef __minix
 	r.rlim_cur = old;
@@ -432,9 +454,9 @@ static int start_child_process_with_core(const char* cmd) {
 	return ret;
 }
 
-static bool start_child(const char *cmd) {
+static bool start_child(const char *cmd, char **argv = NULL) {
 	E_DEBUG(E_STRLOC ": Starting '%s'\n", cmd);
-	int ret = start_child_process_with_core(cmd);
+	int ret = start_child_process_with_core(cmd, argv);
 
 	if(ret == 199) {
 		alert(_("Program '%s' not found.\n\nPlease check if given path to the "
@@ -509,6 +531,68 @@ static bool start_desktop_file(const char *cmd) {
 }
 
 /* concat all arguments preparing it for start_child() */
+/* the preferred file manager if it is installed, otherwise the first known one that is */
+static bool find_file_manager(std::string &ret) {
+	const char *pref = resource_get(KEY_PREFERRED, "file_manager");
+	if(pref && program_installed(pref)) {
+		ret = pref;
+		return true;
+	}
+
+	for(int i = 0; known_file_managers[i]; i++) {
+		if(program_installed(known_file_managers[i])) {
+			ret = known_file_managers[i];
+			return true;
+		}
+	}
+
+	return false;
+}
+
+static bool is_directory(const char *path) {
+	struct stat st;
+	return path && stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+}
+
+/*
+ * Opens the folders argv[start..argc) with the file manager (none: the file manager alone).
+ * Before, a folder was run as a program ("not an executable file"), so a folder on the
+ * desktop could not be opened at all.
+ */
+static bool open_folders(int start, int argc, char **argv) {
+	std::string fm;
+	if(!find_file_manager(fm)) {
+		message(_("No file manager is installed.\n\n"
+				  "Install one (EDE's is ede-files) to open folders.\n"
+				  "If you have more than one, choose it in Preferred Applications."));
+		return false;
+	}
+
+	/* the preference may carry options ("thunar --daemon"); the folders are added whole */
+	char **words = cmd_split(fm.c_str());
+	if(!words) return false;
+
+	std::vector<char*> args;
+	for(int i = 0; words[i]; i++)
+		args.push_back(words[i]);
+	for(int i = start; i < argc; i++)
+		args.push_back(argv[i]);
+	args.push_back(NULL);
+
+	std::string cmd = fm;
+	for(int i = start; i < argc; i++) {
+		cmd += ' ';
+		cmd += argv[i];
+	}
+
+	bool ok = start_child(cmd.c_str(), args.data());
+
+	for(int i = 0; words[i]; i++)
+		free(words[i]);
+	free(words);
+	return ok;
+}
+
 static void join_args(int start, int argc, char **argv, const char *program, std::string &ret, bool is_mailto = false) {
 	std::string       args;
 	unsigned int alen;
@@ -701,6 +785,10 @@ int main(int argc, char** argv) {
 		}
 	}
 	
+	/* a folder (from the desktop, for example) opens in the file manager */
+	if((!launch_type || strcmp(launch_type, "file_manager") == 0) && argv[ca] && is_directory(argv[ca]))
+		return RETURN_FROM_BOOL(open_folders(ca, argc, argv));
+
 	/* check if we have .desktop file */
 	if(argv[ca] && std::string_view(argv[ca]).ends_with(".desktop"))
 		return RETURN_FROM_BOOL(start_desktop_file(argv[ca]));
@@ -717,6 +805,9 @@ int main(int argc, char** argv) {
 		}
 
 		join_args(ca, argc, argv, browser.c_str(), args);
+	} else if(launch_type && strcmp(launch_type, "file_manager") == 0) {
+		/* with no folder: the file manager alone, at its default place */
+		return RETURN_FROM_BOOL(open_folders(ca, argc, argv));
 	} else if(launch_type) {
 		/* explicitly launch what user requested */
 		prog = resource_get(KEY_PREFERRED, launch_type);

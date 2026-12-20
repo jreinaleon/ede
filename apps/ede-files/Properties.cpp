@@ -1,5 +1,5 @@
 /*
- * EFiler - EDE File Manager
+ * ede-files - EDE File Manager
  * Part of Equinox Desktop Environment (EDE).
  * Copyright (c) 2000-2007 EDE Authors.
  *

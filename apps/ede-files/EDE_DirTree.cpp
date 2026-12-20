@@ -246,7 +246,7 @@ void DirTree::init()
 
 
 
-// FIXME: this is copied from efiler.cpp
+// FIXME: this is copied from ede-files.cpp
 // modification of versionsort which ignores case
 int mmyversionsort(const void *a, const void *b) {
 	struct dirent** ka = (struct dirent**)a;
