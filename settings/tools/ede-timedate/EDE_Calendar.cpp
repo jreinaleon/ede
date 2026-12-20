@@ -312,9 +312,9 @@ void EDE_Calendar::update_calendar() {
 		m_filler[2]->hide();
 	
 	// Set title
-	static char title[30]; // No month name should be larger than 24 chars, even when localized
+	static char title[80]; // month_name() is at most 63 bytes, plus ", " and the year
 			// and we can't show it anyway cause the box is too small
-	snprintf (title, 30, "%s, %d", d.month_name(), d.year());
+	snprintf (title, sizeof(title), "%s, %d", d.month_name(), d.year());
 	m_monthNameBox->copy_label(title);
 	
 	

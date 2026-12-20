@@ -36,7 +36,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Tests in the VM
 
 - ⬜ Change time and zone (polkit; the agent may be missing).
-- ⬜ Calendar on screen: Sunday first, the right weekday for today, month names, arrow keys across month and year ends, tooltip with the distance in days or months. `Date.h` (std::chrono) gave the same weekday, days per month and validity as the old `edelib::Date` for every date from 1900 to 2100 (73,414 dates).
+- ⬜ Calendar on screen: Sunday first, the right weekday for today, month names, arrow keys across month and year ends, tooltip with the distance in days or months. `Date.h` (std::chrono) gave the same weekday, days per month and validity as the old `edelib::Date` for every date from 1900 to 2100 (73,414 dates). The title buffer holds the longest month name `Date::month_name()` can return (63 bytes), so the build has no `-Wformat-truncation` warning.
 
 ## Rules
 
