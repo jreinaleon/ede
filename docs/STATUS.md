@@ -4,6 +4,8 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 ## RESTART POINT (2026-12-19)
 
+**2026-12-20 (workspace notice):** Jose missed the box with the workspace name on a switch: it was labwc's, and `ede-compositor` never had one (no merged branch removed it). The compositor now shows the name in the middle of every output for `workspace.notice_ms` (default 1 s); names are `workspace.N.name` in `Db` (defaults `Workspace 1`..`4`, also the pager tooltips). Merged; headless test and an end-to-end run with the real applier on `ede-sid` pass, installed in `~/ede-work-v2/install`. Jose still has to see it on the real screen (after logging in again).
+
 **2026-12-20 (start menu):** every EDE entry showed twice in the start menu on `ede-sid`: the session put the install prefix twice in `XDG_DATA_DIRS` (both `startede-compositor` and `ede-session-autostart` prepend it) and the duplicate filter of `ede-applet-start-menu` sorted with a comparator that is not a strict weak ordering. Both fixed and merged; checked with a menu dump on the VM (17 duplicates before, none after). Jose still has to look at the menu on the real screen.
 
 **2026-12-20:** `ede-ide` (a code editor inspired by Glimmer, formerly Jose's own `ede-glimmer`) is merged into `main` as `apps/ede-ide`, with its full history; it builds against ede-core or FLTK alone, passes its tests and opened a file in headless `ede-compositor`. Its real-screen test and the pending items of its `CLAUDE.md` (INI settings instead of `Db`, build commands through `/bin/sh`) are still open.
