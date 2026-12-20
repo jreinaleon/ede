@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=equbix
+Icon=applications-games
+Categories=Game;BoardGame;
+Name=eQubix
+Comment=Four in a row on a 4x4x4 cube

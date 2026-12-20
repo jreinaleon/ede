@@ -28,9 +28,9 @@ Line counts are `.cpp` and `.h` only. The estimate is the difficulty expected be
 | `emastermind` | Mastermind | 1884 | medium, some X11 to remove (done) |
 | `exbill` | XBill | 1877 | high: its X11 drawing layer (`x11.cpp`, `x11-fltk.cpp`) had to be rewritten (done) |
 
-## New games (2026-12-19, branch `claude/new-games`)
+## New games (2026-12-19, merged into `main` on 2026-12-20)
 
-Written for EDE, not ported (own code, `SPDX-FileCopyrightText: 2026 Jose Reina Leon`). Each keeps its rules in a file with no FLTK, which a test in `tests/` checks alone (`ede_game_test()` in `cmake/EdeGamesTarget.cmake`, run by `ctest`). Each new program has a `.desktop` file; the five ported games still have none.
+Written for EDE, not ported (own code, `SPDX-FileCopyrightText: 2026 Jose Reina Leon`). Each keeps its rules in a file with no FLTK, which a test in `tests/` checks alone (`ede_game_test()` in `cmake/EdeGamesTarget.cmake`, run by `ctest`). Every game installs a `.desktop` file (category `Game`, so it shows in the Games submenu of the start menu); the five ported games got theirs on 2026-12-20.
 
 | Directory | What it is | State |
 |---|---|---|
@@ -39,9 +39,13 @@ Written for EDE, not ported (own code, `SPDX-FileCopyrightText: 2026 Jose Reina 
 | `ecasino` (solitaire) | Klondike added to ecasino: draw one or three, undo, click to pick up and click to put down, double click or right button to send a card to its foundation. `solitaire.cpp` has the rules; `solitaire_window.cpp` the window; `cards.h` the card images shared with the casino. At start a small window asks "Casino", "Solitaire" or "Quit" (closing it quits); the "Solitaire" and "Casino" buttons then switch between the two games (one window at a time; a new window is opened after the first closes) | rules test (including 40 random games that never lose or repeat a card) passes with ASan/UBSan; the chooser was drawn and its buttons and close tested, the switch was tested with a loop under headless Weston; drawn offscreen and looked at; not played on a real screen |
 | `echess` | chess against the computer: legal moves with castling, en passant, promotion (a menu asks the piece), check, mate, stalemate, draws by repetition, fifty moves and lack of material; move list in algebraic notation; undo, hint, flip, side choice, 4 levels (depth 1, 2, 4 and 6 with a node limit of 5 million, so a move takes about 2 seconds at most; the two lowest levels pick at random among moves almost as good). Pieces are polygons, no image files or font needed. Board play with the keyboard too (arrows, space, enter). `chess.cpp` rules, `engine.cpp` alpha-beta search with quiescence, `book.cpp` opening book (53 well known lines, about 4 KB, used from level Casino up while the game follows a line; the test checks that every line is legal), `main.cpp` window | rules checked with the standard perft counts (start position and 5 test positions) and SAN, draw and engine tests, under ASan/UBSan; drawn offscreen and looked at; not played on a real screen; the engine has no transposition table |
 
-## Pending (branch `claude/new-games`, not merged)
+## Build and menu (2026-12-20)
 
-**To test by Jose on a real screen, with real mouse and keyboard:** `emines`, `esudoku`, the solitaire and the start dialog of `ecasino`, `echess` (including the promotion menu and the opening book). After that: merge into `main` (needs Jose's OK for the push), then update `docs/STATUS.md` and row 48 of `docs/02-application-catalog.md`. Open ideas: translations of the new games.
+`ede-games` is in `tools/repos.txt` right after `ede-fltk` (`ede-games: ede-fltk |` in `tools/modules.txt`), so `tools/build-all.sh`, `tools/build.sh ede-games` and `tools/make-deb.sh` build and install it. Before that the games were never built by the scripts and had no `.desktop` files, so they did not show in the start menu.
+
+## Pending
+
+**To test by Jose on a real screen, with real mouse and keyboard:** `emines`, `esudoku`, the solitaire and the start dialog of `ecasino`, `echess` (including the promotion menu and the opening book). Open ideas: translations of the new games and of the `.desktop` names; game icons of their own (all use `applications-games`).
 
 ## Clean-up (2026-12-19)
 

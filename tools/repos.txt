@@ -1,6 +1,7 @@
 # EDE repositories in build order (one per line). ede-fltk is built with its script,
 # the rest with CMake. Applets need ede-panel installed first (its SDK).
 ede-fltk
+ede-games
 ede-core
 ede-data
 ede-session

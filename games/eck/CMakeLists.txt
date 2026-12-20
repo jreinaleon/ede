@@ -7,3 +7,5 @@ ede_game_executable(
     DATA_SUBDIR eck
     DATA images/desktop.gif
 )
+
+install(FILES eck.desktop DESTINATION share/applications)

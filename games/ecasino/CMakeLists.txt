@@ -21,3 +21,5 @@ ede_game_test(
     SOURCES tests/solitaire_test.cpp solitaire.cpp
     INCLUDE ${CMAKE_CURRENT_SOURCE_DIR}
 )
+
+install(FILES ecasino.desktop DESTINATION share/applications)

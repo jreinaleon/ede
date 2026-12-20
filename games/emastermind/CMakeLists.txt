@@ -10,3 +10,5 @@ target_compile_definitions(emastermind PRIVATE
     EMASTERMIND_LOCALEDIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
 
 ede_game_translations(DOMAIN emastermind DIR locale)
+
+install(FILES emastermind.desktop DESTINATION share/applications)
