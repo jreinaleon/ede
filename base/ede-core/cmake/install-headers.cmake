@@ -21,6 +21,6 @@ install(FILES ${_hdr_core} ${_hdr_gui} DESTINATION include/edelib)
 install(FILES ${PROJECT_BINARY_DIR}/edelib/Version.h
               ${PROJECT_BINARY_DIR}/edelib/edelib-config.h
         DESTINATION include/edelib)
-if(HAVE_DBUS)
+if(TARGET edelib_dbus)
   install(FILES ${_hdr_dbus} DESTINATION include/edelib)
 endif()
