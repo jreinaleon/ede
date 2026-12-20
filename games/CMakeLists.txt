@@ -40,3 +40,14 @@ add_subdirectory(exbill)
 add_subdirectory(emines)
 add_subdirectory(esudoku)
 add_subdirectory(echess)
+
+# One icon per game in the hicolor theme (the .desktop files name them): the SVG is the
+# source, the PNGs are rendered from it (icons/<size>/).
+set(EDE_GAMES "eck;equbix;ecasino;emastermind;exbill;emines;esudoku;echess")
+foreach(game IN LISTS EDE_GAMES)
+    install(FILES icons/${game}.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+    foreach(size 16 22 32 48 64 128)
+        install(FILES icons/${size}/${game}.png
+                DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps)
+    endforeach()
+endforeach()

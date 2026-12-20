@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<polygon points="64.0,16.0 110.0,40.0 64.0,64.0 18.0,40.0" fill="#90caf9" stroke="#0d2b4f" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="18.0,40.0 64.0,64.0 64.0,112.0 18.0,88.0" fill="#42a5f5" stroke="#0d2b4f" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="110.0,40.0 64.0,64.0 64.0,112.0 110.0,88.0" fill="#1565c0" stroke="#0d2b4f" stroke-width="2" stroke-linejoin="round"/>
+<line x1="75.5" y1="22.0" x2="29.5" y2="46.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="52.5" y1="22.0" x2="98.5" y2="46.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="29.5" y1="46.0" x2="29.5" y2="94.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="18.0" y1="52.0" x2="64.0" y2="76.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="98.5" y1="46.0" x2="98.5" y2="94.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="110.0" y1="52.0" x2="64.0" y2="76.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="87.0" y1="28.0" x2="41.0" y2="52.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="41.0" y1="28.0" x2="87.0" y2="52.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="41.0" y1="52.0" x2="41.0" y2="100.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="18.0" y1="64.0" x2="64.0" y2="88.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="87.0" y1="52.0" x2="87.0" y2="100.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="110.0" y1="64.0" x2="64.0" y2="88.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="98.5" y1="34.0" x2="52.5" y2="58.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="29.5" y1="34.0" x2="75.5" y2="58.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="52.5" y1="58.0" x2="52.5" y2="106.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="18.0" y1="76.0" x2="64.0" y2="100.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="75.5" y1="58.0" x2="75.5" y2="106.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<line x1="110.0" y1="76.0" x2="64.0" y2="100.0" stroke="#0d2b4f" stroke-width="1.2" opacity="0.6"/>
+<ellipse cx="64.0" cy="22.0" rx="5.5" ry="3.6" fill="#e53935" stroke="#00000088" stroke-width="1"/>
+<ellipse cx="64.0" cy="34.0" rx="5.5" ry="3.6" fill="#e53935" stroke="#00000088" stroke-width="1"/>
+<ellipse cx="64.0" cy="46.0" rx="5.5" ry="3.6" fill="#e53935" stroke="#00000088" stroke-width="1"/>
+<ellipse cx="64.0" cy="58.0" rx="5.5" ry="3.6" fill="#e53935" stroke="#00000088" stroke-width="1"/>
+<ellipse cx="87.0" cy="34.0" rx="5.5" ry="3.6" fill="#fdd835" stroke="#00000088" stroke-width="1"/>
+<ellipse cx="29.5" cy="40.0" rx="5.5" ry="3.6" fill="#fdd835" stroke="#00000088" stroke-width="1"/>
+</svg>

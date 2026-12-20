@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<rect x="8" y="8" width="112" height="112" rx="6" fill="#ffffff" stroke="#263238" stroke-width="4"/>
+<line x1="45.3" y1="8" x2="45.3" y2="120" stroke="#263238" stroke-width="3"/>
+<line x1="8" y1="45.3" x2="120" y2="45.3" stroke="#263238" stroke-width="3"/>
+<line x1="82.7" y1="8" x2="82.7" y2="120" stroke="#263238" stroke-width="3"/>
+<line x1="8" y1="82.7" x2="120" y2="82.7" stroke="#263238" stroke-width="3"/>
+<text x="26.7" y="37.7" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="32" fill="#263238">5</text>
+<text x="101.3" y="37.7" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="32" fill="#263238">3</text>
+<text x="64.0" y="75.0" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="32" fill="#1e88e5">7</text>
+<text x="26.7" y="112.3" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="32" fill="#263238">9</text>
+<text x="101.3" y="112.3" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="32" fill="#1e88e5">1</text>
+<text x="64.0" y="112.3" text-anchor="middle" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="32" fill="#263238">4</text>
+</svg>

@@ -2,7 +2,7 @@
 Version=1.0
 Type=Application
 Exec=eck
-Icon=applications-games
+Icon=eck
 Categories=Game;LogicGame;
 Name=eColourKiller
 Comment=Remove groups of blocks of the same colour
