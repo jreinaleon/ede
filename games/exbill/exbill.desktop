@@ -2,7 +2,7 @@
 Version=1.0
 Type=Application
 Exec=exbill
-Icon=applications-games
+Icon=exbill
 Categories=Game;ActionGame;
 Name=eXBill
 Comment=Keep the Bills off the network

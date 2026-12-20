@@ -2,7 +2,7 @@
 Version=1.0
 Type=Application
 Exec=equbix
-Icon=applications-games
+Icon=equbix
 Categories=Game;BoardGame;
 Name=eQubix
 Comment=Four in a row on a 4x4x4 cube

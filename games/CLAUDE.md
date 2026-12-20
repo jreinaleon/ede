@@ -45,7 +45,11 @@ Written for EDE, not ported (own code, `SPDX-FileCopyrightText: 2026 Jose Reina 
 
 ## Pending
 
-**To test by Jose on a real screen, with real mouse and keyboard:** `emines`, `esudoku`, the solitaire and the start dialog of `ecasino`, `echess` (including the promotion menu and the opening book). Open ideas: translations of the new games and of the `.desktop` names; game icons of their own (all use `applications-games`).
+**To test by Jose on a real screen, with real mouse and keyboard:** `emines`, `esudoku`, the solitaire and the start dialog of `ecasino`, `echess` (including the promotion menu and the opening book). Open ideas: translations of the new games and of the `.desktop` names; the window icon of each game (the icons are only used by the menu now).
+
+## Icons (2026-12-20)
+
+Each game has its own icon in `icons/`: `<game>.svg` is the source (drawn for EDE, flat, readable at 16 px) and `icons/<size>/<game>.png` (16, 22, 32, 48, 64, 128) are rendered from it with a browser (Chromium through Playwright, transparent background). The top `CMakeLists.txt` installs them in `share/icons/hicolor/{scalable,NxN}/apps`, and each `.desktop` names its game (`Icon=<game>`). When an SVG changes, render the PNGs again.
 
 ## Clean-up (2026-12-19)
 

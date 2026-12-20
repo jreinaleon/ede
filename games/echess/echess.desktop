@@ -2,7 +2,7 @@
 Version=1.0
 Type=Application
 Exec=echess
-Icon=applications-games
+Icon=echess
 Categories=Game;BoardGame;
 Name=Chess
 Comment=Play chess against the computer

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<g transform="rotate(-14 64 64)"><rect x="18" y="22" width="56" height="80" rx="7" fill="#ffffff" stroke="#333" stroke-width="3"/>
+<path d="M46 44 C46 44 30 58 30 68 C30 75 38 78 44 73 L40 84 L52 84 L48 73 C54 78 62 75 62 68 C62 58 46 44 46 44 Z" fill="#212121"/></g>
+<g transform="rotate(12 64 64)"><rect x="52" y="24" width="56" height="80" rx="7" fill="#ffffff" stroke="#333" stroke-width="3"/>
+<path d="M80 82 C66 70 62 64 62 58 C62 51 68 47 73 47 C77 47 79 49 80 52 C81 49 83 47 87 47 C92 47 98 51 98 58 C98 64 94 70 80 82 Z" fill="#d32f2f"/>
+<text x="58" y="42" font-family="DejaVu Sans,sans-serif" font-weight="bold" font-size="15" fill="#d32f2f">A</text></g>
+</svg>
