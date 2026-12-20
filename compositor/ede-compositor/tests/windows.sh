@@ -169,13 +169,15 @@ send "key F10"
 send "key F11"
 wait_for "$dir/w1.log" "^closed" 30 || fail "the close key did nothing"
 
-# ---- fixed size: no maximize button, no resize ----
+# ---- fixed size: in the middle, no maximize button, no resize ----
 start_window w3 --title "Fixed" --size 300x200 --fixed
+# With no parent and a fixed size it is a message box: centred, (1280-300)/2, (720-200)/2.
+grep -q "toplevel placed at 490,260 " "$dir/log" || fail "a fixed-size window is not in the middle of the free area"
 sleep 0.3
 n=$(wc -l < "$dir/w3.log")
-# frame 308 wide at 4,24 (cascade restarts): where the maximize button would be
-send "move 270 36\nclick"
-send "move 306 100\npress\nmove 400 100\nrelease"
+# frame 486..794 x 236..464: where the maximize button would be (794-4-16-20 = 754..770)
+send "move 762 248\nclick"
+send "move 792 350\npress\nmove 900 350\nrelease"
 sleep 0.3
 [ "$(wc -l < "$dir/w3.log")" -eq "$n" ] || fail "a fixed-size window was configured by the mouse"
 kill "$last" 2>/dev/null || true
