@@ -83,3 +83,31 @@ function(ede_game_translations)
 
     add_custom_target(${ARG_DOMAIN}-translations ALL DEPENDS ${mo_files})
 endfunction()
+
+# ede_game_test(NAME <name> SOURCES <files...> [INCLUDE <dirs...>])
+#
+# A test program with no FLTK (the rules of a game, tested alone), built with the same
+# warnings and sanitizers as the games, and registered with ctest.
+function(ede_game_test)
+    cmake_parse_arguments(ARG "" "NAME" "SOURCES;INCLUDE" ${ARGN})
+
+    add_executable(${ARG_NAME} ${ARG_SOURCES})
+    target_include_directories(${ARG_NAME} PRIVATE ${ARG_INCLUDE})
+
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(${ARG_NAME} PRIVATE
+            -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion
+            -Wold-style-cast -Wnon-virtual-dtor -Wcast-align -Wnull-dereference
+            -Wdouble-promotion -Wformat=2 -Wimplicit-fallthrough)
+        if(EDE_GAMES_WARNINGS_AS_ERRORS)
+            target_compile_options(${ARG_NAME} PRIVATE -Werror)
+        endif()
+    endif()
+
+    if(EDE_GAMES_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(${ARG_NAME} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(${ARG_NAME} PRIVATE -fsanitize=address,undefined)
+    endif()
+
+    add_test(NAME ${ARG_NAME} COMMAND ${ARG_NAME})
+endfunction()

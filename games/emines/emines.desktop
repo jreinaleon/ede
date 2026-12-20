@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=emines
+Icon=applications-games
+Categories=Game;LogicGame;
+Name=Minesweeper
+Comment=Find the mines without opening them
