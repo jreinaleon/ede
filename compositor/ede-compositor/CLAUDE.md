@@ -70,7 +70,7 @@ Options: `EDE_WERROR`, `EDE_SANITIZE` (ASan + UBSan), `EDE_ANALYZER` (`gcc -fana
 - Every allocation and every system call is checked; strings always with a length; what arrives through the socket is untrusted.
 - Each `wl_listener` is removed explicitly in the function that destroys its object.
 - Nothing configurable in the code (see `00-guidelines.md`): only safeguards.
-- Work goes in `claude/<topic>` branches; never push to `main` (Jose merges with `--ff-only` after testing on the real screen).
+- Work goes in `claude/<topic>` branches; it is merged into `main` with `--ff-only` once it passes Jose's real-screen test (no further approval needed, see `docs/rules/workflow.md`).
 
 ## Tests
 

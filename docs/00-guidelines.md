@@ -13,7 +13,7 @@ These rules apply to every repository. Each repo has its own `CLAUDE.md` with th
 
 
 ## 2. Way of working
-Moved to [`rules/workflow.md`](rules/workflow.md) (core: branches, never `main` without Jose's OK, `CLAUDE.md` in the same commit).
+Moved to [`rules/workflow.md`](rules/workflow.md) (core: branches, `main` only with `--ff-only`, `CLAUDE.md` in the same commit).
 
 ## 3. Language
 Moved to [`rules/language.md`](rules/language.md) (core: everything on GitHub in English).

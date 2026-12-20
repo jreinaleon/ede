@@ -1,22 +1,19 @@
 #!/usr/bin/env bash
-# Refuses to push to main or master unless EDE_ALLOW_MAIN=1 is set for that push.
+# Refuses a push to main or master that is not a fast-forward.
 #
-# WHY THIS EXISTS: Jose's rule (docs/rules/workflow.md): nobody pushes to main without his
-# explicit OK for that push. Work goes to claude/<topic> branches; main is merged with
-# --ff-only after his OK, and the remote is checked afterwards.
-# The variable is not a convenience: set it ONLY for the one command that Jose has just
-# approved in this conversation (EDE_ALLOW_MAIN=1 git push ...). Never export it, never put
-# it in a script or a profile. DO NOT remove this hook or edit the refs it protects.
+# WHY THIS EXISTS: Jose's rule (docs/rules/workflow.md): main is only moved with --ff-only,
+# so its history is never rewritten. Merging needs no approval (standing permission,
+# 2026-12-20), but the remote is checked after each push. DO NOT remove this hook or edit
+# the refs it protects.
 zero=0000000000000000000000000000000000000000
 while read -r local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in
     refs/heads/main|refs/heads/master)
-      if [ "${EDE_ALLOW_MAIN:-}" != 1 ]; then
-        echo "pre-push: refusing to push to ${remote_ref#refs/heads/} without Jose's explicit OK." >&2
-        echo "pre-push: push a claude/<topic> branch instead (docs/rules/workflow.md)." >&2
+      if [ "$local_sha" = "$zero" ]; then
+        echo "pre-push: refusing to delete ${remote_ref#refs/heads/}." >&2
         exit 1
       fi
-      if [ "$local_sha" != "$zero" ] && [ "$remote_sha" != "$zero" ] && \
+      if [ "$remote_sha" != "$zero" ] && \
          ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
         echo "pre-push: this push to ${remote_ref#refs/heads/} is not a fast-forward; main is only moved with --ff-only." >&2
         exit 1

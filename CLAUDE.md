@@ -7,7 +7,7 @@ Each component is a repository of its own with its own `CLAUDE.md`. At the start
 ## Core rules (always apply)
 
 1. Everything pushed to GitHub is in English (code, comments, commits, documents); only the translations of the desktop and of the compositor are not. Conversation with Jose is in Spanish.
-2. Work on `claude/<topic>` branches. **Never push to `main` without Jose's explicit OK for that push** (then `--ff-only`, and check the remote). Deleting branches and pushing tags are done by Jose.
+2. Work on `claude/<topic>` branches. Merging into `main` needs no approval from Jose (his standing permission, 2026-12-20): merge when the work is done (rule 7), always `--ff-only`, and check the remote afterwards. Deleting branches and pushing tags are done by Jose.
 3. Commits as `Jose Reina Leon <jreinaleon@gmail.com>`, ending with `Co-Authored-By: Claude <noreply@anthropic.com>`.
 4. Wayland only: no X11 code, no XWayland. Nothing configurable in the code: only safeguards.
 5. Degrade gracefully: without a service or protocol, hide or warn; never hang.
