@@ -310,8 +310,8 @@ static bool find_browser(std::string &ret) {
 /* without a browser, say so: before, the request failed with nothing on the screen */
 static void no_browser_message(void) {
 	message(_("No web browser is installed.\n\n"
-			  "Install one (for example Firefox) to open web pages and help documents, "
-			  "and choose it in Preferred Applications if you have more than one."));
+			  "Install one (for example Firefox) to open web pages and help documents.\n"
+			  "If you have more than one, choose it in Preferred Applications."));
 }
 
 static void start_crasher(const char* cmd, int sig, int pid) {

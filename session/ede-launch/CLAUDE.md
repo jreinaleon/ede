@@ -33,7 +33,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
   `BROWSER=ede-browser`, so sensible-browser and xdg-open (debian-reference, help links) come here. Before, with no
   DISPLAY, sensible-browser fell back to `www-browser` (w3m), which printed the page to the panel's log and exited 0:
   nothing on the screen.
-- Translations: `locale/<lang>.po`, compiled with `ede_translations()` (ede-core) into
+- Translations: `locale/<lang>.po`, compiled with `ede_translations()` (ede-core; `EdeCore.cmake` defines `USE_NLS`, without which `_()` did nothing in any component) into
   `share/locale/<lang>/LC_MESSAGES/ede-launch.mo`. Spanish is complete.
 
 ## Pending

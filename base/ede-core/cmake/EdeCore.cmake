@@ -59,6 +59,14 @@ file(CONFIGURE OUTPUT ${_ede_cfg_dir}/config.h CONTENT
 include_directories(${_ede_cfg_dir})
 add_compile_definitions(HAVE_CONFIG_H)
 
+# _() of edelib/Nls.h translates only with USE_NLS; without it every program stayed in English
+# although EDE_APPLICATION binds its text domain (glibc has gettext built in)
+include(CheckIncludeFile)
+check_include_file(libintl.h EDE_HAVE_LIBINTL_H)
+if(EDE_HAVE_LIBINTL_H)
+  add_compile_definitions(USE_NLS=1)
+endif()
+
 # ---------------------------------------------------------------- FLTK (patched, from tools/build-fltk.sh of ede-fltk)
 find_program(EDE_FLTK_CONFIG fltk-config HINTS ${EDE_CORE_PREFIX}/bin REQUIRED)
 if(NOT TARGET ede::fltk)
