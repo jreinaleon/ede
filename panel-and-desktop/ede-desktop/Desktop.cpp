@@ -24,6 +24,8 @@
 # include <config.h>
 #endif
 
+#include <filesystem>
+#include <string_view>
 #include <sys/types.h>
 #include <dirent.h>
 #include <limits.h>
@@ -46,14 +48,11 @@
 #include <FL/Fl_Shared_Image.H>
 #include <edelib/Nls.h>
 #include <edelib/StrUtil.h>
-#include <edelib/Directory.h>
 #include <edelib/Util.h>
 #include <edelib/Run.h>
 #include <edelib/MessageBox.h>
 #include <edelib/IconLoader.h>
-#include <edelib/FontCache.h>
-#include <edelib/FileTest.h>
-#include <edelib/File.h>
+#include <edelib/FontFind.h>
 
 #include "Desktop.h"
 #include "DesktopIcon.h"
@@ -65,21 +64,12 @@ using std::string;
 EDELIB_NS_USING(DesktopFile)
 EDELIB_NS_USING(IconLoader)
 EDELIB_NS_USING(foreign_callback_add)
-EDELIB_NS_USING(str_ends)
 EDELIB_NS_USING(dir_home)
-EDELIB_NS_USING(dir_empty)
-EDELIB_NS_USING(dir_remove)
 EDELIB_NS_USING(build_filename)
 EDELIB_NS_USING(run_async)
 EDELIB_NS_USING(input)
 EDELIB_NS_USING(alert)
-EDELIB_NS_USING(dir_create)
-EDELIB_NS_USING(file_test)
-EDELIB_NS_USING(file_remove)
-EDELIB_NS_USING(font_cache_find)
-EDELIB_NS_USING(FILE_TEST_IS_DIR)
-EDELIB_NS_USING(FILE_TEST_IS_REGULAR)
-EDELIB_NS_USING(FILE_TEST_IS_SYMLINK)
+EDELIB_NS_USING(font_find)
 EDELIB_NS_USING(DESK_FILE_TYPE_UNKNOWN)
 EDELIB_NS_USING(ICON_SIZE_TINY)
 
@@ -340,7 +330,7 @@ void Desktop::read_config(void) {
 	/* the font as "face size" */
 	std::string fontname = conf->get("icons.label_fontname", "");
 	if(!fontname.empty()) {
-		if(!font_cache_find(fontname.c_str(), (Fl_Font&)icon_opts->label_font, icon_opts->label_fontsize))
+		if(!font_find(fontname.c_str(), (Fl_Font&)icon_opts->label_font, icon_opts->label_fontsize))
 			E_WARNING(E_STRLOC ": Unable to find '%s' font. Using default values...\n", fontname.c_str());
 	}
 
@@ -360,6 +350,7 @@ void Desktop::read_config(void) {
 }
 
 void Desktop::read_desktop_folder(const char *dpath) {
+	std::error_code ec;
 	E_RETURN_IF_FAIL(dpath != NULL);
 	std::string path;
 
@@ -379,7 +370,7 @@ void Desktop::read_desktop_folder(const char *dpath) {
 				continue;
 
 			path = dpath;
-			path += E_DIR_SEPARATOR;
+			path += '/';
 			path += d->d_name;
 		} else {
 			/* 
@@ -387,12 +378,12 @@ void Desktop::read_desktop_folder(const char *dpath) {
 			 * By POSIX standard, only d_name must be set, but many modern *nixes set all dirent members correctly. Except Slackware ;)
 			 */
 			path = dpath;
-			path += E_DIR_SEPARATOR;
+			path += '/';
 			path += d->d_name;
 
-			if(!(file_test(path.c_str(), FILE_TEST_IS_REGULAR) ||
-			     file_test(path.c_str(), FILE_TEST_IS_DIR)     ||
-			     file_test(path.c_str(), FILE_TEST_IS_SYMLINK)))
+			if(!(std::filesystem::is_regular_file(path, ec) ||
+			     std::filesystem::is_directory(path, ec)    ||
+			     std::filesystem::is_symlink(path, ec)))
 				continue;
 		}
 
@@ -404,9 +395,10 @@ void Desktop::read_desktop_folder(const char *dpath) {
 }
 
 DesktopIcon *Desktop::read_desktop_file(const char *path, const char *base, DesktopConfig *pos) {
+	std::error_code ec;
 	DesktopIcon *ret = NULL;
 	
-	if(file_test(path, FILE_TEST_IS_DIR)) {
+	if(std::filesystem::is_directory(path, ec)) {
 		ret = new DesktopIcon(_("No Name"));
 		ret->set_icon_type(DESKTOP_ICON_TYPE_FOLDER);
 		/* hardcoded */
@@ -419,7 +411,7 @@ DesktopIcon *Desktop::read_desktop_file(const char *path, const char *base, Desk
 		 * try to load it as plain .desktop file by looking only at extension
 		 * TODO: MimeType can be used here too
 		 */
-		if(!str_ends(path, EDE_DESKTOP_DESKTOP_EXT))
+		if(!std::string_view(path).ends_with(EDE_DESKTOP_DESKTOP_EXT))
 			return ret;
 
 		DesktopFile df;
@@ -533,6 +525,7 @@ void Desktop::arrange_icons(void) {
 }
 
 bool Desktop::remove_icon(DesktopIcon *di, bool real_delete) {
+	std::error_code ec;
 	bool ret = true;
 
 	if(renaming == di) finish_rename(false);
@@ -543,13 +536,13 @@ bool Desktop::remove_icon(DesktopIcon *di, bool real_delete) {
 
 	if(real_delete) {
 		if(di->get_icon_type() == DESKTOP_ICON_TYPE_FOLDER) {
-			if(!dir_empty(di->get_path())) {
+			if(!std::filesystem::is_empty(di->get_path(), ec)) {
 				alert(_("This folder is not empty. Recursive removal of not empty folders is not yet supported"));
 				return false;
 			}
-			ret = dir_remove(di->get_path());
+			ret = std::filesystem::remove(di->get_path(), ec);
 		} else {
-			ret = file_remove(di->get_path());
+			ret = std::filesystem::remove(di->get_path(), ec);
 		}
 	}
 
@@ -578,13 +571,13 @@ bool Desktop::rename_icon(DesktopIcon *di, const char *name) {
 			return false;
 		}
 	} else {
-		if(strchr(name, E_DIR_SEPARATOR) || strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
+		if(strchr(name, '/') || strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
 			alert(_("The name '%s' is not valid for a folder"), name);
 			return false;
 		}
 
 		std::string to = desktop_path();
-		to += E_DIR_SEPARATOR;
+		to += '/';
 		to += name;
 
 		/* rename() would replace an empty folder or a file of that name */
@@ -633,11 +626,12 @@ bool Desktop::save_icons_positions(void) {
 }
 
 bool Desktop::create_folder(const char *name) {
+	std::error_code ec;
 	std::string path = desktop_path();
-	path += E_DIR_SEPARATOR;
+	path += '/';
 	path += name;
 
-	if(!dir_create(path.c_str())) {
+	if(!std::filesystem::create_directory(path, ec)) {
 		alert(_("Unable to create directory '%s'! Please check if directory already exists or you have enough permissions to create it"), path.c_str());
 		return false;
 	}

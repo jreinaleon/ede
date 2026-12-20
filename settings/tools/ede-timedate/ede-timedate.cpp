@@ -38,12 +38,11 @@
 #include <edelib/Debug.h>
 #include <edelib/Window.h>
 #include <edelib/Ede.h>
-#ifdef EDELIB_HAVE_DBUS
-# include <edelib/EdbusConnection.h>
-# include <edelib/EdbusMessage.h>
-# include <edelib/EdbusData.h>
-# include <edelib/EdbusError.h>
-#endif
+# include <memory>
+# include <string>
+# include <chrono>
+# include <functional>
+# include <sdbus-c++/sdbus-c++.h>
 #include <string.h>
 
 
@@ -243,27 +242,30 @@ void apply_format(int format) {
 #define TIMEDATE_PATH      "/org/freedesktop/timedate1"
 #define TIMEDATE_INTERFACE "org.freedesktop.timedate1"
 
-static bool timedate_call(edelib::EdbusMessage &msg, const char *what) {
-#ifdef EDELIB_HAVE_DBUS
-	edelib::EdbusConnection c;
-	if (!c.connect(edelib::EDBUS_SYSTEM)) {
+/* calls a timedate1 method; "args" appends its arguments to the message */
+typedef std::function<void(sdbus::MethodCall &)> TimedateArgs;
+
+static bool timedate_call(const char *method, const char *what, const TimedateArgs &args) {
+	std::unique_ptr<sdbus::IProxy> timedated;
+	try {
+		timedated = sdbus::createProxy(sdbus::createSystemBusConnection(), sdbus::ServiceName{TIMEDATE_SERVICE},
+									   sdbus::ObjectPath{TIMEDATE_PATH}, sdbus::dont_run_event_loop_thread);
+	} catch (const sdbus::Error &) {
 		edelib::alert(_("Unable to connect to the system D-Bus, so the %s cannot be changed."), what);
 		return false;
 	}
 
-	/* long timeout: polkit may ask for a password */
-	edelib::EdbusMessage reply;
-	if (!c.send_with_reply_and_block(msg, 60000, reply)) {
-		edelib::EdbusError *err = c.error();
+	try {
+		auto call = timedated->createMethodCall(sdbus::InterfaceName{TIMEDATE_INTERFACE}, sdbus::MethodName{method});
+		args(call);
+		/* long timeout: polkit may ask for a password */
+		timedated->callMethod(call, std::chrono::seconds(60));
+	} catch (const sdbus::Error &e) {
 		edelib::alert(_("Unable to change the %s: %s"), what,
-					  (err && err->message()) ? err->message() : _("systemd-timedated did not answer"));
+					  e.getMessage().empty() ? _("systemd-timedated did not answer") : e.getMessage().c_str());
 		return false;
 	}
 	return true;
-#else
-	edelib::alert(_("EDE was built without D-Bus, so the %s cannot be changed."), what);
-	return false;
-#endif
 }
 
 static bool apply_timezone() {
@@ -273,10 +275,7 @@ static bool apply_timezone() {
 		return false;
 	}
 
-	edelib::EdbusMessage msg;
-	msg.create_method_call(TIMEDATE_SERVICE, TIMEDATE_PATH, TIMEDATE_INTERFACE, "SetTimezone");
-	msg << edelib::EdbusData::from_string(zone) << edelib::EdbusData::from_bool(true);
-	if (!timedate_call(msg, _("time zone")))
+	if (!timedate_call("SetTimezone", _("time zone"), [zone](auto &m) { m << std::string(zone) << true; }))
 		return false;
 
 	/* use the new zone from now on in this program too (e.g. for the time set below) */
@@ -290,7 +289,7 @@ static bool apply_timezone() {
 }
 
 static bool apply_date_time() {
-	edelib::Date date = calendar->active_date();
+	Date date = calendar->active_date();
 
 	struct tm t;
 	memset(&t, 0, sizeof(t));
@@ -308,15 +307,10 @@ static bool apply_date_time() {
 		return false;
 	}
 
-	edelib::EdbusMessage msg;
-	msg.create_method_call(TIMEDATE_SERVICE, TIMEDATE_PATH, TIMEDATE_INTERFACE, "SetTime");
-	/* microseconds since the epoch, absolute (not relative), interactive authorization */
-	msg << edelib::EdbusData::from_int64((int64_t)when * 1000000)
-		<< edelib::EdbusData::from_bool(false)
-		<< edelib::EdbusData::from_bool(true);
-
-	/* timedated refuses this while network time synchronization is on */
-	if (!timedate_call(msg, _("date and time")))
+	/* microseconds since the epoch, absolute (not relative), interactive authorization;
+	   timedated refuses this while network time synchronization is on */
+	if (!timedate_call("SetTime", _("date and time"),
+					   [when](auto &m) { m << (int64_t)when * 1000000 << false << true; }))
 		return false;
 
 	time_changed = false;
@@ -351,11 +345,7 @@ void apply_all() {
  * from the timesyncd configuration
  */
 static void synchronize(void) {
-	edelib::EdbusMessage msg;
-	msg.create_method_call(TIMEDATE_SERVICE, TIMEDATE_PATH, TIMEDATE_INTERFACE, "SetNTP");
-	msg << edelib::EdbusData::from_bool(true) << edelib::EdbusData::from_bool(true);
-
-	if (timedate_call(msg, _("network time synchronization")))
+	if (timedate_call("SetNTP", _("network time synchronization"), [](auto &m) { m << true << true; }))
 		edelib::message(_("Network time synchronization is on. The system clock will be kept in step "
 						  "with the servers configured for systemd-timesyncd."));
 }

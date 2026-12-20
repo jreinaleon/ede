@@ -20,6 +20,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+#include <string_view>
 #include "Applet.h"
 
 #include <time.h>
@@ -51,8 +52,6 @@
  /* elapsed seconds between changes reports from DirWatch; to prevent event throttling */
 # define MENU_UPDATE_DIFF 5
 #endif
-
-EDELIB_NS_USING(str_ends)
 
 /* some of this code was ripped from Fl_Menu_Button.cxx */
 class StartMenu : public Fl_Menu_Button {
@@ -91,7 +90,7 @@ static void folder_changed_cb(const char *dir, const char *w, int flags, void *d
 	if(w == NULL) w = "<none>";
 
 	/* add timeout for update so all filesystem changes gets applied */
-	if(str_ends(w, ".desktop") && m->can_reload()) {
+	if(std::string_view(w).ends_with(".desktop") && m->can_reload()) {
 		E_DEBUG(E_STRLOC ": Scheduled menu update due changes inside inside '%s' folder ('%s':%i) in %i secs.\n", dir, w, flags, MENU_UPDATE_TIMEOUT);
 		Fl::add_timeout(MENU_UPDATE_TIMEOUT, menu_update_cb, m);
 	}

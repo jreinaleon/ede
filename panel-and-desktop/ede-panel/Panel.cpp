@@ -39,7 +39,6 @@
 #include <edelib/Resource.h>
 #include <edelib/Db.h>
 #include <edelib/Util.h>
-#include <edelib/Directory.h>
 #include <edelib/StrUtil.h>
 
 #include "Panel.h"
@@ -493,7 +492,7 @@ void Panel::load_applets(const char *applets) {
 		tok = str_trim(tok);
 
 #ifndef EDE_PANEL_LOCAL_APPLETS
-		snprintf(path, sizeof(path), "%s" E_DIR_SEPARATOR_STR "%s" APPLET_EXTENSION, dir.c_str(), tok);
+		snprintf(path, sizeof(path), "%s" "/" "%s" APPLET_EXTENSION, dir.c_str(), tok);
 #else
 		/* only for testing, so path separator is hardcoded */
 		snprintf(path, sizeof(path), "./applets/%s/%s" APPLET_EXTENSION, dir.c_str(), tok);

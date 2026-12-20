@@ -29,4 +29,5 @@ Documents:
 - `docs/07-labwc-configuration.md`: where labwc is configured and what labwc-tweaks changes. **Frozen** (the labwc session is no longer maintained, see `STATUS.md`).
 - `docs/08-compositor.md`: plan and decision log of the own compositor on wlroots (item 8.1): protocols, phases, decisions.
 - `docs/next-session-prompt.md`: text to paste into a new chat to continue (rewritten at the end of each working period).
+- `docs/edelib-inventory.md`: what edelib offers with no direct replacement, who uses it and the reusable helpers inside components; read it before writing a helper.
 - `docs/for-jose/`: reports written for Jose, **not for Claude**: do not read, quote or use them unless Jose asks you to in the current conversation.

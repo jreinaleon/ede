@@ -26,7 +26,7 @@
 #include <string.h>
 #include <string>
 #include <edelib/Debug.h>
-#include <edelib/Directory.h>
+#include <edelib/Util.h>
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
 #include <list>

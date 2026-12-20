@@ -7,7 +7,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 - **Priority**: P1 = the desktop cannot be used daily without it; P2 = almost every user misses it; P3 = completes the desktop; P4 = optional or niche.
 - **Type**:
   - **Native**: own logic in C++23/FLTK, with edelib.
-  - **Front end**: FLTK interface on an existing tool. The tool is run with `Run`/`ede-launch`, or its D-Bus API is used with Edbus. D-Bus or machine-readable output (`--json`, `-t`, IPC) is always preferred over parsing text.
+  - **Front end**: FLTK interface on an existing tool. The tool is run with `Run`/`ede-launch`, or its D-Bus API is used with sdbus-c++. D-Bus or machine-readable output (`--json`, `-t`, IPC) is always preferred over parsing text.
   - **External**: another project's application is used and EDE only sets it as preferred (`ede-preferred-applications`).
 - **Effort**: S (days), M (1–3 weeks), L (more than a month).
 - **Wayland**: everything must work on the EDE compositor (Wayland only, no Xwayland); there is no X11 support.

@@ -8,8 +8,7 @@ git
 dpkg-dev
 dbus-daemon
 libdbus-1-dev
-libsystemd-dev
-libpcre2-dev
+libsdbus-c++-dev
 libpugixml-dev
 libsqlite3-dev
 libfontconfig1-dev

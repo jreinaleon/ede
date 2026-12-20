@@ -13,6 +13,10 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <ctype.h>
+#include <filesystem>
+#include <string_view>
+#include <unistd.h>
 #include <config.h>
 #endif
 
@@ -37,10 +41,8 @@
 #include <list>
 #include <edelib/Util.h>
 #include <edelib/DesktopFile.h>
-#include <edelib/Directory.h>
 #include <edelib/Debug.h>
 #include <edelib/Run.h>
-#include <edelib/FileTest.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Window.h>
 #include <edelib/IconLoader.h>
@@ -50,20 +52,14 @@
 EDELIB_NS_USING_AS(Window, AppWindow)
 using std::string;
 using std::list;
-EDELIB_NS_USING_LIST(15, (DesktopFile,
+EDELIB_NS_USING_LIST(9, (DesktopFile,
 						  IconLoader,
-						  dir_list,
 						  system_config_dirs,
 						  user_config_dir,
-						  str_ends,
-						  str_tolower,
 						  run_async,
 						  ask,
 						  alert,
-						  file_test,
 						  window_center_on_screen,
-						  FILE_TEST_IS_REGULAR,
-						  FILE_TEST_IS_EXECUTABLE,
 						  ICON_SIZE_MEDIUM))
 
 #define CHECK_ARGV(argv, pshort, plong) ((strcmp(argv, pshort) == 0) || (strcmp(argv, plong) == 0))
@@ -226,6 +222,30 @@ static void run_autostart_dialog(DialogEntryList& l) {
 		Fl::wait();
 }
 
+/* visible entries of a directory with their full path, sorted by name; empty if it cannot be read */
+static void list_dir(const std::string &dir, StringList &lst) {
+	lst.clear();
+
+	std::error_code ec;
+	std::filesystem::directory_iterator it(dir, ec);
+	if(ec)
+		return;
+
+	for(const std::filesystem::directory_entry &e : it) {
+		std::string name = e.path().filename().string();
+		if(name[0] != '.')
+			lst.push_back(dir + (dir.back() == '/' ? "" : "/") + name);
+	}
+
+	lst.sort();
+}
+
+static void lower(char *s) {
+	for(; *s; s++)
+		*s = (char)tolower((unsigned char)*s);
+}
+
+
 static void perform_autostart(bool safe) {
 	std::string adir = edelib::user_config_dir();
 	adir += AUTOSTART_DIRNAME;
@@ -233,7 +253,7 @@ static void perform_autostart(bool safe) {
 	StringList dfiles, sysdirs, tmp;
 	StringListIter it, ite, tmp_it, tmp_ite;
 
-	dir_list(adir.c_str(), dfiles, true);
+	list_dir(adir, dfiles);
 
 	system_config_dirs(sysdirs);
 	if(!sysdirs.empty()) {
@@ -245,7 +265,7 @@ static void perform_autostart(bool safe) {
 			 * FIXME: too much of copying. There should be some way to merge list items
 			 * probably via merge() member
 			 */
-			dir_list((*it).c_str(), tmp, true);
+			list_dir(*it, tmp);
 			for(tmp_it = tmp.begin(), tmp_ite = tmp.end(); tmp_it != tmp_ite; ++tmp_it)
 				dfiles.push_back(*tmp_it);
 		}
@@ -274,7 +294,7 @@ static void perform_autostart(bool safe) {
 
 		name = (*it).c_str();
 
-		if(!str_ends(name, ".desktop"))
+		if(!std::string_view(name).ends_with(".desktop"))
 			continue;
 
 		if(!df.load(name)) {
@@ -284,14 +304,14 @@ static void perform_autostart(bool safe) {
 
 		/* obey to OnlyShowIn rule */
 		if(df.only_show_in(buf, sizeof(buf))) {
-			str_tolower((unsigned char*)buf);
+			lower(buf);
 			if(strstr(buf, "ede") == NULL)
 				continue;
 		}
 
 		/* obey to NotShowIn rule */
 		if(df.not_show_in(buf, sizeof(buf))) {
-			str_tolower((unsigned char*)buf);
+			lower(buf);
 			if(strstr(buf, "ede") != NULL)
 				continue;
 		}
@@ -327,11 +347,12 @@ static void perform_autostart(bool safe) {
 
 static void perform_autostart_scripts(const char* dir) {
 	char path[PATH_MAX];
+	std::error_code ec;
 
 	for(int i = 0; autostart_names[i]; i++) {
-		snprintf(path, sizeof(path), "%s%s%s", dir, E_DIR_SEPARATOR_STR, autostart_names[i]);
+		snprintf(path, sizeof(path), "%s%s%s", dir, "/", autostart_names[i]);
 
-		if(file_test(path, FILE_TEST_IS_REGULAR | FILE_TEST_IS_EXECUTABLE)) {
+		if(std::filesystem::is_regular_file(path, ec) && access(path, X_OK) == 0) {
 			if(ask(_("Mounted media at '%s' would like to start some files. "
 					 "Content of these files is not checked and could be malicious. "
 					 "Would you like to start them?"), dir))

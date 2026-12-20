@@ -21,14 +21,16 @@
 #include <string.h>
 #include <stdlib.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 #include <string>
 #include <vector>
 
 #include <edelib/Config.h>
-#include <edelib/TempFile.h>
 #include <edelib/Debug.h>
 #include <edelib/StrUtil.h>
+#include <functional>
+#include <string_view>
 #include <edelib/Nls.h>
 
 #define ESECT_MAX         128 /* max section len */
@@ -44,12 +46,18 @@
 
 namespace edelib {
 
+/* only used to compare names quickly; never stored or sent anywhere */
+static unsigned int config_hash(const char* str) {
+	return (unsigned int)std::hash<std::string_view>{}(str);
+}
+
+
 struct ConfigEntry {
 	std::string  key;
 	std::string  value;
 	unsigned int hash;
 
-	ConfigEntry(const char* k, const char* v) : key(k), value(v), hash(str_hash(k)) {}
+	ConfigEntry(const char* k, const char* v) : key(k), value(v), hash(config_hash(k)) {}
 };
 
 typedef std::list<ConfigEntry> EntryList;
@@ -191,7 +199,7 @@ static bool scan_keyvalues(char* line, char* key, char* val, int linesz, int key
 /*
  * ConfigSection methods
  */
-ConfigSection::ConfigSection(const char* n) : sname(n ? n : ""), shash(str_hash(sname.c_str())) {
+ConfigSection::ConfigSection(const char* n) : sname(n ? n : ""), shash(config_hash(sname.c_str())) {
 	E_ASSERT(n != NULL);
 }
 
@@ -214,7 +222,7 @@ void ConfigSection::add_entry(const char* key, const char* value) {
 void ConfigSection::remove_entry(const char* key) {
 	E_ASSERT(key != NULL);
 
-	unsigned int hh = str_hash(key);
+	unsigned int hh = config_hash(key);
 	EntryListIter it = entry_list.begin();
 
 	/* erase() returns the next element, so the loop never touches an invalidated iterator */
@@ -229,7 +237,7 @@ void ConfigSection::remove_entry(const char* key) {
 ConfigEntry* ConfigSection::find_entry(const char* key) {
 	E_ASSERT(key != NULL);
 
-	unsigned int hh = str_hash(key);
+	unsigned int hh = config_hash(key);
 	EntryListIter it = entry_list.begin(), it_end = entry_list.end();
 
 	for (; it != it_end; ++it) {
@@ -339,17 +347,18 @@ bool Config::load(const char* fname) {
 bool Config::save(const char* fname) {
 	E_ASSERT(fname != NULL);
 
-	TempFile t;
-	if(!t.create(".etmp.XXXXXX")) {
+	/* the temporary file is next to the target so rename() stays on one file system */
+	std::string tmp_name = std::string(fname) + ".etmp.XXXXXX";
+	int tfd = mkstemp(&tmp_name[0]);
+	FILE *f = (tfd == -1) ? NULL : fdopen(tfd, "w");
+	if(!f) {
+		if(tfd != -1) {
+			close(tfd);
+			unlink(tmp_name.c_str());
+		}
 		errcode = CONF_ERR_FILE;
 		return false;
 	}
-
-	/* so we could explicitly handle our options */
-	t.set_no_close(true);
-	t.set_auto_delete(false);
-
-	FILE *f = t.fstream();
 
 	SectionListIter sit = section_list.begin(), sit_end = section_list.end();
 	unsigned int sz = section_list.size();
@@ -368,12 +377,11 @@ bool Config::save(const char* fname) {
 
 	/* explicitly flush */
 	fflush(f);
-	t.close();
+	fclose(f);
 
-	E_ASSERT(t.name() && "Temporary name NULL. Report this as bug");
-
-	if(rename(t.name(), fname) != 0) {
+	if(rename(tmp_name.c_str(), fname) != 0) {
 		E_WARNING("Unable to save to '%s'\n", fname);
+		unlink(tmp_name.c_str());
 		return false;
 	} 
 
@@ -404,7 +412,7 @@ ConfigSection* Config::add_section(const char* section) {
 ConfigSection* Config::find_section(const char* section) {
 	E_ASSERT(section != NULL);
 
-	unsigned int hh = str_hash(section);
+	unsigned int hh = config_hash(section);
 
 	// check if we have cached section
 	if (cached && cached->matches(section, hh))

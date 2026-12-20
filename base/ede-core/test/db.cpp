@@ -1,5 +1,5 @@
 #include <edelib/Db.h>
-#include <edelib/FileTest.h>
+#include "TestIo.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -42,11 +42,11 @@ UT_FUNC(DbTest, "Test Db")
 	UT_VERIFY(db.list("a.").size() == 2);
 	UT_VERIFY(db.bindings().size() == 2);
 	UT_VERIFY(!db.set("a.one", "5"));
-	UT_VERIFY(!file_test(USER, FILE_TEST_IS_REGULAR));
+	UT_VERIFY(!std::filesystem::is_regular_file(USER));
 
 	// the user's database is created, with its directories, at the first writable open
 	UT_VERIFY(db.open(PKG, USER, true));
-	UT_VERIFY(file_test(USER, FILE_TEST_IS_REGULAR));
+	UT_VERIFY(std::filesystem::is_regular_file(USER));
 	UT_VERIFY(db.set("a.one", "5"));
 	UT_VERIFY(db.set("c.new", "it's \"quoted\"; DROP TABLE settings;--"));
 	UT_VERIFY(db.get_long("a.one", 9) == 5);

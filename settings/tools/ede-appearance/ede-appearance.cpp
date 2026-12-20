@@ -22,6 +22,7 @@
 # include <config.h>
 #endif
 
+#include <filesystem>
 #include <string.h>
 #include <dirent.h>
 #include <unistd.h>
@@ -44,7 +45,6 @@
 #include <edelib/WindowUtils.h>
 #include <edelib/Resource.h>
 #include <edelib/Util.h>
-#include <edelib/Directory.h>
 #include <edelib/Xml.h>
 #include <edelib/IconTheme.h>
 #include <edelib/MessageBox.h>
@@ -63,7 +63,6 @@ EDELIB_NS_USING(compositor_setting_set)
 EDELIB_NS_USING(user_config_dir)
 EDELIB_NS_USING(system_data_dirs)
 EDELIB_NS_USING(user_data_dir)
-EDELIB_NS_USING(dir_create_with_parents)
 EDELIB_NS_USING(foreign_callback_call)
 EDELIB_NS_USING(window_center_on_screen)
 EDELIB_NS_USING(xml_load_file)
@@ -273,7 +272,8 @@ static bool save_settings(void) {
 
 	/* always written to the user file; the system one is only the default */
 	std::string dir = user_config_dir() + "/ede";
-	dir_create_with_parents(dir.c_str());
+	std::error_code ec;
+	std::filesystem::create_directories(dir, ec);
 
 	std::string path = dir + "/" SETTINGS_NAME ".conf";
 	if(!xml_save_file(doc, path.c_str())) {

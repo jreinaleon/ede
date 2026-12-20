@@ -20,7 +20,7 @@
 #include <string.h> // strncmp, strncpy
 
 #include <edelib/DesktopFile.h>
-#include <edelib/File.h>
+#include <edelib/Util.h>
 #include <edelib/Debug.h>
 #include <edelib/StrUtil.h>
 

@@ -1,18 +1,16 @@
 # Install the headers (mirrors edelib/Jamfile)
 set(_hdr_core
-  Color.h Config.h DateTime.h Db.h Debug.h DesktopFile.h Directory.h File.h
-  CompositorSession.h FileTest.h Functional.h IconTheme.h LabwcSession.h MimeType.h Missing.h
-  Namespace.h Nls.h Regex.h Resource.h Run.h
-   StrUtil.h TempFile.h Util.h Xml.h for-each-macro.h edelib-global.h)
+  Config.h Db.h Debug.h DesktopFile.h
+  CompositorSession.h IconTheme.h LabwcSession.h MimeType.h
+  Namespace.h Nls.h Resource.h Run.h
+   StrUtil.h Util.h Xml.h for-each-macro.h edelib-global.h)
 
 set(_hdr_gui
-  DirWatch.h Ede.h ExpandableGroup.h FontCache.h FontChooser.h
-  ForeignCallback.h IconChooser.h IconLoader.h MessageBox.h SingleInstance.h
+  DirWatch.h Ede.h ExpandableGroup.h FontFind.h
+  ForeignCallback.h IconLoader.h MessageBox.h SingleInstance.h
   Window.h WindowUtils.h)
 
-set(_hdr_dbus
-  EdbusConnection.h EdbusContainer.h EdbusData.h EdbusDict.h EdbusError.h
-  EdbusList.h EdbusMessage.h EdbusObjectPath.h)
+set(_hdr_dbus SdbusFltk.h)
 
 list(TRANSFORM _hdr_core PREPEND "${PROJECT_SOURCE_DIR}/edelib/")
 list(TRANSFORM _hdr_gui PREPEND "${PROJECT_SOURCE_DIR}/edelib/")

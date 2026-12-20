@@ -21,7 +21,6 @@
 #include <string.h>
 #include <edelib/Debug.h>
 #include <edelib/StrUtil.h>
-#include <edelib/Missing.h>
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -72,90 +71,11 @@ char* str_trim(char* str) {
 	return str_trimleft(str_trimright(str));
 }
 
-unsigned char* str_tolower(unsigned char* str) {
-	E_ASSERT(str != NULL);
-
-	unsigned char* ptr = str;
-	while(*ptr) {
-		*ptr = tolower(*ptr);
-		ptr++;
-	}
-	return str;
-}
-
-unsigned char* str_toupper(unsigned char* str) {
-	E_ASSERT(str != NULL);
-
-	unsigned char* ptr = str;
-	while(*ptr) {
-		*ptr = toupper(*ptr);
-		ptr++;
-	}
-	return str;
-}
-
-bool str_ends(const char* str, const char* test) {
-	E_ASSERT(str != NULL);
-	E_ASSERT(test != NULL);
-
-	int len = strlen(str);
-	int tlen = strlen(test);
-	if((tlen > len) || !len || !tlen)
-		return false;
-
-	// cases when 'test' contains only one character
-	if(tlen == 1)
-		return (str[len-1] == test[0]);
-
-	const char* p = str + len - 1;
-	const char* tp = test + tlen - 1;
-	for(; tlen; p--, tp--, tlen--) {
-		if(*p != *tp)
-			return false;
-	}
-	return true;
-}
-
-unsigned int str_hash(const char* str, unsigned int len) {
-	E_ASSERT(str != NULL);
-
-	if(len < 1) len = strlen(str);
-
-	unsigned int hash = 0, i = 0;
-	for (; i < len; i++) {
-		hash += (long)str[i] ;
-		hash += (hash << 10);
-		hash ^= (hash >> 6) ;
-	}
-
-	hash += (hash << 3);
-	hash ^= (hash >> 11);
-	hash += (hash << 15);
-
-	return hash ;
-}
 
 
-std::string str_format(const char* fmt, ...) {
-	E_ASSERT(fmt != NULL);
 
-	va_list ap, ap2;
-	va_start(ap, fmt);
-	va_copy(ap2, ap);
 
-	/* first pass: find out how many characters are needed */
-	int len = vsnprintf(NULL, 0, fmt, ap);
-	va_end(ap);
 
-	std::string ret;
-	if(len > 0) {
-		ret.resize(len);
-		/* second pass: write them (the terminating '\0' goes to ret[len]) */
-		vsnprintf(&ret[0], len + 1, fmt, ap2);
-	}
-	va_end(ap2);
-	return ret;
-}
 
 std::string& str_trimleft(std::string& str) {
 	std::string::size_type pos = 0;
