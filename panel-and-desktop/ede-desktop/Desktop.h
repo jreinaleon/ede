@@ -23,7 +23,7 @@
 #ifndef __EDE_DESKTOP_H__
 #define __EDE_DESKTOP_H__
 
-#include <edelib/MenuButton.h>
+#include <FL/Fl_Menu_Button.H>
 #include <edelib/DesktopFile.h>
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
@@ -62,7 +62,7 @@ private:
 	std::unique_ptr<IconOptions>      icon_opts;
 
 	std::string dpath;
-	EDELIB_NS_PREPEND(MenuButton) *dmenu;
+	Fl_Menu_Button *dmenu;
 	Wallpaper                     *wallpaper;
 	
 	int selection_x, selection_y;

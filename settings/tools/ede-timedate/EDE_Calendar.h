@@ -26,7 +26,7 @@
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Repeat_Button.H>
 
-#include <edelib/DateTime.h>
+#include "Date.h"
 
 #include <stdio.h>
 
@@ -43,8 +43,9 @@ private:
 	Fl_Repeat_Button *m_switchButtons[4];
 	Fl_Box		*m_filler[3];
 
-	edelib::Date  today_date_;
-	edelib::Date  active_date_;
+	int   first_wday_; // first day of the week of the locale, 0 = Sunday
+	Date  today_date_;
+	Date  active_date_;
 	
 	// Update color and appearance of boxes and buttons
 	void update_calendar();
@@ -54,7 +55,7 @@ private:
 
 
 	// Debugging:
-	void printdate(const char* c, edelib::Date d) { fprintf(stderr, "%s: %d.%d.%d\n", c, d.day(), d.month(), d.year()); }
+	void printdate(const char* c, Date d) { fprintf(stderr, "%s: %d.%d.%d\n", c, d.day(), d.month(), d.year()); }
 
 public:
 	/** The traditional constructor creates the calendar using the position, size, and label. */
@@ -62,31 +63,31 @@ public:
 
 	/** Reset active and current date to system date */
 	virtual void reset() {
-		today_date_.set(edelib::Date::YearNow, edelib::Date::MonthNow, edelib::Date::DayNow); 
-		edelib::Date d1 = active_date_;
-		active_date_.set(edelib::Date::YearNow, edelib::Date::MonthNow, edelib::Date::DayNow); 
-		if (d1.month()!= edelib::Date::MonthNow || d1.year()!=edelib::Date::YearNow)
+		today_date_.set(Date::YearNow, Date::MonthNow, Date::DayNow); 
+		Date d1 = active_date_;
+		active_date_.set(Date::YearNow, Date::MonthNow, Date::DayNow); 
+		if (d1.month()!= Date::MonthNow || d1.year()!=Date::YearNow)
 			layout(x(),y(),w(),h());
 		update_calendar();
 	}
 	
 	/** Change active date */
-	void active_date(const edelib::Date d) {
-		edelib::Date d1 = active_date_;
+	void active_date(const Date d) {
+		Date d1 = active_date_;
 		active_date_ = d; 
 		// turn calendar to another page
 		if (d1.month()!=d.month() || d1.year()!=d.year())
 			layout(x(),y(),w(),h());
 		update_calendar();
 	}
-	const edelib::Date active_date() const { return active_date_; }
+	const Date active_date() const { return active_date_; }
 	
 	/** Change today date */
-	void today_date(const edelib::Date d) { 
+	void today_date(const Date d) { 
 		today_date_ = d; 
 		update_calendar(); 
 	}
-	const edelib::Date today_date() const { return today_date_; }
+	const Date today_date() const { return today_date_; }
 
 	// Keyboard and mouse handling
 	int handle(int e);

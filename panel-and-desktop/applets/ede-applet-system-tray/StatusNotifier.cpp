@@ -27,8 +27,8 @@
  *    click calls Activate, middle click SecondaryActivate, right click shows the item menu
  *    (com.canonical.dbusmenu) or calls ContextMenu.
  *
- * Two connections are used because an edelib connection with a registered object only receives
- * signals for that object, while the host needs signals from every item.
+ * One session connection serves both sides (sdbus-c++, driven by the FLTK loop). Everything that
+ * can fail on the bus is caught: without a session bus the tray simply stays empty.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -36,17 +36,15 @@
 #endif
 
 #include "StatusNotifier.h"
-/* defines EDELIB_HAVE_DBUS */
-#include <edelib/edelib-global.h>
-
-#ifdef EDELIB_HAVE_DBUS
 
 #include <stdio.h>
 #include <string.h>
+#include <chrono>
+#include <list>
+#include <map>
+#include <memory>
 #include <string>
 #include <vector>
-#include <list>
-#include <memory>
 
 #include <FL/Fl.H>
 #include <FL/Fl_Button.H>
@@ -54,27 +52,16 @@
 #include <FL/Fl_RGB_Image.H>
 #include <FL/Fl_Shared_Image.H>
 
+#include <sdbus-c++/sdbus-c++.h>
+
 #include <edelib/Debug.h>
 #include <edelib/IconLoader.h>
-#include <edelib/EdbusConnection.h>
-#include <edelib/EdbusMessage.h>
-#include <edelib/EdbusData.h>
-#include <edelib/EdbusList.h>
-#include <edelib/EdbusDict.h>
-#include <edelib/EdbusObjectPath.h>
+#include <edelib/SdbusFltk.h>
 
 #include "Tray.h"
 
 EDELIB_NS_USING(IconLoader)
 EDELIB_NS_USING(ICON_SIZE_SMALL)
-EDELIB_NS_USING(EdbusConnection)
-EDELIB_NS_USING(EdbusMessage)
-EDELIB_NS_USING(EdbusData)
-EDELIB_NS_USING(EdbusList)
-EDELIB_NS_USING(EdbusDict)
-EDELIB_NS_USING(EdbusVariant)
-EDELIB_NS_USING(EdbusObjectPath)
-EDELIB_NS_USING(EDBUS_SESSION)
 
 #define WATCHER_NAME   "org.kde.StatusNotifierWatcher"
 #define WATCHER_PATH   "/StatusNotifierWatcher"
@@ -83,36 +70,20 @@ EDELIB_NS_USING(EDBUS_SESSION)
 #define ITEM_PATH      "/StatusNotifierItem"
 #define DBUSMENU_IFACE "com.canonical.dbusmenu"
 #define PROPS_IFACE    "org.freedesktop.DBus.Properties"
+#define BUS_NAME       "org.freedesktop.DBus"
+#define BUS_PATH       "/org/freedesktop/DBus"
 
 #define ICON_SIZE      22
-#define CALL_TIMEOUT   500
+#define CALL_TIMEOUT   std::chrono::milliseconds(500)
 
-static const char *watcher_introspect_xml =
-"<!DOCTYPE node PUBLIC \"-//freedesktop//DTD D-BUS Object Introspection 1.0//EN\"\n"
-" \"http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd\">\n"
-"<node>\n"
-" <interface name=\"org.kde.StatusNotifierWatcher\">\n"
-"  <method name=\"RegisterStatusNotifierItem\"><arg name=\"service\" type=\"s\" direction=\"in\"/></method>\n"
-"  <method name=\"RegisterStatusNotifierHost\"><arg name=\"service\" type=\"s\" direction=\"in\"/></method>\n"
-"  <property name=\"RegisteredStatusNotifierItems\" type=\"as\" access=\"read\"/>\n"
-"  <property name=\"IsStatusNotifierHostRegistered\" type=\"b\" access=\"read\"/>\n"
-"  <property name=\"ProtocolVersion\" type=\"i\" access=\"read\"/>\n"
-"  <signal name=\"StatusNotifierItemRegistered\"><arg type=\"s\"/></signal>\n"
-"  <signal name=\"StatusNotifierItemUnregistered\"><arg type=\"s\"/></signal>\n"
-"  <signal name=\"StatusNotifierHostRegistered\"/>\n"
-" </interface>\n"
-" <interface name=\"org.freedesktop.DBus.Properties\">\n"
-"  <method name=\"Get\"><arg type=\"s\" direction=\"in\"/><arg type=\"s\" direction=\"in\"/><arg type=\"v\" direction=\"out\"/></method>\n"
-"  <method name=\"GetAll\"><arg type=\"s\" direction=\"in\"/><arg type=\"a{sv}\" direction=\"out\"/></method>\n"
-" </interface>\n"
-" <interface name=\"org.freedesktop.DBus.Introspectable\">\n"
-"  <method name=\"Introspect\"><arg type=\"s\" direction=\"out\"/></method>\n"
-" </interface>\n"
-"</node>\n";
-
-static bool str_eq(const char *a, const char *b) {
-	return a && b && strcmp(a, b) == 0;
-}
+typedef std::map<std::string, sdbus::Variant> PropMap;
+/* IconPixmap: a(iiay) */
+typedef sdbus::Struct<int32_t, int32_t, std::vector<uint8_t> > Pixmap;
+typedef std::vector<Pixmap> PixmapList;
+/* ToolTip: (sa(iiay)ss) */
+typedef sdbus::Struct<std::string, PixmapList, std::string, std::string> ToolTip;
+/* dbusmenu layout: (ia{sv}av) */
+typedef sdbus::Struct<int32_t, PropMap, std::vector<sdbus::Variant> > MenuLayout;
 
 /* ---------------------------------------------------------------- host: one button per item */
 
@@ -120,8 +91,11 @@ class SniItem;
 
 struct SniState {
 	Tray *tray;
-	EdbusConnection watcher;     /* owns org.kde.StatusNotifierWatcher (when we provide it) */
-	EdbusConnection host;        /* talks to the items and receives their signals */
+	std::unique_ptr<sdbus::IConnection> conn;
+	std::unique_ptr<sdbus::IObject>     watcher;    /* owns org.kde.StatusNotifierWatcher (when we provide it) */
+	std::unique_ptr<sdbus::IProxy>      bus;        /* org.freedesktop.DBus: owner changes */
+	std::unique_ptr<sdbus::IProxy>      ext_watcher;/* the watcher of another program */
+	std::unique_ptr<edelib::SdbusFltk>  loop;       /* last: it is removed from FLTK first */
 	bool own_watcher;
 	std::list<std::string> registered; /* "busname/path" of each item, as the watcher reports them */
 	std::list<SniItem*> items;
@@ -130,12 +104,14 @@ struct SniState {
 static SniState *state = NULL;
 
 static void item_menu(SniItem *item);
+static void queue_refresh(const std::string &id);
 
 class SniItem : public Fl_Button {
 public:
 	std::string id, bus, owner, path, menu_path, tip; /* owner: unique bus name of 'bus' */
 	bool item_is_menu;
 	std::unique_ptr<Fl_Image> owned_icon; /* icon built from IconPixmap */
+	std::unique_ptr<sdbus::IProxy> proxy; /* the item; dropped before the connection goes away */
 
 	SniItem(const std::string &i, const std::string &b, const std::string &p)
 		: Fl_Button(0, 0, ICON_SIZE + 2, 25), id(i), bus(b), path(p), item_is_menu(false)
@@ -150,11 +126,17 @@ public:
 	}
 
 	void call(const char *method, bool with_coords) {
-		EdbusMessage msg;
-		msg.create_method_call(bus.c_str(), path.c_str(), ITEM_IFACE, method);
-		if(with_coords)
-			msg << EdbusData::from_int32(Fl::event_x_root()) << EdbusData::from_int32(Fl::event_y_root());
-		state->host.send(msg);
+		if(!proxy) return;
+
+		try {
+			if(with_coords)
+				proxy->callMethod(method).onInterface(ITEM_IFACE)
+					.withArguments((int32_t)Fl::event_x_root(), (int32_t)Fl::event_y_root()).dontExpectReply();
+			else
+				proxy->callMethod(method).onInterface(ITEM_IFACE).dontExpectReply();
+		} catch(const sdbus::Error &e) {
+			E_DEBUG(E_STRLOC ": %s failed: %s\n", method, e.getMessage().c_str());
+		}
 	}
 
 	int handle(int e) {
@@ -178,57 +160,40 @@ public:
 };
 
 /* pick the IconPixmap closest to the tray size and convert ARGB32 (network order) to RGBA */
-static Fl_Image *image_from_pixmaps(const EdbusData &data) {
-	if(!data.is_array()) return NULL;
+static Fl_Image *image_from_pixmaps(const PixmapList &list) {
+	const Pixmap *best = NULL;
+	int best_diff = 1 << 30;
 
-	EdbusList arr = data.to_array();
-	EdbusList best_bytes = EdbusList::create_array();
-	int best_w = 0, best_h = 0, best_diff = 1 << 30;
-
-	for(EdbusList::const_iterator it = arr.begin(), ite = arr.end(); it != ite; ++it) {
-		if(!it->is_struct()) continue;
-
-		EdbusList st = it->to_struct();
-		if(st.size() != 3) continue;
-
-		EdbusList::const_iterator f = st.begin();
-		if(!f->is_int32()) continue;
-		int w = f->to_int32(); ++f;
-		if(!f->is_int32()) continue;
-		int h = f->to_int32(); ++f;
-		if(!f->is_array() || w <= 0 || h <= 0) continue;
+	for(const Pixmap &px : list) {
+		int w = std::get<0>(px), h = std::get<1>(px);
+		if(w <= 0 || h <= 0) continue;
 
 		int diff = w > ICON_SIZE ? w - ICON_SIZE : ICON_SIZE - w;
 		if(diff < best_diff) {
 			best_diff = diff;
-			best_w = w;
-			best_h = h;
-			best_bytes = f->to_array();
+			best = &px;
 		}
 	}
 
-	if(!best_w || (int)best_bytes.size() != best_w * best_h * 4)
+	if(!best) return NULL;
+
+	int w = std::get<0>(*best), h = std::get<1>(*best);
+	const std::vector<uint8_t> &bytes = std::get<2>(*best);
+	if(bytes.size() != (size_t)w * h * 4)
 		return NULL;
 
-	unsigned char *rgba = new unsigned char[best_w * best_h * 4];
-	unsigned char argb[4];
-	int n = 0, k = 0;
-
-	for(EdbusList::const_iterator it = best_bytes.begin(), ite = best_bytes.end(); it != ite; ++it) {
-		argb[k++] = it->is_byte() ? it->to_byte() : 0;
-		if(k == 4) {
-			rgba[n++] = argb[1];
-			rgba[n++] = argb[2];
-			rgba[n++] = argb[3];
-			rgba[n++] = argb[0];
-			k = 0;
-		}
+	unsigned char *rgba = new unsigned char[bytes.size()];
+	for(size_t i = 0; i < bytes.size(); i += 4) {
+		rgba[i]     = bytes[i + 1];
+		rgba[i + 1] = bytes[i + 2];
+		rgba[i + 2] = bytes[i + 3];
+		rgba[i + 3] = bytes[i];
 	}
 
-	Fl_RGB_Image *img = new Fl_RGB_Image(rgba, best_w, best_h, 4);
+	Fl_RGB_Image *img = new Fl_RGB_Image(rgba, w, h, 4);
 	img->alloc_array = 1;
 
-	if(best_w == ICON_SIZE && best_h == ICON_SIZE)
+	if(w == ICON_SIZE && h == ICON_SIZE)
 		return img;
 
 	Fl_Image *scaled = img->copy(ICON_SIZE, ICON_SIZE);
@@ -236,51 +201,46 @@ static Fl_Image *image_from_pixmaps(const EdbusData &data) {
 	return scaled;
 }
 
+/* the value of a property when it has the wanted type */
+template<typename T> static bool prop_get(const PropMap &props, const char *key, T &out) {
+	PropMap::const_iterator it = props.find(key);
+	if(it == props.end() || !it->second.containsValueOfType<T>())
+		return false;
+
+	out = it->second.get<T>();
+	return true;
+}
+
 /* read the item properties and update its button */
 static void item_refresh(SniItem *item) {
-	EdbusMessage msg, reply;
-	msg.create_method_call(item->bus.c_str(), item->path.c_str(), PROPS_IFACE, "GetAll");
-	msg << EdbusData::from_string(ITEM_IFACE);
+	if(!item->proxy) return;
 
-	if(!state->host.send_with_reply_and_block(msg, CALL_TIMEOUT, reply) || reply.size() != 1)
+	PropMap props;
+	try {
+		item->proxy->callMethod("GetAll").onInterface(PROPS_IFACE).withTimeout(CALL_TIMEOUT)
+			.withArguments(std::string(ITEM_IFACE)).storeResultsTo(props);
+	} catch(const sdbus::Error &) {
 		return;
-
-	EdbusMessage::const_iterator rit = reply.begin();
-	if(!rit->is_dict()) return;
-
-	EdbusDict props = rit->to_dict();
-	std::string icon_name, theme_path, title, status;
-	EdbusData pixmaps;
-
-	for(EdbusDict::const_iterator it = props.begin(), ite = props.end(); it != ite; ++it) {
-		if(!it->key.is_string() || !it->value.is_variant()) continue;
-
-		const char *key = it->key.to_string();
-		EdbusData v = it->value.to_variant().value;
-
-		if(str_eq(key, "IconName") && v.is_string())
-			icon_name = v.to_string();
-		else if(str_eq(key, "IconThemePath") && v.is_string())
-			theme_path = v.to_string();
-		else if(str_eq(key, "IconPixmap"))
-			pixmaps = v;
-		else if(str_eq(key, "Title") && v.is_string())
-			title = v.to_string();
-		else if(str_eq(key, "Status") && v.is_string())
-			status = v.to_string();
-		else if(str_eq(key, "ItemIsMenu") && v.is_bool())
-			item->item_is_menu = v.to_bool();
-		else if(str_eq(key, "Menu") && v.is_object_path())
-			item->menu_path = v.to_object_path().path();
-		else if(str_eq(key, "ToolTip") && v.is_struct()) {
-			/* (icon name, icon pixmaps, title, description) */
-			EdbusList st = v.to_struct();
-			EdbusList::const_iterator f = st.begin();
-			for(int i = 0; f != st.end() && i < 2; ++i) ++f;
-			if(f != st.end() && f->is_string() && f->to_string()[0])
-				item->tip = f->to_string();
-		}
 	}
+
+	std::string icon_name, theme_path, title, status;
+	PixmapList pixmaps;
+	sdbus::ObjectPath menu;
+	ToolTip tt;
+	bool b;
+
+	prop_get(props, "IconName", icon_name);
+	prop_get(props, "IconThemePath", theme_path);
+	prop_get(props, "IconPixmap", pixmaps);
+	prop_get(props, "Title", title);
+	prop_get(props, "Status", status);
+
+	if(prop_get(props, "ItemIsMenu", b))
+		item->item_is_menu = b;
+	if(prop_get(props, "Menu", menu))
+		item->menu_path = menu;
+	if(prop_get(props, "ToolTip", tt) && !std::get<2>(tt).empty())
+		item->tip = std::get<2>(tt);
 
 	if(item->tip.empty())
 		item->tip = title;
@@ -308,7 +268,7 @@ static void item_refresh(SniItem *item) {
 			img = IconLoader::get(icon_name.c_str(), ICON_SIZE_SMALL);
 	}
 
-	if(!img && pixmaps.is_array()) {
+	if(!img && !pixmaps.empty()) {
 		item->owned_icon.reset(image_from_pixmaps(pixmaps));
 		img = item->owned_icon.get();
 	}
@@ -348,24 +308,34 @@ static void host_add_item(const std::string &id) {
 
 	std::string bus, path;
 	split_service(id.c_str(), NULL, bus, path);
+	if(bus.empty()) return;
 
 	SniItem *item = new SniItem(id, bus, path);
 	state->items.push_back(item);
-
-	/* signals come from the unique name, while items often register a well-known one */
 	item->owner = bus;
-	if(bus[0] != ':') {
-		EdbusMessage msg, reply;
-		msg.create_method_call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetNameOwner");
-		msg << EdbusData::from_string(bus.c_str());
-		if(state->host.send_with_reply_and_block(msg, CALL_TIMEOUT, reply) && reply.size() == 1 && reply.begin()->is_string())
-			item->owner = reply.begin()->to_string();
-	}
 
-	/* the item tells us when its icon, tooltip or status change */
-	const char *sigs[] = { "NewIcon", "NewToolTip", "NewStatus", "NewTitle", 0 };
-	for(int i = 0; sigs[i]; i++)
-		state->host.add_signal_match(item->path.c_str(), ITEM_IFACE, sigs[i]);
+	try {
+		/* items often register a well-known name, but the bus reports departures by unique name */
+		if(bus[0] != ':') {
+			std::string owner;
+			state->bus->callMethod("GetNameOwner").onInterface(BUS_NAME).withTimeout(CALL_TIMEOUT)
+				.withArguments(bus).storeResultsTo(owner);
+			item->owner = owner;
+		}
+
+		item->proxy = sdbus::createProxy(*state->conn, sdbus::ServiceName{bus}, sdbus::ObjectPath{path});
+
+		/* the item tells us when its icon, tooltip or status change */
+		const char *sigs[] = { "NewIcon", "NewToolTip", "NewStatus", "NewTitle", 0 };
+		for(int i = 0; sigs[i]; i++)
+			item->proxy->uponSignal(sigs[i]).onInterface(ITEM_IFACE).call([id]() { queue_refresh(id); });
+	} catch(const sdbus::Error &e) {
+		/* the application is gone or never existed: no button for it */
+		E_DEBUG(E_STRLOC ": item %s not usable: %s\n", id.c_str(), e.getMessage().c_str());
+		state->items.remove(item);
+		delete item;
+		return;
+	}
 
 	item_refresh(item);
 	state->tray->add_to_tray(item);
@@ -376,6 +346,7 @@ static void host_remove_item(const std::string &id) {
 		if((*it)->id == id) {
 			SniItem *item = *it;
 			state->items.erase(it);
+			item->proxy.reset();
 			/* remove_from_tray() deletes the widget */
 			state->tray->remove_from_tray(item);
 			return;
@@ -392,50 +363,36 @@ struct MenuEntry {
 };
 
 /* flatten the layout (ia{sv}av) into FLTK menu order, opening and closing submenus */
-static void collect_menu(const EdbusData &node, std::vector<MenuEntry> &out, bool is_root) {
-	if(!node.is_struct()) return;
+static void collect_menu(const MenuLayout &node, std::vector<MenuEntry> &out, bool is_root) {
+	const PropMap &props = std::get<1>(node);
 
-	/* (id, properties, children); be lenient and accept a missing children array */
-	EdbusList st = node.to_struct();
-	if(st.size() < 2) return;
-
-	EdbusList::const_iterator f = st.begin();
-	int id = f->is_int32() ? f->to_int32() : 0; ++f;
-
-	MenuEntry e = { id, "", true, false, false, false, false };
+	MenuEntry e = { std::get<0>(node), "", true, false, false, false, false };
 	bool visible = true, has_children = false;
+	std::string str;
+	bool b;
+	int32_t n;
 
-	if(f->is_dict()) {
-		EdbusDict props = f->to_dict();
-		for(EdbusDict::const_iterator it = props.begin(); it != props.end(); ++it) {
-			if(!it->key.is_string() || !it->value.is_variant()) continue;
-			const char *key = it->key.to_string();
-			EdbusData v = it->value.to_variant().value;
-
-			if(str_eq(key, "label") && v.is_string()) {
-				/* dbusmenu marks mnemonics with '_', FLTK with '&' */
-				for(const char *p = v.to_string(); *p; p++) {
-					if(*p == '_' && p[1] == '_') { e.label += '_'; p++; }
-					else if(*p == '_') e.label += '&';
-					else if(*p == '&') e.label += "&&";
-					else if(*p == '/') e.label += "\\/";
-					else e.label += *p;
-				}
-			}
-			else if(str_eq(key, "enabled") && v.is_bool()) e.enabled = v.to_bool();
-			else if(str_eq(key, "visible") && v.is_bool()) visible = v.to_bool();
-			else if(str_eq(key, "type") && v.is_string()) e.separator = str_eq(v.to_string(), "separator");
-			else if(str_eq(key, "toggle-type") && v.is_string()) e.toggle = v.to_string()[0] != '\0';
-			else if(str_eq(key, "toggle-state") && v.is_int32()) e.checked = v.to_int32() == 1;
-			else if(str_eq(key, "children-display") && v.is_string()) has_children = str_eq(v.to_string(), "submenu");
+	if(prop_get(props, "label", str)) {
+		/* dbusmenu marks mnemonics with '_', FLTK with '&' */
+		for(const char *p = str.c_str(); *p; p++) {
+			if(*p == '_' && p[1] == '_') { e.label += '_'; p++; }
+			else if(*p == '_') e.label += '&';
+			else if(*p == '&') e.label += "&&";
+			else if(*p == '/') e.label += "\\/";
+			else e.label += *p;
 		}
 	}
-	++f;
+	if(prop_get(props, "enabled", b)) e.enabled = b;
+	if(prop_get(props, "visible", b)) visible = b;
+	if(prop_get(props, "type", str)) e.separator = (str == "separator");
+	if(prop_get(props, "toggle-type", str)) e.toggle = !str.empty();
+	if(prop_get(props, "toggle-state", n)) e.checked = (n == 1);
+	if(prop_get(props, "children-display", str)) has_children = (str == "submenu");
 
 	if(!visible) return;
 
-	EdbusList children = (f != st.end() && f->is_array()) ? f->to_array() : EdbusList::create_array();
-	has_children = has_children || children.size() > 0;
+	const std::vector<sdbus::Variant> &children = std::get<2>(node);
+	has_children = has_children || !children.empty();
 
 	if(!is_root) {
 		e.submenu_start = has_children;
@@ -443,9 +400,9 @@ static void collect_menu(const EdbusData &node, std::vector<MenuEntry> &out, boo
 	}
 
 	if(has_children || is_root) {
-		for(EdbusList::const_iterator it = children.begin(); it != children.end(); ++it) {
-			EdbusData child = it->is_variant() ? it->to_variant().value : *it;
-			collect_menu(child, out, false);
+		for(const sdbus::Variant &child : children) {
+			if(child.containsValueOfType<MenuLayout>())
+				collect_menu(child.get<MenuLayout>(), out, false);
 		}
 
 		if(!is_root) {
@@ -456,44 +413,44 @@ static void collect_menu(const EdbusData &node, std::vector<MenuEntry> &out, boo
 }
 
 static void menu_event(SniItem *item, int id) {
-	EdbusVariant data;
-	data.value = EdbusData::from_int32(0);
-
-	EdbusMessage msg;
-	msg.create_method_call(item->bus.c_str(), item->menu_path.c_str(), DBUSMENU_IFACE, "Event");
-	msg << EdbusData::from_int32(id) << EdbusData::from_string("clicked")
-		<< EdbusData::from_variant(data) << EdbusData::from_uint32(0);
-	state->host.send(msg);
+	try {
+		auto menu = sdbus::createProxy(*state->conn, sdbus::ServiceName{item->bus}, sdbus::ObjectPath{item->menu_path});
+		menu->callMethod("Event").onInterface(DBUSMENU_IFACE)
+			.withArguments((int32_t)id, std::string("clicked"), sdbus::Variant((int32_t)0), (uint32_t)0)
+			.dontExpectReply();
+	} catch(const sdbus::Error &e) {
+		E_DEBUG(E_STRLOC ": menu event failed: %s\n", e.getMessage().c_str());
+	}
 }
 
 static bool show_dbusmenu(SniItem *item) {
 	if(item->menu_path.empty() || item->menu_path == "/") return false;
 
-	/* let the application update the menu before it is shown */
-	EdbusMessage about;
-	about.create_method_call(item->bus.c_str(), item->menu_path.c_str(), DBUSMENU_IFACE, "AboutToShow");
-	about << EdbusData::from_int32(0);
-	EdbusMessage ignored;
-	state->host.send_with_reply_and_block(about, CALL_TIMEOUT, ignored);
-
-	/* only the properties used here */
-	EdbusList names = EdbusList::create_array();
-	const char *wanted[] = { "type", "label", "enabled", "visible", "toggle-type", "toggle-state", "children-display", 0 };
-	for(int i = 0; wanted[i]; i++)
-		names << EdbusData::from_string(wanted[i]);
-
-	EdbusMessage msg, reply;
-	msg.create_method_call(item->bus.c_str(), item->menu_path.c_str(), DBUSMENU_IFACE, "GetLayout");
-	msg << EdbusData::from_int32(0) << EdbusData::from_int32(-1) << EdbusData::from_array(names);
-
-	if(!state->host.send_with_reply_and_block(msg, CALL_TIMEOUT, reply) || reply.size() != 2)
-		return false;
-
-	EdbusMessage::const_iterator it = reply.begin();
-	++it; /* skip the revision */
-
 	std::vector<MenuEntry> entries;
-	collect_menu(*it, entries, true);
+
+	try {
+		auto menu = sdbus::createProxy(*state->conn, sdbus::ServiceName{item->bus}, sdbus::ObjectPath{item->menu_path});
+
+		/* let the application update the menu before it is shown */
+		try {
+			bool ignored;
+			menu->callMethod("AboutToShow").onInterface(DBUSMENU_IFACE).withTimeout(CALL_TIMEOUT)
+				.withArguments((int32_t)0).storeResultsTo(ignored);
+		} catch(const sdbus::Error &) { }
+
+		/* only the properties used here */
+		std::vector<std::string> wanted = { "type", "label", "enabled", "visible", "toggle-type", "toggle-state", "children-display" };
+
+		uint32_t revision;
+		MenuLayout layout;
+		menu->callMethod("GetLayout").onInterface(DBUSMENU_IFACE).withTimeout(CALL_TIMEOUT)
+			.withArguments((int32_t)0, (int32_t)-1, wanted).storeResultsTo(revision, layout);
+
+		collect_menu(layout, entries, true);
+	} catch(const sdbus::Error &) {
+		return false;
+	}
+
 	if(entries.empty()) return false;
 
 	/* FLTK menu: one item per entry, a NULL text item closes a submenu or the whole menu */
@@ -539,32 +496,14 @@ static void item_menu(SniItem *item) {
 
 /* ---------------------------------------------------------------- watcher */
 
-static void watcher_signal(const char *member, const char *arg) {
-	EdbusMessage sig;
-	sig.create_signal(WATCHER_PATH, WATCHER_IFACE, member);
-	if(arg) sig << EdbusData::from_string(arg);
-	state->watcher.send(sig);
-}
-
-static EdbusData watcher_property(const char *name, bool &ok) {
-	ok = true;
-
-	if(str_eq(name, "IsStatusNotifierHostRegistered"))
-		return EdbusData::from_bool(true);
-
-	if(str_eq(name, "ProtocolVersion"))
-		return EdbusData::from_int32(0);
-
-	if(str_eq(name, "RegisteredStatusNotifierItems")) {
-		/* typed, so the list can be sent even when it is empty */
-		EdbusList arr = EdbusList::create_array(edelib::EDBUS_TYPE_STRING);
-		for(std::list<std::string>::iterator it = state->registered.begin(); it != state->registered.end(); ++it)
-			arr << EdbusData::from_string(it->c_str());
-		return EdbusData::from_array(arr);
+static void watcher_signal(const char *member, const std::string *arg) {
+	try {
+		auto s = state->watcher->createSignal(sdbus::InterfaceName{WATCHER_IFACE}, sdbus::SignalName{member});
+		if(arg) s << *arg;
+		state->watcher->emitSignal(s);
+	} catch(const sdbus::Error &e) {
+		E_DEBUG(E_STRLOC ": signal %s failed: %s\n", member, e.getMessage().c_str());
 	}
-
-	ok = false;
-	return EdbusData::from_invalid();
 }
 
 /*
@@ -615,7 +554,7 @@ static void watcher_register(const std::string &id) {
 		if(*it == id) return;
 
 	state->registered.push_back(id);
-	watcher_signal("StatusNotifierItemRegistered", id.c_str());
+	watcher_signal("StatusNotifierItemRegistered", &id);
 	queue_item(id);
 }
 
@@ -628,7 +567,7 @@ static void watcher_unregister_bus(const char *bus) {
 		if(b == bus || (item && item->id == *it)) {
 			std::string id = *it;
 			it = state->registered.erase(it);
-			watcher_signal("StatusNotifierItemUnregistered", id.c_str());
+			watcher_signal("StatusNotifierItemUnregistered", &id);
 			host_remove_item(id);
 		} else {
 			++it;
@@ -636,146 +575,76 @@ static void watcher_unregister_bus(const char *bus) {
 	}
 }
 
-static int watcher_method_cb(const EdbusMessage *m, void *) {
-	EdbusMessage reply;
-	EdbusMessage::const_iterator it = m->begin();
+/* RegisterStatusNotifierItem (STRING service): a bus name, a path or "busname/path" */
+static void watcher_register_item(const std::string &service) {
+	/* a bare path needs the sender of the call */
+	std::string sender = state->watcher->getCurrentlyProcessedMessage().getSender();
 
-	if(str_eq(m->member(), "RegisterStatusNotifierItem") && m->size() == 1 && it->is_string()) {
-		std::string bus, path;
-		split_service(it->to_string(), m->sender(), bus, path);
+	std::string bus, path;
+	split_service(service.c_str(), sender.c_str(), bus, path);
+	watcher_register(bus + path);
+}
 
-		reply.create_reply(*m);
-		state->watcher.send(reply);
+static void create_watcher(void) {
+	using sdbus::registerMethod;
+	using sdbus::registerProperty;
+	using sdbus::registerSignal;
 
-		watcher_register(bus + path);
-		return 1;
-	}
+	state->watcher = sdbus::createObject(*state->conn, sdbus::ObjectPath{WATCHER_PATH});
 
-	if(str_eq(m->member(), "RegisterStatusNotifierHost")) {
-		reply.create_reply(*m);
-		state->watcher.send(reply);
-		return 1;
-	}
-
-	if(str_eq(m->interface(), PROPS_IFACE) && str_eq(m->member(), "Get") && m->size() == 2) {
-		++it;
-		bool ok;
-		EdbusData val = watcher_property(it->is_string() ? it->to_string() : "", ok);
-		if(ok) {
-			EdbusVariant v;
-			v.value = val;
-			reply.create_reply(*m);
-			reply << EdbusData::from_variant(v);
-		} else {
-			reply.create_error_reply(*m, "No such property");
-		}
-		state->watcher.send(reply);
-		return 1;
-	}
-
-	if(str_eq(m->interface(), PROPS_IFACE) && str_eq(m->member(), "GetAll")) {
-		EdbusDict d;
-		const char *names[] = { "IsStatusNotifierHostRegistered", "ProtocolVersion", "RegisteredStatusNotifierItems", 0 };
-		for(int i = 0; names[i]; i++) {
-			bool ok;
-			EdbusData val = watcher_property(names[i], ok);
-			if(!ok) continue;
-			EdbusVariant v;
-			v.value = val;
-			d.append(EdbusData::from_string(names[i]), EdbusData::from_variant(v));
-		}
-		reply.create_reply(*m);
-		reply << EdbusData::from_dict(d);
-		state->watcher.send(reply);
-		return 1;
-	}
-
-	if(str_eq(m->member(), "Introspect")) {
-		reply.create_reply(*m);
-		reply << EdbusData::from_string(watcher_introspect_xml);
-		state->watcher.send(reply);
-		return 1;
-	}
-
-	reply.create_error_reply(*m, "Unknown method");
-	state->watcher.send(reply);
-	return 1;
+	/* the standard Properties and Introspectable interfaces come with the object */
+	state->watcher->addVTable(
+		registerMethod("RegisterStatusNotifierItem").implementedAs(watcher_register_item),
+		/* we are the host, there is nothing else to remember */
+		registerMethod("RegisterStatusNotifierHost").implementedAs([](const std::string &) { }),
+		registerProperty("RegisteredStatusNotifierItems").withGetter([]() {
+			return std::vector<std::string>(state->registered.begin(), state->registered.end());
+		}),
+		registerProperty("IsStatusNotifierHostRegistered").withGetter([]() { return true; }),
+		registerProperty("ProtocolVersion").withGetter([]() { return (int32_t)0; }),
+		registerSignal("StatusNotifierItemRegistered").withParameters<std::string>(),
+		registerSignal("StatusNotifierItemUnregistered").withParameters<std::string>(),
+		registerSignal("StatusNotifierHostRegistered")
+	).forInterface(WATCHER_IFACE);
 }
 
 /* ---------------------------------------------------------------- host signals */
 
-static int host_signal_cb(const EdbusMessage *m, void *) {
-	/* a program left the bus: drop its items */
-	if(str_eq(m->interface(), "org.freedesktop.DBus") && str_eq(m->member(), "NameOwnerChanged") && m->size() == 3) {
-		EdbusMessage::const_iterator it = m->begin();
-		const char *name = it->is_string() ? it->to_string() : "";
-		++it; ++it;
-		const char *new_owner = it->is_string() ? it->to_string() : "x";
+/* a program left the bus: drop its items */
+static void name_owner_changed(const std::string &name, const std::string &, const std::string &new_owner) {
+	if(!state || !new_owner.empty()) return;
 
-		if(!new_owner[0]) {
-			if(state->own_watcher)
-				watcher_unregister_bus(name);
-			else {
-				SniItem *item;
-				while((item = find_item_by_bus(name)) != NULL)
-					host_remove_item(item->id);
-			}
-		}
-		return 1;
+	if(state->own_watcher)
+		watcher_unregister_bus(name.c_str());
+	else {
+		SniItem *item;
+		while((item = find_item_by_bus(name.c_str())) != NULL)
+			host_remove_item(item->id);
 	}
-
-	/* an item changed its icon, tooltip, title or status */
-	if(str_eq(m->interface(), ITEM_IFACE)) {
-		const char *sender = m->sender() ? m->sender() : "";
-		const char *path = m->path() ? m->path() : "";
-
-		for(std::list<SniItem*>::iterator it = state->items.begin(); it != state->items.end(); ++it) {
-			if((*it)->owner == sender && (*it)->path == path)
-				queue_refresh((*it)->id);
-		}
-		return 1;
-	}
-
-	/* items from an external watcher */
-	if(!state->own_watcher && str_eq(m->interface(), WATCHER_IFACE)) {
-		EdbusMessage::const_iterator it = m->begin();
-		if(m->size() == 1 && it->is_string()) {
-			if(str_eq(m->member(), "StatusNotifierItemRegistered"))
-				queue_item(it->to_string());
-			else if(str_eq(m->member(), "StatusNotifierItemUnregistered"))
-				host_remove_item(it->to_string());
-		}
-		return 1;
-	}
-
-	return 0;
 }
 
 /* another program is the watcher: register as host and load the items it already has */
 static void use_external_watcher(void) {
-	EdbusMessage msg, reply;
-	msg.create_method_call(WATCHER_NAME, WATCHER_PATH, WATCHER_IFACE, "RegisterStatusNotifierHost");
-	msg << EdbusData::from_string(state->host.unique_name());
-	state->host.send_with_reply_and_block(msg, CALL_TIMEOUT, reply);
+	state->ext_watcher = sdbus::createProxy(*state->conn, sdbus::ServiceName{WATCHER_NAME}, sdbus::ObjectPath{WATCHER_PATH});
 
-	state->host.add_signal_match(WATCHER_PATH, WATCHER_IFACE, "StatusNotifierItemRegistered");
-	state->host.add_signal_match(WATCHER_PATH, WATCHER_IFACE, "StatusNotifierItemUnregistered");
+	/* items from an external watcher */
+	state->ext_watcher->uponSignal("StatusNotifierItemRegistered").onInterface(WATCHER_IFACE)
+		.call([](const std::string &id) { queue_item(id); });
+	state->ext_watcher->uponSignal("StatusNotifierItemUnregistered").onInterface(WATCHER_IFACE)
+		.call([](const std::string &id) { host_remove_item(id); });
 
-	EdbusMessage get, items;
-	get.create_method_call(WATCHER_NAME, WATCHER_PATH, PROPS_IFACE, "Get");
-	get << EdbusData::from_string(WATCHER_IFACE) << EdbusData::from_string("RegisteredStatusNotifierItems");
-	if(!state->host.send_with_reply_and_block(get, CALL_TIMEOUT, items) || items.size() != 1)
-		return;
+	try {
+		state->ext_watcher->callMethod("RegisterStatusNotifierHost").onInterface(WATCHER_IFACE).withTimeout(CALL_TIMEOUT)
+			.withArguments(std::string(state->conn->getUniqueName()));
 
-	EdbusMessage::const_iterator it = items.begin();
-	if(!it->is_variant()) return;
-
-	EdbusData v = it->to_variant().value;
-	if(!v.is_array()) return;
-
-	EdbusList arr = v.to_array();
-	for(EdbusList::const_iterator a = arr.begin(); a != arr.end(); ++a)
-		if(a->is_string()) host_add_item(a->to_string());
+		sdbus::Variant v = state->ext_watcher->getProperty("RegisteredStatusNotifierItems").onInterface(WATCHER_IFACE);
+		if(v.containsValueOfType<std::vector<std::string> >()) {
+			for(const std::string &id : v.get<std::vector<std::string> >())
+				host_add_item(id);
+		}
+	} catch(const sdbus::Error &e) {
+		E_DEBUG(E_STRLOC ": external watcher: %s\n", e.getMessage().c_str());
+	}
 }
 
 bool status_notifier_start(Tray *tray) {
@@ -785,24 +654,27 @@ bool status_notifier_start(Tray *tray) {
 	state->tray = tray;
 	state->own_watcher = false;
 
-	if(!state->host.connect(EDBUS_SESSION)) {
+	try {
+		state->conn = sdbus::createSessionBusConnection();
+		state->bus = sdbus::createProxy(*state->conn, sdbus::ServiceName{BUS_NAME}, sdbus::ObjectPath{BUS_PATH});
+		state->bus->uponSignal("NameOwnerChanged").onInterface(BUS_NAME).call(name_owner_changed);
+	} catch(const sdbus::Error &) {
 		delete state;
 		state = NULL;
 		return false;
 	}
 
-	state->host.add_signal_match("/org/freedesktop/DBus", "org.freedesktop.DBus", "NameOwnerChanged");
-	state->host.signal_callback(host_signal_cb, NULL);
-	state->host.setup_listener_with_fltk();
+	state->loop.reset(new edelib::SdbusFltk(*state->conn));
 
-	if(state->watcher.connect(EDBUS_SESSION) && state->watcher.request_name(WATCHER_NAME)) {
+	try {
+		state->conn->requestName(sdbus::ServiceName{WATCHER_NAME});
 		state->own_watcher = true;
-		state->watcher.register_object(WATCHER_PATH);
-		state->watcher.method_callback(watcher_method_cb, NULL);
-		state->watcher.setup_listener_with_fltk();
+		create_watcher();
 		watcher_signal("StatusNotifierHostRegistered", NULL);
-	} else {
+	} catch(const sdbus::Error &) {
 		E_DEBUG(E_STRLOC ": another StatusNotifierWatcher is running, using it\n");
+		state->own_watcher = false;
+		state->watcher.reset();
 		use_external_watcher();
 	}
 
@@ -812,19 +684,16 @@ bool status_notifier_start(Tray *tray) {
 void status_notifier_stop(void) {
 	if(!state) return;
 
-	/* the tray deletes its children (the item buttons) itself */
+	/* the tray deletes its children (the item buttons) itself, but their proxies must go first */
 	Fl::remove_timeout(add_pending_items);
 	Fl::remove_timeout(refresh_pending_items);
 	pending_items.clear();
 	pending_refresh.clear();
+	for(std::list<SniItem*>::iterator it = state->items.begin(); it != state->items.end(); ++it)
+		(*it)->proxy.reset();
 	state->items.clear();
-	delete state;
+
+	SniState *s = state;
 	state = NULL;
+	delete s;
 }
-
-#else /* EDELIB_HAVE_DBUS */
-
-bool status_notifier_start(Tray *) { return false; }
-void status_notifier_stop(void) { }
-
-#endif

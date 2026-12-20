@@ -78,7 +78,7 @@ EDELIB_API int system_config_dirs(std::list<std::string>& lst);
 EDELIB_API int system_data_dirs(std::list<std::string>& lst);
 
 /**
- * This function will construct a path, separating each item with E_DIR_SEPARATOR separator.
+ * This function will construct a path, separating each item with a slash.
  * Each parameter will be separated with the one separator, except the case when one of the 
  * parameters contains multiple path elements separated with multiple separators.
  *
@@ -114,6 +114,19 @@ EDELIB_API int system_data_dirs(std::list<std::string>& lst);
  * \param p3 optional third; if is NULL (default), it is ignored
  */
 EDELIB_API std::string build_filename(const char* p1, const char* p2 = NULL, const char* p3 = NULL);
+
+/**
+ * Home directory of the user: $HOME, or the passwd entry when it is not set. Empty string on failure.
+ * There is no standard C++ equivalent.
+ */
+EDELIB_API std::string dir_home(void);
+
+/**
+ * Full path of an executable: \a fname itself when it is a regular executable file, else the first match in
+ * $PATH. With \a skip_link a symbolic link found in $PATH is skipped. Empty string when nothing is found.
+ * There is no standard C++ equivalent.
+ */
+EDELIB_API std::string file_path(const char* fname, bool skip_link = false);
 
 }
 #endif

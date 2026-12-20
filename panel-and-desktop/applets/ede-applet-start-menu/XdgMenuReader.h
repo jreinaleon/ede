@@ -23,7 +23,7 @@
 #ifndef __XDGMENUREADER_H__
 #define __XDGMENUREADER_H__
 
-#include <edelib/MenuItem.h>
+#include <FL/Fl_Menu_Item.H>
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
 #include <list>
@@ -32,7 +32,6 @@
 #include <string>
 #include <memory>
 
-EDELIB_NS_USING(MenuItem)
 using std::string;
 using std::list;
 
@@ -47,6 +46,6 @@ struct XdgMenuContent;
 
 XdgMenuContent *xdg_menu_load(void);
 void            xdg_menu_delete(XdgMenuContent *c);
-MenuItem       *xdg_menu_to_fltk_menu(XdgMenuContent *c);
+Fl_Menu_Item   *xdg_menu_to_fltk_menu(XdgMenuContent *c);
 
 #endif

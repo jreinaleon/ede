@@ -11,6 +11,7 @@
 
 
 
+#include <ctype.h>
 #include <string>
 #include "EDE_DirTree.h"
 
@@ -252,7 +253,10 @@ int mmyversionsort(const void *a, const void *b) {
 	struct dirent** kb = (struct dirent**)b;
 	char* ma = strdup((*ka)->d_name);
 	char* mb = strdup((*kb)->d_name);
-	edelib::str_tolower((unsigned char*)ma); edelib::str_tolower((unsigned char*)mb);
+	for(char *c = ma; *c; c++)
+		*c = (char)tolower((unsigned char)*c);
+	for(char *c = mb; *c; c++)
+		*c = (char)tolower((unsigned char)*c);
 	int k = strverscmp(ma,mb);
 	free(ma); free(mb);
 	return k;

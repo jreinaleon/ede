@@ -25,32 +25,24 @@
 #endif
 
 #include <stdio.h>
-#include <FL/Fl_Box.H>
-#include <edelib/Nls.h>
-#include "Applet.h"
+#include <stdarg.h>
+#include <list>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
 
-#ifdef EDELIB_HAVE_DBUS
-#include <edelib/EdbusConnection.h>
-#include <edelib/EdbusMessage.h>
-#include <edelib/EdbusList.h>
-#include <edelib/EdbusObjectPath.h>
-#include <edelib/EdbusData.h>
+#include <FL/Fl_Box.H>
+#include <sdbus-c++/sdbus-c++.h>
+#include <edelib/Nls.h>
+#include <edelib/SdbusFltk.h>
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
-#include <list>
-#include <edelib/Debug.h>
 #include <edelib/IconLoader.h>
+#include "Applet.h"
 
-EDELIB_NS_USING(EdbusConnection)
-EDELIB_NS_USING(EdbusMessage)
-EDELIB_NS_USING(EdbusList)
-EDELIB_NS_USING(EdbusObjectPath)
-EDELIB_NS_USING(EdbusData)
-EDELIB_NS_USING(EdbusVariant)
 EDELIB_NS_USING(IconLoader)
 EDELIB_NS_USING(ICON_SIZE_SMALL)
-using std::list;
-EDELIB_NS_USING(EDBUS_SYSTEM)
 
 #define UPOWER_TYPE_BATTERY 2
 
@@ -58,17 +50,22 @@ EDELIB_NS_USING(EDBUS_SYSTEM)
 #define UPOWER_STATE_DISCHARGING 2
 #define UPOWER_STATE_EMPTY       3
 #define UPOWER_STATE_CHARGED     4
-	
+
 #define UPOWER_SERVICE   "org.freedesktop.UPower"
 #define UPOWER_INTERFACE "org.freedesktop.UPower.Device"
 #define UPOWER_PATH      "/org/freedesktop/UPower"
 
-#define BATTERY_MIN         10 /* minimal time before icon to BATTERY_CAUTION_IMG was changed */
+#define BATTERY_MIN         10 /* minimal percentage before icon is changed to BATTERY_CAUTION_IMG */
 #define BATTERY_IMG         "battery"
 #define BATTERY_CAUTION_IMG "battery-caution"
 
-typedef std::list<EdbusObjectPath> BatteryList;
-typedef std::list<EdbusObjectPath>::iterator BatteryListIt;
+#define BUS_TIMEOUT_US 1000000 /* 1 second */
+
+/* one UPower battery device and the subscription to its changes */
+struct Battery {
+	std::string                     path;
+	std::unique_ptr<sdbus::IProxy>  proxy;
+};
 
 /*
  * For now all query-ing is done via UPower. Applet is support multiple batteries, but
@@ -78,116 +75,62 @@ typedef std::list<EdbusObjectPath>::iterator BatteryListIt;
  */
 class BatteryMonitor : public Fl_Box {
 private:
-    const char *bimg;
+	const char *bimg;
 	char tip[128];
 
-	EdbusConnection con;
-	BatteryList     batts;
+	std::unique_ptr<sdbus::IConnection> con;
+	std::unique_ptr<edelib::SdbusFltk>  loop;
+	std::unique_ptr<sdbus::IProxy>      upower;
+	std::list<Battery>                  batts;
+
+	template<typename T> bool get_property(sdbus::IProxy &proxy, const char *prop, T &ret);
+	bool get_percentage(const Battery &b, double &ret);
+	const char *get_state_str(const Battery &b);
 
 public:
-	BatteryMonitor() : Fl_Box(0, 0, 30, 25), bimg(0) { 
+	BatteryMonitor() : Fl_Box(0, 0, 30, 25), bimg(0) {
 		box(FL_FLAT_BOX);
 		scan_and_init();
 	}
-
-	EdbusConnection &connection() { return con; }
 
 	void tooltip_printf(const char *fmt, ...);
 	void scan_and_init(void);
 	int  update_icon_and_tooltip(void);
 	void set_icon(double percentage);
-
-	BatteryList &get_batteries(void);
 };
 
-static bool bus_property_get(EdbusConnection &con,
-							 const char *service,
-							 const char *path,
-							 const char *iface,
-							 const char *prop,
-							 EdbusMessage *ret)
-{
-	EdbusMessage msg;
-	msg.create_method_call(service, path, "org.freedesktop.DBus.Properties", "Get");
-	msg << EdbusData::from_string(iface);
-	msg << EdbusData::from_string(prop);
-	
-	E_RETURN_VAL_IF_FAIL(con.send_with_reply_and_block(msg, 1000, *ret), false);
-	E_RETURN_VAL_IF_FAIL(ret->size() == 1, false);
-	return true;
+template<typename T> bool BatteryMonitor::get_property(sdbus::IProxy &proxy, const char *prop, T &ret) {
+	try {
+		sdbus::Variant v;
+		proxy.callMethod("Get").onInterface("org.freedesktop.DBus.Properties")
+			.withTimeout(std::chrono::microseconds(BUS_TIMEOUT_US))
+			.withArguments(std::string(UPOWER_INTERFACE), std::string(prop)).storeResultsTo(v);
+
+		E_RETURN_VAL_IF_FAIL(v.containsValueOfType<T>(), false);
+		ret = v.get<T>();
+		return true;
+	} catch(const sdbus::Error &) {
+		return false;
+	}
 }
 
-static bool is_battery(EdbusConnection &con, const char *path) {
-	EdbusMessage reply;
-	E_RETURN_VAL_IF_FAIL(bus_property_get(con, UPOWER_SERVICE, path, UPOWER_INTERFACE, "Type", &reply), false);
-	
-	EdbusMessage::const_iterator it = reply.begin();
-	E_RETURN_VAL_IF_FAIL(it->is_variant(), false);
-	
-	EdbusVariant v = it->to_variant();
-	E_RETURN_VAL_IF_FAIL(v.value.is_uint32(), false);
-
-	return v.value.to_uint32() == UPOWER_TYPE_BATTERY;
+bool BatteryMonitor::get_percentage(const Battery &b, double &ret) {
+	return get_property<double>(*b.proxy, "Percentage", ret);
 }
 
-static bool get_percentage(EdbusConnection &con, const char *path, double *ret) {
-	EdbusMessage reply;
-	E_RETURN_VAL_IF_FAIL(bus_property_get(con, UPOWER_SERVICE, path, UPOWER_INTERFACE, "Percentage", &reply), false);
-	
-	EdbusMessage::const_iterator it = reply.begin();
-	E_RETURN_VAL_IF_FAIL(it->is_variant(), false);
-	
-	EdbusVariant v = it->to_variant();
-	E_RETURN_VAL_IF_FAIL(v.value.is_double(), false);
+const char *BatteryMonitor::get_state_str(const Battery &b) {
+	const char *fallback = _("unknown");
+	uint32_t state;
+	E_RETURN_VAL_IF_FAIL(get_property<uint32_t>(*b.proxy, "State", state), fallback);
 
-	*ret = v.value.to_double();
-	return true;
-}
-
-static bool get_state(EdbusConnection &con, const char *path, int *ret) {
-	EdbusMessage reply;
-	E_RETURN_VAL_IF_FAIL(bus_property_get(con, UPOWER_SERVICE, path, UPOWER_INTERFACE, "State", &reply), false);
-	
-	EdbusMessage::const_iterator it = reply.begin();
-	E_RETURN_VAL_IF_FAIL(it->is_variant(), false);
-	
-	EdbusVariant v = it->to_variant();
-	E_RETURN_VAL_IF_FAIL(v.value.is_uint32(), false);
-
-	*ret = v.value.to_uint32();
-	return true;
-}
-
-static const char *get_state_str(EdbusConnection &con, const char *path) {
-	const char * fallback = _("unknown");
-	int ret;
-	E_RETURN_VAL_IF_FAIL(get_state(con, path, &ret), fallback);
-	
-	switch(ret) {
+	switch(state) {
 		case UPOWER_STATE_CHARGED:     return _("charged");
 		case UPOWER_STATE_CHARGING:    return _("charging");
 		case UPOWER_STATE_DISCHARGING: return _("discharging");
 		case UPOWER_STATE_EMPTY:       return _("empty");
 	}
-	
+
 	return fallback;
-}
-
-static int signal_cb(const EdbusMessage *msg, void *data) {
-	/*
-	 * UPower (since 0.99) reports device changes with the standard PropertiesChanged signal,
-	 * whose first argument is the interface whose properties changed
-	 */
-	if(!msg->interface() || strcmp(msg->interface(), "org.freedesktop.DBus.Properties") != 0 ||
-	   !msg->member() || strcmp(msg->member(), "PropertiesChanged") != 0)
-		return 0;
-
-	EdbusMessage::const_iterator it = msg->begin();
-	if(it == msg->end() || !it->is_string() || strcmp(it->to_string(), UPOWER_INTERFACE) != 0)
-		return 0;
-
-	BatteryMonitor *self = (BatteryMonitor*)data;
-	return self->update_icon_and_tooltip();
 }
 
 void BatteryMonitor::tooltip_printf(const char *fmt, ...) {
@@ -195,59 +138,72 @@ void BatteryMonitor::tooltip_printf(const char *fmt, ...) {
 	va_start(args, fmt);
 	vsnprintf(tip, sizeof(tip), fmt, args);
 	va_end(args);
-	
+
 	tooltip(tip);
 }
 
 void BatteryMonitor::scan_and_init(void) {
-	if(con.connected()) return;
+	if(con) return;
 
 	/* without a system bus or UPower there is nothing to show; take no room in the panel */
 	hide();
-	if(!con.connect(EDBUS_SYSTEM))
-		return;
-	
-	/* get battery devices */
-	EdbusMessage msg, reply;
-	msg.create_method_call(UPOWER_SERVICE, UPOWER_PATH, UPOWER_SERVICE, "EnumerateDevices");
 
-	E_RETURN_IF_FAIL(con.send_with_reply_and_block(msg, 1000, reply));
-	E_RETURN_IF_FAIL(reply.size() == 1);
+	try {
+		con = sdbus::createSystemBusConnection();
+		upower = sdbus::createProxy(*con, sdbus::ServiceName{UPOWER_SERVICE}, sdbus::ObjectPath{UPOWER_PATH});
 
-	EdbusMessage::const_iterator it = reply.begin();
-	E_RETURN_IF_FAIL(it->is_array());
+		/* get battery devices */
+		std::vector<sdbus::ObjectPath> devices;
+		upower->callMethod("EnumerateDevices").onInterface(UPOWER_SERVICE)
+			.withTimeout(std::chrono::microseconds(BUS_TIMEOUT_US)).storeResultsTo(devices);
 
-	EdbusList arr = it->to_array();
-	it = arr.begin();
-	EdbusMessage::const_iterator ite = arr.end();
+		for(const sdbus::ObjectPath &p : devices) {
+			Battery b;
+			b.path  = p;
+			b.proxy = sdbus::createProxy(*con, sdbus::ServiceName{UPOWER_SERVICE}, sdbus::ObjectPath{b.path});
 
-	for(; it != ite; ++it) {
-		if(!it->is_object_path()) continue;
+			uint32_t type = 0;
+			if(!get_property<uint32_t>(*b.proxy, "Type", type) || type != UPOWER_TYPE_BATTERY)
+				continue;
 
-		EdbusObjectPath p = it->to_object_path();
+			/*
+			 * UPower (since 0.99) reports device changes with the standard PropertiesChanged signal,
+			 * whose first argument is the interface whose properties changed; the proxy filters by path
+			 */
+			b.proxy->uponSignal("PropertiesChanged").onInterface("org.freedesktop.DBus.Properties")
+				.call([this](const std::string &iface, const std::map<std::string, sdbus::Variant> &,
+							 const std::vector<std::string> &) {
+					if(iface == UPOWER_INTERFACE)
+						update_icon_and_tooltip();
+				});
 
-		if(is_battery(con, p.path())) {
-			/* filters so signal_cb() doesn't get clobbered with uninterested dbus signals */
-			con.add_signal_match(p.path(), "org.freedesktop.DBus.Properties", "PropertiesChanged");
-			batts.push_back(p);
+			batts.push_back(std::move(b));
 		}
+	} catch(const sdbus::Error &e) {
+		E_DEBUG(E_STRLOC ": UPower not available: %s\n", e.getMessage().c_str());
+		batts.clear();
+		upower.reset();
+		con.reset();
+		return;
 	}
 
 	/* desktops and virtual machines have no battery */
-	if(batts.empty())
+	if(batts.empty()) {
+		upower.reset();
+		con.reset();
 		return;
+	}
 
 	show();
 	update_icon_and_tooltip();
 
-	/* ready to receive signals */
-	con.signal_callback(signal_cb, this);
-	con.setup_listener_with_fltk();
+	/* ready to receive signals; the connection is driven by the FLTK loop */
+	loop.reset(new edelib::SdbusFltk(*con));
 }
 
 int BatteryMonitor::update_icon_and_tooltip(void) {
 	/* in case connection failed somehow */
-	if(!con.connected()) {
+	if(!con) {
 		label("0");
 		return 0;
 	}
@@ -256,25 +212,23 @@ int BatteryMonitor::update_icon_and_tooltip(void) {
 	double p = 0, ret = 0;
 
 	if(batts.size() == 1) {
-		E_RETURN_VAL_IF_FAIL(get_percentage(con, batts.front().path(), &ret), 0);
+		E_RETURN_VAL_IF_FAIL(get_percentage(batts.front(), ret), 0);
 		p = ret;
-		tooltip_printf(_("Battery %s: %i%%"), get_state_str(con, batts.front().path()), (int)ret);
+		tooltip_printf(_("Battery %s: %i%%"), get_state_str(batts.front()), (int)ret);
 	} else {
-		for(BatteryListIt it = batts.begin(), ite = batts.end(); it != ite; ++it) {
-			if(!get_percentage(con, it->path(), &ret)) continue;
+		for(const Battery &b : batts) {
+			if(!get_percentage(b, ret)) continue;
 			p += ret;
 		}
-	
+
 		p /= batts.size();
-		tooltip_printf(_("%i batteries: %i%%"), batts.size(), (int)p);
+		tooltip_printf(_("%i batteries: %i%%"), (int)batts.size(), (int)p);
 	}
 
 	set_icon(p);
-	/* returning state is mainly for signal_cb() */
+	/* returning state is mainly for the signal handler */
 	return 1;
 }
-
-#define BATTERY_MIN 10	
 
 void BatteryMonitor::set_icon(double percentage) {
 	if(E_UNLIKELY(IconLoader::inited() == false)) {
@@ -284,7 +238,7 @@ void BatteryMonitor::set_icon(double percentage) {
 		copy_label(buf);
 		return;
 	}
-	
+
 	const char *icon = (percentage >= BATTERY_MIN) ? BATTERY_IMG : BATTERY_CAUTION_IMG;
 	/* small check to prevent image loading when not needed */
 	if(icon == bimg) return;
@@ -292,17 +246,6 @@ void BatteryMonitor::set_icon(double percentage) {
 	IconLoader::set(this, icon, ICON_SIZE_SMALL);
 	bimg = icon;
 }
-
-#else /* EDELIB_HAVE_DBUS */
-class BatteryMonitor : public Fl_Box {
-public:
-	BatteryMonitor() : Fl_Box(0, 0, 30, 25) { 
-		tooltip(_("Battery status not available"));
-		label("bat");
-	}
-};
-#endif
-	
 
 EDE_PANEL_APPLET_EXPORT (
  BatteryMonitor, 

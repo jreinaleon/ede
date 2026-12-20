@@ -1,7 +1,5 @@
 #include <edelib/Resource.h>
-#include <edelib/Directory.h>
-#include <edelib/File.h>
-#include <edelib/Missing.h>
+#include "TestIo.h"
 #include <stdlib.h>
 #include <string.h>
 #include "UnitTest.h"
@@ -24,18 +22,18 @@ EDELIB_NS_USE
 /* restore a variable saved earlier, removing it if it was not set before */
 static void restore_env(const char *name, const std::string &saved) {
 	if(saved.empty())
-		edelib_unsetenv(name);
+		unsetenv(name);
 	else
-		edelib_setenv(name, saved.c_str(), 1);
+		setenv(name, saved.c_str(), 1);
 }
 
 UT_FUNC(ResourceTestReading, "Test resource reading")
 {
-	dir_create(SAMPLE_RES_DIR);
-	dir_create(SAMPLE_SYS_DIR);
-	dir_create(SAMPLE_USER_DIR);
-	dir_create(SAMPLE_SYS_DIR"/ede");
-	dir_create(SAMPLE_USER_DIR"/ede");
+	std::filesystem::create_directory(SAMPLE_RES_DIR);
+	std::filesystem::create_directory(SAMPLE_SYS_DIR);
+	std::filesystem::create_directory(SAMPLE_USER_DIR);
+	std::filesystem::create_directory(SAMPLE_SYS_DIR"/ede");
+	std::filesystem::create_directory(SAMPLE_USER_DIR"/ede");
 
 	const char* sys_conf = "\
 [global]          \n\
@@ -75,8 +73,8 @@ long_str_value = aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaa aaaaaaaa
 	if(p)
 		config_dirs_saved = p;
 
-	edelib_setenv(CONFIG_HOME_ENV, SAMPLE_USER_DIR, 1);
-	edelib_setenv(CONFIG_DIRS_ENV, SAMPLE_SYS_DIR, 1);
+	setenv(CONFIG_HOME_ENV, SAMPLE_USER_DIR, 1);
+	setenv(CONFIG_DIRS_ENV, SAMPLE_SYS_DIR, 1);
 
 	// now read from them
 	Resource r;
@@ -133,13 +131,13 @@ long_str_value = aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaa aaaaaaaa
 	restore_env(CONFIG_HOME_ENV, config_home_saved);
 	restore_env(CONFIG_DIRS_ENV, config_dirs_saved);
 
-	file_remove(SAMPLE_USER_DIR"/ede/foo.conf");
-	file_remove(SAMPLE_SYS_DIR"/ede/foo.conf");
-	dir_remove(SAMPLE_SYS_DIR"/ede");
-	dir_remove(SAMPLE_USER_DIR"/ede");
-	dir_remove(SAMPLE_SYS_DIR);
-	dir_remove(SAMPLE_USER_DIR);
-	dir_remove(SAMPLE_RES_DIR);
+	std::filesystem::remove(SAMPLE_USER_DIR"/ede/foo.conf");
+	std::filesystem::remove(SAMPLE_SYS_DIR"/ede/foo.conf");
+	std::filesystem::remove(SAMPLE_SYS_DIR"/ede");
+	std::filesystem::remove(SAMPLE_USER_DIR"/ede");
+	std::filesystem::remove(SAMPLE_SYS_DIR);
+	std::filesystem::remove(SAMPLE_USER_DIR);
+	std::filesystem::remove(SAMPLE_RES_DIR);
 
 	// test failings
 	r.clear();
@@ -151,11 +149,11 @@ long_str_value = aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaa aaaaaaaa
 
 UT_FUNC(ResourceTestSaving, "Test resource saving")
 {
-	dir_create(SAMPLE_RES_DIR);
-	dir_create(SAMPLE_SYS_DIR);
-	dir_create(SAMPLE_USER_DIR);
-	dir_create(SAMPLE_SYS_DIR"/ede");
-	dir_create(SAMPLE_USER_DIR"/ede");
+	std::filesystem::create_directory(SAMPLE_RES_DIR);
+	std::filesystem::create_directory(SAMPLE_SYS_DIR);
+	std::filesystem::create_directory(SAMPLE_USER_DIR);
+	std::filesystem::create_directory(SAMPLE_SYS_DIR"/ede");
+	std::filesystem::create_directory(SAMPLE_USER_DIR"/ede");
 
 	const char* sys_conf = "\
 [global]          \n\
@@ -189,8 +187,8 @@ user_altered_value = 5\n\
 	if(p)
 		config_dirs_saved = p;
 
-	edelib_setenv(CONFIG_HOME_ENV, SAMPLE_USER_DIR, 1);
-	edelib_setenv(CONFIG_DIRS_ENV, SAMPLE_SYS_DIR, 1);
+	setenv(CONFIG_HOME_ENV, SAMPLE_USER_DIR, 1);
+	setenv(CONFIG_DIRS_ENV, SAMPLE_SYS_DIR, 1);
 
 	// now read from them
 	Resource r;
@@ -212,22 +210,22 @@ user_altered_value = 5\n\
 	restore_env(CONFIG_HOME_ENV, config_home_saved);
 	restore_env(CONFIG_DIRS_ENV, config_dirs_saved);
 
-	file_remove(SAMPLE_USER_DIR"/ede/foo.conf");
-	file_remove(SAMPLE_SYS_DIR"/ede/foo.conf");
-	dir_remove(SAMPLE_SYS_DIR"/ede");
-	dir_remove(SAMPLE_USER_DIR"/ede");
-	dir_remove(SAMPLE_SYS_DIR);
-	dir_remove(SAMPLE_USER_DIR);
-	dir_remove(SAMPLE_RES_DIR);
+	std::filesystem::remove(SAMPLE_USER_DIR"/ede/foo.conf");
+	std::filesystem::remove(SAMPLE_SYS_DIR"/ede/foo.conf");
+	std::filesystem::remove(SAMPLE_SYS_DIR"/ede");
+	std::filesystem::remove(SAMPLE_USER_DIR"/ede");
+	std::filesystem::remove(SAMPLE_SYS_DIR);
+	std::filesystem::remove(SAMPLE_USER_DIR);
+	std::filesystem::remove(SAMPLE_RES_DIR);
 }
 
 UT_FUNC(ResourceTestBuggy, "Test resource buggy read/save")
 {
-	dir_create(SAMPLE_RES_DIR);
-	dir_create(SAMPLE_SYS_DIR);
-	dir_create(SAMPLE_USER_DIR);
-	dir_create(SAMPLE_SYS_DIR"/ede");
-	dir_create(SAMPLE_USER_DIR"/ede");
+	std::filesystem::create_directory(SAMPLE_RES_DIR);
+	std::filesystem::create_directory(SAMPLE_SYS_DIR);
+	std::filesystem::create_directory(SAMPLE_USER_DIR);
+	std::filesystem::create_directory(SAMPLE_SYS_DIR"/ede");
+	std::filesystem::create_directory(SAMPLE_USER_DIR"/ede");
 
 	const char* sys_conf = "\
 [global]          \n\
@@ -263,8 +261,8 @@ buggy buggy value = 3 \n\
 	if(p)
 		config_dirs_saved = p;
 
-	edelib_setenv(CONFIG_HOME_ENV, SAMPLE_USER_DIR, 1);
-	edelib_setenv(CONFIG_DIRS_ENV, SAMPLE_SYS_DIR, 1);
+	setenv(CONFIG_HOME_ENV, SAMPLE_USER_DIR, 1);
+	setenv(CONFIG_DIRS_ENV, SAMPLE_SYS_DIR, 1);
 
 	// now read from them
 	Resource r;
@@ -292,22 +290,22 @@ buggy buggy value = 3 \n\
 	restore_env(CONFIG_HOME_ENV, config_home_saved);
 	restore_env(CONFIG_DIRS_ENV, config_dirs_saved);
 
-	file_remove(SAMPLE_USER_DIR"/ede/foo.conf");
-	file_remove(SAMPLE_SYS_DIR"/ede/foo-not-found.conf");
-	dir_remove(SAMPLE_SYS_DIR"/ede");
-	dir_remove(SAMPLE_USER_DIR"/ede");
-	dir_remove(SAMPLE_SYS_DIR);
-	dir_remove(SAMPLE_USER_DIR);
-	dir_remove(SAMPLE_RES_DIR);
+	std::filesystem::remove(SAMPLE_USER_DIR"/ede/foo.conf");
+	std::filesystem::remove(SAMPLE_SYS_DIR"/ede/foo-not-found.conf");
+	std::filesystem::remove(SAMPLE_SYS_DIR"/ede");
+	std::filesystem::remove(SAMPLE_USER_DIR"/ede");
+	std::filesystem::remove(SAMPLE_SYS_DIR);
+	std::filesystem::remove(SAMPLE_USER_DIR);
+	std::filesystem::remove(SAMPLE_RES_DIR);
 }
 
 UT_FUNC(ResourceTestFindConf, "Test resource config find")
 {
-	dir_create(SAMPLE_RES_DIR);
-	dir_create(SAMPLE_SYS_DIR);
-	dir_create(SAMPLE_USER_DIR);
-	dir_create(SAMPLE_SYS_DIR"/ede");
-	dir_create(SAMPLE_USER_DIR"/ede");
+	std::filesystem::create_directory(SAMPLE_RES_DIR);
+	std::filesystem::create_directory(SAMPLE_SYS_DIR);
+	std::filesystem::create_directory(SAMPLE_USER_DIR);
+	std::filesystem::create_directory(SAMPLE_SYS_DIR"/ede");
+	std::filesystem::create_directory(SAMPLE_USER_DIR"/ede");
 
 	const char* sys_conf = "\
 [global]          \n\
@@ -341,8 +339,8 @@ user_altered_value = 5\n\
 	if(p)
 		config_dirs_saved = p;
 
-	edelib_setenv(CONFIG_HOME_ENV, SAMPLE_USER_DIR, 1);
-	edelib_setenv(CONFIG_DIRS_ENV, SAMPLE_SYS_DIR, 1);
+	setenv(CONFIG_HOME_ENV, SAMPLE_USER_DIR, 1);
+	setenv(CONFIG_DIRS_ENV, SAMPLE_SYS_DIR, 1);
 
 	// check it's location
 	UT_VERIFY( Resource::find_config("foo") == SAMPLE_USER_DIR"/ede/foo.conf");
@@ -356,20 +354,20 @@ user_altered_value = 5\n\
 	restore_env(CONFIG_HOME_ENV, config_home_saved);
 	restore_env(CONFIG_DIRS_ENV, config_dirs_saved);
 
-	file_remove(SAMPLE_USER_DIR"/ede/foo.conf");
-	file_remove(SAMPLE_SYS_DIR"/ede/foo.conf");
-	dir_remove(SAMPLE_SYS_DIR"/ede");
-	dir_remove(SAMPLE_USER_DIR"/ede");
-	dir_remove(SAMPLE_SYS_DIR);
-	dir_remove(SAMPLE_USER_DIR);
-	dir_remove(SAMPLE_RES_DIR);
+	std::filesystem::remove(SAMPLE_USER_DIR"/ede/foo.conf");
+	std::filesystem::remove(SAMPLE_SYS_DIR"/ede/foo.conf");
+	std::filesystem::remove(SAMPLE_SYS_DIR"/ede");
+	std::filesystem::remove(SAMPLE_USER_DIR"/ede");
+	std::filesystem::remove(SAMPLE_SYS_DIR);
+	std::filesystem::remove(SAMPLE_USER_DIR);
+	std::filesystem::remove(SAMPLE_RES_DIR);
 }
 
 UT_FUNC(ResourceTestFindConfNull, "Test resource config find when prefix is NULL")
 {
-	dir_create(SAMPLE_RES_DIR);
-	dir_create(SAMPLE_SYS_DIR);
-	dir_create(SAMPLE_USER_DIR);
+	std::filesystem::create_directory(SAMPLE_RES_DIR);
+	std::filesystem::create_directory(SAMPLE_SYS_DIR);
+	std::filesystem::create_directory(SAMPLE_USER_DIR);
 
 	const char* sys_conf = "\
 [global]          \n\
@@ -403,8 +401,8 @@ user_altered_value = 5\n\
 	if(p)
 		config_dirs_saved = p;
 
-	edelib_setenv(CONFIG_HOME_ENV, SAMPLE_USER_DIR, 1);
-	edelib_setenv(CONFIG_DIRS_ENV, SAMPLE_SYS_DIR, 1);
+	setenv(CONFIG_HOME_ENV, SAMPLE_USER_DIR, 1);
+	setenv(CONFIG_DIRS_ENV, SAMPLE_SYS_DIR, 1);
 
 	// check it's location
 	UT_VERIFY( Resource::find_config("foo", RES_USER_FIRST, NULL) == SAMPLE_USER_DIR"/foo.conf");
@@ -417,24 +415,24 @@ user_altered_value = 5\n\
 	restore_env(CONFIG_HOME_ENV, config_home_saved);
 	restore_env(CONFIG_DIRS_ENV, config_dirs_saved);
 
-	file_remove(SAMPLE_USER_DIR"/foo.conf");
-	file_remove(SAMPLE_SYS_DIR"/foo.conf");
-	dir_remove(SAMPLE_SYS_DIR);
-	dir_remove(SAMPLE_USER_DIR);
-	dir_remove(SAMPLE_RES_DIR);
+	std::filesystem::remove(SAMPLE_USER_DIR"/foo.conf");
+	std::filesystem::remove(SAMPLE_SYS_DIR"/foo.conf");
+	std::filesystem::remove(SAMPLE_SYS_DIR);
+	std::filesystem::remove(SAMPLE_USER_DIR);
+	std::filesystem::remove(SAMPLE_RES_DIR);
 }
 
 UT_FUNC(ResourceTestFindData, "Test resource data find")
 {
-	dir_create(SAMPLE_RES_DIR);
-	dir_create(SAMPLE_SYS_DIR);
-	dir_create(SAMPLE_USER_DIR);
+	std::filesystem::create_directory(SAMPLE_RES_DIR);
+	std::filesystem::create_directory(SAMPLE_SYS_DIR);
+	std::filesystem::create_directory(SAMPLE_USER_DIR);
 
-	dir_create(SAMPLE_SYS_DIR"/ede");
-	dir_create(SAMPLE_USER_DIR"/ede");
+	std::filesystem::create_directory(SAMPLE_SYS_DIR"/ede");
+	std::filesystem::create_directory(SAMPLE_USER_DIR"/ede");
 
-	dir_create(SAMPLE_USER_DIR"/ede/baz");
-	dir_create(SAMPLE_SYS_DIR"/ede/taz");
+	std::filesystem::create_directory(SAMPLE_USER_DIR"/ede/baz");
+	std::filesystem::create_directory(SAMPLE_SYS_DIR"/ede/taz");
 
 	// save previous values
 	char* p;
@@ -448,8 +446,8 @@ UT_FUNC(ResourceTestFindData, "Test resource data find")
 	if(p)
 		data_dirs_saved = p;
 
-	edelib_setenv(DATA_HOME_ENV, SAMPLE_USER_DIR, 1);
-	edelib_setenv(DATA_DIRS_ENV, SAMPLE_SYS_DIR, 1);
+	setenv(DATA_HOME_ENV, SAMPLE_USER_DIR, 1);
+	setenv(DATA_DIRS_ENV, SAMPLE_SYS_DIR, 1);
 
 	// check it's location
 	UT_VERIFY( Resource::find_data("baz") == SAMPLE_USER_DIR"/ede/baz");
@@ -463,13 +461,13 @@ UT_FUNC(ResourceTestFindData, "Test resource data find")
 	restore_env(DATA_HOME_ENV, data_home_saved);
 	restore_env(DATA_DIRS_ENV, data_dirs_saved);
 
-	dir_remove(SAMPLE_USER_DIR"/ede/baz");
-	dir_remove(SAMPLE_SYS_DIR"/ede/taz");
+	std::filesystem::remove(SAMPLE_USER_DIR"/ede/baz");
+	std::filesystem::remove(SAMPLE_SYS_DIR"/ede/taz");
 
-	dir_remove(SAMPLE_USER_DIR"/ede");
-	dir_remove(SAMPLE_SYS_DIR"/ede");
+	std::filesystem::remove(SAMPLE_USER_DIR"/ede");
+	std::filesystem::remove(SAMPLE_SYS_DIR"/ede");
 
-	dir_remove(SAMPLE_SYS_DIR);
-	dir_remove(SAMPLE_USER_DIR);
-	dir_remove(SAMPLE_RES_DIR);
+	std::filesystem::remove(SAMPLE_SYS_DIR);
+	std::filesystem::remove(SAMPLE_USER_DIR);
+	std::filesystem::remove(SAMPLE_RES_DIR);
 }

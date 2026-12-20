@@ -21,10 +21,19 @@ cmake --build build && cmake --install build
 
 With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
+## Specification
+
+- **Themes** (2026-12-19): the "Theme:" choice lists the folders `<data dir>/ede/themes/<name>/theme.conf` (user first, then the system ones; format in `ede-data`, `themes/README.md`). Choosing one only fills the controls (style, icon theme, colours and, with the own compositor, the frame colours); what the theme does not say stays as it is, and nothing is saved until Apply or OK. A theme can also carry the font size, the title bar height and the cursor size. The first entry, "(current settings)", does nothing. With the own compositor there is a "Cursor size" control (`cursor.size`, 8 to 128) next to the title bar height. Accessibility: `docs/accessibility.md` in `ede`. The reader is `Theme.cpp`; its test, `tests/theme_test.cpp`, needs no FLTK (`ctest`).
+- The list of styles comes from `Fl_Scheme::names()`; the plain one is called `base` there and is still saved as `none`.
+
 ## Tests in the VM
 
 - ⬜ (8.1.7) "Window frames" group (own compositor only): change the colours and the height of the title bar; the open windows are redrawn at once.
 - ⬜ Change colours, style, font and icon theme; it applies live.
+
+- ⬜ (2026-12-19, branch `claude/themes`) Theme choice: the two themes of `ede-data` (light and dark) appear and, when chosen, change the style, the colours, the icon theme and the frame colours; "Apply" saves them; "Defaults" goes back to "(current settings)".
+
+- ⬜ (2026-12-19, branch `claude/accessibility`) Choose "High Contrast Dark": the text becomes large (16), the title bar tall (32) and the cursor large (48) at once; the window layout holds with the new "Cursor size" control.
 
 ## Rules
 

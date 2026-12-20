@@ -33,18 +33,21 @@
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_Tiled_Image.H>
 #include <FL/Fl_Menu_Button.H>
+#include <FL/Fl_Double_Window.H>
+#include <FL/Fl_Hold_Browser.H>
+#include <FL/Fl_Spinner.H>
+#include <FL/Fl_Return_Button.H>
+#include <FL/fl_ask.H>
+#include <vector>
 #include <FL/platform.H>
 
-#include <edelib/Color.h>
 #include <edelib/Window.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/Db.h>
 #include <edelib/Resource.h>
 #include <edelib/Debug.h>
 #include <edelib/Util.h>
-#include <edelib/FontChooser.h>
-#include <edelib/FontCache.h>
-#include <edelib/Directory.h>
+#include <edelib/FontFind.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/Ede.h>
 #include <edelib/SingleInstance.h>
@@ -196,7 +199,7 @@ void disable_wallpaper(bool doit) {
 }
 
 void set_rgb_color(Fl_Button* btn, unsigned char r, unsigned char g, unsigned char b) {
-	Fl_Color c = (Fl_Color)edelib::color_rgb_to_fltk(r, g, b);
+	Fl_Color c = fl_rgb_color(r, g, b);
 	btn->color(c);
 }
 
@@ -208,10 +211,10 @@ void close_cb(Fl_Widget*, void* w) {
 void color_cb(Fl_Widget* btn, void*) {
 	unsigned char r, g, b;
 
-	edelib::color_fltk_to_rgb(btn->color(), r, g, b);
+	Fl::get_color(btn->color(), r, g, b);
 
 	if(fl_color_chooser(_("Choose color"), r, g, b)) {
-		btn->color(edelib::color_rgb_to_fltk(r, g, b));
+		btn->color(fl_rgb_color(r, g, b));
 		btn->redraw();
 	}
 }
@@ -219,10 +222,10 @@ void color_cb(Fl_Widget* btn, void*) {
 void wallpaper_color_cb(Fl_Widget*, void* w) {
 	unsigned char r, g, b;
 
-	edelib::color_fltk_to_rgb(desk_background_color->color(), r, g, b);
+	Fl::get_color(desk_background_color->color(), r, g, b);
 
 	if(fl_color_chooser(_("Choose color"), r, g, b)) {
-		Fl_Color c = (Fl_Color)edelib::color_rgb_to_fltk(r, g, b);
+		Fl_Color c = fl_rgb_color(r, g, b);
 		desk_background_color->color(c);
 		desk_background_color->redraw();
 		wallpaper->color(c);
@@ -311,16 +314,68 @@ static void show_font(void) {
 	icon_font_txt->value(buf);
 }
 
+/*
+ * A list of the installed fonts, each line drawn in its own font, and the size. Returns false
+ * when the dialog was cancelled.
+ */
+static bool choose_font(int &font, int &size) {
+	static int count = Fl::set_fonts("-*");
+
+	Fl_Double_Window *win = new Fl_Double_Window(340, 380, _("Choose font"));
+	Fl_Hold_Browser *list = new Fl_Hold_Browser(10, 10, 320, 280);
+	Fl_Spinner *sz = new Fl_Spinner(80, 300, 70, 25, _("Size:"));
+	Fl_Return_Button *ok = new Fl_Return_Button(160, 340, 80, 28, fl_ok);
+	Fl_Button *cancel = new Fl_Button(250, 340, 80, 28, fl_cancel);
+	win->end();
+	win->set_modal();
+
+	sz->type(FL_INT_INPUT);
+	sz->range(4, 96);
+	sz->value(size);
+
+	/* the plain face of every font; the line number is the FLTK font number + 1 */
+	std::vector<int> index;
+	for(int i = 0; i < count; i++) {
+		int attr = 0;
+		const char *name = Fl::get_font_name((Fl_Font)i, &attr);
+		if(!name || attr != 0) continue;
+
+		char line[256];
+		snprintf(line, sizeof(line), "@F%i@.%s", i, name);
+		list->add(line);
+		index.push_back(i);
+		if(i == font) list->value((int)index.size());
+	}
+
+	/* flags[0]: the dialog is over; flags[1]: it was closed with OK */
+	bool flags[2] = { false, false };
+	ok->callback([](Fl_Widget*, void *d) { ((bool*)d)[0] = true; ((bool*)d)[1] = true; }, flags);
+	cancel->callback([](Fl_Widget*, void *d) { ((bool*)d)[0] = true; }, flags);
+	win->callback([](Fl_Widget*, void *d) { ((bool*)d)[0] = true; }, flags);
+
+	win->show();
+	while(win->shown() && !flags[0])
+		Fl::wait();
+
+	int sel = list->value();
+	bool accepted = flags[1] && sel > 0;
+	if(accepted) {
+		font = index[sel - 1];
+		size = (int)sz->value();
+	}
+
+	win->hide();
+	delete win;
+	return accepted;
+}
+
 void browse_fonts_cb(Fl_Widget*, void*) {
-	int retsz = icon_font_size;
-	const char* font_name = Fl::get_font_name((Fl_Font)icon_font, 0);
-	int font = edelib::font_chooser(_("Choose font"), "iso8859-2", retsz, font_name, icon_font_size);
-	if(font == -1)
+	int font = icon_font, size = icon_font_size;
+	if(!choose_font(font, size))
 		return;
-	if(retsz <= 0) retsz = icon_font_size;
 
 	icon_font = font;
-	icon_font_size = retsz;
+	icon_font_size = size;
 	show_font();
 }
 
@@ -352,7 +407,7 @@ void load_settings(void) {
 
 	std::string fname = db.get("icons.label_fontname", "");
 	Fl_Font f;
-	if(!fname.empty() && edelib::font_cache_find(fname.c_str(), f, icon_font_size))
+	if(!fname.empty() && edelib::font_find(fname.c_str(), f, icon_font_size))
 		icon_font = f;
 
 	desk_background_color->color(d_background_color);

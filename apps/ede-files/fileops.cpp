@@ -14,6 +14,8 @@
 // Functions here usually call stuff from File.h, but also update
 // efiler interface, display warnings to user etc.
 
+#include <filesystem>
+#include <unistd.h>
 #include "fileops.h"
 
 #include <sys/stat.h>
@@ -24,9 +26,7 @@
 #include <FL/Fl_Menu_Button.H>
 #include <FL/filename.H>
 
-#include <edelib/File.h>
-#include <edelib/FileTest.h>
-#include <edelib/Directory.h>
+#include <edelib/Util.h>
 #include <edelib/Nls.h>
 #include <string>
 #include <edelib/StrUtil.h>
@@ -193,7 +193,7 @@ bool my_copy(const char* src, const char* dest) {
 		return true;
 
 	// This case is already checked in do_paste() so it shouldn't happen here
-	if (edelib::file_test(dest, edelib::FILE_TEST_EXISTS))
+	if ((access(dest, F_OK) == 0))
 		return true;
 
 	if (my_isdir(src)) {
@@ -208,25 +208,27 @@ bool my_copy(const char* src, const char* dest) {
 		if (q == 1) return true; else return false;
 	}
 
-	if ( !edelib::file_test(src, edelib::FILE_TEST_IS_READABLE) ) {
+	std::error_code ec;
+
+	if ( !(access(src, R_OK) == 0) ) {
 		int q = ede_choice_alert(tsprintf(_("Cannot read file\n\t%s\n%s"),src,strerror(errno)), _("&Stop"), _("&Continue"), 0);
 		if (q == 1) return true; else return false;
 	}
 
 	// file_test(dest, FILE_TEST_IS_WRITEABLE) is false if dest doesn't exist
-	if (edelib::file_test(dest, edelib::FILE_TEST_EXISTS) && !edelib::file_test(dest, edelib::FILE_TEST_IS_WRITEABLE)) {
+	if ((access(dest, F_OK) == 0) && (access(dest, W_OK) != 0)) {
 		int q = ede_choice_alert(tsprintf(_("You don't have permission to overwrite file\n\t%s"),dest), _("&Stop"), _("&Continue"), 0);
 		if (q == 1) return true; else return false;
 		// this is redundant ATM cause dest is removed in do_paste()
 	}
 
-	if (!edelib::file_test(my_filename_dir(dest), edelib::FILE_TEST_IS_DIR)) {
+	if (!std::filesystem::is_directory(my_filename_dir(dest), ec)) {
 		// Shouldn't happen, unless someone is deleting stuff behind our back
 		int q = ede_choice_alert(tsprintf(_("Directory\n\t%s\ndoesn't exist."), my_filename_dir(dest)), _("&Stop"), _("&Continue"), 0);
 		if (q == 1) return true; else return false;
 	}
 
-	if (!edelib::file_test(dest, edelib::FILE_TEST_EXISTS) && !edelib::file_test(my_filename_dir(dest), edelib::FILE_TEST_IS_WRITEABLE)) {
+	if (!(access(dest, F_OK) == 0) && (access(my_filename_dir(dest), W_OK) != 0)) {
 		int q = ede_choice_alert(tsprintf(_("Cannot create file in directory\n\t%s\nYou don't have permission."), my_filename_dir(dest)), _("&Stop"), _("&Continue"), 0);
 		if (q == 1) return true; else return false;
 	}
@@ -357,14 +359,14 @@ void do_delete() {
 		// first remove files...
 		for (int i=0; i<list_size; i++)
 			if (!my_isdir(files_list[i])) 
-				if (!edelib::file_remove(files_list[i]))
+				if (unlink(files_list[i]) != 0)
 					edelib::alert(_("Couldn't delete file\n\t%s\n%s"), files_list[i], strerror(errno));
 
 		// ...then directories
 		// since expand_dirs() returns first dirs then files, we should go in oposite direction
 		for (int i=list_size-1; i>=0; i--)
 			if (my_isdir(files_list[i])) 
-				if (!edelib::dir_remove(files_list[i]))
+				if (rmdir(files_list[i]) != 0)
 					edelib::alert(_("Couldn't delete directory\n\t%s\n%s"), files_list[i], strerror(errno));
 
 		// refresh directory listing - optimized
@@ -392,9 +394,9 @@ void do_rename(const char* newname) {
 	snprintf(oldpath, FL_PATH_MAX-1, "%s%s", current_dir, oldname);
 	snprintf(newpath, FL_PATH_MAX-1, "%s%s", current_dir, newname);
 	
-	if (edelib::file_test(newpath, edelib::FILE_TEST_EXISTS))
+	if ((access(newpath, F_OK) == 0))
 		edelib::alert(_("Filename already in use: %s"), newname);
-	else if (!edelib::file_rename(oldpath,newpath))
+	else if (::rename(oldpath,newpath) != 0)
 		edelib::alert(_("Rename %s to %s failed!"), oldname, newname);
 	else 
 		if (!notify_available) view->update_path(oldpath,newpath);
@@ -592,7 +594,7 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 			caption->copy_label(tsprintf(_("Moving %d of %d files to %s"), i, list_size, to));
 		caption->redraw();
 
-		if (edelib::file_test(dest, edelib::FILE_TEST_EXISTS)) {
+		if ((access(dest, F_OK) == 0)) {
 
 			// if both src and dest are directories, do nothing
 			if (my_isdir(src) && my_isdir(dest))
@@ -624,7 +626,7 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 				// At this point c==0 (Overwrite) or overwrite_all == true
 			}
 
-			if (!edelib::file_remove(dest)) {
+			if (unlink(dest) != 0) {
 				int q = ede_choice_alert(tsprintf(_("Couldn't remove file\n\t%s"),dest), _("&Stop"), _("&Continue"), 0);
 				if (q==1) continue;
 				else break;
@@ -649,14 +651,14 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 
 		// Moving on same filesystem is actually rename
 		if (operation == CUT && is_on_same_fs(to, from[0]))
-			edelib::file_rename(src,dest);
+			::rename(src,dest);
 			// this is extremely fast, user won't have time to click on stop ;)
 
 		else {
 			if (stop_now || !my_copy(src, dest))
 				break;
 			// Delete file after moving
-			if (operation == CUT) edelib::file_remove(src);
+			if (operation == CUT) unlink(src);
 			cut_copy_progress->value(cut_copy_progress->value()+1);
 			Fl::check(); // check to see if user pressed Stop
 		}

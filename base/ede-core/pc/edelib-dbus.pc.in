@@ -4,8 +4,7 @@ libdir=${exec_prefix}/lib
 includedir=${prefix}/include
 
 Name: edelib-dbus
-Description: EDE D-BUS library
+Description: EDE D-Bus support (sdbus-c++ driven from the FLTK loop)
 Version: @EDELIB_API_VERSION@
-Requires: edelib libsystemd
-Libs: -L${libdir} -ledelib_dbus
+Requires: edelib-gui sdbus-c++
 Cflags: -I${includedir}

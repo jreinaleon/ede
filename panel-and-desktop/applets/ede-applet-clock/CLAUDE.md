@@ -22,13 +22,16 @@ cmake --build build && cmake --install build
 
 With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
-## Pending
+## Specification
 
-- 12/24 h format according to ede-timedate.
+- 12 or 24 hours from the database key `clock.format` (set by ede-timedate), else from the locale (`edelib/ClockFormat.h`); the foreign callback `ede-clock-format` makes it read the key again. The width fits the longest time of the format and the panel lays the applets out again when it changes.
+- Tooltip: the full date in the user's language (`LC_TIME`, set by `EDE_APPLICATION`).
 
 ## Tests in the VM
 
 - ✅ Clock and shading on mouse over.
+- ✅ Headless, `ede-sid` (2026-12-20): es_ES shows 14:14:32; after saving `12` it changed at once to "02:14:35 p. m." with a wider box, and back with `24`.
+- ⬜ Real screen: change the format in ede-timedate and see the panel follow.
 
 ## Rules
 

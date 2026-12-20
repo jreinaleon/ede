@@ -1,5 +1,5 @@
 #include <edelib/LabwcSession.h>
-#include <edelib/Missing.h>
+#include "TestIo.h"
 #include <stdlib.h>
 #include <unistd.h>
 #include <fstream>
@@ -24,7 +24,7 @@ UT_FUNC(LabwcEnvironmentTest, "Test labwc environment file helpers")
 	char tmpl[] = "/tmp/edelib-labwc-XXXXXX";
 	char *dir = mkdtemp(tmpl);
 	UT_VERIFY(dir != NULL);
-	edelib_setenv("XDG_CONFIG_HOME", dir, 1);
+	setenv("XDG_CONFIG_HOME", dir, 1);
 
 	std::string v;
 	UT_VERIFY( labwc_environment_get("XKB_DEFAULT_LAYOUT", v) == false );
@@ -60,9 +60,9 @@ UT_FUNC(LabwcEnvironmentTest, "Test labwc environment file helpers")
 	rmdir(dir);
 
 	if(saved.empty())
-		edelib_unsetenv("XDG_CONFIG_HOME");
+		unsetenv("XDG_CONFIG_HOME");
 	else
-		edelib_setenv("XDG_CONFIG_HOME", saved.c_str(), 1);
+		setenv("XDG_CONFIG_HOME", saved.c_str(), 1);
 }
 
 #include <edelib/CompositorSession.h>
@@ -85,17 +85,17 @@ UT_FUNC(CompositorSystemKeyboardTest, "Test reading the keyboard of the system")
 	UT_VERIFY( k.options == "ctrl:nocaps,grp:alt_shift_toggle" );
 
 	/* a file that does not exist, and no variables: nothing known */
-	edelib_unsetenv("XKB_DEFAULT_LAYOUT");
+	unsetenv("XKB_DEFAULT_LAYOUT");
 	SystemKeyboard n = system_keyboard("/nonexistent/keyboard");
 	UT_VERIFY( n.layout == "" );
 
 	/* no session: no socket, and commands fail instead of hanging */
-	edelib_setenv("XDG_RUNTIME_DIR", dir, 1);
-	edelib_setenv("WAYLAND_DISPLAY", "wayland-test", 1);
+	setenv("XDG_RUNTIME_DIR", dir, 1);
+	setenv("WAYLAND_DISPLAY", "wayland-test", 1);
 	UT_VERIFY( compositor_session() == false );
 	UT_VERIFY( compositor_command("ready") == false );
 	UT_VERIFY( compositor_command("set a\nb") == false );
-	edelib_unsetenv("WAYLAND_DISPLAY");
+	unsetenv("WAYLAND_DISPLAY");
 	UT_VERIFY( compositor_socket_path().empty() );
 
 	unlink(path.c_str());
@@ -109,8 +109,8 @@ UT_FUNC(CompositorBindingTest, "Test saving and removing bindings without a comp
 	char tmpl[] = "/tmp/edelib-bind-XXXXXX";
 	char *dir = mkdtemp(tmpl);
 	UT_VERIFY(dir != NULL);
-	edelib_setenv("XDG_CONFIG_HOME", dir, 1);
-	edelib_unsetenv("WAYLAND_DISPLAY");
+	setenv("XDG_CONFIG_HOME", dir, 1);
+	unsetenv("WAYLAND_DISPLAY");
 
 	UT_VERIFY( compositor_binding_set("Super+L", "exec", "ede-screen-lock") );
 	UT_VERIFY( compositor_binding_set("Super+L\nx", "exec", "") == false );

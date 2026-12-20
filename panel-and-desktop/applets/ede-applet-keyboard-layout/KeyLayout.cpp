@@ -39,11 +39,10 @@
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
 #include <list>
-#include <edelib/Directory.h>
+#include <edelib/Util.h>
 #include <edelib/Nls.h>
 #include <edelib/Run.h>
 #include <edelib/ForeignCallback.h>
-#include <edelib/Functional.h>
 
 /* they should match names in ede-keyboard-conf */
 #define PANEL_APPLET_ID "ede-keyboard"
@@ -139,7 +138,7 @@ void KeyLayout::update_flag(bool read_config) {
 		/* construct image path that has the same name as layout */
 		std::string full_path = path;
 
-		full_path += E_DIR_SEPARATOR_STR;
+		full_path += "/";
 		full_path += curr_layout;
 		full_path += ".png";
 

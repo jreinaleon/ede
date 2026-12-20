@@ -24,6 +24,8 @@
 # include <config.h>
 #endif
 
+#include <filesystem>
+#include <string_view>
 #include <sys/types.h>
 #include <dirent.h>
 #include <limits.h>
@@ -41,17 +43,16 @@
 #include <edelib/Resource.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/ForeignCallback.h>
-#include <edelib/MenuItem.h>
+#include <FL/Fl_Menu_Button.H>
+#include <FL/Fl_Multi_Label.H>
+#include <FL/Fl_Shared_Image.H>
 #include <edelib/Nls.h>
 #include <edelib/StrUtil.h>
-#include <edelib/Directory.h>
 #include <edelib/Util.h>
 #include <edelib/Run.h>
 #include <edelib/MessageBox.h>
 #include <edelib/IconLoader.h>
-#include <edelib/FontCache.h>
-#include <edelib/FileTest.h>
-#include <edelib/File.h>
+#include <edelib/FontFind.h>
 
 #include "Desktop.h"
 #include "DesktopIcon.h"
@@ -59,27 +60,16 @@
 #include "Utils.h"
 #include "IconDialog.h"
 
-EDELIB_NS_USING(MenuButton)
-EDELIB_NS_USING(MenuItem)
 using std::string;
 EDELIB_NS_USING(DesktopFile)
 EDELIB_NS_USING(IconLoader)
 EDELIB_NS_USING(foreign_callback_add)
-EDELIB_NS_USING(str_ends)
 EDELIB_NS_USING(dir_home)
-EDELIB_NS_USING(dir_empty)
-EDELIB_NS_USING(dir_remove)
 EDELIB_NS_USING(build_filename)
 EDELIB_NS_USING(run_async)
 EDELIB_NS_USING(input)
 EDELIB_NS_USING(alert)
-EDELIB_NS_USING(dir_create)
-EDELIB_NS_USING(file_test)
-EDELIB_NS_USING(file_remove)
-EDELIB_NS_USING(font_cache_find)
-EDELIB_NS_USING(FILE_TEST_IS_DIR)
-EDELIB_NS_USING(FILE_TEST_IS_REGULAR)
-EDELIB_NS_USING(FILE_TEST_IS_SYMLINK)
+EDELIB_NS_USING(font_find)
 EDELIB_NS_USING(DESK_FILE_TYPE_UNKNOWN)
 EDELIB_NS_USING(ICON_SIZE_TINY)
 
@@ -117,7 +107,22 @@ struct SelectionOverlay {
 	SelectionOverlay() : x(0), y(0), w(0), h(0), show(false) { }
 };
 
-static MenuItem desktop_menu[] = {
+/* label storage for the desktop menu (the menu keeps a pointer to it) */
+static Fl_Multi_Label desktop_menu_ml[5];
+
+/* FLTK 1.4 menu items have no image: image on the left, text on the right */
+static void set_menu_icon(Fl_Menu_Item *item, Fl_Multi_Label *ml, const Fl_Image *img) {
+	if(!img) return;
+	if(item->labeltype_ != FL_MULTI_LABEL) {
+		ml->labelb = item->text;
+		ml->typeb = FL_NORMAL_LABEL;
+		item->multi_label(ml);
+	}
+	ml->typea = FL_IMAGE_LABEL;
+	ml->labela = (const char*)img;
+}
+
+static Fl_Menu_Item desktop_menu[] = {
 	{_("Create &launcher..."), 0, launcher_create_cb},
 	{_("Create &folder..."), 0, folder_create_cb, 0, FL_MENU_DIVIDER},
 	{_("A&rrange icons"), 0, arrange_icons_cb, 0, FL_MENU_DIVIDER},
@@ -199,10 +204,10 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 	 * it must not be drawn (FLTK 1.4 draws a zero-height box and its arrow, the
 	 * grey strip seen at the top left of the screen).
 	 */
-	dmenu = new MenuButton(0, 0, 500, 0);
+	dmenu = new Fl_Menu_Button(0, 0, 500, 0);
 	dmenu->box(FL_NO_BOX);
 	dmenu->menu(desktop_menu);
-	desktop_menu[1].image((Fl_Image*)IconLoader::get("folder", ICON_SIZE_TINY));
+	set_menu_icon(&desktop_menu[1], &desktop_menu_ml[1], IconLoader::get("folder", ICON_SIZE_TINY));
 	desktop_menu[0].user_data(this);
 	desktop_menu[1].user_data(this);
 	desktop_menu[2].user_data(this);
@@ -325,7 +330,7 @@ void Desktop::read_config(void) {
 	/* the font as "face size" */
 	std::string fontname = conf->get("icons.label_fontname", "");
 	if(!fontname.empty()) {
-		if(!font_cache_find(fontname.c_str(), (Fl_Font&)icon_opts->label_font, icon_opts->label_fontsize))
+		if(!font_find(fontname.c_str(), (Fl_Font&)icon_opts->label_font, icon_opts->label_fontsize))
 			E_WARNING(E_STRLOC ": Unable to find '%s' font. Using default values...\n", fontname.c_str());
 	}
 
@@ -345,6 +350,7 @@ void Desktop::read_config(void) {
 }
 
 void Desktop::read_desktop_folder(const char *dpath) {
+	std::error_code ec;
 	E_RETURN_IF_FAIL(dpath != NULL);
 	std::string path;
 
@@ -364,7 +370,7 @@ void Desktop::read_desktop_folder(const char *dpath) {
 				continue;
 
 			path = dpath;
-			path += E_DIR_SEPARATOR;
+			path += '/';
 			path += d->d_name;
 		} else {
 			/* 
@@ -372,12 +378,12 @@ void Desktop::read_desktop_folder(const char *dpath) {
 			 * By POSIX standard, only d_name must be set, but many modern *nixes set all dirent members correctly. Except Slackware ;)
 			 */
 			path = dpath;
-			path += E_DIR_SEPARATOR;
+			path += '/';
 			path += d->d_name;
 
-			if(!(file_test(path.c_str(), FILE_TEST_IS_REGULAR) ||
-			     file_test(path.c_str(), FILE_TEST_IS_DIR)     ||
-			     file_test(path.c_str(), FILE_TEST_IS_SYMLINK)))
+			if(!(std::filesystem::is_regular_file(path, ec) ||
+			     std::filesystem::is_directory(path, ec)    ||
+			     std::filesystem::is_symlink(path, ec)))
 				continue;
 		}
 
@@ -389,9 +395,10 @@ void Desktop::read_desktop_folder(const char *dpath) {
 }
 
 DesktopIcon *Desktop::read_desktop_file(const char *path, const char *base, DesktopConfig *pos) {
+	std::error_code ec;
 	DesktopIcon *ret = NULL;
 	
-	if(file_test(path, FILE_TEST_IS_DIR)) {
+	if(std::filesystem::is_directory(path, ec)) {
 		ret = new DesktopIcon(_("No Name"));
 		ret->set_icon_type(DESKTOP_ICON_TYPE_FOLDER);
 		/* hardcoded */
@@ -404,7 +411,7 @@ DesktopIcon *Desktop::read_desktop_file(const char *path, const char *base, Desk
 		 * try to load it as plain .desktop file by looking only at extension
 		 * TODO: MimeType can be used here too
 		 */
-		if(!str_ends(path, EDE_DESKTOP_DESKTOP_EXT))
+		if(!std::string_view(path).ends_with(EDE_DESKTOP_DESKTOP_EXT))
 			return ret;
 
 		DesktopFile df;
@@ -518,6 +525,7 @@ void Desktop::arrange_icons(void) {
 }
 
 bool Desktop::remove_icon(DesktopIcon *di, bool real_delete) {
+	std::error_code ec;
 	bool ret = true;
 
 	if(renaming == di) finish_rename(false);
@@ -528,13 +536,13 @@ bool Desktop::remove_icon(DesktopIcon *di, bool real_delete) {
 
 	if(real_delete) {
 		if(di->get_icon_type() == DESKTOP_ICON_TYPE_FOLDER) {
-			if(!dir_empty(di->get_path())) {
+			if(!std::filesystem::is_empty(di->get_path(), ec)) {
 				alert(_("This folder is not empty. Recursive removal of not empty folders is not yet supported"));
 				return false;
 			}
-			ret = dir_remove(di->get_path());
+			ret = std::filesystem::remove(di->get_path(), ec);
 		} else {
-			ret = file_remove(di->get_path());
+			ret = std::filesystem::remove(di->get_path(), ec);
 		}
 	}
 
@@ -563,13 +571,13 @@ bool Desktop::rename_icon(DesktopIcon *di, const char *name) {
 			return false;
 		}
 	} else {
-		if(strchr(name, E_DIR_SEPARATOR) || strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
+		if(strchr(name, '/') || strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
 			alert(_("The name '%s' is not valid for a folder"), name);
 			return false;
 		}
 
 		std::string to = desktop_path();
-		to += E_DIR_SEPARATOR;
+		to += '/';
 		to += name;
 
 		/* rename() would replace an empty folder or a file of that name */
@@ -618,11 +626,12 @@ bool Desktop::save_icons_positions(void) {
 }
 
 bool Desktop::create_folder(const char *name) {
+	std::error_code ec;
 	std::string path = desktop_path();
-	path += E_DIR_SEPARATOR;
+	path += '/';
 	path += name;
 
-	if(!dir_create(path.c_str())) {
+	if(!std::filesystem::create_directory(path, ec)) {
 		alert(_("Unable to create directory '%s'! Please check if directory already exists or you have enough permissions to create it"), path.c_str());
 		return false;
 	}
@@ -1100,7 +1109,7 @@ int Desktop::handle(int event) {
 					 * With the button, FLTK attaches the menu to the desktop surface; without it,
 					 * to the window focused last, which is a dialog if one is open.
 					 */
-					const edelib::MenuItem* item = dmenu->menu()->popup(Fl::event_x(), Fl::event_y(), 0, 0, dmenu);
+					const Fl_Menu_Item* item = dmenu->menu()->popup(Fl::event_x(), Fl::event_y(), 0, 0, dmenu);
 					dmenu->picked(item);
 				}
 

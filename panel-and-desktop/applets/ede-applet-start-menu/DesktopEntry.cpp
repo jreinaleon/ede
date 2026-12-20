@@ -7,7 +7,6 @@
 
 #include <edelib/Util.h>
 #include <edelib/StrUtil.h>
-#include <edelib/Directory.h>
 #include <edelib/DesktopFile.h>
 
 #include "DesktopEntry.h"
@@ -93,14 +92,14 @@ void DesktopEntry::assign_path(const char *dir, const char *p, const char *based
 		ptr += strlen(basedir);
 
 		/* skip ending delimiters */
-		while(*ptr == E_DIR_SEPARATOR)
+		while(*ptr == '/')
 			ptr++;
 	}
 
 	id = std::make_unique<std::string>(ptr);
 
 	/* replace existing separators; this is in the spec */
-	std::replace(id->begin(), id->end(), E_DIR_SEPARATOR, '-');
+	std::replace(id->begin(), id->end(), '/', '-');
 
 	age  = age_counter++;
 }

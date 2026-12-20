@@ -193,27 +193,6 @@ UT_FUNC(StringSubstr, "Test string substr")
 	UT_VERIFY( tmp == "string" );
 }
 
-UT_FUNC(StringPrintf, "Test string printf")
-{
-	std::string s;
-	s = edelib::str_format("Sample %s", "demo");
-	UT_VERIFY( s == "Sample demo" );
-	s = edelib::str_format("Sample number %i", 5);
-	UT_VERIFY( s == "Sample number 5" );
-
-	s.clear();
-	UT_VERIFY( s == "" );
-
-	s.reserve(20);
-	s = edelib::str_format("Sample number %i", 5);
-	UT_VERIFY( s == "Sample number 5" );
-	UT_VERIFY( s.length() == 15 );
-
-	s = edelib::str_format("");
-	UT_VERIFY( s.length() == 0 );
-	s.clear();
-}
-
 UT_FUNC(StringReplace, "Test string replace1")
 {
 	std::string s = "some sample demo";

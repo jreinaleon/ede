@@ -13,18 +13,6 @@ EDELIB_NS_USE
 
 UT_FUNC(strtest, "Test strutil")
 {
-	unsigned char s1[] = "StRiNG1";
-	UT_VERIFY( STR_EQUAL("string1", str_tolower(s1)) );
-
-	unsigned char s2[] = "some Sample Of sTrinG";
-	UT_VERIFY( STR_EQUAL("some sample of string", str_tolower(s2)) );
-
-	unsigned char s3[] = "sTRinG2";
-	UT_VERIFY( STR_EQUAL("STRING2", str_toupper(s3)) );
-
-	unsigned char s4[] = "xxx AbA BbCCbBc xxx !@# . Abb";
-	UT_VERIFY( STR_EQUAL("XXX ABA BBCCBBC XXX !@# . ABB", str_toupper(s4)) );
-
 	char s5[] = "  some with spaces";
 	UT_VERIFY( STR_EQUAL("some with spaces", str_trimleft(s5)) );
 
@@ -52,21 +40,7 @@ UT_FUNC(strtest, "Test strutil")
 	char s12[] = "\nsss\n";
 	UT_VERIFY( STR_EQUAL("sss", str_trim(s12)) );
 
-	UT_VERIFY( str_ends("sample.png", ".png") == true );
-	UT_VERIFY( str_ends("sample", "foo") == false );
-	UT_VERIFY( str_ends("sample", "ple") == true );
-	UT_VERIFY( str_ends("le", "a long that should fail") == false );
-	UT_VERIFY( str_ends("not-empty", "") == false );
-	UT_VERIFY( str_ends("sample/path", "/") == false );
-	UT_VERIFY( str_ends("sample/path/", "/") == true );
-	UT_VERIFY( str_ends("sample/path////", "/") == true );
-	UT_VERIFY( str_ends("sample/path////aa", "/aa") == true );
-	UT_VERIFY( str_ends("/aa", "/aa") == true );
-	UT_VERIFY( str_ends("/aa", "/aaaaa") == false );
 
-	UT_VERIFY( str_hash("this is foo") == 362178160 );
-	UT_VERIFY( str_hash("this is foo", 3) != str_hash("this is foo") );
-	UT_VERIFY( str_hash("") == 0 );
 }
 
 UT_FUNC(stringtok, "Test stringtok")

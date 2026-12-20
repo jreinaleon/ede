@@ -43,33 +43,9 @@ EDELIB_API char* str_trimright(char* str);
  */
 EDELIB_API char* str_trim(char* str);
 
-/**
- * Makes all characters lower. Operates directly on buffer.
- */
-EDELIB_API unsigned char* str_tolower(unsigned char* str);
 
-/**
- * Makes all characters upper. Operates directly on buffer.
- */
-EDELIB_API unsigned char* str_toupper(unsigned char* str);
 
-/**
- * Check if string ends with given test string.
- *
- * \return true if ends or false if not
- * \param str is where to search
- * \param test is what to search
- * */
-EDELIB_API bool str_ends(const char* str, const char* test);
 
-/**
- * Compute hash from given string.
- *
- * \return computed hash number
- * \param str is input C string
- * \param len is length of <i>str</i>; if set to 0, <i>str_hash()</i> will compute string length using <i>strlen</i>.
- */
-EDELIB_API unsigned int str_hash(const char* str, unsigned int len = 0);
 
 /**
  * A generic std::string tokenizer (or spliter), similar to stringtok, but works on
@@ -105,11 +81,6 @@ void stringtok(Container& c, const std::string& str, const char* ws = " \t\n") {
 }
 
 
-/**
- * Format a string using printf rules. There is no length limit.
- * \note This replaces std::string::printf().
- */
-EDELIB_API std::string str_format(const char* fmt, ...);
 
 /**
  * Remove leading whitespace from the string (in place).

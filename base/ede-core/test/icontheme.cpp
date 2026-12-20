@@ -1,8 +1,7 @@
 #include <stdlib.h>
 #include <string>
 #include <edelib/IconTheme.h>
-#include <edelib/Directory.h>
-#include <edelib/File.h>
+#include "TestIo.h"
 
 #include "UnitTest.h"
 
@@ -10,7 +9,7 @@ EDELIB_NS_USE
 
 static void make_file(const std::string &path, const char *content = "") {
 	std::string dir = path.substr(0, path.rfind('/'));
-	dir_create_with_parents(dir.c_str());
+	std::filesystem::create_directories(dir.c_str());
 	FILE *f = fopen(path.c_str(), "w");
 	if(f) { fputs(content, f); fclose(f); }
 }

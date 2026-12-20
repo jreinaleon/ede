@@ -25,7 +25,7 @@
 
 #include <FL/Fl_Widget.H>
 #include <FL/Fl_Image.H>
-#include <edelib/MenuButton.h>
+#include <FL/Fl_Menu_Button.H>
 #include <edelib/edelib-global.h>
 #include <string.h>
 #include <string>
@@ -91,7 +91,7 @@ private:
 
 	/* location of .desktop file */
 	std::string path;
-	std::unique_ptr<EDELIB_NS_PREPEND(MenuButton)> imenu;
+	std::unique_ptr<Fl_Menu_Button> imenu;
 
 #if !((FL_MAJOR_VERSION >= 1) && (FL_MINOR_VERSION >= 3))
 	std::string ttip;

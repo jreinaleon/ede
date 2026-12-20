@@ -10,6 +10,9 @@
  */
 
 
+#include <filesystem>
+#include <unistd.h>
+#include <ctype.h>
 #include <string.h>
 #include <dirent.h>
 #include <sys/stat.h>
@@ -24,9 +27,8 @@
 #include <FL/Fl_File_Input.H> // location bar
 
 #include <edelib/Ede.h>
-#include <edelib/Directory.h>
+#include <edelib/Util.h>
 #include <edelib/DirWatch.h>
-#include <edelib/FileTest.h>
 #include <edelib/IconTheme.h> // for setting the icon theme
 #include <edelib/MessageBox.h>
 #include <edelib/MimeType.h>
@@ -201,7 +203,10 @@ int ede_versioncasesort(const void *a, const void *b) {
 	struct dirent** kb = (struct dirent**)b;
 	char* ma = strdup((*ka)->d_name);
 	char* mb = strdup((*kb)->d_name);
-	edelib::str_tolower((unsigned char*)ma); edelib::str_tolower((unsigned char*)mb);
+	for(char *c = ma; *c; c++)
+		*c = (char)tolower((unsigned char)*c);
+	for(char *c = mb; *c; c++)
+		*c = (char)tolower((unsigned char)*c);
 	int k = ede_strverscmp(ma,mb);
 	free(ma); free(mb);
 	return k;
@@ -283,6 +288,7 @@ void loaddir(const char *path) {
 	semaphore=true;
 
 
+	std::error_code ec;
 	char old_dir[FL_PATH_MAX];
 	snprintf(old_dir, sizeof(old_dir), "%s", current_dir); // Restore olddir in case of error
 
@@ -297,7 +303,7 @@ void loaddir(const char *path) {
 			char *t = tmpath;
 			if (path[0] == '.' && path[1] == '/') t+=2; // remove '.'
 			else if (path[0] == '.' && path[1] != '.') t+=1;
-			snprintf(current_dir,FL_PATH_MAX,"%s/%s",edelib::dir_current().c_str(),t);
+			snprintf(current_dir,FL_PATH_MAX,"%s/%s",std::filesystem::current_path(ec).c_str(),t);
 		} else {
 			if (path!=current_dir) snprintf(current_dir,FL_PATH_MAX,"%s",tmpath);
 		}
@@ -995,7 +1001,7 @@ void context_cb(Fl_Widget*, void*) {
 			if (actions&MAILCAP_PRINT) k->show(); else k->hide();
 		}
 		if (k->label()!=0 && strcmp(k->label(),_("&Execute"))==0) {
-			if (file_test(path, edelib::FILE_TEST_IS_EXECUTABLE)) k->show(); else k->hide();
+			if (access(path, X_OK) == 0) k->show(); else k->hide();
 		}
 		k++;
 	}

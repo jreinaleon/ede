@@ -23,6 +23,7 @@
 
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
+#include <FL/fl_utf8.h>
 
 #include <edelib/Nls.h>
 
@@ -33,10 +34,10 @@
 typedef unsigned int uint;
 
 
-// TODO: replace this with a simple loop when operator++ is implemented in edelib::Date
-long date_distance(edelib::Date da1, edelib::Date da2) {
+// TODO: replace this with a simple loop when operator++ is implemented in Date
+long date_distance(Date da1, Date da2) {
 	if (da1 > da2) {
-		edelib::Date tmp = da2;
+		Date tmp = da2;
 		da2=da1;
 		da1=tmp;
 	}
@@ -70,8 +71,23 @@ static const int monthChanges[4] = {
 	-12,-1,1,12
 };
 
-// TODO: read this from locale
-const bool weekStartsOnMonday = false;
+/* column (0-6) of the first day of the month whose first day is "first"; the week starts on first_wday */
+static uint first_column(const Date &first, int first_wday) {
+	return (uint)((first.day_of_week() - 1 - first_wday + 7) % 7);
+}
+
+/* the first "n" characters of a UTF-8 string, never cutting one in half */
+static void utf8_prefix(char *dst, size_t size, const char *src, int n) {
+	size_t len = 0;
+	for(int chars = 0; src[len] && chars < n; chars++) {
+		size_t l = (size_t)fl_utf8len1(src[len]);
+		if(l < 1) l = 1;
+		if(len + l >= size) break;
+		len += l;
+	}
+	memcpy(dst, src, len);
+	dst[len] = '\0';
+}
 
 
 
@@ -79,7 +95,7 @@ const bool weekStartsOnMonday = false;
 
 void EDE_Calendar::cbSwitchButtonClicked(Fl_Widget *button, long month_change) {
 	EDE_Calendar* thecalendar = (EDE_Calendar*)button->parent();
-	edelib::Date d = thecalendar->active_date();
+	Date d = thecalendar->active_date();
 	int year = d.year();
 	int month = d.month()+month_change;
 	int day = d.day();
@@ -101,7 +117,7 @@ void EDE_Calendar::cbSwitchButtonClicked(Fl_Widget *button, long month_change) {
 // ctor
 
 EDE_Calendar::EDE_Calendar(int x,int y,int w,int h,const char *lbl)
-: Fl_Group(x,y,w,h,lbl) {
+: Fl_Group(x,y,w,h,lbl), first_wday_(Date::first_weekday()) {
 	unsigned int  i;
 	
 	// Calendar contents, correct size and position is set by layout()
@@ -116,11 +132,11 @@ EDE_Calendar::EDE_Calendar(int x,int y,int w,int h,const char *lbl)
 		m_dayNameBoxes[i]->box(FL_FLAT_BOX);
 		m_dayNameBoxes[i]->color(fl_color_average(color(), FL_GREEN, 0.8));
 		
-		// get first two letters of day name
-		edelib::Date d;
-		d.set(1900,1,7+i); // 1.1.1900 was Monday
-		char tmp[3];
-		snprintf(tmp,3,"%s", d.day_name());
+		// first two letters of the name of the weekday in this column
+		Date d;
+		d.set(1900, 1, 7 + (first_wday_ + (int)i) % 7); // 7.1.1900 was a Sunday
+		char tmp[16];
+		utf8_prefix(tmp, sizeof(tmp), d.day_name(), 2);
 		m_dayNameBoxes[i]->copy_label(tmp);
 	}
 	
@@ -196,9 +212,9 @@ void EDE_Calendar::layout(int X, int Y, int W, int H) {
 		m_dayNameBoxes[i]->resize( bx[i], by[1], bw[i], bh[1] );
 	
 	// Find first day of week
-	edelib::Date d=active_date_;
+	Date d=active_date_;
 	d.set(d.year(), d.month(), 1);
-	uint day_of_week = d.day_of_week()-1;
+	uint day_of_week = first_column(d, first_wday_); // column, not weekday
 	
 	// First filler
 	if (day_of_week>0) {
@@ -215,8 +231,8 @@ void EDE_Calendar::layout(int X, int Y, int W, int H) {
 		if (day_of_week==7) { day_of_week=0; row++; }
 	}
 
-	// Second filler
-	if (day_of_week<6) {
+	// Second filler (the rest of the last row, a whole row if the month filled the one before)
+	{
 		int k=0;
 		for (i=day_of_week; i<7; i++) k += bw[i];
 		m_filler[1]->resize( bx[day_of_week], by[row], k, bh[row] );
@@ -256,9 +272,9 @@ void EDE_Calendar::update_calendar() {
 	unsigned int i;
 	
 	// Find first day of week
-	edelib::Date d=active_date_;
+	Date d=active_date_;
 	d.set(d.year(), d.month(), 1);
-	int day_of_week = d.day_of_week()-1;
+	int day_of_week = (int)first_column(d, first_wday_); // column, not weekday
 	
 	// Show/hide first filler
 	if (day_of_week>0)
@@ -275,7 +291,7 @@ void EDE_Calendar::update_calendar() {
 		// Set button color
 		Fl_Color daycolor = color(); // base color is the color of calendar
 
-		if (day_of_week==0) // Special color for sunday
+		if ((day_of_week + first_wday_) % 7 == 0) // Special color for sunday
 			daycolor = fl_color_average(daycolor, FL_BLUE, 0.8);
 		
 		if (i==(uint)today_date_.day()-1 && d.month()==today_date_.month() && d.year()==today_date_.year()) 
@@ -299,11 +315,8 @@ void EDE_Calendar::update_calendar() {
 	for (i=d.days_in_month(); i<31; i++)
 		m_dayButtons[i]->hide();
 	
-	// Show/hide second filler
-	if (day_of_week<6)
-		m_filler[1]->show();
-	else
-		m_filler[1]->hide();
+	// Second filler: always, see layout()
+	m_filler[1]->show();
 		
 	// Show/hide third filler
 	if (row<7)
@@ -312,9 +325,9 @@ void EDE_Calendar::update_calendar() {
 		m_filler[2]->hide();
 	
 	// Set title
-	static char title[30]; // No month name should be larger than 24 chars, even when localized
+	static char title[80]; // month_name() is at most 63 bytes, plus ", " and the year
 			// and we can't show it anyway cause the box is too small
-	snprintf (title, 30, "%s, %d", d.month_name(), d.year());
+	snprintf (title, sizeof(title), "%s, %d", d.month_name(), d.year());
 	m_monthNameBox->copy_label(title);
 	
 	
@@ -332,7 +345,7 @@ void EDE_Calendar::update_calendar() {
 		int ymonths=0;
 		
 		// Find lower date, first part of tooltip
-		edelib::Date d1,d2;
+		Date d1,d2;
 		if (today_date_ < active_date_) {
 			d1=today_date_;
 			d2=active_date_;
@@ -398,7 +411,7 @@ int EDE_Calendar::handle(int e) {
 	if (e==FL_RELEASE) {
 		for (int i=0; i<31; i++)
 			if (Fl::event_inside(m_dayButtons[i])) {
-				edelib::Date d = active_date_;
+				Date d = active_date_;
 				d.set(d.year(), d.month(), i+1);
 				if (Fl::event_clicks() == 1)
 					today_date(d);
@@ -413,7 +426,7 @@ int EDE_Calendar::handle(int e) {
 
 		// arrow navigation
 		if (k==FL_Up || k==FL_Down || k==FL_Left || k==FL_Right) {
-			edelib::Date ad = active_date_;
+			Date ad = active_date_;
 			int d = ad.day();
 			int m = ad.month();
 			int y = ad.year();

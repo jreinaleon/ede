@@ -22,9 +22,8 @@
 #include <edelib/Config.h>
 #include <edelib/Util.h>
 #include <edelib/StrUtil.h>
-#include <edelib/Directory.h>
-#include <edelib/FileTest.h>
-#include <edelib/Missing.h>
+#include <filesystem>
+#include <string_view>
 
 #include <climits>
 #include <cstdlib>
@@ -134,17 +133,45 @@ static int dir_size_distance(const IconDirInfo &d, int sz) {
 }
 
 /* path of 'icon' in 'dir' with one of the known extensions (or as given), or empty */
+static bool is_file(const std::string &path) {
+	std::error_code ec;
+	return std::filesystem::is_regular_file(path, ec);
+}
+
+static bool is_dir(const std::string &path) {
+	std::error_code ec;
+	return std::filesystem::is_directory(path, ec);
+}
+
+/* visible entries of a directory, with their full path, sorted by name; false if it cannot be read */
+static bool list_dir(const std::string &dir, StrList &lst) {
+	std::error_code ec;
+	std::filesystem::directory_iterator it(dir, ec);
+	if(ec)
+		return false;
+
+	lst.clear();
+	for(const std::filesystem::directory_entry &e : it) {
+		std::string name = e.path().filename().string();
+		if(name[0] != '.')
+			lst.push_back(dir + (dir.back() == '/' ? "" : "/") + name);
+	}
+
+	lst.sort();
+	return true;
+}
+
 static std::string icon_in_dir(const std::string &dir, const char *icon, bool has_extension) {
 	std::string ret;
 
 	if(has_extension) {
-		ret = dir + E_DIR_SEPARATOR_STR + icon;
-		return file_test(ret.c_str(), FILE_TEST_IS_REGULAR) ? ret : std::string();
+		ret = dir + "/" + icon;
+		return is_file(ret) ? ret : std::string();
 	}
 
 	for(int i = 0; icon_extensions[i]; i++) {
-		ret = dir + E_DIR_SEPARATOR_STR + icon + icon_extensions[i];
-		if(file_test(ret.c_str(), FILE_TEST_IS_REGULAR))
+		ret = dir + "/" + icon + icon_extensions[i];
+		if(is_file(ret))
 			return ret;
 	}
 
@@ -197,7 +224,7 @@ void IconTheme::load_theme(const char* name) {
 	for(StrListIter it = priv->theme_dirs.begin(); it != priv->theme_dirs.end(); ++it) {
 		index_path = *it;
 		index_path += name;
-		index_path += E_DIR_SEPARATOR_STR "index.theme";
+		index_path += "/" "index.theme";
 
 		if(c.load(index_path.c_str())) {
 			found = true;
@@ -299,10 +326,10 @@ void IconTheme::load_theme(const char* name) {
 		for(StrListIter dit = priv->theme_dirs.begin(); dit != priv->theme_dirs.end(); ++dit) {
 			theme_subdir_path = *dit;
 			theme_subdir_path += name;
-			theme_subdir_path += E_DIR_SEPARATOR_STR;
+			theme_subdir_path += "/";
 			theme_subdir_path += dl;
 
-			if(file_test(theme_subdir_path.c_str(), FILE_TEST_IS_DIR)) {
+			if(is_dir(theme_subdir_path)) {
 				inf.path = theme_subdir_path;
 				inf.context = context;
 				priv->dirlist.push_back(inf);
@@ -327,7 +354,7 @@ void IconTheme::load_theme(const char* name) {
 }
 
 void IconTheme::read_inherits(const char* buf) {
-	char *ptr, *parents = edelib_strndup(buf, 256);
+	char *ptr, *parents = strndup(buf, 256);
 	E_RETURN_IF_FAIL(parents != NULL);
 
 	for(char *p = strtok_r(parents, ",", &ptr); p; p = strtok_r(NULL, ",", &ptr)) {
@@ -372,7 +399,7 @@ std::string IconTheme::find_icon(const char* icon, IconSizes sz, IconContext ctx
 
 	bool has_extension = false;
 	for(int i = 0; icon_extensions[i]; i++) {
-		if(str_ends(icon, icon_extensions[i])) {
+		if(std::string_view(icon).ends_with(icon_extensions[i])) {
 			has_extension = true;
 			break;
 		}
@@ -468,7 +495,7 @@ void IconTheme::query_icons(std::list<std::string>& lst, IconSizes sz, IconConte
 
 	for(; it != ite; ++it) {
 		if(dir_matches_size(*it, sz) && ((*it).context == ctx || ctx == ICON_CONTEXT_ANY)) {
-			if(dir_list((*it).path.c_str(), content, true))
+			if(list_dir(it->path, content))
 				list_append(content, lst);
 		}
 	}

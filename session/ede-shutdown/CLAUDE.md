@@ -10,6 +10,7 @@ enough; read `docs/` only if the task crosses components.
 ## Depends on
 
 - ede-core (edelib and CMake rules: find_package(ede-core))
+- sdbus-c++ ≥ 2.0 (Debian sid package), through `ede::edelib_dbus`; D-Bus is driven from the FLTK loop with `edelib::SdbusFltk` (no thread)
 
 ## Build
 

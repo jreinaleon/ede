@@ -22,8 +22,7 @@
 #include <edelib/Config.h>
 #include <edelib/Debug.h>
 #include <edelib/Util.h>
-#include <edelib/FileTest.h>
-#include <edelib/Directory.h>
+#include <filesystem>
 
 #define CONFIG_FILE_SUFFIX ".conf"
 
@@ -43,7 +42,7 @@ static bool locate_resource_sys(const char* name, std::string& path, bool is_con
 	StrListIter it = dirs.begin(), it_end = dirs.end();
 	
 	for(; it != it_end; ++it) {
-		*it += E_DIR_SEPARATOR;
+		*it += '/';
 		*it += name;
 
 		if(access((*it).c_str(), F_OK) == 0) {
@@ -62,7 +61,7 @@ static bool locate_resource_user(const char* name, std::string& path, bool is_co
 	else
 		path = user_data_dir();
 
-	path += E_DIR_SEPARATOR;
+	path += '/';
 	path += name;
 
 	if(access(path.c_str(), F_OK) == 0)
@@ -116,7 +115,7 @@ bool Resource::load(const char* domain, const char* prefix) {
 	/* allow prefix to be NULL */
 	if(prefix) {
 		file = prefix;
-		file += E_DIR_SEPARATOR;
+		file += '/';
 		file += domain;
 	} else {
 		file = domain;
@@ -153,7 +152,7 @@ bool Resource::save(const char* domain, const char* prefix) {
 
 	if(prefix) {
 		file = prefix;
-		file += E_DIR_SEPARATOR;
+		file += '/';
 		file += domain;
 	} else {
 		file = domain;
@@ -162,7 +161,7 @@ bool Resource::save(const char* domain, const char* prefix) {
 	file += CONFIG_FILE_SUFFIX;
 
 	path = user_config_dir();
-	path += E_DIR_SEPARATOR;
+	path += '/';
 	path += file;
 
 	/* Create directory if necessary */
@@ -175,7 +174,11 @@ bool Resource::save(const char* domain, const char* prefix) {
 	std::string tmp = path.substr(0, loc);
 	const char* dname = tmp.c_str();
 
-	if(!dir_create_with_parents(dname, 0700))
+	/* the directory of the user's settings is private to the user */
+	std::error_code ec;
+	if(std::filesystem::create_directories(dname, ec))
+		std::filesystem::permissions(dname, std::filesystem::perms::owner_all, ec);
+	else if(ec)
 		return false;
 
 	return user_conf->save(path.c_str());
@@ -346,7 +349,7 @@ std::string Resource::find_in_config_dir(const char* name, ResourceType r, const
 	std::string n;
 	if(prefix) {
 		n = prefix;
-		n += E_DIR_SEPARATOR;
+		n += '/';
 		n += name;
 	} else {
 		n = name;
@@ -361,7 +364,7 @@ std::string Resource::find_data(const char* name, ResourceType r, const char* pr
 	std::string n;
 	if(prefix) {
 		n = prefix;
-		n += E_DIR_SEPARATOR;
+		n += '/';
 		n += name;
 	} else {
 		n = name;

@@ -1,5 +1,5 @@
 #include <edelib/DesktopFile.h>
-#include <edelib/File.h>
+#include "TestIo.h"
 #include <string.h>
 #include <stdlib.h>
 #include "UnitTest.h"
@@ -129,7 +129,7 @@ UT_FUNC(DesktopFileTest2, "Test DesktopFile class (2)")
 	++first;
 	UT_VERIFY( (*first) == "KDE" );
 
-	file_remove("foo.desktop");
+	std::filesystem::remove("foo.desktop");
 }
 
 UT_FUNC(DesktopFileTest3, "Test DesktopFile class (3)")
@@ -166,7 +166,7 @@ UT_FUNC(DesktopFileTest3, "Test DesktopFile class (3)")
 	lst.clear();
 	UT_VERIFY( desk.not_show_in(lst) == false );
 
-	file_remove("foo.desktop");
+	std::filesystem::remove("foo.desktop");
 }
 
 UT_FUNC(DesktopFileTestExec, "Test DesktopFile exec")
@@ -191,5 +191,5 @@ UT_FUNC(DesktopFileTestExec, "Test DesktopFile exec")
 	UT_VERIFY( desk.load("foo.desktop") );
 	UT_VERIFY( desk.exec(buf, sizeof(buf)) == false );
 
-	file_remove("foo.desktop");
+	std::filesystem::remove("foo.desktop");
 }

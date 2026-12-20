@@ -13,6 +13,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <filesystem>
 #include <config.h>
 #endif
 
@@ -30,11 +31,9 @@
 
 #include <edelib/Resource.h>
 #include <edelib/DesktopFile.h>
-#include <edelib/File.h>
 #include <edelib/StrUtil.h>
 #include <edelib/Util.h>
 #include <edelib/MessageBox.h>
-#include <edelib/Directory.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/Ede.h>
 
@@ -44,7 +43,6 @@
 using std::string;
 EDELIB_NS_USING(DesktopFile)
 EDELIB_NS_USING(Resource)
-EDELIB_NS_USING(dir_create_with_parents)
 EDELIB_NS_USING(user_config_dir)
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(window_center_on_screen)
@@ -104,7 +102,8 @@ FortuneFile* load_fortune_file(void) {
 void write_autostart_stuff(void) {
 	std::string path = user_config_dir();
 	path += "/autostart";
-	dir_create_with_parents(path.c_str());
+	std::error_code ec;
+	std::filesystem::create_directories(path, ec);
 
 	// now see if ede-tip.desktop exists, and update it if do
 	path += "/ede-tip.desktop";

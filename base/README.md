@@ -6,7 +6,7 @@ What the rest of EDE is built on. Build these first; the order for everything is
 
 | Component | What it is |
 |---|---|
-| [`ede-core`](ede-core/) | edelib, the common library of EDE Desktop 3.0 (core, GUI and D-Bus), as shared libraries (libedelib, libedelib_gui, libedelib_dbus, SONAME 3), and the CMake pac |
+| [`ede-core`](ede-core/) | edelib, the common library of EDE Desktop 3.0 (core and GUI), as shared libraries (libedelib, libedelib_gui, SONAME 3), and the CMake pac |
 | [`ede-fltk`](ede-fltk/) | FLTK 1.4.3, Wayland only, with the EDE patches |
 | [`ede-data`](ede-data/) | Common data: icon themes edeneu and edeneu-svg, wallpapers, MIME types and ede-settings.conf (default appearance) |
 

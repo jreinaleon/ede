@@ -3,7 +3,8 @@ ede-games
 
 Collection of small games for the Equinox Desktop Environment (EDE 3.0).
 
-Games: eck, equbix, ecasino, emastermind, exbill.
+Games: eck, equbix, ecasino (a card game against the computer, and a solitaire), emastermind,
+exbill, emines (minesweeper), esudoku, echess (chess against the computer).
 emame (a front end for xmame) is not built: it was discarded.
 
 Requirements
@@ -16,6 +17,8 @@ Build and install
     cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
     cmake --build build
     cmake --install build
+
+The rules of the new games have tests that need no display: ctest --test-dir build
 
 The games do not need ede-core.
 

@@ -22,7 +22,6 @@
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
 #include <list>
-#include <edelib/StrUtil.h>
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
 
@@ -37,6 +36,14 @@
 #include <string>
 
 namespace edelib {
+
+/* FNV-1a: the value is sent to other processes, so it must not depend on the standard library */
+static unsigned int fcb_hash(const char* str) {
+	unsigned int h = 2166136261u;
+	for(; *str; str++) { h ^= (unsigned char)*str; h *= 16777619u; }
+	return h;
+}
+
 
 typedef void (*ForeignCallback)(Fl_Window*, void*);
 
@@ -141,7 +148,7 @@ void foreign_callback_add(Fl_Window *win, const char *id, ForeignCallback cb, vo
 	foreign_callback_remove(cb);
 
 	ForeignCallbackInfo fc;
-	fc.hash_id = str_hash(id);
+	fc.hash_id = fcb_hash(id);
 	fc.cb = cb;
 	fc.data = data;
 	fc.win = win;
@@ -163,7 +170,7 @@ void foreign_callback_remove(ForeignCallback cb) {
 }
 
 void foreign_callback_call(const char *id) {
-	fcb_send_all(str_hash(id));
+	fcb_send_all(fcb_hash(id));
 }
 
 }

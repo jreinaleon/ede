@@ -33,17 +33,18 @@
 #include <edelib/MessageBox.h>
 #include <edelib/Run.h>
 #include <edelib/StrUtil.h>
-#include <edelib/Config.h>
+#include <edelib/ClockFormat.h>
+#include <edelib/Db.h>
+#include <edelib/ForeignCallback.h>
 #include <edelib/IconTheme.h>
 #include <edelib/Debug.h>
 #include <edelib/Window.h>
 #include <edelib/Ede.h>
-#ifdef EDELIB_HAVE_DBUS
-# include <edelib/EdbusConnection.h>
-# include <edelib/EdbusMessage.h>
-# include <edelib/EdbusData.h>
-# include <edelib/EdbusError.h>
-#endif
+# include <memory>
+# include <string>
+# include <chrono>
+# include <functional>
+# include <sdbus-c++/sdbus-c++.h>
 #include <string.h>
 
 
@@ -67,9 +68,6 @@ Fl_Clock_Output* clk;
 
 // Status variables
 bool time_changed, format_changed, tz_changed, date_changed;
-
-// config file for workpanel (time format)
-edelib::Config config_file;
 
 const char* zonetab_dir = 0;
 
@@ -201,31 +199,27 @@ static const char* selected_timezone() {
 // --------------------------------------------
 
 
-// Get current time format
-
-int get_format() {
-	if (config_file.load("ede.conf")) {
-		char timeformatstr[5];
-		config_file.get("Clock", "TimeFormat", timeformatstr, 5);
-		if (strcmp(timeformatstr,"24") == 0)
-			return 1;
-	}
-	//Default to 12 hour is there's a problem
-	return 0;
+/*
+ * The format is the key clock.format of the EDE database (edelib/ClockFormat.h); without the
+ * user's own value the locale decides. Index in the menu: 0 = 12 hours, 1 = 24 hours.
+ */
+static int get_format() {
+	edelib::Db db;
+	db.open_default(); /* a closed database reads as "no value": the locale decides */
+	return edelib::clock_24_hours(db) ? 1 : 0;
 }
 
-
-// Set time format 
-
-void apply_format(int format) {
-	if (config_file.load("ede.conf")) {
-		if (format == 1)
-			config_file.set("Clock", "TimeFormat", "24");
-		else
-			config_file.set("Clock", "TimeFormat", "12");
-		config_file.save("ede.conf");
+/* save the format and tell the running clocks (the panel's) to read it again */
+static bool apply_format(int format) {
+	edelib::Db db;
+	if (!db.open_default(true) || !db.set(EDELIB_CLOCK_FORMAT_KEY, format == 1 ? "24" : "12")) {
+		edelib::alert(_("Unable to save the time format: %s"), db.error().c_str());
+		return false;
 	}
+	edelib::foreign_callback_call(EDELIB_CLOCK_FORMAT_CHANGED);
+	timeBox->format_24h(format == 1);
 	format_changed = false;
+	return true;
 }
 
 
@@ -243,27 +237,30 @@ void apply_format(int format) {
 #define TIMEDATE_PATH      "/org/freedesktop/timedate1"
 #define TIMEDATE_INTERFACE "org.freedesktop.timedate1"
 
-static bool timedate_call(edelib::EdbusMessage &msg, const char *what) {
-#ifdef EDELIB_HAVE_DBUS
-	edelib::EdbusConnection c;
-	if (!c.connect(edelib::EDBUS_SYSTEM)) {
+/* calls a timedate1 method; "args" appends its arguments to the message */
+typedef std::function<void(sdbus::MethodCall &)> TimedateArgs;
+
+static bool timedate_call(const char *method, const char *what, const TimedateArgs &args) {
+	std::unique_ptr<sdbus::IProxy> timedated;
+	try {
+		timedated = sdbus::createProxy(sdbus::createSystemBusConnection(), sdbus::ServiceName{TIMEDATE_SERVICE},
+									   sdbus::ObjectPath{TIMEDATE_PATH}, sdbus::dont_run_event_loop_thread);
+	} catch (const sdbus::Error &) {
 		edelib::alert(_("Unable to connect to the system D-Bus, so the %s cannot be changed."), what);
 		return false;
 	}
 
-	/* long timeout: polkit may ask for a password */
-	edelib::EdbusMessage reply;
-	if (!c.send_with_reply_and_block(msg, 60000, reply)) {
-		edelib::EdbusError *err = c.error();
+	try {
+		auto call = timedated->createMethodCall(sdbus::InterfaceName{TIMEDATE_INTERFACE}, sdbus::MethodName{method});
+		args(call);
+		/* long timeout: polkit may ask for a password */
+		timedated->callMethod(call, std::chrono::seconds(60));
+	} catch (const sdbus::Error &e) {
 		edelib::alert(_("Unable to change the %s: %s"), what,
-					  (err && err->message()) ? err->message() : _("systemd-timedated did not answer"));
+					  e.getMessage().empty() ? _("systemd-timedated did not answer") : e.getMessage().c_str());
 		return false;
 	}
 	return true;
-#else
-	edelib::alert(_("EDE was built without D-Bus, so the %s cannot be changed."), what);
-	return false;
-#endif
 }
 
 static bool apply_timezone() {
@@ -273,10 +270,7 @@ static bool apply_timezone() {
 		return false;
 	}
 
-	edelib::EdbusMessage msg;
-	msg.create_method_call(TIMEDATE_SERVICE, TIMEDATE_PATH, TIMEDATE_INTERFACE, "SetTimezone");
-	msg << edelib::EdbusData::from_string(zone) << edelib::EdbusData::from_bool(true);
-	if (!timedate_call(msg, _("time zone")))
+	if (!timedate_call("SetTimezone", _("time zone"), [zone](auto &m) { m << std::string(zone) << true; }))
 		return false;
 
 	/* use the new zone from now on in this program too (e.g. for the time set below) */
@@ -290,7 +284,7 @@ static bool apply_timezone() {
 }
 
 static bool apply_date_time() {
-	edelib::Date date = calendar->active_date();
+	Date date = calendar->active_date();
 
 	struct tm t;
 	memset(&t, 0, sizeof(t));
@@ -308,15 +302,10 @@ static bool apply_date_time() {
 		return false;
 	}
 
-	edelib::EdbusMessage msg;
-	msg.create_method_call(TIMEDATE_SERVICE, TIMEDATE_PATH, TIMEDATE_INTERFACE, "SetTime");
-	/* microseconds since the epoch, absolute (not relative), interactive authorization */
-	msg << edelib::EdbusData::from_int64((int64_t)when * 1000000)
-		<< edelib::EdbusData::from_bool(false)
-		<< edelib::EdbusData::from_bool(true);
-
-	/* timedated refuses this while network time synchronization is on */
-	if (!timedate_call(msg, _("date and time")))
+	/* microseconds since the epoch, absolute (not relative), interactive authorization;
+	   timedated refuses this while network time synchronization is on */
+	if (!timedate_call("SetTime", _("date and time"),
+					   [when](auto &m) { m << (int64_t)when * 1000000 << false << true; }))
 		return false;
 
 	time_changed = false;
@@ -329,7 +318,7 @@ static bool apply_date_time() {
 void apply_all() {
 	bool ok = true;
 
-	if (format_changed) apply_format(timeFormat->value()); // a user setting, no system change
+	if (format_changed && !apply_format(timeFormat->value())) ok = false; // a user setting, no system change
 
 	/* the zone first, so the date and time are read in the new zone */
 	if (tz_changed && !apply_timezone()) ok = false;
@@ -351,11 +340,7 @@ void apply_all() {
  * from the timesyncd configuration
  */
 static void synchronize(void) {
-	edelib::EdbusMessage msg;
-	msg.create_method_call(TIMEDATE_SERVICE, TIMEDATE_PATH, TIMEDATE_INTERFACE, "SetNTP");
-	msg << edelib::EdbusData::from_bool(true) << edelib::EdbusData::from_bool(true);
-
-	if (timedate_call(msg, _("network time synchronization")))
+	if (timedate_call("SetNTP", _("network time synchronization"), [](auto &m) { m << true << true; }))
 		edelib::message(_("Network time synchronization is on. The system clock will be kept in step "
 						  "with the servers configured for systemd-timesyncd."));
 }
@@ -396,6 +381,7 @@ static void cb_timeChanged(Fl_Widget*, void*) {
 }
 
 static void cb_timeFormatChanged(Fl_Widget*, void*) {
+	timeBox->format_24h(timeFormat->value() == 1); // shown at once, saved with Apply
 	if (format_changed) return;
 	format_changed=true;
 	applyButton->activate();
@@ -493,31 +479,32 @@ int main(int argc, char **argv) {
           clk->color(FL_BACKGROUND2_COLOR);
           tick(clk);
         } // Fl_Clock* o
-        { Fl_Repeat_Button* o = new Fl_Repeat_Button(235, 212, 25, 23);
+        { Fl_Repeat_Button* o = new Fl_Repeat_Button(235, 212, 17, 23);
           o->callback(cb_hour);
           o->label("@-1<<");
           o->labelcolor(fl_darker(FL_BACKGROUND_COLOR));
           o->selection_color(fl_lighter(FL_BACKGROUND_COLOR));
         } // TimeBox* timeBox
-        { Fl_Repeat_Button* o = new Fl_Repeat_Button(260, 212, 25, 23);
+        { Fl_Repeat_Button* o = new Fl_Repeat_Button(252, 212, 17, 23);
           o->callback(cb_minute);
           o->label("@-1<");
           o->labelcolor(fl_darker(FL_BACKGROUND_COLOR));
           o->selection_color(fl_lighter(FL_BACKGROUND_COLOR));
         } // TimeBox* timeBox
-        { timeBox = new Fl_Time_Input(285, 212, 70, 23);
+        /* wide enough for "12:59:59 p. m." */
+        { timeBox = new Fl_Time_Input(269, 212, 102, 23);
           timeBox->box(FL_DOWN_BOX);
           timeBox->callback(cb_timeChanged);
           timeBox->when(FL_WHEN_CHANGED);
           timeBox->epoch(time(0));
         } // TimeBox* timeBox
-        { Fl_Repeat_Button* o = new Fl_Repeat_Button(355, 212, 25, 23);
+        { Fl_Repeat_Button* o = new Fl_Repeat_Button(371, 212, 17, 23);
           o->callback(cb_minute1);
           o->label("@-1>");
           o->labelcolor(fl_darker(FL_BACKGROUND_COLOR));
           o->selection_color(fl_lighter(FL_BACKGROUND_COLOR));
         } // TimeBox* timeBox
-        { Fl_Repeat_Button* o = new Fl_Repeat_Button(380, 212, 25, 23);
+        { Fl_Repeat_Button* o = new Fl_Repeat_Button(388, 212, 17, 23);
           o->callback(cb_hour1);
           o->label("@-1>>");
           o->labelcolor(fl_darker(FL_BACKGROUND_COLOR));
@@ -528,6 +515,7 @@ int main(int argc, char **argv) {
           timeFormat->menu(menu_timeFormat);
           timeFormat->callback(cb_timeFormatChanged);
           timeFormat->value(get_format());
+          timeBox->format_24h(timeFormat->value() == 1);
         } // Fl_Choice* timeFormat
         o->end();
       } // Fl_Group* o
