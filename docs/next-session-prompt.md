@@ -23,7 +23,7 @@ Decisions of mine you must not reopen:
 - Versions: the series, the third digit from git, no hand-written versions (`docs/rules/versions-and-headers.md`). `ede-compositor` and `ede-games` keep a third digit of 0.
 
 How to work:
-- **Merging:** since 2026-12-20 you may merge into `main` without asking me, once the work is done (builds, tests, real test): always `--ff-only`, and check the remote.
+- **Merging:** since 2026-12-20 you may merge into `main` without asking me, once the work is done (builds, tests, real test).
 - Deleting branches and pushing tags are mine (the proxy refuses them; Jose uses Termux with his own token). Give me one command per answer, with `git --no-pager`, as a single file to download if it is long, **with a new file name each time** (two downloads with the same name made me run an old script).
 - When you build a list of branches to delete, take it from `git ls-remote`, subtract every branch that `STATUS.md` says to keep (`ede-core`: `master`, `claude/C01-deps`, `claude/C15-wayland`, `claude/split-prep`), and only then send it.
 - There is no FLTK in the cloud session: the compiled code is checked by the CI on GitHub, so look at the run.

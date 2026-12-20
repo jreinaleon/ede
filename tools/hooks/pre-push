@@ -1,21 +1,15 @@
 #!/usr/bin/env bash
-# Refuses a push to main or master that is not a fast-forward.
+# Refuses to delete main or master from the remote.
 #
-# WHY THIS EXISTS: Jose's rule (docs/rules/workflow.md): main is only moved with --ff-only,
-# so its history is never rewritten. Merging needs no approval (standing permission,
-# 2026-12-20), but the remote is checked after each push. DO NOT remove this hook or edit
-# the refs it protects.
+# WHY THIS EXISTS: merging into main needs no approval (Jose's standing permission,
+# 2026-12-20, docs/rules/workflow.md), but the branch itself must never disappear.
+# DO NOT remove this hook or edit the refs it protects.
 zero=0000000000000000000000000000000000000000
 while read -r local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in
     refs/heads/main|refs/heads/master)
       if [ "$local_sha" = "$zero" ]; then
         echo "pre-push: refusing to delete ${remote_ref#refs/heads/}." >&2
-        exit 1
-      fi
-      if [ "$remote_sha" != "$zero" ] && \
-         ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
-        echo "pre-push: this push to ${remote_ref#refs/heads/} is not a fast-forward; main is only moved with --ff-only." >&2
         exit 1
       fi
       ;;

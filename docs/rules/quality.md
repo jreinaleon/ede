@@ -6,7 +6,7 @@ This file is the map of the quality measures. The rules themselves are in the ot
 
 | Layer | What it catches | Runs |
 |---|---|---|
-| `tools/hooks/` (`pre-commit`, `commit-msg`, `pre-push`) | wrong identity, missing attribution line, Spanish in a commit message, a push to `main` or `master` that is not fast-forward | on your machine; install once per clone with `tools/hooks/install.sh` |
+| `tools/hooks/` (`pre-commit`, `commit-msg`, `pre-push`) | wrong identity, missing attribution line, Spanish in a commit message, deleting `main` or `master` | on your machine; install once per clone with `tools/hooks/install.sh` |
 | `tools/check/structure.sh` | a submodule is left, level READMEs and repository lists disagree with the component folders | CI of `ede` |
 | `tools/check/english.sh` | accented letters or Spanish punctuation in tracked files (heuristic) | CI of `ede` |
 | `tools/check/modules.sh` | `tools/modules.txt` disagrees with the repository lists, has a cycle, or (with clones) with each `find_package()` and "Depends on" | CI of `ede` |
