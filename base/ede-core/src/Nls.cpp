@@ -51,6 +51,13 @@ void nls_support_init(const char* appname, const char* dir) {
 	bindtextdomain("edelib", dir);
 	bindtextdomain(appname, dir);
 
+	/*
+	 * FLTK draws UTF-8 whatever the locale says; LC_CTYPE is still "C" here, so without this
+	 * gettext would turn every accented letter into '?'
+	 */
+	bind_textdomain_codeset("edelib", "UTF-8");
+	bind_textdomain_codeset(appname, "UTF-8");
+
 	textdomain(appname);
 #endif
 }

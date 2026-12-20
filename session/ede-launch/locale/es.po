@@ -1,0 +1,76 @@
+# Spanish translation of ede-launch.
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-launch\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid ""
+"No web browser is installed.\n"
+"\n"
+"Install one (for example Firefox) to open web pages and help documents.\n"
+"If you have more than one, choose it in Preferred Applications."
+msgstr ""
+"No hay ningún navegador web instalado.\n"
+"\n"
+"Instale uno (por ejemplo Firefox) para abrir páginas web y documentos de ayuda.\n"
+"Si tiene más de uno, elija cuál usar en Aplicaciones preferidas."
+
+msgid ""
+"Program '%s' not found.\n"
+"\n"
+"Please check if given path to the executable was correct or adjust $PATH "
+"environment variable to point to the directory where target executable exists"
+msgstr ""
+"No se encuentra el programa «%s».\n"
+"\n"
+"Compruebe que la ruta del ejecutable es correcta o ajuste la variable de "
+"entorno $PATH para que apunte al directorio donde está el ejecutable"
+
+msgid "You are trying to execute '%s', but it is not executable file"
+msgstr "Intenta ejecutar «%s», pero no es un archivo ejecutable"
+
+msgid "You do not have enough permissions to execute '%s'"
+msgstr "No tiene permisos suficientes para ejecutar «%s»"
+
+msgid "Unable to load .desktop file '%s'. Got: %s"
+msgstr "No se puede cargar el archivo .desktop «%s»: %s"
+
+msgid ""
+"Starting other types of .desktop files except 'Application' is not supported "
+"now"
+msgstr ""
+"Por ahora solo se pueden iniciar archivos .desktop de tipo «Application»"
+
+msgid "Unable to change directory to '%s'. Got '%s' (%i)"
+msgstr "No se puede cambiar al directorio «%s»: «%s» (%i)"
+
+msgid ""
+"Unable to run '%s'.\n"
+"Probably the file is malformed or 'Exec' key has program which is not "
+"installed"
+msgstr ""
+"No se puede ejecutar «%s».\n"
+"Probablemente el archivo está mal formado o la clave «Exec» indica un "
+"programa que no está instalado"
+
+msgid "Run Command"
+msgstr "Ejecutar orden"
+
+msgid "Enter the name of the application you would like to run"
+msgstr "Escriba el nombre de la aplicación que quiere ejecutar"
+
+msgid "Open:"
+msgstr "Abrir:"
+
+msgid "Run in terminal"
+msgstr "Ejecutar en un terminal"
+
+msgid "&OK"
+msgstr "&Aceptar"
+
+msgid "&Cancel"
+msgstr "&Cancelar"

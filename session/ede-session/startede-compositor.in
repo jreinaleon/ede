@@ -31,6 +31,10 @@ export XDG_CURRENT_DESKTOP="EDE"
 export XDG_SESSION_DESKTOP="EDE"
 export XDG_MENU_PREFIX="ede-"
 export FLTK_BACKEND=wayland
+# Web pages and help documents opened through sensible-browser or xdg-open go to
+# ede-launch, which uses the preferred browser or says that none is installed (with no
+# DISPLAY, sensible-browser would print the page with a text browser where nobody sees it)
+export BROWSER=ede-browser
 
 # Virtual machines often lack working GPU acceleration: use software rendering
 if [ -z "$WLR_RENDERER" ] && command -v systemd-detect-virt >/dev/null 2>&1 &&

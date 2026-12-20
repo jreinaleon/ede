@@ -10,6 +10,10 @@ endif()
 set(_src ede-launch.cpp)
 ede_program(ede-launch SOURCES ${_src})
 ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-launch DIR locale)
+
+# $BROWSER of the EDE session: sensible-browser and xdg-open reach ede-launch through it
+install(PROGRAMS ede-browser DESTINATION ${EDE_BIN_DIR})
 
 # Default preferred applications, overridden by the user configuration
 install(FILES ede-launch.conf DESTINATION ${EDE_CONFIG_DIR})
