@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=ede-glimmer
+Name=ede-ide
 GenericName=Code Editor
 Comment=Edit source code with syntax highlighting and build it
-Exec=ede-glimmer %F
-Icon=ede-glimmer
+Exec=ede-ide %F
+Icon=ede-ide
 Terminal=false
 Categories=Development;TextEditor;
 Keywords=editor;code;programming;glimmer;

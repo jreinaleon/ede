@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include "FileText.h"
 
 #include "TextOps.h"
@@ -213,7 +216,7 @@ bool write_file(const std::string &path, const std::string &bytes, std::string &
         return ok;
     }
 
-    std::string tmp = path + ".ede-glimmer-tmp";
+    std::string tmp = path + ".ede-ide-tmp";
     std::FILE *f = std::fopen(tmp.c_str(), "wb");
     if (!f) {
         // The directory may not be writable while the file is: write in place.

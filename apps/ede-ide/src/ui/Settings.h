@@ -1,4 +1,7 @@
-// User preferences, stored in ~/.config/ede/ede-glimmer.conf.
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// User preferences, stored in ~/.config/ede/ede-ide.conf.
 #pragma once
 
 #include "IniFile.h"
@@ -14,7 +17,6 @@ struct Settings {
     std::string name;      // empty: real name of the user
     std::string email;
     std::string terminal;  // empty: automatic (see App::terminal_command)
-    bool use_gtk_dialogs = false;  // GTK file and print dialogs (X11 only)
     bool full_path_in_title = false;
     bool restore_session = true;
     TabPosition tab_position = TabPosition::Top;

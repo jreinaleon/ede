@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // Minimal test helpers: CHECK and CHECK_EQ record failures and go on.
 #pragma once
 

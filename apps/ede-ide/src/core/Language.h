@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // Language definitions read from Glimmer .lang files.
 #pragma once
 
@@ -82,7 +85,7 @@ struct LanguageDef {
     std::optional<bool> use_spaces;
     std::optional<int> tab_width;
 
-    // Comment syntax (ede-glimmer extension of the format).
+    // Comment syntax (ede-ide extension of the format).
     std::string line_comment;         // e.g. "//"
     std::string block_comment_start;  // e.g. "/*"
     std::string block_comment_end;    // e.g. "*/"

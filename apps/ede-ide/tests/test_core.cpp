@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // Tests of the core library (no windows needed).
 
 #include "check.h"
@@ -23,7 +26,7 @@ using namespace glimmer;
 namespace {
 
 std::string lang_dir() {
-    const char *d = std::getenv("EDE_GLIMMER_TEST_LANG_DIR");
+    const char *d = std::getenv("EDE_IDE_TEST_LANG_DIR");
     return d ? d : "";
 }
 
@@ -254,9 +257,9 @@ TEST(textops_brackets_goto) {
     CHECK(!parse_goto("abc", 1));
     CHECK(!parse_goto("1:x", 1));
 
-    b.text("ab\ncdé\nf");
+    b.text("ab\ncd\xc3\xa9\nf");
     CHECK_EQ(position_of(&b, 2, 1), 3);
-    CHECK_EQ(position_of(&b, 2, 4), 7);   // after the 2-byte "é"
+    CHECK_EQ(position_of(&b, 2, 4), 7);   // after the 2-byte e with acute accent
     CHECK_EQ(position_of(&b, 2, 99), 7);  // clamped to the line end
     CHECK_EQ(position_of(&b, 9, 1), b.length());
 }

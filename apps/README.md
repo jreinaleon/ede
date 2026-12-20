@@ -13,5 +13,6 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-image-view`](ede-image-view/) | Image viewer |
 | [`ede-files`](ede-files/) | File manager of EDE Desktop 3.0 |
 | [`ede-dialog`](ede-dialog/) | Dialogs for scripts (messages, questions, inputs) |
+| [`ede-ide`](ede-ide/) | Code editor with build commands, inspired by Glimmer (formerly ede-glimmer) |
 
 `ede-files` is not ported yet; see its `CLAUDE.md`.

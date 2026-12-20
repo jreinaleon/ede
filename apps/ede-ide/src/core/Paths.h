@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // Locations of configuration and data files.
 #pragma once
 
@@ -8,11 +11,11 @@ namespace glimmer {
 
 // $XDG_CONFIG_HOME/ede (~/.config/ede), shared with the rest of EDE.
 std::string config_dir();
-// ~/.config/ede/ede-glimmer.conf
+// ~/.config/ede/ede-ide.conf
 std::string config_file();
-// ~/.config/ede/ede-glimmer/ (sessions, recent files, scripts)
+// ~/.config/ede/ede-ide/ (sessions, recent files, scripts)
 std::string app_config_dir();
-// $XDG_DATA_HOME/ede-glimmer (~/.local/share/ede-glimmer)
+// $XDG_DATA_HOME/ede-ide (~/.local/share/ede-ide)
 std::string user_data_dir();
 
 // Directories holding a data subdirectory (e.g. "languages"), from the

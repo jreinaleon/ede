@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // Reading and writing text files: encoding and line endings.
 //
 // The editor works with UTF-8 and "\n". Files that are not valid UTF-8 are

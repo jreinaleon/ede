@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include "App.h"
 
 #include "Ask.h"
@@ -59,11 +62,10 @@ void App::rebuild_style_table() {
 }
 
 void App::apply_dialog_options() {
-    // GTK dialogs open their own display connection: they cannot be placed
-    // over a Wayland window, and under X11 some window managers put them
-    // behind the editor. FLTK's own dialogs are used unless asked for.
-    Fl::option(Fl::OPTION_FNFC_USES_GTK, settings_.use_gtk_dialogs);
-    Fl::option(Fl::OPTION_PRINTER_USES_GTK, settings_.use_gtk_dialogs);
+    // GTK dialogs open their own display connection and cannot be placed over a Wayland
+    // window: FLTK's own file and print dialogs are always used.
+    Fl::option(Fl::OPTION_FNFC_USES_GTK, false);
+    Fl::option(Fl::OPTION_PRINTER_USES_GTK, false);
 }
 
 bool App::on_wayland() {

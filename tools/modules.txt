@@ -24,6 +24,7 @@ ede-desktop: ede-core | ede-data
 ede-desktop-conf: ede-core | ede-desktop
 ede-dialog: ede-core | 
 ede-help: ede-core | ede-launch
+ede-ide: ede-core | 
 ede-input-conf: ede-core | 
 ede-image-view: ede-core | 
 ede-keyboard-conf: ede-core | ede-session

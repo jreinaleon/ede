@@ -1,17 +1,16 @@
-// ede-glimmer: code editor for EDE, inspired by Glimmer.
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// ede-ide: code editor for EDE, inspired by Glimmer.
 
 #include "App.h"
 #include "EditorWindow.h"
 #include "Paths.h"
-#include "config.h"
+#include "ede-ide-config.h"
 
 #include <FL/Fl.H>
 #include <FL/Fl_PNG_Image.H>
 #include <FL/Fl_Window.H>
-
-#if HAVE_EDELIB
-#include <edelib/Version.h>
-#endif
 
 #include <csignal>
 #include <cstdio>
@@ -23,24 +22,18 @@
 namespace {
 
 void print_version() {
-    std::printf("ede-glimmer %s (FLTK %d.%d.%d", EDE_GLIMMER_VERSION, FL_MAJOR_VERSION,
-                FL_MINOR_VERSION, FL_PATCH_VERSION);
-#if HAVE_EDELIB
-    std::printf(", edelib %s", EDELIB_VERSION);
-#else
-    std::printf(", without edelib");
-#endif
-    std::printf(")\n");
+    // Exactly "<name> x.y.z": EDE's CI checks this line.
+    std::printf("ede-ide %s\n", EDE_IDE_VERSION);
 }
 
 void print_help() {
-    std::printf("Usage: ede-glimmer [OPTION...] [FILE[:LINE[:COLUMN]] | +LINE FILE]...\n"
+    std::printf("Usage: ede-ide [OPTION...] [FILE[:LINE[:COLUMN]] | +LINE FILE]...\n"
                 "Code editor for EDE, inspired by Glimmer.\n\n"
                 "  -n, --new-session  do not reopen the files of the last session\n"
                 "  -s, --session FILE open a saved session\n"
                 "      --version      show the version and exit\n"
                 "  -h, --help         show this help and exit\n\n"
-                "FLTK options such as -display, -geometry or -scheme are accepted too.\n");
+                "FLTK options such as -geometry or -scheme are accepted too.\n");
 }
 
 struct FileArg {
@@ -119,10 +112,10 @@ int main(int argc, char **argv) {
             continue;
         }
         if (a.size() > 1 && a[0] == '-') {
-            // FLTK's own options (-display, -geometry, -scheme...).
+            // FLTK's own options (-geometry, -scheme...).
             int used = Fl::arg(argc, argv, i);
             if (used == 0) {
-                std::fprintf(stderr, "ede-glimmer: unknown option %s\n", a.c_str());
+                std::fprintf(stderr, "ede-ide: unknown option %s\n", a.c_str());
                 print_help();
                 return 2;
             }
@@ -145,14 +138,14 @@ int main(int argc, char **argv) {
     glimmer::App &app = glimmer::App::instance();
     app.init();
     for (const auto &dir : glimmer::data_dirs("icons")) {
-        Fl_PNG_Image icon((dir + "/ede-glimmer-48.png").c_str());
+        Fl_PNG_Image icon((dir + "/ede-ide-48.png").c_str());
         if (icon.w() > 0) {
             Fl_Window::default_icon(&icon);  // FLTK keeps a copy
             break;
         }
     }
     for (const auto &e : app.language_errors())
-        std::fprintf(stderr, "ede-glimmer: %s\n", e.c_str());
+        std::fprintf(stderr, "ede-ide: %s\n", e.c_str());
 
     glimmer::EditorWindow *win = app.new_window();
     win->show();

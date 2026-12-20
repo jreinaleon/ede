@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // Editing operations on an Fl_Text_Buffer, independent of any widget.
 //
 // Each operation that changes several lines does it with a single

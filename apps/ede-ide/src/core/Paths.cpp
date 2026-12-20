@@ -1,6 +1,9 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include "Paths.h"
 
-#include "config.h"
+#include "ede-ide-config.h"
 
 #include <cstdlib>
 #include <filesystem>
@@ -42,12 +45,12 @@ std::string exe_dir() {
 
 std::string config_dir() { return env_or("XDG_CONFIG_HOME", home_dir() + "/.config") + "/ede"; }
 
-std::string config_file() { return config_dir() + "/ede-glimmer.conf"; }
+std::string config_file() { return config_dir() + "/ede-ide.conf"; }
 
-std::string app_config_dir() { return config_dir() + "/ede-glimmer"; }
+std::string app_config_dir() { return config_dir() + "/ede-ide"; }
 
 std::string user_data_dir() {
-    return env_or("XDG_DATA_HOME", home_dir() + "/.local/share") + "/ede-glimmer";
+    return env_or("XDG_DATA_HOME", home_dir() + "/.local/share") + "/ede-ide";
 }
 
 std::vector<std::string> data_dirs(const std::string &subdir) {
@@ -65,21 +68,21 @@ std::vector<std::string> data_dirs(const std::string &subdir) {
 
     // Running from the build tree: use the data of the source tree.
     std::string exe = exe_dir();
-    std::string build = EDE_GLIMMER_BUILD_DIR;
+    std::string build = EDE_IDE_BUILD_DIR;
     if (!exe.empty() && exe.compare(0, build.size(), build) == 0)
-        add(EDE_GLIMMER_SOURCE_DATA_DIR);
+        add(EDE_IDE_SOURCE_DATA_DIR);
 
-    add(EDE_GLIMMER_DATA_DIR);
-    // A relocated installation: <prefix>/bin/../share/ede-glimmer.
+    add(EDE_IDE_DATA_DIR);
+    // A relocated installation: <prefix>/bin/../share/ede-ide.
     if (!exe.empty())
-        add(exe + "/../share/ede-glimmer");
+        add(exe + "/../share/ede-ide");
 
     // XDG_DATA_DIRS is ordered from the most important; reverse it.
     std::vector<std::string> xdg;
     std::istringstream ss(env_or("XDG_DATA_DIRS", "/usr/local/share:/usr/share"));
     for (std::string d; std::getline(ss, d, ':');)
         if (!d.empty() && d[0] == '/')
-            xdg.push_back(d + "/ede-glimmer");
+            xdg.push_back(d + "/ede-ide");
     for (auto it = xdg.rbegin(); it != xdg.rend(); ++it)
         add(*it);
 

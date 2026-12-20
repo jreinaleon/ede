@@ -1,6 +1,9 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include "EdeIntegration.h"
 
-#include "config.h"
+#include "ede-ide-config.h"
 
 #if HAVE_EDELIB
 #include <edelib/Resource.h>

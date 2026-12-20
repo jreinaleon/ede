@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // Message dialogs centred on the active editor window.
 //
 // FLTK puts fl_choice() and friends under the mouse pointer by default;

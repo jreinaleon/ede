@@ -1,6 +1,9 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include "Regex.h"
 
-#include "config.h"
+#include "ede-ide-config.h"
 
 #if HAVE_PCRE2
 #define PCRE2_CODE_UNIT_WIDTH 8

@@ -1,6 +1,6 @@
-# ede-glimmer
+# ede-ide
 
-A code editor for the [Equinox Desktop Environment](https://github.com/edeproject)
+Formerly `ede-glimmer`. A code editor for EDE Desktop 3.0
 written in C++ with FLTK 1.4. It follows **Glimmer**, the GNOME code editor
 by Chris Phelps (1999-2002), and reads Glimmer's own language definitions.
 
@@ -35,60 +35,50 @@ by Chris Phelps (1999-2002), and reads Glimmer's own language definitions.
 
 ## Building
 
-Dependencies on Debian 13:
+ede-ide is a component of EDE Desktop 3.0 (the `jreinaleon/ede` tree, folder
+`apps/ede-ide`). It builds in two ways:
 
-```sh
-sudo apt install cmake g++ libfltk1.4-dev libpcre2-dev
-```
+- **With EDE** (ede-core installed, as `tools/build.sh ede-ide` does): EDE's
+  patched Wayland-only FLTK, edelib for EDE's preferred terminal, and the
+  third digit of the version from git.
 
-Linux Mint 22 and Ubuntu 24.04 only ship FLTK 1.3: build FLTK 1.4 from
-source and install it (by default in `/usr/local`), then
-`sudo apt install cmake g++ libpcre2-dev`.
+  ```sh
+  cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$PREFIX -DCMAKE_INSTALL_PREFIX=$PREFIX
+  cmake --build build && ctest --test-dir build && cmake --install build
+  ```
 
-ede-glimmer has no X11 code of its own: with an FLTK built with its
-Wayland backend (`FLTK_BACKEND_WAYLAND=ON`, the default when the Wayland
-development files are installed) it runs as a native Wayland client and
-needs no XWayland; on an X11 session it uses X11. CMake warns when FLTK
-lacks the Wayland backend. Do not start it with `FLTK_BACKEND=x11` on
-Wayland. Commands run "in a terminal" use foot by default (or alacritty,
-kitty, wezterm, konsole...), never xterm on Wayland.
+- **On its own**, against any FLTK 1.4 (`fltk-config` in `PATH`, or
+  `-DFLTK_CONFIG=/path/to/fltk-config`), without edelib:
+  `sudo apt install cmake g++ libfltk1.4-dev libpcre2-dev`, then the same
+  commands without `CMAKE_PREFIX_PATH`.
 
-FLTK 1.4 is required (`fltk-config` must be in `PATH`, or pass
-`-DFLTK_CONFIG=/path/to/fltk-config`). PCRE2 is optional but makes the
-highlighting many times faster. edelib is optional too: with it the editor
-uses EDE's preferred terminal.
+ede-ide has no X11 code of its own and runs as a native Wayland client.
+Commands run "in a terminal" use EDE's preferred terminal, else foot (or
+alacritty, kitty, wezterm, konsole...), never xterm.
 
-```sh
-cmake -S . -B build
-cmake --build build
-ctest --test-dir build
-./build/src/ede-glimmer [FILE...]
-sudo cmake --install build
-```
+PCRE2 is optional but makes the highlighting many times faster.
 
 CMake options:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `EDE_GLIMMER_WITH_EDELIB` | `AUTO` | Use edelib (`AUTO`, `ON`, `OFF`) |
-| `EDELIB_PATH` | empty | Prefix where edelib is installed |
-| `EDE_GLIMMER_WITH_PCRE2` | `AUTO` | Use PCRE2 for highlighting |
-| `FLTK_CONFIG` | from `PATH` | The `fltk-config` to use |
-| `EDE_GLIMMER_SANITIZE` | `OFF` | Build with AddressSanitizer and UBSan |
+| `EDE_IDE_WITH_PCRE2` | `AUTO` | Use PCRE2 for highlighting (`AUTO`, `ON`, `OFF`) |
+| `FLTK_CONFIG` | from `PATH` | The `fltk-config` to use (only without ede-core) |
+| `EDE_IDE_SANITIZE` | `OFF` | Build with AddressSanitizer and UBSan |
 
 ## Files
 
-- `~/.config/ede/ede-glimmer.conf`: preferences and build commands.
-- `~/.config/ede/ede-glimmer/`: recent files, last session, sessions.
-- `~/.local/share/ede-glimmer/languages/`: your own `.lang` files.
-- `~/.local/share/ede-glimmer/scripts/`: your own scripts.
+- `~/.config/ede/ede-ide.conf`: preferences and build commands.
+- `~/.config/ede/ede-ide/`: recent files, last session, sessions.
+- `~/.local/share/ede-ide/languages/`: your own `.lang` files.
+- `~/.local/share/ede-ide/scripts/`: your own scripts.
 
 ## Language definitions
 
 The format is Glimmer's: `<syntax-items>` with start and end regular
 expressions (comments, strings), `<pattern-items>` with one expression
 (keywords, numbers) and `<embedded-items>`. The expressions use Glimmer's
-syntax, where `\(`, `\|` and `\)` are the operators. ede-glimmer adds
+syntax, where `\(`, `\|` and `\)` are the operators. ede-ide adds
 these elements to `<settings>`:
 
 ```xml

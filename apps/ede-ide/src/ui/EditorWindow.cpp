@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // EditorWindow: construction, layout, pages and the File menu.
 
 #include "EditorWindow.h"
@@ -15,7 +18,7 @@
 #include "Process.h"
 #include "Scripts.h"
 #include "WindowPage.h"
-#include "config.h"
+#include "ede-ide-config.h"
 
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
@@ -113,7 +116,7 @@ private:
 // ---------------------------------------------------------------------
 // Construction and layout
 
-EditorWindow::EditorWindow(int w, int h) : Fl_Double_Window(w, h, "ede-glimmer") {
+EditorWindow::EditorWindow(int w, int h) : Fl_Double_Window(w, h, "ede-ide") {
     Settings &s = App::instance().settings();
     begin();
     menu_ = new Fl_Menu_Bar(0, 0, w, kMenuH);
@@ -174,7 +177,7 @@ EditorWindow::EditorWindow(int w, int h) : Fl_Double_Window(w, h, "ede-glimmer")
             return;
         static_cast<EditorWindow *>(wd)->close_window();
     });
-    xclass("ede-glimmer");
+    xclass("ede-ide");
     apply_settings();
     update_recent_menu();
     update_scripts_menu();
@@ -605,7 +608,7 @@ void EditorWindow::build_menu() {
     }, FL_MENU_DIVIDER);
 
     // Help
-    add_item("&Help/&About ede-glimmer", 0, [this] { cmd_about(); });
+    add_item("&Help/&About ede-ide", 0, [this] { cmd_about(); });
 }
 
 // ---------------------------------------------------------------------
@@ -762,7 +765,7 @@ void EditorWindow::update_title() {
             t += d->display_name();
         t += " - ";
     }
-    t += "ede-glimmer";
+    t += "ede-ide";
     copy_label(t.c_str());
 }
 
@@ -1450,15 +1453,15 @@ void EditorWindow::cmd_fullscreen() {
 }
 
 void EditorWindow::cmd_about() {
-    fl_message_title("About ede-glimmer");
-    ask_message("ede-glimmer %s\n\n"
+    fl_message_title("About ede-ide");
+    ask_message("ede-ide %s\n\n"
                "Code editor for the Equinox Desktop Environment,\n"
                "inspired by Glimmer by Chris Phelps.\n\n"
                "FLTK %d.%d.%d%s\n\n"
                "This program is free software; you can redistribute it\n"
                "and/or modify it under the terms of the GNU General\n"
                "Public License, version 2 or later.",
-               EDE_GLIMMER_VERSION, FL_MAJOR_VERSION, FL_MINOR_VERSION, FL_PATCH_VERSION,
+               EDE_IDE_SERIES, FL_MAJOR_VERSION, FL_MINOR_VERSION, FL_PATCH_VERSION,
                HAVE_EDELIB ? ", edelib" : "");
 }
 

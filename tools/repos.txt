@@ -15,6 +15,7 @@ ede-desktop
 ede-desktop-conf
 ede-dialog
 ede-help
+ede-ide
 ede-input-conf
 ede-image-view
 ede-keyboard-conf

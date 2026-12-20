@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // User scripts of the Scripts menu.
 //
 // Glimmer ran Python scripts inside the editor. Here a script is any
@@ -30,7 +33,7 @@ struct ScriptInfo {
 // replace those with the same file name), sorted by title.
 std::vector<ScriptInfo> list_scripts();
 ScriptInfo script_info(const std::string &path);
-// ~/.local/share/ede-glimmer/scripts
+// ~/.local/share/ede-ide/scripts
 std::string user_scripts_dir();
 // "env GLIMMER_FILE=... ..." to put before the command.
 std::string script_environment(Document &doc, int line, int column, bool selection);

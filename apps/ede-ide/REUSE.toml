@@ -1,0 +1,29 @@
+version = 1
+
+[[annotations]]
+path = [
+  ".github/workflows/ci.yml",
+  ".gitignore",
+  "CLAUDE.md",
+  "CMakeLists.txt",
+  "README.md",
+  "cmake/**",
+  "src/CMakeLists.txt",
+  "tests/CMakeLists.txt",
+  "data/CMakeLists.txt",
+  "data/ede-ide.1",
+  "data/ede-ide.desktop",
+  "data/icons/**",
+  "data/scripts/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Jose Reina Leon"
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Glimmer's language definitions (Glimmer 1.2.1, by Chris Phelps and its contributors), updated,
+# plus the new ones written for ede-ide (CMake, Markdown, JSON, Diff, INI, CSS, YAML, Go, Rust, Lua).
+[[annotations]]
+path = "data/languages/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["1999-2002 Chris Phelps and the Glimmer contributors", "2026 Jose Reina Leon"]
+SPDX-License-Identifier = "GPL-2.0-or-later"

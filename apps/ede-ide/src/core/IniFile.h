@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // Small INI file reader and writer ("[group]" and "key=value" lines).
 //
 // Keeps the order of groups and keys. Comment lines (# or ;) are kept when

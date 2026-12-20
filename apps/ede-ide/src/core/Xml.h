@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // Minimal XML reader, enough for Glimmer .lang files.
 //
 // Supports elements, attributes, text, CDATA, comments, processing

@@ -1,8 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
-project(ede-glimmer VERSION 0.1.0 LANGUAGES CXX)
+project(ede-ide VERSION 2.99.0 LANGUAGES CXX)
 
-# Code editor for EDE, inspired by Glimmer.
-# FLTK 1.4 is required; edelib is optional (EDE integration).
+# Code editor for EDE, inspired by Glimmer (formerly ede-glimmer).
+# It builds in two ways, like ede-calc:
+#  - with EDE's rules (ede-core installed, or inside the EDE tree): EDE's FLTK, edelib for the
+#    preferred terminal, and the third digit of the version from git;
+#  - on its own, against any FLTK 1.4 (fltk-config): plain CMake, no edelib, third digit 0.
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,20 +19,33 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
   message(FATAL_ERROR "In-tree builds are not allowed; use cmake -S . -B <dir>")
 endif()
 
+if(NOT COMMAND ede_program)
+  find_package(ede-core QUIET)
+endif()
+
 include(GNUInstallDirs)
 include(cmake/Dependencies.cmake)
 
-option(EDE_GLIMMER_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
-if(EDE_GLIMMER_SANITIZE)
+option(EDE_IDE_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
+if(EDE_IDE_SANITIZE)
   add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
   add_link_options(-fsanitize=address,undefined)
 endif()
 
+# What "ede-ide --version" prints (x.y.z) and what the About box shows (x.y).
+if(EDE_VERSION)
+  set(EDE_IDE_PROGRAM_VERSION "${EDE_VERSION}")
+  set(EDE_IDE_SERIES "${EDE_SERIES}")
+else()
+  set(EDE_IDE_PROGRAM_VERSION "${PROJECT_VERSION}")
+  set(EDE_IDE_SERIES "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}")
+endif()
+
 # Data paths compiled into the program (see src/core/Paths.cpp).
-set(EDE_GLIMMER_DATA_DIR "${CMAKE_INSTALL_FULL_DATADIR}/ede-glimmer")
-set(EDE_GLIMMER_SOURCE_DATA_DIR "${CMAKE_SOURCE_DIR}/data")
-set(EDE_GLIMMER_BUILD_DIR "${CMAKE_BINARY_DIR}")
-configure_file(src/config.h.in "${CMAKE_BINARY_DIR}/config.h" @ONLY)
+set(EDE_IDE_DATA_DIR "${CMAKE_INSTALL_FULL_DATADIR}/ede-ide")
+set(EDE_IDE_SOURCE_DATA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/data")
+set(EDE_IDE_BUILD_DIR "${CMAKE_CURRENT_BINARY_DIR}")
+configure_file(src/config.h.in "${CMAKE_CURRENT_BINARY_DIR}/ede-ide-config.h" @ONLY)
 
 add_subdirectory(src)
 add_subdirectory(data)
@@ -39,9 +55,9 @@ if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()
 
-if(EDE_GLIMMER_FLTK_WAYLAND)
+if(EDE_IDE_FLTK_WAYLAND)
   set(_wayland "yes")
 else()
   set(_wayland "no")
 endif()
-message(STATUS "ede-glimmer ${PROJECT_VERSION}: FLTK ${FLTK_VERSION}, edelib: ${EDE_GLIMMER_EDELIB_STATUS}, regex: ${EDE_GLIMMER_REGEX_STATUS}, Wayland: ${_wayland}")
+message(STATUS "ede-ide ${EDE_IDE_PROGRAM_VERSION}: FLTK ${FLTK_VERSION}, edelib: ${EDE_IDE_EDELIB_STATUS}, regex: ${EDE_IDE_REGEX_STATUS}, Wayland: ${_wayland}")

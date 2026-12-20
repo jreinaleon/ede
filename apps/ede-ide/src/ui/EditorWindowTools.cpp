@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // EditorWindow: Insert, Build and Scripts menus, external commands.
 
 #include "App.h"
@@ -31,7 +34,7 @@ namespace {
 
 // Temporary file holding text for a command's standard input.
 std::string write_temp(const std::string &text) {
-    char name[] = "/tmp/ede-glimmer-XXXXXX";
+    char name[] = "/tmp/ede-ide-XXXXXX";
     int fd = ::mkstemp(name);
     if (fd < 0)
         return {};

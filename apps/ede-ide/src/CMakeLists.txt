@@ -14,7 +14,7 @@ add_library(glimmer_core STATIC
   core/Xml.cpp
 )
 target_include_directories(glimmer_core PUBLIC
-  "${CMAKE_CURRENT_SOURCE_DIR}/core" "${CMAKE_BINARY_DIR}")
+  "${CMAKE_CURRENT_SOURCE_DIR}/core" "${PROJECT_BINARY_DIR}")
 target_link_libraries(glimmer_core PUBLIC glimmer_fltk)
 if(HAVE_PCRE2)
   target_link_libraries(glimmer_core PUBLIC glimmer_pcre2)
@@ -46,8 +46,8 @@ if(HAVE_EDELIB)
 endif()
 target_compile_options(glimmer_ui PRIVATE -Wall -Wextra)
 
-add_executable(ede-glimmer main.cpp)
-target_link_libraries(ede-glimmer PRIVATE glimmer_ui)
-target_compile_options(ede-glimmer PRIVATE -Wall -Wextra)
+add_executable(ede-ide main.cpp)
+target_link_libraries(ede-ide PRIVATE glimmer_ui)
+target_compile_options(ede-ide PRIVATE -Wall -Wextra)
 
-install(TARGETS ede-glimmer RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS ede-ide RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

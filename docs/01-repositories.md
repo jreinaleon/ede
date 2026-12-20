@@ -30,6 +30,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-desktop-conf` | wallpaper and desktop icons |
 | `ede-dialog` | dialogs for scripts |
 | `ede-help` | opens the help in the browser |
+| `ede-ide` | code editor with build commands, inspired by Glimmer (formerly `ede-glimmer`; FLTK, edelib optional) |
 | `ede-image-view` | image viewer |
 | `ede-input-conf` | mouse, touchpad and cursor of the EDE compositor (new in 8.1.7) |
 | `ede-keyboard-conf` | keyboard layout (compositor settings, or the labwc environment) |

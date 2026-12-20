@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // Incremental syntax highlighter for Fl_Text_Buffer.
 //
 // The style buffer holds one byte per text byte: 'A' + style index.

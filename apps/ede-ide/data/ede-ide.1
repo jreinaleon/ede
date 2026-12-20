@@ -1,11 +1,11 @@
-.TH EDE-GLIMMER 1 "December 2026" "ede-glimmer 0.1.0" "EDE"
+.TH EDE-IDE 1 "" "" "EDE"
 .SH NAME
-ede-glimmer \- code editor for EDE, inspired by Glimmer
+ede-ide \- code editor for EDE, inspired by Glimmer
 .SH SYNOPSIS
-.B ede-glimmer
+.B ede-ide
 [\fIOPTION\fR...] [\fIFILE\fR[:\fILINE\fR[:\fICOLUMN\fR]] | +\fILINE\fR \fIFILE\fR]...
 .SH DESCRIPTION
-.B ede-glimmer
+.B ede-ide
 is a programmer's editor for the Equinox Desktop Environment written with
 FLTK. It follows Glimmer, the GNOME code editor by Chris Phelps: tabs,
 syntax highlighting from Glimmer's language files, search and replace with
@@ -36,24 +36,23 @@ Show the version and exit.
 Show a short help and exit.
 .PP
 The usual FLTK options, such as
-.BR \-display ,
 .B \-geometry
 and
 .BR \-scheme ,
 are accepted too.
 .SH FILES
 .TP
-.I ~/.config/ede/ede-glimmer.conf
+.I ~/.config/ede/ede-ide.conf
 Preferences and the build commands changed by the user.
 .TP
-.I ~/.config/ede/ede-glimmer/
+.I ~/.config/ede/ede-ide/
 Recent files, the last session and saved sessions.
 .TP
-.I ~/.local/share/ede-glimmer/languages/
+.I ~/.local/share/ede-ide/languages/
 Language definitions (.lang) of the user; they replace the installed ones
 with the same name.
 .TP
-.I ~/.local/share/ede-glimmer/scripts/
+.I ~/.local/share/ede-ide/scripts/
 Scripts of the Scripts menu. A script reads the selection (or the whole
 document) on standard input; a line "# glimmer-output: replace|insert|new|message|none"
 near the top says what to do with its output.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 #include "Dialogs.h"
 
 #include "App.h"
@@ -107,9 +110,6 @@ bool show_preferences_dialog() {
     tabpos->value(s.tab_position == TabPosition::Bottom ? 1 : 0);
     auto *fullpath = check(lx, top + 130, "Show the full path in the title bar", s.full_path_in_title);
     auto *restore = check(lx, top + 156, "Reopen the files of the last session", s.restore_session);
-    auto *gtk = check(lx, top + 182, "Use GTK file and print dialogs (X11 only)", s.use_gtk_dialogs);
-    gtk->tooltip("GTK dialogs cannot be used on Wayland and some window managers\n"
-                 "show them behind the editor; FLTK's own dialogs always work.");
     g1->end();
 
     // Editor
@@ -183,7 +183,6 @@ bool show_preferences_dialog() {
     s.name = name->value();
     s.email = email->value();
     s.terminal = term->value();
-    s.use_gtk_dialogs = gtk->value();
     s.tab_position = tabpos->value() == 1 ? TabPosition::Bottom : TabPosition::Top;
     s.full_path_in_title = fullpath->value();
     s.restore_session = restore->value();
