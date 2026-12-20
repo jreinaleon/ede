@@ -41,7 +41,9 @@
 #include <edelib/Resource.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/ForeignCallback.h>
-#include <edelib/MenuItem.h>
+#include <FL/Fl_Menu_Button.H>
+#include <FL/Fl_Multi_Label.H>
+#include <FL/Fl_Shared_Image.H>
 #include <edelib/Nls.h>
 #include <edelib/StrUtil.h>
 #include <edelib/Directory.h>
@@ -59,8 +61,6 @@
 #include "Utils.h"
 #include "IconDialog.h"
 
-EDELIB_NS_USING(MenuButton)
-EDELIB_NS_USING(MenuItem)
 using std::string;
 EDELIB_NS_USING(DesktopFile)
 EDELIB_NS_USING(IconLoader)
@@ -117,7 +117,22 @@ struct SelectionOverlay {
 	SelectionOverlay() : x(0), y(0), w(0), h(0), show(false) { }
 };
 
-static MenuItem desktop_menu[] = {
+/* label storage for the desktop menu (the menu keeps a pointer to it) */
+static Fl_Multi_Label desktop_menu_ml[5];
+
+/* FLTK 1.4 menu items have no image: image on the left, text on the right */
+static void set_menu_icon(Fl_Menu_Item *item, Fl_Multi_Label *ml, const Fl_Image *img) {
+	if(!img) return;
+	if(item->labeltype_ != FL_MULTI_LABEL) {
+		ml->labelb = item->text;
+		ml->typeb = FL_NORMAL_LABEL;
+		item->multi_label(ml);
+	}
+	ml->typea = FL_IMAGE_LABEL;
+	ml->labela = (const char*)img;
+}
+
+static Fl_Menu_Item desktop_menu[] = {
 	{_("Create &launcher..."), 0, launcher_create_cb},
 	{_("Create &folder..."), 0, folder_create_cb, 0, FL_MENU_DIVIDER},
 	{_("A&rrange icons"), 0, arrange_icons_cb, 0, FL_MENU_DIVIDER},
@@ -199,10 +214,10 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 	 * it must not be drawn (FLTK 1.4 draws a zero-height box and its arrow, the
 	 * grey strip seen at the top left of the screen).
 	 */
-	dmenu = new MenuButton(0, 0, 500, 0);
+	dmenu = new Fl_Menu_Button(0, 0, 500, 0);
 	dmenu->box(FL_NO_BOX);
 	dmenu->menu(desktop_menu);
-	desktop_menu[1].image((Fl_Image*)IconLoader::get("folder", ICON_SIZE_TINY));
+	set_menu_icon(&desktop_menu[1], &desktop_menu_ml[1], IconLoader::get("folder", ICON_SIZE_TINY));
 	desktop_menu[0].user_data(this);
 	desktop_menu[1].user_data(this);
 	desktop_menu[2].user_data(this);
@@ -1100,7 +1115,7 @@ int Desktop::handle(int event) {
 					 * With the button, FLTK attaches the menu to the desktop surface; without it,
 					 * to the window focused last, which is a dialog if one is open.
 					 */
-					const edelib::MenuItem* item = dmenu->menu()->popup(Fl::event_x(), Fl::event_y(), 0, 0, dmenu);
+					const Fl_Menu_Item* item = dmenu->menu()->popup(Fl::event_x(), Fl::event_y(), 0, 0, dmenu);
 					dmenu->picked(item);
 				}
 

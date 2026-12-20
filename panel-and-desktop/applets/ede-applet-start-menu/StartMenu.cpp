@@ -25,7 +25,7 @@
 #include <time.h>
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
-#include <edelib/MenuBase.h>
+#include <FL/Fl_Menu_Button.H>
 #include <edelib/Debug.h>
 #include <edelib/Nls.h>
 #include <edelib/Debug.h>
@@ -52,11 +52,10 @@
 # define MENU_UPDATE_DIFF 5
 #endif
 
-EDELIB_NS_USING(MenuBase)
 EDELIB_NS_USING(str_ends)
 
 /* some of this code was ripped from Fl_Menu_Button.cxx */
-class StartMenu : public MenuBase {
+class StartMenu : public Fl_Menu_Button {
 private:
 	XdgMenuContent *mcontent, *mcontent_pending;
 
@@ -99,7 +98,7 @@ static void folder_changed_cb(const char *dir, const char *w, int flags, void *d
 }
 #endif
 
-StartMenu::StartMenu() : MenuBase(0, 0, 80, 25, "EDE"), mcontent(NULL), mcontent_pending(NULL), last_reload(0), menu_opened(false) {
+StartMenu::StartMenu() : Fl_Menu_Button(0, 0, 80, 25, "EDE"), mcontent(NULL), mcontent_pending(NULL), last_reload(0), menu_opened(false) {
 	down_box(FL_NO_BOX);
 	labelfont(FL_HELVETICA_BOLD);
 	labelsize(14);
@@ -144,7 +143,7 @@ void StartMenu::setup_menu(XdgMenuContent *m) {
 		return;
 	}
 
-	MenuItem *item = xdg_menu_to_fltk_menu(m);
+	Fl_Menu_Item *item = xdg_menu_to_fltk_menu(m);
 
 	/* skip the first item, since it often contains only one submenu */
 	if(item && item->submenu()) {
@@ -184,7 +183,7 @@ void StartMenu::draw(void) {
 void StartMenu::popup(void) {
 	menu_opened = true;
 
-	const MenuItem *m;
+	const Fl_Menu_Item *m;
 
 	pressed_menu_button = this;
 	redraw();

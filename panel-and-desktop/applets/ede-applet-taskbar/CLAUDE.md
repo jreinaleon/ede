@@ -39,6 +39,8 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - ⬜ Right-click menu.
 - ⬜ Window of another workspace: does it switch workspace?
 
+- ⬜ (2026-12-19, branch `claude/menu-fltk14-migration`) The window menu (Restore, Minimize, Maximize, Close) with its icon on Close.
+
 ## Rules
 
 - Code comments and commit messages in English.

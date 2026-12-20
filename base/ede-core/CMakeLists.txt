@@ -118,10 +118,9 @@ set(EDELIB_SOURCES
 set(EDELIB_GUI_SOURCES
   src/DirWatch.cpp src/Ede.cpp src/ExpandableGroup.cpp
   src/FontCache.cpp src/FontChooser.cpp src/ForeignCallback.cpp src/IconChooser.cpp
-  src/IconLoader.cpp src/MenuBar.cpp src/MenuBase.cpp src/MenuButton.cpp
-  src/MenuItem.cpp src/Menu_add.cpp src/Menu_global.cpp src/MenuTooltip.cpp
+  src/IconLoader.cpp
   src/MessageBox.cpp src/SingleInstance.cpp
-  src/Window.cpp src/WindowUtils.cpp)
+  src/Window.cpp)
 
 set(EDELIB_DBUS_SOURCES
   src/EdbusConnection.cpp src/EdbusData.cpp src/EdbusDict.cpp src/EdbusError.cpp

@@ -31,7 +31,8 @@
 
 #include <edelib/Debug.h>
 #include <edelib/Nls.h>
-#include <edelib/MenuItem.h>
+#include <FL/Fl_Menu_Item.H>
+#include <FL/Fl_Multi_Label.H>
 #include <edelib/IconLoader.h>
 #include <edelib/DesktopFile.h>
 
@@ -45,7 +46,6 @@
 #include "Taskbar.h"
 #include "icons/window.xpm"
 
-EDELIB_NS_USING(MenuItem)
 EDELIB_NS_USING(IconLoader)
 EDELIB_NS_USING(ICON_SIZE_TINY)
 EDELIB_NS_USING(DesktopFile)
@@ -58,7 +58,22 @@ static void restore_cb(Fl_Widget*, void*);
 static void minimize_cb(Fl_Widget*, void*);
 static void maximize_cb(Fl_Widget*, void*);
 
-static MenuItem menu_[] = {
+/* label storage for the menu (the menu keeps a pointer to it) */
+static Fl_Multi_Label menu_ml_[4];
+
+/* FLTK 1.4 menu items have no image: image on the left, text on the right */
+static void set_menu_icon(Fl_Menu_Item *item, Fl_Multi_Label *ml, const Fl_Image *img) {
+	if(!img) return;
+	if(item->labeltype_ != FL_MULTI_LABEL) {
+		ml->labelb = item->text;
+		ml->typeb = FL_NORMAL_LABEL;
+		item->multi_label(ml);
+	}
+	ml->typea = FL_IMAGE_LABEL;
+	ml->labela = (const char*)img;
+}
+
+static Fl_Menu_Item menu_[] = {
 	{_("Restore"), 0, restore_cb, 0},
 	{_("Minimize"), 0, minimize_cb, 0},
 	{_("Maximize"), 0, maximize_cb, 0, FL_MENU_DIVIDER},
@@ -99,7 +114,7 @@ TaskButton::TaskButton(int X, int Y, int W, int H, const char *l) : Fl_Button(X,
 
 	if(IconLoader::inited()) {
 		Fl_Shared_Image *img = IconLoader::get("process-stop", ICON_SIZE_TINY);
-		menu_[3].image((Fl_Image*)img);
+		set_menu_icon(&menu_[3], &menu_ml_[3], img);
 	}
 
 	image(image_window);
@@ -181,7 +196,7 @@ void TaskButton::display_menu(void) {
 	menu_[2].user_data(this);
 	menu_[3].user_data(this);
 
-	const MenuItem *item = menu_->popup(Fl::event_x(), Fl::event_y(), 0, 0, 0);
+	const Fl_Menu_Item *item = menu_->popup(Fl::event_x(), Fl::event_y(), 0, 0, 0);
 	if(item && item->callback())
 		item->do_callback(this);
 
