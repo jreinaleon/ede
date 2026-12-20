@@ -41,7 +41,7 @@ Written for EDE, not ported (own code, `SPDX-FileCopyrightText: 2026 Jose Reina 
 
 ## Build and menu (2026-12-20)
 
-`ede-games` is in `tools/repos.txt` right after `ede-fltk` (`ede-games: ede-fltk |` in `tools/modules.txt`), so `tools/build-all.sh`, `tools/build.sh ede-games` and `tools/make-deb.sh` build and install it. Before that the games were never built by the scripts and had no `.desktop` files, so they did not show in the start menu.
+`ede-games` is in `tools/repos.txt` right after `ede-fltk` (`ede-games: ede-fltk |` in `tools/modules.txt`), so `tools/build-all.sh`, `tools/build.sh ede-games` and `tools/make-deb.sh` build and install it. Before that the games were never built by the scripts and had no `.desktop` files, so they did not show in the start menu. Checked on ede-sid on 2026-12-20: `tools/build.sh --no-deps --tests ede-games` builds the eight games (4 tests pass), each answers `--version` and starts in the running EDE session, and the start-menu dump (`ede-menu-spec-test`) lists all eight under Games. `msgfmt` needs the `gettext` package (now in `tools/deps-build.txt`); without it the translations are skipped with a CMake warning.
 
 ## Pending
 
