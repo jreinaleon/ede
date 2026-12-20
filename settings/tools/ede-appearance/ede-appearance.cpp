@@ -24,6 +24,7 @@
 
 #include <filesystem>
 #include <string.h>
+#include <strings.h>
 #include <dirent.h>
 #include <unistd.h>
 #include <algorithm>
@@ -37,6 +38,7 @@
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Group.H>
+#include <FL/Fl_Scheme.H>
 #include <FL/Fl_Spinner.H>
 #include <FL/Fl_Color_Chooser.H>
 
@@ -50,6 +52,8 @@
 #include <edelib/MessageBox.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/CompositorSession.h>
+
+#include "Theme.h"
 
 #define SETTINGS_NAME     "ede-settings"
 #define DEFAULT_FONT_SIZE 12   /* edelib's default, see Window.cpp */
@@ -84,13 +88,40 @@ static ColorSetting colors[] = {
 
 #define NCOLORS (int)(sizeof(colors) / sizeof(colors[0]))
 
-static const char *schemes[] = { "none", "gtk+", "gleam", "plastic", "oxy" };
-#define NSCHEMES (int)(sizeof(schemes) / sizeof(schemes[0]))
+/* room above the groups for the theme choice */
+#define TOP 35
+
+/* the styles FLTK knows ("base" is the plain one, saved as "none" as it always was) */
+static std::vector<std::string> schemes;
+
+static void find_schemes(void) {
+	const char **n = Fl_Scheme::names();
+	for(int i = 0; n && n[i]; i++) schemes.push_back(n[i]);
+	if(schemes.empty()) schemes.push_back("base");
+}
+
+static int scheme_index(const char *name) {
+	if(strcasecmp(name, "none") == 0) name = "base";
+	for(size_t i = 0; i < schemes.size(); i++)
+		if(strcasecmp(schemes[i].c_str(), name) == 0) return (int)i;
+	return 0;
+}
+
+/* the name of the choice entry as FLTK would show it: no '/' or '&' with a meaning */
+static std::string menu_text(const std::string &s) {
+	std::string r;
+	for(char c : s) {
+		if(c == '/' || c == '&' || c == '\\') r += '\\';
+		r += c;
+	}
+	return r;
+}
 
 static AppWindow   *win;
-static Fl_Choice   *scheme_choice, *icon_choice;
+static Fl_Choice   *scheme_choice, *icon_choice, *theme_choice;
 static Fl_Spinner  *font_size;
 static std::vector<std::string> icon_themes;
+static std::vector<Theme> themes;
 static pugi::xml_document doc;
 static bool saved;
 
@@ -192,8 +223,9 @@ static void defaults_cb(Fl_Widget *, void *) {
 		colors[i].b = dfl[i][2];
 		show_color(colors[i]);
 	}
-	scheme_choice->value(0);
+	scheme_choice->value(scheme_index("base"));
 	font_size->value(DEFAULT_FONT_SIZE);
+	if(theme_choice) theme_choice->value(0);
 }
 
 /*
@@ -263,7 +295,8 @@ static bool save_settings(void) {
 		set_attr(e, "alpha", 0);
 	}
 
-	set_attr(setting("Fltk/Scheme", "string"), "value", schemes[scheme_choice->value()]);
+	const std::string &sch = schemes[scheme_choice->value()];
+	set_attr(setting("Fltk/Scheme", "string"), "value", sch == "base" ? "none" : sch.c_str());
 	set_attr(setting("Fltk/FontSize", "int"), "value", (int)font_size->value());
 
 	int ic = icon_choice->value();
@@ -291,6 +324,56 @@ static bool save_settings(void) {
 	return true;
 }
 
+/* the directories with themes: the user's first, so that it wins */
+static std::vector<std::string> theme_dirs(void) {
+	std::vector<std::string> v;
+	v.push_back(user_data_dir() + "/ede/themes");
+
+	std::list<std::string> dirs;
+	system_data_dirs(dirs);
+	for(const std::string &d : dirs) v.push_back(d + "/ede/themes");
+	return v;
+}
+
+/* the keys of a theme for each colour of the two tables above, in the same order */
+static const char *theme_color_keys[NCOLORS] = { "Colors/Background", "Colors/TextBackground", "Colors/Text" };
+static const char *theme_frame_keys[] = { "Frame/ActiveBackground", "Frame/ActiveText", "Frame/InactiveBackground", "Frame/InactiveText" };
+
+/*
+ * Choosing a theme only fills the controls (what the theme does not say is left as it is);
+ * nothing is saved until Apply or OK.
+ */
+static void theme_cb(Fl_Widget *, void *) {
+	int i = theme_choice->value() - 1;   /* entry 0 is the current settings */
+	if(i < 0 || i >= (int)themes.size()) return;
+	const Theme &t = themes[i];
+
+	if(!t.get("Theme/Scheme").empty())
+		scheme_choice->value(scheme_index(t.get("Theme/Scheme").c_str()));
+
+	const std::string &ic = t.get("Theme/IconTheme");
+	for(size_t k = 0; k < icon_themes.size() && !ic.empty(); k++)
+		if(icon_themes[k] == ic) icon_choice->value((int)k);
+
+	for(int k = 0; k < NCOLORS; k++) {
+		uchar r, g, b;
+		if(theme_parse_color(t.get(theme_color_keys[k]), r, g, b)) {
+			colors[k].r = r; colors[k].g = g; colors[k].b = b;
+			show_color(colors[k]);
+		}
+	}
+
+	if(title_height) {
+		for(int k = 0; k < NFRAME_COLORS; k++) {
+			uchar r, g, b;
+			if(theme_parse_color(t.get(theme_frame_keys[k]), r, g, b)) {
+				frame_colors[k].r = r; frame_colors[k].g = g; frame_colors[k].b = b;
+				show_frame_color(frame_colors[k]);
+			}
+		}
+	}
+}
+
 static void apply_cb(Fl_Widget *, void *) {
 	saved = save_settings();
 }
@@ -308,19 +391,28 @@ int main(int argc, char **argv) {
 
 	load_settings();
 	find_icon_themes();
+	find_schemes();
+	themes = theme_find(theme_dirs());
 
 	bool frames = compositor_session();
 	int extra = frames ? 135 : 0;
 	if(frames) load_frame_colors();
 
-	win = new AppWindow(360, 300 + extra, _("Appearance"));
+	win = new AppWindow(360, 300 + TOP + extra, _("Appearance"));
 	win->begin();
-		Fl_Group *cg = new Fl_Group(10, 25, 340, 120, _("Colors"));
+		theme_choice = new Fl_Choice(120, 8, 220, 25, _("Theme:"));
+		theme_choice->add(menu_text(_("(current settings)")).c_str());
+		for(const Theme &t : themes) theme_choice->add(menu_text(t.name).c_str());
+		theme_choice->value(0);
+		theme_choice->callback(theme_cb);
+		if(themes.empty()) theme_choice->deactivate();
+
+		Fl_Group *cg = new Fl_Group(10, 25 + TOP, 340, 120, _("Colors"));
 		cg->box(FL_ENGRAVED_BOX);
 		cg->align(FL_ALIGN_TOP_LEFT);
 		cg->begin();
 			for(int i = 0; i < NCOLORS; i++) {
-				int y = 35 + i * 35;
+				int y = 35 + TOP + i * 35;
 				Fl_Box *l = new Fl_Box(20, y, 180, 25, _(colors[i].label));
 				l->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
 
@@ -331,24 +423,22 @@ int main(int argc, char **argv) {
 			}
 		cg->end();
 
-		Fl_Group *wg = new Fl_Group(10, 170, 340, 85, _("Widgets and icons"));
+		Fl_Group *wg = new Fl_Group(10, 170 + TOP, 340, 85, _("Widgets and icons"));
 		wg->box(FL_ENGRAVED_BOX);
 		wg->align(FL_ALIGN_TOP_LEFT);
 		wg->begin();
-			scheme_choice = new Fl_Choice(120, 180, 110, 25, _("Style:"));
+			scheme_choice = new Fl_Choice(120, 180 + TOP, 110, 25, _("Style:"));
 			const char *cur_scheme = string_setting("Fltk/Scheme", "none");
-			for(int i = 0; i < NSCHEMES; i++) {
-				scheme_choice->add(schemes[i]);
-				if(strcmp(cur_scheme, schemes[i]) == 0) scheme_choice->value(i);
-			}
-			if(scheme_choice->value() < 0) scheme_choice->value(0);
+			for(size_t i = 0; i < schemes.size(); i++)
+				scheme_choice->add(menu_text(schemes[i]).c_str());
+			scheme_choice->value(scheme_index(cur_scheme));
 
-			font_size = new Fl_Spinner(290, 180, 50, 25, _("Font size:"));
+			font_size = new Fl_Spinner(290, 180 + TOP, 50, 25, _("Font size:"));
 			font_size->range(8, 24);
 			int fs = find_setting("Fltk/FontSize").attribute("value").as_int(DEFAULT_FONT_SIZE);
 			font_size->value(fs);
 
-			icon_choice = new Fl_Choice(120, 215, 220, 25, _("Icon theme:"));
+			icon_choice = new Fl_Choice(120, 215 + TOP, 220, 25, _("Icon theme:"));
 			const char *cur_icons = string_setting("Net/IconThemeName", IconTheme::default_theme_name());
 			for(size_t i = 0; i < icon_themes.size(); i++) {
 				icon_choice->add(icon_themes[i].c_str());
@@ -359,33 +449,33 @@ int main(int argc, char **argv) {
 		wg->end();
 
 		if(frames) {
-			Fl_Group *fg = new Fl_Group(10, 280, 340, 115, _("Window frames"));
+			Fl_Group *fg = new Fl_Group(10, 280 + TOP, 340, 115, _("Window frames"));
 			fg->box(FL_ENGRAVED_BOX);
 			fg->align(FL_ALIGN_TOP_LEFT);
 			fg->begin();
 				for(int i = 0; i < NFRAME_COLORS; i++) {
 					int col = i % 2, row = i / 2;
-					Fl_Box *l = new Fl_Box(20 + col * 165, 290 + row * 30, 95, 25, _(frame_colors[i].label));
+					Fl_Box *l = new Fl_Box(20 + col * 165, 290 + TOP + row * 30, 95, 25, _(frame_colors[i].label));
 					l->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
 					l->labelsize(11);
-					frame_colors[i].button = new Fl_Button(120 + col * 165, 290 + row * 30, 55, 25);
+					frame_colors[i].button = new Fl_Button(120 + col * 165, 290 + TOP + row * 30, 55, 25);
 					frame_colors[i].button->tooltip(_("Click to choose the color"));
 					frame_colors[i].button->callback(frame_color_cb, &frame_colors[i]);
 					show_frame_color(frame_colors[i]);
 				}
-				title_height = new Fl_Spinner(260, 355, 60, 25, _("Title bar height (pixels):"));
+				title_height = new Fl_Spinner(260, 355 + TOP, 60, 25, _("Title bar height (pixels):"));
 				title_height->range(16, 64);
 				title_height->value(atoi(compositor_setting("decoration.title_height", "24").c_str()));
 			fg->end();
 		}
 
-		Fl_Button *dfl = new Fl_Button(10, 265 + extra, 80, 25, _("&Defaults"));
+		Fl_Button *dfl = new Fl_Button(10, 265 + TOP + extra, 80, 25, _("&Defaults"));
 		dfl->callback(defaults_cb);
-		Fl_Button *ok = new Fl_Button(105, 265 + extra, 75, 25, _("&OK"));
+		Fl_Button *ok = new Fl_Button(105, 265 + TOP + extra, 75, 25, _("&OK"));
 		ok->callback(ok_cb);
-		Fl_Button *ap = new Fl_Button(185, 265 + extra, 80, 25, _("&Apply"));
+		Fl_Button *ap = new Fl_Button(185, 265 + TOP + extra, 80, 25, _("&Apply"));
 		ap->callback(apply_cb);
-		Fl_Button *cancel = new Fl_Button(270, 265 + extra, 80, 25, _("&Cancel"));
+		Fl_Button *cancel = new Fl_Button(270, 265 + TOP + extra, 80, 25, _("&Cancel"));
 		cancel->callback(cancel_cb);
 	win->end();
 	win->callback(cancel_cb);
