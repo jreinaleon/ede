@@ -175,8 +175,9 @@ start_window w3 --title "Fixed" --size 300x200 --fixed
 grep -q "toplevel placed at 490,260 " "$dir/log" || fail "a fixed-size window is not in the middle of the free area"
 sleep 0.3
 n=$(wc -l < "$dir/w3.log")
-# frame 486..794 x 236..464: where the maximize button would be (794-4-16-20 = 754..770)
-send "move 762 248\nclick"
+# frame 486..794 x 236..464: a double click on the title bar does not maximize it, and
+# dragging the right border (790..794) does not resize it
+send "move 600 248\ndclick"
 send "move 792 350\npress\nmove 900 350\nrelease"
 sleep 0.3
 [ "$(wc -l < "$dir/w3.log")" -eq "$n" ] || fail "a fixed-size window was configured by the mouse"
