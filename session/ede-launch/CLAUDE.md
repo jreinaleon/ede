@@ -25,6 +25,16 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 - The child inherits stdin/stdout/stderr; no limit on the arguments; an empty command = "not found".
 - Default preferred applications: x-terminal-emulator and x-www-browser.
+- Browser (`--launch browser` and URLs): the preferred one if it is installed, otherwise the first installed of
+  `known_browsers` (native Wayland browsers only). With none, an information box says that no web browser is
+  installed. A preference that hands the URL back to `$BROWSER` (xdg-open, sensible-browser, ede-browser) is ignored,
+  since it would start ede-launch again forever.
+- `ede-browser` (installed in `bin`) runs `ede-launch --launch browser "$@"`; `startede-compositor` sets
+  `BROWSER=ede-browser`, so sensible-browser and xdg-open (debian-reference, help links) come here. Before, with no
+  DISPLAY, sensible-browser fell back to `www-browser` (w3m), which printed the page to the panel's log and exited 0:
+  nothing on the screen.
+- Translations: `locale/<lang>.po`, compiled with `ede_translations()` (ede-core) into
+  `share/locale/<lang>/LC_MESSAGES/ede-launch.mo`. Spanish is complete.
 
 ## Pending
 
@@ -34,6 +44,8 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Tests in the VM
 
 - ⬜ Run Program…
+- ✅ Without a browser (2026-12-20, ede-sid): "Debian Reference" from the start menu and `ede-launch --launch browser URL`
+  show the Spanish "no web browser is installed" box in es_ES.
 
 ## Rules
 

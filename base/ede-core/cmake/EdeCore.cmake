@@ -139,6 +139,34 @@ function(ede_translation_strings)
   add_dependencies(potfile ${_tgt})
 endfunction()
 
+# ede_translations(DOMAIN <name> DIR <dir>): every <dir>/<lang>.po is compiled with msgfmt and
+# installed as share/locale/<lang>/LC_MESSAGES/<name>.mo, where EDE_APPLICATION(<name>) looks.
+# Without .po files nothing is built; without msgfmt the program stays in English (warning).
+function(ede_translations)
+  cmake_parse_arguments(T "" "DOMAIN;DIR" "" ${ARGN})
+  file(GLOB _po_files CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${T_DIR}/*.po)
+  if(NOT _po_files)
+    return()
+  endif()
+  find_program(EDE_MSGFMT msgfmt)
+  if(NOT EDE_MSGFMT)
+    message(WARNING "msgfmt not found: the translations of ${T_DOMAIN} are not built")
+    return()
+  endif()
+  set(_mo_files "")
+  foreach(_po IN LISTS _po_files)
+    get_filename_component(_lang ${_po} NAME_WE)
+    set(_mo ${CMAKE_CURRENT_BINARY_DIR}/locale/${_lang}/${T_DOMAIN}.mo)
+    add_custom_command(OUTPUT ${_mo}
+      COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/locale/${_lang}
+      COMMAND ${EDE_MSGFMT} --check -o ${_mo} ${_po}
+      DEPENDS ${_po} VERBATIM)
+    list(APPEND _mo_files ${_mo})
+    install(FILES ${_mo} DESTINATION ${EDE_DATA_DIR}/locale/${_lang}/LC_MESSAGES)
+  endforeach()
+  add_custom_target(${T_DOMAIN}-translations ALL DEPENDS ${_mo_files})
+endfunction()
+
 # ---------------------------------------------------------------- manuals
 # ede_manual(<file.txt>... [TOC] [IMAGES <files>...]): HTML with the system asciidoc, if installed
 function(ede_manual)

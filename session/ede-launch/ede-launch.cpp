@@ -90,16 +90,46 @@ static const char *known_terminals[] = {
 	0
 };
 
+/*
+ * Graphical web browsers tried when the preferred one is not installed. Only native
+ * Wayland clients: there is no XWayland, so X11-only browsers (dillo) would not start.
+ */
+static const char *known_browsers[] = {
+	"firefox",
+	"firefox-esr",
+	"chromium",
+	"google-chrome",
+	"epiphany-browser",
+	"epiphany",
+	"falkon",
+	"konqueror",
+	"qutebrowser",
+	"midori",
+	0
+};
+
+/*
+ * Commands that hand a URL back to $BROWSER, which the EDE session points at ede-browser
+ * (this program): using one of them as the browser would start ede-launch again forever.
+ */
+static const char *browser_delegates[] = {
+	"xdg-open",
+	"sensible-browser",
+	"ede-browser",
+	0
+};
+
 EDELIB_NS_USING_AS(Window, LaunchWindow)
 using std::string;
 using std::list;
-EDELIB_NS_USING_LIST(10, (Resource,
+EDELIB_NS_USING_LIST(11, (Resource,
 						  DesktopFile,
 						  RES_USER_ONLY,
 						  DESK_FILE_TYPE_APPLICATION,
 						  run_sync,
 						  run_async,
 						  alert,
+						  message,
 						  file_path,
 						  window_center_on_screen,
 						  system_data_dirs))
@@ -227,6 +257,61 @@ static bool find_terminal(std::string &ret) {
 	}
 
 	return false;
+}
+
+/* true if the first word of 'cmd' is an executable in $PATH (or an executable path) */
+static bool program_installed(const char *cmd) {
+	std::string_view v(cmd);
+	v = v.substr(0, v.find(' '));
+	if(v.empty()) return false;
+
+	std::string prog(v);
+	if(prog.find('/') != std::string::npos)
+		return access(prog.c_str(), X_OK) == 0;
+
+	return !file_path(prog.c_str(), false).empty();
+}
+
+static bool browser_delegates_back(const char *cmd) {
+	std::string_view v(cmd);
+	v = v.substr(0, v.find(' '));
+	if(auto slash = v.rfind('/'); slash != std::string_view::npos)
+		v = v.substr(slash + 1);
+
+	for(int i = 0; browser_delegates[i]; i++) {
+		if(v == browser_delegates[i])
+			return true;
+	}
+
+	return false;
+}
+
+/*
+ * The preferred browser if it is installed, otherwise the first known one that is.
+ * The default preference (x-www-browser) is missing on systems with no graphical browser.
+ */
+static bool find_browser(std::string &ret) {
+	const char *pref = resource_get(KEY_PREFERRED, "browser");
+	if(pref && !browser_delegates_back(pref) && program_installed(pref)) {
+		ret = pref;
+		return true;
+	}
+
+	for(int i = 0; known_browsers[i]; i++) {
+		if(program_installed(known_browsers[i])) {
+			ret = known_browsers[i];
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/* without a browser, say so: before, the request failed with nothing on the screen */
+static void no_browser_message(void) {
+	message(_("No web browser is installed.\n\n"
+			  "Install one (for example Firefox) to open web pages and help documents, "
+			  "and choose it in Preferred Applications if you have more than one."));
 }
 
 static void start_crasher(const char* cmd, int sig, int pid) {
@@ -622,9 +707,17 @@ int main(int argc, char** argv) {
 
 	/* make arguments and exec program */
 	std::string     args;
+	std::string     browser;
 	const char *prog = NULL;
 
-	if(launch_type) {
+	if(launch_type && strcmp(launch_type, "browser") == 0) {
+		if(!find_browser(browser)) {
+			no_browser_message();
+			return 1;
+		}
+
+		join_args(ca, argc, argv, browser.c_str(), args);
+	} else if(launch_type) {
 		/* explicitly launch what user requested */
 		prog = resource_get(KEY_PREFERRED, launch_type);
 
@@ -653,11 +746,12 @@ int main(int argc, char** argv) {
 			/* use only one argumet */
 			argc = ca + 1;
 		} else if(re_match(REGEX_PATTERN_URL, argv[ca]) > 0) {
-			prog = resource_get(KEY_PREFERRED, "browser");
-			if(!prog) {
-				E_WARNING(E_STRLOC ": Unable to find browser\n");
+			if(!find_browser(browser)) {
+				no_browser_message();
 				return 1;
 			}
+
+			prog = browser.c_str();
 
 			/* use only one argumet */
 			argc = ca + 1;

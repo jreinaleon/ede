@@ -1,0 +1,6 @@
+#!/bin/sh
+# Open URLs and files with the preferred web browser of EDE. The EDE session sets
+# BROWSER to this command, so sensible-browser and xdg-open (and programs that use
+# them, such as debian-reference) go through ede-launch, which picks an installed
+# browser or tells the user that there is none.
+exec ede-launch --launch browser "$@"

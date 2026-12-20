@@ -7,10 +7,12 @@ path = [
   "CLAUDE.md",
   "CMakeLists.txt",
   "README.md",
+  "ede-browser",
   "ede-launch.conf",
   "ede-launch.desktop",
   "fl/ede-launch.fl",
   "icons/run.xpm",
+  "locale/es.po",
   "services/CMakeLists.txt",
   "services/org.equinoxproject.Launch.service.in",
 ]

@@ -17,7 +17,7 @@ The suite in Release **and** with ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 
 ## CMake package ede-core (`cmake/ede-coreConfig.cmake.in`, `cmake/EdeCore.cmake`)
 - `find_package(ede-core REQUIRED)` gives `ede::edelib`, `ede::edelib_gui`, `ede::edelib_dbus` (sdbus-c++ plus the FLTK glue), `ede::fltk`, `ede::fltk_bare` (from `fltk-config`, first in the ede-core prefix). In a development series (odd minor) a component asks for no minimum version; `cmake/ede-coreConfigVersion.cmake.in` has the rule, which from a release series on is: same major version and not older than what is asked.
 - `EDE_*_DIR` directories, default RPATH to the `lib` of ede-core, a minimal `config.h` (`PACKAGE_VERSION` and `EDE_SERIES` of the component that is built, `PREFIX`…).
-- Functions: `ede_program()`, `ede_translation_strings()`, `ede_manual()` (system asciidoc), `ede_wayland_protocol()`, `ede_require_layer_shell()`.
+- Functions: `ede_program()`, `ede_translation_strings()`, `ede_translations()` (compiles `<dir>/*.po` into `share/locale/<lang>/LC_MESSAGES/<domain>.mo`), `ede_manual()` (system asciidoc), `ede_wayland_protocol()`, `ede_require_layer_shell()`.
 
 ## Version
 - `project(edelib VERSION x.y.0)` in `CMakeLists.txt` is the only place where the series is written. The third digit is the number of commits since the tag `v<x.y>.0` (`cmake/EdeVersion.cmake`, function `ede_git_version()`); without git or tag it comes from `.ede-version` (tarballs) or is 0. Components get the same function through `EdeCore.cmake`, so their `config.h` carries their own version. CI needs `fetch-depth: 0`.
