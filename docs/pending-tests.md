@@ -50,7 +50,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **2.9 The .deb** [Jose]: on a clean sid VM, `tools/make-deb.sh --deps`, `sudo apt install ./ede_*.deb`, pick "EDE" in the display manager or run `startede-compositor` from a console: the session comes up.
 - [ ] **2.10 Real hardware** [Jose] (when there is one): touchpad (tap, natural scrolling, typing pause) and mouse speed.
 - [x] **2.11 Super opens the start menu with any focus** [VM] (new on 2026-12-21): with a window focused, press and release Super: the menu opens, arrows and Escape work, and the window gets the keyboard back. Super+L and Super+Tab do not open it.
-- [ ] **2.12 Hider, double click, time message** [VM] (new on 2026-12-21): the fold button is shaded under the pointer; a double click on a layout in the keyboard dialog applies it; the message of "synchronise" in `ede-timedate` fits the screen, stays above the window and keeps the focus when the window behind is clicked (fixed on 2026-12-21, point 31).
+- [x] **2.12 Hider, double click, time message** [VM] (new on 2026-12-21): the fold button is shaded under the pointer; a double click on a layout in the keyboard dialog applies it; the message of "synchronise" in `ede-timedate` fits the screen, stays above the window and keeps the focus when the window behind is clicked (fixed on 2026-12-21, point 31).
 
 **Branch `claude/test-report-fixes` (Jose, 2026-12-21):** 2.2, 2.3, 2.11, 3.3 and 5.2 to 5.4 pass; 2.12 not run yet.
 
@@ -77,17 +77,17 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [x] **4.4 Arrange and delete icons** [Jose].
 - [x] **4.5 Icon of the "Calculator" launcher** [Jose]: its own, not the generic one.
 
-- [ ] **4.6 Home and trash icons** [VM] (new on 2026-12-21): the home icon opens the file manager; drop a test folder on the trash and it shows papers; right click, "Empty trash" asks and empties it; "Delete" on an icon moves it to the trash; the two boxes of the "System icons" tab of the desktop options hide and show them.
-- [ ] **4.8 Delete key** [VM] (new on 2026-12-21): select one or several icons and press Delete: it asks once and moves them to the trash; "Home" and "Trash" stay.
-- [ ] **4.9 Icons never overlap** [VM] (new on 2026-12-21): hide "Home", drag another icon to its place and show it again; change the scale to 2 and back to 1.
-- [ ] **4.7 Home Folder in the start menu** [VM] (new on 2026-12-21): the entry opens the file manager in the home folder.
+- [x] **4.6 Home and trash icons** [VM] (new on 2026-12-21): the home icon opens the file manager; drop a test folder on the trash and it shows papers; right click, "Empty trash" asks and empties it; "Delete" on an icon moves it to the trash; the two boxes of the "System icons" tab of the desktop options hide and show them.
+- [x] **4.8 Delete key** [VM] (new on 2026-12-21): select one or several icons and press Delete: it asks once and moves them to the trash; "Home" and "Trash" stay.
+- [x] **4.9 Icons never overlap** [VM] (new on 2026-12-21): hide "Home", drag another icon to its place and show it again; change the scale to 2 and back to 1.
+- [x] **4.7 Home Folder in the start menu** [VM] (new on 2026-12-21): the entry opens the file manager in the home folder.
 
 ## 5. Settings tools
 
 - [ ] **5.16 Cursor size in "Mouse and touchpad"** [VM] (new on 2026-12-21): the "Cursor" tab has the same list of sizes.
 - [ ] **5.15 Cursor size list** [VM] (new on 2026-12-21): "Cursor size" in `ede-appearance` is a list (24, 30, 36, 48, 72, 96 with Adwaita); choosing one and "Apply" changes the pointer.
 
-- [ ] **5.14 Cursor size over windows** [VM] (new on 2026-12-21): choose a cursor size of 48 in `ede-appearance` and "Apply": the pointer is large over the desktop, the panel and EDE windows, also those already open.
+- [x] **5.14 Cursor size over windows** [VM] (new on 2026-12-21): choose a cursor size of 48 in `ede-appearance` and "Apply": the pointer is large over the desktop, the panel and EDE windows, also those already open.
 
 - [x] **5.1 ede-appearance, window frames** [Jose]: title bar colours and height change; open windows are redrawn at once.
 - [x] **5.2 ede-appearance, live** [Jose]: colours, style, font and icon theme apply without a restart.

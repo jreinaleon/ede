@@ -40,7 +40,8 @@ Fixes for 8–10 (2026-12-15): the font is saved by name (`label_fontname`), `fo
 ## `ede-applet-keyboard-layout` / `ede-keyboard-conf`
 
 13. ✅ Several instances when clicking the flag (point 1). Tested in the VM (2026-12-15).
-19. 🔧 **The flag and the keyboard layout were English (US) although the system is Spanish** (Jose, 2026-12-17; `localectl`: `X11 Layout: es`). Cause: the default of `keyboard.layout` in `ede-core/data/defaults.sql` was `us` and nothing read the system configuration. Fixed in 8.1.7 (merged): no default layout; `ede-compositor-apply` and the applet read the user's value or the system keyboard (`/etc/default/keyboard`). **To check on the real screen** (item 8 of the 8.1.7 list in `ede-compositor/CLAUDE.md`).
+19. ✅ **The flag and the keyboard layout were English (US) although the system is Spanish** (Jose, 2026-12-17; `localectl`: `X11 Layout: es`). Cause: the default of `keyboard.layout` in `ede-core/data/defaults.sql` was `us` and nothing read the system configuration. Fixed in 8.1.7 (merged): no default layout; `ede-compositor-apply` and the applet read the user's value or the system keyboard (`/etc/default/keyboard`).
+    - Passes on the real screen (Jose, 2026-12-21).
 
 ## `ede-session`
 
@@ -76,26 +77,34 @@ Fixes for 8–10 (2026-12-15): the font is saved by name (`label_fontname`), `fo
 
 Outside the numbered tests:
 
-27. ❌ **`ede-timedate`, synchronise: the message box is wider than the screen**, and it should keep the focus until it is closed. 🔍 `message()` of `ede-core` uses `fl_message()`, which does not wrap, and the text is a single line; the box has no parent window.
-    - Fix (2026-12-21, to test): `message()`, `alert()` and `ask()` of `ede-core` wrap long lines; the compositor keeps a dialog above its window.
-28. 💡 **Panel hider:** show that the pointer is over the fold/unfold button. 🔍 The applets use `AppletHover.h`; `Hider` does not.
-    - Fix (2026-12-21, to test): The Hider is shaded under the pointer.
-29. 💡 **Keyboard layout:** activate a layout by double-clicking it. 🔍 The list of `ede-keyboard-conf` has no double-click action; only OK applies.
-    - Fix (2026-12-21, to test): A double click on a layout applies it.
+27. ✅ **`ede-timedate`, synchronise: the message box is wider than the screen**, and it should keep the focus until it is closed. 🔍 `message()` of `ede-core` uses `fl_message()`, which does not wrap, and the text is a single line; the box has no parent window.
+    - Fix (2026-12-21): `message()`, `alert()` and `ask()` of `ede-core` wrap long lines; the compositor keeps a dialog above its window.
+    - Passes on the real screen (Jose, 2026-12-21).
+28. ✅ **Panel hider:** show that the pointer is over the fold/unfold button. 🔍 The applets use `AppletHover.h`; `Hider` does not.
+    - Fix (2026-12-21): The Hider is shaded under the pointer.
+    - Passes on the real screen (Jose, 2026-12-21).
+29. ✅ **Keyboard layout:** activate a layout by double-clicking it. 🔍 The list of `ede-keyboard-conf` has no double-click action; only OK applies.
+    - Fix (2026-12-21): A double click on a layout applies it.
+    - Passes on the real screen (Jose, 2026-12-21).
 30. ✅ Start menu opened with Super: the Up arrow does nothing (Down works). Cause: FLTK selects nothing with Up when no item is selected. (Passes on the real screen, Jose, 2026-12-21.)
     - Fix (2026-12-21): patch `0007` of `ede-fltk`.
-31. The window behind a modal message could still be selected. Cause: nothing told the compositor that the dialog was modal.
-    - Fix (2026-12-21, to test): `xdg-dialog-v1` in the compositor and patch `0008` of `ede-fltk`.
+31. ✅ The window behind a modal message could still be selected. Cause: nothing told the compositor that the dialog was modal.
+    - Fix (2026-12-21): `xdg-dialog-v1` in the compositor and patch `0008` of `ede-fltk`.
+    - Passes on the real screen (Jose, 2026-12-21).
 32. Jose sees the left edge of the first letter of the `ede-timedate` message slightly blurred, perhaps one pixel cut. Not reproduced in headless captures (zoomed, with Jose's settings).
     - 2026-12-21: also the "K" of "Keep". Enlarged pixel by pixel the glyphs are whole: the antialiasing spreads a vertical stem over two columns. No change.
-33. 💡 Desktop icons for the trash (with papers when it has content) and the home folder, with a setting to hide them; a way to the personal files from the start menu.
-    - Done (2026-12-21, to test): tests 4.6 and 4.7 of `pending-tests.md`.
+33. ✅ Desktop icons for the trash (with papers when it has content) and the home folder, with a setting to hide them; a way to the personal files from the start menu.
+    - Done (2026-12-21): tests 4.6 and 4.7 of `pending-tests.md`.
+    - Passes on the real screen (Jose, 2026-12-21).
 34. Arrow keys do nothing in the context menus of the desktop (seen headless by Claude). Not looked into.
-35. A large cursor shows over the desktop but not over FLTK windows (Jose, 2026-12-21). Cause: FLTK drew its own cursor at the size of the session start.
-    - Fix (2026-12-21, to test): patch `0009` of `ede-fltk` (cursor-shape). Headless: size 48 applies at once over a window already open.
-36. The Delete key did nothing on desktop icons (Jose, 2026-12-21).
-    - Done (2026-12-21, to test): moves the selected icons to the trash after asking.
+35. ✅ A large cursor shows over the desktop but not over FLTK windows (Jose, 2026-12-21). Cause: FLTK drew its own cursor at the size of the session start.
+    - Fix (2026-12-21): patch `0009` of `ede-fltk` (cursor-shape). Headless: size 48 applies at once over a window already open.
+    - Passes on the real screen (Jose, 2026-12-21).
+36. ✅ The Delete key did nothing on desktop icons (Jose, 2026-12-21).
+    - Done (2026-12-21): moves the selected icons to the trash after asking.
     - The keyboard never reached the desktop (F2 neither): the compositor gave it on click to top and overlay layers only. Fixed in `ede-compositor`.
-37. Desktop icons on top of each other after hiding and showing the system icons, and maybe after a scale change (Jose, 2026-12-21).
-    - Done (2026-12-21, to test): icons take the nearest free place in both cases.
+    - Passes on the real screen (Jose, 2026-12-21).
+37. ✅ Desktop icons on top of each other after hiding and showing the system icons, and maybe after a scale change (Jose, 2026-12-21).
+    - Done (2026-12-21): icons take the nearest free place in both cases.
+    - Passes on the real screen (Jose, 2026-12-21).
 38. Seen headless at scale 3 (Claude, 2026-12-21): an icon at the bottom edge can end up behind the panel (the desktop does not know the panel height), and the panel applets draw over each other when the screen is that narrow. Not fixed.
