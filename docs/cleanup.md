@@ -35,3 +35,4 @@ Noted while working on other things, to be reviewed across the whole project (Jo
 ## Documents
 
 - `01-repositories.md` still says there is one repository per component; `ede` is now the only one.
+- `~/ede-work-v2/build/ede-core` still points to a removed worktree (`wt-tz`); ede-core was built in `build/ede-core-tree` instead (2026-12-21).
