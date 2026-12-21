@@ -40,8 +40,8 @@ Collected on 2026-12-20 from `docs/STATUS.md`, the `CLAUDE.md` of each component
 Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked ones pass.
 
 - [x] **2.1 Panel popups** [Jose]: the start menu opens above the panel and does not cover its own button; the volume popup too.
-- [ ] **2.2 Super+L** [Jose]: locks with `swaylock`. **Run again: fixed or clarified on 2026-12-21 (`06-vm-problems.md`, point 21).**
-- [ ] **2.3 ede-output-power** [Jose]: `--list` shows `Virtual-1 on`; `--off` and `--on` work. Then `ede-idle` with a short `screen_off_after` turns the screen off by itself. **Run again: fixed or clarified on 2026-12-21 (`06-vm-problems.md`, point 22).**
+- [x] **2.2 Super+L** [Jose]: locks with `swaylock`.
+- [x] **2.3 ede-output-power** [Jose]: `--list` shows `Virtual-1 on`; `--off` and `--on` work. Then `ede-idle` with a short `screen_off_after` turns the screen off by itself.
 - [x] **2.4 Start on tty1** [Jose]: after a reboot EDE comes up by itself; `~/.local/state/ede/compositor.log` exists with no serious errors.
 - [x] **2.5 Log out** [Jose]: "Log out" in the start menu ends EDE and leaves a shell on tty1.
 - [x] **2.6 Shut down and restart** [Jose]: work from the menu (logind and polkitd; no polkit agent of our own).
@@ -49,15 +49,16 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [x] **2.8 Workspace notice** [VM] (new on 2026-12-20): on a workspace switch (pager or Ctrl+Alt+Left/Right) the workspace name shows in the middle for 1 s. Checked headless and with the real applier.
 - [ ] **2.9 The .deb** [Jose]: on a clean sid VM, `tools/make-deb.sh --deps`, `sudo apt install ./ede_*.deb`, pick "EDE" in the display manager or run `startede-compositor` from a console: the session comes up.
 - [ ] **2.10 Real hardware** [Jose] (when there is one): touchpad (tap, natural scrolling, typing pause) and mouse speed.
-- [ ] **2.11 Super opens the start menu with any focus** [VM] (new on 2026-12-21): with a window focused, press and release Super: the menu opens, arrows and Escape work, and the window gets the keyboard back. Super+L and Super+Tab do not open it.
-
+- [x] **2.11 Super opens the start menu with any focus** [VM] (new on 2026-12-21): with a window focused, press and release Super: the menu opens, arrows and Escape work, and the window gets the keyboard back. Super+L and Super+Tab do not open it.
 - [ ] **2.12 Hider, double click, time message** [VM] (new on 2026-12-21): the fold button is shaded under the pointer; a double click on a layout in the keyboard dialog applies it; the message of "synchronise" in `ede-timedate` fits the screen and stays above the window.
+
+**Branch `claude/test-report-fixes` (Jose, 2026-12-21):** 2.2, 2.3, 2.11, 3.3 and 5.2 to 5.4 pass; 2.12 not run yet.
 
 ## 3. Panel and applets
 
 - [x] **3.1 No entry twice** [VM]: every program shows once in the start menu (17 duplicates before; the menu dump shows none now).
 - [x] **3.2 Icons in the menu** [Jose] (FLTK 1.4 menus): every item has its icon, submenus close as before.
-- [ ] **3.3 Every entry launches its program** [Jose]. **Run again: fixed or clarified on 2026-12-21 (`06-vm-problems.md`, point 23).**
+- [x] **3.3 Every entry launches its program** [Jose].
 - [x] **3.4 Hider** [Jose]: folds and gets the mouse again; also at scale 1.5 (test 1.6).
 - [ ] **3.5 Super and Escape** [Jose]: still work after another window took the focus.
 - [x] **3.6 Taskbar button menu** [Jose]: right click shows Restore, Minimize, Maximize and Close, with an icon on Close.
@@ -79,9 +80,9 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 ## 5. Settings tools
 
 - [x] **5.1 ede-appearance, window frames** [Jose]: title bar colours and height change; open windows are redrawn at once.
-- [ ] **5.2 ede-appearance, live** [Jose]: colours, style, font and icon theme apply without a restart. **Run again: fixed or clarified on 2026-12-21 (`06-vm-problems.md`, point 24).**
-- [ ] **5.3 ede-appearance, themes** [VM]: the list opens downwards; it shows the theme in use, or "Personalized"; choosing one fills the dialog and "Apply" saves it; "Defaults" and "Apply" bring back "Default Light". **Run again: fixed on 2026-12-21 (`06-vm-problems.md`, point 25).**
-- [ ] **5.4 High contrast** [VM]: choose "High Contrast Dark" and press "Apply": the whole interface grows (also open windows), the title bar is 32 and the cursor 48 over the desktop and the frames. **Run again: fixed on 2026-12-21 (`06-vm-problems.md`, point 26).**
+- [x] **5.2 ede-appearance, live** [Jose]: colours, style, font and icon theme apply without a restart.
+- [x] **5.3 ede-appearance, themes** [VM]: the list opens downwards; it shows the theme in use, or "Personalized"; choosing one fills the dialog and "Apply" saves it; "Defaults" and "Apply" bring back "Default Light".
+- [x] **5.4 High contrast** [VM]: choose "High Contrast Dark" and press "Apply": the whole interface grows (also open windows), the title bar is 32 and the cursor 48 over the desktop and the frames.
 - [ ] **5.5 ede-desktop-conf, font** [Jose]: "Browse" opens a list with every font in its own face and a size spinner (4-96); OK applies and saves; Cancel or closing changes nothing; the font shows in the field and on the icons.
 - [ ] **5.6 ede-input-conf** [Jose]: natural scrolling and speed apply at once; another cursor theme (Adwaita) and size 48 are used by programs started afterwards.
 - [ ] **5.7 ede-shortcuts-conf** [Jose]: add `Super+T` running `foot`, press it, change it, remove it. Remove a default (Alt+F9): it stops at once and stays removed after a restart.
