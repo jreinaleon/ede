@@ -6,7 +6,7 @@ Graphical login: greetd does PAM and starts the sessions; this component is the 
 
 - ede-core (edelib and CMake rules: find_package(ede-core))
 - nlohmann-json (Debian `nlohmann-json3-dev`, build only)
-- At run time: greetd, ede-compositor, pkexec and a polkit agent (only to save the settings)
+- At run time: greetd, ede-compositor, `pkexec` (a package of its own in Debian) and a polkit agent such as `mate-polkit` (only to save the settings)
 
 ## Programs
 

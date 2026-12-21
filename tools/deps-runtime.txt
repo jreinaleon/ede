@@ -1,6 +1,8 @@
 # Debian sid packages the desktop uses at run time and that nothing pulls in by itself
 # (one per line). Read by tools/build-all.sh --deps; the .deb lists its own in make-deb.sh.
 polkitd
+# pkexec: ede-login-conf saves the login settings through it (a package of its own in Debian)
+pkexec
 xkb-data
 foot
 swaylock
