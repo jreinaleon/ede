@@ -21,6 +21,7 @@
  */
  
 #ifdef HAVE_CONFIG_H
+#include <edelib/Nls.h>
 #include <unistd.h>
 #include <config.h>
 #endif
@@ -97,7 +98,7 @@ static void notification_closed(unsigned int id, int reason) {
 		signal_object->emitSignal("NotificationClosed").onInterface(NOTIFICATIONS_DBUS_INTERFACE)
 			.withArguments((uint32_t)id, (uint32_t)reason);
 	} catch(const sdbus::Error &e) {
-		E_WARNING(E_STRLOC ": Unable to send NotificationClosed: %s\n", e.getMessage().c_str());
+		E_WARNING(_("%s: Unable to send NotificationClosed: %s\n"), E_STRLOC, e.getMessage().c_str());
 	}
 }
 
@@ -290,11 +291,11 @@ static void register_notifications(sdbus::IObject &object) {
 
 
 static void help(void) {
-	puts("Usage: ede-notify-daemon [OPTIONS]");
-	puts("Background service responsible for displaying various notifications");
-	puts("Options:");
-	puts("  -h, --help       this help");
-	puts("  -n, --no-daemon  do not run in background");
+	puts(_("Usage: ede-notify-daemon [OPTIONS]"));
+	puts(_("Background service responsible for displaying various notifications"));
+	puts(_("Options:"));
+	puts(_("  -h, --help       this help"));
+	puts(_("  -n, --no-daemon  do not run in background"));
 }
 
 #define CHECK_ARGV(argv, pshort, plong) ((strcmp(argv, pshort) == 0) || (strcmp(argv, plong) == 0))
@@ -333,11 +334,11 @@ int main(int argc, char **argv) {
 			try {
 				probe->requestName(sdbus::ServiceName{NOTIFICATIONS_DBUS_SERVICE_NAME});
 			} catch(const sdbus::Error &) {
-				E_WARNING(E_STRLOC ": Seems notification daemon is already running. Quitting...\n");
+				E_WARNING(_("%s: Seems notification daemon is already running. Quitting...\n"), E_STRLOC);
 				return 1;
 			}
 		} catch(const sdbus::Error &) {
-			E_WARNING(E_STRLOC ": Unable to connect to session bus. Is your dbus daemon running?\n");
+			E_WARNING(_("%s: Unable to connect to session bus. Is your dbus daemon running?\n"), E_STRLOC);
 			return 1;
 		}
 
@@ -348,14 +349,14 @@ int main(int argc, char **argv) {
 	try {
 		dbus = sdbus::createSessionBusConnection();
 	} catch(const sdbus::Error &) {
-		E_WARNING(E_STRLOC ": Unable to connect to session bus. Is your dbus daemon running?\n");
+		E_WARNING(_("%s: Unable to connect to session bus. Is your dbus daemon running?\n"), E_STRLOC);
 		return 1;
 	}
 
 	try {
 		dbus->requestName(sdbus::ServiceName{NOTIFICATIONS_DBUS_SERVICE_NAME});
 	} catch(const sdbus::Error &) {
-		E_WARNING(E_STRLOC ": Seems notification daemon is already running. Quitting...\n");
+		E_WARNING(_("%s: Seems notification daemon is already running. Quitting...\n"), E_STRLOC);
 		return 1;
 	}
 

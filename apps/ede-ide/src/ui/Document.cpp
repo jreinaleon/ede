@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Tr.h"
 #include "Document.h"
 
 #include <FL/Fl.H>
@@ -67,7 +68,7 @@ std::string Document::display_name() const {
         return title_;
     if (!path_.empty())
         return fs::path(path_).filename().string();
-    return "Untitled " + std::to_string(untitled_ > 0 ? untitled_ : 1);
+    return _("Untitled ") + std::to_string(untitled_ > 0 ? untitled_ : 1);
 }
 
 void Document::set_modified(bool m) {
@@ -215,7 +216,7 @@ bool Document::load(const std::string &path, std::string &error) {
 bool Document::save(const std::string &path, std::string &error, int &lost) {
     std::string target = path.empty() ? path_ : path;
     if (target.empty()) {
-        error = "no file name";
+        error = _("no file name");
         return false;
     }
     char *t = text_->text();
@@ -235,7 +236,7 @@ bool Document::save(const std::string &path, std::string &error, int &lost) {
 
 bool Document::revert(std::string &error) {
     if (path_.empty()) {
-        error = "the document has never been saved";
+        error = _("the document has never been saved");
         return false;
     }
     std::set<int> keep = bookmarks_;

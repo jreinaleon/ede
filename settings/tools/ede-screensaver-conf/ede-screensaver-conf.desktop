@@ -6,4 +6,6 @@ Exec=ede-screensaver-conf
 Icon=preferences-desktop-screensaver
 Categories=X-EDE;Settings;
 Name=Screen Lock and Power Saving
+Name[es]=Bloqueo de pantalla y energía
 Comment=Lock and turn off the screen when the computer is idle
+Comment[es]=Bloquear y apagar la pantalla cuando el equipo está inactivo

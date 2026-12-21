@@ -7,4 +7,6 @@ Icon=system-run
 StartupNotify=false
 Categories=X-EDE;X-EDE-Toplevel;
 Name=Run Program...
+Name[es]=Ejecutar programa...
 Comment=Run a program
+Comment[es]=Ejecutar un programa

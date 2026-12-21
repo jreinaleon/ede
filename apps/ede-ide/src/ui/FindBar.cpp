@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Tr.h"
 #include "FindBar.h"
 
 #include <FL/Fl.H>
@@ -38,7 +39,7 @@ FindBar::FindBar(int x, int y, int w) : Fl_Group(x, y, w, kRowHeight) {
     box(FL_THIN_UP_BOX);
     int bh = kRowHeight - 2 * kPad;
 
-    auto *find = new BarInput(x + kLabelW, y + kPad, 200, bh, "Find:");
+    auto *find = new BarInput(x + kLabelW, y + kPad, 200, bh, _("Find:"));
     find->labelsize(12);
     find->textsize(13);
     find->when(FL_WHEN_CHANGED);
@@ -54,14 +55,14 @@ FindBar::FindBar(int x, int y, int w) : Fl_Group(x, y, w, kRowHeight) {
     find_ = find;
 
     next_ = new Fl_Button(0, y + kPad, 26, bh, "@>");
-    next_->tooltip("Find next (Enter, F3, Ctrl+G)");
+    next_->tooltip(_("Find next (Enter, F3, Ctrl+G)"));
     next_->callback([](Fl_Widget *, void *d) {
         auto *b = static_cast<FindBar *>(d);
         if (b->on_find)
             b->on_find(true, false);
     }, this);
     prev_ = new Fl_Button(0, y + kPad, 26, bh, "@<");
-    prev_->tooltip("Find previous (Shift+Enter, Shift+F3, Ctrl+Shift+G)");
+    prev_->tooltip(_("Find previous (Shift+Enter, Shift+F3, Ctrl+Shift+G)"));
     prev_->callback([](Fl_Widget *, void *d) {
         auto *b = static_cast<FindBar *>(d);
         if (b->on_find)
@@ -73,15 +74,15 @@ FindBar::FindBar(int x, int y, int w) : Fl_Group(x, y, w, kRowHeight) {
         if (b->on_find)
             b->on_find(true, true);
     };
-    case_ = new Fl_Check_Button(0, y + kPad, 90, bh, "Match case");
+    case_ = new Fl_Check_Button(0, y + kPad, 90, bh, _("Match case"));
     case_->labelsize(12);
     case_->callback(opt_cb, this);
-    word_ = new Fl_Check_Button(0, y + kPad, 90, bh, "Whole word");
+    word_ = new Fl_Check_Button(0, y + kPad, 90, bh, _("Whole word"));
     word_->labelsize(12);
     word_->callback(opt_cb, this);
-    regex_ = new Fl_Check_Button(0, y + kPad, 70, bh, "Regex");
+    regex_ = new Fl_Check_Button(0, y + kPad, 70, bh, _("Regex"));
     regex_->labelsize(12);
-    regex_->tooltip("Regular expression (ECMAScript syntax; $1 in the replacement)");
+    regex_->tooltip(_("Regular expression (ECMAScript syntax; $1 in the replacement)"));
     regex_->callback(opt_cb, this);
 
     msg_ = new Fl_Box(0, y + kPad, 100, bh);
@@ -90,14 +91,14 @@ FindBar::FindBar(int x, int y, int w) : Fl_Group(x, y, w, kRowHeight) {
 
     close_ = new Fl_Button(0, y + kPad, bh, bh, "@1+");
     close_->labelsize(10);
-    close_->tooltip("Close (Escape)");
+    close_->tooltip(_("Close (Escape)"));
     close_->callback([](Fl_Widget *, void *d) {
         auto *b = static_cast<FindBar *>(d);
         if (b->on_close)
             b->on_close();
     }, this);
 
-    auto *rep = new BarInput(x + kLabelW, y + kRowHeight + kPad, 200, bh, "Replace:");
+    auto *rep = new BarInput(x + kLabelW, y + kRowHeight + kPad, 200, bh, _("Replace:"));
     rep->labelsize(12);
     rep->textsize(13);
     rep->on_enter = [this](bool) {
@@ -105,22 +106,22 @@ FindBar::FindBar(int x, int y, int w) : Fl_Group(x, y, w, kRowHeight) {
             on_replace();
     };
     replace_ = rep;
-    replace_btn_ = new Fl_Button(0, 0, 70, bh, "Replace");
+    replace_btn_ = new Fl_Button(0, 0, 70, bh, _("Replace"));
     replace_btn_->labelsize(12);
-    replace_btn_->tooltip("Replace the match and find the next one");
+    replace_btn_->tooltip(_("Replace the match and find the next one"));
     replace_btn_->callback([](Fl_Widget *, void *d) {
         auto *b = static_cast<FindBar *>(d);
         if (b->on_replace)
             b->on_replace();
     }, this);
-    replace_all_btn_ = new Fl_Button(0, 0, 80, bh, "Replace All");
+    replace_all_btn_ = new Fl_Button(0, 0, 80, bh, _("Replace All"));
     replace_all_btn_->labelsize(12);
     replace_all_btn_->callback([](Fl_Widget *, void *d) {
         auto *b = static_cast<FindBar *>(d);
         if (b->on_replace_all)
             b->on_replace_all();
     }, this);
-    selection_ = new Fl_Check_Button(0, 0, 100, bh, "In selection");
+    selection_ = new Fl_Check_Button(0, 0, 100, bh, _("In selection"));
     selection_->labelsize(12);
     replace_label_ = nullptr;
     end();

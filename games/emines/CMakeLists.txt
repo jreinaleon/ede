@@ -13,3 +13,8 @@ ede_game_test(
     SOURCES tests/minefield_test.cpp minefield.cpp
     INCLUDE ${CMAKE_CURRENT_SOURCE_DIR}
 )
+
+target_compile_definitions(emines PRIVATE
+    EMINES_LOCALEDIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
+
+ede_game_translations(DOMAIN emines DIR locale)

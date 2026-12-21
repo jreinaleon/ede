@@ -8,6 +8,81 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: session/ede-launch/ede-launch.cpp:161
+msgid "Usage: ede-launch [OPTIONS] [PROGRAM]"
+msgstr "Uso: ede-launch [OPCIONES] [PROGRAMA]"
+
+#: session/ede-launch/ede-launch.cpp:162
+msgid "EDE program launcher"
+msgstr "Lanzador de programas de EDE"
+
+#: session/ede-launch/ede-launch.cpp:163
+msgid "Options:"
+msgstr "Opciones:"
+
+#: session/ede-launch/ede-launch.cpp:164
+msgid "   -h, --help                            show this help"
+msgstr "   -h, --help                            mostrar esta ayuda"
+
+#: session/ede-launch/ede-launch.cpp:165
+msgid "   -l, --launch [TYPE] [PARAMETERS]      launch preferred application of TYPE with"
+msgstr "   -l, --launch [TIPO] [PARÁMETROS]      abrir la aplicación preferida del TIPO con"
+
+#: session/ede-launch/ede-launch.cpp:166
+msgid "                                         given PARAMETERS; see Types below"
+msgstr "                                         los PARÁMETROS dados; véanse los tipos abajo"
+
+#: session/ede-launch/ede-launch.cpp:167
+msgid "   -w, --working-dir [DIR]               run programs with DIR as working directory\n"
+msgstr ""
+"   -w, --working-dir [CARPETA]           ejecutar los programas con CARPETA como carpeta de "
+"trabajo\n"
+
+#: session/ede-launch/ede-launch.cpp:168
+msgid "Types:"
+msgstr "Tipos:"
+
+#: session/ede-launch/ede-launch.cpp:169
+msgid "   browser                               preferred web browser"
+msgstr "   browser                               navegador web preferido"
+
+#: session/ede-launch/ede-launch.cpp:170
+msgid "   mail                                  preferred mail reader"
+msgstr "   mail                                  lector de correo preferido"
+
+#: session/ede-launch/ede-launch.cpp:171
+msgid "   terminal                              preferred terminal"
+msgstr "   terminal                              terminal preferido"
+
+#: session/ede-launch/ede-launch.cpp:172
+msgid "   file_manager                          preferred file manager\n"
+msgstr "   file_manager                          gestor de ficheros preferido\n"
+
+#: session/ede-launch/ede-launch.cpp:173
+msgid "Example:"
+msgstr "Ejemplo:"
+
+#: session/ede-launch/ede-launch.cpp:174
+msgid "   ede-launch --launch browser http://www.foo.com"
+msgstr "   ede-launch --launch browser http://www.foo.com"
+
+#: session/ede-launch/ede-launch.cpp:175
+msgid "   ede-launch --launch mail mailto:foo@foo.com"
+msgstr "   ede-launch --launch mail mailto:foo@foo.com"
+
+#: session/ede-launch/ede-launch.cpp:176
+msgid "   ede-launch foo@foo.com"
+msgstr "   ede-launch foo@foo.com"
+
+#: session/ede-launch/ede-launch.cpp:177
+msgid "   ede-launch gvim"
+msgstr "   ede-launch gvim"
+
+#: session/ede-launch/ede-launch.cpp:178
+msgid "   ede-launch ~/Desktop/foo.desktop"
+msgstr "   ede-launch ~/Desktop/foo.desktop"
+
+#: session/ede-launch/ede-launch.cpp:330
 msgid ""
 "No web browser is installed.\n"
 "\n"
@@ -19,6 +94,81 @@ msgstr ""
 "Instale uno (por ejemplo Firefox) para abrir páginas web y documentos de ayuda.\n"
 "Si tiene más de uno, elija cuál usar en Aplicaciones preferidas."
 
+#: session/ede-launch/ede-launch.cpp:385
+#, c-format
+msgid "%s: fork() failed with '%s'\n"
+msgstr "%s: fork() ha fallado con «%s»\n"
+
+#: session/ede-launch/ede-launch.cpp:408
+#, c-format
+msgid "%s: waitpid() failed with '%s'\n"
+msgstr "%s: waitpid() ha fallado con «%s»\n"
+
+#: session/ede-launch/ede-launch.cpp:417
+#, c-format
+msgid "%s: child '%s' killed\n"
+msgstr "%s: el proceso hijo «%s» ha muerto\n"
+
+#: session/ede-launch/ede-launch.cpp:433
+#, c-format
+msgid "%s: gerlimit() failed with '%s'\n"
+msgstr "%s: gerlimit() ha fallado con «%s»\n"
+
+#: session/ede-launch/ede-launch.cpp:441 session/ede-launch/ede-launch.cpp:450
+#, c-format
+msgid "%s: setrlimit() failed with '%s'\n"
+msgstr "%s: setrlimit() ha fallado con «%s»\n"
+
+#: session/ede-launch/ede-launch.cpp:463
+#, c-format
+msgid ""
+"Program '%s' not found.\n"
+"\n"
+"Please check if given path to the executable was correct or adjust $PATH environment variable to point to the directory where target executable exists"
+msgstr ""
+"No se encuentra el programa «%s».\n"
+"\n"
+"Compruebe que la ruta del ejecutable es correcta o ajuste la variable de entorno $PATH para que apunte al directorio donde está el ejecutable"
+
+#: session/ede-launch/ede-launch.cpp:473
+#, c-format
+msgid "You are trying to execute '%s', but it is not executable file"
+msgstr "Intenta ejecutar «%s», pero no es un archivo ejecutable"
+
+#: session/ede-launch/ede-launch.cpp:475
+#, c-format
+msgid "You do not have enough permissions to execute '%s'"
+msgstr "No tiene permisos suficientes para ejecutar «%s»"
+
+#: session/ede-launch/ede-launch.cpp:487
+#, c-format
+msgid "%s: unable to find any suitable terminal\n"
+msgstr "%s: no se encuentra ningún terminal adecuado\n"
+
+#: session/ede-launch/ede-launch.cpp:501
+#, c-format
+msgid "Unable to load .desktop file '%s'. Got: %s"
+msgstr "No se puede cargar el archivo .desktop «%s»: %s"
+
+#: session/ede-launch/ede-launch.cpp:506
+msgid "Starting other types of .desktop files except 'Application' is not supported now"
+msgstr "Por ahora solo se pueden iniciar archivos .desktop de tipo «Application»"
+
+#: session/ede-launch/ede-launch.cpp:519 session/ede-launch/ede-launch.cpp:784
+#, c-format
+msgid "Unable to change directory to '%s'. Got '%s' (%i)"
+msgstr "No se puede cambiar al directorio «%s»: «%s» (%i)"
+
+#: session/ede-launch/ede-launch.cpp:524
+#, c-format
+msgid ""
+"Unable to run '%s'.\n"
+"Probably the file is malformed or 'Exec' key has program which is not installed"
+msgstr ""
+"No se puede ejecutar «%s».\n"
+"Probablemente el archivo está mal formado o la clave «Exec» indica un programa que no está instalado"
+
+#: session/ede-launch/ede-launch.cpp:566
 msgid ""
 "No file manager is installed.\n"
 "\n"
@@ -30,58 +180,58 @@ msgstr ""
 "Instale uno (el de EDE es ede-files) para abrir carpetas.\n"
 "Si tiene más de uno, elija cuál usar en Aplicaciones preferidas."
 
-msgid ""
-"Program '%s' not found.\n"
-"\n"
-"Please check if given path to the executable was correct or adjust $PATH "
-"environment variable to point to the directory where target executable exists"
-msgstr ""
-"No se encuentra el programa «%s».\n"
-"\n"
-"Compruebe que la ruta del ejecutable es correcta o ajuste la variable de "
-"entorno $PATH para que apunte al directorio donde está el ejecutable"
-
-msgid "You are trying to execute '%s', but it is not executable file"
-msgstr "Intenta ejecutar «%s», pero no es un archivo ejecutable"
-
-msgid "You do not have enough permissions to execute '%s'"
-msgstr "No tiene permisos suficientes para ejecutar «%s»"
-
-msgid "Unable to load .desktop file '%s'. Got: %s"
-msgstr "No se puede cargar el archivo .desktop «%s»: %s"
-
-msgid ""
-"Starting other types of .desktop files except 'Application' is not supported "
-"now"
-msgstr ""
-"Por ahora solo se pueden iniciar archivos .desktop de tipo «Application»"
-
-msgid "Unable to change directory to '%s'. Got '%s' (%i)"
-msgstr "No se puede cambiar al directorio «%s»: «%s» (%i)"
-
-msgid ""
-"Unable to run '%s'.\n"
-"Probably the file is malformed or 'Exec' key has program which is not "
-"installed"
-msgstr ""
-"No se puede ejecutar «%s».\n"
-"Probablemente el archivo está mal formado o la clave «Exec» indica un "
-"programa que no está instalado"
-
+#: session/ede-launch/ede-launch.cpp:676
 msgid "Run Command"
 msgstr "Ejecutar orden"
 
+#: session/ede-launch/ede-launch.cpp:681
 msgid "Enter the name of the application you would like to run"
 msgstr "Escriba el nombre de la aplicación que quiere ejecutar"
 
+#: session/ede-launch/ede-launch.cpp:684
 msgid "Open:"
 msgstr "Abrir:"
 
+#: session/ede-launch/ede-launch.cpp:693
 msgid "Run in terminal"
 msgstr "Ejecutar en un terminal"
 
+#: session/ede-launch/ede-launch.cpp:696
 msgid "&OK"
 msgstr "&Aceptar"
 
+#: session/ede-launch/ede-launch.cpp:698
 msgid "&Cancel"
 msgstr "&Cancelar"
+
+#: session/ede-launch/ede-launch.cpp:746
+msgid "Missing lauch type. Run program with '-h' to see options"
+msgstr "Falta el tipo de lanzamiento. Ejecute el programa con «-h» para ver las opciones"
+
+#: session/ede-launch/ede-launch.cpp:751
+msgid "This is not allowed launch type. Run program with '-h' to see options"
+msgstr ""
+"Ese tipo de lanzamiento no está permitido. Ejecute el programa con «-h» para ver las opciones"
+
+#: session/ede-launch/ede-launch.cpp:762
+msgid "Missing working directory parameter. Run program with '-h' to see options"
+msgstr "Falta la carpeta de trabajo. Ejecute el programa con «-h» para ver las opciones"
+
+#: session/ede-launch/ede-launch.cpp:770
+#, c-format
+msgid "Bad parameter '%s'. Run program with '-h' to see options\n"
+msgstr "Parámetro «%s» incorrecto. Ejecute el programa con «-h» para ver las opciones\n"
+
+#: session/ede-launch/ede-launch.cpp:776
+msgid "Missing execution parameter(s). Run program with '-h' to see options"
+msgstr "Faltan los parámetros de ejecución. Ejecute el programa con «-h» para ver las opciones"
+
+#: session/ede-launch/ede-launch.cpp:817
+#, c-format
+msgid "%s: Unable to find out launch type\n"
+msgstr "%s: no se puede determinar el tipo de lanzamiento\n"
+
+#: session/ede-launch/ede-launch.cpp:832
+#, c-format
+msgid "%s: Unable to find mail agent\n"
+msgstr "%s: no se encuentra ningún programa de correo\n"

@@ -1,0 +1,167 @@
+# Spanish translation of ede-timedate.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-timedate\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: settings/tools/ede-timedate/EDE_Calendar.cpp:352
+#, c-format
+msgid "In %ld days"
+msgstr "Dentro de %ld días"
+
+#: settings/tools/ede-timedate/EDE_Calendar.cpp:356
+#, c-format
+msgid "%ld days ago"
+msgstr "Hace %ld días"
+
+#: settings/tools/ede-timedate/EDE_Calendar.cpp:376
+#, c-format
+msgid ""
+"%s\n"
+"%ld weeks and %d days"
+msgstr ""
+"%s\n"
+"%ld semanas y %d días"
+
+#: settings/tools/ede-timedate/EDE_Calendar.cpp:382
+#, c-format
+msgid ""
+"%s\n"
+"%d months and %d days"
+msgstr ""
+"%s\n"
+"%d meses y %d días"
+
+#: settings/tools/ede-timedate/EDE_Calendar.cpp:388
+#, c-format
+msgid ""
+"%s\n"
+"%d years, %d months and %d days"
+msgstr ""
+"%s\n"
+"%d años, %d meses y %d días"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:59
+msgid "12 hour"
+msgstr "12 horas"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:60
+msgid "24 hour"
+msgstr "24 horas"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:118 settings/tools/ede-timedate/ede-timedate.cpp:139
+#: settings/tools/ede-timedate/ede-timedate.cpp:145
+msgid "Zone information not found."
+msgstr "No se encuentra la información de las zonas."
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:217
+#, c-format
+msgid "Unable to save the time format: %s"
+msgstr "No se puede guardar el formato de hora: %s"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:250
+#, c-format
+msgid "Unable to connect to the system D-Bus, so the %s cannot be changed."
+msgstr "No se puede conectar al D-Bus del sistema, así que no se puede cambiar %s."
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:260
+#, c-format
+msgid "Unable to change the %s: %s"
+msgstr "No se puede cambiar %s: %s"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:261
+msgid "systemd-timedated did not answer"
+msgstr "systemd-timedated no ha respondido"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:270
+msgid "Invalid time zone name."
+msgstr "Nombre de zona horaria no válido."
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:274
+msgid "time zone"
+msgstr "la zona horaria"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:302
+msgid "Invalid date or time."
+msgstr "Fecha u hora no válida."
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:308
+msgid "date and time"
+msgstr "la fecha y la hora"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:344
+msgid "network time synchronization"
+msgstr "la sincronización horaria por red"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:345
+msgid ""
+"Network time synchronization is on. The system clock will be kept in step with the servers "
+"configured for systemd-timesyncd."
+msgstr ""
+"La sincronización horaria por red está activada. El reloj del sistema se mantendrá en hora con los"
+" servidores configurados para systemd-timesyncd."
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:368
+msgid ""
+"You have unsaved changes in this window!\n"
+"Do you want to close it anyway?"
+msgstr ""
+"¡Hay cambios sin guardar en esta ventana!\n"
+"¿Quiere cerrarla de todos modos?"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:369
+msgid "Go &back"
+msgstr "&Volver"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:370
+msgid "&Discard changes"
+msgstr "&Descartar los cambios"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:470
+msgid "Time and date"
+msgstr "Fecha y hora"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:472
+msgid "&Time/date"
+msgstr "&Hora y fecha"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:514
+msgid "Time format:"
+msgstr "Formato de hora:"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:524
+msgid "Time &zones"
+msgstr "&Zonas horarias"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:536
+msgid "Time zone:"
+msgstr "Zona horaria:"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:543
+msgid "&Synchronize"
+msgstr "&Sincronizar"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:545
+msgid "Keep the system clock in step with time servers on the Internet (systemd-timesyncd):"
+msgstr "Mantener el reloj del sistema en hora con servidores de Internet (systemd-timesyncd):"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:549
+msgid "Synchronize"
+msgstr "Sincronizar"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:556
+msgid "&Apply"
+msgstr "&Aplicar"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:557
+msgid "Set system time"
+msgstr "Ajustar la hora del sistema"
+
+#: settings/tools/ede-timedate/ede-timedate.cpp:561
+msgid "&Close"
+msgstr "&Cerrar"

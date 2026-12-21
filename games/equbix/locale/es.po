@@ -1,0 +1,110 @@
+# Spanish translation of equbix.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: equbix\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: games/equbix/game.cpp:146
+msgid "Rats.  You win."
+msgstr "Vaya. Ha ganado."
+
+#: games/equbix/game.cpp:151 games/equbix/game.cpp:159
+msgid "I win!"
+msgstr "¡Gano yo!"
+
+#: games/equbix/game.cpp:167
+msgid "I'll block that."
+msgstr "Eso lo tapo."
+
+#: games/equbix/game.cpp:180
+msgid "Let's see you get out of this..."
+msgstr "A ver cómo sale de esta..."
+
+#: games/equbix/game.cpp:191
+msgid "You've had it now..."
+msgstr "Se acabó..."
+
+#: games/equbix/game.cpp:196
+msgid "You have to block my triple..."
+msgstr "Tiene que tapar mi trío..."
+
+#: games/equbix/game.cpp:201
+msgid "Look carefully or you will lose..."
+msgstr "Mire bien o perderá..."
+
+#: games/equbix/game.cpp:213
+msgid "You'll have to be more clever than that."
+msgstr "Tendrá que ser más listo."
+
+#: games/equbix/game.cpp:224
+msgid "This should mess up your plans."
+msgstr "Esto le estropea los planes."
+
+#: games/equbix/game.cpp:229
+msgid "Are you trying something?"
+msgstr "¿Está tramando algo?"
+
+#: games/equbix/game.cpp:255
+msgid "Tie game!"
+msgstr "¡Empate!"
+
+#: games/equbix/main.cpp:44
+msgid "A game of 4-in-a-row in 3D"
+msgstr "Un cuatro en raya en 3D"
+
+#: games/equbix/main.cpp:47
+msgid "Qubix written by Frank Siegert <frank@this.net>"
+msgstr "Qubix, escrito por Frank Siegert <frank@this.net>"
+
+#: games/equbix/main.cpp:49
+msgid "Based on Qubix by Bill Spitzak"
+msgstr "Basado en Qubix, de Bill Spitzak"
+
+#: games/equbix/main.cpp:54
+msgid "This program is distributed under GNU GPL"
+msgstr "Este programa se distribuye bajo la GNU GPL"
+
+#: games/equbix/main.cpp:56
+msgid "EDE port by Martin Pekar"
+msgstr "Versión para EDE de Martin Pekar"
+
+#: games/equbix/main.cpp:81
+msgid "System"
+msgstr "Sistema"
+
+#: games/equbix/main.cpp:81
+msgid "Quit"
+msgstr "Salir"
+
+#: games/equbix/main.cpp:82 games/equbix/main.cpp:83 games/equbix/main.cpp:84
+msgid "Game"
+msgstr "Partida"
+
+#: games/equbix/main.cpp:82
+msgid "New Game"
+msgstr "Partida nueva"
+
+#: games/equbix/main.cpp:83
+msgid "Flip Sides"
+msgstr "Cambiar de lado"
+
+#: games/equbix/main.cpp:84
+msgid "Undo Last Move"
+msgstr "Deshacer la última jugada"
+
+#: games/equbix/main.cpp:85
+msgid "Info"
+msgstr "Información"
+
+#: games/equbix/main.cpp:85
+msgid "About"
+msgstr "Acerca de"
+
+#: games/equbix/main.cpp:173
+msgid "Thanks for playing eQubix... Have a nice day!"
+msgstr "Gracias por jugar a eQubix... ¡Que pase un buen día!"

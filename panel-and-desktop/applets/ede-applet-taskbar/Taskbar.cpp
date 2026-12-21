@@ -20,6 +20,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+#include <edelib/Nls.h>
 #include <FL/Fl.H>
 #include <FL/Fl_Button.H>
 #include <edelib/Debug.h>
@@ -54,7 +55,7 @@ Taskbar::Taskbar() : Fl_Group(0, 0, 40, 25), curr_active(NULL), prev_active(NULL
 
 	/* without wlr-foreign-toplevel-management in the compositor the taskbar stays empty */
 	if(!wl_toplevels_start(this))
-		E_WARNING(E_STRLOC ": the compositor does not list its windows (wlr-foreign-toplevel-management)\n");
+		E_WARNING(_("%s: the compositor does not list its windows (wlr-foreign-toplevel-management)\n"), E_STRLOC);
 }
 
 Taskbar::~Taskbar() {

@@ -13,6 +13,7 @@
 // Open with.. dialog window
 
 
+#include <edelib/Nls.h>
 #include "OpenWith.h"
 
 #include <edelib/IconTheme.h>
@@ -134,13 +135,13 @@ OpenWith::OpenWith()  : edelib::Window(DIALOG_WIDTH, DIALOG_HEIGHT, _("Choose pr
 	inpt->callback(program_input_cb, &programs);
 
 	// Ok & Cancel buttons
-	but1 = new Fl_Return_Button(w()-200, 115, 90, 25, "&Ok"); 
-	but2 = new Fl_Button(w()-100, 115, 90, 25, "&Cancel");
+	but1 = new Fl_Return_Button(w()-200, 115, 90, 25, _("&Ok")); 
+	but2 = new Fl_Button(w()-100, 115, 90, 25, _("&Cancel"));
 	but1->callback(openwith_ok_cb,inpt);
 	but2->callback(openwith_cancel_cb);
 
 	// Browse button
-	but3 = new Fl_Button(w()-90, 45, 80, 25, "&Browse...");
+	but3 = new Fl_Button(w()-90, 45, 80, 25, _("&Browse..."));
 	but3->callback(openwith_browse_cb,inpt);
 
 	// Always use this program...

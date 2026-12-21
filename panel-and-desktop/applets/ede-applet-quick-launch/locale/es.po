@@ -1,0 +1,14 @@
+# Spanish translation of ede-applet-quick-launch.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-applet-quick-launch\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: panel-and-desktop/applets/ede-applet-quick-launch/QuickLaunch.cpp:73
+msgid "Enter a command to be executed"
+msgstr "Escriba una orden para ejecutarla"

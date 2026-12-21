@@ -6,4 +6,6 @@ Exec=ede-calc
 Icon=accessories-calculator
 Categories=Utility;
 Name=Calculator
+Name[es]=Calculadora
 Comment=Simple Scientific Calculator
+Comment[es]=Calculadora científica sencilla

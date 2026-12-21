@@ -1,0 +1,78 @@
+# Spanish translation of ede-help.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-help\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/ede-help/ede-help.in:19
+msgid "Usage"
+msgstr "Uso"
+
+#: apps/ede-help/ede-help.in:19
+msgid "[OPTIONS] [TITLE]"
+msgstr "[OPCIONES] [TÍTULO]"
+
+#: apps/ede-help/ede-help.in:20
+msgid "Display EDE Manual in the web browser"
+msgstr "Muestra el manual de EDE en el navegador web"
+
+#: apps/ede-help/ede-help.in:20
+msgid "Options:"
+msgstr "Opciones:"
+
+#: apps/ede-help/ede-help.in:21
+msgid "this help"
+msgstr "esta ayuda"
+
+#: apps/ede-help/ede-help.in:21
+msgid "show known titles"
+msgstr "muestra los títulos conocidos"
+
+#: apps/ede-help/ede-help.in:22
+msgid "Example:"
+msgstr "Ejemplo:"
+
+#: apps/ede-help/ede-help.in:22
+msgid "display the panel help"
+msgstr "muestra la ayuda del panel"
+
+#: apps/ede-help/ede-help.in:27
+msgid "Known titles:"
+msgstr "Títulos conocidos:"
+
+#: apps/ede-help/ede-help.in:42
+msgid "Unable to open the page. Going to the start page..."
+msgstr "No se puede abrir la página. Se abre la página inicial..."
+
+#: apps/ede-help/ede-help.in:50
+msgid "The EDE manual is not installed"
+msgstr "El manual de EDE no está instalado"
+
+#: apps/ede-help/ede-help.in:69
+msgid "Failed to find any of the known browsers!"
+msgstr "¡No se ha encontrado ninguno de los navegadores conocidos!"
+
+#: apps/ede-help/ede-help.in:71
+msgid ""
+"If you think this is a mistake, set the BROWSER environment variable to the full path of the "
+"browser and try again."
+msgstr ""
+"Si cree que es un error, ponga en la variable de entorno BROWSER la ruta completa del navegador y "
+"vuelva a intentarlo."
+
+#: apps/ede-help/ede-help.in:81
+msgid "Unable to run the browser"
+msgstr "No se puede ejecutar el navegador"
+
+#: apps/ede-help/ede-help.in:83
+msgid ""
+"Check that the program path is correct, or set the BROWSER environment variable to the right "
+"binary."
+msgstr ""
+"Compruebe que la ruta del programa es correcta, o ponga en la variable de entorno BROWSER el "
+"binario adecuado."

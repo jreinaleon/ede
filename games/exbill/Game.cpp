@@ -278,6 +278,7 @@ void Game::main(int argc, char **argv)
 
 	setlocale(LC_ALL, "");
 	bindtextdomain("exbill", EXBILL_LOCALEDIR);
+	bind_textdomain_codeset("exbill", "UTF-8");
 	textdomain("exbill");
 	fl_register_images();
 

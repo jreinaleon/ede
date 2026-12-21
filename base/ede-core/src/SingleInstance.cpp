@@ -16,6 +16,7 @@
  * along with this library. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <edelib/Nls.h>
 #include <edelib/SingleInstance.h>
 #include <edelib/Debug.h>
 
@@ -219,7 +220,7 @@ static void raise_window(const char *app_id, const char *title) {
 		}
 		wl_display_roundtrip(dpy);
 	} else {
-		E_WARNING(E_STRLOC ": no wlr-foreign-toplevel-management: the running instance is not raised\n");
+		E_WARNING(_("%s: no wlr-foreign-toplevel-management: the running instance is not raised\n"), E_STRLOC);
 	}
 
 	/* the compositor drops the objects of a closed connection */

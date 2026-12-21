@@ -6,4 +6,6 @@ Exec=ede-conf
 Icon=computer
 Categories=X-EDE;Settings;
 Name=Configure EDE
+Name[es]=Configurar EDE
 Comment=Configure various EDE parts
+Comment[es]=Configurar las distintas partes de EDE

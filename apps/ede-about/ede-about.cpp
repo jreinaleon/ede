@@ -13,6 +13,8 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <string>
+#include <edelib/Nls.h>
 #include <config.h>
 #endif
 
@@ -93,14 +95,14 @@ const char* content = "\n\
  Cambridge, MA 02139, USA";
 
 const char* bold_keywords[] = {
-	"Developers:",
-	"Contributors:",
-	"Past developers:",
-	"Patches in 1.x series by:",
-	"Translators:",
-	"Web:",
-	"Bug reports:",
-	"License:"
+	N_("Developers:"),
+	N_("Contributors:"),
+	N_("Past developers:"),
+	N_("Patches in 1.x series by:"),
+	N_("Translators:"),
+	N_("Web:"),
+	N_("Bug reports:"),
+	N_("License:")
 };
 
 #define BOLD_KEYWORDS_LEN 8
@@ -118,14 +120,29 @@ char* prepare_style(char* txt, int len) {
 	// find bold keywords and paint them
 	char* p = 0;
 	for(int i = 0; i < BOLD_KEYWORDS_LEN; i++) {
-		p = strstr(txt, bold_keywords[i]);
+		p = strstr(txt, _(bold_keywords[i]));
 		if(!p)
 			continue;
-		unsigned int len = strlen(bold_keywords[i]);
+		unsigned int len = strlen(_(bold_keywords[i]));
 		memset(&style[p - txt], 'B', len);
 	}
 
 	return style;
+}
+
+/* the headings and notes of the text in the user's language; names and the licence stay as they are */
+static std::string translated_content(void) {
+	std::string text = content;
+	auto replace = [&text](const char *from, const char *to) {
+		for(size_t at = text.find(from); at != std::string::npos; at = text.find(from, at + strlen(to)))
+			text.replace(at, strlen(from), to);
+	};
+
+	for(int i = 0; i < BOLD_KEYWORDS_LEN; i++)
+		replace(bold_keywords[i], _(bold_keywords[i]));
+	replace("(to be added)", _("(to be added)"));
+	replace("and others! Thank you guys! :)", _("and others! Thank you guys! :)"));
+	return text;
 }
 
 int main(int argc, char **argv) {
@@ -144,7 +161,7 @@ int main(int argc, char **argv) {
 			ede_label_box->labelfont(1);
 			ede_label_box->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
 
-			Fl_Box* ede_copy_box = new Fl_Box(70, 35, 300, 25, "Copyright (c) by EDE Authors 2000-2014");
+			Fl_Box* ede_copy_box = new Fl_Box(70, 35, 300, 25, _("Copyright (c) by EDE Authors 2000-2014"));
 			ede_copy_box->labelsize(11);
 			ede_copy_box->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_TOP);
 
@@ -160,7 +177,7 @@ int main(int argc, char **argv) {
 		txt_display->scrollbar_align(FL_ALIGN_RIGHT);
 
 		Fl_Text_Buffer* buff = new Fl_Text_Buffer();
-		buff->append(content);
+		buff->append(translated_content().c_str());
 
 		// load style buff
 		stylebuff = new Fl_Text_Buffer(buff->length());

@@ -13,6 +13,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Nls.h>
 #include <config.h>
 #endif
 
@@ -67,19 +68,19 @@ static const char* next_param(int curr, char **argv, int argc) {
 }
 
 static void help(void) {
-	puts("Usage: ede-dialog [OPTIONS]");
-	puts("Display a message in a window from shell scripts");
+	puts(_("Usage: ede-dialog [OPTIONS]"));
+	puts(_("Display a message in a window from shell scripts"));
 	puts("");
-	puts("Options:");
-	puts("  -h, --help            this help");
-	puts("  --yesno [TEXT]        question message with yes/no buttons");
-	puts("  --yesnocancel [TEXT]  question message with yes/no/cancel buttons");
-	puts("  --error [TEXT]        error message dialog");
-	puts("  --sorry [TEXT]        sorry message dialog");
-	puts("  --msgbox [TEXT]       message dialog");
-	puts("  --inputbox [TEXT]     dialog with input box");
-	puts("  --password [TEXT]     dialog with input box for password input (text will be hidden)");
-	puts("  --title [TEXT]        set dialog title");
+	puts(_("Options:"));
+	puts(_("  -h, --help            this help"));
+	puts(_("  --yesno [TEXT]        question message with yes/no buttons"));
+	puts(_("  --yesnocancel [TEXT]  question message with yes/no/cancel buttons"));
+	puts(_("  --error [TEXT]        error message dialog"));
+	puts(_("  --sorry [TEXT]        sorry message dialog"));
+	puts(_("  --msgbox [TEXT]       message dialog"));
+	puts(_("  --inputbox [TEXT]     dialog with input box"));
+	puts(_("  --password [TEXT]     dialog with input box for password input (text will be hidden)"));
+	puts(_("  --title [TEXT]        set dialog title"));
 }
 
 int main(int argc, char **argv) {
@@ -110,7 +111,7 @@ int main(int argc, char **argv) {
 		if(CHECK_ARGV_LONG(argv[i], "--title")) {
 			title = next_param(i, argv, argc);
 			if(!title) {
-				puts("'title' option requires a parameter");
+				puts(_("'title' option requires a parameter"));
 				return EDE_DIALOG_ERROR_RET;
 			}
 			
@@ -143,14 +144,14 @@ int main(int argc, char **argv) {
 			mtype = MSGBOX_INPUT_SECRET;
 			opt   = OPT_PASSWORD;
 		} else {
-			printf("Unknown '%s' parameter\n", argv[i]);
+			printf(_("Unknown '%s' parameter\n"), argv[i]);
 			return EDE_DIALOG_ERROR_RET;
 		}
 
 		/* every above option requres additional parameter */
 		txt = next_param(i, argv, argc);
 		if(!txt) {
-			printf("'%s' option requires a parameter\n", argv[i]);
+			printf(_("'%s' option requires a parameter\n"), argv[i]);
 			return EDE_DIALOG_ERROR_RET;
 		}
 
@@ -159,7 +160,7 @@ int main(int argc, char **argv) {
 	}
 
 	if(opt == OPT_NONE) {
-		puts("Missing one of the flags that will describe the dialog. Run program with '--help' for the details");
+		puts(_("Missing one of the flags that will describe the dialog. Run program with '--help' for the details"));
 		return EDE_DIALOG_ERROR_RET;
 	}
 

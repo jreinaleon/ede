@@ -10,9 +10,15 @@ endif()
 add_executable(ede-output-power ede-output-power.c)
 set_target_properties(ede-output-power PROPERTIES C_STANDARD 23)
 target_compile_options(ede-output-power PRIVATE -Wall -Wextra)
-target_compile_definitions(ede-output-power PRIVATE "EDE_PROGRAM_VERSION=\"${EDE_VERSION}\"")
+target_compile_definitions(ede-output-power PRIVATE "EDE_PROGRAM_VERSION=\"${EDE_VERSION}\""
+  "EDE_LOCALEDIR=\"${CMAKE_INSTALL_PREFIX}/${EDE_DATA_DIR}/locale\"")
+ede_translation_strings(ede-output-power.c)
+ede_translations(DOMAIN ede-output-power DIR locale/output-power)
 ede_wayland_protocol(ede-output-power protocols/wlr-output-power-management-unstable-v1.xml)
 install(TARGETS ede-output-power RUNTIME DESTINATION ${EDE_BIN_DIR})
+
+# messages of ede-idle (xgettext -L Shell -kt)
+ede_translations(DOMAIN ede-idle DIR locale/idle)
 
 # ede-screen-lock and ede-idle: scripts installed as they are
 install(PROGRAMS ede-screen-lock ede-idle DESTINATION ${EDE_BIN_DIR})

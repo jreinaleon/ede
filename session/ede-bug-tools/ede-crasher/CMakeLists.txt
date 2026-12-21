@@ -2,3 +2,4 @@
 set(_src ede-crasher.cpp GdbOutput.cpp CrashDialog.cpp)
 ede_program(ede-crasher SOURCES ${_src})
 ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-crasher DIR locale)

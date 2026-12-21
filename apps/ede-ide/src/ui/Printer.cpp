@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Tr.h"
 #include "Printer.h"
 
 #include "Document.h"
@@ -114,8 +115,8 @@ bool print_document(Document &doc, const Settings &s, std::string &error) {
         if (s.print_header) {
             fl_color(FL_BLACK);
             fl_draw(title.c_str(), 0, lh - descent);
-            std::string right = std::string(date) + "    Page " + std::to_string(page + 1) +
-                                " of " + std::to_string(pages);
+            std::string right = std::string(date) + _("    Page ") + std::to_string(page + 1) +
+                                _(" of ") + std::to_string(pages);
             fl_draw(right.c_str(), pw - int(fl_width(right.c_str())), lh - descent);
             fl_line(0, lh + lh / 3, pw, lh + lh / 3);
             y = header_h;

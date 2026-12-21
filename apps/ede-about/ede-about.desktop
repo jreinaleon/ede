@@ -7,4 +7,6 @@ Icon=help-about
 StartupNotify=false
 Categories=X-EDE;X-EDE-Toplevel;
 Name=About EDE
+Name[es]=Acerca de EDE
 Comment=Information about EDE desktop
+Comment[es]=Información sobre el escritorio EDE

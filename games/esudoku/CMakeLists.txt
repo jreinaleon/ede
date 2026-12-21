@@ -13,3 +13,8 @@ ede_game_test(
     SOURCES tests/sudoku_test.cpp sudoku.cpp
     INCLUDE ${CMAKE_CURRENT_SOURCE_DIR}
 )
+
+target_compile_definitions(esudoku PRIVATE
+    ESUDOKU_LOCALEDIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
+
+ede_game_translations(DOMAIN esudoku DIR locale)

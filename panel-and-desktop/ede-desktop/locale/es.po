@@ -1,0 +1,301 @@
+# Spanish translation of ede-desktop.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-desktop\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:128
+msgid "Create &launcher..."
+msgstr "Crear &lanzador..."
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:129
+msgid "Create &folder..."
+msgstr "Crear &carpeta..."
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:130
+msgid "A&rrange icons"
+msgstr "Ord&enar iconos"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:131
+msgid "&Icons settings..."
+msgstr "Ajustes de &iconos..."
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:132
+msgid "&Background..."
+msgstr "&Fondo..."
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:185
+msgid "Create a new folder with the name"
+msgstr "Crear una carpeta nueva con el nombre"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:305
+#, c-format
+msgid "%s: Unable to read the configuration: %s\n"
+msgstr "%s: no se puede leer la configuración: %s\n"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:352
+#, c-format
+msgid "%s: Unable to find '%s' font. Using default values...\n"
+msgstr "%s: no se encuentra la fuente «%s». Se usan los valores por omisión...\n"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:420 panel-and-desktop/ede-desktop/Desktop.cpp:441
+msgid "No Name"
+msgstr "Sin nombre"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:558 panel-and-desktop/ede-desktop/Desktop.cpp:803
+#, c-format
+msgid "Unable to move to the trash: %s"
+msgstr "No se puede mover a la papelera: %s"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:578 panel-and-desktop/ede-desktop/DesktopIcon.cpp:157
+msgid "Move this icon to the trash?"
+msgstr "¿Mover este icono a la papelera?"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:578
+msgid "Move the selected icons to the trash?"
+msgstr "¿Mover los iconos seleccionados a la papelera?"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:595
+#, c-format
+msgid "Unable to read '%s'"
+msgstr "No se puede leer «%s»"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:601
+msgid "Unable to rename this icon. Please check if you have enough permissions to do so"
+msgstr "No se puede renombrar este icono. Compruebe que tiene permisos suficientes"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:606
+#, c-format
+msgid "The name '%s' is not valid for a folder"
+msgstr "El nombre «%s» no es válido para una carpeta"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:616
+#, c-format
+msgid "'%s' already exists on the desktop"
+msgstr "«%s» ya existe en el escritorio"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:621
+#, c-format
+msgid "Unable to rename '%s': %s"
+msgstr "No se puede renombrar «%s»: %s"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:665
+#, c-format
+msgid ""
+"Unable to create directory '%s'! Please check if directory already exists or you have enough "
+"permissions to create it"
+msgstr "¡No se puede crear la carpeta «%s»! Compruebe si ya existe y si tiene permisos suficientes"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:711
+msgid "Home"
+msgstr "Carpeta personal"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:712 panel-and-desktop/ede-desktop/Trash.cpp:24
+msgid "Trash"
+msgstr "Papelera"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:990 panel-and-desktop/ede-desktop/DesktopIcon.cpp:146
+msgid "New name:"
+msgstr "Nombre nuevo:"
+
+#: panel-and-desktop/ede-desktop/DesktopIcon.cpp:93
+msgid "Everything in the trash will be permanently deleted. Are you sure?"
+msgstr "Se borrará para siempre todo lo que hay en la papelera. ¿Está seguro?"
+
+#: panel-and-desktop/ede-desktop/DesktopIcon.cpp:98
+#, c-format
+msgid "Unable to empty the trash: %s"
+msgstr "No se puede vaciar la papelera: %s"
+
+#: panel-and-desktop/ede-desktop/DesktopIcon.cpp:102
+#: panel-and-desktop/ede-desktop/DesktopIcon.cpp:107
+#: panel-and-desktop/ede-desktop/DesktopIcon.cpp:113
+#: panel-and-desktop/ede-desktop/DesktopIcon.cpp:122
+msgid "&Open"
+msgstr "&Abrir"
+
+#: panel-and-desktop/ede-desktop/DesktopIcon.cpp:108
+msgid "&Empty trash"
+msgstr "&Vaciar la papelera"
+
+#: panel-and-desktop/ede-desktop/DesktopIcon.cpp:114
+msgid "&Edit"
+msgstr "&Editar"
+
+#: panel-and-desktop/ede-desktop/DesktopIcon.cpp:115
+msgid "&Rename..."
+msgstr "&Renombrar..."
+
+#: panel-and-desktop/ede-desktop/DesktopIcon.cpp:116
+msgid "&Delete"
+msgstr "&Borrar"
+
+#: panel-and-desktop/ede-desktop/DesktopIcon.cpp:123
+msgid "&Properties"
+msgstr "&Propiedades"
+
+#: panel-and-desktop/ede-desktop/DesktopIcon.cpp:124
+msgid "&Empty"
+msgstr "&Vaciar"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:88
+msgid "Application"
+msgstr "Aplicación"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:177
+#, c-format
+msgid "Unable to create '%s' file. Received error is: %s\n"
+msgstr "No se puede crear el fichero «%s». El error recibido es: %s\n"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:194
+msgid "Choose program path to execute"
+msgstr "Elija la ruta del programa que se ejecutará"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:199
+msgid "Choose directory"
+msgstr "Elija la carpeta"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:231
+msgid "Edit launcher"
+msgstr "Editar lanzador"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:231
+msgid "Create launcher"
+msgstr "Crear lanzador"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:243
+msgid "Unable to load .desktop file for this icon. Would you like to create a new icon instead?"
+msgstr "No se puede cargar el fichero .desktop de este icono. ¿Quiere crear un icono nuevo?"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:264
+msgid "Basic"
+msgstr "Básico"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:268
+msgid "Click to select icon"
+msgstr "Pulse para elegir un icono"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:288
+msgid ""
+"Choose\n"
+"icon..."
+msgstr ""
+"Elegir\n"
+"icono..."
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:290
+msgid "Name:"
+msgstr "Nombre:"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:293
+msgid "Comment:"
+msgstr "Comentario:"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:296
+msgid "Execute:"
+msgstr "Ejecutar:"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:302
+msgid "Type:"
+msgstr "Tipo:"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:308
+msgid "Details"
+msgstr "Detalles"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:311
+msgid "Run in terminal"
+msgstr "Ejecutar en un terminal"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:315
+msgid "Working directory:"
+msgstr "Carpeta de trabajo:"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:321
+msgid "Use startup notification"
+msgstr "Usar aviso de arranque"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:328 panel-and-desktop/ede-desktop/IconPicker.cpp:506
+msgid "&OK"
+msgstr "&Aceptar"
+
+#: panel-and-desktop/ede-desktop/IconDialog.cpp:330 panel-and-desktop/ede-desktop/IconPicker.cpp:509
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:78
+msgid "All icons"
+msgstr "Todos los iconos"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:79
+msgid "Applications"
+msgstr "Aplicaciones"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:80
+msgid "Menu categories"
+msgstr "Categorías del menú"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:81
+msgid "Places"
+msgstr "Lugares"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:82
+msgid "Devices"
+msgstr "Dispositivos"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:83
+msgid "File types"
+msgstr "Tipos de fichero"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:84
+msgid "Actions"
+msgstr "Acciones"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:85
+msgid "Status"
+msgstr "Estado"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:86
+msgid "Emblems"
+msgstr "Emblemas"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:87
+msgid "Other"
+msgstr "Otros"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:304
+msgid "No icons"
+msgstr "Sin iconos"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:469
+msgid "Image files (*.{png,svg,svgz,xpm,jpg,jpeg})"
+msgstr "Ficheros de imagen (*.{png,svg,svgz,xpm,jpg,jpeg})"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:469
+msgid "Choose icon file"
+msgstr "Elija el fichero del icono"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:484
+msgid "Choose icon"
+msgstr "Elegir icono"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:485
+msgid "Show:"
+msgstr "Mostrar:"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:491
+msgid "Search:"
+msgstr "Buscar:"
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:499
+msgid "&Browse..."
+msgstr "E&xaminar..."
+
+#: panel-and-desktop/ede-desktop/IconPicker.cpp:500
+msgid "Use an image file instead of an icon of the theme"
+msgstr "Usar un fichero de imagen en vez de un icono del tema"

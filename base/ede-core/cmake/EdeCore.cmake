@@ -141,7 +141,7 @@ function(ede_translation_strings)
   string(MAKE_C_IDENTIFIER "potfile_${CMAKE_CURRENT_SOURCE_DIR}" _tgt)
   add_custom_target(${_tgt}
     COMMAND ${CMAKE_COMMAND} -E make_directory locale
-    COMMAND ${EDE_XGETTEXT} -k_ ${ARGN} -o locale/messages.pot
+    COMMAND ${EDE_XGETTEXT} --from-code=UTF-8 -k_ -kN_ -ktr ${ARGN} -o locale/messages.pot
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     COMMENT "Extracting strings of ${CMAKE_CURRENT_SOURCE_DIR}" VERBATIM)
   add_dependencies(potfile ${_tgt})
@@ -167,7 +167,7 @@ function(ede_translations)
     set(_mo ${CMAKE_CURRENT_BINARY_DIR}/locale/${_lang}/${T_DOMAIN}.mo)
     add_custom_command(OUTPUT ${_mo}
       COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/locale/${_lang}
-      COMMAND ${EDE_MSGFMT} --check -o ${_mo} ${_po}
+      COMMAND ${EDE_MSGFMT} --check-format --check-domain -o ${_mo} ${_po}
       DEPENDS ${_po} VERBATIM)
     list(APPEND _mo_files ${_mo})
     install(FILES ${_mo} DESTINATION ${EDE_DATA_DIR}/locale/${_lang}/LC_MESSAGES)

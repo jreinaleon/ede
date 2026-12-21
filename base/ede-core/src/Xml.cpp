@@ -16,6 +16,7 @@
  * along with this library. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <edelib/Nls.h>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -42,7 +43,7 @@ bool xml_load_file(pugi::xml_document &doc, const char *path, unsigned int optio
 
 	pugi::xml_parse_result r = doc.load_buffer(text.data(), text.size(), options);
 	if(!r) {
-		E_WARNING(E_STRLOC ": %s: %s (offset %ld)\n", path, r.description(), (long)r.offset);
+		E_WARNING(_("%s: %s: %s (offset %ld)\n"), E_STRLOC, path, r.description(), (long)r.offset);
 		doc.reset();
 		return false;
 	}

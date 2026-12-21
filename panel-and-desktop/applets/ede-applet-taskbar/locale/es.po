@@ -1,0 +1,41 @@
+# Spanish translation of ede-applet-taskbar.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-applet-taskbar\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: panel-and-desktop/applets/ede-applet-taskbar/TaskButton.cpp:77
+msgid "Restore"
+msgstr "Restaurar"
+
+#: panel-and-desktop/applets/ede-applet-taskbar/TaskButton.cpp:78
+msgid "Minimize"
+msgstr "Minimizar"
+
+#: panel-and-desktop/applets/ede-applet-taskbar/TaskButton.cpp:79
+msgid "Maximize"
+msgstr "Maximizar"
+
+#: panel-and-desktop/applets/ede-applet-taskbar/TaskButton.cpp:80
+msgid "Close"
+msgstr "Cerrar"
+
+#: panel-and-desktop/applets/ede-applet-taskbar/Taskbar.cpp:58
+#, c-format
+msgid "%s: the compositor does not list its windows (wlr-foreign-toplevel-management)\n"
+msgstr "%s: el compositor no da la lista de sus ventanas (wlr-foreign-toplevel-management)\n"
+
+#: panel-and-desktop/applets/ede-applet-taskbar/WaylandToplevels.cpp:170
+#, c-format
+msgid "%s: the compositor stopped sending the window list\n"
+msgstr "%s: el compositor ha dejado de enviar la lista de ventanas\n"
+
+#: panel-and-desktop/applets/ede-applet-taskbar/WaylandToplevels.cpp:199
+#, c-format
+msgid "%s: lost the Wayland connection; the taskbar stops following windows\n"
+msgstr "%s: se ha perdido la conexión con Wayland; la barra de tareas deja de seguir las ventanas\n"

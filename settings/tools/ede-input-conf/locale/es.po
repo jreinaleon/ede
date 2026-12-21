@@ -1,0 +1,92 @@
+# Spanish translation of ede-input-conf.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-input-conf\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:169
+msgid "Natural scrolling"
+msgstr "Desplazamiento natural"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:170
+msgid "Content follows the fingers, as on a phone"
+msgstr "El contenido sigue a los dedos, como en un teléfono"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:173
+msgid "Left-handed (swap the buttons)"
+msgstr "Para zurdos (intercambiar los botones)"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:176
+msgid "Constant speed (no acceleration)"
+msgstr "Velocidad constante (sin aceleración)"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:180
+msgid "Tap to click"
+msgstr "Tocar para pulsar"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:183
+msgid "Disable while typing"
+msgstr "Desactivar al escribir"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:187
+msgid "Pointer speed"
+msgstr "Velocidad del puntero"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:218
+msgid "Some settings could not be applied"
+msgstr "Algunos ajustes no se pudieron aplicar"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:237
+msgid ""
+"The mouse and touchpad settings need the EDE compositor. Under another compositor, use its own "
+"tool."
+msgstr ""
+"Los ajustes del ratón y el touchpad necesitan el compositor de EDE. Con otro compositor, use su "
+"propia herramienta."
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:243
+msgid "Mouse and touchpad"
+msgstr "Ratón y touchpad"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:247
+msgid "Mouse"
+msgstr "Ratón"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:248
+msgid "Touchpad"
+msgstr "Touchpad"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:250
+msgid "Cursor"
+msgstr "Cursor"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:252
+msgid "Theme"
+msgstr "Tema"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:270
+msgid "Size (pixels)"
+msgstr "Tamaño (píxeles)"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:273
+msgid "Programs that draw their own pointer use a new theme or size when started again."
+msgstr ""
+"Los programas que dibujan su propio puntero usan el tema o el tamaño nuevos al volver a "
+"arrancarlos."
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:278
+msgid "&OK"
+msgstr "&Aceptar"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:280
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+#: settings/tools/ede-input-conf/ede-input-conf.cpp:282
+msgid "&Apply"
+msgstr "&Aplicar"

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <edelib/Nls.h>
 #include "Trash.h"
 
 #include <errno.h>
@@ -20,7 +21,7 @@ namespace fs = std::filesystem;
 static fs::path trash_root(void) {
 	const char *data = getenv("XDG_DATA_HOME");
 	if(data && data[0] == '/')
-		return fs::path(data) / "Trash";
+		return fs::path(data) / _("Trash");
 	return fs::path(edelib::dir_home()) / ".local/share/Trash";
 }
 

@@ -19,13 +19,22 @@ case "$1" in
 		exit 0 ;;
 esac
 
+# translated messages (gettext is optional: without it they stay in English)
+t() {
+	if command -v gettext > /dev/null 2>&1; then
+		TEXTDOMAINDIR="$(dirname "$0")/../share/locale" gettext -d ede-idle "$1"
+	else
+		printf '%s' "$1"
+	fi
+}
+
 if [ -z "$WAYLAND_DISPLAY" ]; then
-	echo "$program: not a Wayland session" >&2
+	echo "$program: $(t "not a Wayland session")" >&2
 	exit 1
 fi
 
 if ! command -v swayidle > /dev/null 2>&1; then
-	echo "$program: swayidle is not installed, no idle handling" >&2
+	echo "$program: $(t "swayidle is not installed, no idle handling")" >&2
 	exit 1
 fi
 
@@ -77,14 +86,14 @@ if [ "$screen_off_after" -gt 0 ] 2> /dev/null; then
 	if command -v ede-output-power > /dev/null 2>&1; then
 		set -- "$@" timeout $((screen_off_after * 60)) "ede-output-power --off" resume "ede-output-power --on"
 	else
-		echo "$program: ede-output-power is missing, the screen will not be turned off" >&2
+		echo "$program: $(t "ede-output-power is missing, the screen will not be turned off")" >&2
 	fi
 fi
 
 [ "$lock_before_sleep" = 1 ] && set -- "$@" before-sleep "$lock"
 
 if [ $# -eq 0 ]; then
-	echo "$program: nothing to do (all timeouts disabled)"
+	echo "$program: $(t "nothing to do (all timeouts disabled)")"
 	exit 0
 fi
 

@@ -1,0 +1,227 @@
+# Spanish translation of exbill.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: exbill\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: games/exbill/Game.cpp:249 games/exbill/Scorelist.cpp:64
+msgid "Anonymous"
+msgstr "Anónimo"
+
+#: games/exbill/Game.cpp:250 games/exbill/Strings.h:58
+msgid ""
+"You earned a high score.\n"
+"Enter your name:"
+msgstr ""
+"Ha conseguido una puntuación récord.\n"
+"Escriba su nombre:"
+
+#: games/exbill/Game.cpp:305
+msgid "Game/New game"
+msgstr "Partida/Partida nueva"
+
+#: games/exbill/Game.cpp:306
+msgid "Game/Pause game"
+msgstr "Partida/Pausa"
+
+#: games/exbill/Game.cpp:307
+msgid "Game/Warp to level..."
+msgstr "Partida/Saltar al nivel..."
+
+#: games/exbill/Game.cpp:308
+msgid "Game/View high scores"
+msgstr "Partida/Ver las mejores puntuaciones"
+
+#: games/exbill/Game.cpp:309
+msgid "Game/Quit game"
+msgstr "Partida/Salir"
+
+#: games/exbill/Game.cpp:310
+msgid "Info/Story of exBill"
+msgstr "Información/Historia de exBill"
+
+#: games/exbill/Game.cpp:311
+msgid "Info/Rules"
+msgstr "Información/Reglas"
+
+#: games/exbill/Game.cpp:312
+msgid "Info/About exBill"
+msgstr "Información/Acerca de exBill"
+
+#: games/exbill/Game.cpp:338
+msgid "Options:\n"
+msgstr "Opciones:\n"
+
+#: games/exbill/Game.cpp:339
+msgid "-l n, -L n\tStart at level n.\n"
+msgstr "-l n, -L n\tEmpezar en el nivel n.\n"
+
+#: games/exbill/Game.cpp:340
+msgid "-v\t\tPrint version number and exit.\n"
+msgstr "-v\t\tMostrar la versión y salir.\n"
+
+#: games/exbill/Game.cpp:341
+msgid "-h\t\tPrint help and exit.\n"
+msgstr "-h\t\tMostrar la ayuda y salir.\n"
+
+#: games/exbill/Game.cpp:342
+msgid "leaves the window.\n"
+msgstr "sale de la ventana.\n"
+
+#: games/exbill/Picture.cpp:27
+#, c-format
+msgid "Cannot open %s\n"
+msgstr "No se puede abrir %s\n"
+
+#: games/exbill/Scorelist.cpp:71
+msgid ""
+"High Scores:\n"
+"\n"
+msgstr ""
+"Mejores puntuaciones:\n"
+"\n"
+
+#: games/exbill/Scorelist.cpp:72
+msgid "Name                 Level    Score\n"
+msgstr "Nombre               Nivel    Puntos\n"
+
+#: games/exbill/Strings.h:7
+msgid ""
+"             The Story:\n"
+"\n"
+"Yet again, the fate of the world rests in your hands!  An evil computer hacker, known only by his handle 'Bill', has created the ultimate computer virus.  A virus so powerful that it has the power to transmute an ordinary computer into a toaster oven.  (oooh!) 'Bill' has cloned himself into a billion-jillion micro-Bills.  Their sole purpose is to deliver the nefarious virus, which has been cleverly diguised as a popular operating system.\n"
+"\n"
+"As System Administrator/Exterminator, your job is to keep Bill from succeeding at his task."
+msgstr ""
+"             La historia:\n"
+"\n"
+"Una vez más, ¡el destino del mundo está en sus manos! Un malvado pirata informático, conocido solo por su apodo, «Bill», ha creado el virus definitivo. Un virus tan potente que puede convertir un ordenador corriente en un horno tostador. (¡oooh!) «Bill» se ha clonado en mil millones de micro-Bills. Su único propósito es propagar el perverso virus, hábilmente disfrazado de un popular sistema operativo.\n"
+"\n"
+"Como administrador de sistemas y exterminador, su trabajo es impedir que Bill se salga con la suya."
+
+#: games/exbill/Strings.h:27
+msgid ""
+"The Rules:\n"
+"\n"
+"\txBill has been painstakingly designed and researched in order to make it as easy to use for the whole family as it is for little Sally. Years - nay - days of beta testing and consulting with the cheapest of human interface designers have resulted in a game that is easy to use, yet nothing at all like a Macintosh.\n"
+"I.   Whack the Bills (click)\n"
+"II.  Restart the computer (click)\n"
+"III. Pick up stolen OSes and return(drag)\n"
+"     them to their respective computers\n"
+"IV.  Drag the bucket to extinguish sparks\n"
+"V.   Scoring is based on total uptime,\n"
+"     with bonuses for killing Bills.\n"
+"\n"
+"As for the rest, you can probably figureit out.  We did, so it can't be too hard."
+msgstr ""
+"Las reglas:\n"
+"\n"
+"\txBill se ha diseñado e investigado concienzudamente para que sea tan fácil de usar para toda la familia como para la pequeña Sally. Años -no- días de pruebas y de consultas con los diseñadores de interfaces más baratos han dado como resultado un juego fácil de usar y que no se parece en nada a un Macintosh.\n"
+"I.   Aplaste a los Bills (clic)\n"
+"II.  Reinicie el ordenador (clic)\n"
+"III. Recoja los sistemas robados y devuélvalos\n"
+"     (arrastrando) a sus ordenadores\n"
+"IV.  Arrastre el cubo para apagar las chispas\n"
+"V.   La puntuación se basa en el tiempo en marcha,\n"
+"     con premios por acabar con Bills.\n"
+"\n"
+"El resto seguro que lo averigua. Nosotros lo hicimos, así que no será tan difícil."
+
+#: games/exbill/Strings.h:49
+msgid ""
+"Module xBill has caused a segmentation fault\n"
+"at memory address 097E:F1A0.  Core dumped.\n"
+"\n"
+"    We apologize for the inconvenience."
+msgstr ""
+"El módulo xBill ha provocado una violación de segmento\n"
+"en la dirección 097E:F1A0. Volcado de memoria.\n"
+"\n"
+"    Disculpe las molestias."
+
+#: games/exbill/Strings.h:54
+msgid "Warp to level?"
+msgstr "¿Saltar de nivel?"
+
+#: games/exbill/Strings.h:55
+msgid "Quit Game?"
+msgstr "¿Salir del juego?"
+
+#: games/exbill/Strings.h:56
+msgid "New Game?"
+msgstr "¿Partida nueva?"
+
+#: games/exbill/Strings.h:57
+msgid "Game paused.  Press Continue to continue."
+msgstr "Juego en pausa. Pulse Continuar para seguir."
+
+#: games/exbill/dialogs.cpp:26
+msgid "No"
+msgstr "No"
+
+#: games/exbill/dialogs.cpp:26
+msgid "Yes"
+msgstr "Sí"
+
+#: games/exbill/dialogs.cpp:52 games/exbill/dialogs.cpp:146
+msgid "OK"
+msgstr "Aceptar"
+
+#: games/exbill/dialogs.cpp:74
+msgid "Start new game?"
+msgstr "¿Empezar una partida nueva?"
+
+#: games/exbill/dialogs.cpp:85
+msgid "Game paused.  Press Ok to continue."
+msgstr "Juego en pausa. Pulse Aceptar para seguir."
+
+#: games/exbill/dialogs.cpp:92
+msgid "Warp to level"
+msgstr "Saltar al nivel"
+
+#: games/exbill/dialogs.cpp:112
+msgid "Quit?"
+msgstr "¿Salir?"
+
+#: games/exbill/dialogs.cpp:120
+msgid "Story"
+msgstr "Historia"
+
+#: games/exbill/dialogs.cpp:126
+msgid "Rules"
+msgstr "Reglas"
+
+#: games/exbill/dialogs.cpp:132
+msgid "About"
+msgstr "Acerca de"
+
+#: games/exbill/dialogs.cpp:134
+msgid "The eXBill classic game"
+msgstr "El clásico juego eXBill"
+
+#: games/exbill/dialogs.cpp:140
+msgid ""
+"FLTK Port by Yury Fedorchenko 2001, FLTK2&EDE port by Martin Pekar, based on classic xbill game "
+"Copyright (c) 1994-6 Psychosoft."
+msgstr ""
+"Adaptación a FLTK de Yury Fedorchenko (2001) y a FLTK2 y EDE de Martin Pekar, basada en el clásico"
+" xbill, Copyright (c) 1994-6 Psychosoft."
+
+#: games/exbill/field.cpp:50
+#, c-format
+msgid ""
+"After Level %d:\n"
+"Your score: %d"
+msgstr ""
+"Tras el nivel %d:\n"
+"Su puntuación: %d"
+
+#: games/exbill/field.cpp:68
+#, c-format
+msgid "Bill:%d/%d  System:%d/%d/%d  Level:%d  Score:%d"
+msgstr "Bill:%d/%d  Sistema:%d/%d/%d  Nivel:%d  Puntos:%d"

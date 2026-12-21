@@ -1,0 +1,53 @@
+# Spanish translation of ede-keyboard-conf.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-keyboard-conf\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: settings/tools/ede-keyboard-conf/ede-keyboard-conf.cpp:147
+msgid "Unable to change the keyboard layout"
+msgstr "No se puede cambiar la distribución del teclado"
+
+#: settings/tools/ede-keyboard-conf/ede-keyboard-conf.cpp:152
+#, c-format
+msgid "Unable to write %s"
+msgstr "No se puede escribir %s"
+
+#: settings/tools/ede-keyboard-conf/ede-keyboard-conf.cpp:157
+#, c-format
+msgid "%s: not running under labwc; the layout applies at the next login\n"
+msgstr ""
+"%s: no se está ejecutando bajo labwc; la distribución se aplicará en el próximo inicio de sesión\n"
+
+#: settings/tools/ede-keyboard-conf/ede-keyboard-conf.cpp:187
+msgid "Keyboard configuration tool"
+msgstr "Configuración del teclado"
+
+#: settings/tools/ede-keyboard-conf/ede-keyboard-conf.cpp:189
+msgid "Layout"
+msgstr "Distribución"
+
+#: settings/tools/ede-keyboard-conf/ede-keyboard-conf.cpp:212
+msgid "Show country flag"
+msgstr "Mostrar la bandera del país"
+
+#: settings/tools/ede-keyboard-conf/ede-keyboard-conf.cpp:213
+msgid "Display country flag in panel keyboard applet"
+msgstr "Mostrar la bandera del país en el applet de teclado del panel"
+
+#: settings/tools/ede-keyboard-conf/ede-keyboard-conf.cpp:220
+msgid "&OK"
+msgstr "&Aceptar"
+
+#: settings/tools/ede-keyboard-conf/ede-keyboard-conf.cpp:223
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+#: settings/tools/ede-keyboard-conf/ede-keyboard-conf.cpp:229
+msgid "Unable to find the list of keyboard layouts (xkeyboard-config)"
+msgstr "No se encuentra la lista de distribuciones de teclado (xkeyboard-config)"

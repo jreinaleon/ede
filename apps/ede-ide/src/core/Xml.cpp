@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Tr.h"
 #include "Xml.h"
 
 #include <cstdint>
@@ -65,7 +66,7 @@ public:
         try {
             skip_misc();
             if (!peek_is("<"))
-                fail("expected the root element");
+                fail(_("expected the root element"));
             auto root = parse_element();
             // Anything after the first root element is ignored on purpose.
             return root;
@@ -85,7 +86,7 @@ private:
         for (size_t i = 0; i < pos_ && i < data_.size(); i++)
             if (data_[i] == '\n')
                 line++;
-        throw "line " + std::to_string(line) + ": " + msg;
+        throw _("line ") + std::to_string(line) + ": " + msg;
     }
 
     bool at_end() const { return pos_ >= data_.size(); }
@@ -100,7 +101,7 @@ private:
     void skip_until(const char *end) {
         size_t p = data_.find(end, pos_);
         if (p == std::string::npos)
-            fail(std::string("missing ") + end);
+            fail(std::string(_("missing ")) + end);
         pos_ = p + std::char_traits<char>::length(end);
     }
 
@@ -130,7 +131,7 @@ private:
         while (!at_end() && is_name_char(data_[pos_]))
             pos_++;
         if (start == pos_)
-            fail("expected a name");
+            fail(_("expected a name"));
         return data_.substr(start, pos_ - start);
     }
 
@@ -157,7 +158,7 @@ private:
                 else
                     cp = std::stoul(ent.substr(1), nullptr, 10);
             } catch (...) {
-                fail("bad character reference &" + ent + ";");
+                fail(_("bad character reference &") + ent + ";");
             }
             append_utf8(out, cp);
         } else {
@@ -170,7 +171,7 @@ private:
 
     std::string parse_attribute_value() {
         if (at_end() || (data_[pos_] != '"' && data_[pos_] != '\''))
-            fail("expected a quoted attribute value");
+            fail(_("expected a quoted attribute value"));
         char q = data_[pos_++];
         std::string out;
         while (!at_end() && data_[pos_] != q) {
@@ -180,7 +181,7 @@ private:
                 out += data_[pos_++];
         }
         if (at_end())
-            fail("unterminated attribute value");
+            fail(_("unterminated attribute value"));
         pos_++;
         return out;
     }
@@ -192,7 +193,7 @@ private:
         for (;;) {
             skip_spaces();
             if (at_end())
-                fail("unterminated tag <" + node->name + ">");
+                fail(_("unterminated tag <") + node->name + ">");
             if (peek_is("/>")) {
                 pos_ += 2;
                 return node;
@@ -204,7 +205,7 @@ private:
             std::string an = parse_name();
             skip_spaces();
             if (at_end() || data_[pos_] != '=')
-                fail("expected '=' after attribute " + an);
+                fail(_("expected '=' after attribute ") + an);
             pos_++;
             skip_spaces();
             node->attributes.emplace_back(an, parse_attribute_value());
@@ -212,17 +213,17 @@ private:
         // Content.
         for (;;) {
             if (at_end())
-                fail("missing </" + node->name + ">");
+                fail(_("missing </") + node->name + ">");
             char c = data_[pos_];
             if (c == '<') {
                 if (peek_is("</")) {
                     pos_ += 2;
                     std::string end = parse_name();
                     if (end != node->name)
-                        fail("expected </" + node->name + "> but found </" + end + ">");
+                        fail(_("expected </") + node->name + _("> but found </") + end + ">");
                     skip_spaces();
                     if (at_end() || data_[pos_] != '>')
-                        fail("expected '>'");
+                        fail(_("expected '>'"));
                     pos_++;
                     return node;
                 } else if (peek_is("<!--")) {
@@ -231,7 +232,7 @@ private:
                     size_t start = pos_ + 9;
                     size_t e = data_.find("]]>", start);
                     if (e == std::string::npos)
-                        fail("unterminated CDATA");
+                        fail(_("unterminated CDATA"));
                     node->text.append(data_, start, e - start);
                     pos_ = e + 3;
                 } else if (peek_is("<?")) {
@@ -260,7 +261,7 @@ std::unique_ptr<XmlNode> xml_parse_file(const std::string &path, std::string *er
     std::ifstream in(path, std::ios::binary);
     if (!in) {
         if (error)
-            *error = "cannot open " + path;
+            *error = _("cannot open ") + path;
         return nullptr;
     }
     std::ostringstream ss;

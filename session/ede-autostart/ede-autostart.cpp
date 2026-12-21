@@ -13,6 +13,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Nls.h>
 #include <ctype.h>
 #include <filesystem>
 #include <string_view>
@@ -298,7 +299,7 @@ static void perform_autostart(bool safe) {
 			continue;
 
 		if(!df.load(name)) {
-			E_WARNING(E_STRLOC ": Can't load '%s'. Skipping...\n", name);
+			E_WARNING(_("%s: Can't load '%s'. Skipping...\n"), E_STRLOC, name);
 			continue;
 		}
 
@@ -372,12 +373,12 @@ static void perform_autostart_scripts(const char* dir) {
 }
 
 static void help(void) {
-	puts("Usage: ede-autostart [OPTIONS]");
-	puts("EDE autostart utility");
-	puts("Options:");
-	puts("  -h, --help         this help");
-	puts("  -s, --safe         show dialog of commands to be executed");
-	puts("  -m, --media [DEST] execute autostart scripts from mounted [DEST]");
+	puts(_("Usage: ede-autostart [OPTIONS]"));
+	puts(_("EDE autostart utility"));
+	puts(_("Options:"));
+	puts(_("  -h, --help         this help"));
+	puts(_("  -s, --safe         show dialog of commands to be executed"));
+	puts(_("  -m, --media [DEST] execute autostart scripts from mounted [DEST]"));
 }
 
 static const char* next_param(int curr, char** argv, int argc) {
@@ -412,13 +413,13 @@ int main(int argc, char** argv) {
 		} else if(CHECK_ARGV(a, "-m", "--media")) {
 			media = next_param(i, argv, argc);
 			if(!media) {
-				puts("Missing media parameter");
+				puts(_("Missing media parameter"));
 				return 1;
 			}
 
 			i++;
 		} else {
-			printf("Unknown '%s' parameter. Run 'ede-autostart -h' for options\n", a);
+			printf(_("Unknown '%s' parameter. Run 'ede-autostart -h' for options\n"), a);
 			return 1;
 		}
 	}

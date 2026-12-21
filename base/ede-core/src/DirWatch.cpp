@@ -18,6 +18,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Nls.h>
 #include <config.h>
 #endif
 
@@ -56,7 +57,7 @@ void DirWatch::shutdown(void) {
 }
 
 DirWatch* DirWatch::instance() {
-	EASSERT(DirWatch::pinstance != NULL && "Did you run DirWatch::init() ?");
+	EASSERT(DirWatch::pinstance != NULL && _("Did you run DirWatch::init() ?"));
 	return DirWatch::pinstance;
 }
 

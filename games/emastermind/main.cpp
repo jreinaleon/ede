@@ -359,6 +359,7 @@ int main(int argc, char *argv[])
 
     setlocale(LC_ALL, "");
     bindtextdomain("emastermind", EMASTERMIND_LOCALEDIR);
+    bind_textdomain_codeset("emastermind", "UTF-8");
     textdomain("emastermind");
 
     Pictures pictures;

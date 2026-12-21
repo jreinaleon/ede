@@ -1,0 +1,99 @@
+# Spanish translation of ede-dialog.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-dialog\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/ede-dialog/ede-dialog.cpp:71
+msgid "Usage: ede-dialog [OPTIONS]"
+msgstr "Uso: ede-dialog [OPCIONES]"
+
+#: apps/ede-dialog/ede-dialog.cpp:72
+msgid "Display a message in a window from shell scripts"
+msgstr "Muestra un mensaje en una ventana desde scripts de shell"
+
+#: apps/ede-dialog/ede-dialog.cpp:74
+msgid "Options:"
+msgstr "Opciones:"
+
+#: apps/ede-dialog/ede-dialog.cpp:75
+msgid "  -h, --help            this help"
+msgstr "  -h, --help            esta ayuda"
+
+#: apps/ede-dialog/ede-dialog.cpp:76
+msgid "  --yesno [TEXT]        question message with yes/no buttons"
+msgstr "  --yesno [TEXTO]       pregunta con botones sí y no"
+
+#: apps/ede-dialog/ede-dialog.cpp:77
+msgid "  --yesnocancel [TEXT]  question message with yes/no/cancel buttons"
+msgstr "  --yesnocancel [TEXTO] pregunta con botones sí, no y cancelar"
+
+#: apps/ede-dialog/ede-dialog.cpp:78
+msgid "  --error [TEXT]        error message dialog"
+msgstr "  --error [TEXTO]       diálogo de error"
+
+#: apps/ede-dialog/ede-dialog.cpp:79
+msgid "  --sorry [TEXT]        sorry message dialog"
+msgstr "  --sorry [TEXTO]       diálogo de disculpa"
+
+#: apps/ede-dialog/ede-dialog.cpp:80
+msgid "  --msgbox [TEXT]       message dialog"
+msgstr "  --msgbox [TEXTO]      diálogo de mensaje"
+
+#: apps/ede-dialog/ede-dialog.cpp:81
+msgid "  --inputbox [TEXT]     dialog with input box"
+msgstr "  --inputbox [TEXTO]    diálogo con casilla de entrada"
+
+#: apps/ede-dialog/ede-dialog.cpp:82
+msgid "  --password [TEXT]     dialog with input box for password input (text will be hidden)"
+msgstr "  --password [TEXTO]    diálogo con casilla para una contraseña (el texto se oculta)"
+
+#: apps/ede-dialog/ede-dialog.cpp:83
+msgid "  --title [TEXT]        set dialog title"
+msgstr "  --title [TEXTO]       título del diálogo"
+
+#: apps/ede-dialog/ede-dialog.cpp:114
+msgid "'title' option requires a parameter"
+msgstr "la opción «title» necesita un parámetro"
+
+#: apps/ede-dialog/ede-dialog.cpp:147
+#, c-format
+msgid "Unknown '%s' parameter\n"
+msgstr "Parámetro «%s» desconocido\n"
+
+#: apps/ede-dialog/ede-dialog.cpp:154
+#, c-format
+msgid "'%s' option requires a parameter\n"
+msgstr "la opción «%s» necesita un parámetro\n"
+
+#: apps/ede-dialog/ede-dialog.cpp:163
+msgid ""
+"Missing one of the flags that will describe the dialog. Run program with '--help' for the details"
+msgstr ""
+"Falta una de las opciones que describen el diálogo. Ejecute el programa con «--help» para ver los "
+"detalles"
+
+#: apps/ede-dialog/ede-dialog.cpp:186 apps/ede-dialog/ede-dialog.cpp:192
+msgid "&No"
+msgstr "&No"
+
+#: apps/ede-dialog/ede-dialog.cpp:187 apps/ede-dialog/ede-dialog.cpp:193
+msgid "&Yes"
+msgstr "&Sí"
+
+#: apps/ede-dialog/ede-dialog.cpp:191 apps/ede-dialog/ede-dialog.cpp:204
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+#: apps/ede-dialog/ede-dialog.cpp:199
+msgid "&Close"
+msgstr "&Cerrar"
+
+#: apps/ede-dialog/ede-dialog.cpp:205
+msgid "&OK"
+msgstr "&Aceptar"

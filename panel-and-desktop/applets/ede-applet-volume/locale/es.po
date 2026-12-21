@@ -1,0 +1,32 @@
+# Spanish translation of ede-applet-volume.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-applet-volume\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: panel-and-desktop/applets/ede-applet-volume/Volume.cpp:224
+msgid "Mute"
+msgstr "Silenciar"
+
+#: panel-and-desktop/applets/ede-applet-volume/Volume.cpp:226
+msgid "Mixer..."
+msgstr "Mezclador..."
+
+#: panel-and-desktop/applets/ede-applet-volume/Volume.cpp:314
+msgid "No sound output"
+msgstr "No hay salida de sonido"
+
+#: panel-and-desktop/applets/ede-applet-volume/Volume.cpp:326
+#, c-format
+msgid "Volume: %i%% (muted)"
+msgstr "Volumen: %i%% (silenciado)"
+
+#: panel-and-desktop/applets/ede-applet-volume/Volume.cpp:328
+#, c-format
+msgid "Volume: %i%%"
+msgstr "Volumen: %i%%"

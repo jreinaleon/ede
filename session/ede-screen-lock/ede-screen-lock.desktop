@@ -7,4 +7,6 @@ Icon=system-lock-screen
 StartupNotify=false
 Categories=X-EDE;X-EDE-Toplevel;
 Name=Screen Lock
+Name[es]=Bloquear la pantalla
 Comment=Lock user screen
+Comment[es]=Bloquear la pantalla del usuario

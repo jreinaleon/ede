@@ -1,0 +1,112 @@
+# Spanish translation of ede-appearance.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-appearance\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:85
+msgid "Background"
+msgstr "Fondo"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:86
+msgid "Text background"
+msgstr "Fondo del texto"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:87
+msgid "Text"
+msgstr "Texto"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:257
+msgid "Active title bar"
+msgstr "Barra de título activa"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:258
+msgid "Active title text"
+msgstr "Texto del título activo"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:259
+msgid "Inactive title bar"
+msgstr "Barra de título inactiva"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:260
+msgid "Inactive title text"
+msgstr "Texto del título inactivo"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:348
+#, c-format
+msgid "Unable to save %s"
+msgstr "No se puede guardar %s"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:356
+msgid "The window frame settings could not be applied"
+msgstr "No se pudieron aplicar los ajustes de los marcos de ventana"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:567
+msgid "Appearance"
+msgstr "Apariencia"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:569
+msgid "Theme:"
+msgstr "Tema:"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:570
+msgid "Personalized"
+msgstr "Personalizado"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:575
+msgid "Colors"
+msgstr "Colores"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:585
+#: settings/tools/ede-appearance/ede-appearance.cpp:630
+msgid "Click to choose the color"
+msgstr "Pulse para elegir el color"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:591
+msgid "Widgets and icons"
+msgstr "Controles e iconos"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:595
+msgid "Style:"
+msgstr "Estilo:"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:602
+msgid "Font size:"
+msgstr "Letra:"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:608
+msgid "Icon theme:"
+msgstr "Tema de iconos:"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:620
+msgid "Window frames"
+msgstr "Marcos de ventana"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:634
+msgid "Title bar height (pixels):"
+msgstr "Alto de la barra de título (píxeles):"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:638
+msgid "Cursor size (pixels):"
+msgstr "Tamaño del cursor (píxeles):"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:648
+msgid "&Defaults"
+msgstr "&Restablecer"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:650
+msgid "&OK"
+msgstr "&Aceptar"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:652
+msgid "&Apply"
+msgstr "&Aplicar"
+
+#: settings/tools/ede-appearance/ede-appearance.cpp:654
+msgid "&Cancel"
+msgstr "&Cancelar"

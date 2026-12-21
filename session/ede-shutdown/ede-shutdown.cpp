@@ -24,6 +24,7 @@
 #include <FL/Fl.H>
 #include <FL/platform.H>
 #include <edelib/Nls.h>
+#include <edelib/Ede.h>
 #include <edelib/MessageBox.h>
 #include <edelib/CompositorSession.h>
 
@@ -71,6 +72,8 @@ int main(int argc, char** argv) {
 		return 0;
 	}
 
+	EDE_APPLICATION("ede-shutdown");
+
 	/* the EDE compositor first (its socket answers); else labwc, which exports its process id
 	   to the programs it starts (the EDE autostart included) */
 	pid_t pid = 0;
@@ -78,7 +81,7 @@ int main(int argc, char** argv) {
 		const char *labwc_pid = getenv("LABWC_PID");
 		pid = labwc_pid ? (pid_t)strtol(labwc_pid, NULL, 10) : 0;
 		if(pid <= 1) {
-			fputs("ede-shutdown: not running in an EDE session (compositor or labwc)\n", stderr);
+			fputs(_("ede-shutdown: not running in an EDE session (compositor or labwc)\n"), stderr);
 			return 1;
 		}
 	}

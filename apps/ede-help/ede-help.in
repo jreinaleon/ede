@@ -6,23 +6,25 @@ browser_list="firefox mozilla chromium-browser konqueror opera navigator dillo"
 program="ede-help"
 url=""
 
+# translated messages (gettext is optional: without it they stay in English)
+t() {
+	if command -v gettext > /dev/null 2>&1; then
+		TEXTDOMAINDIR="@edelocaledir@" gettext -d ede-help "$1"
+	else
+		printf '%s' "$1"
+	fi
+}
+
 if [ "$1" = "--help" ]; then
-	cat <<EOF
-Usage: $program [OPTIONS] [TITLE]
-Display EDE Manual in the web browser
-
-Options:
-  --help         this help
-  --titles       show known titles
-
-Example:
-   $program ede-panel - display the panel help
-EOF
+	printf '%s: %s %s\n' "$(t "Usage")" "$program" "$(t "[OPTIONS] [TITLE]")"
+	printf '%s\n\n%s\n' "$(t "Display EDE Manual in the web browser")" "$(t "Options:")"
+	printf '  --help         %s\n  --titles       %s\n\n' "$(t "this help")" "$(t "show known titles")"
+	printf '%s\n   %s ede-panel - %s\n' "$(t "Example:")" "$program" "$(t "display the panel help")"
 	exit 1
 fi
 
 if [ "$1" = "--titles" ]; then
-	echo "Known titles:"
+	echo "$(t "Known titles:")"
 
 	content=`ls $help_dir/ | sort -f | sed 's/^images$//'`
 	for c in $content; do
@@ -37,7 +39,7 @@ if [ "x$1" = "x" ]; then
 else
 	url="$help_dir/$1.html"
 	if [ ! -r "$url" ]; then
-		echo "Unable to open $1. Going to start page..."
+		echo "$(t "Unable to open the page. Going to the start page...") ($1)"
 		url="$help_dir/index.html"
 	fi
 fi
@@ -45,7 +47,7 @@ fi
 # without the manual there is nothing to show (it is built only if asciidoc is installed)
 if [ ! -r "$url" ]; then
 	ede-dialog --title "$program error" --error "
-The EDE manual is not installed ($help_dir)."
+$(t "The EDE manual is not installed") ($help_dir)."
 	exit 1
 fi
 
@@ -64,10 +66,9 @@ fi
 
 if [ "x$BROWSER" = "x" ]; then
 	ede-dialog --title "$program error" --error "
-Failed to find any of known browsers!
+$(t "Failed to find any of the known browsers!")
 
-If you think how this is mistake, please try to set \
-BROWSER environment variable with the full path pointing to the browser binary and run $program again"
+$(t "If you think this is a mistake, set the BROWSER environment variable to the full path of the browser and try again.")"
 
 	exit 1
 fi
@@ -77,10 +78,9 @@ $BROWSER $url
 
 if [ $? -ne 0 ]; then
 	ede-dialog --title "$program error" --error "
-Unable to run $BROWSER browser!
+$(t "Unable to run the browser") ($BROWSER)
 
-Please check if program path is correct or \
-adjust BROWSER environment variable pointing to the correct binary file"
+$(t "Check that the program path is correct, or set the BROWSER environment variable to the right binary.")"
 
 	exit 1
 fi

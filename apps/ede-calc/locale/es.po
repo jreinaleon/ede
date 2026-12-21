@@ -1,0 +1,22 @@
+# Spanish translation of ede-calc.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-calc\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/ede-calc/SciCalc.cpp:814
+msgid "Exit"
+msgstr "Salir"
+
+#: apps/ede-calc/SciCalc.cpp:1073
+msgid "Error: -ve integer "
+msgstr "Error: negativo"
+
+#: apps/ede-calc/SciCalc.cpp:1187
+msgid "can't display"
+msgstr "fuera de rango"

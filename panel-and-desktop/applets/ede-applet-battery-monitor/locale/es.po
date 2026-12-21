@@ -1,0 +1,40 @@
+# Spanish translation of ede-applet-battery-monitor.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-applet-battery-monitor\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: panel-and-desktop/applets/ede-applet-battery-monitor/BatteryMonitor.cpp:122
+msgid "unknown"
+msgstr "desconocido"
+
+#: panel-and-desktop/applets/ede-applet-battery-monitor/BatteryMonitor.cpp:127
+msgid "charged"
+msgstr "cargada"
+
+#: panel-and-desktop/applets/ede-applet-battery-monitor/BatteryMonitor.cpp:128
+msgid "charging"
+msgstr "cargando"
+
+#: panel-and-desktop/applets/ede-applet-battery-monitor/BatteryMonitor.cpp:129
+msgid "discharging"
+msgstr "descargando"
+
+#: panel-and-desktop/applets/ede-applet-battery-monitor/BatteryMonitor.cpp:130
+msgid "empty"
+msgstr "vacía"
+
+#: panel-and-desktop/applets/ede-applet-battery-monitor/BatteryMonitor.cpp:217
+#, c-format
+msgid "Battery %s: %i%%"
+msgstr "Batería %s: %i%%"
+
+#: panel-and-desktop/applets/ede-applet-battery-monitor/BatteryMonitor.cpp:225
+#, c-format
+msgid "%i batteries: %i%%"
+msgstr "%i baterías: %i%%"

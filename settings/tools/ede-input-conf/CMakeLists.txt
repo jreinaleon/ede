@@ -10,5 +10,6 @@ endif()
 set(_src ede-input-conf.cpp)
 ede_program(ede-input-conf SOURCES ${_src})
 ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-input-conf DIR locale)
 
 install(FILES ede-input-conf.desktop DESTINATION ${EDE_APPLICATIONS_DIR})

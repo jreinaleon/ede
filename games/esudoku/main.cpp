@@ -3,6 +3,7 @@
 //
 // eSudoku: the window (FLTK 1.4).
 
+#include "Nls.h"
 #include "sudoku.h"
 
 #include <FL/Fl.H>
@@ -225,33 +226,33 @@ public:
         begin();
 
         level_ = new Fl_Choice(kMargin, kMargin, 100, 28);
-        level_->add("Easy");
-        level_->add("Medium");
-        level_->add("Hard");
+        level_->add(_("Easy"));
+        level_->add(_("Medium"));
+        level_->add(_("Hard"));
         level_->value(0);
-        level_->tooltip("Number of digits given at the start");
+        level_->tooltip(_("Number of digits given at the start"));
 
-        new_button_ = new Fl_Button(kMargin + 106, kMargin, 96, 28, "New game");
+        new_button_ = new Fl_Button(kMargin + 106, kMargin, 96, 28, _("New game"));
         new_button_->callback([](Fl_Widget *, void *d) { static_cast<MainWindow *>(d)->new_game(); }, this);
 
-        notes_button_ = new Fl_Toggle_Button(kMargin + 208, kMargin, 80, 28, "Notes");
-        notes_button_->tooltip("Pencil marks: the digits go in the corners of the cell");
+        notes_button_ = new Fl_Toggle_Button(kMargin + 208, kMargin, 80, 28, _("Notes"));
+        notes_button_->tooltip(_("Pencil marks: the digits go in the corners of the cell"));
         notes_button_->callback([](Fl_Widget *, void *d) {
             auto *self = static_cast<MainWindow *>(d);
             self->grid_->set_notes_mode(self->notes_button_->value() != 0);
             Fl::focus(self->grid_);
         }, this);
 
-        hint_button_ = new Fl_Button(kMargin + 294, kMargin, 80, 28, "Hint");
-        hint_button_->tooltip("Fills the selected cell with the right digit");
+        hint_button_ = new Fl_Button(kMargin + 294, kMargin, 80, 28, _("Hint"));
+        hint_button_->tooltip(_("Fills the selected cell with the right digit"));
         hint_button_->callback([](Fl_Widget *, void *d) {
             auto *self = static_cast<MainWindow *>(d);
             self->grid_->give_hint();
             Fl::focus(self->grid_);
         }, this);
 
-        check_button_ = new Fl_Button(kMargin + 380, kMargin, 52, 28, "Check");
-        check_button_->tooltip("Shows the digits that are wrong");
+        check_button_ = new Fl_Button(kMargin + 380, kMargin, 52, 28, _("Check"));
+        check_button_->tooltip(_("Shows the digits that are wrong"));
         check_button_->callback([](Fl_Widget *, void *d) { static_cast<MainWindow *>(d)->check(); }, this);
 
         status_ = new Fl_Box(kMargin, 44, kWidth - 2 * kMargin, 26);
@@ -273,7 +274,7 @@ public:
             auto *b = new Fl_Button(px, pad_y, w, 32, labels_[static_cast<std::size_t>(d)].c_str());
             b->labelfont(FL_HELVETICA_BOLD);
             b->labelsize(18);
-            b->tooltip(d == 0 ? "Erase the cell" : "Write this digit in the selected cell");
+            b->tooltip(d == 0 ? _("Erase the cell") : _("Write this digit in the selected cell"));
             keys_[static_cast<std::size_t>(d)] = {this, d};
             b->callback([](Fl_Widget *, void *data) {
                 const auto *key = static_cast<const std::pair<MainWindow *, int> *>(data);
@@ -300,7 +301,7 @@ private:
     void check()
     {
         grid_->mark_wrong(true);
-        message_ = game_.mistakes() == 0 ? "No mistakes so far" : std::to_string(game_.mistakes()) + " wrong digit(s)";
+        message_ = game_.mistakes() == 0 ? _("No mistakes so far") : std::to_string(game_.mistakes()) + _(" wrong digit(s)");
         status_->label(message_.c_str());
         status_->labelcolor(game_.mistakes() == 0 ? fl_rgb_color(0, 0x70, 0) : FL_RED);
         status_->redraw();
@@ -310,10 +311,10 @@ private:
     void sync()
     {
         if (game_.solved()) {
-            message_ = "Solved!";
+            message_ = _("Solved!");
             status_->labelcolor(fl_rgb_color(0, 0x70, 0));
         } else {
-            message_ = std::to_string(game_.empty_cells()) + " cells left";
+            message_ = std::to_string(game_.empty_cells()) + _(" cells left");
             status_->labelcolor(FL_BLACK);
         }
         status_->label(message_.c_str());
@@ -340,6 +341,8 @@ int main(int argc, char *argv[])
 {
     if (ede_games_version(argc, argv, "esudoku"))
         return 0;
+
+    ede_games_nls("esudoku", ESUDOKU_LOCALEDIR);
 
     MainWindow window;
     window.xclass("esudoku");

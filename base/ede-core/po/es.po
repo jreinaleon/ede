@@ -8,17 +8,146 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "&OK"
-msgstr "&Aceptar"
+#: base/ede-core/src/Config.cpp:336
+msgid "Entry without a section ?!"
+msgstr "¿¡Entrada sin sección!?"
 
-msgid "&Cancel"
-msgstr "&Cancelar"
+#: base/ede-core/src/Config.cpp:383
+#, c-format
+msgid "Unable to save to '%s'\n"
+msgstr "No se puede guardar en «%s»\n"
 
+#: base/ede-core/src/Config.cpp:458
+msgid "Successful completion"
+msgstr "Completado correctamente"
+
+#: base/ede-core/src/Config.cpp:460
+msgid "Could not access config file"
+msgstr "No se pudo acceder al fichero de configuración"
+
+#: base/ede-core/src/Config.cpp:462
+msgid "Malformed config file"
+msgstr "Fichero de configuración mal formado"
+
+#: base/ede-core/src/Config.cpp:464
+msgid "Config file section not found"
+msgstr "No se encontró la sección en el fichero de configuración"
+
+#: base/ede-core/src/Config.cpp:466
+msgid "Key not found in section"
+msgstr "No se encontró la clave en la sección"
+
+#: base/ede-core/src/Config.cpp:468
+msgid "Could not allocate memory"
+msgstr "No se pudo reservar memoria"
+
+#: base/ede-core/src/Config.cpp:470
+msgid "Invalid value associated with the key"
+msgstr "Valor no válido asociado a la clave"
+
+#: base/ede-core/src/Config.cpp:472
+msgid "Unknown error"
+msgstr "Error desconocido"
+
+#: base/ede-core/src/Db.cpp:118
+msgid "SQL error"
+msgstr "Error de SQL"
+
+#: base/ede-core/src/Db.cpp:136
+msgid "value too long"
+msgstr "valor demasiado largo"
+
+#: base/ede-core/src/Db.cpp:172
+msgid "the database was opened read only"
+msgstr "la base de datos se abrió en modo de solo lectura"
+
+#: base/ede-core/src/Db.cpp:195
+msgid "cannot create the directory of "
+msgstr "no se puede crear la carpeta de "
+
+#: base/ede-core/src/Db.cpp:221
+msgid "empty database"
+msgstr "base de datos vacía"
+
+#: base/ede-core/src/Db.cpp:226 base/ede-core/src/Db.cpp:239
+msgid "unsupported schema version in "
+msgstr "versión de esquema no admitida en "
+
+#: base/ede-core/src/Db.cpp:235
+msgid "cannot open the package database"
+msgstr "no se puede abrir la base de datos del paquete"
+
+#: base/ede-core/src/Db.cpp:336 base/ede-core/src/Db.cpp:343 base/ede-core/src/Db.cpp:363
+#: base/ede-core/src/Db.cpp:372 base/ede-core/src/Db.cpp:390
+msgid "not open"
+msgstr "sin abrir"
+
+#: base/ede-core/src/Db.cpp:365
+msgid "empty action: use unbind()"
+msgstr "acción vacía: use unbind()"
+
+#: base/ede-core/src/DirWatch.cpp:60
+msgid "Did you run DirWatch::init() ?"
+msgstr "¿Ha ejecutado DirWatch::init()?"
+
+#: base/ede-core/src/IconLoader.cpp:281
+msgid "Did you run IconLoader::init() first?"
+msgstr "¿Ha ejecutado antes IconLoader::init()?"
+
+#: base/ede-core/src/IconLoader.cpp:347
+msgid "Bad IconSizes value"
+msgstr "Valor de IconSizes incorrecto"
+
+#: base/ede-core/src/IconTheme.cpp:248
+#, c-format
+msgid "%s: bad: %s\n"
+msgstr "%s: incorrecto: %s\n"
+
+#: base/ede-core/src/IconTheme.cpp:398
+msgid "Did you call load() before this function?"
+msgstr "¿Ha llamado a load() antes de esta función?"
+
+#: base/ede-core/src/MessageBox.cpp:354
 msgid "&Close"
 msgstr "&Cerrar"
 
+#: base/ede-core/src/MessageBox.cpp:355
 msgid "&No"
 msgstr "&No"
 
+#: base/ede-core/src/MessageBox.cpp:356
 msgid "&Yes"
 msgstr "&Sí"
+
+#: base/ede-core/src/MessageBox.cpp:357
+msgid "&OK"
+msgstr "&Aceptar"
+
+#: base/ede-core/src/MessageBox.cpp:358
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+#: base/ede-core/src/Resource.cpp:96 base/ede-core/src/Resource.cpp:217
+#: base/ede-core/src/Resource.cpp:265
+msgid "Unknown resource type"
+msgstr "Tipo de recurso desconocido"
+
+#: base/ede-core/src/Run.cpp:304 base/ede-core/src/Run.cpp:309
+#, c-format
+msgid "%s: pipe() failed with '%s'\n"
+msgstr "%s: pipe() ha fallado con «%s»\n"
+
+#: base/ede-core/src/Run.cpp:316
+#, c-format
+msgid "%s: fork() failed with '%s'\n"
+msgstr "%s: fork() ha fallado con «%s»\n"
+
+#: base/ede-core/src/SingleInstance.cpp:223
+#, c-format
+msgid "%s: no wlr-foreign-toplevel-management: the running instance is not raised\n"
+msgstr "%s: sin wlr-foreign-toplevel-management: no se trae al frente la instancia en ejecución\n"
+
+#: base/ede-core/src/Xml.cpp:46
+#, c-format
+msgid "%s: %s: %s (offset %ld)\n"
+msgstr "%s: %s: %s (posición %ld)\n"

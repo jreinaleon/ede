@@ -5,4 +5,6 @@ Exec=ecasino
 Icon=ecasino
 Categories=Game;CardGame;
 Name=Cards (Casino and Solitaire)
+Name[es]=Cartas (casino y solitario)
 Comment=Play Casino against the computer or Klondike solitaire
+Comment[es]=Jugar al casino contra el ordenador o al solitario Klondike

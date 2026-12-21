@@ -13,6 +13,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <libintl.h>
+#include <locale.h>
+
+#define _(s) gettext(s)
 #include <wayland-client.h>
 
 #include "wlr-output-power-management-unstable-v1-client-protocol.h"
@@ -90,6 +94,11 @@ static const struct wl_registry_listener registry_listener = {
 
 int main(int argc, char **argv)
 {
+	setlocale(LC_MESSAGES, "");
+	bindtextdomain("ede-output-power", EDE_LOCALEDIR);
+	bind_textdomain_codeset("ede-output-power", "UTF-8");
+	textdomain("ede-output-power");
+
 	if (argc > 1 && strcmp(argv[1], "--version") == 0) {
 		puts("ede-output-power " EDE_PROGRAM_VERSION);
 		return 0;
@@ -107,18 +116,18 @@ int main(int argc, char **argv)
 		} else if (argv[i][0] != '-') {
 			target = argv[i];
 		} else {
-			fprintf(stderr, "usage: ede-output-power --off|--on [OUTPUT|*] | --list\n");
+			fprintf(stderr, _("usage: ede-output-power --off|--on [OUTPUT|*] | --list\n"));
 			return 2;
 		}
 	}
 	if (want < 0 && !list) {
-		fprintf(stderr, "usage: ede-output-power --off|--on [OUTPUT|*] | --list\n");
+		fprintf(stderr, _("usage: ede-output-power --off|--on [OUTPUT|*] | --list\n"));
 		return 2;
 	}
 
 	struct wl_display *display = wl_display_connect(nullptr);
 	if (display == nullptr) {
-		fprintf(stderr, "ede-output-power: cannot connect to the Wayland display\n");
+		fprintf(stderr, _("ede-output-power: cannot connect to the Wayland display\n"));
 		return 1;
 	}
 	struct wl_registry *registry = wl_display_get_registry(display);
@@ -126,7 +135,7 @@ int main(int argc, char **argv)
 	wl_display_roundtrip(display); // globals
 	wl_display_roundtrip(display); // output names
 	if (manager == nullptr) {
-		fprintf(stderr, "ede-output-power: the compositor has no output power management\n");
+		fprintf(stderr, _("ede-output-power: the compositor has no output power management\n"));
 		return 1;
 	}
 
@@ -145,7 +154,7 @@ int main(int argc, char **argv)
 		} else if (strcmp(target, "*") == 0 || strcmp(target, name) == 0) {
 			matched++;
 			if (output->failed) {
-				fprintf(stderr, "ede-output-power: %s cannot be controlled\n", name);
+				fprintf(stderr, _("ede-output-power: %s cannot be controlled\n"), name);
 				status = 1;
 			} else {
 				zwlr_output_power_v1_set_mode(output->power, want ? ZWLR_OUTPUT_POWER_V1_MODE_ON
@@ -154,11 +163,11 @@ int main(int argc, char **argv)
 		}
 	}
 	if (!list && matched == 0) {
-		fprintf(stderr, "ede-output-power: no output '%s'\n", target);
+		fprintf(stderr, _("ede-output-power: no output '%s'\n"), target);
 		status = 1;
 	}
 	if (wl_display_roundtrip(display) < 0) {
-		fprintf(stderr, "ede-output-power: the compositor refused the request\n");
+		fprintf(stderr, _("ede-output-power: the compositor refused the request\n"));
 		status = 1;
 	}
 	for (int i = 0; i < n_outputs; i++) {

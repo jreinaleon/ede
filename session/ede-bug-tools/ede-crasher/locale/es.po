@@ -1,0 +1,179 @@
+# Spanish translation of ede-crasher.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-crasher\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:76
+msgid "Save details to..."
+msgstr "Guardar los detalles en..."
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:76
+msgid "Text Files (*.txt)\tAll Files(*)"
+msgstr "Ficheros de texto (*.txt)\tTodos los ficheros(*)"
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:83
+#, c-format
+msgid "Unable to save to %s. Please check permissions to write in this directory or file"
+msgstr ""
+"No se puede guardar en %s. Compruebe que tiene permiso para escribir en esta carpeta o fichero"
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:160
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:232
+msgid "@> Show details"
+msgstr "@> Ver detalles"
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:167
+msgid "@< Hide details"
+msgstr "@< Ocultar detalles"
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:175
+msgid ""
+"Unable to find ede-bug-report tool. Please check if PATH variable contains directory where this "
+"tool was installed"
+msgstr ""
+"No se encuentra la herramienta ede-bug-report. Compruebe que la variable PATH incluye la carpeta "
+"donde se instaló"
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:184
+#, c-format
+msgid "Unable to create temporary file: (%i) %s"
+msgstr "No se puede crear un fichero temporal: (%i) %s"
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:205
+msgid "EDE Crash Handler"
+msgstr "Gestor de fallos de EDE"
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:213
+#, c-format
+msgid "Program '%s' quit unexpectedly."
+msgstr "El programa «%s» se ha cerrado inesperadamente."
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:216
+msgid "Program quit unexpectedly."
+msgstr "El programa se ha cerrado inesperadamente."
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:218
+msgid ""
+"\n"
+"\n"
+"You can inspect the details about this crash by clicking on 'Show details' below"
+msgstr ""
+"\n"
+"\n"
+"Puede examinar los detalles del fallo pulsando «Ver detalles» más abajo"
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:225
+msgid "&Report..."
+msgstr "&Informar..."
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:229
+msgid "&Close"
+msgstr "&Cerrar"
+
+#: session/ede-bug-tools/ede-crasher/CrashDialog.cpp:243
+msgid "&Save As..."
+msgstr "&Guardar como..."
+
+#: session/ede-bug-tools/ede-crasher/GdbOutput.cpp:48
+#, c-format
+msgid "%s: Unable to create temporary file for debugger script: (%i) %s"
+msgstr "%s: no se puede crear el fichero temporal para el script del depurador: (%i) %s"
+
+#: session/ede-bug-tools/ede-crasher/GdbOutput.cpp:54
+#, c-format
+msgid "%s: Unable to create temporary file for debugger output: (%i) %s"
+msgstr "%s: no se puede crear el fichero temporal para la salida del depurador: (%i) %s"
+
+#: session/ede-bug-tools/ede-crasher/GdbOutput.cpp:63
+#, c-format
+msgid "ede-crasher: could not write the gdb script\n"
+msgstr "ede-crasher: no se pudo escribir el script de gdb\n"
+
+#: session/ede-bug-tools/ede-crasher/GdbOutput.cpp:70
+msgid "Unable to find gdb. Please install it first"
+msgstr "No se encuentra gdb. Instálelo primero"
+
+#: session/ede-bug-tools/ede-crasher/GdbOutput.cpp:97
+msgid "Unable to find core file. Backtrace will not be done."
+msgstr "No se encuentra el volcado (core). No se obtendrá la traza."
+
+#: session/ede-bug-tools/ede-crasher/GdbOutput.cpp:105
+#, c-format
+msgid "%s: Unable to fork the process\n"
+msgstr "%s: no se puede crear el proceso\n"
+
+#: session/ede-bug-tools/ede-crasher/GdbOutput.cpp:130
+#, c-format
+msgid "%s: Failed to execute waitpid() properly\n"
+msgstr "%s: waitpid() no se ejecutó correctamente\n"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:37
+msgid "Usage: ede-crasher [OPTIONS]"
+msgstr "Uso: ede-crasher [OPCIONES]"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:38
+msgid "EDE crash handler\n"
+msgstr "Gestor de fallos de EDE\n"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:39
+msgid "Options:"
+msgstr "Opciones:"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:40
+msgid "  -h, --help                  this help"
+msgstr "  -h, --help                  esta ayuda"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:41
+msgid "  -e, --edeapp                use this flag for EDE applications"
+msgstr "  -e, --edeapp                usar esta opción para las aplicaciones de EDE"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:42
+msgid "  -b, --bugaddress [ADDRESS]  bug address to use"
+msgstr "  -b, --bugaddress [DIRECCIÓN] dirección a la que informar de errores"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:43
+msgid "  -p, --pid        [PID]      the PID of the program"
+msgstr "  -p, --pid        [PID]      el PID del programa"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:44
+msgid "  -a, --appname    [NAME]     name of the program"
+msgstr "  -a, --appname    [NOMBRE]   nombre del programa"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:45
+msgid "  -t, --apppath    [PATH]     path to the executable"
+msgstr "  -t, --apppath    [RUTA]     ruta del ejecutable"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:46
+msgid "  -s, --signal     [SIGNAL]   the signal number that was caught"
+msgstr "  -s, --signal     [SEÑAL]    número de la señal capturada"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:77
+msgid "Missing bug address parameter"
+msgstr "Falta la dirección para informar de errores"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:84
+msgid "Missing pid parameter"
+msgstr "Falta el PID"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:91
+msgid "Missing application name"
+msgstr "Falta el nombre de la aplicación"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:98
+msgid "Missing application path"
+msgstr "Falta la ruta de la aplicación"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:105
+msgid "Missing signal number"
+msgstr "Falta el número de señal"
+
+#: session/ede-bug-tools/ede-crasher/ede-crasher.cpp:110
+#, c-format
+msgid "Unknown '%s' parameter. Run 'ede-crasher -h' for options\n"
+msgstr "Parámetro «%s» desconocido. Ejecute «ede-crasher -h» para ver las opciones\n"

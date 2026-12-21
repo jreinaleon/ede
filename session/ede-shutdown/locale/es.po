@@ -1,0 +1,96 @@
+# Spanish translation of ede-shutdown.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-shutdown\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: session/ede-shutdown/Logout.cpp:31
+msgid "Logout"
+msgstr "Cerrar sesión"
+
+#: session/ede-shutdown/Logout.cpp:31
+msgid "This option will close all programs and logs out from the current session"
+msgstr "Esta opción cierra todos los programas y la sesión actual"
+
+#: session/ede-shutdown/Logout.cpp:32
+msgid "Restart"
+msgstr "Reiniciar"
+
+#: session/ede-shutdown/Logout.cpp:32
+msgid "This option will restart the computer closing all running programs"
+msgstr "Esta opción reinicia el equipo cerrando todos los programas en ejecución"
+
+#: session/ede-shutdown/Logout.cpp:33
+msgid "Shut down"
+msgstr "Apagar"
+
+#: session/ede-shutdown/Logout.cpp:33
+msgid "This option will shut down the computer closing all running programs"
+msgstr "Esta opción apaga el equipo cerrando todos los programas en ejecución"
+
+#: session/ede-shutdown/Logout.cpp:60
+msgid "Quit EDE?"
+msgstr "¿Salir de EDE?"
+
+#: session/ede-shutdown/Logout.cpp:62
+msgid "How do you want to quit EDE?"
+msgstr "¿Cómo quiere salir de EDE?"
+
+#: session/ede-shutdown/Logout.cpp:83
+msgid "&OK"
+msgstr "&Aceptar"
+
+#: session/ede-shutdown/Logout.cpp:85
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+#: session/ede-shutdown/SystemPower.cpp:98
+#, c-format
+msgid "The system refused to %s: %s"
+msgstr "El sistema se ha negado a %s: %s"
+
+#: session/ede-shutdown/SystemPower.cpp:98 session/ede-shutdown/SystemPower.cpp:128
+msgid "restart"
+msgstr "reiniciar"
+
+#: session/ede-shutdown/SystemPower.cpp:98 session/ede-shutdown/SystemPower.cpp:128
+msgid "shut down"
+msgstr "apagar"
+
+#: session/ede-shutdown/SystemPower.cpp:99
+msgid "unknown error"
+msgstr "error desconocido"
+
+#: session/ede-shutdown/SystemPower.cpp:118
+msgid ""
+"You are not allowed to do this. Please check the polkit rules for systemd-logind. Would you like "
+"to try to execute system commands?"
+msgstr ""
+"No tiene permiso para hacer esto. Compruebe las reglas de polkit para systemd-logind. ¿Quiere "
+"intentar ejecutar las órdenes del sistema?"
+
+#: session/ede-shutdown/SystemPower.cpp:122
+msgid ""
+"Unable to reach systemd-logind on the system D-Bus. Would you like to try to execute system "
+"commands?"
+msgstr ""
+"No se puede contactar con systemd-logind en el D-Bus del sistema. ¿Quiere intentar ejecutar las "
+"órdenes del sistema?"
+
+#: session/ede-shutdown/SystemPower.cpp:131
+#, c-format
+msgid "Unable to %s the computer. Probably you do not have enough permissions to do that"
+msgstr "No se puede %s el equipo. Probablemente no tiene permisos suficientes"
+
+#: session/ede-shutdown/ede-shutdown.cpp:62
+msgid "Unable to end the session"
+msgstr "No se puede terminar la sesión"
+
+#: session/ede-shutdown/ede-shutdown.cpp:84
+msgid "ede-shutdown: not running in an EDE session (compositor or labwc)\n"
+msgstr "ede-shutdown: no se está en una sesión de EDE (compositor o labwc)\n"

@@ -6,4 +6,6 @@ Exec=ede-appearance
 Icon=preferences-desktop-theme
 Categories=X-EDE;Settings;
 Name=Appearance
+Name[es]=Apariencia
 Comment=Colors, widget style, font size and icon theme of EDE programs
+Comment[es]=Colores, estilo de los controles, tamaño de fuente y tema de iconos de los programas de EDE

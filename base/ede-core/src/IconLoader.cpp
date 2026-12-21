@@ -17,6 +17,7 @@
  * along with this library. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <edelib/Nls.h>
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_Widget.H>
 #include <FL/Fl_Box.H>
@@ -277,7 +278,7 @@ void IconLoader::reload(const char* theme) {
 
 /* static */
 IconLoader* IconLoader::instance() {
-	E_ASSERT(IconLoader::pinstance != NULL && "Did you run IconLoader::init() first?");
+	E_ASSERT(IconLoader::pinstance != NULL && _("Did you run IconLoader::init() first?"));
 	return IconLoader::pinstance;
 }
 
@@ -343,7 +344,7 @@ const char** IconLoader::get_builtin_xpm_icon(IconSizes sz) {
 		case ICON_SIZE_ENORMOUS:
 			return unknown_128_xpm;
 		default:
-			E_ASSERT(0 && "Bad IconSizes value");
+			E_ASSERT(0 && _("Bad IconSizes value"));
 			/* not reached */
 			return 0;
 	}

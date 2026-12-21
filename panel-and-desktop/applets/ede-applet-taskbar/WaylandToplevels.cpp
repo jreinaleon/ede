@@ -25,6 +25,7 @@
 # include <config.h>
 #endif
 
+#include <edelib/Nls.h>
 #include "WaylandToplevels.h"
 
 
@@ -166,7 +167,7 @@ static void manager_toplevel(void *, zwlr_foreign_toplevel_manager_v1 *, zwlr_fo
 }
 
 static void manager_finished(void *, zwlr_foreign_toplevel_manager_v1 *) {
-	E_WARNING(E_STRLOC ": the compositor stopped sending the window list\n");
+	E_WARNING(_("%s: the compositor stopped sending the window list\n"), E_STRLOC);
 }
 
 static const zwlr_foreign_toplevel_manager_v1_listener manager_listener = {
@@ -195,7 +196,7 @@ static const wl_registry_listener registry_listener = {
 /* the Wayland socket is readable: read and handle the events */
 static void display_cb(int, void *) {
 	if(wl_display_dispatch(wl.display) == -1) {
-		E_WARNING(E_STRLOC ": lost the Wayland connection; the taskbar stops following windows\n");
+		E_WARNING(_("%s: lost the Wayland connection; the taskbar stops following windows\n"), E_STRLOC);
 		Fl::remove_fd(wl_display_get_fd(wl.display));
 		return;
 	}

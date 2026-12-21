@@ -10,5 +10,6 @@ endif()
 set(_src ede-keyboard-conf.cpp)
 ede_program(ede-keyboard-conf SOURCES ${_src})
 ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-keyboard-conf DIR locale)
 
 install(FILES ede-keyboard-conf.desktop DESTINATION ${EDE_APPLICATIONS_DIR})

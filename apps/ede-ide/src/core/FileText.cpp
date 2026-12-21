@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Tr.h"
 #include "FileText.h"
 
 #include "TextOps.h"
@@ -189,7 +190,7 @@ bool read_file(const std::string &path, std::string &bytes, std::string &error) 
     std::ostringstream ss;
     ss << f.rdbuf();
     if (f.bad()) {
-        error = "read error";
+        error = _("read error");
         return false;
     }
     bytes = ss.str();

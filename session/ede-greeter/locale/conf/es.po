@@ -1,104 +1,182 @@
+#
 msgid ""
 msgstr ""
-"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: ede-login-conf\n"
 "Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "Login screen"
-msgstr "Pantalla de acceso"
-
-msgid "General"
-msgstr "General"
-
-
-msgid "Users"
-msgstr "Usuarios"
-
-msgid "Graphical login at start-up"
-msgstr "Acceso gráfico al arrancar"
-
-msgid "Default session"
-msgstr "Sesión por defecto"
-
-msgid "Log in without password at start-up:"
-msgstr "Entrar sin contraseña al arrancar:"
-
-msgid "Keyboard layouts offered (empty: all)"
-msgstr "Teclados que se ofrecen (vacío: todos)"
-
-msgid "Background colour:"
-msgstr "Color de fondo:"
-
-msgid "Background colour"
-msgstr "Color de fondo"
-
+#: session/ede-greeter/ede-login-conf.cpp:69
 msgid "Background picture"
 msgstr "Imagen de fondo"
 
-msgid "Background picture (empty: colour only)"
-msgstr "Imagen de fondo (vacío: solo color)"
-
-msgid "Browse..."
-msgstr "Examinar..."
-
-msgid "Show date and time"
-msgstr "Mostrar fecha y hora"
-
-msgid "Text size:"
-msgstr "Tamaño del texto:"
-
-msgid "Select the last user"
-msgstr "Seleccionar el último usuario"
-
-msgid "Show the list of users"
-msgstr "Mostrar la lista de usuarios"
-
-msgid "Users not to show"
-msgstr "Usuarios que no se muestran"
-
-msgid "Cancel"
-msgstr "Cancelar"
-
-msgid "Save"
-msgstr "Guardar"
-
+#: session/ede-greeter/ede-login-conf.cpp:118
 msgid "Saved. The changes apply at the next start of the computer."
 msgstr "Guardado. Los cambios se aplican en el próximo arranque del equipo."
 
+#: session/ede-greeter/ede-login-conf.cpp:123
 msgid "Not authorized. A polkit agent must be running to ask for the password."
 msgstr "No autorizado. Hace falta un agente de polkit que pida la contraseña."
 
+#: session/ede-greeter/ede-login-conf.cpp:125
 msgid "The settings could not be saved."
 msgstr "No se han podido guardar los ajustes."
 
+#: session/ede-greeter/ede-login-conf.cpp:147
 msgid "pkexec is not installed."
 msgstr "pkexec no está instalado."
 
-msgid "Background"
-msgstr "Fondo"
+#: session/ede-greeter/ede-login-conf.cpp:177
+msgid "Login screen"
+msgstr "Pantalla de acceso"
 
-msgid "Style"
-msgstr "Estilo"
+#: session/ede-greeter/ede-login-conf.cpp:179
+msgid "General"
+msgstr "General"
 
+#: session/ede-greeter/ede-login-conf.cpp:180
+msgid "Graphical login at start-up"
+msgstr "Acceso gráfico al arrancar"
+
+#: session/ede-greeter/ede-login-conf.cpp:181
+msgid "Default session"
+msgstr "Sesión por defecto"
+
+#: session/ede-greeter/ede-login-conf.cpp:188
+msgid "Log in without password at start-up:"
+msgstr "Entrar sin contraseña al arrancar:"
+
+#: session/ede-greeter/ede-login-conf.cpp:196
+msgid "Keyboard layouts offered (empty: all)"
+msgstr "Teclados que se ofrecen (vacío: todos)"
+
+#: session/ede-greeter/ede-login-conf.cpp:200
+msgid "Background colour:"
+msgstr "Color de fondo:"
+
+#: session/ede-greeter/ede-login-conf.cpp:200
 msgid "Card colour:"
 msgstr "Color de la tarjeta:"
 
+#: session/ede-greeter/ede-login-conf.cpp:200
 msgid "Text colour:"
 msgstr "Color del texto:"
 
+#: session/ede-greeter/ede-login-conf.cpp:201
 msgid "Button colour:"
 msgstr "Color del botón:"
 
+#: session/ede-greeter/ede-login-conf.cpp:213
+msgid "Background"
+msgstr "Fondo"
+
+#: session/ede-greeter/ede-login-conf.cpp:215
+msgid "Background picture (empty: colour only)"
+msgstr "Imagen de fondo (vacío: solo color)"
+
+#: session/ede-greeter/ede-login-conf.cpp:218
+msgid "Browse..."
+msgstr "Examinar..."
+
+#: session/ede-greeter/ede-login-conf.cpp:220
 msgid "Darken the picture (%):"
 msgstr "Oscurecer la imagen (%):"
 
+#: session/ede-greeter/ede-login-conf.cpp:224
+msgid "Style"
+msgstr "Estilo"
+
+#: session/ede-greeter/ede-login-conf.cpp:228
+msgid "Text size:"
+msgstr "Tamaño del texto:"
+
+#: session/ede-greeter/ede-login-conf.cpp:231
+msgid "Show date and time"
+msgstr "Mostrar fecha y hora"
+
+#: session/ede-greeter/ede-login-conf.cpp:232
 msgid "Show the user's initial"
 msgstr "Mostrar la inicial del usuario"
 
+#: session/ede-greeter/ede-login-conf.cpp:233
 msgid "Show the session list"
 msgstr "Mostrar la lista de sesiones"
 
+#: session/ede-greeter/ede-login-conf.cpp:234
 msgid "Show the keyboard list"
 msgstr "Mostrar la lista de teclados"
 
+#: session/ede-greeter/ede-login-conf.cpp:235
 msgid "Show the Suspend button"
 msgstr "Mostrar el botón Suspender"
+
+#: session/ede-greeter/ede-login-conf.cpp:237
+msgid "Users"
+msgstr "Usuarios"
+
+#: session/ede-greeter/ede-login-conf.cpp:238
+msgid "Select the last user"
+msgstr "Seleccionar el último usuario"
+
+#: session/ede-greeter/ede-login-conf.cpp:239
+msgid "Show the list of users"
+msgstr "Mostrar la lista de usuarios"
+
+#: session/ede-greeter/ede-login-conf.cpp:240
+msgid "Users not to show"
+msgstr "Usuarios que no se muestran"
+
+#: session/ede-greeter/ede-login-conf.cpp:247
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: session/ede-greeter/ede-login-conf.cpp:249
+msgid "Save"
+msgstr "Guardar"
+
+#: session/ede-greeter/ede-login-admin.cpp:33
+#, c-format
+msgid "ede-login-admin: %s\n"
+msgstr "ede-login-admin: %s\n"
+
+#: session/ede-greeter/ede-login-admin.cpp:107
+msgid "usage: ede-login-admin apply < settings"
+msgstr "uso: ede-login-admin apply < ajustes"
+
+#: session/ede-greeter/ede-login-admin.cpp:109
+msgid "it must run as root"
+msgstr "hay que ejecutarlo como root"
+
+#: session/ede-greeter/ede-login-admin.cpp:131
+msgid "bad colour: "
+msgstr "color incorrecto: "
+
+#: session/ede-greeter/ede-login-admin.cpp:149
+msgid "bad keyboard layout: "
+msgstr "distribución de teclado incorrecta: "
+
+#: session/ede-greeter/ede-login-admin.cpp:156
+msgid "unknown default session"
+msgstr "sesión por omisión desconocida"
+
+#: session/ede-greeter/ede-login-admin.cpp:162
+msgid "unknown autologin user"
+msgstr "usuario de inicio automático desconocido"
+
+#: session/ede-greeter/ede-login-admin.cpp:173
+msgid "the picture must be PNG, JPEG or SVG"
+msgstr "la imagen debe ser PNG, JPEG o SVG"
+
+#: session/ede-greeter/ede-login-admin.cpp:181
+msgid "cannot use the picture "
+msgstr "no se puede usar la imagen "
+
+#: session/ede-greeter/ede-login-admin.cpp:198 session/ede-greeter/ede-login-admin.cpp:204
+msgid "cannot write "
+msgstr "no se puede escribir "
+
+#: session/ede-greeter/ede-login-admin.cpp:218
+msgid "systemctl failed"
+msgstr "systemctl ha fallado"

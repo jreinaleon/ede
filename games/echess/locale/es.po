@@ -1,0 +1,146 @@
+# Spanish translation of echess.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: echess\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: games/echess/main.cpp:52
+msgid "Beginner"
+msgstr "Principiante"
+
+#: games/echess/main.cpp:53
+msgid "Casual"
+msgstr "Aficionado"
+
+#: games/echess/main.cpp:54
+msgid "Club"
+msgstr "De club"
+
+#: games/echess/main.cpp:55
+msgid "Strong"
+msgstr "Fuerte"
+
+#: games/echess/main.cpp:346
+msgid "New game"
+msgstr "Nueva"
+
+#: games/echess/main.cpp:347
+msgid "Undo"
+msgstr "Atrás"
+
+#: games/echess/main.cpp:348
+msgid "Hint"
+msgstr "Pista"
+
+#: games/echess/main.cpp:349
+msgid "Flip"
+msgstr "Girar"
+
+#: games/echess/main.cpp:355
+msgid "Play white"
+msgstr "Blancas"
+
+#: games/echess/main.cpp:356
+msgid "Play black"
+msgstr "Negras"
+
+#: games/echess/main.cpp:358
+msgid "Start a new game"
+msgstr "Empezar una partida nueva"
+
+#: games/echess/main.cpp:359
+msgid "Take back your last move and the reply"
+msgstr "Deshace su última jugada y la respuesta"
+
+#: games/echess/main.cpp:360
+msgid "Shows a good move"
+msgstr "Muestra una buena jugada"
+
+#: games/echess/main.cpp:361
+msgid "Turn the board around"
+msgstr "Da la vuelta al tablero"
+
+#: games/echess/main.cpp:362
+msgid "How well the computer plays"
+msgstr "Nivel de juego del ordenador"
+
+#: games/echess/main.cpp:363
+msgid "The side you play; a change starts a new game"
+msgstr "Su color; al cambiarlo empieza una partida nueva"
+
+#: games/echess/main.cpp:386
+msgid "Moves of the game"
+msgstr "Jugadas de la partida"
+
+#: games/echess/main.cpp:387
+msgid "Moves"
+msgstr "Jugadas"
+
+#: games/echess/main.cpp:437
+msgid "Hint: "
+msgstr "Pista: "
+
+#: games/echess/main.cpp:495
+msgid "Queen"
+msgstr "Dama"
+
+#: games/echess/main.cpp:496
+msgid "Rook"
+msgstr "Torre"
+
+#: games/echess/main.cpp:497
+msgid "Bishop"
+msgstr "Alfil"
+
+#: games/echess/main.cpp:498
+msgid "Knight"
+msgstr "Caballo"
+
+#: games/echess/main.cpp:500
+msgid "Promote to"
+msgstr "Coronar a"
+
+#: games/echess/main.cpp:518
+msgid "Thinking..."
+msgstr "Pensando..."
+
+#: games/echess/main.cpp:561
+msgid "Your move"
+msgstr "Le toca"
+
+#: games/echess/main.cpp:561
+msgid "Computer's move"
+msgstr "Juega el ordenador"
+
+#: games/echess/main.cpp:563
+msgid " - check!"
+msgstr " - ¡jaque!"
+
+#: games/echess/main.cpp:566 games/echess/main.cpp:569
+msgid "Checkmate - you win!"
+msgstr "Jaque mate: ha ganado"
+
+#: games/echess/main.cpp:566 games/echess/main.cpp:569
+msgid "Checkmate - you lose"
+msgstr "Jaque mate: ha perdido"
+
+#: games/echess/main.cpp:572
+msgid "Stalemate - draw"
+msgstr "Rey ahogado: tablas"
+
+#: games/echess/main.cpp:575
+msgid "Draw by threefold repetition"
+msgstr "Tablas por triple repetición"
+
+#: games/echess/main.cpp:578
+msgid "Draw by the fifty-move rule"
+msgstr "Tablas por la regla de los cincuenta movimientos"
+
+#: games/echess/main.cpp:581
+msgid "Draw: not enough pieces to mate"
+msgstr "Tablas: no quedan piezas para dar mate"

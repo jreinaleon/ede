@@ -28,9 +28,9 @@ struct LogoutOptions {
 	const char* opt_short;
 	const char* opt_long;
 } logout_options[] = {
-	{ _("Logout"), _("This option will close all programs and logs out from the current session") },
-	{ _("Restart"), _("This option will restart the computer closing all running programs") },
-	{ _("Shut down"), _("This option will shut down the computer closing all running programs") }
+	{ N_("Logout"), N_("This option will close all programs and logs out from the current session") },
+	{ N_("Restart"), N_("This option will restart the computer closing all running programs") },
+	{ N_("Shut down"), N_("This option will shut down the computer closing all running programs") }
 };
 
 static EdeWindow* win;
@@ -50,7 +50,7 @@ static void option_cb(Fl_Widget*, void* o) {
 	Fl_Choice* c = (Fl_Choice*)o;
 	int v = c->value();
 
-	description->label(logout_options[v].opt_long);
+	description->label(_(logout_options[v].opt_long));
 	ret_option = v;
 }
 
@@ -67,18 +67,18 @@ int logout_dialog_show(int screen_w, int screen_h, int opt) {
 		c->down_box(FL_BORDER_BOX);
 
 		/* fill choice menu */
-		c->add(logout_options[0].opt_short, 0, option_cb, c);
+		c->add(_(logout_options[0].opt_short), 0, option_cb, c);
 		if(opt & LOGOUT_OPT_RESTART)
-			c->add(logout_options[1].opt_short, 0, option_cb, c);
+			c->add(_(logout_options[1].opt_short), 0, option_cb, c);
 		if(opt & LOGOUT_OPT_SHUTDOWN)
-			c->add(logout_options[2].opt_short, 0, option_cb, c);
+			c->add(_(logout_options[2].opt_short), 0, option_cb, c);
 
 		description = new Fl_Box(10, 80, 315, 55);
 		description->align(197|FL_ALIGN_INSIDE);
 
 		/* set to first menu item */
 		c->value(0);
-		description->label(logout_options[0].opt_long);
+		description->label(_(logout_options[0].opt_long));
 
 		Fl_Return_Button* ok = new Fl_Return_Button(140, 145, 90, 25, _("&OK"));
 		ok->callback(ok_cb, c);

@@ -13,6 +13,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Nls.h>
 #include <config.h>
 #endif
 
@@ -121,15 +122,15 @@ void exit_cb(Fl_Widget* b,void*) { w->hide(); }
 
 // Main popup menu
 Fl_Menu_Item mainmenu[] = {
-	{_("&Open"),		FL_CTRL+'o',open_cb, 0, FL_MENU_DIVIDER},
-	{_("&Previous"),	FL_Page_Up,	  prev_cb},
-	{_("&Next"),		FL_Page_Down, next_cb,	0, 	FL_MENU_DIVIDER},
-	{_("&Zoom in"),		'+',    	 zoomin_cb},
-	{_("Zoom &out"),	'-',    	 zoomout_cb},
-	{_("Zoom &auto"),	FL_CTRL+'a', zoomauto_cb},
-	{_("&Restore"),		'/',    	 zoomrestore_cb,	0,	FL_MENU_DIVIDER},
-	{_("&Fullscreen"),	FL_F+11,    fullscreen_cb,	0,	FL_MENU_DIVIDER},
-	{_("&Exit"),		FL_Escape,  exit_cb},
+	{N_("&Open"),		FL_CTRL+'o',open_cb, 0, FL_MENU_DIVIDER},
+	{N_("&Previous"),	FL_Page_Up,	  prev_cb},
+	{N_("&Next"),		FL_Page_Down, next_cb,	0, 	FL_MENU_DIVIDER},
+	{N_("&Zoom in"),		'+',    	 zoomin_cb},
+	{N_("Zoom &out"),	'-',    	 zoomout_cb},
+	{N_("Zoom &auto"),	FL_CTRL+'a', zoomauto_cb},
+	{N_("&Restore"),		'/',    	 zoomrestore_cb,	0,	FL_MENU_DIVIDER},
+	{N_("&Fullscreen"),	FL_F+11,    fullscreen_cb,	0,	FL_MENU_DIVIDER},
+	{N_("&Exit"),		FL_Escape,  exit_cb},
 	{0}
 };
 
@@ -224,7 +225,7 @@ void loadimage() {
 	im = Fl_Shared_Image::get(filename); // image type is autodetected now
 
 	if (!im) {
-		if (DEBUG) fprintf(stderr, "Fl_Shared_Image::get() failed!\n");
+		if (DEBUG) fprintf(stderr, _("Fl_Shared_Image::get() failed!\n"));
 		s->image(0);
 		snprintf(tmp, FL_PATH_MAX, _("Can't load image %s\n"),filename);
 		s->copy_label(tmp);
@@ -328,7 +329,7 @@ void prevnext(int direction) {
 	}
 
 	// Nothing found...
-	if (DEBUG) fprintf(stderr, "Nextpic() - nothing found\n");
+	if (DEBUG) fprintf(stderr, _("Nextpic() - nothing found\n"));
 
 	if (im) { im->release(); im=0; }
 	s->image(0);
@@ -392,6 +393,7 @@ int main (int argc, char **argv) {
 	s = new ScrolledImage(0,0,400,200);
 	s->color(33);
 	s->labelcolor(FL_WHITE);
+	ede_translate_menu(mainmenu);
 	s->setmenu(mainmenu);
 	w->resizable(s);
 	w->end();

@@ -393,11 +393,11 @@ void loaddir(const char *path) {
 			// item->icon = "go-up"; // undo is prettier?!
 			// in edeneu theme, I prefer go-jump rotated 180 degrees... in crystalsvg, undo is best
 			item->icon = "edit-undo";
-			item->description = "Go up";
+			item->description = _("Go up");
 			item->size = "";
 		} else if (S_ISDIR(stat_buffer.st_mode)) { // directory
 			item->icon = "folder";
-			item->description = "Directory";
+			item->description = _("Directory");
 			// item->name += "/";
 			item->size = "";
 			item->realpath += "/";
@@ -406,7 +406,7 @@ void loaddir(const char *path) {
 			// NOTE: "empty" is *not* listed in icon-naming-spec [1], but is present in 
 			// both KDE and GNOME themes.
 			// [1] http://standards.freedesktop.org/icon-naming-spec/icon-naming-spec-0.8.html
-			item->description = "Unknown";
+			item->description = _("Unknown");
 			item->size = nice_size(stat_buffer.st_size);
 		}
 
@@ -417,18 +417,18 @@ void loaddir(const char *path) {
 
 	// Populate view
 	for (int i=0; i<fsize; i++)
-		if (item_list[i]->description == "Go up")
+		if (item_list[i]->description == _("Go up"))
 			view->add(item_list[i]);
 	if (dirsfirst) {
 		for (int i=0; i<fsize; i++)
-			if (item_list[i]->description == "Directory")
+			if (item_list[i]->description == _("Directory"))
 				view->add(item_list[i]);
 		for (int i=0; i<fsize; i++) 
-			if (item_list[i]->description != "Directory" && item_list[i]->description != "Go up")
+			if (item_list[i]->description != _("Directory") && item_list[i]->description != _("Go up"))
 				view->add(item_list[i]);
 	} else {
 		for (int i=0; i<fsize; i++) 
-			if (item_list[i]->description != "Go up")
+			if (item_list[i]->description != _("Go up"))
 				view->add(item_list[i]);
 	}
 	view->redraw();
@@ -436,7 +436,7 @@ void loaddir(const char *path) {
 
 	// Update mime types - can be slow...
 	for (int i=0; i<fsize; i++) {
-		if (item_list[i]->description != "Directory" && item_list[i]->description != "Go up") {
+		if (item_list[i]->description != _("Directory") && item_list[i]->description != _("Go up")) {
 			mime_resolver.set(item_list[i]->realpath.c_str());
 			std::string desc,icon;
 			desc = mime_resolver.comment();
@@ -818,17 +818,17 @@ void directory_change_cb(const char* dir, const char* what_changed, int flags, v
 	item->permissions = permission_text(stat_buffer.st_mode,stat_buffer.st_uid,stat_buffer.st_gid);
 	if (strcmp(what_changed,"..")==0) {
 		item->icon = "edit_undo";
-		item->description = "Go up";
+		item->description = _("Go up");
 		item->size = "";
 	} else if (S_ISDIR(stat_buffer.st_mode)) { // directory
 		item->icon = "folder";
-		item->description = "Directory";
+		item->description = _("Directory");
 		// item->name += "/";
 		item->size = "";
 		item->realpath += "/";
 	} else {
 		item->icon = "empty";
-		item->description = "Unknown";
+		item->description = _("Unknown");
 		item->size = nice_size(stat_buffer.st_size);
 	}
 
@@ -913,39 +913,39 @@ void save_preferences() {
 
 // Main menu
 Fl_Menu_Item main_menu_definition[] = {
-	{_("&File"),	0, 0, 0, FL_SUBMENU},
-		{_("&Open"),		FL_CTRL+'o',	open_cb},
-		{_("Open &with..."),	0,		openwith_cb,	0,FL_MENU_DIVIDER},
-//		{_("Open &location"),	0,		location_cb,	0,FL_MENU_DIVIDER},
-		{_("&New window"),	FL_CTRL+'n',	new_cb,		0,FL_MENU_DIVIDER},
-		{_("&Quit"),		FL_CTRL+'q',	quit_cb},
+	{N_("&File"),	0, 0, 0, FL_SUBMENU},
+		{N_("&Open"),		FL_CTRL+'o',	open_cb},
+		{N_("Open &with..."),	0,		openwith_cb,	0,FL_MENU_DIVIDER},
+//		{N_("Open &location"),	0,		location_cb,	0,FL_MENU_DIVIDER},
+		{N_("&New window"),	FL_CTRL+'n',	new_cb,		0,FL_MENU_DIVIDER},
+		{N_("&Quit"),		FL_CTRL+'q',	quit_cb},
 		{0},
 
-	{_("&Edit"),	0, 0, 0, FL_SUBMENU},
-		{_("&Cut"),		FL_CTRL+'x',	cut_cb},
-		{_("C&opy"),		FL_CTRL+'c',	copy_cb},
-		{_("&Paste"),		FL_CTRL+'v',	paste_cb},
-		{_("&Rename"),		FL_F+2,		viewrename_cb},
-		{_("&Delete"),		FL_Delete,	delete_cb,	0,	FL_MENU_DIVIDER},
-		{_("Prop&erties"),	FL_CTRL+'p',	props_cb},
+	{N_("&Edit"),	0, 0, 0, FL_SUBMENU},
+		{N_("&Cut"),		FL_CTRL+'x',	cut_cb},
+		{N_("C&opy"),		FL_CTRL+'c',	copy_cb},
+		{N_("&Paste"),		FL_CTRL+'v',	paste_cb},
+		{N_("&Rename"),		FL_F+2,		viewrename_cb},
+		{N_("&Delete"),		FL_Delete,	delete_cb,	0,	FL_MENU_DIVIDER},
+		{N_("Prop&erties"),	FL_CTRL+'p',	props_cb},
 		{0},
 
-	{_("&View"),	0, 0, 0, FL_SUBMENU},
-		{_("&Icons"),		0,		iconsview_cb,	0,	FL_MENU_TOGGLE},
-		{_("&Detailed list"),	0,		listview_cb,	0,	FL_MENU_TOGGLE|FL_MENU_VALUE|FL_MENU_DIVIDER}, 
-		{_("Directory &tree"),	FL_F+9,		showtree_cb,	0,	FL_MENU_TOGGLE|FL_MENU_VALUE},
-		{_("&Location bar"),	FL_F+10,	locationbar_cb,	0,	FL_MENU_TOGGLE|FL_MENU_VALUE},
-		{_("&Hidden files"),	0,		showhidden_cb,	0,	FL_MENU_TOGGLE|FL_MENU_DIVIDER},
-		{_("&Refresh"),		FL_F+5,		refresh_cb},
-		{_("&Sort"),	0, 0, 0, FL_SUBMENU},
-			{_("&Case sensitive"),	0,	case_cb,	0,	FL_MENU_TOGGLE},
-			{_("D&irectories first"), 0,	dirsfirst_cb,	0,	FL_MENU_TOGGLE|FL_MENU_VALUE},
+	{N_("&View"),	0, 0, 0, FL_SUBMENU},
+		{N_("&Icons"),		0,		iconsview_cb,	0,	FL_MENU_TOGGLE},
+		{N_("&Detailed list"),	0,		listview_cb,	0,	FL_MENU_TOGGLE|FL_MENU_VALUE|FL_MENU_DIVIDER}, 
+		{N_("Directory &tree"),	FL_F+9,		showtree_cb,	0,	FL_MENU_TOGGLE|FL_MENU_VALUE},
+		{N_("&Location bar"),	FL_F+10,	locationbar_cb,	0,	FL_MENU_TOGGLE|FL_MENU_VALUE},
+		{N_("&Hidden files"),	0,		showhidden_cb,	0,	FL_MENU_TOGGLE|FL_MENU_DIVIDER},
+		{N_("&Refresh"),		FL_F+5,		refresh_cb},
+		{N_("&Sort"),	0, 0, 0, FL_SUBMENU},
+			{N_("&Case sensitive"),	0,	case_cb,	0,	FL_MENU_TOGGLE},
+			{N_("D&irectories first"), 0,	dirsfirst_cb,	0,	FL_MENU_TOGGLE|FL_MENU_VALUE},
 			{0},
 		{0},
 
-	{_("&Help"),	0, 0, 0, FL_SUBMENU},
-		{_("&About File Manager"), 0,		about_cb}, // coming soon
-		{_("&About EDE"), 	0,		aboutede_cb}, // coming soon
+	{N_("&Help"),	0, 0, 0, FL_SUBMENU},
+		{N_("&About File Manager"), 0,		about_cb}, // coming soon
+		{N_("&About EDE"), 	0,		aboutede_cb}, // coming soon
 		{0},
 	{0}
 };
@@ -967,17 +967,17 @@ void update_menu_item(const char* label, bool value) {
 
 // Context menu - shown on right click in view (see context_cb())
 Fl_Menu_Item context_menu_definition[] = {
-	{_("&Open"),		0,	open_cb,},
-	{_("&View"),		0,	open_cb,	0, FL_MENU_INVISIBLE},
-	{_("&Edit"),		0,	fileedit_cb,	0, FL_MENU_INVISIBLE},
-	{_("Pri&nt"),		0,	fileprint_cb,	0, FL_MENU_INVISIBLE},
-	{_("&Execute"),		0,	fileexec_cb,	0, FL_MENU_INVISIBLE},
-	{_("Open &with..."),	0,	openwith_cb,	0, FL_MENU_DIVIDER},
-	{_("&Cut"),		0,	cut_cb},
-	{_("Co&py"),		0,	copy_cb},
-	{_("Pa&ste"),		0,	paste_cb},
-	{_("&Delete"),		0,	delete_cb,	0, FL_MENU_DIVIDER},
-	{_("P&roperties..."),	0,	props_cb},
+	{N_("&Open"),		0,	open_cb,},
+	{N_("&View"),		0,	open_cb,	0, FL_MENU_INVISIBLE},
+	{N_("&Edit"),		0,	fileedit_cb,	0, FL_MENU_INVISIBLE},
+	{N_("Pri&nt"),		0,	fileprint_cb,	0, FL_MENU_INVISIBLE},
+	{N_("&Execute"),		0,	fileexec_cb,	0, FL_MENU_INVISIBLE},
+	{N_("Open &with..."),	0,	openwith_cb,	0, FL_MENU_DIVIDER},
+	{N_("&Cut"),		0,	cut_cb},
+	{N_("Co&py"),		0,	copy_cb},
+	{N_("Pa&ste"),		0,	paste_cb},
+	{N_("&Delete"),		0,	delete_cb,	0, FL_MENU_DIVIDER},
+	{N_("P&roperties..."),	0,	props_cb},
 	{0}
 };
 
@@ -1076,6 +1076,7 @@ FL_NORMAL_SIZE=12;
 
 	win->begin();
 		main_menu = new Fl_Menu_Bar(0,0,default_window_width,menubar_height);
+		ede_translate_menu(main_menu_definition);
 		main_menu->menu(main_menu_definition);
 
 		location_bar = new Fl_Group(0, menubar_height, default_window_width, location_bar_height);
@@ -1114,6 +1115,7 @@ FL_NORMAL_SIZE=12;
 
 		context_menu = new Fl_Menu_Button (0,0,0,0);
 		context_menu->type(Fl_Menu_Button::POPUP3);
+		ede_translate_menu(context_menu_definition);
 		context_menu->menu(context_menu_definition);
 		context_menu->box(FL_NO_BOX);
 

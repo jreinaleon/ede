@@ -10,6 +10,7 @@ endif()
 set(_src ede-appearance.cpp Theme.cpp)
 ede_program(ede-appearance SOURCES ${_src})
 ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-appearance DIR locale)
 
 install(FILES ede-appearance.desktop DESTINATION ${EDE_APPLICATIONS_DIR})
 

@@ -6,4 +6,6 @@ Exec=ede-shortcuts-conf
 Icon=preferences-desktop-keyboard-shortcuts
 Categories=X-EDE;Settings;
 Name=Keyboard shortcuts
+Name[es]=Atajos de teclado
 Comment=Configure the keyboard shortcuts of the desktop
+Comment[es]=Configurar los atajos de teclado del escritorio

@@ -1,0 +1,51 @@
+# Spanish translation of ede-tip.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-tip\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/ede-tip/ede-tip.cpp:65
+msgid "Did you know?"
+msgstr "¿Sabía que...?"
+
+#: apps/ede-tip/ede-tip.cpp:66
+msgid "Tip of the Day"
+msgstr "Consejo del día"
+
+#: apps/ede-tip/ede-tip.cpp:67
+msgid "Always good to know"
+msgstr "Conviene saberlo"
+
+#: apps/ede-tip/ede-tip.cpp:120 apps/ede-tip/ede-tip.cpp:183
+msgid "EDE Tips"
+msgstr "Consejos de EDE"
+
+#: apps/ede-tip/ede-tip.cpp:124
+#, c-format
+msgid "I'm not able to save %s. Probably I don't have enough permissions to do that ?"
+msgstr "No puedo guardar %s. ¿Será que no tengo permisos suficientes?"
+
+#: apps/ede-tip/ede-tip.cpp:200
+msgid "I'm unable to correctly load tip files. Please check what went wrong"
+msgstr "No puedo cargar bien los ficheros de consejos. Compruebe qué ha fallado"
+
+#: apps/ede-tip/ede-tip.cpp:206
+msgid "Show tips on startup"
+msgstr "Mostrar consejos al arrancar"
+
+#: apps/ede-tip/ede-tip.cpp:211
+msgid "&Previous"
+msgstr "&Anterior"
+
+#: apps/ede-tip/ede-tip.cpp:214
+msgid "&Next"
+msgstr "&Siguiente"
+
+#: apps/ede-tip/ede-tip.cpp:217
+msgid "&Close"
+msgstr "&Cerrar"

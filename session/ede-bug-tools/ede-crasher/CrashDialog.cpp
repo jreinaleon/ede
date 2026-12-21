@@ -73,7 +73,7 @@ static void close_cb(Fl_Widget*, void*) {
 }
 
 static void save_as_cb(Fl_Widget*, void*) {
-	const char *p = fl_file_chooser(_("Save details to..."), "Text Files (*.txt)\tAll Files(*)", "dump.txt");
+	const char *p = fl_file_chooser(_("Save details to..."), _("Text Files (*.txt)\tAll Files(*)"), "dump.txt");
 	if(!p) return;
 
 	/* so we can have EOL */

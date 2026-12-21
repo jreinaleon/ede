@@ -8,3 +8,5 @@ endif()
 
 # ede-autostart (mirrors ede-autostart/Jamfile)
 ede_program(ede-autostart SOURCES ede-autostart.cpp)
+ede_translation_strings(ede-autostart.cpp)
+ede_translations(DOMAIN ede-autostart DIR locale)

@@ -4,6 +4,7 @@
 // eChess: the window and the board (FLTK 1.4). The pieces are drawn with polygons, so
 // the game needs no image files and no particular font.
 
+#include "Nls.h"
 #include "chess.h"
 #include "book.h"
 #include "engine.h"
@@ -48,10 +49,10 @@ struct Level {
 };
 
 constexpr std::array<Level, 4> kLevels{{
-    {"Beginner", 1, 100},
-    {"Casual", 2, 30},
-    {"Club", 4, 0},
-    {"Strong", 6, 0},
+    {N_("Beginner"), 1, 100},
+    {N_("Casual"), 2, 30},
+    {N_("Club"), 4, 0},
+    {N_("Strong"), 6, 0},
 }};
 // A safeguard: about two seconds of search at most, then the move of the last complete depth.
 constexpr std::uint64_t kNodeLimit = 5000000;
@@ -342,24 +343,24 @@ public:
         size_range(kWidth, h(), kWidth, h());
         begin();
 
-        auto *new_button = new Fl_Button(5, 5, 90, 30, "New game");
-        undo_button_ = new Fl_Button(100, 5, 60, 30, "Undo");
-        auto *hint_button = new Fl_Button(165, 5, 60, 30, "Hint");
-        auto *flip_button = new Fl_Button(230, 5, 60, 30, "Flip");
+        auto *new_button = new Fl_Button(5, 5, 90, 30, _("New game"));
+        undo_button_ = new Fl_Button(100, 5, 60, 30, _("Undo"));
+        auto *hint_button = new Fl_Button(165, 5, 60, 30, _("Hint"));
+        auto *flip_button = new Fl_Button(230, 5, 60, 30, _("Flip"));
         level_ = new Fl_Choice(295, 5, 100, 30);
         side_ = new Fl_Choice(400, 5, 100, 30);
         for (const Level &l : kLevels)
-            level_->add(l.name);
+            level_->add(_(l.name));
         level_->value(1);
-        side_->add("Play white");
-        side_->add("Play black");
+        side_->add(_("Play white"));
+        side_->add(_("Play black"));
         side_->value(0);
-        new_button->tooltip("Start a new game");
-        undo_button_->tooltip("Take back your last move and the reply");
-        hint_button->tooltip("Shows a good move");
-        flip_button->tooltip("Turn the board around");
-        level_->tooltip("How well the computer plays");
-        side_->tooltip("The side you play; a change starts a new game");
+        new_button->tooltip(_("Start a new game"));
+        undo_button_->tooltip(_("Take back your last move and the reply"));
+        hint_button->tooltip(_("Shows a good move"));
+        flip_button->tooltip(_("Turn the board around"));
+        level_->tooltip(_("How well the computer plays"));
+        side_->tooltip(_("The side you play; a change starts a new game"));
 
         new_button->callback([](Fl_Widget *, void *d) { static_cast<MainWindow *>(d)->new_game(); }, this);
         undo_button_->callback([](Fl_Widget *, void *d) { static_cast<MainWindow *>(d)->undo(); }, this);
@@ -382,8 +383,8 @@ public:
         moves_ = new Fl_Browser(kWidgetW + 5, kBar + 18, kPanelW, kWidgetH - 18);
         moves_->textfont(FL_COURIER);
         moves_->textsize(14);
-        moves_->tooltip("Moves of the game");
-        auto *moves_label = new Fl_Box(kWidgetW + 5, kBar, kPanelW, 18, "Moves");
+        moves_->tooltip(_("Moves of the game"));
+        auto *moves_label = new Fl_Box(kWidgetW + 5, kBar, kPanelW, 18, _("Moves"));
         moves_label->labelfont(FL_HELVETICA_BOLD);
         end();
 
@@ -433,7 +434,7 @@ private:
         if (!c.valid)
             return;
         board_->set_hint(c.move.from, c.move.to);
-        message_ = "Hint: " + chess::to_san(game_.position(), c.move);
+        message_ = _("Hint: ") + chess::to_san(game_.position(), c.move);
         status_->label(message_.c_str());
         status_->redraw();
     }
@@ -491,12 +492,12 @@ private:
     static bool ask_promotion(const std::vector<chess::Move> &options, chess::Move &chosen)
     {
         static const Fl_Menu_Item items[] = {
-            {"Queen", 0, nullptr, reinterpret_cast<void *>(static_cast<std::intptr_t>(chess::kQueen)), 0, 0, 0, 0, 0},
-            {"Rook", 0, nullptr, reinterpret_cast<void *>(static_cast<std::intptr_t>(chess::kRook)), 0, 0, 0, 0, 0},
-            {"Bishop", 0, nullptr, reinterpret_cast<void *>(static_cast<std::intptr_t>(chess::kBishop)), 0, 0, 0, 0, 0},
-            {"Knight", 0, nullptr, reinterpret_cast<void *>(static_cast<std::intptr_t>(chess::kKnight)), 0, 0, 0, 0, 0},
+            {_("Queen"), 0, nullptr, reinterpret_cast<void *>(static_cast<std::intptr_t>(chess::kQueen)), 0, 0, 0, 0, 0},
+            {_("Rook"), 0, nullptr, reinterpret_cast<void *>(static_cast<std::intptr_t>(chess::kRook)), 0, 0, 0, 0, 0},
+            {_("Bishop"), 0, nullptr, reinterpret_cast<void *>(static_cast<std::intptr_t>(chess::kBishop)), 0, 0, 0, 0, 0},
+            {_("Knight"), 0, nullptr, reinterpret_cast<void *>(static_cast<std::intptr_t>(chess::kKnight)), 0, 0, 0, 0, 0},
             {nullptr, 0, nullptr, nullptr, 0, 0, 0, 0, 0}};
-        const Fl_Menu_Item *item = items->popup(Fl::event_x(), Fl::event_y(), "Promote to");
+        const Fl_Menu_Item *item = items->popup(Fl::event_x(), Fl::event_y(), _("Promote to"));
         if (item == nullptr)
             return false;
         const int piece = static_cast<int>(reinterpret_cast<std::intptr_t>(item->user_data()));
@@ -514,7 +515,7 @@ private:
         if (game_.result() != chess::Result::playing || players_turn())
             return;
         thinking_ = true;
-        message_ = "Thinking...";
+        message_ = _("Thinking...");
         status_->label(message_.c_str());
         status_->redraw();
         Fl::add_timeout(0.1, think, this);
@@ -557,27 +558,27 @@ private:
         const bool white_player = player() == chess::Colour::white;
         switch (result) {
         case chess::Result::playing:
-            message_ = game_.position().side() == player() ? "Your move" : "Computer's move";
+            message_ = game_.position().side() == player() ? _("Your move") : _("Computer's move");
             if (game_.position().in_check())
-                message_ += " - check!";
+                message_ += _(" - check!");
             break;
         case chess::Result::white_wins:
-            message_ = white_player ? "Checkmate - you win!" : "Checkmate - you lose";
+            message_ = white_player ? _("Checkmate - you win!") : _("Checkmate - you lose");
             break;
         case chess::Result::black_wins:
-            message_ = white_player ? "Checkmate - you lose" : "Checkmate - you win!";
+            message_ = white_player ? _("Checkmate - you lose") : _("Checkmate - you win!");
             break;
         case chess::Result::stalemate:
-            message_ = "Stalemate - draw";
+            message_ = _("Stalemate - draw");
             break;
         case chess::Result::repetition:
-            message_ = "Draw by threefold repetition";
+            message_ = _("Draw by threefold repetition");
             break;
         case chess::Result::fifty_moves:
-            message_ = "Draw by the fifty-move rule";
+            message_ = _("Draw by the fifty-move rule");
             break;
         case chess::Result::insufficient_material:
-            message_ = "Draw: not enough pieces to mate";
+            message_ = _("Draw: not enough pieces to mate");
             break;
         }
         status_->label(message_.c_str());
@@ -604,6 +605,8 @@ int main(int argc, char *argv[])
 {
     if (ede_games_version(argc, argv, "echess"))
         return 0;
+
+    ede_games_nls("echess", ECHESS_LOCALEDIR);
 
     MainWindow window;
     window.xclass("echess");

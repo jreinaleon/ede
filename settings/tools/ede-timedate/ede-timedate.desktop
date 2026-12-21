@@ -6,4 +6,6 @@ Exec=ede-timedate
 Icon=preferences-system-time
 Categories=X-EDE;Settings;
 Name=Time and Date
+Name[es]=Fecha y hora
 Comment=Configure the system date, time and time zone
+Comment[es]=Configurar la fecha, la hora y la zona horaria del sistema

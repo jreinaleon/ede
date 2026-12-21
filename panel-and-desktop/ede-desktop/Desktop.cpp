@@ -125,11 +125,11 @@ static void set_menu_icon(Fl_Menu_Item *item, Fl_Multi_Label *ml, const Fl_Image
 }
 
 static Fl_Menu_Item desktop_menu[] = {
-	{_("Create &launcher..."), 0, launcher_create_cb},
-	{_("Create &folder..."), 0, folder_create_cb, 0, FL_MENU_DIVIDER},
-	{_("A&rrange icons"), 0, arrange_icons_cb, 0, FL_MENU_DIVIDER},
-	{_("&Icons settings..."), 0, icons_conf_cb, 0},
-	{_("&Background..."), 0, background_conf_cb, 0},
+	{N_("Create &launcher..."), 0, launcher_create_cb},
+	{N_("Create &folder..."), 0, folder_create_cb, 0, FL_MENU_DIVIDER},
+	{N_("A&rrange icons"), 0, arrange_icons_cb, 0, FL_MENU_DIVIDER},
+	{N_("&Icons settings..."), 0, icons_conf_cb, 0},
+	{N_("&Background..."), 0, background_conf_cb, 0},
 	{0}
 };
 
@@ -226,6 +226,7 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 	 */
 	dmenu = new Fl_Menu_Button(0, 0, 500, 0);
 	dmenu->box(FL_NO_BOX);
+	ede_translate_menu(desktop_menu);
 	dmenu->menu(desktop_menu);
 	set_menu_icon(&desktop_menu[1], &desktop_menu_ml[1], IconLoader::get("folder", ICON_SIZE_TINY));
 	desktop_menu[0].user_data(this);
@@ -301,7 +302,7 @@ void Desktop::read_config(void) {
 	/* open again each time: the settings program changed the user's database */
 	conf.reset(new DesktopConfig());
 	if(!conf->open_default())
-		E_WARNING(E_STRLOC ": Unable to read the configuration: %s\n", conf->error().c_str());
+		E_WARNING(_("%s: Unable to read the configuration: %s\n"), E_STRLOC, conf->error().c_str());
 
 	bool wp_use = conf->get_long("desktop.wallpaper_use", 0) != 0;
 
@@ -348,7 +349,7 @@ void Desktop::read_config(void) {
 	std::string fontname = conf->get("icons.label_fontname", "");
 	if(!fontname.empty()) {
 		if(!font_find(fontname.c_str(), (Fl_Font&)icon_opts->label_font, icon_opts->label_fontsize))
-			E_WARNING(E_STRLOC ": Unable to find '%s' font. Using default values...\n", fontname.c_str());
+			E_WARNING(_("%s: Unable to find '%s' font. Using default values...\n"), E_STRLOC, fontname.c_str());
 	}
 
 	icon_opts->sanitize_font();

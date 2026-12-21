@@ -137,8 +137,8 @@ void cb_about(Fl_Widget *, void *)
     title.align(FL_ALIGN_WRAP | FL_ALIGN_CENTER);
 
     Fl_Box credits(5, 70, 190, 75,
-                   "FLTK Port by Yury Fedorchenko 2001, FLTK2&EDE port by Martin Pekar, "
-                   "based on classic xbill game Copyright (c) 1994-6 Psychosoft.");
+                   _("FLTK Port by Yury Fedorchenko 2001, FLTK2&EDE port by Martin Pekar, "
+                   "based on classic xbill game Copyright (c) 1994-6 Psychosoft."));
     credits.box(FL_FLAT_BOX);
     credits.labelsize(12);
     credits.align(FL_ALIGN_WRAP | FL_ALIGN_CENTER);

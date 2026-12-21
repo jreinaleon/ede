@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // eColourKiller board widget (FLTK 1.4).
 
+#include "Nls.h"
 #include "Board.h"
 
 #include <FL/Enumerations.H>
@@ -272,7 +273,7 @@ void Board::check_end()
         }
     }
 
-    fl_alert("%s", std::format("Game over!\nYour score is {}", score_).c_str());
+    fl_alert("%s", std::vformat(_("Game over!\nYour score is {}"), std::make_format_args(score_)).c_str());
     new_game();
 }
 

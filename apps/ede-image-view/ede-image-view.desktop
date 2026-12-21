@@ -6,4 +6,6 @@ Exec=ede-image-view
 Icon=image-viewer
 Categories=Graphics;2DGraphics;
 Name=Image Viewer
+Name[es]=Visor de imágenes
 Comment=View images and photographs
+Comment[es]=Ver imágenes y fotografías

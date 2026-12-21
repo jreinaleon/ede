@@ -10,5 +10,6 @@ endif()
 set(_src ede-shortcuts-conf.cpp)
 ede_program(ede-shortcuts-conf SOURCES ${_src})
 ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-shortcuts-conf DIR locale)
 
 install(FILES ede-shortcuts-conf.desktop DESTINATION ${EDE_APPLICATIONS_DIR})

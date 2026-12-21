@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Tr.h"
 #include "BuildCommand.h"
 
 #include <filesystem>
@@ -64,9 +65,9 @@ std::string expand_command(const std::string &cmd, const std::string &path,
 
 std::string wrap_in_terminal(const std::string &terminal, const std::string &args,
                              const std::string &command) {
-    std::string script = command +
-                         "; status=$?; echo; echo \"[exit status $status]"
-                         " Press Enter to close.\"; read dummy";
+    // $status is expanded by the shell, so the two sentences are translated apart
+    std::string script = command + "; status=$?; echo; echo \"[" + _("exit status") +
+                         " $status] " + _("Press Enter to close.") + "\"; read dummy";
     std::string out = terminal;
     if (!args.empty())
         out += " " + args;

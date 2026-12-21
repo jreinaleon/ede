@@ -25,6 +25,7 @@
 # include <config.h>
 #endif
 
+#include <edelib/Nls.h>
 #include "WaylandWorkspaces.h"
 
 
@@ -159,7 +160,7 @@ static const wl_registry_listener registry_listener = {
 
 static void display_cb(int, void *) {
 	if(wl_display_dispatch(ws.display) < 0) {
-		E_WARNING(E_STRLOC ": lost the Wayland connection, workspaces no longer follow the compositor\n");
+		E_WARNING(_("%s: lost the Wayland connection, workspaces no longer follow the compositor\n"), E_STRLOC);
 		wl_workspaces_stop();
 		return;
 	}

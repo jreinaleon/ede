@@ -1,0 +1,65 @@
+# Spanish translation of ede-preferred-applications.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-preferred-applications\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: settings/tools/ede-preferred-applications/AppChoice.cpp:39
+msgid "None"
+msgstr "Ninguno"
+
+#: settings/tools/ede-preferred-applications/AppChoice.cpp:50
+#: settings/tools/ede-preferred-applications/AppChoice.cpp:69
+#: settings/tools/ede-preferred-applications/AppChoice.cpp:130
+msgid "Browse..."
+msgstr "Examinar..."
+
+#: settings/tools/ede-preferred-applications/AppChoice.cpp:125
+msgid "Choose program"
+msgstr "Elegir programa"
+
+#: settings/tools/ede-preferred-applications/AppChoice.cpp:150
+#, c-format
+msgid "%s: Submenus are not supported\n"
+msgstr "%s: no se admiten submenús\n"
+
+#: settings/tools/ede-preferred-applications/ede-preferred-applications.cpp:86
+msgid "Preferred applications"
+msgstr "Aplicaciones preferidas"
+
+#: settings/tools/ede-preferred-applications/ede-preferred-applications.cpp:89
+msgid "Internet"
+msgstr "Internet"
+
+#: settings/tools/ede-preferred-applications/ede-preferred-applications.cpp:91
+msgid "Web browser"
+msgstr "Navegador web"
+
+#: settings/tools/ede-preferred-applications/ede-preferred-applications.cpp:95
+msgid "Mail reader"
+msgstr "Lector de correo"
+
+#: settings/tools/ede-preferred-applications/ede-preferred-applications.cpp:100
+msgid "Utilities"
+msgstr "Utilidades"
+
+#: settings/tools/ede-preferred-applications/ede-preferred-applications.cpp:103
+msgid "File manager"
+msgstr "Gestor de ficheros"
+
+#: settings/tools/ede-preferred-applications/ede-preferred-applications.cpp:107
+msgid "Terminal"
+msgstr "Terminal"
+
+#: settings/tools/ede-preferred-applications/ede-preferred-applications.cpp:113
+msgid "&OK"
+msgstr "&Aceptar"
+
+#: settings/tools/ede-preferred-applications/ede-preferred-applications.cpp:114
+msgid "&Cancel"
+msgstr "&Cancelar"

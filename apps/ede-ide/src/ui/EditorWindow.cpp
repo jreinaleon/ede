@@ -3,6 +3,7 @@
 
 // EditorWindow: construction, layout, pages and the File menu.
 
+#include "Tr.h"
 #include "EditorWindow.h"
 
 #include "App.h"
@@ -210,24 +211,24 @@ void EditorWindow::build_toolbar() {
         x += bw + 2;
     };
     auto sep = [&] { x += 8; };
-    button("@filenew", "New (Ctrl+N)", [this] { cmd_new(); });
-    button("@fileopen", "Open (Ctrl+O)", [this] { cmd_open(); });
-    button("@filesave", "Save (Ctrl+S)", [this] { cmd_save(current_page()); });
-    button("@fileprint", "Print (Ctrl+P)", [this] { cmd_print(); });
+    button("@filenew", _("New (Ctrl+N)"), [this] { cmd_new(); });
+    button("@fileopen", _("Open (Ctrl+O)"), [this] { cmd_open(); });
+    button("@filesave", _("Save (Ctrl+S)"), [this] { cmd_save(current_page()); });
+    button("@fileprint", _("Print (Ctrl+P)"), [this] { cmd_print(); });
     sep();
-    button("@undo", "Undo (Ctrl+Z)", [this] { cmd_editor_key(Fl_Text_Editor::kf_undo); });
-    button("@redo", "Redo (Ctrl+Shift+Z)", [this] { cmd_editor_key(Fl_Text_Editor::kf_redo); });
+    button("@undo", _("Undo (Ctrl+Z)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_undo); });
+    button("@redo", _("Redo (Ctrl+Shift+Z)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_redo); });
     sep();
-    button("Cut", "Cut (Ctrl+X)", [this] { cmd_editor_key(Fl_Text_Editor::kf_cut); }, 34);
-    button("Copy", "Copy (Ctrl+C)", [this] { cmd_editor_key(Fl_Text_Editor::kf_copy); }, 38);
-    button("Paste", "Paste (Ctrl+V)", [this] { cmd_editor_key(Fl_Text_Editor::kf_paste); }, 40);
+    button(_("Cut"), _("Cut (Ctrl+X)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_cut); }, 34);
+    button(_("Copy"), _("Copy (Ctrl+C)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_copy); }, 38);
+    button(_("Paste"), _("Paste (Ctrl+V)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_paste); }, 40);
     sep();
-    button("@search", "Find (Ctrl+F)", [this] { cmd_find(false); });
-    button("Repl", "Replace (Ctrl+H)", [this] { cmd_find(true); }, 36);
+    button("@search", _("Find (Ctrl+F)"), [this] { cmd_find(false); });
+    button(_("Repl"), _("Replace (Ctrl+H)"), [this] { cmd_find(true); }, 36);
     sep();
-    button("Build", "Compile (F9)", [this] { cmd_build("compile"); }, 40);
-    button("@>", "Execute (F5)", [this] { cmd_build("execute"); });
-    button("@square", "Stop", [this] { cmd_stop(); });
+    button(_("Build"), _("Compile (F9)"), [this] { cmd_build("compile"); }, 40);
+    button("@>", _("Execute (F5)"), [this] { cmd_build("execute"); });
+    button("@square", _("Stop"), [this] { cmd_stop(); });
     auto *filler = new Fl_Box(x, kMenuH, 1, kToolbarH);
     toolbar_->resizable(filler);
     toolbar_->end();
@@ -247,21 +248,21 @@ void EditorWindow::build_statusbar() {
     status_mode_ = new Fl_Box(W - 320, 0, 40, kStatusH);
     status_mode_->box(FL_THIN_DOWN_BOX);
     status_mode_->labelsize(12);
-    status_mode_->tooltip("Insert or overwrite mode (Insert key)");
+    status_mode_->tooltip(_("Insert or overwrite mode (Insert key)"));
     status_lang_ = new Fl_Menu_Button(W - 280, 0, 130, kStatusH);
     status_lang_->box(FL_THIN_DOWN_BOX);
     status_lang_->labelsize(12);
     status_lang_->textsize(12);
-    status_lang_->tooltip("Language of the document (click to change)");
+    status_lang_->tooltip(_("Language of the document (click to change)"));
     status_enc_ = new Fl_Box(W - 150, 0, 150, kStatusH);
     status_enc_->box(FL_THIN_DOWN_BOX);
     status_enc_->labelsize(12);
-    status_enc_->tooltip("Encoding and line endings (change them in Properties, Alt+Enter)");
+    status_enc_->tooltip(_("Encoding and line endings (change them in Properties, Alt+Enter)"));
     statusbar_->resizable(status_msg_);
     statusbar_->end();
 
     // The language button lists every language.
-    status_lang_->add("Plain Text", 0, [](Fl_Widget *wd, void *) {
+    status_lang_->add(_("Plain Text"), 0, [](Fl_Widget *wd, void *) {
         static_cast<EditorWindow *>(wd->window())->set_document_language(nullptr);
     });
     for (const auto &l : App::instance().languages().languages()) {
@@ -395,108 +396,108 @@ void EditorWindow::build_menu() {
     menu_->clear();
 
     // File
-    add_item("&File/&New", FL_COMMAND + 'n', [this] { cmd_new(); });
-    add_item("&File/&Open...", FL_COMMAND + 'o', [this] { cmd_open(); });
-    menu_->add("&File/Open &Recent", 0, nullptr, nullptr, FL_SUBMENU);
-    add_item("&File/Re&vert", 0, [this] { cmd_revert(); }, FL_MENU_DIVIDER);
-    add_item("&File/&Save", FL_COMMAND + 's', [this] { cmd_save(current_page()); });
-    add_item("&File/Save &As...", FL_COMMAND + FL_SHIFT + 's', [this] { cmd_save_as(current_page()); });
-    add_item("&File/Sa&ve All", FL_COMMAND + FL_ALT + 's', [this] { cmd_save_all(); },
+    add_item(_("&File/&New"), FL_COMMAND + 'n', [this] { cmd_new(); });
+    add_item(_("&File/&Open..."), FL_COMMAND + 'o', [this] { cmd_open(); });
+    menu_->add(_("&File/Open &Recent"), 0, nullptr, nullptr, FL_SUBMENU);
+    add_item(_("&File/Re&vert"), 0, [this] { cmd_revert(); }, FL_MENU_DIVIDER);
+    add_item(_("&File/&Save"), FL_COMMAND + 's', [this] { cmd_save(current_page()); });
+    add_item(_("&File/Save &As..."), FL_COMMAND + FL_SHIFT + 's', [this] { cmd_save_as(current_page()); });
+    add_item(_("&File/Sa&ve All"), FL_COMMAND + FL_ALT + 's', [this] { cmd_save_all(); },
              FL_MENU_DIVIDER);
-    add_item("&File/&Print...", FL_COMMAND + 'p', [this] { cmd_print(); }, FL_MENU_DIVIDER);
-    add_item("&File/Sess&ion/&Open Session...", 0, [this] { cmd_open_session(); });
-    add_item("&File/Sess&ion/&Save Session As...", 0, [this] { cmd_save_session(); });
-    menu_->mode(menu_->find_index("&File/Sess&ion"), FL_SUBMENU | FL_MENU_DIVIDER);
-    add_item("&File/&Close", FL_COMMAND + 'w', [this] { cmd_close(); });
-    add_item("&File/C&lose All", FL_COMMAND + FL_SHIFT + 'w', [this] { cmd_close_all(); },
+    add_item(_("&File/&Print..."), FL_COMMAND + 'p', [this] { cmd_print(); }, FL_MENU_DIVIDER);
+    add_item(_("&File/Sess&ion/&Open Session..."), 0, [this] { cmd_open_session(); });
+    add_item(_("&File/Sess&ion/&Save Session As..."), 0, [this] { cmd_save_session(); });
+    menu_->mode(menu_->find_index(_("&File/Sess&ion")), FL_SUBMENU | FL_MENU_DIVIDER);
+    add_item(_("&File/&Close"), FL_COMMAND + 'w', [this] { cmd_close(); });
+    add_item(_("&File/C&lose All"), FL_COMMAND + FL_SHIFT + 'w', [this] { cmd_close_all(); },
              FL_MENU_DIVIDER);
-    add_item("&File/&Quit", FL_COMMAND + 'q', [this] { cmd_quit(); });
+    add_item(_("&File/&Quit"), FL_COMMAND + 'q', [this] { cmd_quit(); });
 
     // Edit
-    add_item("&Edit/&Undo", FL_COMMAND + 'z', [this] { cmd_editor_key(Fl_Text_Editor::kf_undo); });
-    add_item("&Edit/&Redo", FL_COMMAND + FL_SHIFT + 'z',
+    add_item(_("&Edit/&Undo"), FL_COMMAND + 'z', [this] { cmd_editor_key(Fl_Text_Editor::kf_undo); });
+    add_item(_("&Edit/&Redo"), FL_COMMAND + FL_SHIFT + 'z',
              [this] { cmd_editor_key(Fl_Text_Editor::kf_redo); });
-    add_item("&Edit/Redo (Ctrl+Y)", FL_COMMAND + 'y',
+    add_item(_("&Edit/Redo (Ctrl+Y)"), FL_COMMAND + 'y',
              [this] { cmd_editor_key(Fl_Text_Editor::kf_redo); }, FL_MENU_INVISIBLE);
-    menu_->mode(menu_->find_index("&Edit/&Redo"), FL_MENU_DIVIDER);
-    add_item("&Edit/Cu&t", FL_COMMAND + 'x', [this] { cmd_editor_key(Fl_Text_Editor::kf_cut); });
-    add_item("&Edit/&Copy", FL_COMMAND + 'c', [this] { cmd_editor_key(Fl_Text_Editor::kf_copy); });
-    add_item("&Edit/&Paste", FL_COMMAND + 'v', [this] { cmd_editor_key(Fl_Text_Editor::kf_paste); });
-    add_item("&Edit/C&lear", 0, [this] { cmd_clear_selection(); }, FL_MENU_DIVIDER);
-    add_item("&Edit/&Bookmark Line", FL_COMMAND + 'b', [this] { cmd_toggle_bookmark(); });
-    add_item("&Edit/Clear Boo&kmarks", 0, [this] { cmd_clear_bookmarks(); }, FL_MENU_DIVIDER);
-    add_item("&Edit/Clear Li&ne", FL_COMMAND + 'd', [this] { cmd_clear_line(0); });
-    add_item("&Edit/Clear to Line &Start", 0, [this] { cmd_clear_line(1); });
-    add_item("&Edit/Clear to Line &End", FL_COMMAND + 'k', [this] { cmd_clear_line(2); },
+    menu_->mode(menu_->find_index(_("&Edit/&Redo")), FL_MENU_DIVIDER);
+    add_item(_("&Edit/Cu&t"), FL_COMMAND + 'x', [this] { cmd_editor_key(Fl_Text_Editor::kf_cut); });
+    add_item(_("&Edit/&Copy"), FL_COMMAND + 'c', [this] { cmd_editor_key(Fl_Text_Editor::kf_copy); });
+    add_item(_("&Edit/&Paste"), FL_COMMAND + 'v', [this] { cmd_editor_key(Fl_Text_Editor::kf_paste); });
+    add_item(_("&Edit/C&lear"), 0, [this] { cmd_clear_selection(); }, FL_MENU_DIVIDER);
+    add_item(_("&Edit/&Bookmark Line"), FL_COMMAND + 'b', [this] { cmd_toggle_bookmark(); });
+    add_item(_("&Edit/Clear Boo&kmarks"), 0, [this] { cmd_clear_bookmarks(); }, FL_MENU_DIVIDER);
+    add_item(_("&Edit/Clear Li&ne"), FL_COMMAND + 'd', [this] { cmd_clear_line(0); });
+    add_item(_("&Edit/Clear to Line &Start"), 0, [this] { cmd_clear_line(1); });
+    add_item(_("&Edit/Clear to Line &End"), FL_COMMAND + 'k', [this] { cmd_clear_line(2); },
              FL_MENU_DIVIDER);
-    add_item("&Edit/Select &All", FL_COMMAND + 'a',
+    add_item(_("&Edit/Select &All"), FL_COMMAND + 'a',
              [this] { cmd_editor_key(Fl_Text_Editor::kf_select_all); });
-    add_item("&Edit/Select L&ine", FL_COMMAND + 'l', [this] {
+    add_item(_("&Edit/Select L&ine"), FL_COMMAND + 'l', [this] {
         if (EditorWidget *e = current_editor())
             e->select_line();
     });
-    add_item("&Edit/Select Current &Word", 0, [this] {
+    add_item(_("&Edit/Select Current &Word"), 0, [this] {
         if (EditorWidget *e = current_editor())
             e->select_word();
     }, FL_MENU_DIVIDER);
-    add_item("&Edit/&Indent", FL_COMMAND + ']', [this] {
+    add_item(_("&Edit/&Indent"), FL_COMMAND + ']', [this] {
         if (EditorWidget *e = current_editor())
             e->indent_selection(false);
     });
-    add_item("&Edit/U&nindent", FL_COMMAND + '[', [this] {
+    add_item(_("&Edit/U&nindent"), FL_COMMAND + '[', [this] {
         if (EditorWidget *e = current_editor())
             e->indent_selection(true);
     });
-    add_item("&Edit/Toggle Co&mment", FL_COMMAND + '/', [this] {
+    add_item(_("&Edit/Toggle Co&mment"), FL_COMMAND + '/', [this] {
         if (EditorWidget *e = current_editor())
             e->toggle_comment_selection();
     }, FL_MENU_DIVIDER);
-    add_item("&Edit/P&roperties...", FL_ALT + FL_Enter, [this] { cmd_properties(); });
+    add_item(_("&Edit/P&roperties..."), FL_ALT + FL_Enter, [this] { cmd_properties(); });
 
     // Search
-    add_item("&Search/&Find...", FL_COMMAND + 'f', [this] { cmd_find(false); });
-    add_item("&Search/Find &Next", FL_COMMAND + 'g', [this] { cmd_find_again(true); });
-    add_item("&Search/Find Next (F3)", FL_F + 3, [this] { cmd_find_again(true); },
+    add_item(_("&Search/&Find..."), FL_COMMAND + 'f', [this] { cmd_find(false); });
+    add_item(_("&Search/Find &Next"), FL_COMMAND + 'g', [this] { cmd_find_again(true); });
+    add_item(_("&Search/Find Next (F3)"), FL_F + 3, [this] { cmd_find_again(true); },
              FL_MENU_INVISIBLE);
-    add_item("&Search/Find Pre&vious", FL_COMMAND + FL_SHIFT + 'g',
+    add_item(_("&Search/Find Pre&vious"), FL_COMMAND + FL_SHIFT + 'g',
              [this] { cmd_find_again(false); });
-    add_item("&Search/Find Previous (Shift+F3)", FL_SHIFT + FL_F + 3,
+    add_item(_("&Search/Find Previous (Shift+F3)"), FL_SHIFT + FL_F + 3,
              [this] { cmd_find_again(false); }, FL_MENU_INVISIBLE);
-    add_item("&Search/&Replace...", FL_COMMAND + 'h', [this] { cmd_find(true); },
+    add_item(_("&Search/&Replace..."), FL_COMMAND + 'h', [this] { cmd_find(true); },
              FL_MENU_DIVIDER);
-    add_item("&Search/&Go to Line...", FL_COMMAND + 'i', [this] { cmd_goto_line(); });
-    add_item("&Search/Search &Man Pages...", 0, [this] { cmd_man_page(); }, FL_MENU_DIVIDER);
-    add_item("&Search/&Previous Bookmark", FL_ALT + FL_Up, [this] { cmd_goto_bookmark(false); });
-    add_item("&Search/&Next Bookmark", FL_ALT + FL_Down, [this] { cmd_goto_bookmark(true); },
+    add_item(_("&Search/&Go to Line..."), FL_COMMAND + 'i', [this] { cmd_goto_line(); });
+    add_item(_("&Search/Search &Man Pages..."), 0, [this] { cmd_man_page(); }, FL_MENU_DIVIDER);
+    add_item(_("&Search/&Previous Bookmark"), FL_ALT + FL_Up, [this] { cmd_goto_bookmark(false); });
+    add_item(_("&Search/&Next Bookmark"), FL_ALT + FL_Down, [this] { cmd_goto_bookmark(true); },
              FL_MENU_DIVIDER);
-    add_item("&Search/Match &Bracket", FL_COMMAND + 'm', [this] {
+    add_item(_("&Search/Match &Bracket"), FL_COMMAND + 'm', [this] {
         if (EditorWidget *e = current_editor())
             e->jump_to_bracket(false);
     });
-    add_item("&Search/Select &To Bracket", FL_COMMAND + FL_SHIFT + 'm', [this] {
+    add_item(_("&Search/Select &To Bracket"), FL_COMMAND + FL_SHIFT + 'm', [this] {
         if (EditorWidget *e = current_editor())
             e->jump_to_bracket(true);
     });
 
     // Insert
-    add_item("&Insert/Filter Through &Command...", 0, [this] { cmd_filter(false); });
-    add_item("&Insert/&Shell Output...", 0, [this] { cmd_filter(true); });
-    add_item("&Insert/&File...", 0, [this] { cmd_insert_file(); });
-    add_item("&Insert/C&olor...", 0, [this] { cmd_insert_color(); }, FL_MENU_DIVIDER);
-    add_item("&Insert/Common &Text/ChangeLog &Entry", 0, [this] {
+    add_item(_("&Insert/Filter Through &Command..."), 0, [this] { cmd_filter(false); });
+    add_item(_("&Insert/&Shell Output..."), 0, [this] { cmd_filter(true); });
+    add_item(_("&Insert/&File..."), 0, [this] { cmd_insert_file(); });
+    add_item(_("&Insert/C&olor..."), 0, [this] { cmd_insert_color(); }, FL_MENU_DIVIDER);
+    add_item(_("&Insert/Common &Text/ChangeLog &Entry"), 0, [this] {
         Settings &st = App::instance().settings();
         insert_text(text_changelog_entry(st.name, st.email));
     });
-    add_item("&Insert/Common &Text/&Date && Time", 0, [this] { insert_text(text_date_time()); });
-    add_item("&Insert/Common &Text/&User Name", 0, [this] { insert_text(user_login_name()); });
-    add_item("&Insert/Common &Text/&Name", 0, [this] {
+    add_item(_("&Insert/Common &Text/&Date && Time"), 0, [this] { insert_text(text_date_time()); });
+    add_item(_("&Insert/Common &Text/&User Name"), 0, [this] { insert_text(user_login_name()); });
+    add_item(_("&Insert/Common &Text/&Name"), 0, [this] {
         Settings &st = App::instance().settings();
         insert_text(st.name.empty() ? user_real_name() : st.name);
     });
-    add_item("&Insert/Common &Text/Email &Address", 0, [this] {
+    add_item(_("&Insert/Common &Text/Email &Address"), 0, [this] {
         Settings &st = App::instance().settings();
         if (st.email.empty())
-            flash("Set your e-mail address in Settings > Preferences", true);
+            flash(_("Set your e-mail address in Settings > Preferences"), true);
         else
             insert_text(st.email);
     }, FL_MENU_DIVIDER);
@@ -506,14 +507,14 @@ void EditorWindow::build_menu() {
         CommentStyle style;
     };
     static const Notice notices[] = {
-        {"&Insert/Common &Text/GPL Notice", License::GPL, CommentStyle::Auto},
-        {"&Insert/Common &Text/GPL Notice (C)", License::GPL, CommentStyle::C},
-        {"&Insert/Common &Text/GPL Notice (C++)", License::GPL, CommentStyle::Cpp},
-        {"&Insert/Common &Text/GPL Notice (#)", License::GPL, CommentStyle::Hash},
-        {"&Insert/Common &Text/LGPL Notice", License::LGPL, CommentStyle::Auto},
-        {"&Insert/Common &Text/LGPL Notice (C)", License::LGPL, CommentStyle::C},
-        {"&Insert/Common &Text/LGPL Notice (C++)", License::LGPL, CommentStyle::Cpp},
-        {"&Insert/Common &Text/LGPL Notice (#)", License::LGPL, CommentStyle::Hash},
+        {_("&Insert/Common &Text/GPL Notice"), License::GPL, CommentStyle::Auto},
+        {_("&Insert/Common &Text/GPL Notice (C)"), License::GPL, CommentStyle::C},
+        {_("&Insert/Common &Text/GPL Notice (C++)"), License::GPL, CommentStyle::Cpp},
+        {_("&Insert/Common &Text/GPL Notice (#)"), License::GPL, CommentStyle::Hash},
+        {_("&Insert/Common &Text/LGPL Notice"), License::LGPL, CommentStyle::Auto},
+        {_("&Insert/Common &Text/LGPL Notice (C)"), License::LGPL, CommentStyle::C},
+        {_("&Insert/Common &Text/LGPL Notice (C++)"), License::LGPL, CommentStyle::Cpp},
+        {_("&Insert/Common &Text/LGPL Notice (#)"), License::LGPL, CommentStyle::Hash},
     };
     for (const auto &n : notices) {
         add_item(n.label, 0, [this, n] {
@@ -525,52 +526,52 @@ void EditorWindow::build_menu() {
     }
 
     // Build
-    add_item("&Build/&Compile", FL_F + 9, [this] { cmd_build("compile"); });
-    add_item("&Build/&Debug", 0, [this] { cmd_build("debug"); });
-    add_item("&Build/&Execute", FL_F + 5, [this] { cmd_build("execute"); });
-    add_item("&Build/&Stop", 0, [this] { cmd_stop(); }, FL_MENU_DIVIDER);
-    add_item("&Build/&Next Message", FL_F + 8, [this] {
+    add_item(_("&Build/&Compile"), FL_F + 9, [this] { cmd_build("compile"); });
+    add_item(_("&Build/&Debug"), 0, [this] { cmd_build("debug"); });
+    add_item(_("&Build/&Execute"), FL_F + 5, [this] { cmd_build("execute"); });
+    add_item(_("&Build/&Stop"), 0, [this] { cmd_stop(); }, FL_MENU_DIVIDER);
+    add_item(_("&Build/&Next Message"), FL_F + 8, [this] {
         show_output(true);
         if (!output_->next_location(true))
-            flash("No messages with a location");
+            flash(_("No messages with a location"));
     });
-    add_item("&Build/&Previous Message", FL_SHIFT + FL_F + 8, [this] {
+    add_item(_("&Build/&Previous Message"), FL_SHIFT + FL_F + 8, [this] {
         show_output(true);
         if (!output_->next_location(false))
-            flash("No messages with a location");
+            flash(_("No messages with a location"));
     }, FL_MENU_DIVIDER);
-    add_item("&Build/Build &Commands...", 0, [this] { cmd_build_settings(); });
+    add_item(_("&Build/Build &Commands..."), 0, [this] { cmd_build_settings(); });
 
     // Scripts (filled by update_scripts_menu)
-    menu_->add("Sc&ripts", 0, nullptr, nullptr, FL_SUBMENU);
+    menu_->add(_("Sc&ripts"), 0, nullptr, nullptr, FL_SUBMENU);
 
     // View
-    add_item("&View/&Toolbar", 0, [this] { cmd_toggle_view(App::instance().settings().show_toolbar, "&View/&Toolbar"); }, FL_MENU_TOGGLE);
-    add_item("&View/&Status Bar", 0, [this] { cmd_toggle_view(App::instance().settings().show_statusbar, "&View/&Status Bar"); }, FL_MENU_TOGGLE);
-    add_item("&View/&Output Panel", FL_COMMAND + FL_ALT + 'o', [this] {
+    add_item(_("&View/&Toolbar"), 0, [this] { cmd_toggle_view(App::instance().settings().show_toolbar, _("&View/&Toolbar")); }, FL_MENU_TOGGLE);
+    add_item(_("&View/&Status Bar"), 0, [this] { cmd_toggle_view(App::instance().settings().show_statusbar, _("&View/&Status Bar")); }, FL_MENU_TOGGLE);
+    add_item(_("&View/&Output Panel"), FL_COMMAND + FL_ALT + 'o', [this] {
         show_output(!App::instance().settings().show_output);
     }, FL_MENU_TOGGLE | FL_MENU_DIVIDER);
-    add_item("&View/&Line Numbers", 0, [this] { cmd_toggle_view(App::instance().settings().line_numbers, "&View/&Line Numbers"); }, FL_MENU_TOGGLE);
-    add_item("&View/&Highlight Current Line", 0, [this] { cmd_toggle_view(App::instance().settings().highlight_line, "&View/&Highlight Current Line"); }, FL_MENU_TOGGLE);
-    add_item("&View/&Wrap Lines", 0, [this] { cmd_toggle_view(App::instance().settings().wrap_lines, "&View/&Wrap Lines"); }, FL_MENU_TOGGLE);
-    add_item("&View/Syntax H&ighlighting", 0, [this] { cmd_toggle_view(App::instance().settings().syntax_highlight, "&View/Syntax H&ighlighting"); }, FL_MENU_TOGGLE);
-    add_item("&View/Show Right &Margin", 0, [this] { cmd_toggle_view(App::instance().settings().show_right_margin, "&View/Show Right &Margin"); }, FL_MENU_TOGGLE | FL_MENU_DIVIDER);
-    add_item("&View/Zoom &In", FL_COMMAND + '=', [this] { cmd_zoom(1); });
-    add_item("&View/Zoom In (Ctrl++)", FL_COMMAND + '+', [this] { cmd_zoom(1); }, FL_MENU_INVISIBLE);
-    add_item("&View/Zoom &Out", FL_COMMAND + '-', [this] { cmd_zoom(-1); });
-    add_item("&View/&Normal Size", FL_COMMAND + '0', [this] { cmd_zoom(0); }, FL_MENU_DIVIDER);
-    add_item("&View/&Fullscreen", FL_F + 11, [this] { cmd_fullscreen(); }, FL_MENU_TOGGLE);
+    add_item(_("&View/&Line Numbers"), 0, [this] { cmd_toggle_view(App::instance().settings().line_numbers, _("&View/&Line Numbers")); }, FL_MENU_TOGGLE);
+    add_item(_("&View/&Highlight Current Line"), 0, [this] { cmd_toggle_view(App::instance().settings().highlight_line, _("&View/&Highlight Current Line")); }, FL_MENU_TOGGLE);
+    add_item(_("&View/&Wrap Lines"), 0, [this] { cmd_toggle_view(App::instance().settings().wrap_lines, _("&View/&Wrap Lines")); }, FL_MENU_TOGGLE);
+    add_item(_("&View/Syntax H&ighlighting"), 0, [this] { cmd_toggle_view(App::instance().settings().syntax_highlight, _("&View/Syntax H&ighlighting")); }, FL_MENU_TOGGLE);
+    add_item(_("&View/Show Right &Margin"), 0, [this] { cmd_toggle_view(App::instance().settings().show_right_margin, _("&View/Show Right &Margin")); }, FL_MENU_TOGGLE | FL_MENU_DIVIDER);
+    add_item(_("&View/Zoom &In"), FL_COMMAND + '=', [this] { cmd_zoom(1); });
+    add_item(_("&View/Zoom In (Ctrl++)"), FL_COMMAND + '+', [this] { cmd_zoom(1); }, FL_MENU_INVISIBLE);
+    add_item(_("&View/Zoom &Out"), FL_COMMAND + '-', [this] { cmd_zoom(-1); });
+    add_item(_("&View/&Normal Size"), FL_COMMAND + '0', [this] { cmd_zoom(0); }, FL_MENU_DIVIDER);
+    add_item(_("&View/&Fullscreen"), FL_F + 11, [this] { cmd_fullscreen(); }, FL_MENU_TOGGLE);
 
     // Settings
-    add_item("Se&ttings/&Preferences...", FL_COMMAND + ',', [this] { cmd_preferences(); });
+    add_item(_("Se&ttings/&Preferences..."), FL_COMMAND + ',', [this] { cmd_preferences(); });
 
     // Window (the list of files is added by update_window_menu)
-    add_item("&Window/New Main &Window", FL_COMMAND + FL_SHIFT + 'n', [] {
+    add_item(_("&Window/New Main &Window"), FL_COMMAND + FL_SHIFT + 'n', [] {
         EditorWindow *w = App::instance().new_window();
         w->new_document();
         w->show();
     }, FL_MENU_DIVIDER);
-    add_item("&Window/&Previous File", FL_COMMAND + FL_Page_Up, [this] {
+    add_item(_("&Window/&Previous File"), FL_COMMAND + FL_Page_Up, [this] {
         int n = tabs_->children();
         if (n < 2)
             return;
@@ -578,7 +579,7 @@ void EditorWindow::build_menu() {
         tabs_->value(tabs_->child((i + n - 1) % n));
         page_changed();
     });
-    add_item("&Window/&Next File", FL_COMMAND + FL_Page_Down, [this] {
+    add_item(_("&Window/&Next File"), FL_COMMAND + FL_Page_Down, [this] {
         int n = tabs_->children();
         if (n < 2)
             return;
@@ -586,7 +587,7 @@ void EditorWindow::build_menu() {
         tabs_->value(tabs_->child((i + 1) % n));
         page_changed();
     });
-    add_item("&Window/Move File &Backward", FL_COMMAND + FL_SHIFT + FL_Page_Up, [this] {
+    add_item(_("&Window/Move File &Backward"), FL_COMMAND + FL_SHIFT + FL_Page_Up, [this] {
         Fl_Widget *v = tabs_->value();
         int i = tabs_->find(v);
         if (i > 0) {
@@ -596,7 +597,7 @@ void EditorWindow::build_menu() {
             update_window_menu();
         }
     });
-    add_item("&Window/Move File &Forward", FL_COMMAND + FL_SHIFT + FL_Page_Down, [this] {
+    add_item(_("&Window/Move File &Forward"), FL_COMMAND + FL_SHIFT + FL_Page_Down, [this] {
         Fl_Widget *v = tabs_->value();
         int i = tabs_->find(v);
         if (i >= 0 && i + 1 < tabs_->children()) {
@@ -608,7 +609,7 @@ void EditorWindow::build_menu() {
     }, FL_MENU_DIVIDER);
 
     // Help
-    add_item("&Help/&About ede-ide", 0, [this] { cmd_about(); });
+    add_item(_("&Help/&About ede-ide"), 0, [this] { cmd_about(); });
 }
 
 // ---------------------------------------------------------------------
@@ -783,10 +784,10 @@ void EditorWindow::update_status() {
     int s = 0, en = 0;
     if (p->doc->buffer()->selection_position(&s, &en) && en > s) {
         int chars = p->doc->buffer()->count_displayed_characters(s, en);
-        std::snprintf(buf, sizeof buf, "Ln %d, Col %d (%d sel)", e->cursor_line(),
+        std::snprintf(buf, sizeof buf, _("Ln %d, Col %d (%d sel)"), e->cursor_line(),
                       e->cursor_column(), chars);
     } else {
-        std::snprintf(buf, sizeof buf, "Ln %d, Col %d", e->cursor_line(), e->cursor_column());
+        std::snprintf(buf, sizeof buf, _("Ln %d, Col %d"), e->cursor_line(), e->cursor_column());
     }
     if (!status_pos_->label() || std::string(status_pos_->label()) != buf)
         status_pos_->copy_label(buf);
@@ -794,7 +795,7 @@ void EditorWindow::update_status() {
     if (!status_mode_->label() || std::string(status_mode_->label()) != mode)
         status_mode_->copy_label(mode);
     const LanguageDef *l = p->doc->language();
-    std::string lang = l ? l->name : "Plain Text";
+    std::string lang = l ? l->name : _("Plain Text");
     if (!status_lang_->label() || lang != status_lang_->label())
         status_lang_->copy_label(lang.c_str());
     FileText &fi = p->doc->file_info();
@@ -879,14 +880,14 @@ void EditorWindow::apply_settings() {
     tabs_->selection_color(r + g + b > 3 * 128 ? cs.background : FL_BACKGROUND2_COLOR);
     for (auto &p : pages_)
         configure_editor(p.get());
-    set_toggle("&View/&Toolbar", s.show_toolbar);
-    set_toggle("&View/&Status Bar", s.show_statusbar);
-    set_toggle("&View/&Output Panel", s.show_output);
-    set_toggle("&View/&Line Numbers", s.line_numbers);
-    set_toggle("&View/&Highlight Current Line", s.highlight_line);
-    set_toggle("&View/&Wrap Lines", s.wrap_lines);
-    set_toggle("&View/Syntax H&ighlighting", s.syntax_highlight);
-    set_toggle("&View/Show Right &Margin", s.show_right_margin);
+    set_toggle(_("&View/&Toolbar"), s.show_toolbar);
+    set_toggle(_("&View/&Status Bar"), s.show_statusbar);
+    set_toggle(_("&View/&Output Panel"), s.show_output);
+    set_toggle(_("&View/&Line Numbers"), s.line_numbers);
+    set_toggle(_("&View/&Highlight Current Line"), s.highlight_line);
+    set_toggle(_("&View/&Wrap Lines"), s.wrap_lines);
+    set_toggle(_("&View/Syntax H&ighlighting"), s.syntax_highlight);
+    set_toggle(_("&View/Show Right &Margin"), s.show_right_margin);
     layout();
     update_title();
     update_status();
@@ -942,7 +943,7 @@ bool EditorWindow::open_file(const std::string &path_in, int line, int column) {
     }
     std::error_code ec;
     if (fs::is_directory(path, ec)) {
-        ask_alert("\"%s\" is a folder.", path.c_str());
+        ask_alert(_("\"%s\" is a folder."), path.c_str());
         return false;
     }
     // Reuse an empty, untouched "Untitled" document.
@@ -956,7 +957,7 @@ bool EditorWindow::open_file(const std::string &path_in, int line, int column) {
     if (exists) {
         std::string err;
         if (!doc->load(path, err)) {
-            ask_alert("Could not open \"%s\":\n%s", path.c_str(), err.c_str());
+            ask_alert(_("Could not open \"%s\":\n%s"), path.c_str(), err.c_str());
             App::instance().remove_recent(path);
             return false;
         }
@@ -973,11 +974,11 @@ bool EditorWindow::open_file(const std::string &path_in, int line, int column) {
     if (exists) {
         App::instance().add_recent(path);
         if (d->file_info().had_nul)
-            flash("The file contained NUL bytes; they were replaced by spaces", true);
+            flash(_("The file contained NUL bytes; they were replaced by spaces"), true);
         else if (d->file_info().encoding != "UTF-8")
-            flash("Not UTF-8: read as Windows-1252 and saved the same way");
+            flash(_("Not UTF-8: read as Windows-1252 and saved the same way"));
     } else {
-        flash("New file: " + tilde_path(path));
+        flash(_("New file: ") + tilde_path(path));
     }
     if (line > 0)
         p->editor->go_to(position_of(d->buffer(), line, std::max(1, column)));
@@ -988,9 +989,9 @@ bool EditorWindow::maybe_save(Page *p) {
     if (!p->doc->modified())
         return true;
     activate_page(p);
-    int r = ask_choice("Save the changes to \"%s\" before closing?\n\n"
-                      "Your changes will be lost if you don't save them.",
-                      "Cancel", "Save", "Don't Save", p->doc->display_name().c_str());
+    int r = ask_choice(_("Save the changes to \"%s\" before closing?\n\n"
+                      "Your changes will be lost if you don't save them."),
+                      _("Cancel"), _("Save"), _("Don't Save"), p->doc->display_name().c_str());
     if (r == 0)
         return false;
     if (r == 1)
@@ -1053,7 +1054,7 @@ void EditorWindow::cmd_new() { new_document(); }
 
 void EditorWindow::cmd_open() {
     Fl_Native_File_Chooser fc;
-    fc.title("Open File");
+    fc.title(_("Open File"));
     fc.type(Fl_Native_File_Chooser::BROWSE_MULTI_FILE);
     std::string dir = document_dir(current_document());
     fc.directory(dir.c_str());
@@ -1070,25 +1071,25 @@ bool EditorWindow::cmd_save(Page *p) {
     if (d->path().empty())
         return cmd_save_as(p);
     if (d->changed_on_disk()) {
-        int r = ask_choice("\"%s\" was changed by another program.\n"
-                          "Save anyway and overwrite those changes?",
-                          "Cancel", "Overwrite", nullptr, d->display_name().c_str());
+        int r = ask_choice(_("\"%s\" was changed by another program.\n"
+                          "Save anyway and overwrite those changes?"),
+                          _("Cancel"), _("Overwrite"), nullptr, d->display_name().c_str());
         if (r != 1)
             return false;
     }
     std::string err;
     int lost = 0;
     if (!d->save("", err, lost)) {
-        ask_alert("Could not save \"%s\":\n%s", d->path().c_str(), err.c_str());
+        ask_alert(_("Could not save \"%s\":\n%s"), d->path().c_str(), err.c_str());
         return false;
     }
     App::instance().add_recent(d->path());
     if (lost > 0)
-        flash(std::to_string(lost) + " character(s) could not be written in " +
-                  d->file_info().encoding + " and were saved as '?'",
+        flash(std::to_string(lost) + _(" character(s) could not be written in ") +
+                  d->file_info().encoding + _(" and were saved as '?'"),
               true);
     else
-        flash("Saved " + tilde_path(d->path()));
+        flash(_("Saved ") + tilde_path(d->path()));
     return true;
 }
 
@@ -1097,7 +1098,7 @@ bool EditorWindow::cmd_save_as(Page *p) {
         return false;
     Document *d = p->doc.get();
     Fl_Native_File_Chooser fc;
-    fc.title("Save File As");
+    fc.title(_("Save File As"));
     fc.type(Fl_Native_File_Chooser::BROWSE_SAVE_FILE);
     fc.options(Fl_Native_File_Chooser::SAVEAS_CONFIRM | Fl_Native_File_Chooser::NEW_FOLDER);
     std::string dir = document_dir(d);
@@ -1108,13 +1109,13 @@ bool EditorWindow::cmd_save_as(Page *p) {
         return false;
     std::string path = fc.filename();
     if (Page *other = page_for_path(path); other && other != p) {
-        ask_alert("\"%s\" is open in another tab. Close it first.", path.c_str());
+        ask_alert(_("\"%s\" is open in another tab. Close it first."), path.c_str());
         return false;
     }
     std::string err;
     int lost = 0;
     if (!d->save(path, err, lost)) {
-        ask_alert("Could not save \"%s\":\n%s", path.c_str(), err.c_str());
+        ask_alert(_("Could not save \"%s\":\n%s"), path.c_str(), err.c_str());
         return false;
     }
     App::instance().add_recent(path);
@@ -1124,7 +1125,7 @@ bool EditorWindow::cmd_save_as(Page *p) {
     update_title();
     update_status();
     update_window_menu();
-    flash("Saved " + tilde_path(path));
+    flash(_("Saved ") + tilde_path(path));
     return true;
 }
 
@@ -1137,7 +1138,7 @@ void EditorWindow::cmd_save_all() {
             return;
         saved++;
     }
-    flash(saved ? "Saved " + std::to_string(saved) + " file(s)" : "Nothing to save");
+    flash(saved ? _("Saved ") + std::to_string(saved) + _(" file(s)") : _("Nothing to save"));
 }
 
 void EditorWindow::cmd_revert() {
@@ -1147,21 +1148,21 @@ void EditorWindow::cmd_revert() {
     Document *d = p->doc.get();
     std::error_code ec;
     if (d->path().empty() || !fs::exists(d->path(), ec)) {
-        ask_alert("This document has not been saved yet.");
+        ask_alert(_("This document has not been saved yet."));
         return;
     }
     if (d->modified() &&
-        ask_choice("Revert \"%s\" to the saved version?\nYour changes will be lost.", "Cancel",
-                  "Revert", nullptr, d->display_name().c_str()) != 1)
+        ask_choice(_("Revert \"%s\" to the saved version?\nYour changes will be lost."), _("Cancel"),
+                  _("Revert"), nullptr, d->display_name().c_str()) != 1)
         return;
     int line = p->editor->cursor_line();
     std::string err;
     if (!d->revert(err)) {
-        ask_alert("Could not reload \"%s\":\n%s", d->path().c_str(), err.c_str());
+        ask_alert(_("Could not reload \"%s\":\n%s"), d->path().c_str(), err.c_str());
         return;
     }
     p->editor->go_to(position_of(d->buffer(), line, 1));
-    flash("Reverted " + d->display_name());
+    flash(_("Reverted ") + d->display_name());
 }
 
 void EditorWindow::check_disk_changes() {
@@ -1174,12 +1175,12 @@ void EditorWindow::check_disk_changes() {
     Document *d = p->doc.get();
     int r;
     if (d->modified())
-        r = ask_choice("\"%s\" was changed by another program, and you have unsaved changes.\n"
-                      "Reload it and lose your changes?",
-                      "Keep Mine", "Reload", nullptr, d->display_name().c_str());
+        r = ask_choice(_("\"%s\" was changed by another program, and you have unsaved changes.\n"
+                      "Reload it and lose your changes?"),
+                      _("Keep Mine"), _("Reload"), nullptr, d->display_name().c_str());
     else
-        r = ask_choice("\"%s\" was changed by another program.\nReload it?", "Keep This Version",
-                      "Reload", nullptr, d->display_name().c_str());
+        r = ask_choice(_("\"%s\" was changed by another program.\nReload it?"), _("Keep This Version"),
+                      _("Reload"), nullptr, d->display_name().c_str());
     // The page may be gone if the dialog let other events run.
     if (page_for(d)) {
         if (r == 1) {
@@ -1188,7 +1189,7 @@ void EditorWindow::check_disk_changes() {
             if (d->revert(err))
                 p->editor->go_to(position_of(d->buffer(), line, 1));
             else
-                ask_alert("Could not reload \"%s\":\n%s", d->path().c_str(), err.c_str());
+                ask_alert(_("Could not reload \"%s\":\n%s"), d->path().c_str(), err.c_str());
         } else {
             d->forget_disk_change();
         }
@@ -1210,7 +1211,7 @@ void EditorWindow::cmd_print() {
         return;
     std::string err;
     if (!print_document(*p->doc, App::instance().settings(), err) && !err.empty())
-        ask_alert("Printing failed:\n%s", err.c_str());
+        ask_alert(_("Printing failed:\n%s"), err.c_str());
 }
 
 void EditorWindow::cmd_close() {
@@ -1265,7 +1266,7 @@ bool EditorWindow::load_session(const std::string &file, bool quiet) {
     IniFile ini;
     if (!ini.load(file)) {
         if (!quiet)
-            ask_alert("Could not read the session \"%s\".", file.c_str());
+            ask_alert(_("Could not read the session \"%s\"."), file.c_str());
         return false;
     }
     int n = ini.get_int("session", "files", 0);
@@ -1306,27 +1307,27 @@ bool EditorWindow::load_session(const std::string &file, bool quiet) {
 
 void EditorWindow::cmd_open_session() {
     Fl_Native_File_Chooser fc;
-    fc.title("Open Session");
+    fc.title(_("Open Session"));
     fc.type(Fl_Native_File_Chooser::BROWSE_FILE);
     std::string dir = App::instance().sessions_dir();
     std::error_code ec;
     fs::create_directories(dir, ec);
     fc.directory(dir.c_str());
-    fc.filter("Sessions\t*.session\nAll Files\t*");
+    fc.filter(_("Sessions\t*.session\nAll Files\t*"));
     if (fc.show() == 0)
         load_session(fc.filename());
 }
 
 void EditorWindow::cmd_save_session() {
     Fl_Native_File_Chooser fc;
-    fc.title("Save Session As");
+    fc.title(_("Save Session As"));
     fc.type(Fl_Native_File_Chooser::BROWSE_SAVE_FILE);
     fc.options(Fl_Native_File_Chooser::SAVEAS_CONFIRM | Fl_Native_File_Chooser::NEW_FOLDER);
     std::string dir = App::instance().sessions_dir();
     std::error_code ec;
     fs::create_directories(dir, ec);
     fc.directory(dir.c_str());
-    fc.filter("Sessions\t*.session");
+    fc.filter(_("Sessions\t*.session"));
     fc.preset_file("project.session");
     if (fc.show() != 0)
         return;
@@ -1334,16 +1335,16 @@ void EditorWindow::cmd_save_session() {
     if (fs::path(f).extension() != ".session")
         f += ".session";
     if (save_session(f))
-        flash("Session saved: " + tilde_path(f));
+        flash(_("Session saved: ") + tilde_path(f));
     else
-        ask_alert("Could not save the session \"%s\".", f.c_str());
+        ask_alert(_("Could not save the session \"%s\"."), f.c_str());
 }
 
 // ---------------------------------------------------------------------
 // Dynamic menus
 
 void EditorWindow::update_recent_menu() {
-    int idx = menu_->find_index("&File/Open &Recent");
+    int idx = menu_->find_index(_("&File/Open &Recent"));
     if (idx < 0)
         return;
     menu_->clear_submenu(idx);
@@ -1357,9 +1358,9 @@ void EditorWindow::update_recent_menu() {
         menu_->insert(++idx, label.c_str(), 0, menu_cb, add_action([this, r] { open_file(r); }, 1));
     }
     if (recent.empty()) {
-        menu_->insert(idx + 1, "(none)", 0, nullptr, nullptr, FL_MENU_INACTIVE);
+        menu_->insert(idx + 1, _("(none)"), 0, nullptr, nullptr, FL_MENU_INACTIVE);
     } else {
-        menu_->insert(++idx, "Clear List", 0, menu_cb,
+        menu_->insert(++idx, _("Clear List"), 0, menu_cb,
                       add_action([] { App::instance().clear_recent(); }, 1));
         // A divider above "Clear List".
         menu_->mode(idx - 1, menu_->mode(idx - 1) | FL_MENU_DIVIDER);
@@ -1367,7 +1368,7 @@ void EditorWindow::update_recent_menu() {
 }
 
 void EditorWindow::update_scripts_menu() {
-    int idx = menu_->find_index("Sc&ripts");
+    int idx = menu_->find_index(_("Sc&ripts"));
     if (idx < 0)
         return;
     menu_->clear_submenu(idx);
@@ -1379,20 +1380,20 @@ void EditorWindow::update_scripts_menu() {
     }
     if (pos > idx)
         menu_->mode(pos, menu_->mode(pos) | FL_MENU_DIVIDER);
-    menu_->insert(++pos, "&Regenerate Menu", 0, menu_cb, add_action([] {
+    menu_->insert(++pos, _("&Regenerate Menu"), 0, menu_cb, add_action([] {
         for (EditorWindow *w : App::instance().windows())
             w->update_scripts_menu();
     }, 2));
-    menu_->insert(++pos, "&Open Scripts Folder", 0, menu_cb,
+    menu_->insert(++pos, _("&Open Scripts Folder"), 0, menu_cb,
                   add_action([this] { cmd_open_scripts_folder(); }, 2));
 }
 
 void EditorWindow::update_window_menu() {
-    int idx = menu_->find_index("&Window");
+    int idx = menu_->find_index(_("&Window"));
     if (idx < 0)
         return;
     // Remove the old list of files: items after the last fixed entry.
-    int fixed = menu_->find_index("&Window/Move File &Forward");
+    int fixed = menu_->find_index(_("&Window/Move File &Forward"));
     while (true) {
         const Fl_Menu_Item *it = menu_->menu() + fixed + 1;
         if (!it->label())
@@ -1431,7 +1432,7 @@ void EditorWindow::cmd_toggle_view(bool &setting, const char *path) {
 void EditorWindow::show_output(bool on) {
     Settings &s = App::instance().settings();
     s.show_output = on;
-    set_toggle("&View/&Output Panel", on);
+    set_toggle(_("&View/&Output Panel"), on);
     layout();
     redraw();
 }
@@ -1448,19 +1449,19 @@ void EditorWindow::cmd_fullscreen() {
         fullscreen_ = false;
         fullscreen_off(saved_x_, saved_y_, saved_w_, saved_h_);
     }
-    set_toggle("&View/&Fullscreen", fullscreen_);
+    set_toggle(_("&View/&Fullscreen"), fullscreen_);
     layout();
 }
 
 void EditorWindow::cmd_about() {
-    fl_message_title("About ede-ide");
-    ask_message("ede-ide %s\n\n"
+    fl_message_title(_("About ede-ide"));
+    ask_message(_("ede-ide %s\n\n"
                "Code editor for the Equinox Desktop Environment,\n"
                "inspired by Glimmer by Chris Phelps.\n\n"
                "FLTK %d.%d.%d%s\n\n"
                "This program is free software; you can redistribute it\n"
                "and/or modify it under the terms of the GNU General\n"
-               "Public License, version 2 or later.",
+               "Public License, version 2 or later."),
                EDE_IDE_SERIES, FL_MAJOR_VERSION, FL_MINOR_VERSION, FL_PATCH_VERSION,
                HAVE_EDELIB ? ", edelib" : "");
 }

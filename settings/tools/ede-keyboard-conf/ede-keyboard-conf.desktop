@@ -6,4 +6,6 @@ Exec=ede-keyboard-conf
 Icon=input-keyboard
 Categories=X-EDE;Settings;
 Name=Keyboard
+Name[es]=Teclado
 Comment=Configure the keyboard layout
+Comment[es]=Configurar la distribución del teclado

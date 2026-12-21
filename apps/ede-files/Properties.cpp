@@ -307,8 +307,8 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 	tabs->end();
 
 	// Ok & Cancel buttons
-	ok_but = new Fl_Return_Button(w()-200, h()-30, 90, 25, "&Ok"); 
-	canc_but = new Fl_Button(w()-100, h()-30, 90, 25, "&Cancel");
+	ok_but = new Fl_Return_Button(w()-200, h()-30, 90, 25, _("&Ok")); 
+	canc_but = new Fl_Button(w()-100, h()-30, 90, 25, _("&Cancel"));
 	ok_but->callback(properties_ok_cb);
 	canc_but->callback(properties_cancel_cb);
 	end();

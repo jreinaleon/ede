@@ -1,0 +1,78 @@
+# Spanish translation of esudoku.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: esudoku\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: games/esudoku/main.cpp:229
+msgid "Easy"
+msgstr "Fácil"
+
+#: games/esudoku/main.cpp:230
+msgid "Medium"
+msgstr "Medio"
+
+#: games/esudoku/main.cpp:231
+msgid "Hard"
+msgstr "Difícil"
+
+#: games/esudoku/main.cpp:233
+msgid "Number of digits given at the start"
+msgstr "Número de cifras dadas al empezar"
+
+#: games/esudoku/main.cpp:235
+msgid "New game"
+msgstr "Partida nueva"
+
+#: games/esudoku/main.cpp:238
+msgid "Notes"
+msgstr "Notas"
+
+#: games/esudoku/main.cpp:239
+msgid "Pencil marks: the digits go in the corners of the cell"
+msgstr "Anotaciones: las cifras van en las esquinas de la casilla"
+
+#: games/esudoku/main.cpp:246
+msgid "Hint"
+msgstr "Pista"
+
+#: games/esudoku/main.cpp:247
+msgid "Fills the selected cell with the right digit"
+msgstr "Rellena la casilla seleccionada con la cifra correcta"
+
+#: games/esudoku/main.cpp:254
+msgid "Check"
+msgstr "Comprobar"
+
+#: games/esudoku/main.cpp:255
+msgid "Shows the digits that are wrong"
+msgstr "Muestra las cifras erróneas"
+
+#: games/esudoku/main.cpp:277
+msgid "Erase the cell"
+msgstr "Borra la casilla"
+
+#: games/esudoku/main.cpp:277
+msgid "Write this digit in the selected cell"
+msgstr "Escribe esta cifra en la casilla seleccionada"
+
+#: games/esudoku/main.cpp:304
+msgid "No mistakes so far"
+msgstr "De momento no hay errores"
+
+#: games/esudoku/main.cpp:304
+msgid " wrong digit(s)"
+msgstr " cifra(s) errónea(s)"
+
+#: games/esudoku/main.cpp:314
+msgid "Solved!"
+msgstr "¡Resuelto!"
+
+#: games/esudoku/main.cpp:317
+msgid " cells left"
+msgstr " casillas por rellenar"

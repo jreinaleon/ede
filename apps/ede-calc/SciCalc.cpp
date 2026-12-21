@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "math.h"
+#include "Tr.h"
 
 static double gammaln(double xx) {
   int j;
@@ -810,6 +811,7 @@ SciCalc::SciCalc() {
       check_inv->callback((Fl_Callback*)cb_check_inv);
     } // Fl_Button* check_inv
     { but_quit = new Fl_Button(145, 44, 29, 21, "Exit");
+      but_quit->label(_("Exit"));
       but_quit->labelfont(1);
       but_quit->labelcolor((Fl_Color)33);
       but_quit->callback((Fl_Callback*)cb_but_quit);
@@ -1068,7 +1070,7 @@ void SciCalc::factorial() {
 	if ((floor(alpha) == alpha)&&(alpha <= 0.0))
 	{
 		init_value(0);
-		leddisplay->label("Error: -ve integer ");
+		leddisplay->label(_("Error: -ve integer "));
 		leddisplay->redraw();
 	}
 	else
@@ -1182,7 +1184,7 @@ char digstr[2];
 		strcat(str, digstr);
 		if (strlen(str) > 18) 
 		{
-			sprintf(str, "can't display");
+			snprintf(str, 18, "%s", _("can't display"));
 			return;
 		}
 	} while ((place >= 0) || ((place >= -9) && (num != 0.0)));

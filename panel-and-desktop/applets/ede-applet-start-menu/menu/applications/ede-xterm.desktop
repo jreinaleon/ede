@@ -6,4 +6,6 @@ Exec=xterm -fn 9x15
 Icon=utilities-terminal
 Categories=Utility;
 Name=X11 Terminal
+Name[es]=Terminal X11
 Comment=Standard X11 terminal
+Comment[es]=Terminal estándar de X11

@@ -45,7 +45,7 @@ Written for EDE, not ported (own code, `SPDX-FileCopyrightText: 2026 Jose Reina 
 
 ## Pending
 
-**To test by Jose on a real screen, with real mouse and keyboard:** `emines`, `esudoku`, the solitaire and the start dialog of `ecasino`, `echess` (including the promotion menu and the opening book). Open ideas: translations of the new games and of the `.desktop` names; the window icon of each game (the icons are only used by the menu now).
+**To test by Jose on a real screen, with real mouse and keyboard:** `emines`, `esudoku`, the solitaire and the start dialog of `ecasino`, `echess` (including the promotion menu and the opening book). Every game has a Spanish `es.po` and translated `.desktop` names (2026-12-21); `common/Nls.h` gives `_`, `N_` and `ede_games_nls()`. Open ideas: the window icon of each game (the icons are only used by the menu now).
 
 ## Icons (2026-12-20)
 

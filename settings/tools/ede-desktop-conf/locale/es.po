@@ -1,0 +1,131 @@
+# Spanish translation of ede-desktop-conf.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-desktop-conf\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:58
+msgid "Center"
+msgstr "Centrado"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:59
+msgid "Stretch"
+msgstr "Estirado"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:60
+msgid "Tile"
+msgstr "Mosaico"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:219
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:230
+msgid "Choose color"
+msgstr "Elegir color"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:241
+msgid "Background image"
+msgstr "Imagen de fondo"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:267
+#, c-format
+msgid "%s: Unable to save the settings: %s\n"
+msgstr "%s: no se pueden guardar los ajustes: %s\n"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:303
+#, c-format
+msgid "%s: Some settings were not saved: %s\n"
+msgstr "%s: algunos ajustes no se guardaron: %s\n"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:329
+msgid "Choose font"
+msgstr "Elegir fuente"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:331
+msgid "Size:"
+msgstr "Tamaño:"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:391
+#, c-format
+msgid "%s: Unable to read the settings: %s\n"
+msgstr "%s: no se pueden leer los ajustes: %s\n"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:473
+msgid "Desktop options"
+msgstr "Opciones del escritorio"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:478
+msgid "Background"
+msgstr "Fondo"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:509
+msgid "Image:"
+msgstr "Imagen:"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:514
+msgid "Mode:"
+msgstr "Modo:"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:520
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:536
+msgid "Background color"
+msgstr "Color de fondo"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:525
+msgid "Use wallpaper"
+msgstr "Usar fondo de pantalla"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:531
+msgid "Icons"
+msgstr "Iconos"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:541
+msgid "Label color"
+msgstr "Color de las etiquetas"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:546
+msgid "Show background color"
+msgstr "Mostrar el color de fondo"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:549
+msgid "Show label"
+msgstr "Mostrar la etiqueta"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:552
+msgid "Label width"
+msgstr "Ancho de la etiqueta"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:558
+msgid "Label font"
+msgstr "Fuente de la etiqueta"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:566
+msgid "Icons behaviour"
+msgstr "Comportamiento de los iconos"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:571
+msgid "Engage with just one click"
+msgstr "Activar con un solo clic"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:575
+msgid "System icons"
+msgstr "Iconos del sistema"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:580
+msgid "Show the home folder"
+msgstr "Mostrar la carpeta personal"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:583
+msgid "Show the trash"
+msgstr "Mostrar la papelera"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:594
+msgid "&OK"
+msgstr "&Aceptar"
+
+#: settings/tools/ede-desktop-conf/ede-desktop-conf.cpp:596
+msgid "&Cancel"
+msgstr "&Cancelar"

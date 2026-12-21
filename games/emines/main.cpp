@@ -3,6 +3,7 @@
 //
 // eMines: minesweeper window (FLTK 1.4).
 
+#include "Nls.h"
 #include "minefield.h"
 
 #include <FL/Fl.H>
@@ -35,9 +36,9 @@ struct Level {
 };
 
 constexpr std::array<Level, 3> kLevels{{
-    {"Beginner 9x9", 9, 9, 10},
-    {"Intermediate 16x16", 16, 16, 40},
-    {"Expert 30x16", 30, 16, 99},
+    {N_("Beginner 9x9"), 9, 9, 10},
+    {N_("Intermediate 16x16"), 16, 16, 40},
+    {N_("Expert 30x16"), 30, 16, 99},
 }};
 
 constexpr Fl_Color kHiddenColor = FL_GRAY;
@@ -231,12 +232,12 @@ public:
         begin();
         level_ = new Fl_Choice(kMargin, kMargin, 170, 28);
         for (const Level &l : kLevels)
-            level_->add(l.name);
+            level_->add(_(l.name));
         level_->value(0);
-        level_->tooltip("Board size and number of mines");
+        level_->tooltip(_("Board size and number of mines"));
         level_->callback([](Fl_Widget *, void *d) { static_cast<MainWindow *>(d)->new_game(true); }, this);
 
-        new_button_ = new Fl_Button(kMargin + 178, kMargin, 100, 28, "New game");
+        new_button_ = new Fl_Button(kMargin + 178, kMargin, 100, 28, _("New game"));
         new_button_->callback([](Fl_Widget *, void *d) { static_cast<MainWindow *>(d)->new_game(false); }, this);
 
         mines_box_ = new Fl_Box(kMargin, 40, 90, 26);
@@ -248,8 +249,8 @@ public:
             b->labelcolor(FL_BLACK);
             b->labelfont(FL_HELVETICA_BOLD);
         }
-        mines_box_->tooltip("Mines minus flags");
-        time_box_->tooltip("Seconds since the first move");
+        mines_box_->tooltip(_("Mines minus flags"));
+        time_box_->tooltip(_("Seconds since the first move"));
 
         board_ = new Board(field_);
         board_->on_change([this] { sync(); });
@@ -316,11 +317,11 @@ private:
         if (phase == mines::Phase::won || phase == mines::Phase::lost)
             Fl::remove_timeout(tick, this);
 
-        mines_text_ = "Mines " + std::to_string(field_.flags_left());
-        time_text_ = "Time " + std::to_string(seconds_);
+        mines_text_ = _("Mines ") + std::to_string(field_.flags_left());
+        time_text_ = _("Time ") + std::to_string(seconds_);
         mines_box_->label(mines_text_.c_str());
         time_box_->label(time_text_.c_str());
-        status_box_->label(phase == mines::Phase::won ? "You won!" : phase == mines::Phase::lost ? "Boom!" : "");
+        status_box_->label(phase == mines::Phase::won ? _("You won!") : phase == mines::Phase::lost ? _("Boom!") : "");
         status_box_->labelcolor(phase == mines::Phase::won ? fl_rgb_color(0, 0x70, 0) : FL_RED);
         mines_box_->redraw();
         time_box_->redraw();
@@ -347,6 +348,8 @@ int main(int argc, char *argv[])
 {
     if (ede_games_version(argc, argv, "emines"))
         return 0;
+
+    ede_games_nls("emines", EMINES_LOCALEDIR);
 
     MainWindow window;
     window.xclass("emines");

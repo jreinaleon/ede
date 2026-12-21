@@ -23,6 +23,8 @@
 #include <dlfcn.h>
 #include <string.h>
 #include <edelib/Debug.h>
+#include <edelib/Nls.h>
+#include <algorithm>
 
 #include "AppletManager.h"
 #include "Panel.h"
@@ -57,14 +59,30 @@ static void clear_applet(AppletData *a) {
 	delete a;
 }
 
+/*
+ * Each applet has a gettext domain of its own ("/x/start_menu.so" -> "ede-applet-start-menu"),
+ * installed where the panel's translations are.
+ */
+static void bind_applet_domain(const char *path) {
+	const char *slash = strrchr(path, '/');
+	string name = slash ? slash + 1 : path;
+	name.erase(std::min(name.find('.'), name.size()));
+	std::replace(name.begin(), name.end(), '_', '-');
+	name.insert(0, "ede-applet-");
+
+	bindtextdomain(name.c_str(), bindtextdomain("ede-panel", NULL));
+	bind_textdomain_codeset(name.c_str(), "UTF-8");
+}
+
 bool AppletManager::load(const char *path) {
 	dlerror();
 	const char *dl_err = NULL;
 
+	bind_applet_domain(path);
 	void *a = dlopen(path, RTLD_LAZY);
 	if(!a) {
 		dl_err = dlerror();
-		E_WARNING(E_STRLOC ": Unable to load '%s': '%s'\n", path, dl_err);
+		E_WARNING(_("%s: Unable to load '%s': '%s'\n"), E_STRLOC, path, dl_err);
 		return false;
 	}
 
@@ -72,41 +90,41 @@ bool AppletManager::load(const char *path) {
 	void *av = (applet_version_t*)dlsym(a, "ede_panel_applet_get_iface_version");
 	if(!av) {
 		dl_err = dlerror();
-		E_WARNING(E_STRLOC ": Invalid ede-panel plugin. The plugin will not be loaded\n");
+		E_WARNING(_("%s: Invalid ede-panel plugin. The plugin will not be loaded\n"), E_STRLOC);
 		return false;
 	}
 
 	applet_version_t avf = (applet_version_t)av;
 	if((avf)() > EDE_PANEL_APPLET_INTERFACE_VERSION) {
-		E_WARNING(E_STRLOC ": This plugin requries newer ede-panel version\n");
+		E_WARNING(_("%s: This plugin requries newer ede-panel version\n"), E_STRLOC);
 		return false;
 	}
 
 	void *ac = (applet_create_t*)dlsym(a, "ede_panel_applet_create");
 	if(!ac) {
 		dl_err = dlerror();
-		E_WARNING(E_STRLOC ": Unable to find 'create' function in ede-panel plugin: '%s'\n", dl_err);
+		E_WARNING(_("%s: Unable to find 'create' function in ede-panel plugin: '%s'\n"), E_STRLOC, dl_err);
 		return false;
 	}
 
 	void *ad = (applet_destroy_t*)dlsym(a, "ede_panel_applet_destroy");
 	if(!ad) {
 		dl_err = dlerror();
-		E_WARNING(E_STRLOC ": Unable to find 'destroy' function in ede-plugin plugin: '%s'\n", dl_err);
+		E_WARNING(_("%s: Unable to find 'destroy' function in ede-plugin plugin: '%s'\n"), E_STRLOC, dl_err);
 		return false;
 	}
 
 	void *agi = (applet_get_info_t*)dlsym(a, "ede_panel_applet_get_info");
 	if(!agi) {
 		dl_err = dlerror();
-		E_WARNING(E_STRLOC ": Don't know how to fetch applet information: '%s'\n", dl_err);
+		E_WARNING(_("%s: Don't know how to fetch applet information: '%s'\n"), E_STRLOC, dl_err);
 		return false;
 	}
 
 	void *adi = (applet_destroy_info_t*)dlsym(a, "ede_panel_applet_destroy_info");
 	if(!adi) {
 		dl_err = dlerror();
-		E_WARNING(E_STRLOC ": Don't know how to clean applet information: '%s'\n", dl_err);
+		E_WARNING(_("%s: Don't know how to clean applet information: '%s'\n"), E_STRLOC, dl_err);
 		return false;
 	}
 

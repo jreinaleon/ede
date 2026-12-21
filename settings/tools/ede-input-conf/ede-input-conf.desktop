@@ -6,4 +6,6 @@ Exec=ede-input-conf
 Icon=input-mouse
 Categories=X-EDE;Settings;
 Name=Mouse and touchpad
+Name[es]=Ratón y touchpad
 Comment=Configure the mouse, the touchpad and the cursor
+Comment[es]=Configurar el ratón, el touchpad y el cursor

@@ -1,0 +1,881 @@
+# Spanish translation of ede-files.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-files\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/ede-files/EDE_DirTree.cpp:86 apps/ede-files/EDE_DirTree.cpp:87
+#, c-format
+msgid "Linux legacy (%s)"
+msgstr "Linux antiguo (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:88 apps/ede-files/EDE_DirTree.cpp:89
+#, c-format
+msgid "Linux disk (%s)"
+msgstr "Disco Linux (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:90
+#, c-format
+msgid "Linux alternative (%s)"
+msgstr "Linux alternativo (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:91
+#, c-format
+msgid "BSD disk (%s)"
+msgstr "Disco BSD (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:92 apps/ede-files/EDE_DirTree.cpp:122
+#: apps/ede-files/EDE_DirTree.cpp:123 apps/ede-files/EDE_DirTree.cpp:124
+#, c-format
+msgid "Unix disk (%s)"
+msgstr "Disco Unix (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:93 apps/ede-files/EDE_DirTree.cpp:94
+#: apps/ede-files/EDE_DirTree.cpp:95 apps/ede-files/EDE_DirTree.cpp:96
+#: apps/ede-files/EDE_DirTree.cpp:97 apps/ede-files/EDE_DirTree.cpp:98
+#: apps/ede-files/EDE_DirTree.cpp:99
+#, c-format
+msgid "Windows disk (%s)"
+msgstr "Disco Windows (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:100 apps/ede-files/EDE_DirTree.cpp:101
+#: apps/ede-files/EDE_DirTree.cpp:102 apps/ede-files/EDE_DirTree.cpp:103
+#: apps/ede-files/EDE_DirTree.cpp:104 apps/ede-files/EDE_DirTree.cpp:105
+#, c-format
+msgid "CD-ROM (%s)"
+msgstr "CD-ROM (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:106
+#, c-format
+msgid "DVD-ROM (%s)"
+msgstr "DVD-ROM (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:107 apps/ede-files/EDE_DirTree.cpp:108
+#: apps/ede-files/EDE_DirTree.cpp:109 apps/ede-files/EDE_DirTree.cpp:110
+#, c-format
+msgid "Shared directory (%s)"
+msgstr "Carpeta compartida (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:111 apps/ede-files/EDE_DirTree.cpp:112
+#: apps/ede-files/EDE_DirTree.cpp:113 apps/ede-files/EDE_DirTree.cpp:114
+#: apps/ede-files/EDE_DirTree.cpp:115 apps/ede-files/EDE_DirTree.cpp:116
+#, c-format
+msgid "Virtual (RAM) disk (%s)"
+msgstr "Disco virtual (en RAM) (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:117
+#, c-format
+msgid "IBM AIX disk (%s)"
+msgstr "Disco IBM AIX (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:118 apps/ede-files/EDE_DirTree.cpp:132
+#, c-format
+msgid "SGI IRIX disk (%s)"
+msgstr "Disco SGI IRIX (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:125 apps/ede-files/EDE_DirTree.cpp:126
+#, c-format
+msgid "RiscOS disk (%s)"
+msgstr "Disco RiscOS (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:127 apps/ede-files/EDE_DirTree.cpp:128
+#, c-format
+msgid "Amiga disk (%s)"
+msgstr "Disco Amiga (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:129
+#, c-format
+msgid "AFS shared directory (%s)"
+msgstr "Carpeta compartida AFS (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:130
+#, c-format
+msgid "BeOS disk (%s)"
+msgstr "Disco BeOS (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:131
+#, c-format
+msgid "UnixWare disk (%s)"
+msgstr "Disco UnixWare (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:133 apps/ede-files/EDE_DirTree.cpp:142
+#, c-format
+msgid "Old Linux disk (%s)"
+msgstr "Disco Linux antiguo (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:134
+#, c-format
+msgid "Macintosh disk (%s)"
+msgstr "Disco Macintosh (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:135
+#, c-format
+msgid "OS/2 disk (%s)"
+msgstr "Disco OS/2 (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:137
+#, c-format
+msgid "Minix disk (%s)"
+msgstr "Disco Minix (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:138 apps/ede-files/EDE_DirTree.cpp:139
+#, c-format
+msgid "NetWare shared directory (%s)"
+msgstr "Carpeta compartida NetWare (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:140
+#, c-format
+msgid "QNX disk (%s)"
+msgstr "Disco QNX (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:141
+#, c-format
+msgid "Removable disk (%s)"
+msgstr "Disco extraíble (%s)"
+
+#: apps/ede-files/EDE_DirTree.cpp:174
+msgid "System"
+msgstr "Sistema"
+
+#: apps/ede-files/EDE_DirTree.cpp:180
+#, c-format
+msgid "%s's Home"
+msgstr "Carpeta personal de %s"
+
+#: apps/ede-files/EDE_DirTree.cpp:189
+msgid "Whole disk"
+msgstr "Disco completo"
+
+#: apps/ede-files/EDE_DirTree.cpp:318
+#, c-format
+msgid "This shouldn't happen! %s\n"
+msgstr "¡Esto no debería pasar! %s\n"
+
+#: apps/ede-files/EDE_FileDetailsView.cpp:157
+msgid "Name\tType\tSize\tDate\tPermissions"
+msgstr "Nombre\tTipo\tTamaño\tFecha\tPermisos"
+
+#: apps/ede-files/EDE_FileIconView.cpp:291 apps/ede-files/EDE_FileIconView.cpp:342
+msgid "Name: "
+msgstr "Nombre: "
+
+#: apps/ede-files/EDE_FileIconView.cpp:292 apps/ede-files/EDE_FileIconView.cpp:342
+msgid ""
+"\n"
+"Size: "
+msgstr ""
+"\n"
+"Tamaño: "
+
+#: apps/ede-files/EDE_FileIconView.cpp:293 apps/ede-files/EDE_FileIconView.cpp:342
+msgid ""
+"\n"
+"Type: "
+msgstr ""
+"\n"
+"Tipo: "
+
+#: apps/ede-files/EDE_FileIconView.cpp:293 apps/ede-files/EDE_FileIconView.cpp:342
+msgid ""
+"\n"
+"Date: "
+msgstr ""
+"\n"
+"Fecha: "
+
+#: apps/ede-files/EDE_FileIconView.cpp:293 apps/ede-files/EDE_FileIconView.cpp:342
+msgid ""
+"\n"
+"Permissions: "
+msgstr ""
+"\n"
+"Permisos: "
+
+#: apps/ede-files/OpenWith.cpp:69 apps/ede-files/OpenWith.cpp:112
+msgid "Choose program"
+msgstr "Elegir programa"
+
+#: apps/ede-files/OpenWith.cpp:138 apps/ede-files/Properties.cpp:310
+msgid "&Ok"
+msgstr "&Aceptar"
+
+#: apps/ede-files/OpenWith.cpp:139 apps/ede-files/Properties.cpp:311
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+#: apps/ede-files/OpenWith.cpp:144
+msgid "&Browse..."
+msgstr "E&xaminar..."
+
+#: apps/ede-files/OpenWith.cpp:207
+#, c-format
+msgid "Enter the name of application used to open file \"%s\":"
+msgstr "Escriba el nombre de la aplicación para abrir el fichero «%s»:"
+
+#: apps/ede-files/OpenWith.cpp:210
+#, c-format
+msgid "Always use this program for opening files of type \"%s\""
+msgstr "Usar siempre este programa para abrir los ficheros de tipo «%s»"
+
+#: apps/ede-files/Properties.cpp:52
+msgid "File properties"
+msgstr "Propiedades del fichero"
+
+#: apps/ede-files/Properties.cpp:167 apps/ede-files/ede-files.cpp:916
+msgid "&File"
+msgstr "&Fichero"
+
+#: apps/ede-files/Properties.cpp:183
+msgid "Name:"
+msgstr "Nombre:"
+
+#: apps/ede-files/Properties.cpp:195
+msgid "Location:"
+msgstr "Ubicación:"
+
+#: apps/ede-files/Properties.cpp:203
+msgid "Size:"
+msgstr "Tamaño:"
+
+#: apps/ede-files/Properties.cpp:213
+msgid "Type:"
+msgstr "Tipo:"
+
+#: apps/ede-files/Properties.cpp:226
+msgid "&Permissions"
+msgstr "&Permisos"
+
+#: apps/ede-files/Properties.cpp:230
+msgid "Owner:"
+msgstr "Propietario:"
+
+#: apps/ede-files/Properties.cpp:245
+msgid "Group:"
+msgstr "Grupo:"
+
+#: apps/ede-files/Properties.cpp:260
+msgid "File is an executable program"
+msgstr "El fichero es un programa ejecutable"
+
+#: apps/ede-files/Properties.cpp:267
+msgid "Owner permissions:"
+msgstr "Permisos del propietario:"
+
+#: apps/ede-files/Properties.cpp:268 apps/ede-files/Properties.cpp:278
+#: apps/ede-files/Properties.cpp:288
+msgid "Read and write"
+msgstr "Lectura y escritura"
+
+#: apps/ede-files/Properties.cpp:269 apps/ede-files/Properties.cpp:279
+#: apps/ede-files/Properties.cpp:289 apps/ede-files/ede-files.cpp:258
+#: apps/ede-files/ede-files.cpp:269 apps/ede-files/ede-files.cpp:279
+msgid "Read only"
+msgstr "Solo lectura"
+
+#: apps/ede-files/Properties.cpp:270 apps/ede-files/Properties.cpp:280
+#: apps/ede-files/Properties.cpp:290
+msgid "Not allowed"
+msgstr "No permitido"
+
+#: apps/ede-files/Properties.cpp:277
+msgid "Group permissions:"
+msgstr "Permisos del grupo:"
+
+#: apps/ede-files/Properties.cpp:287
+msgid "Others permissions:"
+msgstr "Permisos de los demás:"
+
+#: apps/ede-files/Properties.cpp:298
+msgid "Mode number:"
+msgstr "Número de modo:"
+
+#: apps/ede-files/Properties.cpp:304
+msgid "P&rograms"
+msgstr "P&rogramas"
+
+#: apps/ede-files/ede-files.cpp:225 apps/ede-files/ede-files.cpp:233
+#: apps/ede-files/ede-files.cpp:241
+msgid "Can't enter directory"
+msgstr "No se puede entrar en la carpeta"
+
+#: apps/ede-files/ede-files.cpp:227 apps/ede-files/ede-files.cpp:235
+#: apps/ede-files/ede-files.cpp:243
+msgid "Can't list directory"
+msgstr "No se puede listar la carpeta"
+
+#: apps/ede-files/ede-files.cpp:229 apps/ede-files/ede-files.cpp:237
+#: apps/ede-files/ede-files.cpp:245
+msgid "Can't add, delete, rename files"
+msgstr "No se pueden añadir, borrar ni renombrar ficheros"
+
+#: apps/ede-files/ede-files.cpp:230 apps/ede-files/ede-files.cpp:238
+#: apps/ede-files/ede-files.cpp:246
+msgid "Full permissions"
+msgstr "Todos los permisos"
+
+#: apps/ede-files/ede-files.cpp:252 apps/ede-files/ede-files.cpp:263
+#: apps/ede-files/ede-files.cpp:273
+msgid "Read, write, execute"
+msgstr "Leer, escribir, ejecutar"
+
+#: apps/ede-files/ede-files.cpp:254 apps/ede-files/ede-files.cpp:265
+#: apps/ede-files/ede-files.cpp:275
+msgid "Read, write"
+msgstr "Leer, escribir"
+
+#: apps/ede-files/ede-files.cpp:256 apps/ede-files/ede-files.cpp:267
+#: apps/ede-files/ede-files.cpp:277
+msgid "Read only, execute"
+msgstr "Solo lectura, ejecutar"
+
+#: apps/ede-files/ede-files.cpp:260 apps/ede-files/ede-files.cpp:270
+#: apps/ede-files/ede-files.cpp:280
+msgid "Not readable"
+msgstr "Sin permiso de lectura"
+
+#: apps/ede-files/ede-files.cpp:311
+#, c-format
+msgid "Directory not found: %s"
+msgstr "No se encuentra la carpeta: %s"
+
+#: apps/ede-files/ede-files.cpp:341
+msgid "Permission denied!"
+msgstr "¡Permiso denegado!"
+
+#: apps/ede-files/ede-files.cpp:359
+#, c-format
+msgid "%s - File manager"
+msgstr "%s - Gestor de ficheros"
+
+#: apps/ede-files/ede-files.cpp:360
+#, c-format
+msgid "Scanning directory %s..."
+msgstr "Examinando la carpeta %s..."
+
+#: apps/ede-files/ede-files.cpp:396 apps/ede-files/ede-files.cpp:420
+#: apps/ede-files/ede-files.cpp:427 apps/ede-files/ede-files.cpp:431
+#: apps/ede-files/ede-files.cpp:439 apps/ede-files/ede-files.cpp:821
+msgid "Go up"
+msgstr "Subir"
+
+#: apps/ede-files/ede-files.cpp:400 apps/ede-files/ede-files.cpp:424
+#: apps/ede-files/ede-files.cpp:427 apps/ede-files/ede-files.cpp:439
+#: apps/ede-files/ede-files.cpp:825 apps/ede-files/fileops.cpp:642 apps/ede-files/fileops.cpp:695
+msgid "Directory"
+msgstr "Carpeta"
+
+#: apps/ede-files/ede-files.cpp:409 apps/ede-files/ede-files.cpp:831 apps/ede-files/fileops.cpp:646
+msgid "Unknown"
+msgstr "Desconocido"
+
+#: apps/ede-files/ede-files.cpp:465
+#, c-format
+msgid "Filesystem %s, Size %s, Free %s (%4.1f%% used)"
+msgstr "Sistema de ficheros %s, tamaño %s, libre %s (%4.1f%% usado)"
+
+#: apps/ede-files/ede-files.cpp:468
+msgid "Error reading filesystem information!"
+msgstr "¡Error al leer la información del sistema de ficheros!"
+
+#: apps/ede-files/ede-files.cpp:508
+msgid "Warning"
+msgstr "Aviso"
+
+#: apps/ede-files/ede-files.cpp:509
+#, c-format
+msgid "The file \"%s\" is an executable program. Do you want to run it? It might be a virus!"
+msgstr "El fichero «%s» es un programa ejecutable. ¿Quiere ejecutarlo? ¡Podría ser un virus!"
+
+#: apps/ede-files/ede-files.cpp:511
+msgid "&No"
+msgstr "&No"
+
+#: apps/ede-files/ede-files.cpp:512
+msgid "&Yes"
+msgstr "&Sí"
+
+#: apps/ede-files/ede-files.cpp:661 apps/ede-files/ede-files.cpp:671
+#: apps/ede-files/ede-files.cpp:934
+msgid "&Icons"
+msgstr "&Iconos"
+
+#: apps/ede-files/ede-files.cpp:662 apps/ede-files/ede-files.cpp:672
+#: apps/ede-files/ede-files.cpp:935
+msgid "&Detailed list"
+msgstr "Lista &detallada"
+
+#: apps/ede-files/ede-files.cpp:880 apps/ede-files/ede-files.cpp:937
+msgid "&Location bar"
+msgstr "Barra de &ubicación"
+
+#: apps/ede-files/ede-files.cpp:885 apps/ede-files/ede-files.cpp:936
+msgid "Directory &tree"
+msgstr "Árbol de &carpetas"
+
+#: apps/ede-files/ede-files.cpp:888 apps/ede-files/ede-files.cpp:938
+msgid "&Hidden files"
+msgstr "Ficheros &ocultos"
+
+#: apps/ede-files/ede-files.cpp:889 apps/ede-files/ede-files.cpp:942
+msgid "D&irectories first"
+msgstr "Carpetas &primero"
+
+#: apps/ede-files/ede-files.cpp:917 apps/ede-files/ede-files.cpp:970
+#: apps/ede-files/ede-files.cpp:995
+msgid "&Open"
+msgstr "&Abrir"
+
+#: apps/ede-files/ede-files.cpp:918 apps/ede-files/ede-files.cpp:975
+msgid "Open &with..."
+msgstr "Abrir &con..."
+
+#: apps/ede-files/ede-files.cpp:920
+msgid "&New window"
+msgstr "Ventana &nueva"
+
+#: apps/ede-files/ede-files.cpp:921
+msgid "&Quit"
+msgstr "&Salir"
+
+#: apps/ede-files/ede-files.cpp:924 apps/ede-files/ede-files.cpp:972
+#: apps/ede-files/ede-files.cpp:998
+msgid "&Edit"
+msgstr "&Editar"
+
+#: apps/ede-files/ede-files.cpp:925 apps/ede-files/ede-files.cpp:976
+msgid "&Cut"
+msgstr "Cor&tar"
+
+#: apps/ede-files/ede-files.cpp:926
+msgid "C&opy"
+msgstr "C&opiar"
+
+#: apps/ede-files/ede-files.cpp:927
+msgid "&Paste"
+msgstr "&Pegar"
+
+#: apps/ede-files/ede-files.cpp:928
+msgid "&Rename"
+msgstr "&Renombrar"
+
+#: apps/ede-files/ede-files.cpp:929 apps/ede-files/ede-files.cpp:979 apps/ede-files/fileops.cpp:352
+#: apps/ede-files/fileops.cpp:354 apps/ede-files/fileops.cpp:356
+msgid "&Delete"
+msgstr "&Borrar"
+
+#: apps/ede-files/ede-files.cpp:930
+msgid "Prop&erties"
+msgstr "Prop&iedades"
+
+#: apps/ede-files/ede-files.cpp:933 apps/ede-files/ede-files.cpp:971
+#: apps/ede-files/ede-files.cpp:998
+msgid "&View"
+msgstr "&Ver"
+
+#: apps/ede-files/ede-files.cpp:939
+msgid "&Refresh"
+msgstr "&Actualizar"
+
+#: apps/ede-files/ede-files.cpp:940
+msgid "&Sort"
+msgstr "Or&denar"
+
+#: apps/ede-files/ede-files.cpp:941
+msgid "&Case sensitive"
+msgstr "Distinguir &mayúsculas"
+
+#: apps/ede-files/ede-files.cpp:946
+msgid "&Help"
+msgstr "A&yuda"
+
+#: apps/ede-files/ede-files.cpp:947
+msgid "&About File Manager"
+msgstr "&Acerca del gestor de ficheros"
+
+#: apps/ede-files/ede-files.cpp:948
+msgid "&About EDE"
+msgstr "Acerca de &EDE"
+
+#: apps/ede-files/ede-files.cpp:973 apps/ede-files/ede-files.cpp:1001
+msgid "Pri&nt"
+msgstr "Im&primir"
+
+#: apps/ede-files/ede-files.cpp:974 apps/ede-files/ede-files.cpp:1004
+msgid "&Execute"
+msgstr "&Ejecutar"
+
+#: apps/ede-files/ede-files.cpp:977
+msgid "Co&py"
+msgstr "Co&piar"
+
+#: apps/ede-files/ede-files.cpp:978
+msgid "Pa&ste"
+msgstr "Pe&gar"
+
+#: apps/ede-files/ede-files.cpp:980
+msgid "P&roperties..."
+msgstr "P&ropiedades..."
+
+#: apps/ede-files/ede-files.cpp:1045
+#, c-format
+msgid ""
+"ede-files - EDE File Manager\n"
+"Part of Equinox Desktop Environment (EDE).\n"
+"Copyright (c) 2000-2007 EDE Authors.\n"
+"\n"
+"This program is licenced under terms of the\n"
+"GNU General Public Licence version 2 or newer.\n"
+"See COPYING for details.\n"
+"\n"
+msgstr ""
+"ede-files - Gestor de ficheros de EDE\n"
+"Parte del entorno de escritorio Equinox (EDE).\n"
+"Copyright (c) 2000-2007 Autores de EDE.\n"
+"\n"
+"Este programa se distribuye según los términos de la\n"
+"Licencia Pública General de GNU, versión 2 o posterior.\n"
+"Véase COPYING para más detalles.\n"
+"\n"
+
+#: apps/ede-files/ede-files.cpp:1046
+#, c-format
+msgid ""
+"Usage:\n"
+"\tede-files [OPTIONS] [PATH]\n"
+"\n"
+msgstr ""
+"Uso:\n"
+"\tede-files [OPCIONES] [RUTA]\n"
+"\n"
+
+#: apps/ede-files/ede-files.cpp:1047
+#, c-format
+msgid ""
+"Options:\n"
+" -ic[ons] icon theme\n"
+"%s\n"
+msgstr ""
+"Opciones:\n"
+" -ic[ons] tema de iconos\n"
+"%s\n"
+
+#: apps/ede-files/ede-files.cpp:1084
+msgid "L&ocation:"
+msgstr "U&bicación:"
+
+#: apps/ede-files/ede-files.cpp:1112
+msgid "ede-files is starting..."
+msgstr "ede-files está arrancando..."
+
+#: apps/ede-files/fileops.cpp:176
+#, c-format
+msgid "Selected %d items for copying"
+msgstr "%d elementos seleccionados para copiar"
+
+#: apps/ede-files/fileops.cpp:178
+#, c-format
+msgid "Selected %d items for moving"
+msgstr "%d elementos seleccionados para mover"
+
+#: apps/ede-files/fileops.cpp:207
+#, c-format
+msgid "Cannot create directory %s (%d)"
+msgstr "No se puede crear la carpeta %s (%d)"
+
+#: apps/ede-files/fileops.cpp:207 apps/ede-files/fileops.cpp:214 apps/ede-files/fileops.cpp:220
+#: apps/ede-files/fileops.cpp:227 apps/ede-files/fileops.cpp:232 apps/ede-files/fileops.cpp:244
+#: apps/ede-files/fileops.cpp:251 apps/ede-files/fileops.cpp:280 apps/ede-files/fileops.cpp:282
+#: apps/ede-files/fileops.cpp:544 apps/ede-files/fileops.cpp:611 apps/ede-files/fileops.cpp:630
+msgid "&Stop"
+msgstr "&Detener"
+
+#: apps/ede-files/fileops.cpp:207 apps/ede-files/fileops.cpp:214 apps/ede-files/fileops.cpp:220
+#: apps/ede-files/fileops.cpp:227 apps/ede-files/fileops.cpp:232 apps/ede-files/fileops.cpp:244
+#: apps/ede-files/fileops.cpp:251 apps/ede-files/fileops.cpp:280 apps/ede-files/fileops.cpp:282
+#: apps/ede-files/fileops.cpp:630
+msgid "&Continue"
+msgstr "&Continuar"
+
+#: apps/ede-files/fileops.cpp:214 apps/ede-files/fileops.cpp:244
+#, c-format
+msgid ""
+"Cannot read file\n"
+"\t%s\n"
+"%s"
+msgstr ""
+"No se puede leer el fichero\n"
+"\t%s\n"
+"%s"
+
+#: apps/ede-files/fileops.cpp:220
+#, c-format
+msgid ""
+"You don't have permission to overwrite file\n"
+"\t%s"
+msgstr ""
+"No tiene permiso para sobrescribir el fichero\n"
+"\t%s"
+
+#: apps/ede-files/fileops.cpp:227
+#, c-format
+msgid ""
+"Directory\n"
+"\t%s\n"
+"doesn't exist."
+msgstr ""
+"La carpeta\n"
+"\t%s\n"
+"no existe."
+
+#: apps/ede-files/fileops.cpp:232
+#, c-format
+msgid ""
+"Cannot create file in directory\n"
+"\t%s\n"
+"You don't have permission."
+msgstr ""
+"No se puede crear el fichero en la carpeta\n"
+"\t%s\n"
+"No tiene permiso."
+
+#: apps/ede-files/fileops.cpp:251
+#, c-format
+msgid ""
+"Cannot create file\n"
+"\t%s\n"
+"%s"
+msgstr ""
+"No se puede crear el fichero\n"
+"\t%s\n"
+"%s"
+
+#: apps/ede-files/fileops.cpp:266
+#, c-format
+msgid ""
+"Copying interrupted!\n"
+"File %s is only half-copied and probably incorrect."
+msgstr ""
+"¡Copia interrumpida!\n"
+"El fichero %s se ha copiado solo a medias y probablemente sea incorrecto."
+
+#: apps/ede-files/fileops.cpp:280
+#, c-format
+msgid ""
+"Error while reading file\n"
+"\t%s\n"
+"%s"
+msgstr ""
+"Error al leer el fichero\n"
+"\t%s\n"
+"%s"
+
+#: apps/ede-files/fileops.cpp:282
+#, c-format
+msgid ""
+"Error while writing file\n"
+"\t%s\n"
+"%s"
+msgstr ""
+"Error al escribir el fichero\n"
+"\t%s\n"
+"%s"
+
+#: apps/ede-files/fileops.cpp:352
+#, c-format
+msgid ""
+"Are you sure that you want to delete directory\n"
+"\t%s\n"
+"including everything in it?"
+msgstr ""
+"¿Seguro que quiere borrar la carpeta\n"
+"\t%s\n"
+"con todo lo que contiene?"
+
+#: apps/ede-files/fileops.cpp:352 apps/ede-files/fileops.cpp:354 apps/ede-files/fileops.cpp:356
+msgid "Do&n't delete"
+msgstr "&No borrar"
+
+#: apps/ede-files/fileops.cpp:354
+#, c-format
+msgid "Are you sure that you want to delete file %s ?"
+msgstr "¿Seguro que quiere borrar el fichero %s?"
+
+#: apps/ede-files/fileops.cpp:356
+#, c-format
+msgid "Are you sure that you want to delete %d files and directories?"
+msgstr "¿Seguro que quiere borrar %d ficheros y carpetas?"
+
+#: apps/ede-files/fileops.cpp:363
+#, c-format
+msgid ""
+"Couldn't delete file\n"
+"\t%s\n"
+"%s"
+msgstr ""
+"No se pudo borrar el fichero\n"
+"\t%s\n"
+"%s"
+
+#: apps/ede-files/fileops.cpp:370
+#, c-format
+msgid ""
+"Couldn't delete directory\n"
+"\t%s\n"
+"%s"
+msgstr ""
+"No se pudo borrar la carpeta\n"
+"\t%s\n"
+"%s"
+
+#: apps/ede-files/fileops.cpp:398
+#, c-format
+msgid "Filename already in use: %s"
+msgstr "El nombre de fichero ya está en uso: %s"
+
+#: apps/ede-files/fileops.cpp:400
+#, c-format
+msgid "Rename %s to %s failed!"
+msgstr "¡No se ha podido renombrar %s a %s!"
+
+#: apps/ede-files/fileops.cpp:411
+msgid "Stopping..."
+msgstr "Deteniendo..."
+
+#: apps/ede-files/fileops.cpp:478
+#, c-format
+msgid "Can't copy directory %s into itself."
+msgstr "No se puede copiar la carpeta %s dentro de sí misma."
+
+#: apps/ede-files/fileops.cpp:485
+#, c-format
+msgid "File %s is already in directory %s"
+msgstr "El fichero %s ya está en la carpeta %s"
+
+#: apps/ede-files/fileops.cpp:507
+#, c-format
+msgid ""
+"Copy or move directory\n"
+"\t%s\n"
+"to directory\n"
+"\t%s ?"
+msgstr ""
+"¿Copiar o mover la carpeta\n"
+"\t%s\n"
+"a la carpeta\n"
+"\t%s?"
+
+#: apps/ede-files/fileops.cpp:507 apps/ede-files/fileops.cpp:509 apps/ede-files/fileops.cpp:511
+msgid "C&ancel"
+msgstr "C&ancelar"
+
+#: apps/ede-files/fileops.cpp:507 apps/ede-files/fileops.cpp:509 apps/ede-files/fileops.cpp:511
+msgid "&Copy"
+msgstr "&Copiar"
+
+#: apps/ede-files/fileops.cpp:507 apps/ede-files/fileops.cpp:509 apps/ede-files/fileops.cpp:511
+msgid "&Move"
+msgstr "&Mover"
+
+#: apps/ede-files/fileops.cpp:509
+#, c-format
+msgid ""
+"Copy or move file %s to directory\n"
+"\t%s ?"
+msgstr ""
+"¿Copiar o mover el fichero %s a la carpeta\n"
+"\t%s?"
+
+#: apps/ede-files/fileops.cpp:511
+#, c-format
+msgid ""
+"Copy or move these %d files to directory\n"
+"\t%s ?"
+msgstr ""
+"¿Copiar o mover estos %d ficheros a la carpeta\n"
+"\t%s?"
+
+#: apps/ede-files/fileops.cpp:527
+msgid "You cannot copy a file onto itself!"
+msgstr "¡No se puede copiar un fichero sobre sí mismo!"
+
+#: apps/ede-files/fileops.cpp:535
+msgid "Copying files"
+msgstr "Copiando ficheros"
+
+#: apps/ede-files/fileops.cpp:537
+msgid "Moving files"
+msgstr "Moviendo ficheros"
+
+#: apps/ede-files/fileops.cpp:541
+msgid "Counting files in directories"
+msgstr "Contando los ficheros de las carpetas"
+
+#: apps/ede-files/fileops.cpp:592
+#, c-format
+msgid "Copying %d of %d files to %s"
+msgstr "Copiando %d de %d ficheros a %s"
+
+#: apps/ede-files/fileops.cpp:594
+#, c-format
+msgid "Moving %d of %d files to %s"
+msgstr "Moviendo %d de %d ficheros a %s"
+
+#: apps/ede-files/fileops.cpp:611
+#, c-format
+msgid ""
+"You're trying to copy directory\n"
+"\t%s\n"
+"but there is already a file with this name. What to do?"
+msgstr ""
+"Intenta copiar la carpeta\n"
+"\t%s\n"
+"pero ya hay un fichero con ese nombre. ¿Qué hacer?"
+
+#: apps/ede-files/fileops.cpp:611
+msgid "S&kip directory"
+msgstr "Omitir &carpeta"
+
+#: apps/ede-files/fileops.cpp:611
+msgid "&Delete file"
+msgstr "&Borrar el fichero"
+
+#: apps/ede-files/fileops.cpp:620
+#, c-format
+msgid ""
+"File with name\n"
+"\t%s\n"
+"already exists. What to do?"
+msgstr ""
+"El fichero con nombre\n"
+"\t%s\n"
+"ya existe. ¿Qué hacer?"
+
+#: apps/ede-files/fileops.cpp:620
+msgid "&Overwrite"
+msgstr "&Sobrescribir"
+
+#: apps/ede-files/fileops.cpp:620
+msgid "Over&write all"
+msgstr "Sobrescribir &todos"
+
+#: apps/ede-files/fileops.cpp:620
+msgid "&Skip"
+msgstr "&Omitir"
+
+#: apps/ede-files/fileops.cpp:620
+msgid "Skip &all"
+msgstr "Om&itir todos"
+
+#: apps/ede-files/fileops.cpp:630
+#, c-format
+msgid ""
+"Couldn't remove file\n"
+"\t%s"
+msgstr ""
+"No se pudo eliminar el fichero\n"
+"\t%s"

@@ -10,5 +10,6 @@ endif()
 set(_src ede-preferred-applications.cpp AppChoice.cpp)
 ede_program(ede-preferred-applications SOURCES ${_src})
 ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-preferred-applications DIR locale)
 
 install(FILES ede-preferred-applications.desktop DESTINATION ${EDE_APPLICATIONS_DIR})

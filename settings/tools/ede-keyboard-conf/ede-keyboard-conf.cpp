@@ -23,6 +23,7 @@
 # include <config.h>
 #endif
 
+#include <edelib/Nls.h>
 #include <string.h>
 #include <fstream>
 #include <string>
@@ -153,7 +154,7 @@ static void apply_layout(const std::string &layout, const std::string &previous)
 		}
 		/* labwc applies XKB_DEFAULT_* again when it reconfigures */
 		if(!labwc_reconfigure())
-			E_WARNING(E_STRLOC ": not running under labwc; the layout applies at the next login\n");
+			E_WARNING(_("%s: not running under labwc; the layout applies at the next login\n"), E_STRLOC);
 	}
 
 	/* the panel applet reads the flag setting again */

@@ -12,6 +12,7 @@
  * See COPYING for details.
  */
 
+#include <edelib/Nls.h>
 #include <filesystem>
 #include <string>
 #include <edelib/StrUtil.h>
@@ -44,13 +45,13 @@ bool gdb_output_generate(const char *path, TempFile &t, int pid) {
 	TempFile scr;
 
 	if(!scr.create("/tmp/.ecrash-script")) {
-		E_WARNING(E_STRLOC ": Unable to create temporary file for debugger script: (%i) %s",
+		E_WARNING(_("%s: Unable to create temporary file for debugger script: (%i) %s"), E_STRLOC,
 				scr.status(), strerror(scr.status()));
 		return false;
 	}
 
 	if(!t.create("/tmp/.ecrash-output")) {
-		E_WARNING(E_STRLOC ": Unable to create temporary file for debugger output: (%i) %s",
+		E_WARNING(_("%s: Unable to create temporary file for debugger output: (%i) %s"), E_STRLOC,
 				t.status(), strerror(t.status()));
 		return false;
 	}
@@ -59,14 +60,14 @@ bool gdb_output_generate(const char *path, TempFile &t, int pid) {
 
 	/* write script */
 	if(::write(scr.handle(), "bt\nquit\n", 8) != 8)
-		fprintf(stderr, "ede-crasher: could not write the gdb script\n");
+		fprintf(stderr, _("ede-crasher: could not write the gdb script\n"));
 	scr.set_auto_delete(true);
 	scr.close();
 
 	std::string gdb_path = file_path("gdb");
 	if(gdb_path.empty()) {
 		/* write straight to the file, so dialog could show it */
-		write_str(tfd, "Unable to find gdb. Please install it first");
+		write_str(tfd, _("Unable to find gdb. Please install it first"));
 
 		/* see it as valid, so dialog could be shown */
 		return true;
@@ -93,7 +94,7 @@ bool gdb_output_generate(const char *path, TempFile &t, int pid) {
 	}
 
 	if(!core_found) {
-		write_str(tfd, "Unable to find core file. Backtrace will not be done.");
+		write_str(tfd, _("Unable to find core file. Backtrace will not be done."));
 		/* see it as valid, so dialog could be shown */
 		return true;
 	}
@@ -101,7 +102,7 @@ bool gdb_output_generate(const char *path, TempFile &t, int pid) {
 	pid_t gdb_pid = fork();
 
     if(gdb_pid == -1) {
-		E_WARNING(E_STRLOC ": Unable to fork the process\n");
+		E_WARNING(_("%s: Unable to fork the process\n"), E_STRLOC);
         return false;
     } else if(gdb_pid == 0) {
 		/* child; redirect to the file */
@@ -126,7 +127,7 @@ bool gdb_output_generate(const char *path, TempFile &t, int pid) {
         int status;
 
         if(waitpid(gdb_pid, &status, 0) != gdb_pid) {
-			E_WARNING(E_STRLOC ": Failed to execute waitpid() properly\n");
+			E_WARNING(_("%s: Failed to execute waitpid() properly\n"), E_STRLOC);
             return false;
 		}
     }

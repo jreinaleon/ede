@@ -240,7 +240,7 @@ static void scan_include_exclude_tag(pugi::xml_node elem, MenuRulesList &rules) 
 
 		/* assure we do not include/exclude insinde include/exclude */
 		if(ELEMENT_IS(child, "Include") || ELEMENT_IS(child, "Exclude")) {
-			E_WARNING(E_STRLOC ": Nesting <Include> and <Exclude> tags are not supported\n");
+			E_WARNING(_("%s: Nesting <Include> and <Exclude> tags are not supported\n"), E_STRLOC);
 			continue;
 		}
 
@@ -1061,7 +1061,7 @@ XdgMenuContent *xdg_menu_load(void) {
 	unsigned int sz = menu_context_list_count(content->context_list);
 	if(sz == 0) {
 		/* nothing to show; release what was loaded so it does not leak */
-		E_WARNING(E_STRLOC ": Menu is empty (%u items counted)\n", sz);
+		E_WARNING(_("%s: Menu is empty (%u items counted)\n"), E_STRLOC, sz);
 		xdg_menu_delete(content);
 		return NULL;
 	}

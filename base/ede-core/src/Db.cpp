@@ -16,6 +16,7 @@
  * along with this library. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <edelib/Nls.h>
 #include <edelib/Db.h>
 
 #include <sqlite3.h>
@@ -114,7 +115,7 @@ struct Db::Impl {
 	bool run(const char* sql) const {
 		char* msg = nullptr;
 		if(sqlite3_exec(h, sql, nullptr, nullptr, &msg) != SQLITE_OK) {
-			err = msg ? msg : "SQL error";
+			err = msg ? msg : _("SQL error");
 			sqlite3_free(msg);
 			return false;
 		}
@@ -132,7 +133,7 @@ struct Db::Impl {
 
 	bool bind_text(sqlite3_stmt* s, int idx, std::string_view v) const {
 		if(v.size() > static_cast<size_t>(std::numeric_limits<int>::max()))
-			return fail("value too long");
+			return fail(_("value too long"));
 		// an empty string_view may carry a null pointer, which SQLite would bind as NULL
 		const char* data = v.empty() ? "" : v.data();
 		// SQLITE_TRANSIENT: SQLite copies the bytes (the view may die first)
@@ -168,7 +169,7 @@ struct Db::Impl {
 
 	bool need_writable() const {
 		if(!writable) {
-			err = "the database was opened read only";
+			err = _("the database was opened read only");
 			return false;
 		}
 		return true;
@@ -191,7 +192,7 @@ bool Db::Impl::open(const std::string& package, const std::string& user, bool wr
 		flags |= SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE;
 	} else if(wr) {
 		if(!make_parent_dirs(user)) {
-			err = "cannot create the directory of " + user;
+			err = _("cannot create the directory of ") + user;
 			return false;
 		}
 		flags |= SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE;
@@ -217,12 +218,12 @@ bool Db::Impl::open(const std::string& package, const std::string& user, bool wr
 	bool ok = true;
 	if(main_is_empty()) {
 		// a new (or in-memory) user database gets the schema; a read only one cannot be empty
-		ok = (writable || in_memory) ? run(EDELIB_DB_SCHEMA_SQL) : (err = "empty database", false);
+		ok = (writable || in_memory) ? run(EDELIB_DB_SCHEMA_SQL) : (err = _("empty database"), false);
 	}
 	if(ok) {
 		int v = version_of("main");
 		if(v != SCHEMA_VERSION) {
-			err = "unsupported schema version in " + user;
+			err = _("unsupported schema version in ") + user;
 			ok = false;
 		}
 	}
@@ -231,11 +232,11 @@ bool Db::Impl::open(const std::string& package, const std::string& user, bool wr
 		Stmt s = prepare("ATTACH DATABASE ?1 AS pkg");
 		ok = s && bind_text(s.get(), 1, uri_for(package, "?mode=ro")) && sqlite3_step(s.get()) == SQLITE_DONE;
 		if(!ok)
-			fail("cannot open the package database");
+			fail(_("cannot open the package database"));
 		else {
 			has_package = true;
 			if(version_of("pkg") != SCHEMA_VERSION) {
-				err = "unsupported schema version in " + package;
+				err = _("unsupported schema version in ") + package;
 				ok = false;
 			}
 		}
@@ -332,14 +333,14 @@ std::vector<std::pair<std::string, std::string>> Db::list(std::string_view prefi
 }
 
 bool Db::set(std::string_view key, std::string_view value) {
-	if(!impl_->h) { impl_->err = "not open"; return false; }
+	if(!impl_->h) { impl_->err = _("not open"); return false; }
 	if(!impl_->need_writable()) return false;
 	return impl_->exec_params("INSERT INTO main.settings (key, value) VALUES (?1, ?2)"
 	                          " ON CONFLICT (key) DO UPDATE SET value = excluded.value", key, value, {}, 2);
 }
 
 bool Db::unset(std::string_view key) {
-	if(!impl_->h) { impl_->err = "not open"; return false; }
+	if(!impl_->h) { impl_->err = _("not open"); return false; }
 	if(!impl_->need_writable()) return false;
 	return impl_->exec_params("DELETE FROM main.settings WHERE key = ?1", key);
 }
@@ -359,16 +360,16 @@ std::vector<Db::Binding> Db::bindings() const {
 }
 
 bool Db::bind(std::string_view combo, std::string_view action, std::string_view arg) {
-	if(!impl_->h) { impl_->err = "not open"; return false; }
+	if(!impl_->h) { impl_->err = _("not open"); return false; }
 	if(!impl_->need_writable()) return false;
-	if(action.empty()) { impl_->err = "empty action: use unbind()"; return false; }
+	if(action.empty()) { impl_->err = _("empty action: use unbind()"); return false; }
 	return impl_->exec_params("INSERT INTO main.bindings (combo, action, arg) VALUES (?1, ?2, ?3)"
 	                          " ON CONFLICT (combo) DO UPDATE SET action = excluded.action, arg = excluded.arg",
 	                          combo, action, arg, 3);
 }
 
 bool Db::unbind(std::string_view combo) {
-	if(!impl_->h) { impl_->err = "not open"; return false; }
+	if(!impl_->h) { impl_->err = _("not open"); return false; }
 	if(!impl_->need_writable()) return false;
 	if(!impl_->run("SAVEPOINT unbind")) return false;
 	bool ok = impl_->exec_params("DELETE FROM main.bindings WHERE combo = ?1", combo);
@@ -386,7 +387,7 @@ bool Db::unbind(std::string_view combo) {
 }
 
 bool Db::exec_script(const std::string& sql) {
-	if(!impl_->h) { impl_->err = "not open"; return false; }
+	if(!impl_->h) { impl_->err = _("not open"); return false; }
 	if(!impl_->need_writable()) return false;
 	return impl_->run(sql.c_str());
 }

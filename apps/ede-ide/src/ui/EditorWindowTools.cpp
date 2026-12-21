@@ -3,6 +3,7 @@
 
 // EditorWindow: Insert, Build and Scripts menus, external commands.
 
+#include "Tr.h"
 #include "App.h"
 #include "Ask.h"
 #include "InsertText.h"
@@ -110,7 +111,7 @@ void EditorWindow::cmd_insert_file() {
     if (!current_editor())
         return;
     Fl_Native_File_Chooser fc;
-    fc.title("Insert File");
+    fc.title(_("Insert File"));
     fc.type(Fl_Native_File_Chooser::BROWSE_FILE);
     std::string dir = document_dir(current_document());
     fc.directory(dir.c_str());
@@ -118,7 +119,7 @@ void EditorWindow::cmd_insert_file() {
         return;
     std::string bytes, err;
     if (!read_file(fc.filename(), bytes, err)) {
-        ask_alert("Could not read \"%s\":\n%s", fc.filename(), err.c_str());
+        ask_alert(_("Could not read \"%s\":\n%s"), fc.filename(), err.c_str());
         return;
     }
     FileText ft = decode_file(bytes);
@@ -136,7 +137,7 @@ void EditorWindow::cmd_insert_color() {
     if (e->buffer()->selection_position(&s, &en) && en - s <= 7) {
         replace = parse_hex_color(buffer_text(e->buffer(), s, en), r, g, b);
     }
-    if (!fl_color_chooser("Insert Color", r, g, b, 2))
+    if (!fl_color_chooser(_("Insert Color"), r, g, b, 2))
         return;
     std::string text = text_color(r, g, b);
     if (!replace)
@@ -148,14 +149,14 @@ void EditorWindow::run_tool(const std::string &command, const std::string &stdin
                             std::function<void(int, const std::string &, const std::string &)> done,
                             const std::string &label) {
     if (tool_process_ && tool_process_->running()) {
-        flash("Another command is still running", true);
+        flash(_("Another command is still running"), true);
         return;
     }
     std::string input_file;
     if (!stdin_text.empty()) {
         input_file = write_temp(stdin_text);
         if (input_file.empty()) {
-            ask_alert("Could not create a temporary file.");
+            ask_alert(_("Could not create a temporary file."));
             return;
         }
     }
@@ -181,10 +182,10 @@ void EditorWindow::run_tool(const std::string &command, const std::string &stdin
         if (!input_file.empty())
             std::remove(input_file.c_str());
         tool_process_.reset();
-        ask_alert("Could not run the command.");
+        ask_alert(_("Could not run the command."));
         return;
     }
-    flash("Running: " + (label.empty() ? command : label));
+    flash(_("Running: ") + (label.empty() ? command : label));
 }
 
 void EditorWindow::cmd_filter(bool shell_output) {
@@ -193,9 +194,9 @@ void EditorWindow::cmd_filter(bool shell_output) {
         return;
     static std::string last_filter = "sort", last_shell = "date";
     std::string &last = shell_output ? last_shell : last_filter;
-    const char *title = shell_output ? "Insert the output of this command:"
-                                     : "Filter the selection (or the whole document)\n"
-                                       "through this command, e.g. \"indent -kr\" or \"sort\":";
+    const char *title = shell_output ? _("Insert the output of this command:")
+                                     : _("Filter the selection (or the whole document)\n"
+                                       "through this command, e.g. \"indent -kr\" or \"sort\":");
     const char *r = ask_input("%s", last.c_str(), title);
     if (!r || !*r)
         return;
@@ -222,7 +223,7 @@ void EditorWindow::cmd_filter(bool shell_output) {
             return;
         }
         if (status != 0) {
-            std::string msg = "The command failed (exit status " + std::to_string(status) + ")";
+            std::string msg = _("The command failed (exit status ") + std::to_string(status) + ")";
             if (!err.empty())
                 msg += ":\n\n" + err.substr(0, 2000);
             ask_alert("%s", msg.c_str());
@@ -233,8 +234,8 @@ void EditorWindow::cmd_filter(bool shell_output) {
         Fl_Text_Buffer *b = doc->buffer();
         // The text must still be the one the command was given.
         if (buffer_text(b, 0, b->length()) != before) {
-            ask_alert("The document changed while the command was running;\n"
-                     "its output was not inserted.");
+            ask_alert(_("The document changed while the command was running;\n"
+                     "its output was not inserted."));
             return;
         }
         FileText ft = decode_file(out);
@@ -248,7 +249,7 @@ void EditorWindow::cmd_filter(bool shell_output) {
         }
         pg->editor->show_insert_position();
         pg->editor->update_cursor_state(true);
-        flash("Done");
+        flash(_("Done"));
     });
 }
 
@@ -262,7 +263,7 @@ void EditorWindow::cmd_man_page() {
         if (b > a)
             initial = buffer_text(e->buffer(), a, b);
     }
-    const char *r = ask_input("Show the manual page of (e.g. \"printf\" or \"3 printf\"):",
+    const char *r = ask_input(_("Show the manual page of (e.g. \"printf\" or \"3 printf\"):"),
                              initial.c_str());
     if (!r || !*r)
         return;
@@ -271,7 +272,7 @@ void EditorWindow::cmd_man_page() {
     std::string cmd = "MANWIDTH=80 MAN_KEEP_FORMATTING=0 man " + topic + " | col -bx";
     run_tool(cmd, {}, [this, topic](int status, const std::string &out, const std::string &err) {
         if (out.empty()) {
-            ask_alert("No manual entry for \"%s\".%s%s", topic.c_str(), err.empty() ? "" : "\n\n",
+            ask_alert(_("No manual entry for \"%s\".%s%s"), topic.c_str(), err.empty() ? "" : "\n\n",
                      err.c_str());
             return;
         }
@@ -294,11 +295,11 @@ void EditorWindow::cmd_man_page() {
 void EditorWindow::cmd_build(const std::string &which) {
     Page *p = current_page();
     if (!p) {
-        flash("Open a file first", true);
+        flash(_("Open a file first"), true);
         return;
     }
     if (build_process_ && build_process_->running()) {
-        flash("A command is already running; stop it first", true);
+        flash(_("A command is already running; stop it first"), true);
         return;
     }
     // The command works on the file on disk: save it first.
@@ -310,9 +311,9 @@ void EditorWindow::cmd_build(const std::string &which) {
     App &app = App::instance();
     std::string tmpl = app.build_command(d->language(), which);
     if (tmpl.empty()) {
-        int r = ask_choice("There is no %s command for %s.\nSet one now?", "Cancel", "Set Command",
+        int r = ask_choice(_("There is no %s command for %s.\nSet one now?"), _("Cancel"), _("Set Command"),
                           nullptr, which.c_str(), d->language() ? d->language()->name.c_str()
-                                                                : "plain text");
+                                                                : _("plain text"));
         if (r == 1)
             cmd_build_settings();
         return;
@@ -324,20 +325,20 @@ void EditorWindow::cmd_build(const std::string &which) {
         std::string targs;
         std::string term = app.terminal_command(targs);
         if (term.empty()) {
-            ask_alert("No terminal was found.\nInstall foot (or set a terminal in "
-                      "Settings > Preferences).");
+            ask_alert(_("No terminal was found.\nInstall foot (or set a terminal in "
+                      "Settings > Preferences)."));
             return;
         }
         std::string prog = term.substr(0, term.find_first_of(" \t"));
         if (App::on_wayland() && (prog == "xterm" || prog.ends_with("/xterm")))
-            flash("xterm needs XWayland; set a Wayland terminal such as foot", true);
+            flash(_("xterm needs XWayland; set a Wayland terminal such as foot"), true);
         std::string full = wrap_in_terminal(term, targs, cmd);
         if (!program_exists(term) || !Process::spawn_detached(full, dir))
-            ask_alert("Could not start the terminal \"%s\".\n"
-                      "Set the terminal in Settings > Preferences.",
+            ask_alert(_("Could not start the terminal \"%s\".\n"
+                      "Set the terminal in Settings > Preferences."),
                       term.c_str());
         else
-            flash("Started in " + prog + ": " + cmd);
+            flash(_("Started in ") + prog + ": " + cmd);
         return;
     }
     show_output(true);
@@ -346,7 +347,7 @@ void EditorWindow::cmd_build(const std::string &which) {
     build_process_->on_stdout = [this](const std::string &s) { output_->append(s); };
     build_process_->on_exit = [this](int status) {
         output_->end_run(status);
-        flash(status == 0 ? "Finished" : "Finished with errors", status != 0);
+        flash(status == 0 ? _("Finished") : _("Finished with errors"), status != 0);
     };
     if (!build_process_->start(cmd, dir, {}, true)) {
         output_->end_run(127);
@@ -357,12 +358,12 @@ void EditorWindow::cmd_build(const std::string &which) {
 void EditorWindow::cmd_stop() {
     if (build_process_ && build_process_->running()) {
         build_process_->stop();
-        flash("Stopping...");
+        flash(_("Stopping..."));
     } else if (tool_process_ && tool_process_->running()) {
         tool_process_->stop();
-        flash("Stopping...");
+        flash(_("Stopping..."));
     } else {
-        flash("Nothing is running");
+        flash(_("Nothing is running"));
     }
 }
 
@@ -378,7 +379,7 @@ void EditorWindow::goto_output_location(const std::string &file, int line, int c
         p = fs::path(dir) / p;
     std::error_code ec;
     if (!fs::exists(p, ec)) {
-        flash("File not found: " + p.string(), true);
+        flash(_("File not found: ") + p.string(), true);
         return;
     }
     open_file(p.lexically_normal().string(), line, column);
@@ -422,7 +423,7 @@ void EditorWindow::cmd_run_script(const std::string &path) {
         if (!pg)
             return;
         if (status != 0) {
-            ask_alert("The script \"%s\" failed (exit status %d).%s%s", info.title.c_str(), status,
+            ask_alert(_("The script \"%s\" failed (exit status %d).%s%s"), info.title.c_str(), status,
                      err.empty() ? "" : "\n\n", err.substr(0, 2000).c_str());
             return;
         }
@@ -430,8 +431,8 @@ void EditorWindow::cmd_run_script(const std::string &path) {
         Fl_Text_Buffer *b = doc->buffer();
         if (info.output != ScriptOutput::Message && info.output != ScriptOutput::NewDocument &&
             info.output != ScriptOutput::None && buffer_text(b, 0, b->length()) != before) {
-            ask_alert("The document changed while the script was running;\n"
-                     "its output was not used.");
+            ask_alert(_("The document changed while the script was running;\n"
+                     "its output was not used."));
             return;
         }
         switch (info.output) {
@@ -461,7 +462,7 @@ void EditorWindow::cmd_run_script(const std::string &path) {
             cur->editor->show_insert_position();
             cur->editor->update_cursor_state(true);
         }
-        flash("Done: " + info.title);
+        flash(_("Done: ") + info.title);
     }, "script " + info.title);
 }
 
@@ -470,8 +471,8 @@ void EditorWindow::cmd_open_scripts_folder() {
     std::error_code ec;
     fs::create_directories(dir, ec);
     if (!Process::spawn_detached("xdg-open " + shell_quote(dir), dir))
-        ask_alert("Your scripts folder is:\n%s", dir.c_str());
-    flash("Scripts folder: " + tilde_path(dir));
+        ask_alert(_("Your scripts folder is:\n%s"), dir.c_str());
+    flash(_("Scripts folder: ") + tilde_path(dir));
 }
 
 void EditorWindow::cmd_preferences() {

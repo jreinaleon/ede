@@ -2,6 +2,8 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <locale.h>
+#include "Tr.h"
 
 #include "Main.h"
 
@@ -15,6 +17,14 @@ int main(int ac,char **av) {
 		puts("ede-calc " EDE_PROGRAM_VERSION);
 		return 0;
 	}
+
+#ifdef EDE_CALC_LOCALE_DIR
+	/* only the messages: the numbers keep the C locale */
+	setlocale(LC_MESSAGES, "");
+	bindtextdomain("ede-calc", EDE_CALC_LOCALE_DIR);
+	bind_textdomain_codeset("ede-calc", "UTF-8");
+	textdomain("ede-calc");
+#endif
 
   SciCalc *calc = new SciCalc();
 

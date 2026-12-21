@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Tr.h"
 #include "Search.h"
 
 namespace glimmer {
@@ -26,7 +27,7 @@ bool Searcher::set_pattern(const std::string &pattern, const SearchOptions &opt)
     is_regex_ = opt.regex;
     error_.clear();
     if (pattern.empty()) {
-        error_ = "Empty search text";
+        error_ = _("Empty search text");
         return false;
     }
     std::string p = opt.regex ? pattern : regex_escape(pattern);
@@ -39,7 +40,7 @@ bool Searcher::set_pattern(const std::string &pattern, const SearchOptions &opt)
         re_ = std::regex(p, flags);
         valid_ = true;
     } catch (const std::regex_error &e) {
-        error_ = std::string("Invalid regular expression: ") + e.what();
+        error_ = std::string(_("Invalid regular expression: ")) + e.what();
     }
     return valid_;
 }

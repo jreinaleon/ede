@@ -1,22 +1,42 @@
+#
 msgid ""
 msgstr ""
-"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: ede-polkit-agent\n"
 "Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: session/ede-polkit-agent/ede-polkit-agent.cpp:145
+msgid "Wrong password"
+msgstr "Contraseña incorrecta"
+
+#: session/ede-polkit-agent/ede-polkit-agent.cpp:180
 msgid "Authentication"
 msgstr "Autenticación"
 
+#: session/ede-polkit-agent/ede-polkit-agent.cpp:183
 msgid "User:"
 msgstr "Usuario:"
 
+#: session/ede-polkit-agent/ede-polkit-agent.cpp:184
 msgid "Password:"
 msgstr "Contraseña:"
 
+#: session/ede-polkit-agent/ede-polkit-agent.cpp:188
 msgid "Cancel"
 msgstr "Cancelar"
 
+#: session/ede-polkit-agent/ede-polkit-agent.cpp:190
 msgid "Accept"
 msgstr "Aceptar"
 
-msgid "Wrong password"
-msgstr "Contraseña incorrecta"
+#: session/ede-polkit-agent/ede-polkit-agent.cpp:296
+#, c-format
+msgid "ede-polkit-agent: %s\n"
+msgstr "ede-polkit-agent: %s\n"
+
+#: session/ede-polkit-agent/ede-polkit-agent.cpp:296
+msgid "no session"
+msgstr "sin sesión"

@@ -1,0 +1,25 @@
+# Spanish translation of ede-applet-cpu-monitor.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-applet-cpu-monitor\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: panel-and-desktop/applets/ede-applet-cpu-monitor/CpuMonitor.cpp:295
+#, c-format
+msgid ""
+"CPU Load\n"
+"User: %d%%\n"
+"Nice: %d%%\n"
+"Sys:   %d%%\n"
+"Idle: %d%%"
+msgstr ""
+"Carga de CPU\n"
+"Usuario: %d%%\n"
+"Nice: %d%%\n"
+"Sistema: %d%%\n"
+"Inactiva: %d%%"

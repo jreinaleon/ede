@@ -52,3 +52,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Code comments and commit messages in English.
 - Wayland only: no X11. Platform: Debian sid.
 - If anything in this file (state, pending) changes, update it in the same commit.
+
+## Translations of the applets (2026-12-21)
+
+`ede_panel_applet()` gives each applet its own gettext domain, `ede-applet-<name>` (the project name), built from `<applet>/locale/*.po`; `AppletManager` binds it from the file name (`start_menu.so` -> `ede-applet-start-menu`) to the panel's locale directory before loading the module.

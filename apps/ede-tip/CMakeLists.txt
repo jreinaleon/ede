@@ -10,6 +10,7 @@ endif()
 set(_src Fortune.cpp ede-tip.cpp)
 ede_program(ede-tip SOURCES ${_src})
 ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-tip DIR locale)
 ede_manual(doc/ede-tip.txt IMAGES doc/ede-tip.jpg)
 
 # The tip compiler is installed too, as in Jam (ProgramBare without "noinstall")

@@ -9,3 +9,8 @@ ede_game_executable(
 )
 
 install(FILES eck.desktop DESTINATION share/applications)
+
+target_compile_definitions(eck PRIVATE
+    ECK_LOCALEDIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
+
+ede_game_translations(DOMAIN eck DIR locale)

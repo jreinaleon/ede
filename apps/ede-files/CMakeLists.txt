@@ -26,6 +26,7 @@ set(FILES_SOURCES
 
 ede_program(ede-files SOURCES ${FILES_SOURCES})
 ede_translation_strings(${FILES_SOURCES})
+ede_translations(DOMAIN ede-files DIR locale)
 
 # The start menu entry (Accessories) and the handler of folders (inode/directory)
 install(FILES ede-files.desktop DESTINATION ${EDE_APPLICATIONS_DIR})

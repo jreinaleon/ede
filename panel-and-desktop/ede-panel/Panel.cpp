@@ -24,6 +24,7 @@
 # include <config.h>
 #endif
 
+#include <edelib/Nls.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -197,7 +198,7 @@ void Panel::read_config(void) {
 	/* the defaults are in the package database (ede-core/data/defaults.sql) */
 	edelib::Db db;
 	if(!db.open_default())
-		E_WARNING(E_STRLOC ": Unable to read the configuration: %s\n", db.error().c_str());
+		E_WARNING(_("%s: Unable to read the configuration: %s\n"), E_STRLOC, db.error().c_str());
 
 	long tmp = db.get_long("panel.position", PANEL_POSITION_BOTTOM);
 	vpos = (tmp == PANEL_POSITION_TOP) ? PANEL_POSITION_TOP : PANEL_POSITION_BOTTOM;
@@ -227,7 +228,7 @@ void Panel::read_config(void) {
 void Panel::save_config(void) {
 	edelib::Db db;
 	if(!db.open_default(true) || !db.set("panel.position", std::to_string(vpos)))
-		E_WARNING(E_STRLOC ": Unable to save the panel position: %s\n", db.error().c_str());
+		E_WARNING(_("%s: Unable to save the panel position: %s\n"), E_STRLOC, db.error().c_str());
 }
 
 void Panel::do_layout(void) {

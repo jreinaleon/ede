@@ -1,64 +1,77 @@
+#
 msgid ""
 msgstr ""
-"Content-Type: text/plain; charset=UTF-8\n"
+"Project-Id-Version: ede-greeter\n"
 "Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "User:"
-msgstr "Usuario:"
-
-msgid "Password:"
-msgstr "Contraseña:"
-
-msgid "Session:"
-msgstr "Sesión:"
-
-msgid "Keyboard:"
-msgstr "Teclado:"
-
-msgid "Log in"
-msgstr "Entrar"
-
-msgid "Other..."
-msgstr "Otro..."
-
-msgid "Suspend"
-msgstr "Suspender"
-
-msgid "Restart"
-msgstr "Reiniciar"
-
-msgid "Shut down"
-msgstr "Apagar"
-
-msgid "Wrong user name or password"
-msgstr "Usuario o contraseña incorrectos"
-
-msgid "Type a user name"
-msgstr "Escribe un nombre de usuario"
-
+#: session/ede-greeter/ede-greeter.cpp:118
 msgid "There is no session to start"
 msgstr "No hay ninguna sesión que iniciar"
 
+#: session/ede-greeter/ede-greeter.cpp:152
 msgid "The session will start when the login screen closes"
 msgstr "La sesión empezará al cerrarse la pantalla de acceso"
 
+#: session/ede-greeter/ede-greeter.cpp:158
+msgid "Wrong user name or password"
+msgstr "Usuario o contraseña incorrectos"
+
+#: session/ede-greeter/ede-greeter.cpp:178
+msgid "Type a user name"
+msgstr "Escribe un nombre de usuario"
+
+#: session/ede-greeter/ede-greeter.cpp:274
+msgid "The keyboard layout could not be changed"
+msgstr "No se ha podido cambiar la distribución del teclado"
+
+#: session/ede-greeter/ede-greeter.cpp:281
 msgid "The system did not allow it"
 msgstr "El sistema no lo ha permitido"
 
-msgid "Cannot reach greetd"
-msgstr "No se puede contactar con greetd"
-
-msgid "Password"
-msgstr "Contraseña"
-
-msgid "Session"
-msgstr "Sesión"
-
-msgid "Keyboard"
-msgstr "Teclado"
-
+#: session/ede-greeter/ede-greeter.cpp:290
 msgid "%A, %e %B"
 msgstr "%A, %e de %B"
 
-msgid "The keyboard layout could not be changed"
-msgstr "No se ha podido cambiar la distribución del teclado"
+#: session/ede-greeter/ede-greeter.cpp:618
+msgid "Other..."
+msgstr "Otro..."
+
+#: session/ede-greeter/ede-greeter.cpp:629
+msgid "Password"
+msgstr "Contraseña"
+
+#: session/ede-greeter/ede-greeter.cpp:636
+msgid "Log in"
+msgstr "Entrar"
+
+#: session/ede-greeter/ede-greeter.cpp:656
+msgid "Session"
+msgstr "Sesión"
+
+#: session/ede-greeter/ede-greeter.cpp:665
+msgid "Keyboard"
+msgstr "Teclado"
+
+#: session/ede-greeter/ede-greeter.cpp:672
+msgid "Suspend"
+msgstr "Suspender"
+
+#: session/ede-greeter/ede-greeter.cpp:674
+msgid "Restart"
+msgstr "Reiniciar"
+
+#: session/ede-greeter/ede-greeter.cpp:676
+msgid "Shut down"
+msgstr "Apagar"
+
+#: session/ede-greeter/ede-greeter.cpp:734
+msgid "Cannot reach greetd"
+msgstr "No se puede contactar con greetd"
+
+#: session/ede-greeter/Greetd.cpp:51
+msgid "greetd does not answer"
+msgstr "greetd no responde"

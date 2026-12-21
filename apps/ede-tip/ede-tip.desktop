@@ -6,4 +6,6 @@ Exec=ede-tip
 Icon=dialog-information
 Categories=Utility;
 Name=EDE Tips
+Name[es]=Consejos de EDE
 Comment=Useful EDE Tips
+Comment[es]=Consejos útiles sobre EDE

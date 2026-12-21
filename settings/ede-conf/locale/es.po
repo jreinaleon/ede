@@ -1,0 +1,23 @@
+# Spanish translation of ede-conf.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-conf\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: settings/ede-conf/ede-conf.cpp:93
+#, c-format
+msgid "Unable to execute command for '%s'. Command value is not set"
+msgstr "No se puede ejecutar la orden de «%s». No tiene ninguna orden definida"
+
+#: settings/ede-conf/ede-conf.cpp:218
+msgid "EDE Configuration Place"
+msgstr "Centro de configuración de EDE"
+
+#: settings/ede-conf/ede-conf.cpp:257
+msgid "&Close"
+msgstr "&Cerrar"

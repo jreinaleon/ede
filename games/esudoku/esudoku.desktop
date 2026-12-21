@@ -6,3 +6,4 @@ Icon=esudoku
 Categories=Game;LogicGame;
 Name=Sudoku
 Comment=Fill the grid so that no digit repeats
+Comment[es]=Rellenar la cuadrícula sin repetir cifras

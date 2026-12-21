@@ -6,4 +6,6 @@ Exec=ede-desktop-conf
 Icon=preferences-desktop-wallpaper
 Categories=X-EDE;Settings;
 Name=Background and Icons
+Name[es]=Fondo e iconos
 Comment=Configure the desktop background and icons
+Comment[es]=Configurar el fondo y los iconos del escritorio

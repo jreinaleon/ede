@@ -293,7 +293,7 @@ int main(int argc, char **argv) {
 	PolkitSubject *subject = polkit_unix_session_new_for_process_sync(getpid(), nullptr, &error);
 	if (!subject || !polkit_agent_listener_register(listener, POLKIT_AGENT_REGISTER_FLAGS_NONE, subject,
 	                                                "/org/ede/PolkitAgent", nullptr, &error)) {
-		g_printerr("ede-polkit-agent: %s\n", error ? error->message : "no session");
+		g_printerr(_("ede-polkit-agent: %s\n"), error ? error->message : _("no session"));
 		return 1;
 	}
 

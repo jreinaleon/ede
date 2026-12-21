@@ -1,0 +1,51 @@
+# Spanish translation of ede-notify-daemon.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-notify-daemon\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: session/ede-notify-daemon/NotifyWindow.cpp:72
+msgid "Close this notification"
+msgstr "Cerrar esta notificación"
+
+#: session/ede-notify-daemon/ede-notify-daemon.cpp:101
+#, c-format
+msgid "%s: Unable to send NotificationClosed: %s\n"
+msgstr "%s: no se puede enviar NotificationClosed: %s\n"
+
+#: session/ede-notify-daemon/ede-notify-daemon.cpp:294
+msgid "Usage: ede-notify-daemon [OPTIONS]"
+msgstr "Uso: ede-notify-daemon [OPCIONES]"
+
+#: session/ede-notify-daemon/ede-notify-daemon.cpp:295
+msgid "Background service responsible for displaying various notifications"
+msgstr "Servicio en segundo plano que muestra las notificaciones"
+
+#: session/ede-notify-daemon/ede-notify-daemon.cpp:296
+msgid "Options:"
+msgstr "Opciones:"
+
+#: session/ede-notify-daemon/ede-notify-daemon.cpp:297
+msgid "  -h, --help       this help"
+msgstr "  -h, --help       esta ayuda"
+
+#: session/ede-notify-daemon/ede-notify-daemon.cpp:298
+msgid "  -n, --no-daemon  do not run in background"
+msgstr "  -n, --no-daemon  no ejecutar en segundo plano"
+
+#: session/ede-notify-daemon/ede-notify-daemon.cpp:337
+#: session/ede-notify-daemon/ede-notify-daemon.cpp:359
+#, c-format
+msgid "%s: Seems notification daemon is already running. Quitting...\n"
+msgstr "%s: parece que el servicio de notificaciones ya está en marcha. Se sale...\n"
+
+#: session/ede-notify-daemon/ede-notify-daemon.cpp:341
+#: session/ede-notify-daemon/ede-notify-daemon.cpp:352
+#, c-format
+msgid "%s: Unable to connect to session bus. Is your dbus daemon running?\n"
+msgstr "%s: no se puede conectar al bus de sesión. ¿Está en marcha dbus?\n"

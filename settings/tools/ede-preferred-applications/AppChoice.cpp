@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <edelib/Nls.h>
 #include <string.h>
 #include <FL/Fl_File_Chooser.H>
 #include <edelib/Debug.h>
@@ -146,7 +147,7 @@ int AppChoice::find_item_index(const char *p) {
 	for(int i = 0; i < size(); i++) {
 		m = menu() + i;
 		if(m->flags & FL_SUBMENU) {
-			E_WARNING(E_STRLOC ": Submenus are not supported\n");
+			E_WARNING(_("%s: Submenus are not supported\n"), E_STRLOC);
 			continue;
 		}
 

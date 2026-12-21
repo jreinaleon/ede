@@ -17,6 +17,7 @@
  * along with this library. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <edelib/Nls.h>
 #include <stdlib.h>
 #include <edelib/IconTheme.h>
 #include <edelib/Config.h>
@@ -244,7 +245,7 @@ void IconTheme::load_theme(const char* name) {
 	unsigned int dirs_len;
 
 	if(!c.get_allocated("Icon Theme", "Directories", &dirs, dirs_len)) {
-		E_WARNING(E_STRLOC ": bad: %s\n", c.strerror());
+		E_WARNING(_("%s: bad: %s\n"), E_STRLOC, c.strerror());
 		return;
 	}
 
@@ -394,7 +395,7 @@ void IconTheme::clear(void) {
 }
 
 std::string IconTheme::find_icon(const char* icon, IconSizes sz, IconContext ctx) {
-	E_ASSERT(priv != NULL && "Did you call load() before this function?");
+	E_ASSERT(priv != NULL && _("Did you call load() before this function?"));
 	E_RETURN_VAL_IF_FAIL(priv->dirlist.size() > 0, "");
 
 	bool has_extension = false;

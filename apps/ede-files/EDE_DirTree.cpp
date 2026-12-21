@@ -83,63 +83,63 @@ static struct {
 	{"usbfs",	"", ""},
 
 // Common filesystems
-	{"ext2",	"Linux legacy (%s)",		"drive-harddisk"},
-	{"ext2fs",	"Linux legacy (%s)",		"drive-harddisk"},
-	{"ext3",	"Linux disk (%s)",		"drive-harddisk"},
-	{"ext4",	"Linux disk (%s)",		"drive-harddisk"},
-	{"reiserfs",	"Linux alternative (%s)",	"drive-harddisk"},
-	{"ffs",		"BSD disk (%s)",		"drive-harddisk"},
-	{"ufs",		"Unix disk (%s)",		"drive-harddisk"},
-	{"dos",		"Windows disk (%s)",		"drive-harddisk"}, // I would prefer a Windows icon
-	{"fat",		"Windows disk (%s)",		"drive-harddisk"},
-	{"msdos",	"Windows disk (%s)",		"drive-harddisk"},
-	{"ntfs",	"Windows disk (%s)",		"drive-harddisk"},
-	{"pcfs",	"Windows disk (%s)",		"drive-harddisk"},
-	{"umsdos",	"Windows disk (%s)",		"drive-harddisk"},
-	{"vfat",	"Windows disk (%s)",		"drive-harddisk"},
-	{"cd9660",	"CD-ROM (%s)",			"media-cdrom"},
-	{"cdfs",	"CD-ROM (%s)",			"media-cdrom"},
-	{"cdrfs",	"CD-ROM (%s)",			"media-cdrom"},
-	{"hsfs",	"CD-ROM (%s)",			"media-cdrom"},
-	{"iso9660",	"CD-ROM (%s)",			"media-cdrom"},
-	{"isofs",	"CD-ROM (%s)",			"media-cdrom"},
-	{"udf",		"DVD-ROM (%s)",			"media-dvd"},
-	{"cifs",	"Shared directory (%s)",	"folder-remote"},
-	{"nfs",		"Shared directory (%s)",	"folder-remote"},
-	{"nfs4",	"Shared directory (%s)",	"folder-remote"},
-	{"smbfs",	"Shared directory (%s)",	"folder-remote"},
-	{"cramfs",	"Virtual (RAM) disk (%s)",	"memory"}, // no icon for ramdisk in fd.o specification or edeneu
-	{"mfs",		"Virtual (RAM) disk (%s)",	"memory"},
-	{"ramfs",	"Virtual (RAM) disk (%s)",	"memory"},
-	{"romfs",	"Virtual (RAM) disk (%s)",	"memory"},
-	{"union",	"Virtual (RAM) disk (%s)",	"memory"}, // not accurate, but good enough
-	{"unionfs",	"Virtual (RAM) disk (%s)",	"memory"}, // not accurate, but good enough
-	{"jfs",		"IBM AIX disk (%s)",		"drive-harddisk"},
-	{"xfs",		"SGI IRIX disk (%s)",		"drive-harddisk"},
+	{"ext2",	N_("Linux legacy (%s)"),		"drive-harddisk"},
+	{"ext2fs",	N_("Linux legacy (%s)"),		"drive-harddisk"},
+	{"ext3",	N_("Linux disk (%s)"),		"drive-harddisk"},
+	{"ext4",	N_("Linux disk (%s)"),		"drive-harddisk"},
+	{"reiserfs",	N_("Linux alternative (%s)"),	"drive-harddisk"},
+	{"ffs",		N_("BSD disk (%s)"),		"drive-harddisk"},
+	{"ufs",		N_("Unix disk (%s)"),		"drive-harddisk"},
+	{"dos",		N_("Windows disk (%s)"),		"drive-harddisk"}, // I would prefer a Windows icon
+	{"fat",		N_("Windows disk (%s)"),		"drive-harddisk"},
+	{"msdos",	N_("Windows disk (%s)"),		"drive-harddisk"},
+	{"ntfs",	N_("Windows disk (%s)"),		"drive-harddisk"},
+	{"pcfs",	N_("Windows disk (%s)"),		"drive-harddisk"},
+	{"umsdos",	N_("Windows disk (%s)"),		"drive-harddisk"},
+	{"vfat",	N_("Windows disk (%s)"),		"drive-harddisk"},
+	{"cd9660",	N_("CD-ROM (%s)"),			"media-cdrom"},
+	{"cdfs",	N_("CD-ROM (%s)"),			"media-cdrom"},
+	{"cdrfs",	N_("CD-ROM (%s)"),			"media-cdrom"},
+	{"hsfs",	N_("CD-ROM (%s)"),			"media-cdrom"},
+	{"iso9660",	N_("CD-ROM (%s)"),			"media-cdrom"},
+	{"isofs",	N_("CD-ROM (%s)"),			"media-cdrom"},
+	{"udf",		N_("DVD-ROM (%s)"),			"media-dvd"},
+	{"cifs",	N_("Shared directory (%s)"),	"folder-remote"},
+	{"nfs",		N_("Shared directory (%s)"),	"folder-remote"},
+	{"nfs4",	N_("Shared directory (%s)"),	"folder-remote"},
+	{"smbfs",	N_("Shared directory (%s)"),	"folder-remote"},
+	{"cramfs",	N_("Virtual (RAM) disk (%s)"),	"memory"}, // no icon for ramdisk in fd.o specification or edeneu
+	{"mfs",		N_("Virtual (RAM) disk (%s)"),	"memory"},
+	{"ramfs",	N_("Virtual (RAM) disk (%s)"),	"memory"},
+	{"romfs",	N_("Virtual (RAM) disk (%s)"),	"memory"},
+	{"union",	N_("Virtual (RAM) disk (%s)"),	"memory"}, // not accurate, but good enough
+	{"unionfs",	N_("Virtual (RAM) disk (%s)"),	"memory"}, // not accurate, but good enough
+	{"jfs",		N_("IBM AIX disk (%s)"),		"drive-harddisk"},
+	{"xfs",		N_("SGI IRIX disk (%s)"),		"drive-harddisk"},
 
 
 // Other filesystems
-	{"coherent",	"Unix disk (%s)",		"drive-harddisk"},
-	{"sysv",	"Unix disk (%s)",		"drive-harddisk"},
-	{"xenix",	"Unix disk (%s)",		"drive-harddisk"},
-	{"adfs",	"RiscOS disk (%s)",		"drive-harddisk"},
-	{"filecore",	"RiscOS disk (%s)",		"drive-harddisk"},
-	{"ados",	"Amiga disk (%s)",		"drive-harddisk"},
-	{"affs",	"Amiga disk (%s)",		"drive-harddisk"},
-	{"afs",		"AFS shared directory (%s)",	"folder-remote"},
-	{"befs",	"BeOS disk (%s)",		"drive-harddisk"},
-	{"bfs",		"UnixWare disk (%s)",		"drive-harddisk"},
-	{"efs",		"SGI IRIX disk (%s)",		"drive-harddisk"},
-	{"ext",		"Old Linux disk (%s)",		"drive-harddisk"},
-	{"hfs",		"Macintosh disk (%s)",		"drive-harddisk"}, // Also used for HP-UX filesystem!!
-	{"hpfs",	"OS/2 disk (%s)",		"drive-harddisk"},
+	{"coherent",	N_("Unix disk (%s)"),		"drive-harddisk"},
+	{"sysv",	N_("Unix disk (%s)"),		"drive-harddisk"},
+	{"xenix",	N_("Unix disk (%s)"),		"drive-harddisk"},
+	{"adfs",	N_("RiscOS disk (%s)"),		"drive-harddisk"},
+	{"filecore",	N_("RiscOS disk (%s)"),		"drive-harddisk"},
+	{"ados",	N_("Amiga disk (%s)"),		"drive-harddisk"},
+	{"affs",	N_("Amiga disk (%s)"),		"drive-harddisk"},
+	{"afs",		N_("AFS shared directory (%s)"),	"folder-remote"},
+	{"befs",	N_("BeOS disk (%s)"),		"drive-harddisk"},
+	{"bfs",		N_("UnixWare disk (%s)"),		"drive-harddisk"},
+	{"efs",		N_("SGI IRIX disk (%s)"),		"drive-harddisk"},
+	{"ext",		N_("Old Linux disk (%s)"),		"drive-harddisk"},
+	{"hfs",		N_("Macintosh disk (%s)"),		"drive-harddisk"}, // Also used for HP-UX filesystem!!
+	{"hpfs",	N_("OS/2 disk (%s)"),		"drive-harddisk"},
 //	{"lfs",		"BSD LFS disk (%s)",		"drive-harddisk"}, // This is said to not work
-	{"minix",	"Minix disk (%s)",		"drive-harddisk"},
-	{"ncpfs",	"NetWare shared directory (%s)",	"folder-remote"},
-	{"nwfs",	"NetWare shared directory (%s)",	"folder-remote"},
-	{"qns",		"QNX disk (%s)",		"drive-harddisk"},
-	{"supermount",	"Removable disk (%s)", 		"media-cdrom"}, // ???
-	{"xiafs",	"Old Linux disk (%s)",		"drive-harddisk"},
+	{"minix",	N_("Minix disk (%s)"),		"drive-harddisk"},
+	{"ncpfs",	N_("NetWare shared directory (%s)"),	"folder-remote"},
+	{"nwfs",	N_("NetWare shared directory (%s)"),	"folder-remote"},
+	{"qns",		N_("QNX disk (%s)"),		"drive-harddisk"},
+	{"supermount",	N_("Removable disk (%s)"), 		"media-cdrom"}, // ???
+	{"xiafs",	N_("Old Linux disk (%s)"),		"drive-harddisk"},
 
 // Virtual filesystems (various views of existing files)
 // How often are these used?
@@ -232,7 +232,7 @@ void DirTree::init()
 			if (strcmp(fs, filesystems[i].id) == 0) {
 				if (filesystems[i].uiname[0] == '\0') break; // skipping this fs
 
-				snprintf(buffer, PATH_MAX, filesystems[i].uiname, shortdev);
+				snprintf(buffer, PATH_MAX, _(filesystems[i].uiname), shortdev);
 				add(strdup(buffer));
 				set_icon(num_files+1, Fl_Shared_Image::get( edelib::IconLoader::get_path(filesystems[i].icon,edelib::ICON_SIZE_TINY).c_str()));
 				data(num_files+1, strdup(mountpoint));
@@ -315,7 +315,7 @@ bool DirTree::subdir_scan(int line) {
 bool DirTree::set_current(const char* path) {
 	int k=find_best_match(path,1);
 	if (k==-1) { 
-		fprintf(stderr, "This shouldn't happen! %s\n", path); 
+		fprintf(stderr, _("This shouldn't happen! %s\n"), path); 
 		return false; 
 	}
 	expand(k);

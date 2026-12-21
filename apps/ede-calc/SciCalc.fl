@@ -12,6 +12,8 @@ decl {\#include <string.h>} {global
 
 decl {\#include "math.h"} {} 
 
+decl {\#include "Tr.h"} {} 
+
 Function {gammaln(double xx)} {open private return_type double
 } {
   code {int j;
@@ -479,6 +481,7 @@ else
       }
       Fl_Button but_quit {
         label Exit
+        code0 {o->label(_("Exit"));}
         callback {win->hide();
 delete win;}
         private xywh {145 44 29 21} labelfont 1 labelcolor 33
@@ -734,7 +737,7 @@ box_bracket->redraw();} {}
 	if ((floor(alpha) == alpha)&&(alpha <= 0.0))
 	{
 		init_value(0);
-		leddisplay->label("Error: -ve integer ");
+		leddisplay->label(_("Error: -ve integer "));
 		leddisplay->redraw();
 	}
 	else
@@ -845,7 +848,7 @@ char digstr[2];
 		strcat(str, digstr);
 		if (strlen(str) > 18) 
 		{
-			sprintf(str, "can't display");
+			snprintf(str, 18, "%s", _("can't display"));
 			return;
 		}
 	} while ((place >= 0) || ((place >= -9) && (num != 0.0)));

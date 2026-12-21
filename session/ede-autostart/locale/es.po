@@ -1,0 +1,82 @@
+# Spanish translation of ede-autostart.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-autostart\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: session/ede-autostart/ede-autostart.cpp:186
+msgid "Autostart warning"
+msgstr "Aviso de inicio automático"
+
+#: session/ede-autostart/ede-autostart.cpp:192
+msgid "The following applications are registered for starting. Please choose what to do next"
+msgstr "Las siguientes aplicaciones están registradas para arrancar. Elija qué hacer a continuación"
+
+#: session/ede-autostart/ede-autostart.cpp:209
+msgid "Run &selected"
+msgstr "Ejecutar &seleccionadas"
+
+#: session/ede-autostart/ede-autostart.cpp:212
+msgid "&Run all"
+msgstr "Ejecutar &todas"
+
+#: session/ede-autostart/ede-autostart.cpp:215
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+#: session/ede-autostart/ede-autostart.cpp:302
+#, c-format
+msgid "%s: Can't load '%s'. Skipping...\n"
+msgstr "%s: no se puede cargar «%s». Se omite...\n"
+
+#: session/ede-autostart/ede-autostart.cpp:357
+#, c-format
+msgid ""
+"Mounted media at '%s' would like to start some files. Content of these files is not checked and "
+"could be malicious. Would you like to start them?"
+msgstr ""
+"El medio montado en «%s» quiere ejecutar algunos ficheros. El contenido de esos ficheros no se "
+"comprueba y podría ser malicioso. ¿Quiere ejecutarlos?"
+
+#: session/ede-autostart/ede-autostart.cpp:366
+#, c-format
+msgid "Unable to change folder: %s"
+msgstr "No se puede cambiar a la carpeta: %s"
+
+#: session/ede-autostart/ede-autostart.cpp:376
+msgid "Usage: ede-autostart [OPTIONS]"
+msgstr "Uso: ede-autostart [OPCIONES]"
+
+#: session/ede-autostart/ede-autostart.cpp:377
+msgid "EDE autostart utility"
+msgstr "Utilidad de inicio automático de EDE"
+
+#: session/ede-autostart/ede-autostart.cpp:378
+msgid "Options:"
+msgstr "Opciones:"
+
+#: session/ede-autostart/ede-autostart.cpp:379
+msgid "  -h, --help         this help"
+msgstr "  -h, --help         esta ayuda"
+
+#: session/ede-autostart/ede-autostart.cpp:380
+msgid "  -s, --safe         show dialog of commands to be executed"
+msgstr "  -s, --safe         mostrar un diálogo con las órdenes que se van a ejecutar"
+
+#: session/ede-autostart/ede-autostart.cpp:381
+msgid "  -m, --media [DEST] execute autostart scripts from mounted [DEST]"
+msgstr "  -m, --media [DEST] ejecutar los scripts de inicio del medio montado en [DEST]"
+
+#: session/ede-autostart/ede-autostart.cpp:416
+msgid "Missing media parameter"
+msgstr "Falta el parámetro de --media"
+
+#: session/ede-autostart/ede-autostart.cpp:422
+#, c-format
+msgid "Unknown '%s' parameter. Run 'ede-autostart -h' for options\n"
+msgstr "Parámetro «%s» desconocido. Ejecute «ede-autostart -h» para ver las opciones\n"

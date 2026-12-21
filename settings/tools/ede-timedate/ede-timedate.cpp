@@ -13,6 +13,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Nls.h>
 #include <algorithm>
 #include <string>
 #include <vector>
@@ -55,8 +56,8 @@ EDE_Calendar *calendar=(EDE_Calendar *)0;
 Fl_Time_Input *timeBox=(Fl_Time_Input*)0;
 Fl_Choice *timeFormat=(Fl_Choice *)0;
 Fl_Menu_Item menu_timeFormat[] = {
- {_("12 hour")},
- {_("24 hour")},
+ {N_("12 hour")},
+ {N_("24 hour")},
  {0}
 };
 
@@ -512,6 +513,7 @@ int main(int argc, char **argv) {
         } // TimeBox* timeBox
         { timeFormat = new Fl_Choice(305, 240, 100, 25, _("Time format:"));
           timeFormat->down_box(FL_BORDER_BOX);
+          ede_translate_menu(menu_timeFormat);
           timeFormat->menu(menu_timeFormat);
           timeFormat->callback(cb_timeFormatChanged);
           timeFormat->value(get_format());

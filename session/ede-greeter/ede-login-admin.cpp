@@ -3,6 +3,8 @@
 // ede-login-admin apply: the only part of the login that runs as root (ede-login-conf calls
 // it through pkexec). It reads key=value lines from stdin, checks every one and writes
 // greeter.db and /etc/greetd/config.toml; then it enables or disables greetd.
+#include <edelib/Ede.h> /* config.h: PREFIX */
+#include <edelib/Nls.h>
 #include "LoginConfig.h"
 
 #include <algorithm>
@@ -28,7 +30,7 @@ namespace fs = std::filesystem;
 #define GREETD_CONFIG "/etc/greetd/config.toml"
 
 static int die(const std::string &why) {
-	std::fprintf(stderr, "ede-login-admin: %s\n", why.c_str());
+	std::fprintf(stderr, _("ede-login-admin: %s\n"), why.c_str());
 	return 1;
 }
 
@@ -99,10 +101,12 @@ int main(int argc, char **argv) {
 		std::puts("ede-login-admin " EDE_PROGRAM_VERSION);
 		return 0;
 	}
+	/* the messages reach ede-login-conf, so they use its translations */
+	edelib::nls_support_init("ede-login-conf", PREFIX "/share/locale");
 	if (argc != 2 || std::string(argv[1]) != "apply")
-		return die("usage: ede-login-admin apply < settings");
+		return die(_("usage: ede-login-admin apply < settings"));
 	if (geteuid() != 0)
-		return die("it must run as root");
+		return die(_("it must run as root"));
 	umask(022);
 
 	const std::string input{std::istreambuf_iterator<char>(std::cin), {}};
@@ -124,7 +128,7 @@ int main(int argc, char **argv) {
 		const std::string color = value_or(in, key, dflt);
 		if (color.size() != 7 || color[0] != '#' ||
 		    !std::all_of(color.begin() + 1, color.end(), [](unsigned char c) { return std::isxdigit(c); }))
-			return die("bad colour: " + std::string(key));
+			return die(_("bad colour: ") + std::string(key));
 		out[key] = color;
 	}
 	out["darken"] = std::to_string(int_value(in, "darken", 28, 0, 90));
@@ -142,20 +146,20 @@ int main(int argc, char **argv) {
 	std::string layouts;
 	for (const std::string &l : split_list(value_or(in, "keyboard_layouts", ""))) {
 		if (l.size() > 16 || !std::all_of(l.begin(), l.end(), [](unsigned char c) { return std::isalnum(c) || c == '_'; }))
-			return die("bad keyboard layout: " + l);
+			return die(_("bad keyboard layout: ") + l);
 		layouts += (layouts.empty() ? "" : ",") + l;
 	}
 	out["keyboard_layouts"] = layouts;
 
 	const Session *dflt = session(value_or(in, "default_session", "ede"));
 	if (!dflt)
-		return die("unknown default session");
+		return die(_("unknown default session"));
 	out["default_session"] = dflt->id;
 
 	const bool autologin = flag(in, "autologin", false);
 	const std::string auto_user = value_or(in, "autologin_user", "");
 	if (autologin && !known_user(auto_user))
-		return die("unknown autologin user");
+		return die(_("unknown autologin user"));
 	out["autologin"] = autologin ? "1" : "0";
 	out["autologin_user"] = autologin ? auto_user : "";
 
@@ -166,7 +170,7 @@ int main(int argc, char **argv) {
 		std::string ext = fs::path(image).extension().string();
 		std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return std::tolower(c); });
 		if (ext != ".png" && ext != ".jpg" && ext != ".jpeg" && ext != ".svg")
-			return die("the picture must be PNG, JPEG or SVG");
+			return die(_("the picture must be PNG, JPEG or SVG"));
 		// A picture the greeter can read stays where it is (a system wallpaper); any other
 		// one is copied to the wallpapers of the installed greeter.
 		if (readable_by_all(image)) {
@@ -174,7 +178,7 @@ int main(int argc, char **argv) {
 		} else {
 			std::string data;
 			if (!read_as_caller(image, data) || !is_picture(data))
-				return die("cannot use the picture " + image);
+				return die(_("cannot use the picture ") + image);
 			const std::string folder = fs::path(EDE_WALLPAPERS).lexically_normal().string();
 			fs::create_directories(folder, ec);
 			const fs::path name = fs::path(image);
@@ -191,13 +195,13 @@ int main(int argc, char **argv) {
 					break;
 			}
 			if (!save_file(target, data, 0644))
-				return die("cannot write " + target);
+				return die(_("cannot write ") + target);
 			out["background_image"] = target;
 		}
 	}
 
 	if (!write_config(installed_config_path(), out))
-		return die("cannot write " + installed_config_path());
+		return die(_("cannot write ") + installed_config_path());
 
 	// the configuration of greetd that was there before the first change is kept
 	fs::copy_file(GREETD_CONFIG, GREETD_CONFIG ".orig", fs::copy_options::skip_existing, ec);
@@ -211,6 +215,6 @@ int main(int argc, char **argv) {
 
 	// takes effect at the next boot: restarting greetd now would end the running session
 	if (!systemctl(flag(in, "enabled", true) ? "enable" : "disable"))
-		return die("systemctl failed");
+		return die(_("systemctl failed"));
 	return 0;
 }

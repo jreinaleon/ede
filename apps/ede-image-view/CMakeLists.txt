@@ -10,5 +10,6 @@ endif()
 set(_src ede-image-view.cpp)
 ede_program(ede-image-view SOURCES ${_src})
 ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-image-view DIR locale)
 
 install(FILES ede-image-view.desktop DESTINATION ${EDE_APPLICATIONS_DIR})

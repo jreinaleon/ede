@@ -13,3 +13,8 @@ ede_game_test(
     SOURCES tests/chess_test.cpp chess.cpp engine.cpp book.cpp
     INCLUDE ${CMAKE_CURRENT_SOURCE_DIR}
 )
+
+target_compile_definitions(echess PRIVATE
+    ECHESS_LOCALEDIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
+
+ede_game_translations(DOMAIN echess DIR locale)

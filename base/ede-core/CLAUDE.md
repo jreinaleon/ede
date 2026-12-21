@@ -53,6 +53,6 @@ The suite in Release **and** with ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 
 - Code comments and commit messages in English. Wayland only. Platform: Debian sid.
 - If anything in this file (state, pending) changes, update it in the same commit.
 
-- **Translations (2026-12-21):** `edelib/Ede.h` includes `config.h` itself (under `HAVE_CONFIG_H`), so `EDE_APPLICATION` always finds `PREFIX/share/locale`; a program that did not include it (`ede-files`) stayed in English. Only `ede-core` and `ede-launch` have a `.po` catalogue: the other programs are in English for lack of one.
+- **Translations (2026-12-21):** `edelib/Ede.h` includes `config.h` itself (under `HAVE_CONFIG_H`), so `EDE_APPLICATION` always finds `PREFIX/share/locale`; a program that did not include it (`ede-files`) stayed in English. Every component has an `es.po` (2026-12-21). A module loaded by another program is built with `EDE_TEXT_DOMAIN`, which makes `_()` use that domain. `ede_translate_menu()` translates a static menu marked with `N_()`. `msgfmt` runs with `--check-format --check-domain`: the header fields that `--check` also asks for include a hand-written date.
 
 - **File chooser (2026-12-21):** `EDE_APPLICATION` sets `Fl::OPTION_FNFC_USES_GTK` to false: `Fl_Native_File_Chooser` shows FLTK's dialog, not GTK's.

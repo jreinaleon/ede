@@ -41,19 +41,19 @@ std::unique_ptr<Fl_Window> make_about_window()
 
     auto title = std::make_unique<Fl_Box>(20, 0, 325, 95, "eQubix");
     title->labelsize(19);
-    auto subtitle = std::make_unique<Fl_Box>(30, 105, 305, 40, "A game of 4-in-a-row in 3D");
+    auto subtitle = std::make_unique<Fl_Box>(30, 105, 305, 40, tr("A game of 4-in-a-row in 3D"));
     subtitle->labelsize(14);
     auto author = std::make_unique<Fl_Box>(20, 150, 335, 35,
-                                           "Qubix written by Frank Siegert <frank@this.net>");
+                                           tr("Qubix written by Frank Siegert <frank@this.net>"));
     author->labelsize(12);
-    auto base = std::make_unique<Fl_Box>(15, 190, 340, 35, "Based on Qubix by Bill Spitzak");
+    auto base = std::make_unique<Fl_Box>(15, 190, 340, 35, tr("Based on Qubix by Bill Spitzak"));
     base->labelsize(12);
     auto origin = std::make_unique<Fl_Box>(85, 215, 195, 25, "(c) 1991 on NeXTSTEP");
     origin->labelsize(12);
     auto licence = std::make_unique<Fl_Box>(25, 260, 320, 25,
-                                            "This program is distributed under GNU GPL");
+                                            tr("This program is distributed under GNU GPL"));
     licence->labelsize(12);
-    auto port = std::make_unique<Fl_Box>(10, 75, 320, 20, "EDE port by Martin Pekar");
+    auto port = std::make_unique<Fl_Box>(10, 75, 320, 20, tr("EDE port by Martin Pekar"));
     port->labelsize(12);
 
     // The window owns its children once they are added.
@@ -68,6 +68,9 @@ std::unique_ptr<Fl_Window> make_about_window()
     return win;
 }
 
+// menu texts are translated in add_menu_item()
+#define N_(text) (text)
+
 class MainWindow final : public Fl_Double_Window {
 public:
     MainWindow()
@@ -75,11 +78,11 @@ public:
           view_(new BoardView(0, kMenuHeight, 0, 0, game_))
     {
         menu_ = new Fl_Menu_Bar(0, 0, kWindowWidth, kMenuHeight);
-        add_menu_item("System", "Quit", on_quit);
-        add_menu_item("Game", "New Game", on_new_game);
-        add_menu_item("Game", "Flip Sides", on_flip);
-        add_menu_item("Game", "Undo Last Move", on_undo);
-        add_menu_item("Info", "About", on_about);
+        add_menu_item(N_("System"), N_("Quit"), on_quit);
+        add_menu_item(N_("Game"), N_("New Game"), on_new_game);
+        add_menu_item(N_("Game"), N_("Flip Sides"), on_flip);
+        add_menu_item(N_("Game"), N_("Undo Last Move"), on_undo);
+        add_menu_item(N_("Info"), N_("About"), on_about);
 
         y_slider_ = new Fl_Slider(0, 0, kSliderThickness, 0);
         y_slider_->range(0.0, 180.0);
@@ -188,6 +191,7 @@ int main(int argc, char *argv[])
 
     std::setlocale(LC_ALL, "");
     bindtextdomain("equbix", EQUBIX_LOCALEDIR);
+    bind_textdomain_codeset("equbix", "UTF-8");
     textdomain("equbix");
 
     MainWindow window;

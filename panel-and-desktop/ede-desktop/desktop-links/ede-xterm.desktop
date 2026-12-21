@@ -7,3 +7,4 @@ Icon=utilities-terminal
 Categories=Utility;
 Name=Terminal
 Comment=X11 terminal
+Comment[es]=Terminal de X11

@@ -7,4 +7,6 @@ Icon=help-browser
 StartupNotify=false
 Categories=X-EDE;X-EDE-Toplevel;
 Name=Help
+Name[es]=Ayuda
 Comment=Help using EDE
+Comment[es]=Ayuda sobre el uso de EDE

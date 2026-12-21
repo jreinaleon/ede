@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
+#include <edelib/Nls.h>
 #include "Greetd.h"
 
 #include <FL/Fl.H>
@@ -47,7 +48,7 @@ void Greetd::fail() {
 		close(fd_);
 		fd_ = -1;
 	}
-	handler_({"error", "error", "", "greetd does not answer"});
+	handler_({"error", "error", "", _("greetd does not answer")});
 }
 
 void Greetd::send(const std::string &body) {

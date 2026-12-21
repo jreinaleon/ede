@@ -1,0 +1,198 @@
+# Spanish translation of ecasino.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ecasino\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: games/ecasino/main.cpp:115
+msgid "Click 'New Game' to start !"
+msgstr "¡Pulse «Partida nueva» para empezar!"
+
+#: games/ecasino/main.cpp:219
+msgid "ecasino"
+msgstr "ecasino"
+
+#: games/ecasino/main.cpp:226 games/ecasino/solitaire_window.cpp:370
+msgid "New game"
+msgstr "Partida nueva"
+
+#: games/ecasino/main.cpp:227
+msgid "Hint"
+msgstr "Pista"
+
+#: games/ecasino/main.cpp:228
+msgid "Help"
+msgstr "Ayuda"
+
+#: games/ecasino/main.cpp:229 games/ecasino/solitaire_window.cpp:374
+#: games/ecasino/solitaire_window.cpp:382
+msgid "Exit"
+msgstr "Salir"
+
+#: games/ecasino/main.cpp:230 games/ecasino/main.cpp:468
+msgid "Solitaire"
+msgstr "Solitario"
+
+#: games/ecasino/main.cpp:235
+msgid "Start new game"
+msgstr "Empieza una partida nueva"
+
+#: games/ecasino/main.cpp:236
+msgid "Gives hint about next move"
+msgstr "Da una pista sobre la siguiente jugada"
+
+#: games/ecasino/main.cpp:237
+msgid "ECasino help documentation"
+msgstr "Documentación de ayuda de ECasino"
+
+#: games/ecasino/main.cpp:238
+msgid "Exit ECasino"
+msgstr "Salir de ECasino"
+
+#: games/ecasino/main.cpp:239
+msgid "Play solitaire instead"
+msgstr "Jugar al solitario"
+
+#: games/ecasino/main.cpp:261
+msgid "Me:"
+msgstr "Yo:"
+
+#: games/ecasino/main.cpp:262
+msgid "You:"
+msgstr "Usted:"
+
+#: games/ecasino/main.cpp:269
+msgid "My score"
+msgstr "Mis puntos"
+
+#: games/ecasino/main.cpp:270
+msgid "Your score"
+msgstr "Sus puntos"
+
+#: games/ecasino/main.cpp:274
+msgid "Score board"
+msgstr "Marcador"
+
+#: games/ecasino/main.cpp:278
+msgid "Get"
+msgstr "Coger"
+
+#: games/ecasino/main.cpp:279
+msgid "Drop"
+msgstr "Soltar"
+
+#: games/ecasino/main.cpp:284
+msgid "Get selected cards"
+msgstr "Coger las cartas seleccionadas"
+
+#: games/ecasino/main.cpp:285
+msgid "Drop selected card"
+msgstr "Soltar la carta seleccionada"
+
+#: games/ecasino/main.cpp:332
+#, c-format
+msgid "I won ! (%d:%d)"
+msgstr "¡He ganado! (%d:%d)"
+
+#: games/ecasino/main.cpp:334
+#, c-format
+msgid "You won ! (%d:%d)"
+msgstr "¡Ha ganado! (%d:%d)"
+
+#: games/ecasino/main.cpp:336
+#, c-format
+msgid "Equality ! (%d:%d)"
+msgstr "¡Empate! (%d:%d)"
+
+#: games/ecasino/main.cpp:412
+msgid "The maximum sum is 13!"
+msgstr "¡La suma máxima es 13!"
+
+#: games/ecasino/main.cpp:415
+msgid "Please choose at least one card from you!"
+msgstr "¡Elija al menos una carta suya!"
+
+#: games/ecasino/main.cpp:418
+msgid "Please choose at least one card from the desk!"
+msgstr "¡Elija al menos una carta de la mesa!"
+
+#: games/ecasino/main.cpp:421
+msgid "Invalid sum !"
+msgstr "¡Suma no válida!"
+
+#: games/ecasino/main.cpp:424
+msgid "You can't do that !"
+msgstr "¡No puede hacer eso!"
+
+#: games/ecasino/main.cpp:427
+msgid "You can do this only in two steps!"
+msgstr "¡Eso solo se puede hacer en dos pasos!"
+
+#: games/ecasino/main.cpp:435
+msgid "You have to select exactly one card to drop!"
+msgstr "¡Tiene que seleccionar exactamente una carta para soltarla!"
+
+#: games/ecasino/main.cpp:465
+msgid "What would you like to play?"
+msgstr "¿A qué quiere jugar?"
+
+#: games/ecasino/main.cpp:467 games/ecasino/solitaire_window.cpp:373
+msgid "Casino"
+msgstr "Casino"
+
+#: games/ecasino/main.cpp:469
+msgid "Quit"
+msgstr "Salir"
+
+#: games/ecasino/main.cpp:527
+msgid "Error loading cards!"
+msgstr "¡Error al cargar las cartas!"
+
+#: games/ecasino/solitaire_window.cpp:364
+msgid "ecasino - solitaire"
+msgstr "ecasino - solitario"
+
+#: games/ecasino/solitaire_window.cpp:371
+msgid "Undo"
+msgstr "Deshacer"
+
+#: games/ecasino/solitaire_window.cpp:379
+msgid "Start a new game"
+msgstr "Empezar una partida nueva"
+
+#: games/ecasino/solitaire_window.cpp:380
+msgid "Take back the last move"
+msgstr "Deshacer la última jugada"
+
+#: games/ecasino/solitaire_window.cpp:381
+msgid "Play the casino card game instead"
+msgstr "Jugar al casino"
+
+#: games/ecasino/solitaire_window.cpp:383
+msgid "Draw 1"
+msgstr "Sacar 1"
+
+#: games/ecasino/solitaire_window.cpp:384
+msgid "Draw 3"
+msgstr "Sacar 3"
+
+#: games/ecasino/solitaire_window.cpp:386
+msgid "Cards turned from the stock each time; a change starts a new game"
+msgstr "Cartas que se sacan del mazo cada vez; al cambiarlo empieza una partida nueva"
+
+#: games/ecasino/solitaire_window.cpp:430
+msgid "You won!"
+msgstr "¡Ha ganado!"
+
+#: games/ecasino/solitaire_window.cpp:431
+msgid "Moves "
+msgstr "Jugadas "
+
+#: games/ecasino/solitaire_window.cpp:443
+msgid "You won in {} moves!"
+msgstr "¡Ha ganado en {} jugadas!"

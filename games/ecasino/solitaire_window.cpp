@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Nls.h"
+#include <format>
 #include "solitaire_window.h"
 
 #include <FL/Fl.H>
@@ -359,29 +361,29 @@ private:
 };
 
 SolitaireWindow::SolitaireWindow(const Images &images)
-    : Fl_Double_Window(kWindowW, kWindowH, "ecasino - solitaire"),
+    : Fl_Double_Window(kWindowW, kWindowH, _("ecasino - solitaire")),
       game_(std::random_device{}())
 {
     size_range(kWindowW, 420);
     begin();
 
-    auto *new_button = new Fl_Button(5, 5, 100, 35, "New game");
-    undo_button_ = new Fl_Button(105, 5, 70, 35, "Undo");
+    auto *new_button = new Fl_Button(5, 5, 100, 35, _("New game"));
+    undo_button_ = new Fl_Button(105, 5, 70, 35, _("Undo"));
     draw_choice_ = new Fl_Choice(180, 5, 90, 35);
-    auto *casino_button = new Fl_Button(275, 5, 100, 35, "Casino");
-    auto *exit_button = new Fl_Button(375, 5, 70, 35, "Exit");
+    auto *casino_button = new Fl_Button(275, 5, 100, 35, _("Casino"));
+    auto *exit_button = new Fl_Button(375, 5, 70, 35, _("Exit"));
     for (Fl_Button *b : {new_button, undo_button_, casino_button, exit_button}) {
         b->box(FL_UP_BOX);
         b->labelsize(18);
     }
-    new_button->tooltip("Start a new game");
-    undo_button_->tooltip("Take back the last move");
-    casino_button->tooltip("Play the casino card game instead");
-    exit_button->tooltip("Exit");
-    draw_choice_->add("Draw 1");
-    draw_choice_->add("Draw 3");
+    new_button->tooltip(_("Start a new game"));
+    undo_button_->tooltip(_("Take back the last move"));
+    casino_button->tooltip(_("Play the casino card game instead"));
+    exit_button->tooltip(_("Exit"));
+    draw_choice_->add(_("Draw 1"));
+    draw_choice_->add(_("Draw 3"));
     draw_choice_->value(0);
-    draw_choice_->tooltip("Cards turned from the stock each time; a change starts a new game");
+    draw_choice_->tooltip(_("Cards turned from the stock each time; a change starts a new game"));
     new_button->callback([](Fl_Widget *, void *d) { static_cast<SolitaireWindow *>(d)->new_game(); }, this);
     undo_button_->callback([](Fl_Widget *, void *d) {
         auto *self = static_cast<SolitaireWindow *>(d);
@@ -425,7 +427,8 @@ void SolitaireWindow::leave(Next next)
 
 void SolitaireWindow::sync()
 {
-    status_text_ = game_.won() ? "You won!" : "Moves " + std::to_string(game_.moves());
+    status_text_ = game_.won() ? std::string(_("You won!"))
+                              : std::string(_("Moves ")) + std::to_string(game_.moves());
     status_->label(status_text_.c_str());
     status_->labelcolor(game_.won() ? fl_rgb_color(0, 0x70, 0) : FL_BLACK);
     status_->redraw();
@@ -436,7 +439,8 @@ void SolitaireWindow::sync()
     table_->redraw();
     if (game_.won() && !won_shown_) {
         won_shown_ = true;
-        const std::string text = "You won in " + std::to_string(game_.moves()) + " moves!";
+        const int moves = game_.moves();
+        const std::string text = std::vformat(_("You won in {} moves!"), std::make_format_args(moves));
         fl_message("%s", text.c_str());
     }
 }

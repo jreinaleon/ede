@@ -1,0 +1,54 @@
+# Spanish translation of emines.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: emines\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: games/emines/main.cpp:39
+msgid "Beginner 9x9"
+msgstr "Principiante 9x9"
+
+#: games/emines/main.cpp:40
+msgid "Intermediate 16x16"
+msgstr "Intermedio 16x16"
+
+#: games/emines/main.cpp:41
+msgid "Expert 30x16"
+msgstr "Experto 30x16"
+
+#: games/emines/main.cpp:237
+msgid "Board size and number of mines"
+msgstr "Tamaño del tablero y número de minas"
+
+#: games/emines/main.cpp:240
+msgid "New game"
+msgstr "Partida nueva"
+
+#: games/emines/main.cpp:252
+msgid "Mines minus flags"
+msgstr "Minas menos banderas"
+
+#: games/emines/main.cpp:253
+msgid "Seconds since the first move"
+msgstr "Segundos desde la primera jugada"
+
+#: games/emines/main.cpp:320
+msgid "Mines "
+msgstr "Minas "
+
+#: games/emines/main.cpp:321
+msgid "Time "
+msgstr "Tiempo "
+
+#: games/emines/main.cpp:324
+msgid "You won!"
+msgstr "¡Ha ganado!"
+
+#: games/emines/main.cpp:324
+msgid "Boom!"
+msgstr "¡Bum!"

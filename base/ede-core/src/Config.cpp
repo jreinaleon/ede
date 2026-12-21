@@ -333,7 +333,7 @@ bool Config::load(const char* fname) {
 				break;
 			}
 
-			E_ASSERT(tsect != NULL && "Entry without a section ?!");
+			E_ASSERT(tsect != NULL && _("Entry without a section ?!"));
 			tsect->add_entry(keybuf, valbuf.data());
 		}
 	}
@@ -380,7 +380,7 @@ bool Config::save(const char* fname) {
 	fclose(f);
 
 	if(rename(tmp_name.c_str(), fname) != 0) {
-		E_WARNING("Unable to save to '%s'\n", fname);
+		E_WARNING(_("Unable to save to '%s'\n"), fname);
 		unlink(tmp_name.c_str());
 		return false;
 	} 

@@ -10,5 +10,6 @@ endif()
 set(_src ede-about.cpp)
 ede_program(ede-about SOURCES ${_src})
 ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-about DIR locale)
 
 install(FILES ede-about.desktop DESTINATION ${EDE_APPLICATIONS_DIR})

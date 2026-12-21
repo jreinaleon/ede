@@ -9,6 +9,8 @@ endif()
 ede_require_layer_shell()
 
 ede_program(ede-panel SOURCES Hider.cpp Panel.cpp AppletManager.cpp ede-panel.cpp LIBS dl)
+ede_translation_strings(Hider.cpp Panel.cpp AppletManager.cpp ede-panel.cpp)
+ede_translations(DOMAIN ede-panel DIR locale)
 
 # ---------------------------------------------------------------- applet SDK
 # Applets are separate repositories: they get Applet.h, AppletHover.h and ede_panel_applet()

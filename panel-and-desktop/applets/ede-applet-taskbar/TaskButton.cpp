@@ -74,10 +74,10 @@ static void set_menu_icon(Fl_Menu_Item *item, Fl_Multi_Label *ml, const Fl_Image
 }
 
 static Fl_Menu_Item menu_[] = {
-	{_("Restore"), 0, restore_cb, 0},
-	{_("Minimize"), 0, minimize_cb, 0},
-	{_("Maximize"), 0, maximize_cb, 0, FL_MENU_DIVIDER},
-	{_("Close"), 0, close_cb, 0},
+	{N_("Restore"), 0, restore_cb, 0},
+	{N_("Minimize"), 0, minimize_cb, 0},
+	{N_("Maximize"), 0, maximize_cb, 0, FL_MENU_DIVIDER},
+	{N_("Close"), 0, close_cb, 0},
 	{0}
 };
 
@@ -112,6 +112,7 @@ TaskButton::TaskButton(int X, int Y, int W, int H, const char *l) : Fl_Button(X,
 	box(FL_UP_BOX);
 	align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_CLIP);
 
+	ede_translate_menu(menu_);
 	if(IconLoader::inited()) {
 		Fl_Shared_Image *img = IconLoader::get("process-stop", ICON_SIZE_TINY);
 		set_menu_icon(&menu_[3], &menu_ml_[3], img);

@@ -21,6 +21,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Nls.h>
 #include <string_view>
 #include <config.h>
 #endif
@@ -157,24 +158,24 @@ static Fl_Check_Button *in_term;
 static Resource         launcher_resource; /* lazy loaded */
 
 static void help(void) {
-	puts("Usage: ede-launch [OPTIONS] [PROGRAM]");
-	puts("EDE program launcher");
-	puts("Options:");
-	puts("   -h, --help                            show this help");
-	puts("   -l, --launch [TYPE] [PARAMETERS]      launch preferred application of TYPE with");
-	puts("                                         given PARAMETERS; see Types below");
-	puts("   -w, --working-dir [DIR]               run programs with DIR as working directory\n");
-	puts("Types:");
-	puts("   browser                               preferred web browser");
-	puts("   mail                                  preferred mail reader"); 
-	puts("   terminal                              preferred terminal");
-	puts("   file_manager                          preferred file manager\n");
-	puts("Example:");
-	puts("   ede-launch --launch browser http://www.foo.com");
-	puts("   ede-launch --launch mail mailto:foo@foo.com");
-	puts("   ede-launch foo@foo.com");
-	puts("   ede-launch gvim");
-	puts("   ede-launch ~/Desktop/foo.desktop");
+	puts(_("Usage: ede-launch [OPTIONS] [PROGRAM]"));
+	puts(_("EDE program launcher"));
+	puts(_("Options:"));
+	puts(_("   -h, --help                            show this help"));
+	puts(_("   -l, --launch [TYPE] [PARAMETERS]      launch preferred application of TYPE with"));
+	puts(_("                                         given PARAMETERS; see Types below"));
+	puts(_("   -w, --working-dir [DIR]               run programs with DIR as working directory\n"));
+	puts(_("Types:"));
+	puts(_("   browser                               preferred web browser"));
+	puts(_("   mail                                  preferred mail reader")); 
+	puts(_("   terminal                              preferred terminal"));
+	puts(_("   file_manager                          preferred file manager\n"));
+	puts(_("Example:"));
+	puts(_("   ede-launch --launch browser http://www.foo.com"));
+	puts(_("   ede-launch --launch mail mailto:foo@foo.com"));
+	puts(_("   ede-launch foo@foo.com"));
+	puts(_("   ede-launch gvim"));
+	puts(_("   ede-launch ~/Desktop/foo.desktop"));
 }
 
 /* 1 when the pattern is found in str, 0 when it is not, -1 for an invalid pattern */
@@ -381,7 +382,7 @@ static int start_child_process(const char* cmd, char **argv = NULL) {
 				_exit(errno);
 			break;
 		case -1:
-			E_WARNING(E_STRLOC ": fork() failed with '%s'\n", strerror(errno));
+			E_WARNING(_("%s: fork() failed with '%s'\n"), E_STRLOC, strerror(errno));
 			if(!argv) {
 				for(int i = 0; params[i]; i++)
 					free(params[i]);
@@ -404,7 +405,7 @@ static int start_child_process(const char* cmd, char **argv = NULL) {
 	int status = 0, ret = 1;
 	errno = 0;
 	if(waitpid(pid, &status, 0) < 0) {
-		E_WARNING(E_STRLOC ": waitpid() failed with '%s'\n", strerror(errno));
+		E_WARNING(_("%s: waitpid() failed with '%s'\n"), E_STRLOC, strerror(errno));
 		return 1;
 	}
 
@@ -413,7 +414,7 @@ static int start_child_process(const char* cmd, char **argv = NULL) {
 	} else if(WIFSIGNALED(status) && WTERMSIG(status) == SIGSEGV) {
 		start_crasher(cmd, SIGSEGV, pid);
 	} else {
-		E_WARNING(E_STRLOC ": child '%s' killed\n", cmd);
+		E_WARNING(_("%s: child '%s' killed\n"), E_STRLOC, cmd);
 	}
 
 	return ret;
@@ -429,7 +430,7 @@ static int start_child_process_with_core(const char* cmd, char **argv = NULL) {
 	errno = 0;
 
 	if(getrlimit(RLIMIT_CORE, &r) == -1) {
-		E_WARNING(E_STRLOC ": gerlimit() failed with '%s'\n", strerror(errno));
+		E_WARNING(_("%s: gerlimit() failed with '%s'\n"), E_STRLOC, strerror(errno));
 		return -1;
 	}
 
@@ -437,7 +438,7 @@ static int start_child_process_with_core(const char* cmd, char **argv = NULL) {
 	r.rlim_cur = RLIM_INFINITY;
 
 	if(setrlimit(RLIMIT_CORE, &r) == -1) {
-		E_WARNING(E_STRLOC ": setrlimit() failed with '%s'\n", strerror(errno));
+		E_WARNING(_("%s: setrlimit() failed with '%s'\n"), E_STRLOC, strerror(errno));
 		return -1;
 	}
 #endif
@@ -446,7 +447,7 @@ static int start_child_process_with_core(const char* cmd, char **argv = NULL) {
 #ifndef __minix
 	r.rlim_cur = old;
 	if(setrlimit(RLIMIT_CORE, &r) == -1) {
-		E_WARNING(E_STRLOC ": setrlimit() failed with '%s'\n", strerror(errno));
+		E_WARNING(_("%s: setrlimit() failed with '%s'\n"), E_STRLOC, strerror(errno));
 		return -1;
 	}
 #endif
@@ -483,7 +484,7 @@ static bool start_child_in_term(const char *cmd) {
 	std::string term;
 
 	if(!find_terminal(term)) {
-		E_WARNING(E_STRLOC ": unable to find any suitable terminal\n");
+		E_WARNING(_("%s: unable to find any suitable terminal\n"), E_STRLOC);
 		return false;
 	}
 
@@ -742,12 +743,12 @@ int main(int argc, char** argv) {
 		if(CHECK_ARGV(argv[ca], "-l", "--launch")) {
 			launch_type = next_param(ca, argv, argc);
 			if(!launch_type) {
-				puts("Missing lauch type. Run program with '-h' to see options");
+				puts(_("Missing lauch type. Run program with '-h' to see options"));
 				return 1;
 			}
 
 			if(!allowed_launch_type(launch_type)) {
-				puts("This is not allowed launch type. Run program with '-h' to see options");
+				puts(_("This is not allowed launch type. Run program with '-h' to see options"));
 				return 1;
 			}
 
@@ -758,7 +759,7 @@ int main(int argc, char** argv) {
 		if(CHECK_ARGV(argv[ca], "-w", "--working-dir")) {
 			cwd = next_param(ca, argv, argc);
 			if(!cwd) {
-				puts("Missing working directory parameter. Run program with '-h' to see options");
+				puts(_("Missing working directory parameter. Run program with '-h' to see options"));
 				return 1;
 			}
 
@@ -766,13 +767,13 @@ int main(int argc, char** argv) {
 			continue;
 		}
 
-		printf("Bad parameter '%s'. Run program with '-h' to see options\n", argv[ca]);
+		printf(_("Bad parameter '%s'. Run program with '-h' to see options\n"), argv[ca]);
 		return 1;
 	}
 
 	/* make sure we have something to run but only if --launch isn't used */
 	if(!argv[ca] && !launch_type) {
-		puts("Missing execution parameter(s). Run program with '-h' to see options");
+		puts(_("Missing execution parameter(s). Run program with '-h' to see options"));
 		return 1;
 	}
 
@@ -813,7 +814,7 @@ int main(int argc, char** argv) {
 		prog = resource_get(KEY_PREFERRED, launch_type);
 
 		if(!prog) {
-			E_WARNING(E_STRLOC ": Unable to find out launch type\n");
+			E_WARNING(_("%s: Unable to find out launch type\n"), E_STRLOC);
 			return 1;
 		}
 
@@ -828,7 +829,7 @@ int main(int argc, char** argv) {
 		if(re_match(REGEX_PATTERN_MAIL, argv[ca]) > 0) {
 			prog = resource_get(KEY_PREFERRED, "mail");
 			if(!prog) {
-				E_WARNING(E_STRLOC ": Unable to find mail agent\n");
+				E_WARNING(_("%s: Unable to find mail agent\n"), E_STRLOC);
 				return 1;
 			}
 

@@ -3,6 +3,7 @@
 
 // EditorWindow: Edit and Search menus.
 
+#include "Tr.h"
 #include "App.h"
 #include "Ask.h"
 #include "Dialogs.h"
@@ -60,7 +61,7 @@ void EditorWindow::cmd_toggle_bookmark() {
         return;
     int line = p->editor->cursor_line() - 1;
     p->doc->toggle_bookmark(line);
-    flash(p->doc->bookmarks().count(line) ? "Bookmark set" : "Bookmark removed");
+    flash(p->doc->bookmarks().count(line) ? _("Bookmark set") : _("Bookmark removed"));
 }
 
 void EditorWindow::cmd_clear_bookmarks() {
@@ -74,7 +75,7 @@ void EditorWindow::cmd_goto_bookmark(bool next) {
         return;
     const auto &marks = p->doc->bookmarks();
     if (marks.empty()) {
-        flash("No bookmarks (Ctrl+B sets one)");
+        flash(_("No bookmarks (Ctrl+B sets one)"));
         return;
     }
     int line = p->editor->cursor_line() - 1;
@@ -121,7 +122,7 @@ void EditorWindow::cmd_zoom(int delta) {
     else
         s.font_size = std::clamp(s.font_size + delta, 6, 72);
     App::instance().settings_changed();
-    flash("Font size " + std::to_string(s.font_size));
+    flash(_("Font size ") + std::to_string(s.font_size));
 }
 
 // ---------------------------------------------------------------------
@@ -205,12 +206,12 @@ void EditorWindow::do_find(bool forward, bool incremental) {
     }
     SearchMatch m = searcher_.find(text, from, forward, true);
     if (!m) {
-        findbar_->message("Not found", true);
+        findbar_->message(_("Not found"), true);
         fl_beep(FL_BEEP_ERROR);
         return;
     }
     bool wrapped = forward ? m.start < from : m.end > from;
-    findbar_->message(wrapped ? "Wrapped around" : "");
+    findbar_->message(wrapped ? _("Wrapped around") : "");
     e->buffer()->select(m.start, m.end);
     e->insert_position(m.end);
     // Centre the match when it is off screen.
@@ -262,7 +263,7 @@ void EditorWindow::do_replace_all() {
     int count = 0;
     std::string out = searcher_.replace_all(text, start, end, findbar_->replacement(), count);
     if (count == 0) {
-        findbar_->message("Not found", true);
+        findbar_->message(_("Not found"), true);
         return;
     }
     // One replace of the changed span keeps it a single undo step and
@@ -276,7 +277,7 @@ void EditorWindow::do_replace_all() {
     e->insert_position(std::min(pos, b->length()));
     e->show_insert_position();
     e->update_cursor_state(true);
-    findbar_->message(std::to_string(count) + (count == 1 ? " replacement" : " replacements"));
+    findbar_->message(std::to_string(count) + (count == 1 ? _(" replacement") : _(" replacements")));
 }
 
 void EditorWindow::cmd_goto_line() {
@@ -284,14 +285,14 @@ void EditorWindow::cmd_goto_line() {
     if (!e)
         return;
     int lines = e->buffer()->count_lines(0, e->buffer()->length()) + 1;
-    std::string prompt = "Go to line (1-" + std::to_string(lines) +
-                         "; also line:column, +N or -N):";
+    std::string prompt = _("Go to line (1-") + std::to_string(lines) +
+                         _("; also line:column, +N or -N):");
     const char *r = ask_input("%s", nullptr, prompt.c_str());
     if (!r)
         return;
     auto t = parse_goto(r, e->cursor_line());
     if (!t) {
-        flash(std::string("Not a line number: ") + r, true);
+        flash(std::string(_("Not a line number: ")) + r, true);
         return;
     }
     e->go_to(position_of(e->buffer(), t->line, t->column));

@@ -5,4 +5,6 @@ Exec=echess
 Icon=echess
 Categories=Game;BoardGame;
 Name=Chess
+Name[es]=Ajedrez
 Comment=Play chess against the computer
+Comment[es]=Jugar al ajedrez contra el ordenador

@@ -1,0 +1,23 @@
+# Spanish translation of ede-applet-mem-monitor.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-applet-mem-monitor\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: panel-and-desktop/applets/ede-applet-mem-monitor/MemMonitor.cpp:105
+#, c-format
+msgid ""
+"Memory used: %i%%\n"
+"Swap used: %i%%"
+msgstr ""
+"Memoria usada: %i%%\n"
+"Intercambio usado: %i%%"
+
+#: panel-and-desktop/applets/ede-applet-mem-monitor/MemMonitor.cpp:158
+msgid "Memory information not available for this platform"
+msgstr "No hay información de memoria en esta plataforma"

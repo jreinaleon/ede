@@ -518,6 +518,7 @@ int main(int argc, char *argv[])
 
     setlocale(LC_ALL, "");
     bindtextdomain("ecasino", ECASINO_LOCALEDIR);
+    bind_textdomain_codeset("ecasino", "UTF-8");
     textdomain("ecasino");
     fl_register_images();
 

@@ -639,11 +639,11 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 			item->realpath = dest;
 			if (my_isdir(dest)) {
 				item->icon = "folder";
-				item->description = "Directory";
+				item->description = _("Directory");
 				// item->name += "/";
 			} else {
 				item->icon = "unknown";
-				item->description = "Unknown";
+				item->description = _("Unknown");
 			}
 			item_list[item_list_size++] = item;
 			view->add(item); // don't bother with sorting, that would be too complex
@@ -692,7 +692,7 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 		FileItem *item = item_list[i];
 		item->date = nice_time(buf.st_mtime);
 		item->permissions = ""; // todo
-		if (item->description != "Directory") {
+		if (item->description != _("Directory")) {
 			item->size = nice_size(buf.st_size);
 			edelib::MimeType mt;
 			mt.set(from[i]);

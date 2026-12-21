@@ -3,6 +3,8 @@
 
 // ede-ide: code editor for EDE, inspired by Glimmer.
 
+#include <clocale>
+#include "Tr.h"
 #include "App.h"
 #include "EditorWindow.h"
 #include "Paths.h"
@@ -23,17 +25,17 @@ namespace {
 
 void print_version() {
     // Exactly "<name> x.y.z": EDE's CI checks this line.
-    std::printf("ede-ide %s\n", EDE_IDE_VERSION);
+    std::printf(_("ede-ide %s\n"), EDE_IDE_VERSION);
 }
 
 void print_help() {
-    std::printf("Usage: ede-ide [OPTION...] [FILE[:LINE[:COLUMN]] | +LINE FILE]...\n"
+    std::printf(_("Usage: ede-ide [OPTION...] [FILE[:LINE[:COLUMN]] | +LINE FILE]...\n"
                 "Code editor for EDE, inspired by Glimmer.\n\n"
                 "  -n, --new-session  do not reopen the files of the last session\n"
                 "  -s, --session FILE open a saved session\n"
                 "      --version      show the version and exit\n"
                 "  -h, --help         show this help and exit\n\n"
-                "FLTK options such as -geometry or -scheme are accepted too.\n");
+                "FLTK options such as -geometry or -scheme are accepted too.\n"));
 }
 
 struct FileArg {
@@ -75,6 +77,12 @@ FileArg parse_file_arg(const std::string &arg) {
 }  // namespace
 
 int main(int argc, char **argv) {
+    // only the messages: the numbers in settings and files keep the C locale
+    setlocale(LC_MESSAGES, "");
+    bindtextdomain("ede-ide", EDE_IDE_LOCALE_DIR);
+    bind_textdomain_codeset("ede-ide", "UTF-8");
+    textdomain("ede-ide");
+
     std::vector<FileArg> files;
     bool new_session = false;
     std::string session;
@@ -115,7 +123,7 @@ int main(int argc, char **argv) {
             // FLTK's own options (-geometry, -scheme...).
             int used = Fl::arg(argc, argv, i);
             if (used == 0) {
-                std::fprintf(stderr, "ede-ide: unknown option %s\n", a.c_str());
+                std::fprintf(stderr, _("ede-ide: unknown option %s\n"), a.c_str());
                 print_help();
                 return 2;
             }
@@ -145,7 +153,7 @@ int main(int argc, char **argv) {
         }
     }
     for (const auto &e : app.language_errors())
-        std::fprintf(stderr, "ede-ide: %s\n", e.c_str());
+        std::fprintf(stderr, _("ede-ide: %s\n"), e.c_str());
 
     glimmer::EditorWindow *win = app.new_window();
     win->show();

@@ -18,6 +18,7 @@
  * along with this library.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <edelib/Nls.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -300,19 +301,19 @@ static int fork_child_async(const char* cmd, int* child_pid) {
 
 	errno = 0;
 	if(pipe(child_pid_report_pipe) != 0) {
-		E_WARNING(E_STRLOC ": pipe() failed with '%s'\n", strerror(errno));
+		E_WARNING(_("%s: pipe() failed with '%s'\n"), E_STRLOC, strerror(errno));
 		return RUN_PIPE_FAILED;
 	}
 
 	if(pipe(child_err_report_pipe) != 0) {
-		E_WARNING(E_STRLOC ": pipe() failed with '%s'\n", strerror(errno));
+		E_WARNING(_("%s: pipe() failed with '%s'\n"), E_STRLOC, strerror(errno));
 		return RUN_PIPE_FAILED;
 	}
 
 	pid = fork();
 
 	if(pid < 0) {
-		E_WARNING(E_STRLOC ": fork() failed with '%s'\n", strerror(errno));
+		E_WARNING(_("%s: fork() failed with '%s'\n"), E_STRLOC, strerror(errno));
 		return RUN_FORK_FAILED;
 	} else if(pid == 0) {
 		signal(SIGPIPE, SIG_DFL);

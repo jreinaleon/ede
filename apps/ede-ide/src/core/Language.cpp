@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Tr.h"
 #include "Language.h"
 
 #include "RegexConvert.h"
@@ -153,7 +154,7 @@ std::unique_ptr<LanguageDef> load_language(const std::string &path, std::string 
     // <glimmer-language-spec> is an older name of the same format.
     if (root->name != "glimmer-definition" && root->name != "glimmer-language-spec") {
         if (error)
-            *error = path + ": not a <glimmer-definition>";
+            *error = path + _(": not a <glimmer-definition>");
         return nullptr;
     }
 

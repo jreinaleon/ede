@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // eColourKiller main window (FLTK 1.4).
 
+#include "Nls.h"
 #include "Board.h"
 
 #include <FL/Fl.H>
@@ -31,23 +32,23 @@ public:
         board_ = new Board(0, 0, kWindowWidth - kPanelWidth, kWindowHeight);
         add(board_);
 
-        new_button_ = new Fl_Button(0, 0, 0, 0, "New game");
+        new_button_ = new Fl_Button(0, 0, 0, 0, _("New game"));
         new_button_->callback([](Fl_Widget *, void *data) {
             static_cast<Board *>(data)->new_game();
         }, board_);
         add(new_button_);
 
-        exit_button_ = new Fl_Button(0, 0, 0, 0, "Exit");
+        exit_button_ = new Fl_Button(0, 0, 0, 0, _("Exit"));
         exit_button_->callback([](Fl_Widget *w, void *) {
             w->window()->hide();
         });
         add(exit_button_);
 
-        score_output_ = new Fl_Output(0, 0, 0, 0, "Score:");
+        score_output_ = new Fl_Output(0, 0, 0, 0, _("Score:"));
         score_output_->align(FL_ALIGN_TOP | FL_ALIGN_LEFT);
         add(score_output_);
 
-        selected_output_ = new Fl_Output(0, 0, 0, 0, "Selected:");
+        selected_output_ = new Fl_Output(0, 0, 0, 0, _("Selected:"));
         selected_output_->align(FL_ALIGN_TOP | FL_ALIGN_LEFT);
         add(selected_output_);
 
@@ -104,6 +105,8 @@ int main(int argc, char *argv[])
 {
     if (ede_games_version(argc, argv, "eck"))
         return 0;
+
+    ede_games_nls("eck", ECK_LOCALEDIR);
 
     fl_register_images();  // GIF/PNG/JPEG loaders for the board background
 

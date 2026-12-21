@@ -20,6 +20,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Nls.h>
 #include <config.h>
 #endif
 
@@ -172,9 +173,9 @@ int main(int argc, char **argv) {
 		if(gdb_output) {
 			if(text_buf->appendfile(gdb_output) == 0) {
 				text_buf->insert(0, "\nCollected data:\n");
-				text_buf->insert(0, "(please write additional comments here, removing this line)\n\n");
+				text_buf->insert(0, _("(please write additional comments here, removing this line)\n\n"));
 			} else {
-				E_WARNING(E_STRLOC ": Unable to read '%s' as debugger output. Continuing...\n", gdb_output);
+				E_WARNING(_("%s: Unable to read '%s' as debugger output. Continuing...\n"), E_STRLOC, gdb_output);
 			}
 		}
 

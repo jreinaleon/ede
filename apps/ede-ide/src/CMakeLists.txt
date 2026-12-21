@@ -51,3 +51,22 @@ target_link_libraries(ede-ide PRIVATE glimmer_ui)
 target_compile_options(ede-ide PRIVATE -Wall -Wextra)
 
 install(TARGETS ede-ide RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+# Translations (locale/*.po). Without ede-core there is no ede_translations(): msgfmt is run here.
+target_compile_definitions(ede-ide PRIVATE EDE_IDE_LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}")
+file(GLOB _po_files CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/locale/*.po")
+find_program(EDE_IDE_MSGFMT msgfmt)
+if(_po_files AND EDE_IDE_MSGFMT)
+  set(_mo_files "")
+  foreach(_po IN LISTS _po_files)
+    get_filename_component(_lang ${_po} NAME_WE)
+    set(_mo ${CMAKE_CURRENT_BINARY_DIR}/locale/${_lang}/ede-ide.mo)
+    add_custom_command(OUTPUT ${_mo}
+      COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/locale/${_lang}
+      COMMAND ${EDE_IDE_MSGFMT} --check-format --check-domain -o ${_mo} ${_po}
+      DEPENDS ${_po} VERBATIM)
+    list(APPEND _mo_files ${_mo})
+    install(FILES ${_mo} DESTINATION ${CMAKE_INSTALL_LOCALEDIR}/${_lang}/LC_MESSAGES)
+  endforeach()
+  add_custom_target(ede-ide-translations ALL DEPENDS ${_mo_files})
+endif()

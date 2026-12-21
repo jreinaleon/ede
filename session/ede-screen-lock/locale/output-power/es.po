@@ -1,0 +1,40 @@
+# Spanish translation of ede-output-power.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-output-power\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: session/ede-screen-lock/ede-output-power.c:119 session/ede-screen-lock/ede-output-power.c:124
+#, c-format
+msgid "usage: ede-output-power --off|--on [OUTPUT|*] | --list\n"
+msgstr "uso: ede-output-power --off|--on [SALIDA|*] | --list\n"
+
+#: session/ede-screen-lock/ede-output-power.c:130
+#, c-format
+msgid "ede-output-power: cannot connect to the Wayland display\n"
+msgstr "ede-output-power: no se puede conectar a la pantalla de Wayland\n"
+
+#: session/ede-screen-lock/ede-output-power.c:138
+#, c-format
+msgid "ede-output-power: the compositor has no output power management\n"
+msgstr "ede-output-power: el compositor no permite apagar las salidas\n"
+
+#: session/ede-screen-lock/ede-output-power.c:157
+#, c-format
+msgid "ede-output-power: %s cannot be controlled\n"
+msgstr "ede-output-power: no se puede controlar %s\n"
+
+#: session/ede-screen-lock/ede-output-power.c:166
+#, c-format
+msgid "ede-output-power: no output '%s'\n"
+msgstr "ede-output-power: no existe la salida «%s»\n"
+
+#: session/ede-screen-lock/ede-output-power.c:170
+#, c-format
+msgid "ede-output-power: the compositor refused the request\n"
+msgstr "ede-output-power: el compositor ha rechazado la petición\n"

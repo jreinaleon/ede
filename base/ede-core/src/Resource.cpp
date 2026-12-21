@@ -17,6 +17,7 @@
  * along with this library. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <edelib/Nls.h>
 #include <unistd.h>
 #include <edelib/Resource.h>
 #include <edelib/Config.h>
@@ -92,7 +93,7 @@ static std::string locate_resource(const char* name, ResourceType r, bool is_con
 				locate_resource_user(name, ret, is_config);
 			break;
 		default:
-			E_ASSERT(0 && "Unknown resource type");
+			E_ASSERT(0 && _("Unknown resource type"));
 	}
 
 	return ret;
@@ -213,7 +214,7 @@ do {                                                                      \
 				return true;                                              \
 			return false;                                                 \
 		default:                                                          \
-			E_ASSERT(0 && "Unknown resource type");                        \
+			E_ASSERT(0 && _("Unknown resource type"));                        \
 	}                                                                     \
     /* never reached */                                                   \
 	return false;                                                         \
@@ -261,7 +262,7 @@ do {                                                                \
 			ret = dfl;                                              \
 			return false;                                           \
 		default:                                                    \
-			E_ASSERT(0 && "Unknown resource type");                  \
+			E_ASSERT(0 && _("Unknown resource type"));                  \
 	}                                                               \
     /* never reached */                                             \
 	return false;                                                   \

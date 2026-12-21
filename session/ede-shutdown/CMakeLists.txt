@@ -15,5 +15,6 @@ if(TARGET ede::edelib_dbus)
 endif()
 ede_program(ede-shutdown SOURCES ${_src} LIBS ${_libs})
 ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-shutdown DIR locale)
 
 install(FILES ede-shutdown.desktop DESTINATION ${EDE_APPLICATIONS_DIR})

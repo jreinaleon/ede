@@ -85,7 +85,7 @@ static DesktopIcon     *curr_icon;
 
 /* the only supported type for now is application */
 static Fl_Menu_Item menu_items[] = {
-	{_("Application"), 0, 0, 0},
+	{N_("Application"), 0, 0, 0},
 	{0}
 };
 
@@ -301,6 +301,7 @@ void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
 			
 			icon_type = new Fl_Choice(210, 135, 215, 25, _("Type:"));
 			icon_type->down_box(FL_BORDER_BOX);
+			ede_translate_menu(menu_items);
 			icon_type->menu(menu_items);
 		g1->end();		   
 		

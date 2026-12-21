@@ -15,5 +15,7 @@ if(TARGET ede::edelib_dbus)
 endif()
 # USE_EDELIB_WINDOW is tested in Desktop.h, which several sources include, so it applies to all of them
 ede_program(ede-desktop SOURCES ${_src} LIBS ${_libs} DEFINITIONS USE_EDELIB_WINDOW)
+ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-desktop DIR locale)
 
 add_subdirectory(desktop-links)

@@ -99,29 +99,29 @@ static void empty_trash_cb(Fl_Widget*, void*) {
 }
 
 static Fl_Menu_Item home_menu[] = {
-	{_("&Open"),      0, open_cb, 0},
+	{N_("&Open"),      0, open_cb, 0},
 	{0}
 };
 
 static Fl_Menu_Item trash_menu[] = {
-	{_("&Open"),        0, open_cb, 0},
-	{_("&Empty trash"), 0, empty_trash_cb, 0},
+	{N_("&Open"),        0, open_cb, 0},
+	{N_("&Empty trash"), 0, empty_trash_cb, 0},
 	{0}
 };
 
 static Fl_Menu_Item icon_menu[] = {
-	{_("&Open"),      0, open_cb, 0},
-	{_("&Edit"),      0, edit_cb, 0},
-	{_("&Rename..."), 0, rename_cb, 0},
-	{_("&Delete"),    0, delete_cb, 0},
+	{N_("&Open"),      0, open_cb, 0},
+	{N_("&Edit"),      0, edit_cb, 0},
+	{N_("&Rename..."), 0, rename_cb, 0},
+	{N_("&Delete"),    0, delete_cb, 0},
 	{0}
 };
 
 #if 0
 static Fl_Menu_Item icon_trash_menu[] = {
-	{_("&Open"),       0, 0},
-	{_("&Properties"), 0, 0, 0, FL_MENU_DIVIDER},
-	{_("&Empty"),      0, 0},
+	{N_("&Open"),       0, 0},
+	{N_("&Properties"), 0, 0, 0, FL_MENU_DIVIDER},
+	{N_("&Empty"),      0, 0},
 	{0}
 };
 #endif
@@ -172,6 +172,9 @@ DesktopIcon::DesktopIcon(const char *l, int W, int H) : Fl_Widget(1, 1, W, H, l)
 	lwidth = lheight = 0;
 	focused = false;
 
+	ede_translate_menu(home_menu);
+	ede_translate_menu(trash_menu);
+	ede_translate_menu(icon_menu);
 	set_menu_icon(&icon_menu[MENU_DELETE], &icon_menu_ml[MENU_DELETE], IconLoader::get("edit-delete", ICON_SIZE_TINY));
 }
 

@@ -1,0 +1,84 @@
+# Spanish translation of ede-bug-report.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-bug-report\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:100
+msgid "Report title is missing"
+msgstr "Falta el título del informe"
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:109
+msgid "Detailed problem description is missing"
+msgstr "Falta la descripción detallada del problema"
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:122
+msgid ""
+"The report is too long for a link and was copied to the clipboard: paste it here, replacing this "
+"line."
+msgstr ""
+"El informe es demasiado largo para un enlace y se ha copiado al portapapeles: péguelo aquí, "
+"sustituyendo esta línea."
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:128
+msgid "Unable to open the browser (xdg-open)."
+msgstr "No se puede abrir el navegador (xdg-open)."
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:134
+msgid ""
+"The report is long, so it was copied to the clipboard.\n"
+"\n"
+"Paste it in the issue that opens in the browser, then close this message."
+msgstr ""
+"El informe es largo, así que se ha copiado al portapapeles.\n"
+"\n"
+"Péguelo en la incidencia que se abre en el navegador y cierre después este mensaje."
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:148
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:153
+msgid "EDE Bug Reporting Tool"
+msgstr "Informe de errores de EDE"
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:158
+msgid ""
+"To help us to improve EDE, please describe the problem with as much detail as possible. The report"
+" opens as a new issue of the EDE project on GitHub, where you can review it and send it with your "
+"account."
+msgstr ""
+"Para ayudarnos a mejorar EDE, describa el problema con todo el detalle posible. El informe se abre"
+" como una incidencia nueva del proyecto EDE en GitHub, donde puede revisarlo y enviarlo con su "
+"cuenta."
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:163
+msgid "Short and descriptive title:"
+msgstr "Título breve y descriptivo:"
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:166
+msgid "Detailed description of the problem:"
+msgstr "Descripción detallada del problema:"
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:176
+msgid ""
+"(please write additional comments here, removing this line)\n"
+"\n"
+msgstr ""
+"(escriba aquí sus comentarios, borrando esta línea)\n"
+"\n"
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:178
+#, c-format
+msgid "%s: Unable to read '%s' as debugger output. Continuing...\n"
+msgstr "%s: no se puede leer «%s» como salida del depurador. Se continúa...\n"
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:182
+msgid "&Open in browser"
+msgstr "&Abrir en el navegador"
+
+#: session/ede-bug-tools/ede-bug-report/ede-bug-report.cpp:185
+msgid "&Close"
+msgstr "&Cerrar"

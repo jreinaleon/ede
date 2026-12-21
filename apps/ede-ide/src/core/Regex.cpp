@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Tr.h"
 #include "Regex.h"
 
 #include "ede-ide-config.h"
@@ -45,7 +46,7 @@ Regex::Regex(const std::string &pattern, bool icase) {
     if (!code) {
         PCRE2_UCHAR msg[256];
         pcre2_get_error_message(err, msg, sizeof msg);
-        throw RegexError(std::string(reinterpret_cast<char *>(msg)) + " at offset " +
+        throw RegexError(std::string(reinterpret_cast<char *>(msg)) + _(" at offset ") +
                          std::to_string(off));
     }
     auto impl = std::make_shared<Impl>();

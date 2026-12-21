@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include "Tr.h"
 #include "OutputPanel.h"
 
 #include "Paths.h"
@@ -27,19 +28,19 @@ OutputPanel::OutputPanel(int x, int y, int w, int h) : Fl_Group(x, y, w, h) {
     title_ = new Fl_Box(x + 4, y, w - 120, kHeader);
     title_->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_CLIP);
     title_->labelsize(12);
-    title_->label("Output");
-    stop_ = new Fl_Button(x + w - 112, y + 2, 60, kHeader - 4, "Stop");
+    title_->label(_("Output"));
+    stop_ = new Fl_Button(x + w - 112, y + 2, 60, kHeader - 4, _("Stop"));
     stop_->labelsize(12);
-    stop_->tooltip("Stop the running command");
+    stop_->tooltip(_("Stop the running command"));
     stop_->deactivate();
     stop_->callback([](Fl_Widget *, void *d) {
         auto *p = static_cast<OutputPanel *>(d);
         if (p->on_stop)
             p->on_stop();
     }, this);
-    close_ = new Fl_Button(x + w - 48, y + 2, 44, kHeader - 4, "Hide");
+    close_ = new Fl_Button(x + w - 48, y + 2, 44, kHeader - 4, _("Hide"));
     close_->labelsize(12);
-    close_->tooltip("Hide the output panel");
+    close_->tooltip(_("Hide the output panel"));
     close_->callback([](Fl_Widget *, void *d) {
         auto *p = static_cast<OutputPanel *>(d);
         if (p->on_close)
@@ -68,7 +69,7 @@ void OutputPanel::begin_run(const std::string &title, const std::string &dir) {
     clear();
     dir_ = dir;
     title_->copy_label(title.c_str());
-    add_message("$ " + title + "   (in " + tilde_path(dir) + ")", FL_DARK_BLUE);
+    add_message("$ " + title + _("   (in ") + tilde_path(dir) + ")", FL_DARK_BLUE);
     set_running(true);
 }
 
@@ -156,14 +157,14 @@ void OutputPanel::end_run(int status) {
     }
     std::string msg;
     if (status == 0)
-        msg = "Finished successfully";
+        msg = _("Finished successfully");
     else if (status > 128)
-        msg = "Stopped (signal " + std::to_string(status - 128) + ")";
+        msg = _("Stopped (signal ") + std::to_string(status - 128) + ")";
     else
-        msg = "Finished with exit status " + std::to_string(status);
+        msg = _("Finished with exit status ") + std::to_string(status);
     if (errors_ || warnings_)
-        msg += "  -  " + std::to_string(errors_) + " error(s), " + std::to_string(warnings_) +
-               " warning(s)";
+        msg += "  -  " + std::to_string(errors_) + _(" error(s), ") + std::to_string(warnings_) +
+               _(" warning(s)");
     add_message(msg, status == 0 ? FL_DARK_GREEN : FL_DARK_RED);
     set_running(false);
 }

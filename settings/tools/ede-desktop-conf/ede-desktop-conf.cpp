@@ -13,6 +13,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Nls.h>
 #include <config.h>
 #endif
 
@@ -54,9 +55,9 @@
 
 
 Fl_Menu_Item mode_menu[] = {
-	{_("Center"), 0, 0},
-	{_("Stretch"), 0, 0},
-	{_("Tile"), 0, 0},
+	{N_("Center"), 0, 0},
+	{N_("Stretch"), 0, 0},
+	{N_("Tile"), 0, 0},
 	{0}
 };
 
@@ -263,7 +264,7 @@ void choice_cb(Fl_Widget*, void*) {
 void apply_cb(Fl_Widget*, void* w) {
 	edelib::Db db;
 	if(!db.open_default(true)) {
-		E_WARNING(E_STRLOC ": Unable to save the settings: %s\n", db.error().c_str());
+		E_WARNING(_("%s: Unable to save the settings: %s\n"), E_STRLOC, db.error().c_str());
 		return;
 	}
 
@@ -299,7 +300,7 @@ void apply_cb(Fl_Widget*, void* w) {
 	if(ok)
 		edelib::foreign_callback_call("ede-desktop");
 	else
-		E_WARNING(E_STRLOC ": Some settings were not saved: %s\n", db.error().c_str());
+		E_WARNING(_("%s: Some settings were not saved: %s\n"), E_STRLOC, db.error().c_str());
 }
 
 void ok_cb(Fl_Widget*, void* w) {
@@ -387,7 +388,7 @@ void load_settings(void) {
 	/* the defaults are in the package database (ede-core/data/defaults.sql) */
 	edelib::Db db;
 	if(!db.open_default())
-		E_WARNING(E_STRLOC ": Unable to read the settings: %s\n", db.error().c_str());
+		E_WARNING(_("%s: Unable to read the settings: %s\n"), E_STRLOC, db.error().c_str());
 
 	int d_background_color = (int)db.get_long("desktop.color", 0);
 	int b_mode = (int)db.get_long("desktop.wallpaper_mode", 0);
@@ -512,6 +513,7 @@ int main(int argc, char** argv) {
 
 				desk_background_mode = new Fl_Choice(295, 116, 220, 24, _("Mode:"));
 				desk_background_mode->down_box(FL_BORDER_BOX);
+				ede_translate_menu(mode_menu);
 				desk_background_mode->menu(mode_menu);
 				desk_background_mode->callback(choice_cb);
 

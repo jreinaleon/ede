@@ -1,0 +1,126 @@
+# Spanish translation of ede-shortcuts-conf.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-shortcuts-conf\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:62
+msgid "Run a program"
+msgstr "Ejecutar un programa"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:63
+msgid "Open a panel menu"
+msgstr "Abrir un menú del panel"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:64
+msgid "Close the window"
+msgstr "Cerrar la ventana"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:65
+msgid "Maximize or restore the window"
+msgstr "Maximizar o restaurar la ventana"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:66
+msgid "Minimize the window"
+msgstr "Minimizar la ventana"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:67
+msgid "Bring back the last minimized window"
+msgstr "Recuperar la última ventana minimizada"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:68
+msgid "Switch to the next window"
+msgstr "Cambiar a la ventana siguiente"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:69
+msgid "Go to workspace (number)"
+msgstr "Ir al espacio de trabajo (número)"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:70
+msgid "Go to the next workspace"
+msgstr "Ir al espacio de trabajo siguiente"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:71
+msgid "Go to the previous workspace"
+msgstr "Ir al espacio de trabajo anterior"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:72
+msgid "Move the window to workspace (number)"
+msgstr "Mover la ventana al espacio de trabajo (número)"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:73
+msgid "Switch to console (number)"
+msgstr "Cambiar a la consola (número)"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:74
+msgid "End the session"
+msgstr "Terminar la sesión"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:75
+msgid "Move the window (mouse button)"
+msgstr "Mover la ventana (botón del ratón)"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:76
+msgid "Resize the window (mouse button)"
+msgstr "Cambiar el tamaño de la ventana (botón del ratón)"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:128
+msgid "Write the key combination and, for this action, its argument"
+msgstr "Escriba la combinación de teclas y, para esta acción, su argumento"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:133
+msgid ""
+"The shortcut was not accepted. Use modifiers (Ctrl, Alt, Shift, Super) and a key name joined by +,"
+" such as Ctrl+Alt+T"
+msgstr ""
+"El atajo no se ha aceptado. Use modificadores (Ctrl, Alt, Shift, Super) y un nombre de tecla "
+"unidos por +, como Ctrl+Alt+T"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:144
+msgid "The shortcut could not be removed"
+msgstr "No se pudo quitar el atajo"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:159
+msgid "The shortcuts need the EDE compositor. Under another compositor, use its own tool."
+msgstr "Los atajos necesitan el compositor de EDE. Con otro compositor, use su propia herramienta."
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:163
+msgid "Keyboard shortcuts"
+msgstr "Atajos de teclado"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:171
+msgid "Keys:"
+msgstr "Teclas:"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:172
+msgid "For example Ctrl+Alt+T, Super+L, Alt+F4 or Alt+Button1"
+msgstr "Por ejemplo Ctrl+Alt+T, Super+L, Alt+F4 o Alt+Button1"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:174
+msgid "Action:"
+msgstr "Acción:"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:179
+msgid "Argument:"
+msgstr "Argumento:"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:180
+msgid "The program to run, or the number"
+msgstr "El programa que se ejecutará, o el número"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:182
+msgid "&Add or change"
+msgstr "&Añadir o cambiar"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:184
+msgid "&Remove"
+msgstr "&Quitar"
+
+#: settings/tools/ede-shortcuts-conf/ede-shortcuts-conf.cpp:186
+msgid "&Close"
+msgstr "&Cerrar"

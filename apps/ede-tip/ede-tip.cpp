@@ -13,6 +13,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Nls.h>
 #include <filesystem>
 #include <config.h>
 #endif
@@ -61,9 +62,9 @@ std::string fstring;
 
 #define TITLE_TIPS_NUM 3
 const char* title_tips[TITLE_TIPS_NUM] = {
-	_("Did you know?"),
-	_("Tip of the Day"),
-	_("Always good to know"),
+	N_("Did you know?"),
+	N_("Tip of the Day"),
+	N_("Always good to know"),
 };
 
 const char* random_title(const char** lst, unsigned int max) {
@@ -116,7 +117,7 @@ void write_autostart_stuff(void) {
 
 	// always write these values so someone does not try to play with us
 	conf.set_hidden(!hidden);
-	conf.set_name("EDE Tips");
+	conf.set_name(_("EDE Tips"));
 	conf.set_exec("ede-tip");
 
 	if(conf.save(path.c_str()) == false)
@@ -188,7 +189,7 @@ int main(int argc, char **argv) {
 			Fl_Box* image_box = new Fl_Box(11, 13, 121, 201);
 			image_box->image(image_hint);
 
-			title_box = new Fl_Box(155, 23, 355, 25, random_title(title_tips, TITLE_TIPS_NUM));
+			title_box = new Fl_Box(155, 23, 355, 25, _(random_title(title_tips, TITLE_TIPS_NUM)));
 			title_box->labelfont(FL_HELVETICA_BOLD);
 			title_box->align(196|FL_ALIGN_INSIDE);
 

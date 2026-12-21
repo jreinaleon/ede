@@ -30,6 +30,9 @@
  */
 # ifdef USE_EDELIB_GETTEXT_DOMAIN
 #  define _(s) dgettext("edelib", s)
+/* a module loaded by another program (a panel applet) has a domain of its own */
+# elif defined(EDE_TEXT_DOMAIN)
+#  define _(s) dgettext(EDE_TEXT_DOMAIN, s)
 # else
 #  define _(s) gettext(s)
 # endif
@@ -50,6 +53,17 @@
 #endif
 
 #define N_(s) (s)
+
+/*
+ * Translates, in the caller's text domain, the labels of a static menu (Fl_Menu_Item[]) whose
+ * texts are marked with N_(): a static initializer runs before the locale is set. Call it
+ * before the menu is first shown; entries that already hold an image label are left alone.
+ */
+template <class Item, unsigned long N> static inline void ede_translate_menu(Item (&menu)[N]) {
+	for(Item &item : menu)
+		if(item.text && item.labeltype_ == 0)
+			item.text = _(item.text);
+}
 
 namespace edelib {
 

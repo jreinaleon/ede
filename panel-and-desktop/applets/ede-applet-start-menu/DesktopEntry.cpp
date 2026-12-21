@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <edelib/Nls.h>
 #include <algorithm>
 #include <edelib/StrUtil.h>
 #include <string.h>
@@ -109,7 +110,7 @@ bool DesktopEntry::load(void) {
 
 	DesktopFile df;
 	if(!df.load(path->c_str())) {
-		E_WARNING(E_STRLOC ": Unable to load %s\n", path->c_str());
+		E_WARNING(_("%s: Unable to load %s\n"), E_STRLOC, path->c_str());
 		return false;
 	}
 

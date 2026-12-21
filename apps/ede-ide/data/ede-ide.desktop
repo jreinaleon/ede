@@ -2,7 +2,9 @@
 Type=Application
 Name=ede-ide
 GenericName=Code Editor
+GenericName[es]=Editor de código
 Comment=Edit source code with syntax highlighting and build it
+Comment[es]=Editar código fuente con resaltado de sintaxis y compilarlo
 Exec=ede-ide %F
 Icon=ede-ide
 Terminal=false
