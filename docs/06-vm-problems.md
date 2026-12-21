@@ -82,4 +82,5 @@ Outside the numbered tests:
     - Fix (2026-12-21, to test): The Hider is shaded under the pointer.
 29. 💡 **Keyboard layout:** activate a layout by double-clicking it. 🔍 The list of `ede-keyboard-conf` has no double-click action; only OK applies.
     - Fix (2026-12-21, to test): A double click on a layout applies it.
-
+30. Start menu opened with Super: the Up arrow does nothing (Down works). Cause: FLTK selects nothing with Up when no item is selected.
+    - Fix (2026-12-21, to test): patch `0007` of `ede-fltk`.

@@ -1,0 +1,27 @@
+From f7cd83f4b80fbec127ea228a000280ff0305c9ee Mon Sep 17 00:00:00 2001
+From: Jose Reina Leon <jreinaleon@gmail.com>
+Date: Mon, 21 Dec 2026 08:40:01 +0100
+Subject: [PATCH] Menus: Up selects the last item when none is selected
+
+backward() started from item -1, found nothing and, because arrow keys do not wrap, gave up. A menu opened by a key, with no item under the pointer, could not be entered with Up (in EDE the start menu opens upwards from the bottom panel).
+---
+ src/Fl_Menu.cxx | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/Fl_Menu.cxx b/src/Fl_Menu.cxx
+index 500b20a..e6a5db0 100644
+--- a/src/Fl_Menu.cxx
++++ b/src/Fl_Menu.cxx
+@@ -725,6 +725,9 @@ static int backward(int menu) { // previous item in menu menu if possible
+   menustate &pp = *p;
+   menuwindow &m = *(pp.p[menu]);
+   int item = (menu == pp.menu_number) ? pp.item_number : m.selected;
++  // nothing selected yet: Up starts from the last item, as Down starts from the first
++  if (item < 0)
++    item = m.numitems;
+   bool wrapped = false;
+   do {
+     while (--item >= 0) {
+-- 
+2.55.0
+

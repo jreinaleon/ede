@@ -16,7 +16,7 @@ enough; read `docs/` only if the task crosses components.
 ## Specification
 
 - build-fltk.sh BUILD_DIR PREFIX: clones release-$FLTK_TAG, applies patches/*.patch with git am and builds (Wayland, no X11 or OpenGL, shared libraries).
-- The patches are 0001 to 0006 (layer-shell windows; closing the menus of layer surfaces; tooltips without pointer input; seat without wl_seat; button coordinates; windows kept when a screen is removed). Their meaning and their status upstream, and the branches of the fork jreinaleon/fltk, are in README.md ("Upstream status").
+- The patches are 0001 to 0007 (layer-shell windows; closing the menus of layer surfaces; tooltips without pointer input; seat without wl_seat; button coordinates; windows kept when a screen is removed; Up in a menu with nothing selected). Their meaning and their status upstream, and the branches of the fork jreinaleon/fltk, are in README.md ("Upstream status").
 - 0006 (the compositor removes an output, for example on a console switch with wlroots 0.19 or later) is needed by the own compositor: without it every FLTK program exits when its screen goes away.
 - A fault in a patch is fixed here and in the fork branch with new commits, without rewriting wayland-layer-shell (sent to FLTK).
 
