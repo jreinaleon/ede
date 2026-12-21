@@ -17,6 +17,7 @@
  * along with this library. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <FL/Fl.H>
 #include <FL/Fl_Window.H>
 #include <edelib/Ede.h>
 #include <edelib/Debug.h>
@@ -103,6 +104,9 @@ void ApplicationBootstrap::init(const char *name, const char *path) {
 	const char *current = Fl_Window::default_xclass();
 	if(name && (!current || strcmp(current, "FLTK") == 0))
 		Fl_Window::default_xclass(name);
+
+	/* Fl_Native_File_Chooser shows FLTK's own dialog, like the rest of EDE, not the GTK one */
+	Fl::option(Fl::OPTION_FNFC_USES_GTK, false);
 
 	/* enable system logger if set */
 	if(getenv("EDE_SYSLOG_ENABLE"))
