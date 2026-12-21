@@ -27,7 +27,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Tests in the VM
 
-- ⬜ (8.1.7) The flag is the system one (Spanish) with nothing chosen, and it changes when the layout is changed with ede-keyboard-conf.
+- ✅ (8.1.7) The flag is the system one (Spanish) with nothing chosen, and it changes when the layout is changed with ede-keyboard-conf.
 - ✅ Flag.
 
 ## Rules

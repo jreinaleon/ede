@@ -38,7 +38,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Tests in the VM
 
 - ✅ Slider, wheel, balloon, mute, mixer, shading.
-- ⬜ Slider position at scale 1.5.
+- ✅ Slider position at scale 1.5.
 
 ## Rules
 

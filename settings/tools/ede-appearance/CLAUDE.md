@@ -28,12 +28,12 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Tests in the VM
 
-- ⬜ (8.1.7) "Window frames" group (own compositor only): change the colours and the height of the title bar; the open windows are redrawn at once.
-- ⬜ Change colours, style, font and icon theme; it applies live.
+- ✅ (8.1.7) "Window frames" group (own compositor only): change the colours and the height of the title bar; the open windows are redrawn at once.
+- ❌ Change colours, style, font and icon theme; it applies live. (`ede/docs/06-vm-problems.md`, point 24.)
 
-- ⬜ (2026-12-19, branch `claude/themes`) Theme choice: the two themes of `ede-data` (light and dark) appear and, when chosen, change the style, the colours, the icon theme and the frame colours; "Apply" saves them; "Defaults" goes back to "(current settings)".
+- ❌ (2026-12-19, branch `claude/themes`) Theme choice: the two themes of `ede-data` (light and dark) appear and, when chosen, change the style, the colours, the icon theme and the frame colours; "Apply" saves them; "Defaults" goes back to "(current settings)". (Point 25.)
 
-- ⬜ (2026-12-19, branch `claude/accessibility`) Choose "High Contrast Dark": the text becomes large (16), the title bar tall (32) and the cursor large (48) at once; the window layout holds with the new "Cursor size" control.
+- ❌ (2026-12-19, branch `claude/accessibility`) Choose "High Contrast Dark": the text becomes large (16), the title bar tall (32) and the cursor large (48) at once; the window layout holds with the new "Cursor size" control. (Point 26.)
 
 ## Rules
 

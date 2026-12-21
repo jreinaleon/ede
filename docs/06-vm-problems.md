@@ -54,3 +54,24 @@ Fixes for 8–10 (2026-12-15): the font is saved by name (`label_fontname`), `fo
 
 16. ✅ The panel and the applets work; the start menu launches the programs and they open.
 18. 🔧 **After switching to another tty and back, the panel filled the whole screen** (Jose, 2026-12-17, own compositor on `ede-sid`). Cause: with no output FLTK reports a 0×0 screen and `ede-panel` asked for a layer surface of size 0×0. Fixed in two places (both merged): `ede-panel` creates no surface while there is no screen, and the compositor refuses a size of 0 on an axis not anchored to both edges (`invalid_size`). Passed on the real screen (see `STATUS.md`).
+
+## Report of 2026-12-21 (own compositor, `docs/pending-tests.md` up to 5.4)
+
+21. ❓ **2.2: Super+L locks, but Jose could not unlock.** `swaylock` run by hand unlocked on 2026-12-20 (test 1.2): type the password and press Enter. To find out whether it is only that the locker shows nothing until a key is pressed (see point 15) or a real fault of the Super+L path.
+22. ❓ **2.3: `ede-idle screen_off_after 1` does not turn the screen off.** `ede-idle` ignores those arguments: it reads `ede-idle.conf`. The test text was wrong and is corrected; to run again.
+23. ❌ **3.3: the Help entry opens Firefox on a page that does not exist** and shows no error. 🔍 The manual is not installed (`share/doc/ede/manual` is missing): `ede_manual()` of `ede-core` does nothing when `asciidoc` is not found, and `ede-help` does not check that the page is there.
+24. ❌ **5.2: appearance changes do not reach everything.**
+    - The items of the start menu ignore the text colour.
+    - The font size applies only to `ede-appearance`, not to other programs; with a large font its own widgets no longer fit and texts overlap.
+25. ❌ **5.3: themes.**
+    - The theme choice shows "(current settings)": it should show the theme in use when the settings match a stored one, and something like "Personalized" when they do not.
+    - The theme list does not always open downwards: the further down the chosen item, the higher it opens (🔍 standard `Fl_Choice` placement of FLTK).
+    - "Defaults" does not restore the default colours. 🔍 `defaults_cb()` resets the three widget colours, style and font size, but not the frame colours, title bar height, cursor size or icon theme.
+26. ❌ **5.4: High Contrast.** The text does not become large and the title bar does not become tall. The cursor grows only outside the `ede-appearance` window (not seen with Firefox or the volume mixer, which are not FLTK) and "Defaults" does not bring it back (🔍 point 25, last item).
+
+Outside the numbered tests:
+
+27. ❌ **`ede-timedate`, synchronise: the message box is wider than the screen**, and it should keep the focus until it is closed. 🔍 `message()` of `ede-core` uses `fl_message()`, which does not wrap, and the text is a single line; the box has no parent window.
+28. 💡 **Panel hider:** show that the pointer is over the fold/unfold button. 🔍 The applets use `AppletHover.h`; `Hider` does not.
+29. 💡 **Keyboard layout:** activate a layout by double-clicking it. 🔍 The list of `ede-keyboard-conf` has no double-click action; only OK applies.
+

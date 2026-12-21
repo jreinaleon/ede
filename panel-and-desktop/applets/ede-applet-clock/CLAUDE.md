@@ -31,7 +31,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 - ✅ Clock and shading on mouse over.
 - ✅ Headless, `ede-sid` (2026-12-20): es_ES shows 14:14:32; after saving `12` it changed at once to "02:14:35 p. m." with a wider box, and back with `24`.
-- ⬜ Real screen: change the format in ede-timedate and see the panel follow.
+- ✅ Real screen: change the format in ede-timedate and see the panel follow.
 
 ## Rules
 

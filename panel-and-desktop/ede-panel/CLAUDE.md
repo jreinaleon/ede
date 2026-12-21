@@ -44,7 +44,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Tests in the VM
 
 - ✅ At the bottom, full width, reserved zone.
-- ⬜ Hider (fold) and that it receives the mouse again; also at scale 1.5.
+- ✅ Hider (fold) and that it receives the mouse again; also at scale 1.5.
 - ⬜ Super and Escape after another window has taken the focus.
 
 ## Rules

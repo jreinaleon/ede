@@ -36,10 +36,10 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 - ✅ Buttons, activate, minimise, restore, close, EDE icons.
 - 🔶 Maximum width of 175 px and "…".
-- ⬜ Right-click menu.
-- ⬜ Window of another workspace: does it switch workspace?
+- ✅ Right-click menu.
+- ✅ Window of another workspace: does it switch workspace?
 
-- ⬜ (2026-12-19, branch `claude/menu-fltk14-migration`) The window menu (Restore, Minimize, Maximize, Close) with its icon on Close.
+- ✅ (2026-12-19, branch `claude/menu-fltk14-migration`) The window menu (Restore, Minimize, Maximize, Close) with its icon on Close.
 
 ## Rules
 

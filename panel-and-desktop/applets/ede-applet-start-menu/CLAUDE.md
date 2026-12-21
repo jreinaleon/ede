@@ -42,8 +42,8 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Tests in the VM
 
 - ✅ Opens, submenus, closes on a click outside, Settings submenu.
-- ⬜ Every entry launches its program.
-- ⬜ No entry twice with the install prefix twice in XDG_DATA_DIRS (duplicates seen on 2026-12-20, fixed in the id sorter).
+- ❌ Every entry launches its program. (Help entry: `ede/docs/06-vm-problems.md`, point 23.)
+- ✅ No entry twice with the install prefix twice in XDG_DATA_DIRS (duplicates seen on 2026-12-20, fixed in the id sorter).
 
 - ⬜ (2026-12-19, branch `claude/menu-fltk14-migration`) The menu opens with an icon on each item, submenus close as before, and every entry launches its program.
 

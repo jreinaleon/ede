@@ -51,17 +51,17 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Tests in the VM
 
-- ⬜ (8.1.7) Icons that do not overlap: create several new launchers and drop an icon on another; it goes to the nearest free cell.
+- ✅ (8.1.7) Icons that do not overlap: create several new launchers and drop an icon on another; it goes to the nearest free cell.
 - ✅ Wallpaper (image and colour), icons (double click, drag), context menu.
 - ✅ Create launcher: title, default gear, and asking for it again with the dialog open brings it to the front in its place, with what was typed and with focus (VM 2026-12-15).
-- ⬜ That the created launcher works.
+- ✅ That the created launcher works.
 - ✅ Icon chooser (doc 06, point 4; VM 2026-12-15, with ASan/UBSan too): it opens in under half a second; search, categories, "All icons", keyboard, double click and Browse; the desktop menu and an icon's menu work with the dialog and the chooser open; with the dialog open, Create launcher or Edit bring it to the front where it is, with what was typed (also minimised).
 - ✅ Create folder with Enter (doc 06, point 5; VM 2026-12-15; fix in ede-core, `input()` with OK `Fl_Return_Button`).
 - ✅ Rename in the label (click on the label of the selected icon, F2; transparent field) and with Rename... (launcher and folder), one click, font, size and label width, no leftovers when deselecting (doc 06, points 8–10 and 17; VM 2026-12-15).
-- ⬜ Arrange icons, delete icons.
-- ⬜ Icon of the "Calculator" launcher: its icon and not the generic one.
+- ✅ Arrange icons, delete icons.
+- ✅ Icon of the "Calculator" launcher: its icon and not the generic one.
 
-- ⬜ (2026-12-19, branch `claude/menu-fltk14-migration`) Menus on FLTK 1.4: desktop and icon menus with an icon on each item, no grey strip at the top left, and both menus anchored while a dialog is open.
+- ✅ (2026-12-19, branch `claude/menu-fltk14-migration`) Menus on FLTK 1.4: desktop and icon menus with an icon on each item, no grey strip at the top left, and both menus anchored while a dialog is open.
 
 ## Rules
 
