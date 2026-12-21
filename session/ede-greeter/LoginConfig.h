@@ -9,6 +9,8 @@
 #include <utility>
 #include <vector>
 
+// the wallpapers of the installed greeter
+#define EDE_WALLPAPERS EDE_GREETER_BINDIR "/../share/wallpapers"
 #define LOGIN_CONFIG_DIR  "/etc/ede"
 #define LOGIN_CONFIG_FILE LOGIN_CONFIG_DIR "/greeter.conf"
 #define LOGIN_STATE_FILE  "/var/lib/greetd/ede-greeter.state"

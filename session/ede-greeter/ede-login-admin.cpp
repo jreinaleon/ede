@@ -11,6 +11,7 @@
 #include <cstdlib>
 #include <fcntl.h>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <iterator>
 #include <pwd.h>
@@ -70,6 +71,19 @@ static bool read_as_caller(const std::string &path, std::string &data) {
 static bool is_picture(const std::string &d) {
 	return d.starts_with("\x89PNG") || d.starts_with("\xff\xd8\xff") || d.starts_with("<?xml") ||
 	       d.starts_with("<svg");
+}
+
+// Whether _greetd can open the file: readable by everybody, in folders everybody can enter
+static bool readable_by_all(const std::string &path) {
+	std::error_code ec;
+	const fs::path real = fs::canonical(path, ec);
+	struct stat st{};
+	if (ec || stat(real.c_str(), &st) != 0 || !S_ISREG(st.st_mode) || !(st.st_mode & S_IROTH))
+		return false;
+	for (fs::path dir = real.parent_path(); dir != dir.root_path(); dir = dir.parent_path())
+		if (stat(dir.c_str(), &st) != 0 || !(st.st_mode & S_IXOTH))
+			return false;
+	return true;
 }
 
 static bool systemctl(const char *verb) {
@@ -155,13 +169,33 @@ int main(int argc, char **argv) {
 		std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return std::tolower(c); });
 		if (ext != ".png" && ext != ".jpg" && ext != ".jpeg" && ext != ".svg")
 			return die("the picture must be PNG, JPEG or SVG");
-		const std::string target = LOGIN_CONFIG_DIR "/greeter-background" + ext;
-		if (image != target) {
+		// A picture the greeter can read stays where it is (a system wallpaper); any other
+		// one is copied to the wallpapers of the installed greeter.
+		if (readable_by_all(image)) {
+			out["background_image"] = image;
+		} else {
 			std::string data;
-			if (!read_as_caller(image, data) || !is_picture(data) || !save_file(target, data, 0644))
+			if (!read_as_caller(image, data) || !is_picture(data))
 				return die("cannot use the picture " + image);
+			const std::string folder = fs::path(EDE_WALLPAPERS).lexically_normal().string();
+			fs::create_directories(folder, ec);
+			const fs::path name = fs::path(image);
+			std::string target;
+			// another picture with the same name is not overwritten
+			for (int i = 1;; i++) {
+				const std::string suffix = i == 1 ? "" : "-" + std::to_string(i);
+				target = folder + "/" + name.stem().string() + suffix +
+				         name.extension().string();
+				if (!fs::exists(target, ec))
+					break;
+				std::ifstream old(target, std::ios::binary);
+				if (std::string(std::istreambuf_iterator<char>(old), {}) == data)
+					break;
+			}
+			if (!save_file(target, data, 0644))
+				return die("cannot write " + target);
+			out["background_image"] = target;
 		}
-		out["background_image"] = target;
 	}
 
 	if (!save_file(LOGIN_CONFIG_FILE, write_key_values(out), 0644))

@@ -67,6 +67,7 @@ void browse_cb(Fl_Widget *, void *) {
 	Fl_Native_File_Chooser chooser(Fl_Native_File_Chooser::BROWSE_FILE);
 	chooser.title(_("Background picture"));
 	chooser.filter("Pictures\t*.{png,jpg,jpeg,svg}");
+	chooser.directory(EDE_WALLPAPERS);
 	if (chooser.show() == 0)
 		image_input->value(chooser.filename());
 }
