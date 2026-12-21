@@ -7,7 +7,6 @@ path = [
   "CLAUDE.md",
   "CMakeLists.txt",
   "README.md",
-  "ede-conf.conf",
   "ede-conf.desktop",
   "ede-conf.fl",
 ]
