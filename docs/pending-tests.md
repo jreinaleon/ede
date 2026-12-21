@@ -144,12 +144,12 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 
 greetd shows it on VT 7 at boot. Way out if it fails: Ctrl+Alt+F2, log in, `sudo systemctl disable --now greetd`.
 
-- [ ] **10.1 Login** [VM, against a fake greetd]: after a reboot the screen appears with the last user; the right password starts EDE in Spanish; a wrong one says so and allows another try.
-- [ ] **10.2 Log out** [Jose]: "Log out" returns to the login screen.
+- [x] **10.1 Login** [VM, against a fake greetd]: after a reboot the screen appears with the last user; the right password starts EDE in Spanish; a wrong one says so and allows another try.
+- [x] **10.2 Log out** [Jose]: "Log out" returns to the login screen.
 - [ ] **10.3 Buttons** [Jose]: Restart and Shut down.
 - [ ] **10.6 Suspend** [Jose, on real hardware]: the computer sleeps and wakes. On `ede-sid` (VirtualBox, s2idle only) it never woke and the VM had to be reset (2026-12-21); the button stays.
 - [ ] **10.4 Choices** [Jose]: another session, another keyboard layout, "Other..." user.
-- [ ] **10.5 Login screen settings** [VM, window only]: "Login screen" in Settings asks for the password on Save; colour, picture, autologin and switching the graphical login off work after a reboot.
+- [ ] **10.5 Login screen settings** [VM, window only]: "Login screen" in Settings asks for the password on Save; colour, picture, autologin and switching the graphical login off work after a reboot. Saving with the password passed on 2026-12-21; seeing the changes applied is left.
 
 ## What Claude can check without Jose
 
