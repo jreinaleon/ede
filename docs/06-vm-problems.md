@@ -44,7 +44,7 @@ Fixes for 8–10 (2026-12-15): the font is saved by name (`label_fontname`), `fo
 
 ## `ede-session`
 
-14. ❓ **No loading screen when logging in.** Not a matter of speed: EDE 3.0 has no loading screen. `evoke`'s was not used in the labwc session. It remains to decide whether one is wanted.
+14. ✅ **No loading screen when logging in.** Not a matter of speed: EDE 3.0 has no loading screen. `evoke`'s was not used in the labwc session. Decided by Jose on 2026-12-21: leave it without one. The original splash went with `evoke` (commit `cf601e4`).
 
 ## `ede-screen-lock`
 
