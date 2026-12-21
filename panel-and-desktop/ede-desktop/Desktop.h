@@ -92,6 +92,8 @@ public:
 	
 	void arrange_icons(void);
 	bool remove_icon(DesktopIcon *di, bool real_delete);
+	/* the Delete key: the selected icons go to the trash, asking once */
+	void delete_selection(void);
 	bool rename_icon(DesktopIcon *di, const char *name);
 	void edit_icon(DesktopIcon *di);
 	bool save_icons_positions(void);

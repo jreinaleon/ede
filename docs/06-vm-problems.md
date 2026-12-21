@@ -93,3 +93,6 @@ Outside the numbered tests:
 34. Arrow keys do nothing in the context menus of the desktop (seen headless by Claude). Not looked into.
 35. A large cursor shows over the desktop but not over FLTK windows (Jose, 2026-12-21). Cause: FLTK drew its own cursor at the size of the session start.
     - Fix (2026-12-21, to test): patch `0009` of `ede-fltk` (cursor-shape). Headless: size 48 applies at once over a window already open.
+36. The Delete key did nothing on desktop icons (Jose, 2026-12-21).
+    - Done (2026-12-21, to test): moves the selected icons to the trash after asking.
+    - The keyboard never reached the desktop (F2 neither): the compositor gave it on click to top and overlay layers only. Fixed in `ede-compositor`.

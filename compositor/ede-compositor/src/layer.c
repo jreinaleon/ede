@@ -97,9 +97,10 @@ static void layer_release_keyboard(struct layer *layer)
 bool layer_click_focus(struct layer *layer)
 {
 	if (layer == nullptr || !layer->mapped || !layer_has_keyboard(layer) ||
-	    layer->layer < ZWLR_LAYER_SHELL_V1_LAYER_TOP) {
+	    layer->server->exclusive_layer != nullptr) {
 		return false;
 	}
+	// any layer: the desktop is in the background one and needs Delete and F2
 	layer_give_keyboard(layer);
 	return true;
 }

@@ -561,10 +561,26 @@ bool Desktop::remove_icon(DesktopIcon *di, bool real_delete) {
 		}
 	}
 
+	selectionbuf.remove(di);
 	remove(di);
+	Fl::delete_widget(di);
 	update_trash_image();
 	redraw();
 	return ret;
+}
+
+void Desktop::delete_selection(void) {
+	DesktopIconList doomed;
+	for(DesktopIcon *o : selectionbuf)
+		if(!o->is_special())
+			doomed.push_back(o);
+	if(doomed.empty()) return;
+
+	if(!edelib::ask(doomed.size() == 1 ? _("Move this icon to the trash?") : _("Move the selected icons to the trash?")))
+		return;
+
+	for(DesktopIcon *o : doomed)
+		remove_icon(o, true);
 }
 
 /*
@@ -1164,6 +1180,11 @@ int Desktop::handle(int event) {
 			/* F2 renames the selected icon, as in Cinnamon */
 			if(!rename_input && Fl::event_key() == FL_F + 2 && selectionbuf.size() == 1) {
 				start_rename(selectionbuf.front());
+				return 1;
+			}
+			/* once: the key may come again as a shortcut */
+			if(event == FL_KEYBOARD && !rename_input && Fl::event_key() == FL_Delete) {
+				delete_selection();
 				return 1;
 			}
 			/* also keeps Escape away from the window callback, which would close the surface */
