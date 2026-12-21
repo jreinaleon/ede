@@ -34,3 +34,5 @@ cmake --build build && cmake --install build
 
 - Comments and commit messages in English. Wayland only. Platform: Debian sid.
 - Update this file in the same commit when the state or the pending list changes.
+
+- The cursor size is a list of the sizes of the chosen theme (`edelib::cursor_theme_sizes`), since 2026-12-21.

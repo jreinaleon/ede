@@ -36,7 +36,6 @@
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Hor_Value_Slider.H>
-#include <FL/Fl_Spinner.H>
 #include <FL/Fl_Tabs.H>
 
 #include <edelib/CompositorSession.h>
@@ -60,12 +59,62 @@ struct DeviceTab {
 	Fl_Hor_Value_Slider *speed;
 };
 
+/* Fl_Choice opens its list over the field; this one always below it, as in ede-appearance */
+class DownChoice : public Fl_Choice {
+public:
+	DownChoice(int X, int Y, int W, int H, const char *l) : Fl_Choice(X, Y, W, H, l) { }
+
+	int handle(int e) override {
+		bool open = (e == FL_PUSH && Fl::event_button() == FL_LEFT_MOUSE) ||
+		            (e == FL_KEYBOARD && Fl::event_key() == ' ');
+		if(!open || !menu() || !menu()->text) return Fl_Choice::handle(e);
+
+		const Fl_Menu_Item *m = menu()->pulldown(x(), y(), w(), h(), 0, this);
+		if(m && !m->submenu()) {
+			int old = value();
+			value(m);
+			if(value() != old) do_callback();
+		}
+		return 1;
+	}
+};
+
 static AppWindow *win;
 static DeviceTab mouse = {"pointer.", 0, 0, 0, 0, 0, 0};
 static DeviceTab touchpad = {"touchpad.", 0, 0, 0, 0, 0, 0};
-static Fl_Choice *theme_choice;
-static Fl_Spinner *size_spinner;
+static DownChoice *theme_choice, *size_choice;
 static std::vector<std::string> themes;
+
+/* "" is the default theme */
+static std::string chosen_theme(void) {
+	int sel = theme_choice->value();
+	return sel > 0 && sel <= (int)themes.size() ? themes[sel - 1] : "";
+}
+
+/* the sizes of the chosen theme; a size it does not have stays listed, not changed unasked */
+static void fill_sizes(int size) {
+	std::set<int> sizes = edelib::cursor_theme_sizes(chosen_theme());
+	if(sizes.empty()) sizes = { 24, 30, 36, 48, 72, 96 };
+	sizes.insert(size);
+
+	size_choice->clear();
+	int i = 0, selected = 0;
+	for(int s : sizes) {
+		size_choice->add(std::to_string(s).c_str());
+		if(s == size) selected = i;
+		i++;
+	}
+	size_choice->value(selected);
+}
+
+static int chosen_size(void) {
+	const Fl_Menu_Item *m = size_choice->mvalue();
+	return m ? atoi(m->label()) : 24;
+}
+
+static void theme_cb(Fl_Widget *, void *) {
+	fill_sizes(chosen_size());
+}
 
 static bool flag(const std::string &key, bool fallback) {
 	std::string v = compositor_setting(key, fallback ? "1" : "0");
@@ -157,11 +206,8 @@ static void apply_cb(Fl_Widget *, void *) {
 	bool ok = save_device(mouse, false);
 	ok = save_device(touchpad, true) && ok;
 
-	/* "" is the default theme */
-	int sel = theme_choice->value();
-	std::string theme = sel > 0 && sel <= (int)themes.size() ? themes[sel - 1] : "";
-	ok = compositor_setting_set("cursor.theme", theme) && ok;
-	ok = compositor_setting_set("cursor.size", std::to_string((int)size_spinner->value())) && ok;
+	ok = compositor_setting_set("cursor.theme", chosen_theme()) && ok;
+	ok = compositor_setting_set("cursor.size", std::to_string(chosen_size())) && ok;
 
 	if(!ok)
 		alert(_("Some settings could not be applied"));
@@ -198,7 +244,7 @@ int main(int argc, char **argv) {
 
 			Fl_Group *cg = new Fl_Group(10, 55, 340, 190, _("Cursor"));
 			cg->begin();
-				theme_choice = new Fl_Choice(20, 85, 320, 25, _("Theme"));
+				theme_choice = new DownChoice(20, 85, 320, 25, _("Theme"));
 				theme_choice->align(FL_ALIGN_TOP_LEFT);
 				theme_choice->add(_("Default"));
 				std::string current = compositor_setting("cursor.theme", "");
@@ -212,11 +258,12 @@ int main(int argc, char **argv) {
 				}
 				theme_choice->value(selected);
 
-				size_spinner = new Fl_Spinner(20, 140, 80, 25, _("Size (pixels)"));
-				size_spinner->align(FL_ALIGN_TOP_LEFT);
-				size_spinner->range(8, 128);
-				size_spinner->value(atoi(compositor_setting("cursor.size", "24").c_str()));
-				Fl_Box *note = new Fl_Box(20, 180, 320, 50, _("A new theme or size is used by the programs started afterwards."));
+				theme_choice->callback(theme_cb);
+
+				size_choice = new DownChoice(20, 140, 80, 25, _("Size (pixels)"));
+				size_choice->align(FL_ALIGN_TOP_LEFT);
+				fill_sizes(atoi(compositor_setting("cursor.size", "24").c_str()));
+				Fl_Box *note = new Fl_Box(20, 180, 320, 50, _("Programs that draw their own pointer use a new theme or size when started again."));
 				note->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP);
 			cg->end();
 		tabs->end();

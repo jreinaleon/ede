@@ -20,6 +20,7 @@
 #define __EDELIB_COMPOSITORSESSION_H__
 
 #include "edelib-global.h"
+#include <set>
 #include <string>
 #include <string_view>
 
@@ -104,6 +105,14 @@ EDELIB_API bool compositor_binding_set(std::string_view combo, std::string_view 
  * user's database and in the running compositor.
  */
 EDELIB_API bool compositor_binding_remove(std::string_view combo);
+
+/**
+ * \ingroup compositor
+ * The sizes a cursor theme has images of, read from its arrow (an Xcursor file) in the icon
+ * directories and ~/.icons, following "Inherits"; "" is the "default" theme. Other sizes give
+ * the same pointer as one of these. Empty when the theme is not found.
+ */
+EDELIB_API std::set<int> cursor_theme_sizes(std::string_view theme);
 
 }
 #endif

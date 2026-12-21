@@ -5,7 +5,9 @@
 
 #include <edelib/CompositorSession.h>
 #include <edelib/Db.h>
+#include <edelib/Util.h>
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
@@ -14,6 +16,8 @@
 #include <sys/un.h>
 #include <unistd.h>
 #include <fstream>
+#include <list>
+#include <vector>
 
 namespace edelib {
 
@@ -182,6 +186,68 @@ bool compositor_binding_remove(std::string_view combo) {
 	db.close();
 
 	return !compositor_session() || compositor_command("unbind " + std::string(combo));
+}
+
+/* the sizes an Xcursor file has images of (format: Xcursor(3)); empty if it is not one */
+static std::set<int> xcursor_sizes(const std::string &path) {
+	std::set<int> sizes;
+	std::ifstream f(path, std::ios::binary);
+
+	/* all numbers are 32 bit little endian */
+	auto number = [&f]() {
+		unsigned char b[4] = {0, 0, 0, 0};
+		f.read((char *)b, 4);
+		return (uint32_t)b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24;
+	};
+
+	char magic[4] = {0};
+	f.read(magic, 4);
+	if(!f || memcmp(magic, "Xcur", 4) != 0) return sizes;
+
+	number(); /* header size */
+	number(); /* version */
+	uint32_t entries = number();
+	for(uint32_t i = 0; i < entries && i < 4096 && f; i++) {
+		uint32_t type = number(), size = number();
+		number(); /* position */
+		if(f && type == 0xfffd0002u && size >= 8 && size <= 128)
+			sizes.insert((int)size);
+	}
+	return sizes;
+}
+
+/* the sizes of the arrow of a cursor theme, or of the theme it inherits from */
+static std::set<int> theme_sizes(const std::string &theme, int depth) {
+	std::list<std::string> dirs;
+	system_data_dirs(dirs);
+	dirs.push_front(user_data_dir());
+
+	std::vector<std::string> roots;
+	const char *home = getenv("HOME");
+	if(home) roots.push_back(std::string(home) + "/.icons");
+	for(const std::string &d : dirs) roots.push_back(d + "/icons");
+
+	for(const std::string &r : roots) {
+		for(const char *name : { "/cursors/left_ptr", "/cursors/default" }) {
+			std::set<int> sizes = xcursor_sizes(r + "/" + theme + name);
+			if(!sizes.empty()) return sizes;
+		}
+	}
+
+	for(const std::string &r : roots) {
+		std::ifstream index(r + "/" + theme + "/index.theme");
+		std::string line;
+		while(depth < 4 && std::getline(index, line)) {
+			if(line.compare(0, 9, "Inherits=") != 0) continue;
+			std::string parent = line.substr(9, line.find_first_of(",;", 9) - 9);
+			return theme_sizes(parent, depth + 1);
+		}
+	}
+	return std::set<int>();
+}
+
+std::set<int> cursor_theme_sizes(std::string_view theme) {
+	return theme_sizes(theme.empty() ? std::string("default") : std::string(theme), 0);
 }
 
 }
