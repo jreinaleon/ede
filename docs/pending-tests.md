@@ -149,7 +149,7 @@ greetd shows it on VT 7 at boot. Way out if it fails: Ctrl+Alt+F2, log in, `sudo
 - [ ] **10.3 Buttons** [Jose]: Restart and Shut down.
 - [ ] **10.6 Suspend** [Jose, on real hardware]: the computer sleeps and wakes. On `ede-sid` (VirtualBox, s2idle only) it never woke and the VM had to be reset (2026-12-21); the button stays.
 - [ ] **10.4 Choices** [Jose]: another session, another keyboard layout, "Other..." user.
-- [ ] **10.5 Login screen settings** [VM, window only]: "Login screen" in Settings asks for the password on Save; colour, picture, autologin and switching the graphical login off work after a reboot. Saving with the password passed on 2026-12-21; seeing the changes applied is left.
+- [ ] **10.5 Login screen settings** [VM, window only]: "Login screen" in Settings asks for the password on Save; colour, picture, autologin and switching the graphical login off work after a reboot. Saving with the password passed on 2026-12-21; automatic login too; seeing the colour, the picture and switching it off applied is left.
 
 ## What Claude can check without Jose
 
