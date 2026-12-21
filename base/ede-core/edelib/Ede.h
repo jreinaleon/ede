@@ -87,8 +87,8 @@ public:
  * \ingroup macros
  *
  * Initialize common EDE code with application name. This macro uses <em>PREFIX</em> value
- * to setup correct path for localization data, which means the header (<em>Ede.h</em>) should
- * be included after <em>PREFIX</em> definition.
+ * to setup correct path for localization data, taken from <em>config.h</em> when
+ * HAVE_CONFIG_H is defined; otherwise <em>PREFIX</em> must be defined before this header.
  */
 
 /**
@@ -97,6 +97,11 @@ public:
  *
  * Same as EDE_APPLICATION but is intended for console applications.
  */
+/* PREFIX comes from config.h: a program that did not include it first stayed in English */
+#ifdef HAVE_CONFIG_H
+# include <config.h>
+#endif
+
 #ifdef PREFIX
 # define EDE_APPLICATION(name)         EDE_APPLICATION_WITH_NLS_PATH(name, PREFIX"/share/locale")
 # define EDE_CONSOLE_APPLICATION(name) EDE_CONSOLE_APPLICATION_WITH_NLS_PATH(name, PREFIX"/share/locale")
