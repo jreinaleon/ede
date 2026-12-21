@@ -12,6 +12,8 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 **2026-12-21 (tests up to 5.4):** Jose ran [`pending-tests.md`](pending-tests.md) up to 5.4; what passed is ticked, what failed is in [`06-vm-problems.md`](06-vm-problems.md), points 21 to 29 (appearance, help page, time synchronisation box; 2.2 and 2.3 still to clear up). The tests continue at 5.5.
 
+**2026-12-21 (test fixes, merged):** `claude/test-report-fixes` is in `main` and passed Jose's real-screen tests (2.2, 2.3, 2.11, 2.12, 3.3, 4.6 to 4.9, 5.2 to 5.4, 5.14 to 5.16): points 19, 21 to 31, 33 and 35 to 37 of [`06-vm-problems.md`](06-vm-problems.md). New: home and trash icons on the desktop (the trash is the freedesktop one; no restore, and `ede-files` still deletes for good), "Home Folder" in the start menu, Super opens the start menu, FLTK patches `0007` to `0009`, cursor size as a list. Decided: no loading screen. Still open: points 1, 2, 7, 34 (arrows in the desktop menus, maybe fixed with the keyboard focus, not checked), 38 and the rest of [`pending-tests.md`](pending-tests.md), which continues at 5.5.
+
 **2026-12-20 (8.1.6 accepted):** Jose ran the seven tests of section 1 of [`pending-tests.md`](pending-tests.md) on the real screen of `ede-sid` (primary selection, `swaylock`, `swayidle`, output power, idle inhibitor, scale 1.5, cursor shapes and activation): all pass. 8.1.6 is accepted; 8.1.7 and the rest of the list are still to do.
 
 **2026-12-20 (pending tests):** every test still to do on the real screen is collected in [`pending-tests.md`](pending-tests.md), by area, with checkboxes and marks for what was already checked headless on `ede-sid`.
