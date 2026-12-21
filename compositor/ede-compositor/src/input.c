@@ -112,6 +112,16 @@ static void run_key_binding(struct server *server, const struct binding *binding
 		}
 		break;
 	}
+	case ACTION_LAYER_MENU: {
+		char copy[IPC_TEXT_MAX + 1];
+		char *words[IPC_ARGS_MAX + 1];
+		memcpy(copy, binding->arg, strlen(binding->arg) + 1);
+		if (ipc_split_args(copy, words, IPC_ARGS_MAX) > 1) {
+			layer_menu_keyboard(server, words[0]);
+			spawn_argv(words + 1);
+		}
+		break;
+	}
 	case ACTION_CLOSE_WINDOW:
 	case ACTION_MAXIMIZE_WINDOW:
 	case ACTION_MINIMIZE_WINDOW: {
@@ -155,6 +165,13 @@ static void run_key_binding(struct server *server, const struct binding *binding
 	}
 }
 
+// A binding of a Super key alone ("Super_L") runs when the key is released with no other key,
+// button or wheel step in between, so that it does not get in the way of Super+something.
+static bool is_super(const xkb_keysym_t *syms, int nsyms)
+{
+	return nsyms > 0 && (syms[0] == XKB_KEY_Super_L || syms[0] == XKB_KEY_Super_R);
+}
+
 static void keyboard_key(struct wl_listener *listener, void *data)
 {
 	struct keyboard *keyboard = wl_container_of(listener, keyboard, key);
@@ -166,14 +183,19 @@ static void keyboard_key(struct wl_listener *listener, void *data)
 	bool tracked = event->keycode < sizeof(server->consumed) / sizeof(server->consumed[0]);
 	idle_activity(server);
 
+	const xkb_keysym_t *syms;
+	int nsyms = xkb_state_key_get_syms(keyboard->wlr_keyboard->xkb_state,
+		event->keycode + 8, &syms);
+	bool tapped = !pressed && server->tap_keycode != 0 && server->tap_keycode == event->keycode;
+	if (pressed || tapped) {
+		server->tap_keycode = 0;
+	}
+
 	if (pressed) {
 		// A stale flag (a console switch can eat the release) must not hide this press.
 		if (tracked) {
 			server->consumed[event->keycode] = false;
 		}
-		const xkb_keysym_t *syms;
-		int nsyms = xkb_state_key_get_syms(keyboard->wlr_keyboard->xkb_state,
-			event->keycode + 8, &syms);
 		uint32_t modifiers = wlr_keyboard_get_modifiers(keyboard->wlr_keyboard);
 		for (int i = 0; i < nsyms; i++) {
 			if (safeguard_key(server, syms[i], modifiers)) {
@@ -183,7 +205,13 @@ static void keyboard_key(struct wl_listener *listener, void *data)
 				return;
 			}
 		}
-		if (server->input_enabled && !lock_active(server)) {
+		if (server->input_enabled && !lock_active(server) && is_super(syms, nsyms)) {
+			// The client gets the press; whether it was a tap is known at the release.
+			constexpr uint32_t others = WLR_MODIFIER_CTRL | WLR_MODIFIER_ALT | WLR_MODIFIER_SHIFT;
+			if ((modifiers & others) == 0) {
+				server->tap_keycode = event->keycode;
+			}
+		} else if (server->input_enabled && !lock_active(server)) {
 			const struct binding *binding = config_find_key(server, syms, nsyms, modifiers);
 			if (binding != nullptr) {
 				run_key_binding(server, binding);
@@ -206,6 +234,14 @@ static void keyboard_key(struct wl_listener *listener, void *data)
 
 	wlr_seat_set_keyboard(seat, keyboard->wlr_keyboard);
 	wlr_seat_keyboard_notify_key(seat, event->time_msec, event->keycode, event->state);
+
+	// After the release has reached the client.
+	if (tapped && !lock_active(server)) {
+		const struct binding *binding = config_find_key(server, syms, nsyms, 0);
+		if (binding != nullptr) {
+			run_key_binding(server, binding);
+		}
+	}
 }
 
 static void keyboard_destroy(struct wl_listener *listener, void *)
@@ -536,6 +572,7 @@ static void server_cursor_button(struct wl_listener *listener, void *data)
 	}
 	const struct wlr_pointer_button_event *event = data;
 	idle_activity(server);
+	server->tap_keycode = 0;
 
 	if (event->state == WL_POINTER_BUTTON_STATE_RELEASED) {
 		bool consumed = server->cursor_mode != CURSOR_PASSTHROUGH && server->grab_by_compositor;
@@ -586,6 +623,7 @@ static void server_cursor_axis(struct wl_listener *listener, void *data)
 	}
 	const struct wlr_pointer_axis_event *event = data;
 	idle_activity(server);
+	server->tap_keycode = 0;
 	wlr_seat_pointer_notify_axis(server->seat, event->time_msec, event->orientation,
 		event->delta, event->delta_discrete, event->source, event->relative_direction);
 }

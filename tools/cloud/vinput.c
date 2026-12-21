@@ -8,6 +8,7 @@
  *   dclick            double click with the left button
  *   press | release   left button down / up (move between them to drag)
  *   wheel N           N steps of the vertical wheel (negative: up)
+ *   keydown NAME, keyup NAME   press or release only
  *   key NAME          a keysym name: Return, Escape, F2, Down, BackSpace, a...
  *   type TEXT         ASCII text, with Shift where the layout needs it
  *
@@ -130,6 +131,13 @@ static void run(const char *line) {
 		zwlr_virtual_pointer_v1_axis_discrete(ptr, now_ms(), 0, wl_fixed_from_int(15 * x), x);
 		zwlr_virtual_pointer_v1_frame(ptr);
 		sync_out();
+	} else if(!strncmp(line, "keydown ", 8) || !strncmp(line, "keyup ", 6)) {
+		/* to hold a key while others are pressed; no modifier state is sent */
+		int down = line[3] == 'd', shift = 0;
+		xkb_keysym_t sym = xkb_keysym_from_name(line + (down ? 8 : 6), XKB_KEYSYM_NO_FLAGS);
+		int code = sym == XKB_KEY_NoSymbol ? -1 : find_key(sym, &shift);
+		if(code < 0) fprintf(stderr, "vinput: unknown key in '%s'\n", line);
+		else key_raw((uint32_t)code, down);
 	} else if(!strncmp(line, "key ", 4)) {
 		xkb_keysym_t sym = xkb_keysym_from_name(line + 4, XKB_KEYSYM_NO_FLAGS);
 		if(sym == XKB_KEY_NoSymbol) fprintf(stderr, "vinput: unknown key '%s'\n", line + 4);

@@ -118,7 +118,30 @@ static std::string menu_text(const std::string &s) {
 }
 
 static AppWindow   *win;
-static Fl_Choice   *scheme_choice, *icon_choice, *theme_choice;
+/*
+ * Fl_Choice opens its list with the selected entry over the field, so the further down the
+ * selection is, the higher the list starts. This one always opens it below.
+ */
+class DownChoice : public Fl_Choice {
+public:
+	DownChoice(int X, int Y, int W, int H, const char *l) : Fl_Choice(X, Y, W, H, l) { }
+
+	int handle(int e) override {
+		bool open = (e == FL_PUSH && Fl::event_button() == FL_LEFT_MOUSE) ||
+		            (e == FL_KEYBOARD && Fl::event_key() == ' ');
+		if(!open || !menu() || !menu()->text) return Fl_Choice::handle(e);
+
+		const Fl_Menu_Item *m = menu()->pulldown(x(), y(), w(), h(), 0, this);
+		if(m && !m->submenu()) {
+			int old = value();
+			value(m);
+			if(value() != old) do_callback();
+		}
+		return 1;
+	}
+};
+
+static DownChoice  *scheme_choice, *icon_choice, *theme_choice;
 static Fl_Spinner  *font_size;
 static std::vector<std::string> icon_themes;
 static std::vector<Theme> themes;
@@ -204,6 +227,8 @@ static void show_color(ColorSetting &c) {
 	c.button->redraw();
 }
 
+static void sync_theme(void);
+
 static void color_cb(Fl_Widget *, void *d) {
 	ColorSetting *c = (ColorSetting*)d;
 	uchar r = c->r, g = c->g, b = c->b;
@@ -211,21 +236,8 @@ static void color_cb(Fl_Widget *, void *d) {
 	if(fl_color_chooser(_(c->label), r, g, b)) {
 		c->r = r; c->g = g; c->b = b;
 		show_color(*c);
+		sync_theme();
 	}
-}
-
-static void defaults_cb(Fl_Widget *, void *) {
-	static const unsigned char dfl[NCOLORS][3] = { {220, 222, 227}, {239, 239, 239}, {0, 0, 0} };
-
-	for(int i = 0; i < NCOLORS; i++) {
-		colors[i].r = dfl[i][0];
-		colors[i].g = dfl[i][1];
-		colors[i].b = dfl[i][2];
-		show_color(colors[i]);
-	}
-	scheme_choice->value(scheme_index("base"));
-	font_size->value(DEFAULT_FONT_SIZE);
-	if(theme_choice) theme_choice->value(0);
 }
 
 /*
@@ -261,6 +273,7 @@ static void frame_color_cb(Fl_Widget *, void *d) {
 	if(fl_color_chooser(_(c->label), r, g, b)) {
 		c->r = r; c->g = g; c->b = b;
 		show_frame_color(*c);
+		sync_theme();
 	}
 }
 
@@ -354,11 +367,7 @@ static void theme_number(const Theme &t, const char *key, Fl_Spinner *sp) {
 	if(*end == '\0' && n >= sp->minimum() && n <= sp->maximum()) sp->value((double)n);
 }
 
-static void theme_cb(Fl_Widget *, void *) {
-	int i = theme_choice->value() - 1;   /* entry 0 is the current settings */
-	if(i < 0 || i >= (int)themes.size()) return;
-	const Theme &t = themes[i];
-
+static void load_theme(const Theme &t) {
 	if(!t.get("Theme/Scheme").empty())
 		scheme_choice->value(scheme_index(t.get("Theme/Scheme").c_str()));
 
@@ -389,6 +398,126 @@ static void theme_cb(Fl_Widget *, void *) {
 	}
 }
 
+static void theme_cb(Fl_Widget *, void *) {
+	int i = theme_choice->value() - 1;   /* entry 0: settings that match no theme */
+	if(i >= 0 && i < (int)themes.size())
+		load_theme(themes[i]);
+	else
+		sync_theme();
+}
+
+/* "#rrggbb" of a theme against a colour of the dialog */
+static bool same_color(const std::string &v, uchar r, uchar g, uchar b) {
+	uchar tr, tg, tb;
+	return theme_parse_color(v, tr, tg, tb) && tr == r && tg == g && tb == b;
+}
+
+/* how many of the values of the theme the dialog shows, or -1 if one of them differs */
+static int theme_match(const Theme &t) {
+	int n = 0;
+
+	for(int k = 0; k < NCOLORS; k++) {
+		const std::string &v = t.get(theme_color_keys[k]);
+		if(v.empty()) continue;
+		if(!same_color(v, colors[k].r, colors[k].g, colors[k].b)) return -1;
+		n++;
+	}
+
+	const std::string &sc = t.get("Theme/Scheme");
+	if(!sc.empty()) {
+		if(scheme_index(sc.c_str()) != scheme_choice->value()) return -1;
+		n++;
+	}
+
+	const std::string &fs = t.get("Theme/FontSize");
+	if(!fs.empty()) {
+		if(atoi(fs.c_str()) != (int)font_size->value()) return -1;
+		n++;
+	}
+
+	/* an icon theme that is not installed cannot be chosen, so it does not count */
+	int ic = icon_choice->value();
+	const std::string &want = t.get("Theme/IconTheme");
+	if(!want.empty() && ic >= 0 && ic < (int)icon_themes.size() &&
+	   std::find(icon_themes.begin(), icon_themes.end(), want) != icon_themes.end()) {
+		if(icon_themes[ic] != want) return -1;
+		n++;
+	}
+
+	if(title_height) {
+		for(int k = 0; k < NFRAME_COLORS; k++) {
+			const std::string &v = t.get(theme_frame_keys[k]);
+			if(v.empty()) continue;
+			if(!same_color(v, frame_colors[k].r, frame_colors[k].g, frame_colors[k].b)) return -1;
+			n++;
+		}
+
+		const std::string &th = t.get("Frame/TitleHeight"), &cs = t.get("Cursor/Size");
+		if(!th.empty()) {
+			if(atoi(th.c_str()) != (int)title_height->value()) return -1;
+			n++;
+		}
+		if(!cs.empty()) {
+			if(atoi(cs.c_str()) != (int)cursor_size->value()) return -1;
+			n++;
+		}
+	}
+
+	return n;
+}
+
+/* shows the theme the settings are, or "Personalized" */
+static void sync_theme(void) {
+	if(!theme_choice) return;
+
+	int best = 0, found = 0;
+	for(size_t i = 0; i < themes.size(); i++) {
+		int n = theme_match(themes[i]);
+		if(n > best) {
+			best = n;
+			found = (int)i + 1;
+		}
+	}
+	theme_choice->value(found);
+}
+
+static void changed_cb(Fl_Widget *, void *) {
+	sync_theme();
+}
+
+/* the settings EDE comes with: the "default-light" theme, with a plain list of values when it is missing */
+static void defaults_cb(Fl_Widget *, void *) {
+	static const unsigned char dfl[NCOLORS][3] = { {220, 222, 227}, {239, 239, 239}, {0, 0, 0} };
+	static const unsigned char frame_dfl[NFRAME_COLORS][3] =
+		{ {0x2f, 0x5d, 0x8a}, {255, 255, 255}, {0x4a, 0x4a, 0x4a}, {0xc0, 0xc0, 0xc0} };
+
+	for(int i = 0; i < NCOLORS; i++) {
+		colors[i].r = dfl[i][0];
+		colors[i].g = dfl[i][1];
+		colors[i].b = dfl[i][2];
+		show_color(colors[i]);
+	}
+	scheme_choice->value(scheme_index("base"));
+	font_size->value(DEFAULT_FONT_SIZE);
+	for(size_t i = 0; i < icon_themes.size(); i++)
+		if(icon_themes[i] == "Papirus") icon_choice->value((int)i);
+
+	if(title_height) {
+		for(int i = 0; i < NFRAME_COLORS; i++) {
+			frame_colors[i].r = frame_dfl[i][0];
+			frame_colors[i].g = frame_dfl[i][1];
+			frame_colors[i].b = frame_dfl[i][2];
+			show_frame_color(frame_colors[i]);
+		}
+		title_height->value(24);
+		cursor_size->value(24);
+	}
+
+	for(const Theme &t : themes)
+		if(t.id == "default-light") load_theme(t);
+	sync_theme();
+}
+
 static void apply_cb(Fl_Widget *, void *) {
 	saved = save_settings();
 }
@@ -410,15 +539,14 @@ int main(int argc, char **argv) {
 	themes = theme_find(theme_dirs());
 
 	bool frames = compositor_session();
-	int extra = frames ? 165 : 0;
+	int width = frames ? 720 : 360;
 	if(frames) load_frame_colors();
 
-	win = new AppWindow(360, 300 + TOP + extra, _("Appearance"));
+	win = new AppWindow(width, 300 + TOP, _("Appearance"));
 	win->begin();
-		theme_choice = new Fl_Choice(120, 8, 220, 25, _("Theme:"));
-		theme_choice->add(menu_text(_("(current settings)")).c_str());
+		theme_choice = new DownChoice(120, 8, 220, 25, _("Theme:"));
+		theme_choice->add(menu_text(_("Personalized")).c_str());
 		for(const Theme &t : themes) theme_choice->add(menu_text(t.name).c_str());
-		theme_choice->value(0);
 		theme_choice->callback(theme_cb);
 		if(themes.empty()) theme_choice->deactivate();
 
@@ -442,18 +570,20 @@ int main(int argc, char **argv) {
 		wg->box(FL_ENGRAVED_BOX);
 		wg->align(FL_ALIGN_TOP_LEFT);
 		wg->begin();
-			scheme_choice = new Fl_Choice(120, 180 + TOP, 110, 25, _("Style:"));
+			scheme_choice = new DownChoice(120, 180 + TOP, 110, 25, _("Style:"));
 			const char *cur_scheme = string_setting("Fltk/Scheme", "none");
 			for(size_t i = 0; i < schemes.size(); i++)
 				scheme_choice->add(menu_text(schemes[i]).c_str());
 			scheme_choice->value(scheme_index(cur_scheme));
+			scheme_choice->callback(changed_cb);
 
 			font_size = new Fl_Spinner(290, 180 + TOP, 50, 25, _("Font size:"));
 			font_size->range(8, 24);
 			int fs = find_setting("Fltk/FontSize").attribute("value").as_int(DEFAULT_FONT_SIZE);
 			font_size->value(fs);
+			font_size->callback(changed_cb);
 
-			icon_choice = new Fl_Choice(120, 215 + TOP, 220, 25, _("Icon theme:"));
+			icon_choice = new DownChoice(120, 215 + TOP, 220, 25, _("Icon theme:"));
 			const char *cur_icons = string_setting("Net/IconThemeName", IconTheme::default_theme_name());
 			for(size_t i = 0; i < icon_themes.size(); i++) {
 				icon_choice->add(icon_themes[i].c_str());
@@ -461,44 +591,48 @@ int main(int argc, char **argv) {
 			}
 			if(icon_themes.empty()) icon_choice->deactivate();
 			else if(icon_choice->value() < 0) icon_choice->value(0);
+			icon_choice->callback(changed_cb);
 		wg->end();
 
 		if(frames) {
-			Fl_Group *fg = new Fl_Group(10, 280 + TOP, 340, 145, _("Window frames"));
+			Fl_Group *fg = new Fl_Group(370, 25 + TOP, 340, 230, _("Window frames"));
 			fg->box(FL_ENGRAVED_BOX);
 			fg->align(FL_ALIGN_TOP_LEFT);
 			fg->begin();
 				for(int i = 0; i < NFRAME_COLORS; i++) {
 					int col = i % 2, row = i / 2;
-					Fl_Box *l = new Fl_Box(20 + col * 165, 290 + TOP + row * 30, 95, 25, _(frame_colors[i].label));
+					Fl_Box *l = new Fl_Box(380 + col * 165, 40 + TOP + row * 45, 95, 25, _(frame_colors[i].label));
 					l->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
 					l->labelsize(11);
-					frame_colors[i].button = new Fl_Button(120 + col * 165, 290 + TOP + row * 30, 55, 25);
+					frame_colors[i].button = new Fl_Button(480 + col * 165, 40 + TOP + row * 45, 55, 25);
 					frame_colors[i].button->tooltip(_("Click to choose the color"));
 					frame_colors[i].button->callback(frame_color_cb, &frame_colors[i]);
 					show_frame_color(frame_colors[i]);
 				}
-				title_height = new Fl_Spinner(260, 355 + TOP, 60, 25, _("Title bar height (pixels):"));
+				title_height = new Fl_Spinner(620, 150 + TOP, 60, 25, _("Title bar height (pixels):"));
 				title_height->range(16, 64);
 				title_height->value(atoi(compositor_setting("decoration.title_height", "24").c_str()));
 
-				cursor_size = new Fl_Spinner(260, 385 + TOP, 60, 25, _("Cursor size (pixels):"));
+				cursor_size = new Fl_Spinner(620, 190 + TOP, 60, 25, _("Cursor size (pixels):"));
 				cursor_size->range(8, 128);
 				cursor_size->value(atoi(compositor_setting("cursor.size", "24").c_str()));
+				title_height->callback(changed_cb);
+				cursor_size->callback(changed_cb);
 			fg->end();
 		}
 
-		Fl_Button *dfl = new Fl_Button(10, 265 + TOP + extra, 80, 25, _("&Defaults"));
+		Fl_Button *dfl = new Fl_Button(10, 265 + TOP, 80, 25, _("&Defaults"));
 		dfl->callback(defaults_cb);
-		Fl_Button *ok = new Fl_Button(105, 265 + TOP + extra, 75, 25, _("&OK"));
+		Fl_Button *ok = new Fl_Button(width - 255, 265 + TOP, 75, 25, _("&OK"));
 		ok->callback(ok_cb);
-		Fl_Button *ap = new Fl_Button(185, 265 + TOP + extra, 80, 25, _("&Apply"));
+		Fl_Button *ap = new Fl_Button(width - 175, 265 + TOP, 80, 25, _("&Apply"));
 		ap->callback(apply_cb);
-		Fl_Button *cancel = new Fl_Button(270, 265 + TOP + extra, 80, 25, _("&Cancel"));
+		Fl_Button *cancel = new Fl_Button(width - 90, 265 + TOP, 80, 25, _("&Cancel"));
 		cancel->callback(cancel_cb);
 	win->end();
 	win->callback(cancel_cb);
 
+	sync_theme();
 	window_center_on_screen(win);
 	win->show(argc, argv);
 	return Fl::run();

@@ -42,6 +42,13 @@ else
 	fi
 fi
 
+# without the manual there is nothing to show (it is built only if asciidoc is installed)
+if [ ! -r "$url" ]; then
+	ede-dialog --title "$program error" --error "
+The EDE manual is not installed ($help_dir)."
+	exit 1
+fi
+
 # let browser knows it is a file
 url="file://$url"
 

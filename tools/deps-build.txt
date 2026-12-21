@@ -13,6 +13,8 @@ libpugixml-dev
 # msgfmt, for the translations of the games (without it they are skipped with a warning)
 gettext
 libsqlite3-dev
+# the HTML manual (without it ede-help has nothing to show)
+asciidoc-base
 libfontconfig1-dev
 libharfbuzz-dev
 libpango1.0-dev

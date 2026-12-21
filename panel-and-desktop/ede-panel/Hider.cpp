@@ -27,11 +27,20 @@
 #include <edelib/Debug.h>
 
 #include "Hider.h"
+#include "AppletHover.h"
 #include "Panel.h"
 
 static void hide_cb(Fl_Widget*, void *h) {
 	Hider *hh = (Hider*)h;
 	hh->panel_hidden() ? hh->panel_show() : hh->panel_hide();
+}
+
+/* the same light shade under the pointer as the applets */
+int Hider::handle(int e) {
+	if(applet_hover_handle(this, e))
+		return 1;
+
+	return Fl_Button::handle(e);
 }
 
 Hider::Hider() : Fl_Button(0, 0, 10, 25, "@>"), old_x(0), old_y(0), is_hidden(0) {

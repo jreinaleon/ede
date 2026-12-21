@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <stdarg.h>
 #include <stdio.h> 
+#include <string>
 
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
@@ -357,6 +358,42 @@ void translate_fltk_buttons(void) {
 	fl_cancel = _("&Cancel");
 }
 
+/*
+ * FLTK's dialogs are as wide as their longest line and do not wrap: break long lines at
+ * spaces, at about 35 times the font size, so that the box fits on the screen. A single word
+ * longer than that is left whole.
+ */
+std::string wrap_text(const char* text) {
+	fl_font(fl_message_font_, fl_message_size_ == -1 ? FL_NORMAL_SIZE : fl_message_size_);
+	const double limit = 35.0 * fl_size();
+
+	std::string out, line, word;
+	for(const char* p = text; ; p++) {
+		if(*p != ' ' && *p != '\n' && *p != '\0') {
+			word += *p;
+			continue;
+		}
+
+		std::string longer = line.empty() ? word : line + ' ' + word;
+		if(!line.empty() && fl_width(longer.c_str()) > limit) {
+			out += line + '\n';
+			line = word;
+		} else {
+			line = longer;
+		}
+		word.clear();
+
+		if(*p != ' ') {
+			out += line;
+			line.clear();
+			if(*p == '\0')
+				break;
+			out += '\n';
+		}
+	}
+	return out;
+}
+
 }
 
 void message(const char *fmt, ...) {
@@ -367,7 +404,7 @@ void message(const char *fmt, ...) {
 
 	translate_fltk_buttons();
 	FltkDialogIcon icon(MSGBOX_ICON_TYPE_INFO);
-	fl_message("%s", internal_buf);
+	fl_message("%s", wrap_text(internal_buf).c_str());
 }
 
 void alert(const char *fmt, ...) {
@@ -378,7 +415,7 @@ void alert(const char *fmt, ...) {
 
 	translate_fltk_buttons();
 	FltkDialogIcon icon(MSGBOX_ICON_TYPE_ALERT);
-	fl_alert("%s", internal_buf);
+	fl_alert("%s", wrap_text(internal_buf).c_str());
 }
 
 int ask(const char *fmt, ...) {
@@ -391,7 +428,7 @@ int ask(const char *fmt, ...) {
 	FltkDialogIcon icon(MSGBOX_ICON_TYPE_QUESTION);
 
 	/* first button is the right-most one; closing the window or Escape gives 0 */
-	return fl_choice("%s", fl_no, fl_yes, 0, internal_buf) == 1 ? 1 : 0;
+	return fl_choice("%s", fl_no, fl_yes, 0, wrap_text(internal_buf).c_str()) == 1 ? 1 : 0;
 }
 
 const char* input(const char *fmt, const char *deflt, ...) {

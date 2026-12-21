@@ -123,6 +123,7 @@ struct server {
 	struct wlr_layer_shell_v1 *layer_shell;
 	struct wl_listener new_layer_surface;
 	struct layer *exclusive_layer; // holds the keyboard until it unmaps
+	struct layer *menu_layer;      // holds the keyboard until its menu closes (layer-menu)
 	bool layer_ready;
 
 	// windows (view.c)
@@ -197,6 +198,9 @@ struct server {
 	struct wl_list keyboards; // struct keyboard.link
 	// Keys whose press the compositor consumed: their release is not sent to the client.
 	bool consumed[768];
+	// The Super key that is down with nothing else pressed since (0: none): releasing it runs
+	// the binding of the key alone.
+	uint32_t tap_keycode;
 
 	// Virtual keyboard and pointer: only with --test-protocols (any client could
 	// inject input through them).
@@ -322,6 +326,8 @@ bool layer_init(struct server *server);
 void layer_finish(struct server *server);
 void layer_arrange(struct output *output); // places the layer surfaces, updates output->usable
 void layer_output_gone(struct output *output); // the output is being destroyed
+// Gives the keyboard to the surface with this namespace until the menu it opens is closed.
+void layer_menu_keyboard(struct server *server, const char *name);
 bool layer_click_focus(struct layer *layer); // gives the keyboard to a clicked layer surface
 
 // decor.c

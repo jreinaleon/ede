@@ -24,9 +24,13 @@ for locker in swaylock gtklock waylock; do
 done
 missing="swaylock"
 
+# a dark screen with the password ring always drawn, so that it is clear that typing unlocks
+[ "$lock_cmd" = swaylock ] &&
+	lock_cmd="swaylock --color 1f3b57 --indicator-idle-visible --show-failed-attempts --show-keyboard-layout"
+
 if [ "x$lock_cmd" = "x" ]; then
 	ede-dialog --error "Unable to find any known locker. Please install $missing to enable screen lock in EDE"
 	exit 1
 fi
 
-$lock_cmd
+$lock_cmd "$@"

@@ -41,6 +41,19 @@ static void update_visibility(struct toplevel *toplevel)
 	idle_update_inhibit(toplevel->server);
 }
 
+// Dialogs stay above the window they belong to, also when that window is focused or raised.
+// The depth is bounded: a client chooses the chain of parents.
+static void raise_dialogs(struct server *server, const struct toplevel *parent, int depth)
+{
+	struct toplevel *child;
+	wl_list_for_each(child, &server->toplevels, link) {
+		if (depth < 8 && child->mapped && child->xdg_toplevel->parent == parent->xdg_toplevel) {
+			wlr_scene_node_raise_to_top(&child->scene_tree->node);
+			raise_dialogs(server, child, depth + 1);
+		}
+	}
+}
+
 // Keyboard focus only; pointer focus follows the cursor.
 void view_focus(struct toplevel *toplevel)
 {
@@ -63,6 +76,7 @@ void view_focus(struct toplevel *toplevel)
 	}
 	server->focused = toplevel;
 	wlr_scene_node_raise_to_top(&toplevel->scene_tree->node);
+	raise_dialogs(server, toplevel, 0);
 	wl_list_remove(&toplevel->link);
 	wl_list_insert(&server->toplevels, &toplevel->link);
 	wlr_xdg_toplevel_set_activated(toplevel->xdg_toplevel, true);

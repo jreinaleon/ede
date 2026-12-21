@@ -99,8 +99,18 @@ static bool apply_setting(Window *win, pugi::xml_node e) {
 
 	if(strcmp(type, "int") == 0 && strcmp(name, "Fltk/FontSize") == 0) {
 		int sz = e.attribute("value").as_int(DEFAULT_FONT_SIZE);
-		/* takes effect for widgets created afterwards; see the note in Window.h */
-		FL_NORMAL_SIZE = sz;
+		/*
+		 * The layouts are made for DEFAULT_FONT_SIZE, so a larger font would not fit in them:
+		 * the whole interface is scaled instead (text, widgets and windows alike), which also
+		 * reaches windows that are already open.
+		 */
+		if(sz < 8 || sz > 24) return false;
+		FL_NORMAL_SIZE = DEFAULT_FONT_SIZE;
+		float factor = (float)sz / DEFAULT_FONT_SIZE;
+		for(int i = 0; i < Fl::screen_count(); i++) {
+			if(Fl::screen_scale(i) != factor)
+				Fl::screen_scale(i, factor);
+		}
 		return true;
 	}
 

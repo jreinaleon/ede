@@ -244,6 +244,22 @@ ipc "set workspace.notice_ms 0"
 key F1
 notice_shown && fail "a notice with workspace.notice_ms 0"
 
+# ---- the Super key alone runs its binding at the release, not when something came in between ----
+send() { printf "%s\n" "$1" > "$dir/vinput.fifo"; sleep 0.3; }
+ipc "bind Super_L exec touch $dir/tap"
+send "key Super_L"
+[ -e "$dir/tap" ] || fail "the Super key alone did not run its binding"
+rm "$dir/tap"
+send "keydown Super_L"
+[ -e "$dir/tap" ] && fail "the Super key ran its binding before the release"
+send "key a"
+send "keyup Super_L"
+[ -e "$dir/tap" ] && fail "Super+a ran the binding of the Super key alone"
+send "keydown Super_L"
+send "click"
+send "keyup Super_L"
+[ -e "$dir/tap" ] && fail "Super+click ran the binding of the Super key alone"
+
 # ---- a window that is closed leaves the taskbar ----
 say "close C"
 expect "^closed C" "C leaves the taskbar"

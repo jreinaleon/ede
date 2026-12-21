@@ -27,6 +27,7 @@ struct layer {
 	struct wl_listener unmap;
 	struct wl_listener destroy;
 	struct wl_listener new_popup;
+	int popups; // popups alive whose parent is this surface
 };
 
 // A popup of a layer surface lives in its own tree above the windows and the top layer, so
@@ -77,6 +78,9 @@ static void layer_release_keyboard(struct layer *layer)
 	if (server->exclusive_layer == layer) {
 		server->exclusive_layer = nullptr;
 	}
+	if (server->menu_layer == layer) {
+		server->menu_layer = nullptr;
+	}
 	if (server->seat->keyboard_state.focused_surface != layer->layer_surface->surface) {
 		return;
 	}
@@ -98,6 +102,27 @@ bool layer_click_focus(struct layer *layer)
 	}
 	layer_give_keyboard(layer);
 	return true;
+}
+
+void layer_menu_keyboard(struct server *server, const char *name)
+{
+	if (server->exclusive_layer != nullptr || lock_active(server)) {
+		return;
+	}
+	struct output *output;
+	wl_list_for_each(output, &server->outputs, link) {
+		for (int i = LAYER_COUNT - 1; i >= ZWLR_LAYER_SHELL_V1_LAYER_TOP; i--) {
+			struct layer *layer;
+			wl_list_for_each(layer, &output->layers[i], link) {
+				if (layer->mapped && layer_has_keyboard(layer) &&
+				    strcmp(layer->layer_surface->namespace, name) == 0) {
+					layer_give_keyboard(layer);
+					server->menu_layer = layer;
+					return;
+				}
+			}
+		}
+	}
 }
 
 // ---- arrangement ----
@@ -272,6 +297,11 @@ static void layer_popup_destroy(struct wl_listener *listener, void *)
 	wl_list_remove(&popup->destroy.link);
 	wl_list_remove(&popup->layer_destroy.link);
 	wlr_scene_node_destroy(&popup->holder->node);
+	// The last menu of a surface that borrowed the keyboard is closed: give it back.
+	struct layer *layer = popup->layer;
+	if (layer != nullptr && --layer->popups == 0 && layer->server->menu_layer == layer) {
+		layer_release_keyboard(layer);
+	}
 	free(popup);
 }
 
@@ -297,6 +327,7 @@ static void layer_new_popup(struct wl_listener *listener, void *data)
 	}
 	xdg_popup->base->data = tree;
 	popup->layer = layer;
+	layer->popups++;
 	popup->xdg_popup = xdg_popup;
 	popup->commit.notify = layer_popup_commit;
 	wl_signal_add(&xdg_popup->base->surface->events.commit, &popup->commit);

@@ -60,6 +60,7 @@ struct ActionInfo {
 
 static const ActionInfo actions[] = {
 	{"exec",              N_("Run a program"),                true},
+	{"layer-menu",        N_("Open a panel menu"),            true},
 	{"close-window",      N_("Close the window"),             false},
 	{"maximize-window",   N_("Maximize or restore the window"), false},
 	{"minimize-window",   N_("Minimize the window"),          false},

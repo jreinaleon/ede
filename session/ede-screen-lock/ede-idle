@@ -64,7 +64,7 @@ lock_before_sleep=$(conf_get lock_before_sleep 1)
 
 # swaylock -f returns once the screen is locked, which swayidle needs before sleeping
 if command -v swaylock > /dev/null 2>&1; then
-	lock="swaylock -f"
+	lock="ede-screen-lock -f"
 else
 	lock="ede-screen-lock"
 fi

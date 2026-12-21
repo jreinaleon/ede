@@ -26,9 +26,11 @@
 
 #include <signal.h>
 #include <fcntl.h>
+#include <string.h>
 #include <unistd.h>
 #include <FL/Fl.H>
 #include <edelib/Ede.h>
+#include <edelib/ForeignCallback.h>
 
 #include "Panel.h"
 
@@ -83,6 +85,12 @@ static void layer_closed_cb(Fl_Widget *, void *) {
 }
 
 int main(int argc, char **argv) {
+	/* asks the running panel to open its start menu (the Super key of the compositor) */
+	if(argc == 2 && strcmp(argv[1], "--start-menu") == 0) {
+		edelib::foreign_callback_call("ede-start-menu");
+		return 0;
+	}
+
 	EDE_APPLICATION("ede-panel");
 	panel = NULL;
 

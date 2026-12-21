@@ -153,6 +153,15 @@ static const char *do_bind(struct server *server, const struct ipc_command *comm
 		if (ipc_split_args(copy, words, IPC_ARGS_MAX) < 1) {
 			return "bad program line";
 		}
+	} else if (strcmp(action, "layer-menu") == 0) {
+		// "NAMESPACE PROGRAM...": the layer surface that opens a menu, and what asks it to
+		binding.action = ACTION_LAYER_MENU;
+		char copy[IPC_TEXT_MAX + 1];
+		char *words[IPC_ARGS_MAX + 1];
+		memcpy(copy, arg, strlen(arg) + 1);
+		if (ipc_split_args(copy, words, IPC_ARGS_MAX) < 2) {
+			return "a surface name and a program line are needed";
+		}
 	} else if (strcmp(action, "close-window") == 0 || strcmp(action, "maximize-window") == 0 ||
 	           strcmp(action, "minimize-window") == 0 || strcmp(action, "restore-window") == 0) {
 		binding.action = action[0] == 'c' ? ACTION_CLOSE_WINDOW :

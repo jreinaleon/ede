@@ -33,6 +33,7 @@ private:
 	std::vector<Fl_Widget*> hidden;
 public:
 	Hider();
+	int  handle(int e) override;
 	int  panel_hidden(void) { return is_hidden; }
 	void panel_hidden(int s) { is_hidden = s; }
 

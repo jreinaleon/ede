@@ -67,6 +67,8 @@ INSERT INTO bindings (combo, action, arg) VALUES
     ('Ctrl+Alt+F12', 'switch-vt', '12'),
     ('Ctrl+Alt+BackSpace', 'exit', ''),
     ('Super+L', 'exec', 'ede-screen-lock'),
+    ('Super_L', 'layer-menu', 'ede-panel ede-panel --start-menu'),
+    ('Super_R', 'layer-menu', 'ede-panel ede-panel --start-menu'),
     ('Alt+F4',  'close-window',    ''),
     ('Alt+F10', 'maximize-window', ''),
     ('Alt+F9',  'minimize-window', ''),

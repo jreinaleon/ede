@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <FL/fl_draw.H>
 #include <edelib/Debug.h>
 #include "PagerButton.h"
 
@@ -30,13 +31,19 @@ void PagerButton::copy_tooltip(const char *t) {
 	tooltip(ttip);
 }
 
+/* the number must be readable with any colour scheme, also one that changes while running */
+void PagerButton::draw(void) {
+	labelcolor(fl_contrast(selected ? FL_BLACK : FL_GRAY, color()));
+	Fl_Button::draw();
+}
+
 void PagerButton::select_it(int i) {
 	if(i) {
 		color((Fl_Color)44);
-		labelcolor(FL_BLACK);
+		selected = true;
 	} else {
 		color((Fl_Color)33);
-		labelcolor(FL_GRAY);
+		selected = false;
 	}
 
 	redraw();

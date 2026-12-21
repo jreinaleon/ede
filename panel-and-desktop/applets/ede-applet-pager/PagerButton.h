@@ -10,6 +10,7 @@ class PagerButton : public Fl_Button {
 private:
 	char *ttip;
 	int   wlabel;
+	bool  selected = false;
 public:
 	PagerButton(int X, int Y, int W, int H, const char *l = 0) : Fl_Button(X, Y, W, H), ttip(NULL), wlabel(0)
 	{ }
@@ -20,6 +21,7 @@ public:
 
 	void copy_tooltip(const char *t);
 	void select_it(int i);
+	void draw(void) override;
 };
 
 #endif

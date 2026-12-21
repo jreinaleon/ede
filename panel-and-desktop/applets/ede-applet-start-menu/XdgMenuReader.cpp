@@ -944,7 +944,7 @@ static unsigned int construct_fltk_menu(MenuContextList &lst, Fl_Menu_Item *mi, 
 		mi[pos].labeltype_ = FL_NORMAL_LABEL;
 		mi[pos].labelfont_ = FL_HELVETICA;
 		mi[pos].labelsize_ = FL_NORMAL_SIZE;
-		mi[pos].labelcolor_ = FL_BLACK;
+		mi[pos].labelcolor_ = FL_FOREGROUND_COLOR;
 
 
 		/* set image for menu */
@@ -980,7 +980,7 @@ static unsigned int construct_fltk_menu(MenuContextList &lst, Fl_Menu_Item *mi, 
 				mi[pos].labeltype_ = FL_NORMAL_LABEL;
 				mi[pos].labelfont_ = FL_HELVETICA;
 				mi[pos].labelsize_ = FL_NORMAL_SIZE;
-				mi[pos].labelcolor_ = FL_BLACK;
+				mi[pos].labelcolor_ = FL_FOREGROUND_COLOR;
 
 				/* set image for menu item*/
 				if((*ds)->get_icon() && IconLoader::inited()) {
@@ -1005,7 +1005,7 @@ static unsigned int construct_fltk_menu(MenuContextList &lst, Fl_Menu_Item *mi, 
 			mi[pos].labeltype_ = FL_NORMAL_LABEL;
 			mi[pos].labelfont_ = FL_HELVETICA;
 			mi[pos].labelsize_ = FL_NORMAL_SIZE;
-			mi[pos].labelcolor_ = FL_BLACK;
+			mi[pos].labelcolor_ = FL_FOREGROUND_COLOR;
 
 			/* set callback and callback data to be current entry */
 			mi[pos].callback_ = logout_cb;

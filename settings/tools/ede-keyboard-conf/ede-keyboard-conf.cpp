@@ -160,6 +160,12 @@ static void apply_layout(const std::string &layout, const std::string &previous)
 	foreign_callback_call(PANEL_APPLET_ID);
 }
 
+/* a double click on a layout chooses it, as OK does */
+static void browser_cb(Fl_Widget *w, void *d) {
+	if(Fl::event_clicks() > 0 && layout_browser->value())
+		ok_cb(w, d);
+}
+
 int main(int argc, char **argv) {
 	EDE_APPLICATION("ede-keyboard-conf");
 
@@ -184,6 +190,8 @@ int main(int argc, char **argv) {
 		g->align(FL_ALIGN_TOP_LEFT);
 		g->begin();
 			layout_browser = new Fl_Hold_Browser(20, 35, 300, 195);
+			layout_browser->when(FL_WHEN_RELEASE_ALWAYS);
+			layout_browser->callback(browser_cb);
 
 			/* so things can be nicely aligned per column */
 			static int cwidths[] = {100, 0};

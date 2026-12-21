@@ -31,6 +31,8 @@
 #include <edelib/Nls.h>
 #include <edelib/Debug.h>
 #include <edelib/StrUtil.h>
+#include <edelib/ForeignCallback.h>
+#include <edelib/CompositorSession.h>
 
 #include "XdgMenuReader.h"
 #include "ede-icon.h"
@@ -60,6 +62,8 @@ private:
 
 	time_t   last_reload;
 	bool     menu_opened;
+	/* under the EDE compositor the Super key arrives as a request, with any window focused */
+	bool     compositor;
 
 	void setup_menu(XdgMenuContent *m);
 public:
@@ -67,6 +71,7 @@ public:
 	~StartMenu();
 
 	void popup(void);
+	void open_requested(void);
 	void draw(void);
 	int  handle(int e);
 
@@ -97,7 +102,19 @@ static void folder_changed_cb(const char *dir, const char *w, int flags, void *d
 }
 #endif
 
-StartMenu::StartMenu() : Fl_Menu_Button(0, 0, 80, 25, "EDE"), mcontent(NULL), mcontent_pending(NULL), last_reload(0), menu_opened(false) {
+static void open_menu_cb(void *data) {
+	((StartMenu*)data)->open_requested();
+}
+
+/* popup() runs its own event loop, so not from inside the callback that read the request */
+static void open_request_cb(Fl_Window *, void *data) {
+	Fl::remove_timeout(open_menu_cb, data);
+	Fl::add_timeout(0, open_menu_cb, data);
+}
+
+StartMenu::StartMenu() : Fl_Menu_Button(0, 0, 80, 25, "EDE"), mcontent(NULL), mcontent_pending(NULL), last_reload(0), menu_opened(false), compositor(edelib::compositor_session()) {
+	edelib::foreign_callback_add(window(), "ede-start-menu", open_request_cb, this);
+
 	down_box(FL_NO_BOX);
 	labelfont(FL_HELVETICA_BOLD);
 	labelsize(14);
@@ -128,6 +145,9 @@ StartMenu::StartMenu() : Fl_Menu_Button(0, 0, 80, 25, "EDE"), mcontent(NULL), mc
 }
 
 StartMenu::~StartMenu() {
+	edelib::foreign_callback_remove(open_request_cb);
+	Fl::remove_timeout(open_menu_cb, this);
+
 	if(mcontent)         xdg_menu_delete(mcontent);
 	if(mcontent_pending) xdg_menu_delete(mcontent_pending);
 
@@ -177,6 +197,12 @@ void StartMenu::draw(void) {
 	} else {
 		draw_label();
 	}
+}
+
+void StartMenu::open_requested(void) {
+	/* not twice, and not while the panel is folded */
+	if(!menu_opened && box() && visible_r())
+		popup();
 }
 
 void StartMenu::popup(void) {
@@ -253,7 +279,7 @@ int StartMenu::handle(int e) {
 			 * the same as on M$ Windows. Here, I'm explicitly using hex codes, since Fl_Meta_L and Fl_Meta_R
 			 * are unusable.
 			 */
-			if(Fl::event_key() == 0xffeb || Fl::event_key() == 0xffec) {
+			if(!compositor && (Fl::event_key() == 0xffeb || Fl::event_key() == 0xffec)) {
 				popup();
 				return 1;
 			}
@@ -265,7 +291,7 @@ int StartMenu::handle(int e) {
 			 * the Win key also when another widget of the panel has the focus (e.g. after
 			 * the menu was closed by a click outside it): FLTK sends unused keys here
 			 */
-			if(box() && (Fl::event_key() == 0xffeb || Fl::event_key() == 0xffec)) {
+			if(!compositor && box() && (Fl::event_key() == 0xffeb || Fl::event_key() == 0xffec)) {
 				popup();
 				return 1;
 			}
