@@ -26,3 +26,7 @@ Noted while working on other things, to be reviewed across the whole project (Jo
   inside the window. The panel uses popups too.
 - `ede-ide` uses `Fl_Native_File_Chooser` and the other tools `Fl_File_Chooser`: both show the
   FLTK dialog now; one way of asking for a file would do.
+
+## Parts that are not EDE's
+
+- The password dialog of polkit is `mate-polkit` (GTK), installed on `ede-sid` on 2026-12-21 and started by `ede-session-autostart`. An agent of EDE, in FLTK, would replace it.
