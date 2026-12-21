@@ -1,0 +1,28 @@
+# Cleanup to go over later
+
+Noted while working on other things, to be reviewed across the whole project (Jose,
+2026-12-21). Add here what is seen and not done; remove it when done.
+
+## Configuration still in text files (the rule is SQLite, see `databases.md`)
+
+| File (`~/.config/ede/`) | Used by |
+|---|---|
+| `ede-launch.conf` (also installed in `etc/xdg/ede`) | `ede-launch`, `ede-preferred-applications`, `ede-ide` |
+| `ede-idle.conf` | `ede-idle`, `ede-screensaver-conf` |
+| `ede-keyboard.conf` | `ede-keyboard-conf`, `ede-applet-keyboard-layout` |
+| `ede-settings.conf` | every `edelib::Window` (theme and font) |
+| `ede/ede-files.conf` (the `ede` folder is repeated) | `ede-files` |
+| `ede-ide.conf` | `ede-ide` |
+
+## Translations
+
+- Only `ede-core`, `ede-launch` and `ede-greeter` have an `es.po`; the other programs are in English.
+- The buttons of FLTK's own dialogs (file chooser: "Cancel", "Show hidden files", "Favorites") are in English.
+
+## Dialogs and widgets
+
+- A popup menu taller than the screen ends a program whose window is a layer surface
+  (`xdg_popup has no parent`, FLTK): seen in the login screen, worked around there with a list
+  inside the window. The panel uses popups too.
+- `ede-ide` uses `Fl_Native_File_Chooser` and the other tools `Fl_File_Chooser`: both show the
+  FLTK dialog now; one way of asking for a file would do.
