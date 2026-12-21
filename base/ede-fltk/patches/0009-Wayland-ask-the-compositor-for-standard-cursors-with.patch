@@ -1,0 +1,137 @@
+From eff63295ab6dfd89b85f7c1d2ecdbc84fc572524 Mon Sep 17 00:00:00 2001
+From: Jose Reina Leon <jreinaleon@gmail.com>
+Date: Mon, 21 Dec 2026 09:13:19 +0100
+Subject: [PATCH] Wayland: ask the compositor for standard cursors with
+ cursor-shape-v1
+
+FLTK loaded its own cursor theme with the size of the moment the program started, so a cursor size changed in the desktop settings was not seen over FLTK windows. With cursor-shape the compositor draws the cursor. Custom cursor images are still drawn by FLTK.
+---
+ src/CMakeLists.txt                            | 18 ++++++
+ .../Wayland/Fl_Wayland_Screen_Driver.cxx      | 61 +++++++++++++++++++
+ 2 files changed, 79 insertions(+)
+
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index c035088..acda7bf 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -755,6 +755,24 @@ if(UNIX AND FLTK_BACKEND_WAYLAND)
+   list(APPEND STATIC_FILES "xdg-shell-protocol.c")
+   list(APPEND SHARED_FILES "xdg-shell-protocol.c")
+ 
++  # optional: cursors drawn by the compositor (wayland-protocols 1.32 or later); the protocol
++  # names the tablet tool interface, so the tablet protocol is built too
++  set(INFILE ${PROTOCOLS}/staging/cursor-shape/cursor-shape-v1.xml)
++  set(TABLET ${PROTOCOLS}/unstable/tablet/tablet-unstable-v2.xml)
++  if(EXISTS ${INFILE} AND EXISTS ${TABLET})
++    add_custom_command(
++      OUTPUT cursor-shape-protocol.c cursor-shape-client-protocol.h tablet-protocol.c
++      COMMAND wayland-scanner private-code  ${INFILE} cursor-shape-protocol.c
++      COMMAND wayland-scanner client-header ${INFILE} cursor-shape-client-protocol.h
++      COMMAND wayland-scanner private-code  ${TABLET} tablet-protocol.c
++      DEPENDS ${INFILE} ${TABLET}
++      VERBATIM
++    )
++    list(APPEND STATIC_FILES "cursor-shape-protocol.c" "tablet-protocol.c")
++    list(APPEND SHARED_FILES "cursor-shape-protocol.c" "tablet-protocol.c")
++    add_compile_definitions(HAVE_CURSOR_SHAPE)
++  endif()
++
+   # optional: modal windows (wayland-protocols 1.36 or later)
+   set(INFILE ${PROTOCOLS}/staging/xdg-dialog/xdg-dialog-v1.xml)
+   if(EXISTS ${INFILE})
+diff --git a/src/drivers/Wayland/Fl_Wayland_Screen_Driver.cxx b/src/drivers/Wayland/Fl_Wayland_Screen_Driver.cxx
+index bf6093d..531fd96 100644
+--- a/src/drivers/Wayland/Fl_Wayland_Screen_Driver.cxx
++++ b/src/drivers/Wayland/Fl_Wayland_Screen_Driver.cxx
+@@ -20,6 +20,10 @@
+ #include <wayland-cursor.h>
+ #include "../../../libdecor/build/fl_libdecor.h"
+ #include "xdg-shell-client-protocol.h"
++#ifdef HAVE_CURSOR_SHAPE
++#  include "cursor-shape-client-protocol.h"
++static struct wp_cursor_shape_manager_v1 *fl_wl_cursor_shape_manager = NULL;
++#endif
+ #ifdef HAVE_XDG_DIALOG
+ #  include "xdg-dialog-client-protocol.h"
+ struct xdg_wm_dialog_v1 *fl_wl_xdg_wm_dialog = NULL;
+@@ -130,6 +134,54 @@ extern const char *fl_bg2;
+ // end of extern additions workaround
+ 
+ 
++#ifdef HAVE_CURSOR_SHAPE
++/*
++ * A standard cursor is asked for by name to the compositor (cursor-shape-v1), which draws it
++ * with its current theme and size. Returns false for the others (custom images, drag and drop).
++ */
++static bool set_cursor_shape(struct wl_pointer *pointer, uint32_t serial, const char *name) {
++  static const struct {
++    const char *name;
++    uint32_t shape;
++  } shapes[] = {
++    {"left_ptr", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_DEFAULT},
++    {"default", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_DEFAULT},
++    {"cross", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_CROSSHAIR},
++    {"watch", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_WAIT},
++    {"xterm", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_TEXT},
++    {"hand1", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_POINTER},
++    {"help", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_HELP},
++    {"move", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_MOVE},
++    {"top_side", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_N_RESIZE},
++    {"right_side", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_E_RESIZE},
++    {"left_side", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_W_RESIZE},
++    {"bottom_side", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_S_RESIZE},
++    {"sb_v_double_arrow", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_NS_RESIZE},
++    {"sb_h_double_arrow", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_EW_RESIZE},
++    {"bottom_left_corner", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_SW_RESIZE},
++    {"bottom_right_corner", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_SE_RESIZE},
++    {"top_right_corner", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_NE_RESIZE},
++    {"top_left_corner", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_NW_RESIZE},
++    {"fd_double_arrow", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_NESW_RESIZE},
++    {"bd_double_arrow", WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_NWSE_RESIZE},
++  };
++
++  if (!fl_wl_cursor_shape_manager || !name) return false;
++  for (const auto &s : shapes) {
++    if (strcmp(s.name, name) == 0) {
++      // the shape stays after the device object is gone, so none is kept
++      struct wp_cursor_shape_device_v1 *device =
++        wp_cursor_shape_manager_v1_get_pointer(fl_wl_cursor_shape_manager, pointer);
++      wp_cursor_shape_device_v1_set_shape(device, serial, s.shape);
++      wp_cursor_shape_device_v1_destroy(device);
++      return true;
++    }
++  }
++  return false;
++}
++#endif
++
++
+ void Fl_Wayland_Screen_Driver::do_set_cursor(
+     struct Fl_Wayland_Screen_Driver::seat *seat, struct wl_cursor *wl_cursor) {
+   struct wl_cursor_image *image;
+@@ -140,6 +192,10 @@ void Fl_Wayland_Screen_Driver::do_set_cursor(
+     return;
+ 
+   if (!wl_cursor) wl_cursor = seat->default_cursor;
++#ifdef HAVE_CURSOR_SHAPE
++  if (set_cursor_shape(seat->wl_pointer, seat->pointer_enter_serial, wl_cursor->name))
++    return;
++#endif
+   image = wl_cursor->images[0];
+   buffer = wl_cursor_image_get_buffer(image);
+   wl_pointer_set_cursor(seat->wl_pointer, seat->pointer_enter_serial,
+@@ -1308,6 +1364,11 @@ static void registry_handle_global(void *user_data, struct wl_registry *wl_regis
+     scr_driver->xdg_wm_base = (struct xdg_wm_base *)wl_registry_bind(wl_registry, id,
+                                                         &xdg_wm_base_interface, 1);
+     xdg_wm_base_add_listener(scr_driver->xdg_wm_base, &xdg_wm_base_listener, NULL);
++#ifdef HAVE_CURSOR_SHAPE
++  } else if (strcmp(interface, wp_cursor_shape_manager_v1_interface.name) == 0) {
++    fl_wl_cursor_shape_manager = (struct wp_cursor_shape_manager_v1 *)wl_registry_bind(wl_registry,
++                                          id, &wp_cursor_shape_manager_v1_interface, 1);
++#endif
+ #ifdef HAVE_XDG_DIALOG
+   } else if (strcmp(interface, xdg_wm_dialog_v1_interface.name) == 0) {
+     fl_wl_xdg_wm_dialog = (struct xdg_wm_dialog_v1 *)wl_registry_bind(wl_registry, id,
+-- 
+2.55.0
+

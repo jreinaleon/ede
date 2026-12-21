@@ -82,6 +82,8 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 
 ## 5. Settings tools
 
+- [ ] **5.14 Cursor size over windows** [VM] (new on 2026-12-21): choose a cursor size of 48 in `ede-appearance` and "Apply": the pointer is large over the desktop, the panel and EDE windows, also those already open.
+
 - [x] **5.1 ede-appearance, window frames** [Jose]: title bar colours and height change; open windows are redrawn at once.
 - [x] **5.2 ede-appearance, live** [Jose]: colours, style, font and icon theme apply without a restart.
 - [x] **5.3 ede-appearance, themes** [VM]: the list opens downwards; it shows the theme in use, or "Personalized"; choosing one fills the dialog and "Apply" saves it; "Defaults" and "Apply" bring back "Default Light".

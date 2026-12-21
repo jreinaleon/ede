@@ -91,3 +91,5 @@ Outside the numbered tests:
 33. 💡 Desktop icons for the trash (with papers when it has content) and the home folder, with a setting to hide them; a way to the personal files from the start menu.
     - Done (2026-12-21, to test): tests 4.6 and 4.7 of `pending-tests.md`.
 34. Arrow keys do nothing in the context menus of the desktop (seen headless by Claude). Not looked into.
+35. A large cursor shows over the desktop but not over FLTK windows (Jose, 2026-12-21). Cause: FLTK drew its own cursor at the size of the session start.
+    - Fix (2026-12-21, to test): patch `0009` of `ede-fltk` (cursor-shape). Headless: size 48 applies at once over a window already open.
