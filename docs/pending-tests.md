@@ -84,8 +84,8 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 
 ## 5. Settings tools
 
-- [ ] **5.16 Cursor size in "Mouse and touchpad"** [VM] (new on 2026-12-21): the "Cursor" tab has the same list of sizes.
-- [ ] **5.15 Cursor size list** [VM] (new on 2026-12-21): "Cursor size" in `ede-appearance` is a list (24, 30, 36, 48, 72, 96 with Adwaita); choosing one and "Apply" changes the pointer.
+- [x] **5.16 Cursor size in "Mouse and touchpad"** [VM] (new on 2026-12-21): the "Cursor" tab has the same list of sizes.
+- [x] **5.15 Cursor size list** [VM] (new on 2026-12-21): "Cursor size" in `ede-appearance` is a list (24, 30, 36, 48, 72, 96 with Adwaita); choosing one and "Apply" changes the pointer.
 
 - [x] **5.14 Cursor size over windows** [VM] (new on 2026-12-21): choose a cursor size of 48 in `ede-appearance` and "Apply": the pointer is large over the desktop, the panel and EDE windows, also those already open.
 
