@@ -11,7 +11,7 @@
 #include <FL/Fl_Color_Chooser.H>
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Input.H>
-#include <FL/Fl_Native_File_Chooser.H>
+#include <FL/Fl_File_Chooser.H>
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_Spinner.H>
 #include <FL/Fl_Tabs.H>
@@ -63,13 +63,11 @@ void color_cb(Fl_Widget *w, void *) {
 	}
 }
 
+// FLTK's own chooser, as in the desktop settings: the native one is a GTK dialog
 void browse_cb(Fl_Widget *, void *) {
-	Fl_Native_File_Chooser chooser(Fl_Native_File_Chooser::BROWSE_FILE);
-	chooser.title(_("Background picture"));
-	chooser.filter("Pictures\t*.{png,jpg,jpeg,svg}");
-	chooser.directory(EDE_WALLPAPERS);
-	if (chooser.show() == 0)
-		image_input->value(chooser.filename());
+	const std::string start = *image_input->value() ? image_input->value() : EDE_WALLPAPERS "/";
+	if (const char *file = fl_file_chooser(_("Background picture"), "*.{png,jpg,jpeg,svg}", start.c_str()))
+		image_input->value(file);
 }
 
 std::string settings() {
