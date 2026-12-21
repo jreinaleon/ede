@@ -185,7 +185,7 @@ int main(int argc, char **argv) {
 				if (i == 0 || users[i] == value_or(conf, "autologin_user", ""))
 					auto_choice->value(static_cast<int>(i));
 			}
-			layouts_input = new Fl_Input(20, 240, 360, 28, _("Other keyboard layouts (es,us)"));
+			layouts_input = new Fl_Input(20, 240, 360, 28, _("Keyboard layouts offered (empty: all)"));
 			layouts_input->align(FL_ALIGN_TOP_LEFT);
 			layouts_input->value(value_or(conf, "keyboard_layouts", "").c_str());
 		g->end();

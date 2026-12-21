@@ -10,6 +10,7 @@
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Group.H>
+#include <FL/Fl_Hold_Browser.H>
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Secret_Input.H>
 #include <FL/Fl_Shared_Image.H>
@@ -25,7 +26,11 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstring>
 #include <ctime>
+#include <fstream>
+#include <map>
+#include <sstream>
 #include <memory>
 #include <unistd.h>
 
@@ -43,9 +48,12 @@ std::vector<Session> sessions;
 Greetd greetd;
 State status = State::Idle;
 std::string password;  // typed before greetd asks for it
+bool have_password;
 std::string prompt_user;
 
-Fl_Choice *user_choice, *session_choice, *layout_choice;
+Fl_Choice *user_choice, *session_choice;
+Fl_Button *layout_button;
+Fl_Hold_Browser *layout_list;
 Fl_Input *user_input;
 Fl_Secret_Input *secret;
 Fl_Button *login_button;
@@ -123,7 +131,8 @@ void reply(const Greetd::Reply &r) {
 		return;
 	}
 	if (r.type == "auth_message") {
-		if (r.message_type == "secret" && !password.empty()) {
+		if (r.message_type == "secret" && have_password) {
+			have_password = false;
 			greetd.respond(&password);
 			wipe(password);
 		} else if (r.message_type == "secret" || r.message_type == "visible") {
@@ -171,6 +180,7 @@ void login_cb(Fl_Widget *, void *) {
 	}
 	wipe(password);
 	password = secret->value();
+	have_password = true;
 	clear_secret();
 	say("");
 	status = State::Waiting;
@@ -204,11 +214,66 @@ void show_initial() {
 	avatar->window()->redraw();
 }
 
-void layout_cb(Fl_Widget *, void *) {
-	const int i = layout_choice->value();
-	if (i >= 0)
-		compositor_setting_set("keyboard.layout", layouts[i]);
+// The "! layout" section of the xkeyboard-config rules, with the names in the user's language
+std::map<std::string, std::string> layout_names() {
+	std::map<std::string, std::string> names;
+	std::ifstream in("/usr/share/X11/xkb/rules/evdev.lst");
+	bool section = false;
+	for (std::string line; std::getline(in, line);) {
+		if (line.starts_with("!")) {
+			section = line == "! layout";
+			continue;
+		}
+		std::istringstream words(line);
+		std::string code, name;
+		if (section && words >> code && std::getline(words >> std::ws, name) && code != "custom")
+			names[code] = dgettext("xkeyboard-config", name.c_str());
+	}
+	return names;
+}
+
+// Enter chooses in the list; FLTK would leave it to the login button
+class LayoutList : public Fl_Hold_Browser {
+public:
+	using Fl_Hold_Browser::Fl_Hold_Browser;
+
+	int handle(int event) override {
+		if (event == FL_KEYBOARD && (Fl::event_key() == FL_Enter || Fl::event_key() == FL_KP_Enter)) {
+			do_callback();
+			return 1;
+		}
+		return Fl_Hold_Browser::handle(event);
+	}
+};
+
+void close_layouts() {
+	layout_list->hide();
+	layout_list->window()->redraw();
 	secret->take_focus();
+}
+
+// A list inside the window: a popup menu taller than the screen ends the greeter (FLTK
+// cannot move a popup of a layer surface)
+void layout_open_cb(Fl_Widget *, void *) {
+	if (layout_list->Fl_Widget::visible())
+		return close_layouts();
+	layout_list->show();
+	layout_list->take_focus();
+	layout_list->window()->redraw();
+}
+
+void layout_cb(Fl_Widget *, void *) {
+	// moving with the arrows is not choosing: a click or Enter is
+	const bool enter = Fl::event() == FL_KEYBOARD && (Fl::event_key() == FL_Enter || Fl::event_key() == FL_KP_Enter);
+	const int i = layout_list->value() - 1;
+	if (i < 0 || !(enter || Fl::event() == FL_RELEASE))
+		return;
+	// a variant belongs to its layout: the new one starts without
+	if (!compositor_setting_set("keyboard.variant", "") ||
+	    !compositor_setting_set("keyboard.layout", layouts[i]))
+		say(_("The keyboard layout could not be changed"));
+	layout_button->copy_label(layout_list->text(i + 1));
+	close_layouts();
 }
 
 void power_cb(Fl_Widget *, void *command) {
@@ -365,6 +430,36 @@ public:
 	}
 };
 
+// looks like a Choice; its list is a widget of the window
+class Picker : public Fl_Button {
+public:
+	using Fl_Button::Fl_Button;
+
+	void draw() override {
+		field_box(x(), y(), w(), h(), FL_WHITE);
+		fl_push_clip(x() + 12, y(), w() - 40, h());
+		fl_font(labelfont(), FL_NORMAL_SIZE);
+		fl_color(TEXT);
+		fl_draw(label() ? label() : "", x() + 12, y(), w() - 40, h(), FL_ALIGN_LEFT | FL_ALIGN_INSIDE, nullptr, 0);
+		fl_pop_clip();
+		const int cx = x() + w() - 18, cy = y() + h() / 2;
+		fl_color(DIM);
+		fl_line_style(FL_SOLID | FL_CAP_ROUND | FL_JOIN_ROUND, 2);
+		fl_line(cx - 5, cy - 2, cx, cy + 3, cx + 5, cy - 2);
+		fl_line_style(0);
+		draw_outside_label_above();
+	}
+
+private:
+	void draw_outside_label_above() {
+		if (!tooltip())
+			return;
+		fl_font(FL_HELVETICA, FL_NORMAL_SIZE - 1);
+		fl_color(FL_WHITE);
+		fl_draw(tooltip(), x(), y() - 20, w(), 18, FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	}
+};
+
 void dress(Fl_Menu_ *c) {
 	c->box(FL_DOWN_BOX);
 	c->down_box(FL_BORDER_BOX);
@@ -386,6 +481,7 @@ class Screen : public Fl_Double_Window {
 public:
 	Fl_Image *source = nullptr;
 	Fl_Group *panel = nullptr, *bottom = nullptr, *corner = nullptr;
+	Fl_Widget *list = nullptr;
 	using Fl_Double_Window::Fl_Double_Window;
 
 	// the panel stays in the middle and the buttons in the corner at any screen size
@@ -400,6 +496,10 @@ public:
 			bottom->position(W - bottom->w() - 24, H - bottom->h() - 16);
 		if (corner)
 			corner->position(24, H - corner->h() - 30);
+		if (list) {
+			const int height = std::min(360, H - 120);
+			list->resize(236, H - 30 - (FL_NORMAL_SIZE + 24) - 8 - height, 260, height);
+		}
 		if (source && W > 0 && H > 0) {
 			// cover the screen keeping the proportions of the image
 			const double k = std::max(double(W) / source->w(), double(H) / source->h());
@@ -432,7 +532,11 @@ public:
 };
 
 int ignore_escape(int event) {
-	return event == FL_SHORTCUT && Fl::event_key() == FL_Escape;
+	if (event != FL_SHORTCUT || Fl::event_key() != FL_Escape)
+		return 0;
+	if (layout_list && layout_list->Fl_Widget::visible())
+		close_layouts();
+	return 1;
 }
 
 }  // namespace
@@ -456,6 +560,19 @@ int main(int argc, char **argv) {
 	for (auto it = mine.rbegin(); it != mine.rend(); ++it)
 		if (std::find(layouts.begin(), layouts.end(), *it) == layouts.end())
 			layouts.insert(layouts.begin(), *it);
+	// with no list in the settings, every layout there is, sorted by name after the system ones
+	bind_textdomain_codeset("xkeyboard-config", "UTF-8");
+	const std::map<std::string, std::string> names = layout_names();
+	if (value_or(conf, "keyboard_layouts", "").empty()) {
+		std::vector<std::pair<std::string, std::string>> others;
+		for (const auto &[code, name] : names)
+			if (std::find(layouts.begin(), layouts.end(), code) == layouts.end())
+				others.emplace_back(name, code);
+		std::sort(others.begin(), others.end(),
+		          [](const auto &a, const auto &b) { return std::strcoll(a.first.c_str(), b.first.c_str()) < 0; });
+		for (const auto &other : others)
+			layouts.push_back(other.second);
+	}
 
 	FL_NORMAL_SIZE = int_value(conf, "font_size", 14, 10, 24);
 	const bool show_list = flag(conf, "show_user_list", true) && !users.empty();
@@ -469,7 +586,6 @@ int main(int argc, char **argv) {
 
 	Fl::set_boxtype(FL_UP_BOX, button_box, 2, 2, 4, 4);
 	Fl::set_boxtype(FL_DOWN_BOX, field_box, 8, 2, 16, 4);
-	Fl::visible_focus(0);
 
 	clock_box = new Fl_Box(0, 0, 1024, 84);
 	clock_box->labelsize(72);
@@ -488,6 +604,7 @@ int main(int argc, char **argv) {
 		int y = 134;
 		user_choice = new Choice(40, y, 280, field_h);
 		dress(user_choice);
+		user_choice->visible_focus(0);
 		for (const std::string &u : users)
 			add_item(user_choice, u);
 		add_item(user_choice, _("Other..."));
@@ -506,6 +623,7 @@ int main(int argc, char **argv) {
 		y += field_h + 16;
 		login_button = new Fl_Button(40, y, 280, field_h, _("Log in"));
 		login_button->shortcut(FL_Enter);
+		login_button->visible_focus(0);
 		login_button->color(ACCENT);
 		login_button->down_color(fl_darker(ACCENT));
 		login_button->labelcolor(FL_WHITE);
@@ -521,22 +639,19 @@ int main(int argc, char **argv) {
 	panel->resizable(nullptr);
 	screen->panel = panel;
 
-	Fl_Group *corner = new Fl_Group(0, 0, 340, field_h);
+	Fl_Group *corner = new Fl_Group(0, 0, 472, field_h);
 		session_choice = new Choice(0, 0, 200, field_h, _("Session"));
 		dress(session_choice);
+		session_choice->visible_focus(0);
 		white_label(session_choice);
 		for (const Session &s : sessions)
 			add_item(session_choice, s.name);
 		if (!sessions.empty())
 			session_choice->value(0);
-		layout_choice = new Choice(212, 0, 100, field_h, _("Keyboard"));
-		dress(layout_choice);
-		white_label(layout_choice);
-		for (const std::string &l : layouts)
-			add_item(layout_choice, l);
-		if (!mine.empty())
-			layout_choice->value(0);
-		layout_choice->callback(layout_cb);
+		layout_button = new Picker(212, 0, 260, field_h);
+		layout_button->tooltip(_("Keyboard"));
+		layout_button->callback(layout_open_cb);
+		layout_button->visible_focus(0);
 	corner->end();
 	screen->corner = corner;
 
@@ -549,6 +664,25 @@ int main(int argc, char **argv) {
 		off->callback(power_cb, const_cast<char *>("poweroff"));
 	bottom->end();
 	screen->bottom = bottom;
+
+	// last, so that it is drawn over everything else
+	layout_list = new LayoutList(236, 100, 260, 360);
+	layout_list->box(FL_DOWN_BOX);
+	layout_list->color(FL_WHITE);
+	layout_list->selection_color(0xd6e4f500);
+	layout_list->textcolor(TEXT);
+	layout_list->textsize(FL_NORMAL_SIZE);
+	layout_list->format_char(0);
+	layout_list->when(FL_WHEN_RELEASE_ALWAYS);
+	layout_list->callback(layout_cb);
+	layout_list->hide();
+	for (const std::string &l : layouts)
+		layout_list->add((names.contains(l) ? names.at(l) : l).c_str());
+	if (!layouts.empty()) {
+		layout_list->value(1);
+		layout_button->copy_label(layout_list->text(1));
+	}
+	screen->list = layout_list;
 	screen->end();
 
 	if (show_list) {

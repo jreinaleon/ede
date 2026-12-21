@@ -59,3 +59,6 @@ msgstr "Teclado"
 
 msgid "%A, %e %B"
 msgstr "%A, %e de %B"
+
+msgid "The keyboard layout could not be changed"
+msgstr "No se ha podido cambiar la distribución del teclado"

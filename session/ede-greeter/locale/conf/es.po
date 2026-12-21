@@ -24,8 +24,8 @@ msgstr "Sesión por defecto"
 msgid "Log in without password at start-up:"
 msgstr "Entrar sin contraseña al arrancar:"
 
-msgid "Other keyboard layouts (es,us)"
-msgstr "Otras distribuciones de teclado (es,us)"
+msgid "Keyboard layouts offered (empty: all)"
+msgstr "Teclados que se ofrecen (vacío: todos)"
 
 msgid "Background colour:"
 msgstr "Color de fondo:"
