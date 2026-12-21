@@ -1,6 +1,6 @@
 # ede-compositor
 
-The EDE Wayland compositor on top of wlroots 0.20, written in **C23** (GPL-2+). Plan, phases and decisions: `ede/docs/08-compositor.md`. Common rules: `ede/docs/00-guidelines.md`. Everything that goes to GitHub is in English (documents, code, comments, commits); the only exception is the translations of the desktop and the compositor. The single restart point of the project is in `ede/docs/STATUS.md`.
+The EDE Wayland compositor on top of wlroots 0.20, written in **C23** (GPL-2+). Plan, phases and decisions: `ede/docs/08-compositor.md`. Common rules: `ede/docs/00-guidelines.md`. Everything that goes to GitHub is in English (documents, code, comments, commits); the only exception is the translations of the desktop. The compositor is not translated: its messages stay in English (Jose, 2026-12-21). The single restart point of the project is in `ede/docs/STATUS.md`.
 
 ## Version
 

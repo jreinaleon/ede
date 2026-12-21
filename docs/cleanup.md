@@ -17,7 +17,8 @@ Noted while working on other things, to be reviewed across the whole project (Jo
 ## Translations
 
 - Every component has a Spanish `es.po` (2026-12-21), terminal messages included. ⬜ The wording is to be checked by Jose on the real screen.
-- Not translated: the messages of `ede-compositor` (about 80 log calls; `wlr_log` pastes its format to a literal, so it needs a helper macro and a build with wlroots 0.20); `ede-tip-compiler` (a build tool); debug traces; the body of the bug report sent to GitHub; D-Bus error strings.
+- `ede-compositor` stays in English (Jose's decision, 2026-12-21).
+- Not translated: `ede-tip-compiler` (a build tool); debug traces; the body of the bug report sent to GitHub; D-Bus error strings.
 - The buttons of FLTK's own dialogs (file chooser: "Cancel", "Show hidden files", "Favorites") are in English.
 
 ## Dialogs and widgets
