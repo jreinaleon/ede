@@ -19,4 +19,3 @@ started by `ede-session-autostart` and only shows its dialog when polkit asks.
 
 ## Pending
 
-- Own repository on GitHub.

@@ -31,3 +31,7 @@ Noted while working on other things, to be reviewed across the whole project (Jo
 
 - `mate-polkit` (GTK) is still installed on `ede-sid`; `ede-polkit-agent` replaces it, it can be removed once tried.
 - The reason shown by the polkit dialog is the generic one of `pkexec`: a `.policy` file of EDE would give its own text.
+
+## Documents
+
+- `01-repositories.md` still says there is one repository per component; `ede` is now the only one.
