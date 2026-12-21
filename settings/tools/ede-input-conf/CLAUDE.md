@@ -29,6 +29,7 @@ cmake --build build && cmake --install build
 
 - ✅ Natural scrolling and speed on the mouse of the VM (Jose, 2026-12-21). The speed only shows with VirtualBox mouse integration off (an absolute pointer has no speed). No touchpad in the VM: still to try on real hardware.
 - ✅ Cursor theme Adwaita and size 48: new programs use them (Jose, 2026-12-21). Adwaita is also the system default and the only theme installed on the VM, so a change of theme is not visible there.
+- ⬜ Left-handed: the two buttons swap at once, and swap back when unticked.
 
 ## Rules
 

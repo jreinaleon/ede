@@ -95,6 +95,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [x] **5.4 High contrast** [VM]: choose "High Contrast Dark" and press "Apply": the whole interface grows (also open windows), the title bar is 32 and the cursor 48 over the desktop and the frames.
 - [x] **5.5 ede-desktop-conf, font** [Jose]: "Browse" opens a list with every font in its own face and a size spinner (4-96); OK applies and saves; Cancel or closing changes nothing; the font shows in the field and on the icons.
 - [x] **5.6 ede-input-conf** [Jose]: natural scrolling and speed apply at once; another cursor theme (Adwaita) and size 48 are used by programs started afterwards.
+- [ ] **5.17 ede-input-conf, left-handed** [Jose]: "Left-handed (swap the buttons)" and "Apply": the right button clicks and the left one opens the menus; unticking it brings them back.
 - [ ] **5.7 ede-shortcuts-conf** [Jose]: add `Super+T` running `foot`, press it, change it, remove it. Remove a default (Alt+F9): it stops at once and stays removed after a restart.
 - [ ] **5.8 ede-keyboard-conf** [Jose]: changing the layout applies at once and the flag follows.
 - [ ] **5.9 ede-timedate, calendar** [VM]: the right weekday for today, week starting on Monday, Spanish names, arrow keys across month and year ends, tooltip with the distance in days or months.
