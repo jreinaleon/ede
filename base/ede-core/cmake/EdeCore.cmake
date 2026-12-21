@@ -61,8 +61,8 @@ add_compile_definitions(HAVE_CONFIG_H)
 
 # _() of edelib/Nls.h translates only with USE_NLS; without it every program stayed in English
 # although EDE_APPLICATION binds its text domain (glibc has gettext built in)
-include(CheckIncludeFile)
-check_include_file(libintl.h EDE_HAVE_LIBINTL_H)
+include(CheckIncludeFileCXX)
+check_include_file_cxx(libintl.h EDE_HAVE_LIBINTL_H)
 if(EDE_HAVE_LIBINTL_H)
   add_compile_definitions(USE_NLS=1)
 endif()
