@@ -26,4 +26,3 @@ It must live where `_greetd` can read it (`/opt/ede`, not a 0700 home), with pat
 ## Pending
 
 - Real screen: log in, wrong password, log out and back, the three power buttons, save from ede-login-conf.
-- Own repository on GitHub (the CI file is ready).

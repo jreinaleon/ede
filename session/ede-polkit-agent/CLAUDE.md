@@ -16,6 +16,3 @@ started by `ede-session-autostart` and only shows its dialog when polkit asks.
 - One request at a time; three tries; closing or Escape dismisses it (`pkexec` exits with 126).
 
 - Real screen (Jose, 2026-12-21): saving the login screen settings with the password works.
-
-## Pending
-
