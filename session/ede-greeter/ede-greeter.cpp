@@ -543,7 +543,7 @@ int main(int argc, char **argv) {
 	Fl::add_handler(ignore_escape);
 	fl_register_images();
 
-	conf = read_key_values(config_path());
+	conf = read_config(config_path());
 	state = read_key_values(state_path());
 	sessions = wayland_sessions();
 	const std::vector<std::string> hidden = split_list(value_or(conf, "hidden_users", ""));

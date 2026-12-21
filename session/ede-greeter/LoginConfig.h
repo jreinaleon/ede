@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
-// What the greeter, ede-login-conf and ede-login-admin share: the settings file (key=value
-// lines), the accounts that can log in and the Wayland sessions that can be started.
+// What the greeter, ede-login-conf and ede-login-admin share: the settings database, the accounts that can log in and the Wayland sessions that can be started.
 #pragma once
 
 #include <map>
@@ -11,8 +10,6 @@
 
 // the wallpapers of the installed greeter
 #define EDE_WALLPAPERS EDE_GREETER_BINDIR "/../share/wallpapers"
-#define LOGIN_CONFIG_DIR  "/etc/ede"
-#define LOGIN_CONFIG_FILE LOGIN_CONFIG_DIR "/greeter.conf"
 #define LOGIN_STATE_FILE  "/var/lib/greetd/ede-greeter.state"
 
 using KeyValues = std::map<std::string, std::string>;
@@ -46,6 +43,13 @@ std::vector<std::string> login_users();
 // Wayland sessions; the first directory that has a file name wins
 std::vector<Session>     wayland_sessions();
 
-// EDE_GREETER_CONF / EDE_GREETER_STATE replace the paths (tests of the greeter only)
+// The settings are a database of their own (docs/databases.md): <greeter prefix>/etc/ede/greeter.db
+std::string installed_config_path();
+KeyValues   read_config(const std::string &path);
+// Writes a new database and puts it in place of the old one
+bool        write_config(const std::string &path, const KeyValues &kv);
+
+// EDE_GREETER_CONF / EDE_GREETER_STATE replace the paths (tests of the greeter only;
+// ede-login-admin always writes installed_config_path())
 std::string config_path();
 std::string state_path();

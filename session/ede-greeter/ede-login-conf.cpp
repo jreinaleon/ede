@@ -172,7 +172,7 @@ int main(int argc, char **argv) {
 	signal(SIGPIPE, SIG_IGN);
 	fl_register_images();
 
-	conf = read_key_values(config_path());
+	conf = read_config(config_path());
 	users = login_users();
 	sessions = wayland_sessions();
 

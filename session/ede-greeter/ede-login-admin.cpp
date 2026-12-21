@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // ede-login-admin apply: the only part of the login that runs as root (ede-login-conf calls
 // it through pkexec). It reads key=value lines from stdin, checks every one and writes
-// /etc/ede/greeter.conf and /etc/greetd/config.toml; then it enables or disables greetd.
+// greeter.db and /etc/greetd/config.toml; then it enables or disables greetd.
 #include "LoginConfig.h"
 
 #include <algorithm>
@@ -160,8 +160,6 @@ int main(int argc, char **argv) {
 	out["autologin_user"] = autologin ? auto_user : "";
 
 	std::error_code ec;
-	fs::create_directories(LOGIN_CONFIG_DIR, ec);
-
 	const std::string image = value_or(in, "background_image", "");
 	out["background_image"] = "";
 	if (!image.empty()) {
@@ -198,8 +196,8 @@ int main(int argc, char **argv) {
 		}
 	}
 
-	if (!save_file(LOGIN_CONFIG_FILE, write_key_values(out), 0644))
-		return die("cannot write " LOGIN_CONFIG_FILE);
+	if (!write_config(installed_config_path(), out))
+		return die("cannot write " + installed_config_path());
 
 	// the configuration of greetd that was there before the first change is kept
 	fs::copy_file(GREETD_CONFIG, GREETD_CONFIG ".orig", fs::copy_options::skip_existing, ec);

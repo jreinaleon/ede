@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "LoginConfig.h"
 
+#include <edelib/Db.h>
+
 #include <algorithm>
 #include <charconv>
 #include <cstdio>
@@ -61,6 +63,31 @@ bool save_file(const std::string &path, const std::string &text, unsigned mode) 
 	ok = ok && rename(tmp.c_str(), path.c_str()) == 0;
 	if (!ok)
 		unlink(tmp.c_str());
+	return ok;
+}
+
+KeyValues read_config(const std::string &path) {
+	KeyValues kv;
+	edelib::Db db;
+	if (db.open("", path))
+		for (auto &[key, value] : db.list())
+			kv[key] = value;
+	return kv;
+}
+
+bool write_config(const std::string &path, const KeyValues &kv) {
+	const std::string tmp = path + ".new";
+	std::error_code ec;
+	fs::create_directories(fs::path(path).parent_path(), ec);
+	fs::remove(tmp, ec);
+	edelib::Db db;
+	bool ok = db.open("", tmp, true);
+	for (const auto &[key, value] : kv)
+		ok = ok && db.set(key, value);
+	db.close();
+	ok = ok && chmod(tmp.c_str(), 0644) == 0 && rename(tmp.c_str(), path.c_str()) == 0;
+	if (!ok)
+		fs::remove(tmp, ec);
 	return ok;
 }
 
@@ -161,5 +188,12 @@ static std::string from_env(const char *name, const char *dflt) {
 	return v && *v ? v : dflt;
 }
 
-std::string config_path() { return from_env("EDE_GREETER_CONF", LOGIN_CONFIG_FILE); }
+std::string installed_config_path() {
+	return fs::path(EDE_GREETER_BINDIR "/../etc/ede/greeter.db").lexically_normal().string();
+}
+
+std::string config_path() {
+	const std::string dflt = installed_config_path();
+	return from_env("EDE_GREETER_CONF", dflt.c_str());
+}
 std::string state_path()  { return from_env("EDE_GREETER_STATE", LOGIN_STATE_FILE); }
