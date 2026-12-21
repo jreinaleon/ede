@@ -114,5 +114,12 @@ EDELIB_API bool compositor_binding_remove(std::string_view combo);
  */
 EDELIB_API std::set<int> cursor_theme_sizes(std::string_view theme);
 
+/**
+ * \ingroup compositor
+ * The name of the theme the "default" cursor theme really is: the first one with cursors,
+ * following "Inherits". Empty when there is none.
+ */
+EDELIB_API std::string cursor_theme_default();
+
 }
 #endif

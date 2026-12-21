@@ -20,7 +20,7 @@ cmake --build build && cmake --install build
 
 ## Specification
 
-- Three tabs: Mouse and Touchpad (natural scrolling, left-handed, constant speed = flat profile, pointer speed -1..1; touchpad also tap to click and disable while typing) and Cursor (theme from the icon directories that have `cursors/`, size 8..128).
+- Three tabs: Mouse and Touchpad (natural scrolling, left-handed, constant speed = flat profile, pointer speed -1..1; touchpad also tap to click and disable while typing) and Cursor (theme from the icon directories that have `cursors/`, showing the one in use by its name, with no "Default" entry; size 8..128). The system theme is saved as "" (it follows the system).
 - OK and Apply save each setting in the user's database and send it to the running compositor (`edelib::compositor_setting_set`), so it applies at once to the devices that exist and the ones plugged later. A theme or size reaches programs started afterwards (`XCURSOR_THEME`, `XCURSOR_SIZE` of the compositor's environment).
 - Without the EDE compositor it says so and exits (under labwc, use labwc-tweaks).
 - Single instance.

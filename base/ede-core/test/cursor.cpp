@@ -44,6 +44,14 @@ UT_FUNC(CursorThemeSizesTest, "Test cursor theme sizes")
 	UT_VERIFY( cursor_theme_sizes("edetest-c").empty() );
 	UT_VERIFY( cursor_theme_sizes("edetest-none").empty() );
 
+	const char *h = getenv("HOME");
+	std::string home = h ? h : "";
+	setenv("HOME", dir, 1);
+	mkdir((icons + "/default").c_str(), 0700);
+	std::ofstream(icons + "/default/index.theme") << "[Icon Theme]\nInherits=edetest-b\n";
+	UT_VERIFY( cursor_theme_default() == "edetest-a" );
+	setenv("HOME", home.c_str(), 1);
+
 	if(saved.empty()) unsetenv("XDG_DATA_HOME");
 	else setenv("XDG_DATA_HOME", saved.c_str(), 1);
 }

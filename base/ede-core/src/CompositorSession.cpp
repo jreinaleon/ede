@@ -15,6 +15,7 @@
 #include <sys/time.h>
 #include <sys/un.h>
 #include <unistd.h>
+#include <filesystem>
 #include <fstream>
 #include <list>
 #include <vector>
@@ -216,8 +217,8 @@ static std::set<int> xcursor_sizes(const std::string &path) {
 	return sizes;
 }
 
-/* the sizes of the arrow of a cursor theme, or of the theme it inherits from */
-static std::set<int> theme_sizes(const std::string &theme, int depth) {
+/* where cursor themes are looked for, the user's first */
+static std::vector<std::string> cursor_roots() {
 	std::list<std::string> dirs;
 	system_data_dirs(dirs);
 	dirs.push_front(user_data_dir());
@@ -226,6 +227,24 @@ static std::set<int> theme_sizes(const std::string &theme, int depth) {
 	const char *home = getenv("HOME");
 	if(home) roots.push_back(std::string(home) + "/.icons");
 	for(const std::string &d : dirs) roots.push_back(d + "/icons");
+	return roots;
+}
+
+/* the theme that <theme> takes its cursors from according to its index.theme, or "" */
+static std::string inherited_theme(const std::vector<std::string> &roots, const std::string &theme) {
+	for(const std::string &r : roots) {
+		std::ifstream index(r + "/" + theme + "/index.theme");
+		std::string line;
+		while(std::getline(index, line))
+			if(line.compare(0, 9, "Inherits=") == 0)
+				return line.substr(9, line.find_first_of(",;", 9) - 9);
+	}
+	return "";
+}
+
+/* the sizes of the arrow of a cursor theme, or of the theme it inherits from */
+static std::set<int> theme_sizes(const std::string &theme, int depth) {
+	std::vector<std::string> roots = cursor_roots();
 
 	for(const std::string &r : roots) {
 		for(const char *name : { "/cursors/left_ptr", "/cursors/default" }) {
@@ -234,16 +253,22 @@ static std::set<int> theme_sizes(const std::string &theme, int depth) {
 		}
 	}
 
-	for(const std::string &r : roots) {
-		std::ifstream index(r + "/" + theme + "/index.theme");
-		std::string line;
-		while(depth < 4 && std::getline(index, line)) {
-			if(line.compare(0, 9, "Inherits=") != 0) continue;
-			std::string parent = line.substr(9, line.find_first_of(",;", 9) - 9);
-			return theme_sizes(parent, depth + 1);
+	std::string parent = depth < 4 ? inherited_theme(roots, theme) : "";
+	return parent.empty() ? std::set<int>() : theme_sizes(parent, depth + 1);
+}
+
+std::string cursor_theme_default() {
+	std::vector<std::string> roots = cursor_roots();
+	std::string theme = "default";
+
+	for(int depth = 0; depth < 5 && !theme.empty(); depth++) {
+		for(const std::string &r : roots) {
+			std::error_code ec;
+			if(std::filesystem::is_directory(r + "/" + theme + "/cursors", ec)) return theme;
 		}
+		theme = inherited_theme(roots, theme);
 	}
-	return std::set<int>();
+	return "";
 }
 
 std::set<int> cursor_theme_sizes(std::string_view theme) {

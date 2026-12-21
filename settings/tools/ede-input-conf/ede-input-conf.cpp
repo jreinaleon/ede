@@ -50,6 +50,7 @@ EDELIB_NS_USING(alert)
 EDELIB_NS_USING(compositor_session)
 EDELIB_NS_USING(compositor_setting)
 EDELIB_NS_USING(compositor_setting_set)
+EDELIB_NS_USING(cursor_theme_default)
 EDELIB_NS_USING(window_center_on_screen)
 
 /* what each device kind offers; the touchpad adds tap and typing pause */
@@ -85,10 +86,14 @@ static DeviceTab touchpad = {"touchpad.", 0, 0, 0, 0, 0, 0};
 static DownChoice *theme_choice, *size_choice;
 static std::vector<std::string> themes;
 
-/* "" is the default theme */
+/* the theme of the system, and the one saved; "" in the database follows the system */
+static std::string system_theme, saved_theme;
+
 static std::string chosen_theme(void) {
 	int sel = theme_choice->value();
-	return sel > 0 && sel <= (int)themes.size() ? themes[sel - 1] : "";
+	std::string name = sel >= 0 && sel < (int)themes.size() ? themes[sel] : "";
+	/* the system's theme stays unpinned, unless it was saved by name */
+	return name == system_theme && saved_theme != name ? "" : name;
 }
 
 /* the sizes of the chosen theme; a size it does not have stays listed, not changed unasked */
@@ -246,17 +251,19 @@ int main(int argc, char **argv) {
 			cg->begin();
 				theme_choice = new DownChoice(20, 85, 320, 25, _("Theme"));
 				theme_choice->align(FL_ALIGN_TOP_LEFT);
-				theme_choice->add(_("Default"));
-				std::string current = compositor_setting("cursor.theme", "");
-				int selected = 0;
+				/* the field shows the theme in use, by its name */
+				system_theme = cursor_theme_default();
+				saved_theme = compositor_setting("cursor.theme", "");
+				int selected = -1, fallback = -1;
 				for(size_t i = 0; i < themes.size(); i++) {
 					/* '/' in a name would start a submenu */
 					std::string item = themes[i];
 					for(char &c : item) if(c == '/') c = '_';
 					theme_choice->add(item.c_str());
-					if(themes[i] == current) selected = (int)i + 1;
+					if(themes[i] == saved_theme) selected = (int)i;
+					if(themes[i] == system_theme) fallback = (int)i;
 				}
-				theme_choice->value(selected);
+				theme_choice->value(selected >= 0 ? selected : fallback);
 
 				theme_choice->callback(theme_cb);
 
