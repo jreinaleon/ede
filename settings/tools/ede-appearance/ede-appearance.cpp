@@ -23,6 +23,9 @@
 #endif
 
 #include <filesystem>
+#include <fstream>
+#include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 #include <dirent.h>
@@ -259,7 +262,9 @@ static FrameColor frame_colors[] = {
 	{"decoration.inactive_fg", N_("Inactive title text"), 0, 0, 0, 0},
 };
 static const int NFRAME_COLORS = sizeof(frame_colors) / sizeof(frame_colors[0]);
-static Fl_Spinner *title_height, *cursor_size;
+static Fl_Spinner *title_height;
+static DownChoice *cursor_size;
+static std::set<int> cursor_sizes;
 
 static void show_frame_color(FrameColor &c) {
 	c.button->color(fl_rgb_color(c.r, c.g, c.b));
@@ -288,6 +293,82 @@ static void load_frame_colors(void) {
 	}
 }
 
+/* the sizes an Xcursor file has images of (format: Xcursor(3)); empty if it is not one */
+static std::set<int> xcursor_sizes(const std::string &path) {
+	std::set<int> sizes;
+	std::ifstream f(path, std::ios::binary);
+
+	/* all numbers are 32 bit little endian */
+	auto number = [&f]() {
+		unsigned char b[4] = {0, 0, 0, 0};
+		f.read((char *)b, 4);
+		return (uint32_t)b[0] | (uint32_t)b[1] << 8 | (uint32_t)b[2] << 16 | (uint32_t)b[3] << 24;
+	};
+
+	char magic[4] = {0};
+	f.read(magic, 4);
+	if(!f || memcmp(magic, "Xcur", 4) != 0) return sizes;
+
+	number(); /* header size */
+	number(); /* version */
+	uint32_t entries = number();
+	for(uint32_t i = 0; i < entries && i < 4096 && f; i++) {
+		uint32_t type = number(), size = number();
+		number(); /* position */
+		if(f && type == 0xfffd0002u && size >= 8 && size <= 128)
+			sizes.insert((int)size);
+	}
+	return sizes;
+}
+
+/* the sizes of the arrow of a cursor theme, or of the theme it inherits from */
+static std::set<int> theme_cursor_sizes(const std::string &theme, int depth) {
+	std::list<std::string> dirs;
+	system_data_dirs(dirs);
+	dirs.push_front(user_data_dir());
+
+	std::vector<std::string> roots;
+	const char *home = getenv("HOME");
+	if(home) roots.push_back(std::string(home) + "/.icons");
+	for(const std::string &d : dirs) roots.push_back(d + "/icons");
+
+	for(const std::string &r : roots) {
+		for(const char *name : { "/cursors/left_ptr", "/cursors/default" }) {
+			std::set<int> sizes = xcursor_sizes(r + "/" + theme + name);
+			if(!sizes.empty()) return sizes;
+		}
+	}
+
+	for(const std::string &r : roots) {
+		std::ifstream index(r + "/" + theme + "/index.theme");
+		std::string line;
+		while(depth < 4 && std::getline(index, line)) {
+			if(line.compare(0, 9, "Inherits=") != 0) continue;
+			std::string parent = line.substr(9, line.find_first_of(",;", 9) - 9);
+			return theme_cursor_sizes(parent, depth + 1);
+		}
+	}
+	return std::set<int>();
+}
+
+static int cursor_size_value(void) {
+	const Fl_Menu_Item *m = cursor_size->mvalue();
+	return m ? atoi(m->label()) : 24;
+}
+
+/* a size the theme does not list (set by hand) is added, so that it is not changed unasked */
+static void set_cursor_size(int size) {
+	cursor_sizes.insert(size);
+	cursor_size->clear();
+	for(int s : cursor_sizes)
+		cursor_size->add(std::to_string(s).c_str());
+	int i = 0;
+	for(int s : cursor_sizes) {
+		if(s == size) cursor_size->value(i);
+		i++;
+	}
+}
+
 static bool save_frame_settings(void) {
 	bool ok = true;
 	for(int i = 0; i < NFRAME_COLORS; i++) {
@@ -296,7 +377,7 @@ static bool save_frame_settings(void) {
 		ok = compositor_setting_set(frame_colors[i].key, hex) && ok;
 	}
 	ok = compositor_setting_set("decoration.title_height", std::to_string((int)title_height->value())) && ok;
-	ok = compositor_setting_set("cursor.size", std::to_string((int)cursor_size->value())) && ok;
+	ok = compositor_setting_set("cursor.size", std::to_string(cursor_size_value())) && ok;
 	return ok;
 }
 
@@ -387,7 +468,8 @@ static void load_theme(const Theme &t) {
 
 	if(title_height) {
 		theme_number(t, "Frame/TitleHeight", title_height);
-		theme_number(t, "Cursor/Size", cursor_size);
+		int cs = atoi(t.get("Cursor/Size").c_str());
+		if(cs >= 8 && cs <= 128) set_cursor_size(cs);
 		for(int k = 0; k < NFRAME_COLORS; k++) {
 			uchar r, g, b;
 			if(theme_parse_color(t.get(theme_frame_keys[k]), r, g, b)) {
@@ -458,7 +540,7 @@ static int theme_match(const Theme &t) {
 			n++;
 		}
 		if(!cs.empty()) {
-			if(atoi(cs.c_str()) != (int)cursor_size->value()) return -1;
+			if(atoi(cs.c_str()) != cursor_size_value()) return -1;
 			n++;
 		}
 	}
@@ -510,7 +592,7 @@ static void defaults_cb(Fl_Widget *, void *) {
 			show_frame_color(frame_colors[i]);
 		}
 		title_height->value(24);
-		cursor_size->value(24);
+		set_cursor_size(24);
 	}
 
 	for(const Theme &t : themes)
@@ -613,9 +695,11 @@ int main(int argc, char **argv) {
 				title_height->range(16, 64);
 				title_height->value(atoi(compositor_setting("decoration.title_height", "24").c_str()));
 
-				cursor_size = new Fl_Spinner(620, 190 + TOP, 60, 25, _("Cursor size (pixels):"));
-				cursor_size->range(8, 128);
-				cursor_size->value(atoi(compositor_setting("cursor.size", "24").c_str()));
+				cursor_size = new DownChoice(620, 190 + TOP, 60, 25, _("Cursor size (pixels):"));
+				std::string cursor_theme = compositor_setting("cursor.theme", "");
+				cursor_sizes = theme_cursor_sizes(cursor_theme.empty() ? "default" : cursor_theme, 0);
+				if(cursor_sizes.empty()) cursor_sizes = { 24, 30, 36, 48, 72, 96 };
+				set_cursor_size(atoi(compositor_setting("cursor.size", "24").c_str()));
 				title_height->callback(changed_cb);
 				cursor_size->callback(changed_cb);
 			fg->end();
