@@ -76,3 +76,4 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - A full trash shows `user-trash-full` with two sheets drawn behind it (Papirus has no papers). Other programs' changes are seen within 2 s.
 - Headless checked (ede-sid): drop on the trash, empty it, hide both icons, open the home folder. Real screen: pending.
 - Arrow keys do nothing in the context menus of the desktop (seen headless, not looked into).
+- `layout_icons()` (start and screen size changes): each icon goes to its saved place, inside the screen, or to the nearest free one. It does not save, so the places return with the old size.

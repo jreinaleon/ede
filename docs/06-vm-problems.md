@@ -96,3 +96,6 @@ Outside the numbered tests:
 36. The Delete key did nothing on desktop icons (Jose, 2026-12-21).
     - Done (2026-12-21, to test): moves the selected icons to the trash after asking.
     - The keyboard never reached the desktop (F2 neither): the compositor gave it on click to top and overlay layers only. Fixed in `ede-compositor`.
+37. Desktop icons on top of each other after hiding and showing the system icons, and maybe after a scale change (Jose, 2026-12-21).
+    - Done (2026-12-21, to test): icons take the nearest free place in both cases.
+38. Seen headless at scale 3 (Claude, 2026-12-21): an icon at the bottom edge can end up behind the panel (the desktop does not know the panel height), and the panel applets draw over each other when the screen is that narrow. Not fixed.

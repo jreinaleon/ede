@@ -112,6 +112,8 @@ public:
 	void move_selection(int x, int y, bool apply);
 	bool spot_taken(const DesktopIcon *self, int X, int Y, int W, int H);
 	void place_free(DesktopIcon *icon, int X, int Y);
+	/* every icon to its saved place, inside the screen and never on top of another */
+	void layout_icons(void);
 
 	DesktopIcon *below_mouse(int px, int py);
 	DesktopIcon *label_below_mouse(int px, int py);

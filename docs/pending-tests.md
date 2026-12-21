@@ -79,6 +79,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 
 - [ ] **4.6 Home and trash icons** [VM] (new on 2026-12-21): the home icon opens the file manager; drop a test folder on the trash and it shows papers; right click, "Empty trash" asks and empties it; "Delete" on an icon moves it to the trash; the two boxes of the "System icons" tab of the desktop options hide and show them.
 - [ ] **4.8 Delete key** [VM] (new on 2026-12-21): select one or several icons and press Delete: it asks once and moves them to the trash; "Home" and "Trash" stay.
+- [ ] **4.9 Icons never overlap** [VM] (new on 2026-12-21): hide "Home", drag another icon to its place and show it again; change the scale to 2 and back to 1.
 - [ ] **4.7 Home Folder in the start menu** [VM] (new on 2026-12-21): the entry opens the file manager in the home folder.
 
 ## 5. Settings tools

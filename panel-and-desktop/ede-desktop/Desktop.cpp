@@ -24,6 +24,7 @@
 # include <config.h>
 #endif
 
+#include <vector>
 #include <filesystem>
 #include <string_view>
 #include <sys/types.h>
@@ -213,6 +214,7 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 	read_config();
 	read_desktop_folder(desktop_path());
 	update_special_icons();
+	layout_icons();
 	Fl::add_timeout(2.0, trash_poll_cb, this);
 
 	foreign_callback_add(this, EDE_DESKTOP_APP, settings_changed_cb);
@@ -279,11 +281,7 @@ void Desktop::resize(int X, int Y, int W, int H) {
 	if(wallpaper && wallpaper->visible())
 		wallpaper->resize(0, 0, W, H);
 
-	for(int i = 0; i < children(); i++) {
-		if(NOT_SELECTABLE(child(i))) continue;
-		DesktopIcon *o = (DesktopIcon*)child(i);
-		o->fix_position(o->x(), o->y());
-	}
+	layout_icons();
 	redraw();
 }
 
@@ -678,6 +676,31 @@ bool Desktop::create_folder(const char *name) {
 	return true;
 }
 
+void Desktop::layout_icons(void) {
+	std::vector<DesktopIcon*> icons;
+	for(int i = 0; i < children(); i++) {
+		if(NOT_SELECTABLE(child(i))) continue;
+		icons.push_back((DesktopIcon*)child(i));
+	}
+	if(icons.empty()) return;
+
+	DesktopConfig pos;
+	pos.open_default();
+
+	/* spot_taken() only looks at visible icons: each one shows up once it is placed */
+	for(DesktopIcon *o : icons)
+		o->clear_visible();
+
+	for(DesktopIcon *o : icons) {
+		std::string name = icon_pos_name(o);
+		int X = (int)pos.get_long(icon_pos_key(name.c_str(), 'x'), o->x());
+		int Y = (int)pos.get_long(icon_pos_key(name.c_str(), 'y'), o->y());
+		o->fix_position(X, Y);
+		place_free(o, o->x(), o->y());
+		o->set_visible();
+	}
+}
+
 void Desktop::update_special_icons(void) {
 	struct {
 		int type;
@@ -711,12 +734,9 @@ void Desktop::update_special_icons(void) {
 			icon->set_options(icon_opts.get());
 			icon->set_path(sp.path.c_str());
 
-			auto x = pos.get(icon_pos_key(sp.pos_name, 'x'));
-			if(x)
-				icon->position((int)pos.get_long(icon_pos_key(sp.pos_name, 'x'), 10),
-				               (int)pos.get_long(icon_pos_key(sp.pos_name, 'y'), 10));
-			else
-				place_free(icon, 10, 10);
+			/* its old place may have been taken while it was hidden */
+			place_free(icon, (int)pos.get_long(icon_pos_key(sp.pos_name, 'x'), 10),
+			           (int)pos.get_long(icon_pos_key(sp.pos_name, 'y'), 10));
 			add(icon);
 		}
 	}
