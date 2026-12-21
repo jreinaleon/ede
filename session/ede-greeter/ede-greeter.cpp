@@ -11,7 +11,6 @@
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Input.H>
-#include <FL/Fl_Return_Button.H>
 #include <FL/Fl_Secret_Input.H>
 #include <FL/Fl_Shared_Image.H>
 #include <FL/fl_draw.H>
@@ -22,7 +21,10 @@
 #include <edelib/Nls.h>
 #include <edelib/Run.h>
 
+#include <FL/fl_utf8.h>
+
 #include <algorithm>
+#include <cctype>
 #include <ctime>
 #include <memory>
 #include <unistd.h>
@@ -47,7 +49,8 @@ Fl_Choice *user_choice, *session_choice, *layout_choice;
 Fl_Input *user_input;
 Fl_Secret_Input *secret;
 Fl_Button *login_button;
-Fl_Box *message, *clock_box;
+Fl_Box *message, *clock_box, *date_box;
+Fl_Widget *avatar;
 
 void wipe(std::string &s) {
 	if (!s.empty())
@@ -182,6 +185,8 @@ void select_session_of(const std::string &user) {
 			session_choice->value(static_cast<int>(i));
 }
 
+void show_initial();
+
 void user_cb(Fl_Widget *, void *) {
 	if (user_choice->value() == static_cast<int>(users.size())) {  // "Other..."
 		user_choice->hide();
@@ -191,7 +196,12 @@ void user_cb(Fl_Widget *, void *) {
 		select_session_of(user_name());
 		secret->take_focus();
 	}
-	user_choice->window()->redraw();
+	show_initial();
+}
+
+void show_initial() {
+	avatar->copy_label(user_name().c_str());
+	avatar->window()->redraw();
 }
 
 void layout_cb(Fl_Widget *, void *) {
@@ -209,9 +219,12 @@ void power_cb(Fl_Widget *, void *command) {
 void tick(void *) {
 	char text[128];
 	const time_t now = std::time(nullptr);
-	if (std::strftime(text, sizeof(text), "%A %e %B, %H:%M", std::localtime(&now)))
+	const tm *t = std::localtime(&now);
+	if (std::strftime(text, sizeof(text), "%H:%M", t))
 		clock_box->copy_label(text);
-	clock_box->parent()->redraw();
+	if (std::strftime(text, sizeof(text), _("%A, %e %B"), t))
+		date_box->copy_label(text);
+	clock_box->window()->redraw();
 	Fl::repeat_timeout(5.0, tick);
 }
 
@@ -227,27 +240,172 @@ void add_item(Fl_Choice *c, const std::string &label) {
 	c->replace(c->add("x"), label.c_str());
 }
 
+const Fl_Color ACCENT = 0x2f6fb000;
+const Fl_Color CARD = 0xf6f7f900;
+const Fl_Color EDGE = 0xc9ced600;
+const Fl_Color TEXT = 0x1f252e00;
+const Fl_Color DIM = 0x6b737f00;
+
+void rounded(int x, int y, int w, int h, int r, Fl_Color fill, Fl_Color edge) {
+	fl_color(fill);
+	fl_rounded_rectf(x, y, w, h, r);
+	fl_color(edge);
+	fl_rounded_rect(x, y, w, h, r);
+}
+
+void field_box(int x, int y, int w, int h, Fl_Color c) {
+	rounded(x, y, w, h, 7, Fl::box_color(c), Fl::box_color(EDGE));
+}
+
+void button_box(int x, int y, int w, int h, Fl_Color c) {
+	const Fl_Color fill = Fl::box_color(c);
+	rounded(x, y, w, h, 7, fill, fl_darker(fill));
+}
+
+// a password field that says what it is while it is empty
+class Password : public Fl_Secret_Input {
+public:
+	using Fl_Secret_Input::Fl_Secret_Input;
+	const char *hint = "";
+
+	void draw() override {
+		Fl_Secret_Input::draw();
+		if (size() == 0) {
+			fl_font(textfont(), textsize());
+			fl_color(DIM);
+			fl_draw(hint, x() + 12, y(), w() - 24, h(), FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+		}
+	}
+};
+
+// the initial of the chosen user in a circle
+class Avatar : public Fl_Widget {
+public:
+	Avatar(int X, int Y, int W, int H) : Fl_Widget(X, Y, W, H) {}
+
+	void draw() override {
+		fl_color(ACCENT);
+		fl_pie(x(), y(), w(), h(), 0, 360);
+		std::string initial = label() ? label() : "";
+		initial = initial.substr(0, initial.empty() ? 0 : fl_utf8len1(initial[0]));
+		if (!initial.empty() && initial.size() == 1)
+			initial[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(initial[0])));
+		fl_font(FL_HELVETICA, h() / 2);
+		fl_color(FL_WHITE);
+		fl_draw(initial.c_str(), x(), y(), w(), h(), FL_ALIGN_CENTER, nullptr, 0);
+	}
+};
+
+
+// a round button with a drawn symbol and its name below
+class PowerButton : public Fl_Button {
+public:
+	enum Symbol { Sleep, Restart, Off };
+	Symbol symbol;
+
+	PowerButton(int X, int Y, Symbol s, const char *l) : Fl_Button(X, Y, 90, 76, l), symbol(s) {
+		box(FL_NO_BOX);
+		visible_focus(0);
+	}
+
+	int handle(int event) override {
+		if (event == FL_ENTER || event == FL_LEAVE) {
+			window()->redraw();
+			Fl_Button::handle(event);
+			return 1;
+		}
+		return Fl_Button::handle(event);
+	}
+
+	void draw() override {
+		const int cx = x() + w() / 2, cy = y() + 24;
+		const Fl_Color back = fl_rgb_color(Fl::belowmouse() == this ? 90 : 30);
+		fl_color(back);
+		fl_pie(cx - 24, cy - 24, 48, 48, 0, 360);
+		fl_color(FL_WHITE);
+		fl_line_style(FL_SOLID | FL_CAP_ROUND, 3);
+		if (symbol == Off) {
+			fl_arc(cx - 11, cy - 10, 22, 22, 125, 415);
+			fl_line(cx, cy - 13, cx, cy - 1);
+		} else if (symbol == Restart) {
+			fl_arc(cx - 11, cy - 11, 22, 22, 90, 370);
+			fl_polygon(cx - 1, cy - 17, cx + 8, cy - 11, cx - 1, cy - 5);
+		} else {
+			// a crescent moon
+			fl_pie(cx - 12, cy - 12, 24, 24, 0, 360);
+			fl_color(back);
+			fl_pie(cx - 4, cy - 15, 22, 22, 0, 360);
+		}
+		fl_line_style(0);
+		fl_font(labelfont(), FL_NORMAL_SIZE - 1);
+		fl_color(FL_WHITE);
+		fl_draw(label(), x(), y() + 52, w(), 22, FL_ALIGN_CENTER);
+	}
+};
+
+// Fl_Choice with a plain chevron instead of the framed arrow
+class Choice : public Fl_Choice {
+public:
+	using Fl_Choice::Fl_Choice;
+
+	void draw() override {
+		field_box(x(), y(), w(), h(), color());
+		if (const Fl_Menu_Item *item = mvalue()) {
+			fl_push_clip(x() + 12, y(), w() - 40, h());
+			fl_font(textfont(), textsize());
+			fl_color(textcolor());
+			fl_draw(item->label(), x() + 12, y(), w() - 40, h(), FL_ALIGN_LEFT | FL_ALIGN_INSIDE, nullptr, 0);
+			fl_pop_clip();
+		}
+		const int cx = x() + w() - 18, cy = y() + h() / 2;
+		fl_color(DIM);
+		fl_line_style(FL_SOLID | FL_CAP_ROUND | FL_JOIN_ROUND, 2);
+		fl_line(cx - 5, cy - 2, cx, cy + 3, cx + 5, cy - 2);
+		fl_line_style(0);
+	}
+};
+
+void dress(Fl_Menu_ *c) {
+	c->box(FL_DOWN_BOX);
+	c->down_box(FL_BORDER_BOX);
+	c->color(FL_WHITE);
+	c->selection_color(0xd6e4f500);  // light: the text of the item stays dark
+	c->textcolor(TEXT);
+	c->textsize(FL_NORMAL_SIZE);
+}
+
+void white_label(Fl_Widget *w) {
+	w->labelcolor(FL_WHITE);
+	w->labelsize(FL_NORMAL_SIZE - 1);
+	w->align(FL_ALIGN_TOP_LEFT);
+}
+
 class Screen : public Fl_Double_Window {
 	std::unique_ptr<Fl_Image> scaled_;
 
 public:
 	Fl_Image *source = nullptr;
-	Fl_Group *panel = nullptr, *bottom = nullptr;
+	Fl_Group *panel = nullptr, *bottom = nullptr, *corner = nullptr;
 	using Fl_Double_Window::Fl_Double_Window;
 
 	// the panel stays in the middle and the buttons in the corner at any screen size
 	void resize(int X, int Y, int W, int H) override {
 		Fl_Double_Window::resize(X, Y, W, H);
-		if (panel)
-			panel->position((W - panel->w()) / 2, (H - panel->h()) / 2);
+		if (panel) {
+			panel->position((W - panel->w()) / 2, std::max(150, (H - panel->h()) / 2 + 40));
+			clock_box->resize(0, panel->y() - 140, W, 84);
+			date_box->resize(0, panel->y() - 54, W, 26);
+		}
 		if (bottom)
-			bottom->position(W - bottom->w() - 15, H - bottom->h() - 15);
-		if (clock_box)
-			clock_box->resize(0, std::max(10, (H - 300) / 2 - 60), W, 30);
+			bottom->position(W - bottom->w() - 24, H - bottom->h() - 16);
+		if (corner)
+			corner->position(24, H - corner->h() - 30);
 		if (source && W > 0 && H > 0) {
 			// cover the screen keeping the proportions of the image
 			const double k = std::max(double(W) / source->w(), double(H) / source->h());
 			scaled_.reset(source->copy(int(source->w() * k + 0.5), int(source->h() * k + 0.5)));
+			// darker, so that the white text can be read over any picture
+			scaled_->color_average(FL_BLACK, 0.72f);
 		}
 		redraw();
 	}
@@ -257,6 +415,12 @@ public:
 			fl_rectf(0, 0, w(), h(), color());
 			if (scaled_)
 				scaled_->draw((w() - scaled_->w()) / 2, (h() - scaled_->h()) / 2);
+			if (panel) {
+				// shadow of the card
+				fl_color(fl_rgb_color(22));
+				fl_rounded_rectf(panel->x() + 1, panel->y() + 4, panel->w(), panel->h(), 15);
+				rounded(panel->x(), panel->y(), panel->w(), panel->h(), 14, CARD, CARD);
+			}
 			for (int i = 0; i < children(); i++) {
 				draw_child(*child(i));
 				draw_outside_label(*child(i));
@@ -303,52 +467,85 @@ int main(int argc, char **argv) {
 		if (Fl_Shared_Image *img = Fl_Shared_Image::get(image.c_str()); img && img->w() > 0)
 			screen->source = img;
 
-	clock_box = new Fl_Box(0, 100, 1024, 30);
-	clock_box->labelsize(FL_NORMAL_SIZE + 6);
+	Fl::set_boxtype(FL_UP_BOX, button_box, 2, 2, 4, 4);
+	Fl::set_boxtype(FL_DOWN_BOX, field_box, 8, 2, 16, 4);
+	Fl::visible_focus(0);
+
+	clock_box = new Fl_Box(0, 0, 1024, 84);
+	clock_box->labelsize(72);
 	clock_box->labelcolor(FL_WHITE);
-	if (!flag(conf, "show_clock", true))
+	date_box = new Fl_Box(0, 90, 1024, 26);
+	date_box->labelsize(FL_NORMAL_SIZE + 4);
+	date_box->labelcolor(FL_WHITE);
+	if (!flag(conf, "show_clock", true)) {
 		clock_box->hide();
+		date_box->hide();
+	}
 
-	Fl_Group *panel = new Fl_Group(0, 0, 420, 270);
-	panel->box(FL_UP_BOX);
-		static char host[128] = "";
-		gethostname(host, sizeof(host) - 1);
-		Fl_Box *title = new Fl_Box(10, 12, 400, 30);
-		title->copy_label(host);
-		title->labelfont(FL_HELVETICA_BOLD);
-		title->labelsize(FL_NORMAL_SIZE + 6);
-
-		user_choice = new Fl_Choice(140, 55, 260, 28, _("User:"));
+	const int field_h = FL_NORMAL_SIZE + 24;
+	Fl_Group *panel = new Fl_Group(0, 0, 360, 310);
+		avatar = new Avatar(136, 24, 88, 88);
+		int y = 134;
+		user_choice = new Choice(40, y, 280, field_h);
+		dress(user_choice);
 		for (const std::string &u : users)
 			add_item(user_choice, u);
 		add_item(user_choice, _("Other..."));
 		user_choice->callback(user_cb);
-		user_input = new Fl_Input(140, 55, 260, 28, _("User:"));
-		secret = new Fl_Secret_Input(140, 90, 260, 28, _("Password:"));
-		session_choice = new Fl_Choice(140, 125, 260, 28, _("Session:"));
+		user_input = new Fl_Input(40, y, 280, field_h);
+		user_input->box(FL_DOWN_BOX);
+		user_input->textsize(FL_NORMAL_SIZE);
+		user_input->callback([](Fl_Widget *, void *) { show_initial(); });
+		user_input->when(FL_WHEN_CHANGED);
+		y += field_h + 12;
+		Password *pw = new Password(40, y, 280, field_h);
+		pw->hint = _("Password");
+		pw->box(FL_DOWN_BOX);
+		pw->textsize(FL_NORMAL_SIZE);
+		secret = pw;
+		y += field_h + 16;
+		login_button = new Fl_Button(40, y, 280, field_h, _("Log in"));
+		login_button->shortcut(FL_Enter);
+		login_button->color(ACCENT);
+		login_button->down_color(fl_darker(ACCENT));
+		login_button->labelcolor(FL_WHITE);
+		login_button->labelfont(FL_HELVETICA_BOLD);
+		login_button->labelsize(FL_NORMAL_SIZE);
+		login_button->callback(login_cb);
+		y += field_h + 6;
+		message = new Fl_Box(20, y, 320, 310 - y - 4);
+		message->align(FL_ALIGN_CENTER | FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
+		message->labelcolor(0xb3261e00);
+		message->labelsize(FL_NORMAL_SIZE - 1);
+	panel->end();
+	panel->resizable(nullptr);
+	screen->panel = panel;
+
+	Fl_Group *corner = new Fl_Group(0, 0, 340, field_h);
+		session_choice = new Choice(0, 0, 200, field_h, _("Session"));
+		dress(session_choice);
+		white_label(session_choice);
 		for (const Session &s : sessions)
 			add_item(session_choice, s.name);
 		if (!sessions.empty())
 			session_choice->value(0);
-		layout_choice = new Fl_Choice(140, 160, 260, 28, _("Keyboard:"));
+		layout_choice = new Choice(212, 0, 100, field_h, _("Keyboard"));
+		dress(layout_choice);
+		white_label(layout_choice);
 		for (const std::string &l : layouts)
 			add_item(layout_choice, l);
 		if (!mine.empty())
 			layout_choice->value(0);
 		layout_choice->callback(layout_cb);
-		message = new Fl_Box(10, 193, 400, 30);
-		message->align(FL_ALIGN_CENTER | FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
-		login_button = new Fl_Return_Button(290, 228, 110, 30, _("Log in"));
-		login_button->callback(login_cb);
-	panel->end();
-	screen->panel = panel;
+	corner->end();
+	screen->corner = corner;
 
-	Fl_Group *bottom = new Fl_Group(0, 0, 370, 30);
-		Fl_Button *suspend = new Fl_Button(0, 0, 120, 30, _("Suspend"));
+	Fl_Group *bottom = new Fl_Group(0, 0, 282, 76);
+		auto *suspend = new PowerButton(0, 0, PowerButton::Sleep, _("Suspend"));
 		suspend->callback(power_cb, const_cast<char *>("suspend"));
-		Fl_Button *reboot = new Fl_Button(125, 0, 120, 30, _("Restart"));
+		auto *reboot = new PowerButton(96, 0, PowerButton::Restart, _("Restart"));
 		reboot->callback(power_cb, const_cast<char *>("reboot"));
-		Fl_Button *off = new Fl_Button(250, 0, 120, 30, _("Shut down"));
+		auto *off = new PowerButton(192, 0, PowerButton::Off, _("Shut down"));
 		off->callback(power_cb, const_cast<char *>("poweroff"));
 	bottom->end();
 	screen->bottom = bottom;
@@ -365,6 +562,7 @@ int main(int argc, char **argv) {
 		user_input->value(value_or(state, "user", "").c_str());
 		select_session_of(user_input->value());
 	}
+	show_initial();
 
 	// a layer surface over the whole output, with the keyboard
 	fl_wl_layer_window(screen, FL_WL_LAYER_TOP,

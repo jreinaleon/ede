@@ -47,3 +47,15 @@ msgstr "El sistema no lo ha permitido"
 
 msgid "Cannot reach greetd"
 msgstr "No se puede contactar con greetd"
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "Session"
+msgstr "Sesión"
+
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgid "%A, %e %B"
+msgstr "%A, %e de %B"
