@@ -84,3 +84,6 @@ Outside the numbered tests:
     - Fix (2026-12-21, to test): A double click on a layout applies it.
 30. ✅ Start menu opened with Super: the Up arrow does nothing (Down works). Cause: FLTK selects nothing with Up when no item is selected. (Passes on the real screen, Jose, 2026-12-21.)
     - Fix (2026-12-21): patch `0007` of `ede-fltk`.
+31. The window behind a modal message could still be selected. Cause: nothing told the compositor that the dialog was modal.
+    - Fix (2026-12-21, to test): `xdg-dialog-v1` in the compositor and patch `0008` of `ede-fltk`.
+32. Jose sees the left edge of the first letter of the `ede-timedate` message slightly blurred, perhaps one pixel cut. Not reproduced in headless captures (zoomed, with Jose's settings).

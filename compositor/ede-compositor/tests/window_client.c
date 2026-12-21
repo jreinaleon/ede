@@ -17,12 +17,14 @@
 #include <wayland-client.h>
 
 #include "xdg-decoration-unstable-v1-client-protocol.h"
+#include "xdg-dialog-v1-client-protocol.h"
 #include "xdg-shell-client-protocol.h"
 
 static struct wl_compositor *compositor;
 static struct wl_shm *shm;
 static struct xdg_wm_base *wm_base;
 static struct zxdg_decoration_manager_v1 *decoration_manager;
+static struct xdg_wm_dialog_v1 *wm_dialog;
 
 static struct wl_surface *surface;
 static struct xdg_toplevel *toplevel;
@@ -147,6 +149,8 @@ static void registry_global(void *, struct wl_registry *registry, uint32_t name,
 		wm_base = wl_registry_bind(registry, name, &xdg_wm_base_interface, version < 6 ? version : 6);
 	} else if (strcmp(interface, zxdg_decoration_manager_v1_interface.name) == 0) {
 		decoration_manager = wl_registry_bind(registry, name, &zxdg_decoration_manager_v1_interface, 1);
+	} else if (strcmp(interface, xdg_wm_dialog_v1_interface.name) == 0) {
+		wm_dialog = wl_registry_bind(registry, name, &xdg_wm_dialog_v1_interface, 1);
 	}
 }
 
@@ -159,6 +163,7 @@ int main(int argc, char **argv)
 	setvbuf(stdout, nullptr, _IOLBF, 0);
 	const char *title = "window-client";
 	bool opt_parent = false;
+	bool opt_modal = false; // with --parent: a modal dialog (xdg-dialog)
 	for (int i = 1; i < argc; i++) {
 		const char *arg = argv[i];
 		const char *value = i + 1 < argc ? argv[i + 1] : "";
@@ -175,6 +180,8 @@ int main(int argc, char **argv)
 			i++;
 		} else if (strcmp(arg, "--fixed") == 0) {
 			opt_fixed = true;
+		} else if (strcmp(arg, "--modal") == 0) {
+			opt_modal = true;
 		} else if (strcmp(arg, "--parent") == 0) {
 			opt_parent = true;
 		} else if (strcmp(arg, "--max") == 0) {
@@ -222,6 +229,13 @@ int main(int argc, char **argv)
 	xdg_toplevel_set_app_id(toplevel, "window-client");
 	if (parent_toplevel != nullptr) {
 		xdg_toplevel_set_parent(toplevel, parent_toplevel);
+	}
+	if (opt_modal) {
+		if (wm_dialog == nullptr) {
+			fprintf(stderr, "window-client: the compositor lacks xdg-dialog\n");
+			return 1;
+		}
+		xdg_dialog_v1_set_modal(xdg_wm_dialog_v1_get_xdg_dialog(wm_dialog, toplevel));
 	}
 	if (opt_fixed) {
 		xdg_toplevel_set_min_size(toplevel, width, height);

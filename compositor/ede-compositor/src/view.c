@@ -5,6 +5,7 @@
 #include <stdlib.h>
 
 #include <linux/input-event-codes.h>
+#include <wlr/types/wlr_xdg_dialog_v1.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_xdg_decoration_v1.h>
 #include <wlr/types/wlr_xdg_shell.h>
@@ -54,6 +55,22 @@ static void raise_dialogs(struct server *server, const struct toplevel *parent, 
 	}
 }
 
+// The modal dialog (xdg-dialog) that stands in front of the window, or the window itself.
+static struct toplevel *modal_dialog(struct toplevel *toplevel, int depth)
+{
+	struct toplevel *child;
+	wl_list_for_each(child, &toplevel->server->toplevels, link) {
+		if (depth >= 8 || child->xdg_toplevel->parent != toplevel->xdg_toplevel || !view_visible(child)) {
+			continue;
+		}
+		struct wlr_xdg_dialog_v1 *dialog = wlr_xdg_dialog_v1_try_from_wlr_xdg_toplevel(child->xdg_toplevel);
+		if (dialog != nullptr && dialog->modal) {
+			return modal_dialog(child, depth + 1);
+		}
+	}
+	return toplevel;
+}
+
 // Keyboard focus only; pointer focus follows the cursor.
 void view_focus(struct toplevel *toplevel)
 {
@@ -63,6 +80,13 @@ void view_focus(struct toplevel *toplevel)
 	struct server *server = toplevel->server;
 	if (server->exclusive_layer != nullptr || lock_active(server)) {
 		return; // a layer surface (a launcher) or the session locker holds the keyboard
+	}
+	// a window with a modal dialog does not take the focus: the dialog does
+	struct toplevel *dialog = modal_dialog(toplevel, 0);
+	if (dialog != toplevel) {
+		wlr_scene_node_raise_to_top(&toplevel->scene_tree->node);
+		toplevel = dialog;
+		wlr_scene_node_raise_to_top(&toplevel->scene_tree->node);
 	}
 	struct wlr_seat *seat = server->seat;
 	struct wlr_surface *surface = toplevel->xdg_toplevel->base->surface;

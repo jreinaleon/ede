@@ -192,6 +192,25 @@ want_x=$(($1 + 150)); want_y=$(($2 + 150))
 [ "$3 $4" = "$want_x $want_y" ] || fail "the dialog is at $3,$4, not in the middle of its parent ($want_x,$want_y)"
 kill "$last" 2>/dev/null || true
 
+# ---- clicking the parent gives it the focus, unless the dialog is modal (xdg-dialog) ----
+for kind in plain modal; do
+	flag=""
+	[ "$kind" = modal ] && flag=--modal
+	start_window "d-$kind" --title "Dialog" --size 200x100 --parent $flag
+	sleep 0.5
+	set -- $(grep -o "toplevel placed at [0-9-]*,[0-9-]*" "$dir/log" | tail -2 | sed 's/.* at //; s/,/ /')
+	send "move $(($1 + 20)) $(($2 + 20))\nclick"
+	sleep 0.3
+	# only the dialog has a frame (the parent does not ask for one), so look at its title bar
+	if [ "$kind" = modal ]; then
+		expect_pixel $(($3 + 10)) $(($4 - 12)) "32 64 128" "the modal dialog keeps the focus"
+	else
+		expect_pixel $(($3 + 10)) $(($4 - 12)) "64 64 64" "the parent of a plain dialog takes the focus"
+	fi
+	kill "$last" 2>/dev/null || true
+	sleep 0.5
+done
+
 # ---- the client asks for full screen and for maximized later (SIGUSR1 / SIGUSR2) ----
 start_window w8 --title "Asks" --size 400x300 --color 00aa00
 n8=$(wc -l < "$dir/w8.log")

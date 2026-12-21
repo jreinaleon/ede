@@ -8,6 +8,7 @@
 #include <wlr/types/wlr_primary_selection_v1.h>
 #include <wlr/types/wlr_viewporter.h>
 #include <wlr/types/wlr_xdg_activation_v1.h>
+#include <wlr/types/wlr_xdg_dialog_v1.h>
 #include <wlr/util/log.h>
 
 #include "server.h"
@@ -69,6 +70,10 @@ static void activation_request(struct wl_listener *listener, void *data)
 bool protocols_init(struct server *server)
 {
 	struct wlr_cursor_shape_manager_v1 *shapes = wlr_cursor_shape_manager_v1_create(server->display, 2);
+	// a dialog says that it is modal; view_focus() reads it
+	if (wlr_xdg_wm_dialog_v1_create(server->display, 1) == nullptr) {
+		wlr_log(WLR_ERROR, "cannot create the xdg-dialog global");
+	}
 	struct wlr_xdg_activation_v1 *activation = wlr_xdg_activation_v1_create(server->display);
 	if (wlr_primary_selection_v1_device_manager_create(server->display) == nullptr ||
 	    wlr_viewporter_create(server->display) == nullptr || shapes == nullptr ||

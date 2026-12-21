@@ -172,6 +172,7 @@ if(WAYLAND_CLIENT_FOUND AND ede_wayland_protocols)
     ${ede_proto_dir}/ext-idle-notify-v1-client-protocol.h ${ede_proto_dir}/ext-idle-notify-v1-protocol-client.c
     ${ede_proto_dir}/fractional-scale-v1-client-protocol.h ${ede_proto_dir}/fractional-scale-v1-protocol-client.c
     ${ede_proto_dir}/idle-inhibit-unstable-v1-client-protocol.h ${ede_proto_dir}/idle-inhibit-unstable-v1-protocol-client.c
+    ${ede_proto_dir}/xdg-dialog-v1-client-protocol.h ${ede_proto_dir}/xdg-dialog-v1-protocol-client.c
     ${ede_proto_dir}/wlr-output-power-management-unstable-v1-client-protocol.h
     ${ede_proto_dir}/wlr-output-power-management-unstable-v1-protocol-client.c)
   set(ede_session_xmls
@@ -179,6 +180,7 @@ if(WAYLAND_CLIENT_FOUND AND ede_wayland_protocols)
     ${ede_wayland_protocols}/staging/ext-idle-notify/ext-idle-notify-v1.xml
     ${ede_wayland_protocols}/staging/fractional-scale/fractional-scale-v1.xml
     ${ede_wayland_protocols}/unstable/idle-inhibit/idle-inhibit-unstable-v1.xml
+    ${ede_wayland_protocols}/staging/xdg-dialog/xdg-dialog-v1.xml
     ${ede_power_xml})
   set(ede_session_gen_cmds)
   foreach(xml IN LISTS ede_session_xmls)
