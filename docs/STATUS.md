@@ -6,7 +6,9 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 **2026-12-21 (graphical login, merged):** `session/ede-greeter` (greetd greeter, its settings tool and root helper) and `session/ede-polkit-agent` (the password dialog of polkit) are in `main`. On `ede-sid` greetd is enabled and replaces the automatic login; the greeter runs from `/opt/ede`. Passed on the real screen: login, log out, saving the settings with the password. Left: tests 10.3 to 10.6 of [`pending-tests.md`](pending-tests.md) (merged before them by Jose's decision). What to go over later is in [`cleanup.md`](cleanup.md), the databases in [`databases.md`](databases.md).
 
-## RESTART POINT (2026-12-19)
+## RESTART POINT (2026-12-21)
+
+**Next:** rebuild `main` on `ede-sid` (the translation is not installed there yet), then Jose's tests of [`pending-tests.md`](pending-tests.md) from 5.7 on. The text for a new chat is in [`next-session-prompt.md`](next-session-prompt.md). What follows is the background from 2026-12-19.
 
 **2026-12-20 (file manager):** a folder created on the desktop could not be opened and `ede-files` had no start menu entry. `ede-launch` ran a folder as a program, the desktop passed the path unquoted (the default name "new folder" became two arguments) and `ede-files` had no `.desktop`. Now `ede-launch` opens folders with the preferred file manager (default `ede-files`, else a known one, else a notice), the desktop quotes the path with the new `edelib::shell_quote()`, and `ede-files.desktop` puts "File Manager" in Accessories (`FileManager`, `inode/directory`, icon `system-file-manager`). **The program name is decided: `ede-files`** (was `efiler`), like the repository, so binary, app_id and desktop entry match. Checked headless on `ede-sid` (folder with a space opens; menu dump lists it under Accessories); installed in `~/ede-work-v2/install`. Jose sees it on the real screen after logging in again.
 
