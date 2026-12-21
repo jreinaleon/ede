@@ -33,7 +33,7 @@ Collected on 2026-12-20 from `docs/STATUS.md`, the `CLAUDE.md` of each component
 - [x] **1.6 Fractional scale** [Jose]: `python3 ~/ede-work-v2/ede/compositor/ede-compositor/tests/ipc_client.py $XDG_RUNTIME_DIR/ede-compositor-wayland-0.sock send "set output.Virtual-1.scale 1.5"`. Window frames stay sharp and their buttons keep working. Go back with `scale 1`.
 - [x] **1.7 Cursor shapes and activation** [Jose] (needs a browser): in Firefox the cursor changes (text over a field, hand over a link); opening a link from another program brings Firefox forward.
 
-**Report of 2026-12-21:** Jose ran the list up to 5.4, and 5.5 passed after it; 5.6 is next. 2.4 (log) and 2.7 were checked by Claude in `compositor.log` of that day: no applier error, only DRM "busy" and libinput lag messages of the VM.
+**Report of 2026-12-21:** Jose ran the list up to 5.4, and 5.5 and 5.6 passed after it (the pointer speed only shows with VirtualBox mouse integration off); 5.7 is next. 2.4 (log) and 2.7 were checked by Claude in `compositor.log` of that day: no applier error, only DRM "busy" and libinput lag messages of the VM.
 
 ## 2. Compositor and session: phase 8.1.7
 
@@ -94,7 +94,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [x] **5.3 ede-appearance, themes** [VM]: the list opens downwards; it shows the theme in use, or "Personalized"; choosing one fills the dialog and "Apply" saves it; "Defaults" and "Apply" bring back "Default Light".
 - [x] **5.4 High contrast** [VM]: choose "High Contrast Dark" and press "Apply": the whole interface grows (also open windows), the title bar is 32 and the cursor 48 over the desktop and the frames.
 - [x] **5.5 ede-desktop-conf, font** [Jose]: "Browse" opens a list with every font in its own face and a size spinner (4-96); OK applies and saves; Cancel or closing changes nothing; the font shows in the field and on the icons.
-- [ ] **5.6 ede-input-conf** [Jose]: natural scrolling and speed apply at once; another cursor theme (Adwaita) and size 48 are used by programs started afterwards.
+- [x] **5.6 ede-input-conf** [Jose]: natural scrolling and speed apply at once; another cursor theme (Adwaita) and size 48 are used by programs started afterwards.
 - [ ] **5.7 ede-shortcuts-conf** [Jose]: add `Super+T` running `foot`, press it, change it, remove it. Remove a default (Alt+F9): it stops at once and stays removed after a restart.
 - [ ] **5.8 ede-keyboard-conf** [Jose]: changing the layout applies at once and the flag follows.
 - [ ] **5.9 ede-timedate, calendar** [VM]: the right weekday for today, week starting on Monday, Spanish names, arrow keys across month and year ends, tooltip with the distance in days or months.

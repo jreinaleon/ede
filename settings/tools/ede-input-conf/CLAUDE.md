@@ -27,8 +27,8 @@ cmake --build build && cmake --install build
 
 ## Tests on the real screen
 
-- ⬜ Natural scrolling and speed change take effect on the mouse and on the touchpad of the VM (VirtualBox gives one pointing device).
-- ⬜ A cursor theme other than the default (needs one installed, e.g. `adwaita-icon-theme`) and a size such as 48: new programs use it.
+- ✅ Natural scrolling and speed on the mouse of the VM (Jose, 2026-12-21). The speed only shows with VirtualBox mouse integration off (an absolute pointer has no speed). No touchpad in the VM: still to try on real hardware.
+- ✅ Cursor theme Adwaita and size 48: new programs use them (Jose, 2026-12-21). Adwaita is also the system default and the only theme installed on the VM, so a change of theme is not visible there.
 
 ## Rules
 
