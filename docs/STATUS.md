@@ -2,6 +2,8 @@
 
 Updated at the end of each session. There is **one** restart point, the next section; what each component does is in its own `CLAUDE.md`. Everything here is in English (see `00-guidelines.md`, section 3).
 
+**2026-12-21, translations:** `claude/translations` is merged: `edelib/Ede.h` finds the catalogues even if a program does not include `config.h`. Only `ede-core` and `ede-launch` have an `es.po`. The graphical login is on `claude/graphical-login`, waiting for tests 10.x.
+
 ## RESTART POINT (2026-12-19)
 
 **2026-12-20 (file manager):** a folder created on the desktop could not be opened and `ede-files` had no start menu entry. `ede-launch` ran a folder as a program, the desktop passed the path unquoted (the default name "new folder" became two arguments) and `ede-files` had no `.desktop`. Now `ede-launch` opens folders with the preferred file manager (default `ede-files`, else a known one, else a notice), the desktop quotes the path with the new `edelib::shell_quote()`, and `ede-files.desktop` puts "File Manager" in Accessories (`FileManager`, `inode/directory`, icon `system-file-manager`). **The program name is decided: `ede-files`** (was `efiler`), like the repository, so binary, app_id and desktop entry match. Checked headless on `ede-sid` (folder with a space opens; menu dump lists it under Accessories); installed in `~/ede-work-v2/install`. Jose sees it on the real screen after logging in again.

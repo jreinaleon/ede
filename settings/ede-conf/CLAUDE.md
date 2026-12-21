@@ -22,7 +22,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Specification
 
-- Shows the tools by their .desktop.
+- Shows the tools by their .desktop: every entry with the categories `X-EDE` and `Settings` (itself excluded), sorted by name. No list to maintain (before 2026-12-21 a `ede-conf.conf` with six of the nine).
 
 ## Pending
 
