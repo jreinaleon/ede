@@ -32,3 +32,4 @@ libinput-dev
 libpixman-1-dev
 libfcft-dev
 nlohmann-json3-dev
+libpolkit-agent-1-dev

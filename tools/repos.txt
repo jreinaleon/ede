@@ -16,6 +16,7 @@ ede-desktop
 ede-desktop-conf
 ede-dialog
 ede-greeter
+ede-polkit-agent
 ede-help
 ede-ide
 ede-input-conf

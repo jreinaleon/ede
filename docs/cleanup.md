@@ -29,4 +29,5 @@ Noted while working on other things, to be reviewed across the whole project (Jo
 
 ## Parts that are not EDE's
 
-- The password dialog of polkit is `mate-polkit` (GTK), installed on `ede-sid` on 2026-12-21 and started by `ede-session-autostart`. An agent of EDE, in FLTK, would replace it.
+- `mate-polkit` (GTK) is still installed on `ede-sid`; `ede-polkit-agent` replaces it, it can be removed once tried.
+- The reason shown by the polkit dialog is the generic one of `pkexec`: a `.policy` file of EDE would give its own text.
