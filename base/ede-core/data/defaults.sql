@@ -47,6 +47,8 @@ INSERT INTO settings (key, value) VALUES
     ('icons.label_transparent','1'),
     ('icons.label_visible',   '1'),
     ('icons.one_click_exec',  '0'),
+    ('icons.show_home',       '1'),
+    ('icons.show_trash',      '1'),
     ('panel.position',        '1'),
     ('panel.width',           '100'),
     ('panel.hider',           '1'),

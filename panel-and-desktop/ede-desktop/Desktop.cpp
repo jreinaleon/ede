@@ -55,6 +55,7 @@
 #include <edelib/FontFind.h>
 
 #include "Desktop.h"
+#include "Trash.h"
 #include "DesktopIcon.h"
 #include "Wallpaper.h"
 #include "Utils.h"
@@ -139,6 +140,21 @@ inline bool intersects(int x1, int y1, int w1, int h1, int x2, int y2, int w2, i
 static void settings_changed_cb(Fl_Window *win, void *data) {
 	Desktop *d = (Desktop*)win;
 	d->read_config();
+	d->update_special_icons();
+	d->redraw();
+}
+
+/* other programs trash and empty too, so the trash icon is checked from time to time */
+static void trash_poll_cb(void *d) {
+	((Desktop*)d)->update_trash_image();
+	Fl::repeat_timeout(2.0, trash_poll_cb, d);
+}
+
+/* the name under which the position of an icon is saved */
+static std::string icon_pos_name(DesktopIcon *o) {
+	if(o->get_icon_type() == DESKTOP_ICON_TYPE_HOME)  return "::home";
+	if(o->get_icon_type() == DESKTOP_ICON_TYPE_TRASH) return "::trash";
+	return get_basename(o->get_path());
 }
 
 static void background_conf_cb(Fl_Widget*, void*) {
@@ -196,6 +212,8 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 	update_workarea();
 	read_config();
 	read_desktop_folder(desktop_path());
+	update_special_icons();
+	Fl::add_timeout(2.0, trash_poll_cb, this);
 
 	foreign_callback_add(this, EDE_DESKTOP_APP, settings_changed_cb);
 
@@ -215,6 +233,7 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 }
 
 Desktop::~Desktop() {
+	Fl::remove_timeout(trash_poll_cb, this);
 	E_DEBUG("Desktop::~Desktop()\n");
 }
 
@@ -525,7 +544,6 @@ void Desktop::arrange_icons(void) {
 }
 
 bool Desktop::remove_icon(DesktopIcon *di, bool real_delete) {
-	std::error_code ec;
 	bool ret = true;
 
 	if(renaming == di) finish_rename(false);
@@ -535,18 +553,16 @@ bool Desktop::remove_icon(DesktopIcon *di, bool real_delete) {
 	}
 
 	if(real_delete) {
-		if(di->get_icon_type() == DESKTOP_ICON_TYPE_FOLDER) {
-			if(!std::filesystem::is_empty(di->get_path(), ec)) {
-				alert(_("This folder is not empty. Recursive removal of not empty folders is not yet supported"));
-				return false;
-			}
-			ret = std::filesystem::remove(di->get_path(), ec);
-		} else {
-			ret = std::filesystem::remove(di->get_path(), ec);
+		/* to the trash, a folder with all it holds */
+		std::string error;
+		if(!trash_put(di->get_path(), error)) {
+			alert(_("Unable to move to the trash: %s"), error.c_str());
+			return false;
 		}
 	}
 
 	remove(di);
+	update_trash_image();
 	redraw();
 	return ret;
 }
@@ -610,16 +626,15 @@ void Desktop::edit_icon(DesktopIcon *di) {
 bool Desktop::save_icons_positions(void) {
 	DesktopConfig pos;
 	DesktopIcon   *o;
-	char          *base;
 	bool          ok = pos.open_default(true);
 
 	for(int i = 0; i < children(); i++) {
 		if(NOT_SELECTABLE(child(i))) continue;
 
 		o = (DesktopIcon*)child(i);
-		base = get_basename(o->get_path());
-		ok = pos.set(icon_pos_key(base, 'x'), std::to_string(o->x())) && ok;
-		ok = pos.set(icon_pos_key(base, 'y'), std::to_string(o->y())) && ok;
+		std::string name = icon_pos_name(o);
+		ok = pos.set(icon_pos_key(name.c_str(), 'x'), std::to_string(o->x())) && ok;
+		ok = pos.set(icon_pos_key(name.c_str(), 'y'), std::to_string(o->y())) && ok;
 	}
 
 	return ok;
@@ -644,6 +659,111 @@ bool Desktop::create_folder(const char *name) {
 		redraw();
 	}
 	
+	return true;
+}
+
+void Desktop::update_special_icons(void) {
+	struct {
+		int type;
+		const char *key, *pos_name, *label, *image;
+		std::string path;
+	} special[] = {
+		{DESKTOP_ICON_TYPE_HOME, "icons.show_home", "::home", _("Home"), "user-home", dir_home()},
+		{DESKTOP_ICON_TYPE_TRASH, "icons.show_trash", "::trash", _("Trash"), "user-trash", trash_files_dir()},
+	};
+
+	DesktopConfig pos;
+	pos.open_default();
+
+	for(const auto &sp : special) {
+		DesktopIcon *icon = NULL;
+		for(int i = 0; i < children() && !icon; i++) {
+			if(NOT_SELECTABLE(child(i))) continue;
+			if(((DesktopIcon*)child(i))->get_icon_type() == sp.type)
+				icon = (DesktopIcon*)child(i);
+		}
+
+		bool show = conf->get_long(sp.key, 1) != 0;
+		if(icon && !show) {
+			selectionbuf.remove(icon);
+			remove(icon);
+			Fl::delete_widget(icon);
+		} else if(!icon && show) {
+			icon = new DesktopIcon(sp.label);
+			icon->set_icon_type(sp.type);
+			icon->set_image(sp.image);
+			icon->set_options(icon_opts.get());
+			icon->set_path(sp.path.c_str());
+
+			auto x = pos.get(icon_pos_key(sp.pos_name, 'x'));
+			if(x)
+				icon->position((int)pos.get_long(icon_pos_key(sp.pos_name, 'x'), 10),
+				               (int)pos.get_long(icon_pos_key(sp.pos_name, 'y'), 10));
+			else
+				place_free(icon, 10, 10);
+			add(icon);
+		}
+	}
+
+	update_trash_image();
+}
+
+void Desktop::update_trash_image(void) {
+	for(int i = 0; i < children(); i++) {
+		if(NOT_SELECTABLE(child(i))) continue;
+
+		DesktopIcon *o = (DesktopIcon*)child(i);
+		if(o->get_icon_type() != DESKTOP_ICON_TYPE_TRASH) continue;
+
+		bool full = trash_has_items();
+		const Fl_Image *before = o->image();
+		o->set_image(full ? "user-trash-full" : "user-trash");
+		o->set_papers(full);
+		if(o->image() != before) redraw();
+	}
+}
+
+bool Desktop::drop_on_trash(int px, int py) {
+	DesktopIcon *trash = NULL;
+	for(int i = 0; i < children() && !trash; i++) {
+		if(NOT_SELECTABLE(child(i))) continue;
+
+		DesktopIcon *o = (DesktopIcon*)child(i);
+		if(o->get_icon_type() == DESKTOP_ICON_TYPE_TRASH && !in_selection(o) &&
+		   px >= o->x() && py >= o->y() && px < o->x() + o->w() && py < o->y() + o->h())
+			trash = o;
+	}
+	if(!trash) return false;
+
+	DesktopIconList dropped;
+	dropped.swap(selectionbuf);
+
+	std::string failed;
+	DesktopConfig pos;
+	pos.open_default();
+
+	for(DesktopIcon *o : dropped) {
+		std::string error;
+		if(!o->is_special() && trash_put(o->get_path(), error)) {
+			remove(o);
+			Fl::delete_widget(o);
+			continue;
+		}
+		if(!o->is_special())
+			failed = error;
+
+		/* what stays goes back to where it was */
+		std::string name = icon_pos_name(o);
+		int X = (int)pos.get_long(icon_pos_key(name.c_str(), 'x'), o->x());
+		int Y = (int)pos.get_long(icon_pos_key(name.c_str(), 'y'), o->y());
+		place_free(o, X, Y);
+		o->do_unfocus();
+	}
+
+	update_trash_image();
+	redraw();
+	if(!failed.empty())
+		alert(_("Unable to move to the trash: %s"), failed.c_str());
 	return true;
 }
 
@@ -816,6 +936,8 @@ static void rename_input_cb(Fl_Widget*, void *d) {
 }
 
 void Desktop::start_rename(DesktopIcon *ic) {
+	if(ic->is_special()) return;
+
 	/* from the timeout: the icon clicked, if it is still the only one selected */
 	if(!ic) {
 		ic = rename_pending;
@@ -1208,6 +1330,11 @@ int Desktop::handle(int event) {
 						select(o, false);
 				}
 
+				return 1;
+			}
+
+			if(!selectionbuf.empty() && moving && drop_on_trash(Fl::event_x(), Fl::event_y())) {
+				moving = false;
 				return 1;
 			}
 

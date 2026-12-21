@@ -97,6 +97,12 @@ public:
 	bool save_icons_positions(void);
 	bool create_folder(const char *name);
 
+	/* the home folder and trash icons, added or removed as the settings say */
+	void update_special_icons(void);
+	void update_trash_image(void);
+	/* a drag released on the trash icon moves the dragged icons there; false if it was not on it */
+	bool drop_on_trash(int px, int py);
+
 	void unfocus_all(void);
 	void select(DesktopIcon *ic, bool do_redraw = true);
 	void select_only(DesktopIcon *ic);

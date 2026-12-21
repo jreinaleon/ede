@@ -87,3 +87,7 @@ Outside the numbered tests:
 31. The window behind a modal message could still be selected. Cause: nothing told the compositor that the dialog was modal.
     - Fix (2026-12-21, to test): `xdg-dialog-v1` in the compositor and patch `0008` of `ede-fltk`.
 32. Jose sees the left edge of the first letter of the `ede-timedate` message slightly blurred, perhaps one pixel cut. Not reproduced in headless captures (zoomed, with Jose's settings).
+    - 2026-12-21: also the "K" of "Keep". Enlarged pixel by pixel the glyphs are whole: the antialiasing spreads a vertical stem over two columns. No change.
+33. 💡 Desktop icons for the trash (with papers when it has content) and the home folder, with a setting to hide them; a way to the personal files from the start menu.
+    - Done (2026-12-21, to test): tests 4.6 and 4.7 of `pending-tests.md`.
+34. Arrow keys do nothing in the context menus of the desktop (seen headless by Claude). Not looked into.

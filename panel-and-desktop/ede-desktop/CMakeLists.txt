@@ -8,7 +8,7 @@ endif()
 
 ede_require_layer_shell()
 # ede-desktop: wallpaper and icons on a background layer surface
-set(_src ede-desktop.cpp Wallpaper.cpp DesktopIcon.cpp Utils.cpp IconDialog.cpp IconPicker.cpp Desktop.cpp)
+set(_src ede-desktop.cpp Wallpaper.cpp DesktopIcon.cpp Utils.cpp IconDialog.cpp IconPicker.cpp Desktop.cpp Trash.cpp)
 set(_libs "")
 if(TARGET ede::edelib_dbus)
   list(PREPEND _libs ede::edelib_dbus)

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-files
+Icon=user-home
+Categories=X-EDE;X-EDE-Toplevel;
+StartupNotify=false
+Name=Home Folder
+Name[es]=Carpeta personal
+Comment=Open your personal files
+Comment[es]=Abrir tus archivos personales

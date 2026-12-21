@@ -42,3 +42,8 @@ enough; read `docs/` only if the task crosses components.
 - Code comments and commit messages in English.
 - Wayland only: no X11. Platform: Debian sid.
 - If anything in this file (state, pending) changes, update it in the same commit.
+
+## Start menu (2026-12-21)
+
+- `ede-home.desktop` puts "Home Folder" at the top level of the start menu (`X-EDE-Toplevel`).
+- Deleting in ede-files does not use the trash yet (`ede-desktop` does).

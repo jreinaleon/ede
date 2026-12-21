@@ -85,6 +85,8 @@ Fl_Value_Slider* icon_label_width;
 Fl_Input*        icon_font_txt;
 
 Fl_Check_Button* engage_with_one_click;
+static Fl_Check_Button* icon_show_home;
+static Fl_Check_Button* icon_show_trash;
 
 void set_wallpaper(const char* path) {
 	if(!path)
@@ -291,6 +293,8 @@ void apply_cb(Fl_Widget*, void* w) {
 	put("icons.label_transparent", !icon_show_background_color->value());
 	put("icons.label_visible", icon_show_label->value());
 	put("icons.one_click_exec", engage_with_one_click->value());
+	put("icons.show_home", icon_show_home->value());
+	put("icons.show_trash", icon_show_trash->value());
 
 	if(ok)
 		edelib::foreign_callback_call("ede-desktop");
@@ -426,6 +430,8 @@ void load_settings(void) {
 	icon_show_label->value(i_show_label);
 	icon_label_width->value(i_label_width);
 	engage_with_one_click->value(one_click);
+	icon_show_home->value(db.get_long("icons.show_home", 1) != 0);
+	icon_show_trash->value(db.get_long("icons.show_trash", 1) != 0);
 
 	show_font();
 }
@@ -551,6 +557,12 @@ int main(int argc, char** argv) {
 
 				Fl_Button* icon_font_browse_button = new Fl_Button(455, 155, 25, 25, "...");
 				icon_font_browse_button->callback(browse_fonts_cb, icon_font_txt);
+
+				icon_show_home = new Fl_Check_Button(30, 195, 220, 25, _("Show the home folder"));
+				icon_show_home->down_box(FL_DOWN_BOX);
+
+				icon_show_trash = new Fl_Check_Button(260, 195, 220, 25, _("Show the trash"));
+				icon_show_trash->down_box(FL_DOWN_BOX);
 
 			g2->end();
 

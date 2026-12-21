@@ -38,6 +38,7 @@
 #include <edelib/Nls.h>
 #include <edelib/Run.h>
 
+#include "Trash.h"
 #include "DesktopIcon.h"
 #include "Desktop.h"
 
@@ -88,6 +89,26 @@ static void set_menu_icon(Fl_Menu_Item *item, Fl_Multi_Label *ml, const Fl_Image
 	ml->labela = (const char*)img;
 }
 
+static void empty_trash_cb(Fl_Widget*, void*) {
+	if(!ask(_("Everything in the trash will be permanently deleted. Are you sure?")))
+		return;
+
+	std::string error;
+	if(!trash_empty(error))
+		alert(_("Unable to empty the trash: %s"), error.c_str());
+}
+
+static Fl_Menu_Item home_menu[] = {
+	{_("&Open"),      0, open_cb, 0},
+	{0}
+};
+
+static Fl_Menu_Item trash_menu[] = {
+	{_("&Open"),        0, open_cb, 0},
+	{_("&Empty trash"), 0, empty_trash_cb, 0},
+	{0}
+};
+
 static Fl_Menu_Item icon_menu[] = {
 	{_("&Open"),      0, open_cb, 0},
 	{_("&Edit"),      0, edit_cb, 0},
@@ -108,6 +129,9 @@ static Fl_Menu_Item icon_trash_menu[] = {
 static void open_cb(Fl_Widget*, void* d) {
 	DesktopIcon *o = (DesktopIcon*)d;
 	/* run .desktop file directly, since it can contain startup details; a folder opens in the file manager */
+	/* the trash folder may not exist yet */
+	if(o->get_icon_type() == DESKTOP_ICON_TYPE_TRASH)
+		trash_files_dir();
 	run_async("ede-launch %s", shell_quote(o->get_path()).c_str());
 }
 
@@ -130,11 +154,12 @@ static void rename_cb(Fl_Widget*, void* d) {
 static void delete_cb(Fl_Widget*, void* d) {
 	DesktopIcon *di = (DesktopIcon*)d;
 
-	if(ask(_("This icon will be permanently deleted. Are you sure?")))
+	if(ask(_("Move this icon to the trash?")))
 		((Desktop*)di->parent())->remove_icon(di, true);
 }
 
 DesktopIcon::DesktopIcon(const char *l, int W, int H) : Fl_Widget(1, 1, W, H, l) {
+	papers = false;
 	box(FL_FLAT_BOX);
 	color(FL_RED);
 	label(l);
@@ -159,6 +184,7 @@ void DesktopIcon::set_image(const char *name) {
 	/* if not name give, use false name to trick IconLoader to use fallback icons */
 	if(!name) name = "THIS-ICON-DOES-NOT-EXISTS";
 	E_RETURN_IF_FAIL(IconLoader::set(this, name, ICON_SIZE_HUGE));
+	darker_img.reset(); /* made again from the new image */
 
 	/* fetch image object for sizes */
 	Fl_Image *img = image();
@@ -268,6 +294,27 @@ void DesktopIcon::fast_redraw(void) {
 	parent()->damage(FL_DAMAGE_ALL, X1 - 2, y() - 2, X2 - X1 + 4, Y2 - y() + 4);
 }
 
+/* two crumpled sheets over the rim of a bin drawn at x, y with size w; not all themes show them */
+static void draw_papers(int x, int y, int w) {
+	const double u = w / 48.0;
+	const double sheets[2][8] = {
+		{ 9, 3, 23, -5, 29, 7, 15, 13},
+		{23, -2, 39, 1, 37, 14, 22, 11},
+	};
+
+	for(const auto &p : sheets) {
+		fl_color(FL_WHITE);
+		fl_begin_polygon();
+		for(int i = 0; i < 8; i += 2) fl_vertex(x + p[i] * u, y + p[i + 1] * u);
+		fl_end_polygon();
+
+		fl_color(FL_DARK3);
+		fl_begin_loop();
+		for(int i = 0; i < 8; i += 2) fl_vertex(x + p[i] * u, y + p[i + 1] * u);
+		fl_end_loop();
+	}
+}
+
 void DesktopIcon::draw(void) {
 	if(image() && (damage() & FL_DAMAGE_ALL)) {
 		Fl_Image *im = image();
@@ -297,6 +344,9 @@ void DesktopIcon::draw(void) {
 		} else {
 			im->draw(ix, iy);
 		}
+
+		if(papers)
+			draw_papers(ix, iy, im->w());
 	}
 	
 	/* while it is being renamed, the field stands in place of the label */
@@ -372,7 +422,8 @@ int DesktopIcon::handle(int event) {
 				 */
 				if(!imenu) {
 					imenu.reset(new Fl_Menu_Button(0, 0, 0, 0));
-					imenu->menu(icon_menu);
+					imenu->menu(icon_type == DESKTOP_ICON_TYPE_HOME  ? home_menu :
+					            icon_type == DESKTOP_ICON_TYPE_TRASH ? trash_menu : icon_menu);
 				}
 
 				/*
@@ -383,6 +434,8 @@ int DesktopIcon::handle(int event) {
 				/* only launchers (.desktop files) have something to edit */
 				if(icon_type == DESKTOP_ICON_TYPE_NORMAL) icon_menu[MENU_EDIT].activate();
 				else icon_menu[MENU_EDIT].deactivate();
+				if(trash_has_items()) trash_menu[1].activate();
+				else trash_menu[1].deactivate();
 
 				Fl_Group *desk = parent();
 				if(desk) desk->add(imenu.get());

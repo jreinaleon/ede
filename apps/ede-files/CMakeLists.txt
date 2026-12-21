@@ -29,3 +29,6 @@ ede_translation_strings(${FILES_SOURCES})
 
 # The start menu entry (Accessories) and the handler of folders (inode/directory)
 install(FILES ede-files.desktop DESTINATION ${EDE_APPLICATIONS_DIR})
+
+# "Home Folder" at the top level of the start menu
+install(FILES ede-home.desktop DESTINATION ${EDE_APPLICATIONS_DIR})

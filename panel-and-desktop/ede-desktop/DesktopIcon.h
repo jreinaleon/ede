@@ -36,6 +36,7 @@
 enum {
 	DESKTOP_ICON_TYPE_NORMAL,
 	DESKTOP_ICON_TYPE_TRASH,
+	DESKTOP_ICON_TYPE_HOME,
 	DESKTOP_ICON_TYPE_LINK,
 	DESKTOP_ICON_TYPE_FILE,
 	DESKTOP_ICON_TYPE_FOLDER
@@ -85,6 +86,7 @@ private:
 	int  icon_type;
 	int  lwidth, lheight;
 	bool focused;
+	bool papers; /* a full trash: papers stick out of the bin */
 
 	std::unique_ptr<Fl_Image> darker_img;
 	IconOptions *opts;
@@ -121,6 +123,10 @@ public:
 	void do_focus(void)   { focused = true;  }
 	void do_unfocus(void) { focused = false; }
 	bool is_focused(void) { return focused;  }
+	void set_papers(bool p) { papers = p; }
+
+	/* the home folder and the trash: not files of the desktop folder, so no rename or delete */
+	bool is_special(void) const { return icon_type == DESKTOP_ICON_TYPE_HOME || icon_type == DESKTOP_ICON_TYPE_TRASH; }
 	
 	void        set_path(const char *p) { path = p; }
 	const char *get_path(void) { return path.c_str(); }
