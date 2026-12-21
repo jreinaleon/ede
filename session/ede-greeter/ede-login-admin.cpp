@@ -106,12 +106,16 @@ int main(int argc, char **argv) {
 	};
 
 	KeyValues out;
-	const std::string color = value_or(in, "background_color", "#2e3b4e");
-	if (color.size() != 7 || color[0] != '#' ||
-	    !std::all_of(color.begin() + 1, color.end(), [](unsigned char c) { return std::isxdigit(c); }))
-		return die("bad colour");
-	out["background_color"] = color;
-	for (const char *key : {"show_clock", "remember_user", "show_user_list"})
+	for (const auto &[key, dflt] : LOGIN_COLORS) {
+		const std::string color = value_or(in, key, dflt);
+		if (color.size() != 7 || color[0] != '#' ||
+		    !std::all_of(color.begin() + 1, color.end(), [](unsigned char c) { return std::isxdigit(c); }))
+			return die("bad colour: " + std::string(key));
+		out[key] = color;
+	}
+	out["darken"] = std::to_string(int_value(in, "darken", 28, 0, 90));
+	for (const char *key : {"show_clock", "show_avatar", "show_session", "show_keyboard", "show_suspend",
+	                        "remember_user", "show_user_list"})
 		out[key] = flag(in, key, true) ? "1" : "0";
 	out["font_size"] = std::to_string(int_value(in, "font_size", 14, 10, 24));
 
@@ -167,7 +171,7 @@ int main(int argc, char **argv) {
 	fs::copy_file(GREETD_CONFIG, GREETD_CONFIG ".orig", fs::copy_options::skip_existing, ec);
 	std::string greetd = "# Written by ede-login-admin (EDE, \"Login screen\"). Original: config.toml.orig\n"
 	                     "[terminal]\nvt = 7\n\n[default_session]\ncommand = " +
-	                     toml(EDE_BINDIR "/ede-greeter-session") + "\nuser = \"_greetd\"\n";
+	                     toml(EDE_GREETER_BINDIR "/ede-greeter-session") + "\nuser = \"_greetd\"\n";
 	if (autologin)
 		greetd += "\n[initial_session]\ncommand = " + toml(dflt->exec) + "\nuser = " + toml(auto_user) + "\n";
 	if (!save_file(GREETD_CONFIG, greetd, 0644))

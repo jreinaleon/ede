@@ -305,11 +305,8 @@ void add_item(Fl_Choice *c, const std::string &label) {
 	c->replace(c->add("x"), label.c_str());
 }
 
-const Fl_Color ACCENT = 0x2f6fb000;
-const Fl_Color CARD = 0xf6f7f900;
-const Fl_Color EDGE = 0xc9ced600;
-const Fl_Color TEXT = 0x1f252e00;
-const Fl_Color DIM = 0x6b737f00;
+// from the settings (apply_colors); EDGE, DIM, FIELD and MARK are mixed from them
+Fl_Color ACCENT, CARD, EDGE, TEXT, DIM, FIELD, MARK;
 
 void rounded(int x, int y, int w, int h, int r, Fl_Color fill, Fl_Color edge) {
 	fl_color(fill);
@@ -436,7 +433,7 @@ public:
 	using Fl_Button::Fl_Button;
 
 	void draw() override {
-		field_box(x(), y(), w(), h(), FL_WHITE);
+		field_box(x(), y(), w(), h(), FIELD);
 		fl_push_clip(x() + 12, y(), w() - 40, h());
 		fl_font(labelfont(), FL_NORMAL_SIZE);
 		fl_color(TEXT);
@@ -463,8 +460,8 @@ private:
 void dress(Fl_Menu_ *c) {
 	c->box(FL_DOWN_BOX);
 	c->down_box(FL_BORDER_BOX);
-	c->color(FL_WHITE);
-	c->selection_color(0xd6e4f500);  // light: the text of the item stays dark
+	c->color(FIELD);
+	c->selection_color(MARK);
 	c->textcolor(TEXT);
 	c->textsize(FL_NORMAL_SIZE);
 }
@@ -505,7 +502,7 @@ public:
 			const double k = std::max(double(W) / source->w(), double(H) / source->h());
 			scaled_.reset(source->copy(int(source->w() * k + 0.5), int(source->h() * k + 0.5)));
 			// darker, so that the white text can be read over any picture
-			scaled_->color_average(FL_BLACK, 0.72f);
+			scaled_->color_average(FL_BLACK, 1.0f - int_value(conf, "darken", 28, 0, 90) / 100.0f);
 		}
 		redraw();
 	}
@@ -578,11 +575,22 @@ int main(int argc, char **argv) {
 	const bool show_list = flag(conf, "show_user_list", true) && !users.empty();
 
 	Screen *screen = new Screen(1024, 768, "EDE");
-	screen->color(color_of(value_or(conf, "background_color", ""), fl_rgb_color(0x2e, 0x3b, 0x4e)));
 	const std::string image = value_or(conf, "background_image", "");
 	if (!image.empty())
 		if (Fl_Shared_Image *img = Fl_Shared_Image::get(image.c_str()); img && img->w() > 0)
 			screen->source = img;
+
+	Fl_Color colors[4];
+	for (int i = 0; i < 4; i++)
+		colors[i] = color_of(value_or(conf, LOGIN_COLORS[i].first, ""), color_of(LOGIN_COLORS[i].second, FL_BLACK));
+	screen->color(colors[0]);
+	CARD = colors[1];
+	TEXT = colors[2];
+	ACCENT = colors[3];
+	FIELD = fl_color_average(FL_WHITE, CARD, fl_contrast(FL_WHITE, TEXT) == FL_WHITE ? 0.85f : 0.05f);
+	EDGE = fl_color_average(TEXT, CARD, 0.2f);
+	DIM = fl_color_average(TEXT, CARD, 0.65f);
+	MARK = fl_color_average(ACCENT, FIELD, 0.2f);
 
 	Fl::set_boxtype(FL_UP_BOX, button_box, 2, 2, 4, 4);
 	Fl::set_boxtype(FL_DOWN_BOX, field_box, 8, 2, 16, 4);
@@ -601,7 +609,7 @@ int main(int argc, char **argv) {
 	const int field_h = FL_NORMAL_SIZE + 24;
 	Fl_Group *panel = new Fl_Group(0, 0, 360, 310);
 		avatar = new Avatar(136, 24, 88, 88);
-		int y = 134;
+		int y = flag(conf, "show_avatar", true) ? 134 : 30;
 		user_choice = new Choice(40, y, 280, field_h);
 		dress(user_choice);
 		user_choice->visible_focus(0);
@@ -612,6 +620,8 @@ int main(int argc, char **argv) {
 		user_input = new Fl_Input(40, y, 280, field_h);
 		user_input->box(FL_DOWN_BOX);
 		user_input->textsize(FL_NORMAL_SIZE);
+		user_input->color(FIELD);
+		user_input->textcolor(TEXT);
 		user_input->callback([](Fl_Widget *, void *) { show_initial(); });
 		user_input->when(FL_WHEN_CHANGED);
 		y += field_h + 12;
@@ -619,6 +629,8 @@ int main(int argc, char **argv) {
 		pw->hint = _("Password");
 		pw->box(FL_DOWN_BOX);
 		pw->textsize(FL_NORMAL_SIZE);
+		pw->color(FIELD);
+		pw->textcolor(TEXT);
 		secret = pw;
 		y += field_h + 16;
 		login_button = new Fl_Button(40, y, 280, field_h, _("Log in"));
@@ -631,12 +643,13 @@ int main(int argc, char **argv) {
 		login_button->labelsize(FL_NORMAL_SIZE);
 		login_button->callback(login_cb);
 		y += field_h + 6;
-		message = new Fl_Box(20, y, 320, 310 - y - 4);
+		message = new Fl_Box(20, y, 320, 40);
 		message->align(FL_ALIGN_CENTER | FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
 		message->labelcolor(0xb3261e00);
 		message->labelsize(FL_NORMAL_SIZE - 1);
 	panel->end();
 	panel->resizable(nullptr);
+	panel->size(panel->w(), y + 46);
 	screen->panel = panel;
 
 	Fl_Group *corner = new Fl_Group(0, 0, 472, field_h);
@@ -668,8 +681,8 @@ int main(int argc, char **argv) {
 	// last, so that it is drawn over everything else
 	layout_list = new LayoutList(236, 100, 260, 360);
 	layout_list->box(FL_DOWN_BOX);
-	layout_list->color(FL_WHITE);
-	layout_list->selection_color(0xd6e4f500);
+	layout_list->color(FIELD);
+	layout_list->selection_color(MARK);
 	layout_list->textcolor(TEXT);
 	layout_list->textsize(FL_NORMAL_SIZE);
 	layout_list->format_char(0);
@@ -684,6 +697,15 @@ int main(int argc, char **argv) {
 	}
 	screen->list = layout_list;
 	screen->end();
+
+	if (!flag(conf, "show_avatar", true))
+		avatar->hide();
+	if (!flag(conf, "show_session", true))
+		session_choice->hide();
+	if (!flag(conf, "show_keyboard", true))
+		layout_button->hide();
+	if (!flag(conf, "show_suspend", true))
+		bottom->child(0)->hide();
 
 	if (show_list) {
 		user_input->hide();

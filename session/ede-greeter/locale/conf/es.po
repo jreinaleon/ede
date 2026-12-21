@@ -9,8 +9,6 @@ msgstr "Pantalla de acceso"
 msgid "General"
 msgstr "General"
 
-msgid "Appearance"
-msgstr "Apariencia"
 
 msgid "Users"
 msgstr "Usuarios"
@@ -74,3 +72,33 @@ msgstr "No se han podido guardar los ajustes."
 
 msgid "pkexec is not installed."
 msgstr "pkexec no está instalado."
+
+msgid "Background"
+msgstr "Fondo"
+
+msgid "Style"
+msgstr "Estilo"
+
+msgid "Card colour:"
+msgstr "Color de la tarjeta:"
+
+msgid "Text colour:"
+msgstr "Color del texto:"
+
+msgid "Button colour:"
+msgstr "Color del botón:"
+
+msgid "Darken the picture (%):"
+msgstr "Oscurecer la imagen (%):"
+
+msgid "Show the user's initial"
+msgstr "Mostrar la inicial del usuario"
+
+msgid "Show the session list"
+msgstr "Mostrar la lista de sesiones"
+
+msgid "Show the keyboard list"
+msgstr "Mostrar la lista de teclados"
+
+msgid "Show the Suspend button"
+msgstr "Mostrar el botón Suspender"

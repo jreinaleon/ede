@@ -6,6 +6,7 @@
 
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #define LOGIN_CONFIG_DIR  "/etc/ede"
@@ -13,6 +14,14 @@
 #define LOGIN_STATE_FILE  "/var/lib/greetd/ede-greeter.state"
 
 using KeyValues = std::map<std::string, std::string>;
+
+// The colours of the login screen and their values when the settings say nothing
+inline constexpr std::pair<const char *, const char *> LOGIN_COLORS[] = {
+	{"background_color", "#2e3b4e"},
+	{"card_color", "#f6f7f9"},
+	{"text_color", "#1f252e"},
+	{"accent_color", "#2f6fb0"},
+};
 
 struct Session {
 	std::string id;    // file name without .desktop

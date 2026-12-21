@@ -40,7 +40,9 @@ std::vector<std::string> users;
 std::vector<Session> sessions;
 
 edelib::Window *win;
-Fl_Button *color_button, *save_button;
+Fl_Button *color_buttons[std::size(LOGIN_COLORS)], *save_button;
+Fl_Check_Button *avatar_check, *session_check, *keyboard_check, *suspend_check;
+Fl_Spinner *darken_spinner;
 Fl_Input *image_input, *layouts_input;
 Fl_Check_Button *clock_check, *remember_check, *list_check, *autologin_check, *enabled_check;
 Fl_Spinner *font_spinner;
@@ -52,12 +54,12 @@ void add_item(Fl_Choice *c, const std::string &label) {
 	c->replace(c->add("x"), label.c_str());
 }
 
-void color_cb(Fl_Widget *, void *) {
+void color_cb(Fl_Widget *w, void *) {
 	uchar r, g, b;
-	Fl::get_color(color_button->color(), r, g, b);
-	if (fl_color_chooser(_("Background colour"), r, g, b)) {
-		color_button->color(fl_rgb_color(r, g, b));
-		color_button->redraw();
+	Fl::get_color(w->color(), r, g, b);
+	if (fl_color_chooser(w->tooltip(), r, g, b)) {
+		w->color(fl_rgb_color(r, g, b));
+		w->redraw();
 	}
 }
 
@@ -71,11 +73,18 @@ void browse_cb(Fl_Widget *, void *) {
 
 std::string settings() {
 	KeyValues kv;
-	uchar r, g, b;
-	Fl::get_color(color_button->color(), r, g, b);
-	char color[8];
-	std::snprintf(color, sizeof(color), "#%02x%02x%02x", r, g, b);
-	kv["background_color"] = color;
+	for (size_t i = 0; i < std::size(LOGIN_COLORS); i++) {
+		uchar r, g, b;
+		Fl::get_color(color_buttons[i]->color(), r, g, b);
+		char color[8];
+		std::snprintf(color, sizeof(color), "#%02x%02x%02x", r, g, b);
+		kv[LOGIN_COLORS[i].first] = color;
+	}
+	kv["darken"] = std::to_string(static_cast<int>(darken_spinner->value()));
+	kv["show_avatar"] = avatar_check->value() ? "1" : "0";
+	kv["show_session"] = session_check->value() ? "1" : "0";
+	kv["show_keyboard"] = keyboard_check->value() ? "1" : "0";
+	kv["show_suspend"] = suspend_check->value() ? "1" : "0";
 	kv["background_image"] = image_input->value();
 	kv["show_clock"] = clock_check->value() ? "1" : "0";
 	kv["font_size"] = std::to_string(static_cast<int>(font_spinner->value()));
@@ -127,7 +136,7 @@ void save_cb(Fl_Widget *, void *) {
 	posix_spawn_file_actions_init(&actions);
 	posix_spawn_file_actions_adddup2(&actions, fd[0], 0);
 	posix_spawn_file_actions_addclose(&actions, fd[1]);
-	const char *argv[] = {"pkexec", EDE_BINDIR "/ede-login-admin", "apply", nullptr};
+	const char *argv[] = {"pkexec", EDE_GREETER_BINDIR "/ede-login-admin", "apply", nullptr};
 	const int rc = posix_spawnp(&helper, argv[0], &actions, nullptr, const_cast<char **>(argv), environ);
 	posix_spawn_file_actions_destroy(&actions);
 	close(fd[0]);
@@ -166,9 +175,9 @@ int main(int argc, char **argv) {
 	users = login_users();
 	sessions = wayland_sessions();
 
-	win = new edelib::Window(400, 360, _("Login screen"));
-	Fl_Tabs *tabs = new Fl_Tabs(5, 5, 390, 310);
-		Fl_Group *g = new Fl_Group(10, 30, 380, 280, _("General"));
+	win = new edelib::Window(400, 380, _("Login screen"));
+	Fl_Tabs *tabs = new Fl_Tabs(5, 5, 390, 330);
+		Fl_Group *g = new Fl_Group(10, 30, 380, 300, _("General"));
 			enabled_check = check(45, _("Graphical login at start-up"), greetd_enabled());
 			session_choice = new Fl_Choice(20, 100, 360, 28, _("Default session"));
 			session_choice->align(FL_ALIGN_TOP_LEFT);
@@ -189,24 +198,44 @@ int main(int argc, char **argv) {
 			layouts_input->align(FL_ALIGN_TOP_LEFT);
 			layouts_input->value(value_or(conf, "keyboard_layouts", "").c_str());
 		g->end();
-		g = new Fl_Group(10, 30, 380, 280, _("Appearance"));
-			color_button = new Fl_Button(160, 45, 80, 28, _("Background colour:"));
-			color_button->align(FL_ALIGN_LEFT);
-			unsigned r = 0x2e, gr = 0x3b, b = 0x4e;
-			std::sscanf(value_or(conf, "background_color", "").c_str(), "#%2x%2x%2x", &r, &gr, &b);
-			color_button->color(fl_rgb_color(r, gr, b));
-			color_button->callback(color_cb);
-			image_input = new Fl_Input(20, 110, 270, 28, _("Background picture (empty: colour only)"));
+		const char *color_names[] = {_("Background colour:"), _("Card colour:"), _("Text colour:"),
+		                             _("Button colour:")};
+		auto make_color = [&](size_t i, int y) {
+			Fl_Button *c = new Fl_Button(200, y, 80, 26, color_names[i]);
+			c->align(FL_ALIGN_LEFT);
+			c->tooltip(color_names[i]);
+			unsigned r = 0, gr = 0, b = 0;
+			const std::string hex = value_or(conf, LOGIN_COLORS[i].first, LOGIN_COLORS[i].second);
+			std::sscanf(hex.c_str(), "#%2x%2x%2x", &r, &gr, &b);
+			c->color(fl_rgb_color(r, gr, b));
+			c->callback(color_cb);
+			color_buttons[i] = c;
+		};
+		g = new Fl_Group(10, 30, 380, 300, _("Background"));
+			make_color(0, 45);
+			image_input = new Fl_Input(20, 105, 270, 28, _("Background picture (empty: colour only)"));
 			image_input->align(FL_ALIGN_TOP_LEFT);
 			image_input->value(value_or(conf, "background_image", "").c_str());
-			Fl_Button *browse = new Fl_Button(295, 110, 85, 28, _("Browse..."));
+			Fl_Button *browse = new Fl_Button(295, 105, 85, 28, _("Browse..."));
 			browse->callback(browse_cb);
-			clock_check = check(160, _("Show date and time"), flag(conf, "show_clock", true));
-			font_spinner = new Fl_Spinner(160, 200, 60, 28, _("Text size:"));
+			darken_spinner = new Fl_Spinner(200, 150, 80, 28, _("Darken the picture (%):"));
+			darken_spinner->range(0, 90);
+			darken_spinner->value(int_value(conf, "darken", 28, 0, 90));
+		g->end();
+		g = new Fl_Group(10, 30, 380, 300, _("Style"));
+			make_color(1, 40);
+			make_color(2, 70);
+			make_color(3, 100);
+			font_spinner = new Fl_Spinner(200, 132, 80, 26, _("Text size:"));
 			font_spinner->range(10, 24);
 			font_spinner->value(int_value(conf, "font_size", 14, 10, 24));
+			clock_check = check(165, _("Show date and time"), flag(conf, "show_clock", true));
+			avatar_check = check(190, _("Show the user's initial"), flag(conf, "show_avatar", true));
+			session_check = check(215, _("Show the session list"), flag(conf, "show_session", true));
+			keyboard_check = check(240, _("Show the keyboard list"), flag(conf, "show_keyboard", true));
+			suspend_check = check(265, _("Show the Suspend button"), flag(conf, "show_suspend", true));
 		g->end();
-		g = new Fl_Group(10, 30, 380, 280, _("Users"));
+		g = new Fl_Group(10, 30, 380, 300, _("Users"));
 			remember_check = check(40, _("Select the last user"), flag(conf, "remember_user", true));
 			list_check = check(70, _("Show the list of users"), flag(conf, "show_user_list", true));
 			hidden_browser = new Fl_Check_Browser(20, 125, 360, 175, _("Users not to show"));
@@ -216,9 +245,9 @@ int main(int argc, char **argv) {
 				hidden_browser->add(u.c_str(), std::find(hidden.begin(), hidden.end(), u) != hidden.end());
 		g->end();
 	tabs->end();
-	Fl_Button *cancel = new Fl_Button(200, 325, 90, 28, _("Cancel"));
+	Fl_Button *cancel = new Fl_Button(200, 345, 90, 28, _("Cancel"));
 	cancel->callback([](Fl_Widget *, void *) { win->hide(); });
-	save_button = new Fl_Button(300, 325, 90, 28, _("Save"));
+	save_button = new Fl_Button(300, 345, 90, 28, _("Save"));
 	save_button->callback(save_cb);
 	win->end();
 

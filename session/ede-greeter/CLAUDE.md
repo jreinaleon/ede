@@ -19,6 +19,8 @@ The settings are a system file and not the SQLite database: greeter and helper r
 
 ## Install
 
+A build that `_greetd` cannot read (a private home) takes `-DEDE_GREETER_BINDIR=/opt/ede/bin`, so that the settings tool calls the system helper and greetd keeps running the system greeter.
+
 It must live where `_greetd` can read it (`/opt/ede`, not a 0700 home), with patched FLTK, ede-core and ede-compositor in the same prefix. Sessions come from `/usr/local/share/wayland-sessions`, `/usr/share/wayland-sessions` and the prefix.
 
 ## Pending
