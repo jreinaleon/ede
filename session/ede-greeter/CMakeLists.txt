@@ -11,8 +11,7 @@ find_package(nlohmann_json 3 REQUIRED)
 # only part that runs as root (through pkexec).
 set(_common LoginConfig.cpp)
 set(_greeter ede-greeter.cpp Greetd.cpp)
-# PREFIX: where EDE_APPLICATION looks for the translations
-set(_defs "PREFIX=\"${CMAKE_INSTALL_PREFIX}\"" "EDE_BINDIR=\"${CMAKE_INSTALL_PREFIX}/${EDE_BIN_DIR}\"")
+set(_defs "EDE_BINDIR=\"${CMAKE_INSTALL_PREFIX}/${EDE_BIN_DIR}\"")
 
 ede_program(ede-greeter SOURCES ${_greeter} ${_common} LIBS nlohmann_json::nlohmann_json DEFINITIONS ${_defs})
 ede_program(ede-login-conf SOURCES ede-login-conf.cpp ${_common} DEFINITIONS ${_defs})
