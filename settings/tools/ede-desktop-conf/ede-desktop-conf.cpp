@@ -436,17 +436,18 @@ void load_settings(void) {
 	show_font();
 }
 
-/* tab asked for on the command line: 1 background, 2 icons, 3 icons behaviour; 0 if none */
+/* tab asked for on the command line: 1 background, 2 icons, 3 icons behaviour, 4 system icons; 0 if none */
 static int group_from_args(int argc, const char *const *argv) {
 	if(argc < 1) return 0;
 	if(strcmp(argv[0], "--desktop") == 0)         return 1;
 	if(strcmp(argv[0], "--icons") == 0)           return 2;
 	if(strcmp(argv[0], "--icons-behaviour") == 0) return 3;
+	if(strcmp(argv[0], "--system-icons") == 0)    return 4;
 	return 0;
 }
 
 static Fl_Tabs  *tabs;
-static Fl_Group *groups[3];
+static Fl_Group *groups[4];
 
 /*
  * another start while open: show the tab it asked for. Without an argument (Background on
@@ -558,12 +559,6 @@ int main(int argc, char** argv) {
 				Fl_Button* icon_font_browse_button = new Fl_Button(455, 155, 25, 25, "...");
 				icon_font_browse_button->callback(browse_fonts_cb, icon_font_txt);
 
-				icon_show_home = new Fl_Check_Button(30, 195, 220, 25, _("Show the home folder"));
-				icon_show_home->down_box(FL_DOWN_BOX);
-
-				icon_show_trash = new Fl_Check_Button(260, 195, 220, 25, _("Show the trash"));
-				icon_show_trash->down_box(FL_DOWN_BOX);
-
 			g2->end();
 
 			Fl_Group* g3 = new Fl_Group(20, 30, 510, 195, _("Icons behaviour"));
@@ -574,10 +569,23 @@ int main(int argc, char** argv) {
 				engage_with_one_click = new Fl_Check_Button(30, 50, 220, 25, _("Engage with just one click"));
 				engage_with_one_click->down_box(FL_DOWN_BOX);
 			g3->end();
+
+			Fl_Group* g4 = new Fl_Group(20, 30, 510, 195, _("System icons"));
+			if(show_group != 4)
+				g4->hide();
+
+			g4->begin();
+				icon_show_home = new Fl_Check_Button(30, 50, 220, 25, _("Show the home folder"));
+				icon_show_home->down_box(FL_DOWN_BOX);
+
+				icon_show_trash = new Fl_Check_Button(30, 85, 220, 25, _("Show the trash"));
+				icon_show_trash->down_box(FL_DOWN_BOX);
+			g4->end();
 		tabs->end();
 		groups[0] = g1;
 		groups[1] = g2;
 		groups[2] = g3;
+		groups[3] = g4;
 
 		/* Fl_Button* ok = new Fl_Button(260, 250, 90, 25, _("&OK"));
 		ok->callback(ok_cb, win); */

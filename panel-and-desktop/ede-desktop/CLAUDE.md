@@ -71,8 +71,8 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Home and trash icons (2026-12-21)
 
-- Settings `icons.show_home` and `icons.show_trash` (default 1), set in the "Icons" tab of `ede-desktop-conf`. They are not files of `~/Desktop`: no rename, edit or delete.
+- Settings `icons.show_home` and `icons.show_trash` (default 1), set in the "System icons" tab of `ede-desktop-conf`. They are not files of `~/Desktop`: no rename, edit or delete.
 - `Trash.cpp` is the home trash of the freedesktop.org Trash specification; files of other file systems are not handled. "Delete" on a desktop icon and dropping icons on the trash move them there. No restore yet.
-- A full trash shows `user-trash-full` with two sheets drawn over it (Papirus has no papers). Other programs' changes are seen within 2 s.
+- A full trash shows `user-trash-full` with two sheets drawn behind it (Papirus has no papers). Other programs' changes are seen within 2 s.
 - Headless checked (ede-sid): drop on the trash, empty it, hide both icons, open the home folder. Real screen: pending.
 - Arrow keys do nothing in the context menus of the desktop (seen headless, not looked into).

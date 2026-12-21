@@ -77,7 +77,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [x] **4.4 Arrange and delete icons** [Jose].
 - [x] **4.5 Icon of the "Calculator" launcher** [Jose]: its own, not the generic one.
 
-- [ ] **4.6 Home and trash icons** [VM] (new on 2026-12-21): the home icon opens the file manager; drop a test folder on the trash and it shows papers; right click, "Empty trash" asks and empties it; "Delete" on an icon moves it to the trash; the two boxes of the "Icons" tab of the desktop options hide and show them.
+- [ ] **4.6 Home and trash icons** [VM] (new on 2026-12-21): the home icon opens the file manager; drop a test folder on the trash and it shows papers; right click, "Empty trash" asks and empties it; "Delete" on an icon moves it to the trash; the two boxes of the "System icons" tab of the desktop options hide and show them.
 - [ ] **4.7 Home Folder in the start menu** [VM] (new on 2026-12-21): the entry opens the file manager in the home folder.
 
 ## 5. Settings tools

@@ -294,12 +294,13 @@ void DesktopIcon::fast_redraw(void) {
 	parent()->damage(FL_DAMAGE_ALL, X1 - 2, y() - 2, X2 - X1 + 4, Y2 - y() + 4);
 }
 
-/* two crumpled sheets over the rim of a bin drawn at x, y with size w; not all themes show them */
+/* two sheets sticking out behind a bin drawn at x, y with size w (not all themes show them):
+ * drawn first, the bin goes on top */
 static void draw_papers(int x, int y, int w) {
 	const double u = w / 48.0;
 	const double sheets[2][8] = {
-		{ 9, 3, 23, -5, 29, 7, 15, 13},
-		{23, -2, 39, 1, 37, 14, 22, 11},
+		{ 8, -3, 22, -9, 31, 13, 17, 19},
+		{24, -7, 40, -3, 35, 20, 19, 16},
 	};
 
 	for(const auto &p : sheets) {
@@ -325,6 +326,9 @@ void DesktopIcon::draw(void) {
 		ix += x();
 		iy += y();
 
+		if(papers)
+			draw_papers(ix, iy, im->w());
+
 		if(is_focused()) {
 			/* create darker image only when needed */
 			if(!darker_img) {
@@ -344,9 +348,6 @@ void DesktopIcon::draw(void) {
 		} else {
 			im->draw(ix, iy);
 		}
-
-		if(papers)
-			draw_papers(ix, iy, im->w());
 	}
 	
 	/* while it is being renamed, the field stands in place of the label */
