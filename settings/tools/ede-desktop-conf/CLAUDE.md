@@ -36,7 +36,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - ✅ Icon options (doc 06, points 8–10; VM 2026-12-15): font and size apply at once and are kept on reopening; label width; one click.
 - ✅ Single instance (doc 06, points 1 and 12; VM 2026-12-15): Background and Icons settings open a single dialog, which switches tab and comes to the front with focus.
 
-- ⬜ Font dialog (branch `claude/font-simple`): "Browse" opens a modal list with every font drawn in its own face and a size spinner (4-96); OK applies and saves, Cancel and closing the window change nothing; the chosen font and size show in the field and on the desktop icons. Checked headless only (OK path, parsing); not clicked on a real screen.
+- ✅ Font dialog: "Browse" opens a modal list with every font drawn in its own face and a size spinner (4-96); OK applies and saves, Cancel and closing the window change nothing; the chosen font and size show in the field and on the desktop icons. Passed on the real screen (Jose, 2026-12-21).
 
 ## Rules
 
