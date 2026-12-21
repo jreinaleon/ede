@@ -31,3 +31,4 @@ libwlroots-0.20-dev
 libinput-dev
 libpixman-1-dev
 libfcft-dev
+nlohmann-json3-dev

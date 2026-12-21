@@ -15,6 +15,7 @@ ede-conf
 ede-desktop
 ede-desktop-conf
 ede-dialog
+ede-greeter
 ede-help
 ede-ide
 ede-input-conf

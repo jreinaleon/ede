@@ -1,0 +1,34 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Jose Reina Leon
+# SPDX-License-Identifier: GPL-2.0-or-later
+# What greetd runs as the greeter user: the EDE compositor with ede-greeter as its only
+# client. No applier: the compositor has only its safeguard keys, so nothing can be started
+# from the login screen.
+
+prefix="@CMAKE_INSTALL_PREFIX@"
+export PATH="$prefix/bin:/usr/local/bin:/usr/bin:/bin"
+export LD_LIBRARY_PATH="$prefix/lib"
+export XDG_DATA_DIRS="$prefix/share:/usr/local/share:/usr/share"
+export FLTK_BACKEND=wayland
+
+# A display manager such as greetd does not load the system locale for the session
+if [ -z "$LANG" ] && [ -r /etc/default/locale ]; then
+    set -a
+    . /etc/default/locale
+    set +a
+fi
+
+if [ -z "$WLR_RENDERER" ] && command -v systemd-detect-virt >/dev/null 2>&1 &&
+   systemd-detect-virt -q; then
+    export WLR_RENDERER=pixman
+fi
+
+# The system keyboard; the greeter can switch among the configured layouts
+if [ -r /etc/default/keyboard ]; then
+    . /etc/default/keyboard
+    export XKB_DEFAULT_LAYOUT="$XKBLAYOUT" XKB_DEFAULT_VARIANT="$XKBVARIANT"
+    export XKB_DEFAULT_MODEL="$XKBMODEL" XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
+fi
+
+unset DISPLAY WAYLAND_DISPLAY
+exec ede-compositor -- ede-greeter

@@ -1,0 +1,49 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+msgid "User:"
+msgstr "Usuario:"
+
+msgid "Password:"
+msgstr "Contraseña:"
+
+msgid "Session:"
+msgstr "Sesión:"
+
+msgid "Keyboard:"
+msgstr "Teclado:"
+
+msgid "Log in"
+msgstr "Entrar"
+
+msgid "Other..."
+msgstr "Otro..."
+
+msgid "Suspend"
+msgstr "Suspender"
+
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgid "Shut down"
+msgstr "Apagar"
+
+msgid "Wrong user name or password"
+msgstr "Usuario o contraseña incorrectos"
+
+msgid "Type a user name"
+msgstr "Escribe un nombre de usuario"
+
+msgid "There is no session to start"
+msgstr "No hay ninguna sesión que iniciar"
+
+msgid "The session will start when the login screen closes"
+msgstr "La sesión empezará al cerrarse la pantalla de acceso"
+
+msgid "The system did not allow it"
+msgstr "El sistema no lo ha permitido"
+
+msgid "Cannot reach greetd"
+msgstr "No se puede contactar con greetd"

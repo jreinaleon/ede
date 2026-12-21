@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+// What the greeter, ede-login-conf and ede-login-admin share: the settings file (key=value
+// lines), the accounts that can log in and the Wayland sessions that can be started.
+#pragma once
+
+#include <map>
+#include <string>
+#include <vector>
+
+#define LOGIN_CONFIG_DIR  "/etc/ede"
+#define LOGIN_CONFIG_FILE LOGIN_CONFIG_DIR "/greeter.conf"
+#define LOGIN_STATE_FILE  "/var/lib/greetd/ede-greeter.state"
+
+using KeyValues = std::map<std::string, std::string>;
+
+struct Session {
+	std::string id;    // file name without .desktop
+	std::string name;
+	std::string exec;
+};
+
+KeyValues   parse_key_values(const std::string &text);
+KeyValues   read_key_values(const std::string &path);
+std::string write_key_values(const KeyValues &kv);
+bool        save_file(const std::string &path, const std::string &text, unsigned mode);
+
+std::string value_or(const KeyValues &kv, const std::string &key, const std::string &dflt);
+int         int_value(const KeyValues &kv, const std::string &key, int dflt, int min, int max);
+bool        flag(const KeyValues &kv, const std::string &key, bool dflt);
+std::vector<std::string> split_list(const std::string &s);
+
+// Regular accounts with a login shell, sorted by name
+std::vector<std::string> login_users();
+// Wayland sessions; the first directory that has a file name wins
+std::vector<Session>     wayland_sessions();
+
+// EDE_GREETER_CONF / EDE_GREETER_STATE replace the paths (tests of the greeter only)
+std::string config_path();
+std::string state_path();

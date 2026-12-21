@@ -1,0 +1,27 @@
+# ede-greeter
+
+Graphical login: greetd does PAM and starts the sessions; this component is the screen and its settings.
+
+## Depends on
+
+- ede-core (edelib and CMake rules: find_package(ede-core))
+- nlohmann-json (Debian `nlohmann-json3-dev`, build only)
+- At run time: greetd, ede-compositor, pkexec and a polkit agent (only to save the settings)
+
+## Programs
+
+- `ede-greeter-session`: what greetd runs as `_greetd`: `ede-compositor -- ede-greeter`, **without applier**, so the compositor has only its safeguard keys and nothing can be launched from the login screen.
+- `ede-greeter`: full-screen layer surface; user list (with "Other..."), password, session, keyboard layout; suspend, restart, shut down (`systemctl`). Speaks greetd-ipc; after `start_session` it sends `exit` to the compositor. The last user and each user's session are in `/var/lib/greetd/ede-greeter.state`.
+- `ede-login-conf`: settings (start-up, default session, autologin, appearance, users). Writes nothing itself.
+- `ede-login-admin apply`: the only root code (through `pkexec`): validates `key=value` lines from stdin, writes `/etc/ede/greeter.conf` and `/etc/greetd/config.toml` (first original kept as `config.toml.orig`, VT 7) and enables or disables `greetd.service`. It never restarts greetd: that would end the running session.
+
+The settings are a system file and not the SQLite database: greeter and helper run with no user database.
+
+## Install
+
+It must live where `_greetd` can read it (`/opt/ede`, not a 0700 home), with patched FLTK, ede-core and ede-compositor in the same prefix. Sessions come from `/usr/local/share/wayland-sessions`, `/usr/share/wayland-sessions` and the prefix.
+
+## Pending
+
+- Real screen: log in, wrong password, log out and back, the three power buttons, save from ede-login-conf.
+- Own repository on GitHub (the CI file is ready).

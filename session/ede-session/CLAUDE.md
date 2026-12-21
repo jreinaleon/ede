@@ -52,3 +52,5 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Code comments and commit messages in English.
 - Wayland only: no X11. Platform: Debian sid.
 - If anything in this file (state, pending) changes, update it in the same commit.
+
+- **Graphical login (2026-12-21):** `session/ede-greeter` (greetd). `startede-compositor` reads `/etc/default/locale` when `LANG` is empty, because greetd does not. The autologin of `tools/autologin.sh` is removed on `ede-sid`.

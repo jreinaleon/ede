@@ -36,6 +36,13 @@ export FLTK_BACKEND=wayland
 # DISPLAY, sensible-browser would print the page with a text browser where nobody sees it)
 export BROWSER=ede-browser
 
+# A display manager such as greetd does not load the system locale for the session
+if [ -z "$LANG" ] && [ -r /etc/default/locale ]; then
+    set -a
+    . /etc/default/locale
+    set +a
+fi
+
 # Virtual machines often lack working GPU acceleration: use software rendering
 if [ -z "$WLR_RENDERER" ] && command -v systemd-detect-virt >/dev/null 2>&1 &&
    systemd-detect-virt -q; then

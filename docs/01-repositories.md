@@ -40,6 +40,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-screen-lock` | locking and idle (swaylock, swayidle, `ede-output-power`) |
 | `ede-screensaver-conf` | idle settings |
 | `ede-shortcuts-conf` | keyboard shortcuts of the EDE compositor (new in 8.1.7) |
+| `ede-greeter` | graphical login for greetd and its settings tool |
 | `ede-shutdown` | log out, shut down, restart (logind) |
 | `ede-timedate` | date, time and time zone (timedated) |
 | `ede-tip` | tips of the day |

@@ -1,0 +1,228 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+// ede-login-conf: settings of the graphical login. It only reads; ede-login-admin writes.
+#include "LoginConfig.h"
+
+#include <FL/Fl.H>
+#include <FL/Fl_Button.H>
+#include <FL/Fl_Check_Browser.H>
+#include <FL/Fl_Check_Button.H>
+#include <FL/Fl_Choice.H>
+#include <FL/Fl_Color_Chooser.H>
+#include <FL/Fl_Group.H>
+#include <FL/Fl_Input.H>
+#include <FL/Fl_Native_File_Chooser.H>
+#include <FL/Fl_Shared_Image.H>
+#include <FL/Fl_Spinner.H>
+#include <FL/Fl_Tabs.H>
+
+#include <edelib/Ede.h>
+#include <edelib/MessageBox.h>
+#include <edelib/Nls.h>
+#include <edelib/Window.h>
+#include <edelib/WindowUtils.h>
+
+#include <algorithm>
+#include <csignal>
+#include <spawn.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+extern char **environ;
+EDELIB_NS_USING(alert)
+EDELIB_NS_USING(message)
+EDELIB_NS_USING(window_center_on_screen)
+
+namespace {
+
+KeyValues conf;
+std::vector<std::string> users;
+std::vector<Session> sessions;
+
+edelib::Window *win;
+Fl_Button *color_button, *save_button;
+Fl_Input *image_input, *layouts_input;
+Fl_Check_Button *clock_check, *remember_check, *list_check, *autologin_check, *enabled_check;
+Fl_Spinner *font_spinner;
+Fl_Check_Browser *hidden_browser;
+Fl_Choice *auto_choice, *session_choice;
+pid_t helper = 0;
+
+void add_item(Fl_Choice *c, const std::string &label) {
+	c->replace(c->add("x"), label.c_str());
+}
+
+void color_cb(Fl_Widget *, void *) {
+	uchar r, g, b;
+	Fl::get_color(color_button->color(), r, g, b);
+	if (fl_color_chooser(_("Background colour"), r, g, b)) {
+		color_button->color(fl_rgb_color(r, g, b));
+		color_button->redraw();
+	}
+}
+
+void browse_cb(Fl_Widget *, void *) {
+	Fl_Native_File_Chooser chooser(Fl_Native_File_Chooser::BROWSE_FILE);
+	chooser.title(_("Background picture"));
+	chooser.filter("Pictures\t*.{png,jpg,jpeg,svg}");
+	if (chooser.show() == 0)
+		image_input->value(chooser.filename());
+}
+
+std::string settings() {
+	KeyValues kv;
+	uchar r, g, b;
+	Fl::get_color(color_button->color(), r, g, b);
+	char color[8];
+	std::snprintf(color, sizeof(color), "#%02x%02x%02x", r, g, b);
+	kv["background_color"] = color;
+	kv["background_image"] = image_input->value();
+	kv["show_clock"] = clock_check->value() ? "1" : "0";
+	kv["font_size"] = std::to_string(static_cast<int>(font_spinner->value()));
+	kv["remember_user"] = remember_check->value() ? "1" : "0";
+	kv["show_user_list"] = list_check->value() ? "1" : "0";
+	std::string hidden;
+	for (size_t i = 0; i < users.size(); i++)
+		if (hidden_browser->checked(static_cast<int>(i) + 1))
+			hidden += (hidden.empty() ? "" : ",") + users[i];
+	kv["hidden_users"] = hidden;
+	kv["autologin"] = autologin_check->value() ? "1" : "0";
+	if (auto_choice->value() >= 0)
+		kv["autologin_user"] = users[auto_choice->value()];
+	kv["enabled"] = enabled_check->value() ? "1" : "0";
+	if (session_choice->value() >= 0)
+		kv["default_session"] = sessions[session_choice->value()].id;
+	kv["keyboard_layouts"] = layouts_input->value();
+	return write_key_values(kv);
+}
+
+// pkexec asks for the password in another process: the window keeps being drawn meanwhile
+void wait_helper(void *) {
+	int status = 0;
+	if (waitpid(helper, &status, WNOHANG) == 0) {
+		Fl::repeat_timeout(0.2, wait_helper);
+		return;
+	}
+	helper = 0;
+	save_button->activate();
+	const int code = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+	if (code == 0) {
+		message(_("Saved. The changes apply at the next start of the computer."));
+		win->hide();
+	} else if (code == 126) {
+		return;  // the password dialog was cancelled
+	} else if (code == 127) {
+		alert(_("Not authorized. A polkit agent must be running to ask for the password."));
+	} else {
+		alert(_("The settings could not be saved."));
+	}
+}
+
+void save_cb(Fl_Widget *, void *) {
+	int fd[2];
+	if (helper || pipe(fd) != 0)
+		return;
+	const std::string text = settings();
+	posix_spawn_file_actions_t actions;
+	posix_spawn_file_actions_init(&actions);
+	posix_spawn_file_actions_adddup2(&actions, fd[0], 0);
+	posix_spawn_file_actions_addclose(&actions, fd[1]);
+	const char *argv[] = {"pkexec", EDE_BINDIR "/ede-login-admin", "apply", nullptr};
+	const int rc = posix_spawnp(&helper, argv[0], &actions, nullptr, const_cast<char **>(argv), environ);
+	posix_spawn_file_actions_destroy(&actions);
+	close(fd[0]);
+	// the settings are far smaller than the pipe buffer: the write does not block
+	const bool sent = rc == 0 && write(fd[1], text.data(), text.size()) == static_cast<ssize_t>(text.size());
+	close(fd[1]);
+	if (rc != 0) {
+		helper = 0;
+		alert(_("pkexec is not installed."));
+		return;
+	}
+	if (!sent)
+		kill(helper, SIGTERM);
+	save_button->deactivate();
+	Fl::add_timeout(0.2, wait_helper);
+}
+
+bool greetd_enabled() {
+	return access("/etc/systemd/system/display-manager.service", F_OK) == 0;
+}
+
+Fl_Check_Button *check(int y, const char *label, bool on) {
+	Fl_Check_Button *c = new Fl_Check_Button(20, y, 360, 25, label);
+	c->value(on);
+	return c;
+}
+
+}  // namespace
+
+int main(int argc, char **argv) {
+	EDE_APPLICATION("ede-login-conf");
+	signal(SIGPIPE, SIG_IGN);
+	fl_register_images();
+
+	conf = read_key_values(config_path());
+	users = login_users();
+	sessions = wayland_sessions();
+
+	win = new edelib::Window(400, 360, _("Login screen"));
+	Fl_Tabs *tabs = new Fl_Tabs(5, 5, 390, 310);
+		Fl_Group *g = new Fl_Group(10, 30, 380, 280, _("General"));
+			enabled_check = check(45, _("Graphical login at start-up"), greetd_enabled());
+			session_choice = new Fl_Choice(20, 100, 360, 28, _("Default session"));
+			session_choice->align(FL_ALIGN_TOP_LEFT);
+			for (size_t i = 0; i < sessions.size(); i++) {
+				add_item(session_choice, sessions[i].name);
+				if (i == 0 || sessions[i].id == value_or(conf, "default_session", "ede"))
+					session_choice->value(static_cast<int>(i));
+			}
+			autologin_check = check(145, _("Log in without password at start-up:"),
+			                        flag(conf, "autologin", false));
+			auto_choice = new Fl_Choice(40, 175, 340, 28);
+			for (size_t i = 0; i < users.size(); i++) {
+				add_item(auto_choice, users[i]);
+				if (i == 0 || users[i] == value_or(conf, "autologin_user", ""))
+					auto_choice->value(static_cast<int>(i));
+			}
+			layouts_input = new Fl_Input(20, 240, 360, 28, _("Other keyboard layouts (es,us)"));
+			layouts_input->align(FL_ALIGN_TOP_LEFT);
+			layouts_input->value(value_or(conf, "keyboard_layouts", "").c_str());
+		g->end();
+		g = new Fl_Group(10, 30, 380, 280, _("Appearance"));
+			color_button = new Fl_Button(160, 45, 80, 28, _("Background colour:"));
+			color_button->align(FL_ALIGN_LEFT);
+			unsigned r = 0x2e, gr = 0x3b, b = 0x4e;
+			std::sscanf(value_or(conf, "background_color", "").c_str(), "#%2x%2x%2x", &r, &gr, &b);
+			color_button->color(fl_rgb_color(r, gr, b));
+			color_button->callback(color_cb);
+			image_input = new Fl_Input(20, 110, 270, 28, _("Background picture (empty: colour only)"));
+			image_input->align(FL_ALIGN_TOP_LEFT);
+			image_input->value(value_or(conf, "background_image", "").c_str());
+			Fl_Button *browse = new Fl_Button(295, 110, 85, 28, _("Browse..."));
+			browse->callback(browse_cb);
+			clock_check = check(160, _("Show date and time"), flag(conf, "show_clock", true));
+			font_spinner = new Fl_Spinner(160, 200, 60, 28, _("Text size:"));
+			font_spinner->range(10, 24);
+			font_spinner->value(int_value(conf, "font_size", 14, 10, 24));
+		g->end();
+		g = new Fl_Group(10, 30, 380, 280, _("Users"));
+			remember_check = check(40, _("Select the last user"), flag(conf, "remember_user", true));
+			list_check = check(70, _("Show the list of users"), flag(conf, "show_user_list", true));
+			hidden_browser = new Fl_Check_Browser(20, 125, 360, 175, _("Users not to show"));
+			hidden_browser->align(FL_ALIGN_TOP_LEFT);
+			const std::vector<std::string> hidden = split_list(value_or(conf, "hidden_users", ""));
+			for (const std::string &u : users)
+				hidden_browser->add(u.c_str(), std::find(hidden.begin(), hidden.end(), u) != hidden.end());
+		g->end();
+	tabs->end();
+	Fl_Button *cancel = new Fl_Button(200, 325, 90, 28, _("Cancel"));
+	cancel->callback([](Fl_Widget *, void *) { win->hide(); });
+	save_button = new Fl_Button(300, 325, 90, 28, _("Save"));
+	save_button->callback(save_cb);
+	win->end();
+
+	window_center_on_screen(win);
+	win->show(argc, argv);
+	return Fl::run();
+}
