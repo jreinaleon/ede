@@ -22,13 +22,18 @@
 #include <FL/Fl_Shared_Image.H>
 #include <FL/fl_draw.H>
 
-#include <edelib/Resource.h>
-#include <edelib/StrUtil.h>
 #include <edelib/Debug.h>
 #include <edelib/ExpandableGroup.h>
 #include <edelib/edelib-global.h>
 #include <string.h>
+#include <algorithm>
+#include <filesystem>
+#include <list>
+#include <set>
 #include <string>
+#include <vector>
+#include <edelib/DesktopFile.h>
+#include <edelib/Util.h>
 #include <edelib/IconLoader.h>
 #include <edelib/Window.h>
 #include <edelib/MessageBox.h>
@@ -36,15 +41,15 @@
 #include <edelib/Ede.h>
 
 using std::list;
-EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(ExpandableGroup)
 using std::string;
 EDELIB_NS_USING(IconLoader)
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(run_async)
-EDELIB_NS_USING(stringtok)
-EDELIB_NS_USING(str_trim)
 EDELIB_NS_USING(ICON_SIZE_LARGE)
+EDELIB_NS_USING(DesktopFile)
+EDELIB_NS_USING(system_data_dirs)
+EDELIB_NS_USING(user_data_dir)
 
 typedef std::list<std::string> StrList;
 typedef std::list<std::string>::iterator StrListIter;
@@ -156,53 +161,53 @@ static void close_cb(Fl_Widget*, void* w) {
 	win->hide();
 }
 
-static void load_buttons(Fl_Group* g) {
-	edelib::Resource c;
+/* A settings tool: what its .desktop file says */
+struct Tool {
+	std::string name, tip, exec, icon;
+};
 
-	if(!c.load("ede-conf")) {
-		E_WARNING(E_STRLOC ": Can't load config\n");
-		return;
-	}
+/* Every entry of EDE (category X-EDE) in Settings, so a new tool shows up by itself */
+static std::vector<Tool> find_tools(void) {
+	StrList dirs;
+	system_data_dirs(dirs);
+	dirs.push_front(user_data_dir());
 
-	char buf[256];
+	std::vector<Tool> tools;
+	std::set<std::string> seen;
+	for(const std::string& dir : dirs) {
+		std::error_code ec;
+		for(const auto& entry : std::filesystem::directory_iterator(dir + "/applications", ec)) {
+			const std::string file = entry.path().filename().string();
+			/* the first directory wins, also to hide an entry */
+			if(entry.path().extension() != ".desktop" || !seen.insert(file).second || file == "ede-conf.desktop")
+				continue;
 
-	if(!c.get("EdeConf", "items", buf, sizeof(buf))) {
-		E_WARNING("Can't find Items key\n");
-		return;
-	}
-
-	StrList spl;
-	/* get sections */
-	stringtok(spl, buf, ",");
-	if(spl.empty())
-		return;
-
-	const char* section;
-	StrListIter it = spl.begin(), it_end = spl.end();
-	std::string name, tip, exec;
-
-	for(; it != it_end; ++it) {
-		section = (*it).c_str();
-		str_trim((char*)section);
-
-		if(c.get_localized(section, "name", buf, sizeof(buf)))
-			name = buf;
-		else {
-			E_WARNING(E_STRLOC ": No %s, skipping...\n", section);
-			continue;
+			DesktopFile d;
+			char categories[256] = "", name[256] = "", tip[256] = "", exec[256] = "", icon[256] = "";
+			if(!d.load(entry.path().c_str()) || d.hidden() || d.no_display())
+				continue;
+			d.get("Desktop Entry", "Categories", categories, sizeof(categories));
+			const std::string list = std::string(";") + categories + ";";
+			if(list.find(";X-EDE;") == std::string::npos || list.find(";Settings;") == std::string::npos)
+				continue;
+			if(!d.name(name, sizeof(name)) || !d.exec(exec, sizeof(exec)))
+				continue;
+			d.comment(tip, sizeof(tip));
+			d.icon(icon, sizeof(icon));
+			tools.push_back({name, tip, exec, icon});
 		}
+	}
 
-		if(c.get_localized(section, "tip", buf, sizeof(buf)))
-			tip = buf;
-		if(c.get(section, "exec", buf, sizeof(buf)))
-			exec = buf;
+	std::sort(tools.begin(), tools.end(),
+			  [](const Tool& a, const Tool& b) { return strcoll(a.name.c_str(), b.name.c_str()) < 0; });
+	return tools;
+}
 
-		ControlButton* cb = new ControlButton(tip, exec, 0, 0, 100, 100);
-		cb->copy_label(name.c_str());
-
-		c.get(section, "icon", buf, sizeof(buf));
-		IconLoader::set(cb, buf, ICON_SIZE_LARGE);
-
+static void load_buttons(Fl_Group* g) {
+	for(const Tool& t : find_tools()) {
+		ControlButton* cb = new ControlButton(t.tip, t.exec, 0, 0, 100, 100);
+		cb->copy_label(t.name.c_str());
+		IconLoader::set(cb, t.icon.c_str(), ICON_SIZE_LARGE);
 		g->add(cb);
 	}
 }
@@ -210,14 +215,14 @@ static void load_buttons(Fl_Group* g) {
 int main(int argc, char** argv) {
 	EDE_APPLICATION("ede-conf");
 
-	edelib::Window* win = new edelib::Window(455, 330, _("EDE Configuration Place"));
+	edelib::Window* win = new edelib::Window(455, 440, _("EDE Configuration Place"));
 	win->begin();
 
 		/* 
 		 * Resizable invisible box. It is created first so (due stacking order) does not steal 
 		 * FL_ENTER/FL_LEAVE events from ControlButton children
 		 */
-		Fl_Box* rbox = new Fl_Box(10, 220, 120, 65);
+		Fl_Box* rbox = new Fl_Box(10, 330, 120, 65);
 		win->resizable(rbox);
 
 		Fl_Group* titlegrp = new Fl_Group(0, 0, 455, 50);
@@ -233,7 +238,7 @@ int main(int argc, char** argv) {
 		titlegrp->end();
 		titlegrp->resizable(title);
 
-		ExpandableGroup* icons = new ExpandableGroup(10, 60, 435, 225);
+		ExpandableGroup* icons = new ExpandableGroup(10, 60, 435, 335);
 		icons->box(FL_DOWN_BOX);
 		icons->color(FL_BACKGROUND2_COLOR);
 		icons->begin();
@@ -249,7 +254,7 @@ int main(int argc, char** argv) {
 		load_buttons(icons);
 
 		/* Fl_Button* options = new Fl_Button(260, 295, 90, 25, _("&Options")); */
-		Fl_Button* close = new Fl_Button(355, 295, 90, 25, _("&Close"));
+		Fl_Button* close = new Fl_Button(355, 405, 90, 25, _("&Close"));
 		close->callback(close_cb, win);
 		Fl::focus(close);
 	win->end();

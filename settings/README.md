@@ -8,4 +8,4 @@ The control centre, `ede-conf`, and the settings tools it lists (in [`tools/`](t
 |---|---|
 | [`ede-conf`](ede-conf/) | Control centre: icons of the EDE tools |
 
-**Planned, not implemented yet:** the control centre will show only the EDE tools (those with the desktop category `X-EDE-Settings`). Tools of other desktops stay as ordinary applications in the Settings category of the start menu.
+The control centre shows every EDE tool: the `.desktop` entries with the categories `X-EDE` and `Settings`. Tools of other desktops stay in the Settings category of the start menu.
