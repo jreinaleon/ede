@@ -31,4 +31,11 @@ if [ -r /etc/default/keyboard ]; then
 fi
 
 unset DISPLAY WAYLAND_DISPLAY
-exec ede-compositor -- ede-greeter
+
+# Nothing on the console, which shows for a moment before and after the compositor: clear it,
+# hide its cursor and send the logs to the journal (journalctl -t ede-greeter)
+[ -t 1 ] && printf '\033[H\033[2J\033[3J\033[?25l'
+if command -v systemd-cat >/dev/null 2>&1; then
+    exec systemd-cat -t ede-greeter ede-compositor -- ede-greeter
+fi
+exec ede-compositor -- ede-greeter >/dev/null 2>&1
