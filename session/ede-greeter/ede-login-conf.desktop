@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Encoding=UTF-8
+Exec=ede-login-conf
+Icon=system-users
+Categories=X-EDE;Settings;
+Name=Login screen
+Name[es]=Pantalla de acceso
+Comment=Configure the graphical login
+Comment[es]=Configurar el acceso gráfico

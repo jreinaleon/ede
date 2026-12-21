@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Authentication
+Name[es]=Autenticación
+Exec=ede-polkit-agent
+Icon=dialog-password
+Categories=X-EDE;
+NoDisplay=true

@@ -28,10 +28,12 @@ prepend "$prefix/etc/xdg" XDG_CONFIG_DIRS
 
 logdir="${XDG_RUNTIME_DIR:-/tmp}"
 
+# EDE's own agent, or else the one of the system.
 # polkit agent: ede-timedate, shutdown and the like ask logind and polkit for permission,
 # which needs an agent in the session. Only if the system has one and none is running.
 if ! pgrep -u "$(id -u)" -f 'polkit.*agent' >/dev/null 2>&1; then
-    for agent in /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1 \
+    for agent in "$prefix/bin/ede-polkit-agent" \
+                 /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1 \
                  /usr/libexec/polkit-mate-authentication-agent-1 \
                  /usr/libexec/polkit-gnome-authentication-agent-1 \
                  /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 \

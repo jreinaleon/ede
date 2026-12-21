@@ -2,7 +2,9 @@
 
 Updated at the end of each session. There is **one** restart point, the next section; what each component does is in its own `CLAUDE.md`. Everything here is in English (see `00-guidelines.md`, section 3).
 
-**2026-12-21, translations:** `claude/translations` is merged: `edelib/Ede.h` finds the catalogues even if a program does not include `config.h`. Only `ede-core` and `ede-launch` have an `es.po`. The graphical login is on `claude/graphical-login`, waiting for tests 10.x.
+**2026-12-21, translations:** `claude/translations` is merged: `edelib/Ede.h` finds the catalogues even if a program does not include `config.h`. Only `ede-core` and `ede-launch` have an `es.po`. 
+
+**2026-12-21 (graphical login, merged):** `session/ede-greeter` (greetd greeter, its settings tool and root helper) and `session/ede-polkit-agent` (the password dialog of polkit) are in `main`. On `ede-sid` greetd is enabled and replaces the automatic login; the greeter runs from `/opt/ede`. Passed on the real screen: login, log out, saving the settings with the password. Left: tests 10.3 to 10.6 of [`pending-tests.md`](pending-tests.md) (merged before them by Jose's decision), GitHub repositories for both new components. What to go over later is in [`cleanup.md`](cleanup.md), the databases in [`databases.md`](databases.md).
 
 ## RESTART POINT (2026-12-19)
 

@@ -26,3 +26,8 @@ Noted while working on other things, to be reviewed across the whole project (Jo
   inside the window. The panel uses popups too.
 - `ede-ide` uses `Fl_Native_File_Chooser` and the other tools `Fl_File_Chooser`: both show the
   FLTK dialog now; one way of asking for a file would do.
+
+## Parts that are not EDE's
+
+- `mate-polkit` (GTK) is still installed on `ede-sid`; `ede-polkit-agent` replaces it, it can be removed once tried.
+- The reason shown by the polkit dialog is the generic one of `pkexec`: a `.policy` file of EDE would give its own text.

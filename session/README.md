@@ -9,6 +9,8 @@ The services that make a session: start-up, launching programs, notifications, s
 | [`ede-session`](ede-session/) | EDE session: startede-compositor (own compositor, ede-compositor), ede-session-autostart (the session programs) and, frozen since 2026-12-17, the labwc session  |
 | [`ede-launch`](ede-launch/) | Launcher (Run Program… and EDE launches) and the D-Bus service org.equinoxproject.Launch |
 | [`ede-autostart`](ede-autostart/) | XDG autostart (~/.config/autostart, /etc/xdg/autostart) |
+| [`ede-greeter`](ede-greeter/) | Graphical login for greetd (ede-greeter), its settings (ede-login-conf) and their root helper |
+| [`ede-polkit-agent`](ede-polkit-agent/) | Authentication agent: the password dialog of polkit |
 | [`ede-shutdown`](ede-shutdown/) | Exit dialog: log out |
 | [`ede-screen-lock`](ede-screen-lock/) | Screen lock |
 | [`ede-notify-daemon`](ede-notify-daemon/) | Notification server org.freedesktop.Notifications |

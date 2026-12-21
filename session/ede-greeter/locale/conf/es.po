@@ -1,0 +1,104 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+msgid "Login screen"
+msgstr "Pantalla de acceso"
+
+msgid "General"
+msgstr "General"
+
+
+msgid "Users"
+msgstr "Usuarios"
+
+msgid "Graphical login at start-up"
+msgstr "Acceso gráfico al arrancar"
+
+msgid "Default session"
+msgstr "Sesión por defecto"
+
+msgid "Log in without password at start-up:"
+msgstr "Entrar sin contraseña al arrancar:"
+
+msgid "Keyboard layouts offered (empty: all)"
+msgstr "Teclados que se ofrecen (vacío: todos)"
+
+msgid "Background colour:"
+msgstr "Color de fondo:"
+
+msgid "Background colour"
+msgstr "Color de fondo"
+
+msgid "Background picture"
+msgstr "Imagen de fondo"
+
+msgid "Background picture (empty: colour only)"
+msgstr "Imagen de fondo (vacío: solo color)"
+
+msgid "Browse..."
+msgstr "Examinar..."
+
+msgid "Show date and time"
+msgstr "Mostrar fecha y hora"
+
+msgid "Text size:"
+msgstr "Tamaño del texto:"
+
+msgid "Select the last user"
+msgstr "Seleccionar el último usuario"
+
+msgid "Show the list of users"
+msgstr "Mostrar la lista de usuarios"
+
+msgid "Users not to show"
+msgstr "Usuarios que no se muestran"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Saved. The changes apply at the next start of the computer."
+msgstr "Guardado. Los cambios se aplican en el próximo arranque del equipo."
+
+msgid "Not authorized. A polkit agent must be running to ask for the password."
+msgstr "No autorizado. Hace falta un agente de polkit que pida la contraseña."
+
+msgid "The settings could not be saved."
+msgstr "No se han podido guardar los ajustes."
+
+msgid "pkexec is not installed."
+msgstr "pkexec no está instalado."
+
+msgid "Background"
+msgstr "Fondo"
+
+msgid "Style"
+msgstr "Estilo"
+
+msgid "Card colour:"
+msgstr "Color de la tarjeta:"
+
+msgid "Text colour:"
+msgstr "Color del texto:"
+
+msgid "Button colour:"
+msgstr "Color del botón:"
+
+msgid "Darken the picture (%):"
+msgstr "Oscurecer la imagen (%):"
+
+msgid "Show the user's initial"
+msgstr "Mostrar la inicial del usuario"
+
+msgid "Show the session list"
+msgstr "Mostrar la lista de sesiones"
+
+msgid "Show the keyboard list"
+msgstr "Mostrar la lista de teclados"
+
+msgid "Show the Suspend button"
+msgstr "Mostrar el botón Suspender"

@@ -36,6 +36,13 @@ export FLTK_BACKEND=wayland
 # DISPLAY, sensible-browser would print the page with a text browser where nobody sees it)
 export BROWSER=ede-browser
 
+# A display manager such as greetd does not load the system locale for the session
+if [ -z "$LANG" ] && [ -r /etc/default/locale ]; then
+    set -a
+    . /etc/default/locale
+    set +a
+fi
+
 # Virtual machines often lack working GPU acceleration: use software rendering
 if [ -z "$WLR_RENDERER" ] && command -v systemd-detect-virt >/dev/null 2>&1 &&
    systemd-detect-virt -q; then
@@ -53,10 +60,12 @@ if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && [ -z "$EDE_DBUS_STARTED" ] &&
     exec dbus-run-session -- "$0" "$@"
 fi
 
-# The log of the compositor (wlroots writes it to stderr) goes to a file, as does the session's
+# The log of the compositor (wlroots writes it to stderr) goes to a file, as does the session's.
+# Both outputs: anything printed on the console would be seen while the session starts.
 logdir="${XDG_STATE_HOME:-$HOME/.local/state}/ede"
 if mkdir -p "$logdir" 2>/dev/null; then
-    exec 2>>"$logdir/compositor.log"
+    [ -t 1 ] && printf '\033[H\033[2J\033[3J'
+    exec >>"$logdir/compositor.log" 2>&1
 fi
 
 exec ede-compositor --applier ede-compositor-apply "$@" -- ede-session-autostart
