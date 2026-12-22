@@ -1,7 +1,27 @@
 # Accessibility
 
-Status (2026-12-19): the visual part is done on branch `claude/accessibility`; the rest is
-a plan, with what was checked and what was not. Nothing below was tested on a real screen.
+Status (2026-12-22): the visual part is done and merged. A prototype of a screen-reader
+interface for FLTK exists in the fork (see "AT-SPI prototype" below); the rest is a plan.
+Nothing has been tested on a real screen or with Orca.
+
+## AT-SPI prototype (2026-12-22)
+
+- Branch `claude/accesskit-prototype` of `jreinaleon/fltk` (on FLTK master, not 1.4.3).
+  CMake option `FLTK_OPTION_ACCESSKIT` (off by default, needs `cargo`). It publishes the
+  shown windows to AT-SPI through the Rust crates `accesskit` and `accesskit_unix`, with a
+  small C bridge in `accessibility/` that stands in for accesskit-c (not available when it
+  was written). The FLTK side (`src/Fl_Accessibility.cxx`) only uses the public API and is
+  started from `Fl_Window::show()`; the only change to existing code is that call.
+- What it publishes: windows, groups, buttons (check and radio state), `Fl_Box` labels and the
+  keyboard focus. Missing: actions from the reader, text fields, menus, tooltips, lists,
+  sliders, tabs, tables, window positions, incremental updates. Its README lists them.
+- Checked on 2026-12-22 (headless `ede-compositor`, private session bus, at-spi2-core 2.62):
+  the demo program shows up as an application with its frame, label, buttons and check box,
+  and the focused button is marked. The build needs `cargo`, `orca` and `python3-pyatspi`
+  (installed on `ede-sid`).
+- Not checked: Orca reading anything, keyboard handling by Orca on this compositor (A.3),
+  the cost of keeping the tree up to date in a big program, FLTK 1.4.3 (the prototype is on
+  master). Whether to carry it as a patch of `ede-fltk` is not decided.
 
 ## Done: visual
 
@@ -78,14 +98,14 @@ a screen reader sees nothing of an FLTK program. Not measured: the real size of 
 
 ## Pending
 
-Legend: **I** = to investigate, **D** = to implement. Nothing here is started.
+Legend: **I** = to investigate, **D** = to implement.
 
 | No. | Item | Kind | State | Depends on |
 |---|---|---|---|---|
 | A.1 | Test Orca with a GTK program on the own compositor | I | pending (Jose) | Jose's test on screen |
 | A.2 | Search whether an AT-SPI patch for FLTK exists outside this tree | I | pending | none |
 | A.3 | How the compositor would let Orca listen to the keyboard on Wayland | I | pending | A.1 |
-| A.4 | AT-SPI for FLTK: patch to `ede-fltk` or layer in edelib | D | pending, only if A.1 and A.3 are positive | A.1, A.3, a decision by Jose |
+| A.4 | AT-SPI for FLTK: patch to `ede-fltk` or layer in edelib | D | prototype done (headless tree only), see above; the rest only if A.1 and A.3 are positive | A.1, A.3, a decision by Jose |
 | A.5 | Self-voicing in edelib with speech-dispatcher (focused widget, window title) | D | pending, alternative to A.4 | a decision by Jose on the dependency |
 | B.1 | Read how wlroots 0.20 exposes latched modifiers | I | pending | none |
 | B.2 | Sticky, slow and bounce keys in the compositor (`keyboard_key()`) | D | pending | B.1, go-ahead |
