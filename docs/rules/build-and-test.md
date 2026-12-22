@@ -1,7 +1,7 @@
 # Building, testing and done
 
 ## Building
-- Everything: `ede/tools/build-all.sh --prefix DIR` (patched FLTK, ede-core and each repo in order).
+- Everything: `ede/tools/build-all.sh --prefix DIR` (EDE's FLTK, ede-core and each repo in order). The FLTK is the branch `claude/accesskit-prototype` of `jreinaleon/fltk`, kept merged with its `master`: see `base/ede-fltk/CLAUDE.md`.
 - One module and what it needs to compile: `ede/tools/build.sh --prefix DIR MODULE` (for example `ede-applet-clock` builds ede-fltk, ede-core, ede-panel and the applet; `--list` shows the chain, `--run` adds what it needs at run time, `--no-deps` only the module). The dependencies are declared once, in `tools/modules.txt` (BUILD and RUN columns); `tools/check/modules.sh [CLONES_DIR]` keeps that file in line with the `find_package()` of each `CMakeLists.txt` and the "Depends on" of each `CLAUDE.md`. When either changes, change `modules.txt` in `ede` too.
 - One component by hand: `cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=$P -DCMAKE_INSTALL_PREFIX=$P && cmake --build build && cmake --install build`.
 - Install with a temporary `HOME` if the component copies something to `~/Desktop` (ede-desktop).

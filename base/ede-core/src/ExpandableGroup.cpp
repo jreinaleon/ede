@@ -55,7 +55,7 @@ ExpandableGroup::ExpandableGroup(int X, int Y, int W, int H, const char* l) :
 void ExpandableGroup::draw_clip(void* d, int X, int Y, int W, int H) {
 	ExpandableGroup *eg = (ExpandableGroup*)d;
 
-	fl_clip(X, Y, W, H);
+	fl_push_clip(X, Y, W, H);
 	fl_color(eg->color());
 	fl_rectf(X, Y, W, H);
 
@@ -90,7 +90,7 @@ void ExpandableGroup::draw(void) {
 
 	/* must update childs too */
 	if(d & FL_DAMAGE_CHILD) {
-		fl_clip(X, Y, W, H);
+		fl_push_clip(X, Y, W, H);
 
 		Fl_Widget *o;
 		for(int i = 0; i < children(); i++) {

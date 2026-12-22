@@ -10,7 +10,7 @@
 #   --only ...    build only these repositories (the rest must be installed already)
 #
 # Missing repositories are cloned from https://github.com/$EDE_OWNER (default jreinaleon).
-# Environment: BUILD_DIR (default: <src>/build), FLTK_TAG (see ede-fltk/build-fltk.sh),
+# Environment: BUILD_DIR (default: <src>/build), FLTK_REPO and FLTK_BRANCH (see ede-fltk/build-fltk.sh),
 # EDE_REPOS_FILE (the list of repositories; default tools/repos.txt; tools/repos-next.txt has
 # the compositor).
 # After installing, start the session from a text console with <prefix>/bin/startede-compositor.
