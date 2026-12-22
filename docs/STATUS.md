@@ -27,7 +27,7 @@ Guideline for the office tools (Jose): spartan, "less is more"; each program doe
 - `claude/accesskit-prototype`: AccessKit prototype on FLTK 1.5, off by default, with a temporary C bridge in Rust because `accesskit-c` could not be obtained. The AT-SPI tree was seen headless; **not tried with Orca, nor on 1.4.3**, the version EDE uses.
 - Found, reported to nobody: FLTK `master` fails on a NULL pointer in `Fl_Help_View` when the link callback returns NULL for an image. It matters for the Writer preview.
 
-**Open question for Jose:** new commits are to be made as `Jose Reina Leon <46574852+jreinaleon@users.noreply.github.com>` (2026-12-22, so that his address is not exposed), but `CLAUDE.md`, `rules/workflow.md` and `tools/hooks/pre-commit` still require the old address.
+**Commit identity (Jose, 2026-12-22):** new commits are made as `Jose Reina Leon <46574852+jreinaleon@users.noreply.github.com>`; `CLAUDE.md`, `rules/workflow.md`, the hook and `tools/helpers/commit.sh` require it. Existing history is not rewritten.
 
 The text for a new chat is in [`next-session-prompt.md`](next-session-prompt.md).
 
@@ -131,7 +131,7 @@ On 2026-12-18 every merged `claude/*` branch was deleted, except on purpose in `
 
 ### How to resume
 
-- Sessions with Jose run **inside `ede-sid`** (host `debian-ede`); no SSH needed. Repos in `~/ede-work/repos/`; install prefix `~/ede-work/install` (everything built with `tools/build-all.sh --prefix ~/ede-work/install`). The VM has no git identity: commit with `git -c user.name="Jose Reina Leon" -c user.email=jreinaleon@gmail.com`; it does have GitHub credentials.
+- Sessions with Jose run **inside `ede-sid`** (host `debian-ede`); no SSH needed. Repos in `~/ede-work/repos/`; install prefix `~/ede-work/install` (everything built with `tools/build-all.sh --prefix ~/ede-work/install`). The VM has no git identity: commit with `git -c user.name="Jose Reina Leon" -c user.email=46574852+jreinaleon@users.noreply.github.com`; it does have GitHub credentials.
 - **Headless test**: `WLR_BACKENDS=headless WLR_RENDERER=pixman ede-compositor/build/ede-compositor --test-protocols`; `vinput` (from `tools/cloud/vinput.c`, built with `wayland-scanner` to `~/ede-work/test/vinput`; FIFO + `1280 720`) sends mouse and keyboard; `grim` takes screenshots; environment `XDG_RUNTIME_DIR=/run/user/1000` (or a private directory), `WAYLAND_DISPLAY=wayland-0`, `LD_LIBRARY_PATH` and `XDG_DATA_DIRS` with the prefix, a disposable `XDG_CONFIG_HOME`, and for the start menu `XDG_CONFIG_DIRS=<prefix>/etc/xdg` and `XDG_MENU_PREFIX=ede-`. `ctest --test-dir ede-compositor/build` runs the suite. Outputs can be unplugged with `output-remove NAME` and `output-add` through the IPC (only with `--test-protocols`).
 - **Autologin (2026-12-20)**: `ede-sid` logs `jose` in on tty1 at boot and starts `startede-compositor` from `~/ede-work-v2/install` (set with `tools/autologin.sh --prefix ~/ede-work-v2/install`; undo with `tools/autologin.sh --remove`). Logging out of EDE leaves a shell on tty1; SSH and the other consoles are not affected.
 - **Real screen**: the launch command, the ways out and the `polkitd` requirement are in the Tests section of `ede-compositor/CLAUDE.md`.

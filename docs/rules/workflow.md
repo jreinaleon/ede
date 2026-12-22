@@ -6,6 +6,6 @@
 4. A change that touches two repositories: one commit in each, noted in both `CLAUDE.md`. Changes to the edelib API or the panel SDK: tell the dependents.
 5. Tests in the VM follow `docs/03-test-order.md`, from most to least important; the cases of each component are in its `CLAUDE.md`.
 6. **All documentation lives on GitHub** (Jose's decision, 2026-12-11): general documents in `ede/docs/`, component documents in each `CLAUDE.md`. The claude.ai project only holds one document that points here, and Claude's memory only keeps pointers and working preferences.
-7. Commits are small and by topic; the body explains what was failing, why and how it was tested. Identity `Jose Reina Leon <jreinaleon@gmail.com>`, and the line `Co-Authored-By: Claude <noreply@anthropic.com>` at the end.
+7. Commits are small and by topic; the body explains what was failing, why and how it was tested. Identity `Jose Reina Leon <46574852+jreinaleon@users.noreply.github.com>`, and the line `Co-Authored-By: Claude <noreply@anthropic.com>` at the end.
 8. Jose asks to be asked pending decisions one at a time.
 9. A fix made on a maintenance branch that also affects development is applied to development too (merge forward or `git cherry-pick -x`).

@@ -22,6 +22,6 @@ while read -r sha path; do
   [ -n "$(git ls-files -s -- "$path")" ] || git update-index --add --cacheinfo "160000,$sha,$path"
 done < /tmp/gitlinks.$$
 rm -f /tmp/gitlinks.$$
-git -c user.name="Jose Reina Leon" -c user.email=jreinaleon@gmail.com commit -q -m "$2
+git -c user.name="Jose Reina Leon" -c user.email=46574852+jreinaleon@users.noreply.github.com commit -q -m "$2
 
 Co-Authored-By: Claude <noreply@anthropic.com>" && git -c push.negotiate=true push -q -u origin HEAD 2>&1 | grep -v '^remote' ; git --no-pager log --oneline -1
