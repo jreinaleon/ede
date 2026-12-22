@@ -78,7 +78,7 @@ int main() {
 	CHECK(c.parse("BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VTODO\nSUMMARY:task\nEND:VTODO\nBEGIN:VEVENT\nUID:1\n"
 	              "DTSTART:20261222T100000\nRRULE:FREQ=MONTHLY;BYDAY=2TU\nX-COLOR:red\nBEGIN:VALARM\nTRIGGER:-PT5M\n"
 	              "END:VALARM\nSUMMARY:A\\nB with a very long line that has to be folded because it is longer than seventy five "
-	              "bytes ñññññññññññññññññññññ\nEND:VEVENT\nEND:VCALENDAR\n"));
+	              "bytes \u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\u00f1\nEND:VEVENT\nEND:VCALENDAR\n"));
 	const std::string text = c.serialize();
 	for (const char *s : {"BEGIN:VTODO", "SUMMARY:task", "X-COLOR:red", "TRIGGER:-PT5M", "FREQ=MONTHLY;BYDAY=2TU"})
 		CHECK(text.find(s) != std::string::npos);

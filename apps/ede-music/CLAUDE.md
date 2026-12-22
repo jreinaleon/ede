@@ -31,7 +31,7 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 ## Tests in the VM
 
 - Headless (sway, Spanish, 2026-12-22, against a test mpd with no sound output): library, add a folder, play now, queue.
-- ⬜ On the real screen, with sound: the own server starts by itself and finds `~/Music` (or the Spanish `~/Música`), sound through PipeWire, playlists, search, settings.
+- ⬜ On the real screen, with sound: the own server starts by itself and finds `~/Music` (or the folder `XDG_MUSIC_DIR` names in Spanish), sound through PipeWire, playlists, search, settings.
 
 ## Rules
 
