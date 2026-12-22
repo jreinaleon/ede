@@ -21,7 +21,7 @@ class Handler(socketserver.StreamRequestHandler):
                 word = line[:4].upper()
                 if word == b"EHLO":
                     self.reply("250-sink")
-                    self.reply("250 AUTH PLAIN")
+                    self.reply("250 AUTH PLAIN XOAUTH2")
                 elif word == b"AUTH":
                     if len(line.split()) < 3:  # no initial response: ask for it
                         self.reply("334 ")

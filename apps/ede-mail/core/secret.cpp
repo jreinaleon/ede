@@ -40,10 +40,17 @@ bool store_password(const std::string &user, const std::string &host, const std:
 	if (error) g_error_free(error);
 	return ok;
 }
+
+void forget_password(const std::string &user, const std::string &host) {
+	GError *error = nullptr;
+	secret_password_clear_sync(schema(), nullptr, &error, "user", user.c_str(), "server", host.c_str(), nullptr);
+	if (error) g_error_free(error);
+}
 #else
 bool keyring_built_in() { return false; }
 bool load_password(const std::string &, const std::string &, std::string &) { return false; }
 bool store_password(const std::string &, const std::string &, const std::string &) { return false; }
+void forget_password(const std::string &, const std::string &) {}
 #endif
 
 }  // namespace mail

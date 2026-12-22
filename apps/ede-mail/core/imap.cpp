@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "imap.h"
+#include "oauth.h"
 
 #include <algorithm>
 #include <cerrno>
@@ -331,7 +332,11 @@ bool Imap::command(const std::vector<Part> &parts, std::vector<Response> *untagg
 			error_ = r.text.empty() ? r.status : r.text;
 			return false;
 		}
-		if (r.tag == "+") return fail("bad answer");
+		if (r.tag == "+") {
+			// XOAUTH2 explains a refusal this way and waits for an empty line
+			if (parts.empty() || parts.front().text != "AUTHENTICATE" || !write_all("\r\n")) return fail("bad answer");
+			continue;
+		}
 		if (!collect(r)) return false;
 	}
 	return false;
@@ -384,8 +389,11 @@ bool Imap::connect(const Server &server, const std::string &password) {
 		if (pos_ != buffer_.size()) return fail("bad answer");
 		if (!secure(server.host)) return false;
 	}
-	if (r.status != "PREAUTH" && !command({{"LOGIN", false}, {server.user, true}, {password, true}}))
-		return fail(error_);
+	if (r.status != "PREAUTH") {
+		const bool ok = server.bearer ? command({{"AUTHENTICATE", false}, {"XOAUTH2", false}, {xoauth2(server.user, password), false}})
+		                              : command({{"LOGIN", false}, {server.user, true}, {password, true}});
+		if (!ok) return fail(error_);
+	}
 	std::vector<Response> answers;
 	capabilities_.clear();
 	if (!command({{"CAPABILITY", false}}, &answers)) return fail(error_);

@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// ede-mail: folders, list of messages and the message; a window to write one. One account.
+// ede-mail: folders, list of messages and the message; a window to write one. Several accounts,
+// each with a password or an OAuth 2.0 sign-in.
 // Everything that uses the network runs in a second thread, so the window never stops.
 
 #include <edelib/Nls.h>
@@ -11,6 +12,7 @@
 #include "contacts.h"
 #include "imap.h"
 #include "message.h"
+#include "oauth.h"
 #include "secret.h"
 #include "smtp.h"
 
@@ -42,6 +44,7 @@
 #include <edelib/Ede.h>
 
 #include <algorithm>
+#include <atomic>
 #include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
@@ -51,6 +54,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <sstream>
@@ -58,24 +62,66 @@
 #include <thread>
 #include <vector>
 
+#include <sys/wait.h>
+#include <unistd.h>
+
 namespace {
 
 using mail::Account;
+using mail::Auth;
 using mail::Security;
 
 constexpr std::size_t kMaxAttachments = 25u * 1024 * 1024;  // of one message, a safeguard
+constexpr int kSignInSeconds = 300;
 
-Account account;
-std::string password;
+struct Slot {
+	Account account;
+	std::string secret;  // the password, or the OAuth refresh token
+	std::vector<mail::Folder> folders;
+};
+
+std::vector<Slot> slots;
+std::size_t shown_account = 0;  // the account whose folder is shown
 long fetch_count = 200, check_minutes = 5;
-bool save_sent = true;
+
+Slot &cur() {
+	if (slots.empty()) slots.emplace_back();
+	if (shown_account >= slots.size()) shown_account = 0;
+	return slots[shown_account];
+}
+
+Slot *slot_of(int id) {
+	for (Slot &s : slots)
+		if (s.account.id == id) return &s;
+	return nullptr;
+}
+
+// What the thread needs to reach an account
+struct Login {
+	Account account;
+	std::string secret;
+};
+
+Login login_of(const Slot &slot) { return {slot.account, slot.secret}; }
+
+mail::Provider provider_of(Auth auth) { return auth == Auth::Google ? mail::google_provider() : mail::microsoft_provider(); }
+
+// Where the keyring keeps the secret of an account
+std::string keyring_server(const Account &a) { return (a.auth == Auth::Password ? "" : "oauth:") + a.imap.host; }
 
 // ---- the network thread ----
 
 // A job runs in the thread and returns what has to be done in the window afterwards
 using Job = std::function<std::function<void()>()>;
 
-mail::Imap imap;  // used by the thread only
+// Used by the thread only
+std::map<int, std::unique_ptr<mail::Imap>> connections;  // by account
+struct Access {
+	std::string given;  // the refresh token it came from
+	mail::Tokens tokens;
+};
+std::map<int, Access> access_tokens;
+
 std::mutex jobs_mutex;
 std::condition_variable jobs_ready;
 std::deque<Job> jobs;
@@ -110,10 +156,46 @@ void run(Job job) {
 	jobs_ready.notify_one();
 }
 
+// In the thread: what to give the servers, the password or an access token that still works
+std::string credential(const Login &login, std::string &secret) {
+	const Account &a = login.account;
+	if (a.auth == Auth::Password) {
+		secret = login.secret;
+		return {};
+	}
+	Access &access = access_tokens[a.id];
+	if (access.given != login.secret) access = {login.secret, {{}, login.secret, 0}};
+	if (access.tokens.access.empty() || access.tokens.expires < std::time(nullptr) + 60) {
+		const std::string before = access.tokens.refresh;
+		std::string error;
+		if (!mail::refresh_tokens(provider_of(a.auth), {a.client_id, a.client_secret}, access.tokens, error)) return error;
+		// some providers give a new refresh token each time
+		if (access.tokens.refresh != before) mail::store_password(a.imap.user, keyring_server(a), access.tokens.refresh);
+	}
+	secret = access.tokens.access;
+	return {};
+}
+
+mail::Server with_auth(mail::Server server, Auth auth) {
+	server.bearer = auth != Auth::Password;
+	return server;
+}
+
 // In the thread: a usable connection. Empty string: ready.
-std::string ensure_connected(const mail::Server &server, const std::string &pass) {
-	if (imap.connected() && imap.alive()) return {};
-	return imap.connect(server, pass) ? std::string() : imap.error();
+std::string ensure_connected(const Login &login, mail::Imap *&imap) {
+	std::unique_ptr<mail::Imap> &c = connections[login.account.id];
+	if (!c) c = std::make_unique<mail::Imap>();
+	imap = c.get();
+	if (imap->connected() && imap->alive()) return {};
+	std::string secret, error = credential(login, secret);
+	if (!error.empty()) return error;
+	return imap->connect(with_auth(login.account.imap, login.account.auth), secret) ? std::string() : imap->error();
+}
+
+// In the thread, before anything uses the account again
+void drop_connection(int id) {
+	connections.erase(id);
+	access_tokens.erase(id);
 }
 
 // ---- the window ----
@@ -131,7 +213,7 @@ Fl_Text_Buffer *view_text;
 Fl_Choice *attachment_choice;
 Fl_Button *save_attachment_button, *reply_button, *reply_all_button, *forward_button, *delete_button;
 
-std::vector<mail::Folder> folders;
+std::vector<std::pair<std::size_t, int>> folder_lines;  // account, folder (-1: the account itself)
 std::vector<Item> items;  // newest first, as shown
 std::string folder = "INBOX";
 mail::Message current;
@@ -198,19 +280,31 @@ void clear_message() {
 }
 
 void show_folders() {
+	const int top = folder_list->topline();
 	folder_list->clear();
+	folder_lines.clear();
 	int chosen = 0;
-	for (std::size_t i = 0; i < folders.size(); i++) {
-		const bool inbox = folders[i].name == "INBOX";
-		// the usual folders by their names in the user's language
-		std::string name = folders[i].display;
-		if (inbox) name = _("Inbox");
-		else if (folders[i].sent && name == "Sent") name = _("Sent");
-		else if (folders[i].trash && name == "Trash") name = _("Trash");
-		folder_list->add(clean(name).c_str());
-		if (folders[i].name == folder) chosen = int(i) + 1;
+	const bool many = slots.size() > 1;
+	for (std::size_t a = 0; a < slots.size(); a++) {
+		if (many) {
+			folder_list->add(("@b@." + clean(slots[a].account.address)).c_str());
+			folder_lines.emplace_back(a, -1);
+		}
+		const std::vector<mail::Folder> &folders = slots[a].folders;
+		for (std::size_t i = 0; i < folders.size(); i++) {
+			const bool inbox = folders[i].name == "INBOX";
+			// the usual folders by their names in the user's language
+			std::string name = folders[i].display;
+			if (inbox) name = _("Inbox");
+			else if (folders[i].sent && name == "Sent") name = _("Sent");
+			else if (folders[i].trash && name == "Trash") name = _("Trash");
+			folder_list->add(((many ? "@.   " : "@.") + clean(name)).c_str());
+			folder_lines.emplace_back(a, int(i));
+			if (a == shown_account && folders[i].name == folder) chosen = int(folder_lines.size());
+		}
 	}
 	folder_list->value(chosen);
+	folder_list->topline(top);
 }
 
 std::string item_line(const Item &item) {
@@ -237,22 +331,24 @@ std::string count_text(std::size_t n) {
 	return buf;
 }
 
-// Folders and the list of the chosen one
+// Folders and the list of the chosen one, of the active account
 void refresh() {
-	if (!account.complete()) return;
+	const Slot &slot = cur();
+	if (!slot.account.complete() || slot.secret.empty()) return;
 	say(_("Looking for mail..."));
-	const mail::Server server = account.imap;
-	const std::string pass = password, name = folder;
+	const Login login = login_of(slot);
+	const std::string name = folder;
 	const long count = fetch_count;
-	run([server, pass, name, count]() -> std::function<void()> {
-		std::string error = ensure_connected(server, pass);
+	run([login, name, count]() -> std::function<void()> {
+		mail::Imap *imap = nullptr;
+		std::string error = ensure_connected(login, imap);
 		std::vector<mail::Folder> found;
 		std::vector<Item> list;
 		unsigned long exists = 0;
 		std::vector<mail::Header> headers;
-		if (error.empty() && !(imap.list(found) && imap.select(name, exists) &&
-		                       imap.headers(exists, static_cast<unsigned long>(count), headers)))
-			error = imap.error();
+		if (error.empty() && !(imap->list(found) && imap->select(name, exists) &&
+		                       imap->headers(exists, static_cast<unsigned long>(count), headers)))
+			error = imap->error();
 		for (auto it = headers.rbegin(); it != headers.rend(); ++it) {
 			const mail::Message m = mail::parse_message(it->fields);
 			Item item;
@@ -262,17 +358,43 @@ void refresh() {
 			item.header = std::move(*it);
 			list.push_back(std::move(item));
 		}
-		return [error, found = std::move(found), list = std::move(list), name]() mutable {
+		const int id = login.account.id;
+		return [error, found = std::move(found), list = std::move(list), name, id]() mutable {
 			if (!error.empty()) {
 				problem(_("Can't get the mail"), error);
 				return;
 			}
-			folders = std::move(found);
+			Slot *slot = slot_of(id);
+			if (!slot) return;  // removed meanwhile
+			slot->folders = std::move(found);
 			show_folders();
-			if (name != folder) return;  // another one was chosen meanwhile
+			if (slot != &cur() || name != folder) return;  // another one was chosen meanwhile
 			items = std::move(list);
 			show_list();
 			say(count_text(items.size()));
+		};
+	});
+}
+
+// Only the folders, for the accounts that are not shown
+void get_folders(const Slot &slot) {
+	if (!slot.account.complete() || slot.secret.empty()) return;
+	const Login login = login_of(slot);
+	run([login]() -> std::function<void()> {
+		mail::Imap *imap = nullptr;
+		std::string error = ensure_connected(login, imap);
+		std::vector<mail::Folder> found;
+		if (error.empty() && !imap->list(found)) error = imap->error();
+		const int id = login.account.id;
+		return [error, found = std::move(found), id]() mutable {
+			Slot *slot = slot_of(id);
+			if (!slot) return;
+			if (!error.empty()) {
+				problem(slot->account.address, error);
+				return;
+			}
+			slot->folders = std::move(found);
+			show_folders();
 		};
 	});
 }
@@ -295,7 +417,7 @@ void show_message() {
 	for (const mail::Attachment &a : current.attachments) {
 		std::string label = mail::safe_file_name(a.name) + "  (" + std::to_string((a.data.size() + 1023) / 1024) + " KB)";
 		attachment_choice->add("x");
-		attachment_choice->replace(attachment_choice->size() - 2, label.c_str());
+		attachment_choice->replace(attachment_choice->size() - 2, literal(label).c_str());
 	}
 	if (current.attachments.empty()) {
 		attachment_choice->hide();
@@ -315,16 +437,18 @@ void open_message(std::size_t index) {
 	clear_message();
 	current_uid = uid;
 	say(_("Getting the message..."));
-	const mail::Server server = account.imap;
-	const std::string pass = password, name = folder;
-	run([server, pass, name, uid]() -> std::function<void()> {
-		std::string error = ensure_connected(server, pass), raw;
+	const Login login = login_of(cur());
+	const std::string name = folder;
+	run([login, name, uid]() -> std::function<void()> {
+		mail::Imap *imap = nullptr;
+		std::string error = ensure_connected(login, imap), raw;
 		unsigned long exists = 0;
-		if (error.empty() && !(imap.select(name, exists) && imap.message(uid, raw))) error = imap.error();
-		if (error.empty()) imap.mark_seen(uid);
+		if (error.empty() && !(imap->select(name, exists) && imap->message(uid, raw))) error = imap->error();
+		if (error.empty()) imap->mark_seen(uid);
 		mail::Message m = mail::parse_message(raw);
-		return [error, m = std::move(m), uid, name]() mutable {
-			if (uid != current_uid || name != folder) return;
+		const int id = login.account.id;
+		return [error, m = std::move(m), uid, name, id]() mutable {
+			if (id != cur().account.id || uid != current_uid || name != folder) return;
 			if (!error.empty()) {
 				current_uid = 0;
 				problem(_("Can't get the message"), error);
@@ -340,47 +464,149 @@ void open_message(std::size_t index) {
 	});
 }
 
-// ---- the password ----
+// ---- signing in ----
 
-std::string keyring_user() { return account.imap.user; }
+void open_browser(const std::string &url) {
+	const pid_t first = fork();
+	if (first == 0) {
+		if (fork() == 0) {
+			// ede-launch knows the preferred browser; outside EDE, xdg-open
+			execlp("ede-launch", "ede-launch", "--launch", "browser", url.c_str(), static_cast<char *>(nullptr));
+			execlp("xdg-open", "xdg-open", url.c_str(), static_cast<char *>(nullptr));
+			_exit(127);
+		}
+		_exit(0);
+	}
+	if (first > 0) waitpid(first, nullptr, 0);
+}
 
-bool ask_password(bool try_keyring) {
-	if (!account.complete()) return false;
-	if (try_keyring && mail::load_password(keyring_user(), account.imap.host, password)) return true;
-	const std::string prompt = std::string(_("Password of")) + " " + account.address + ":";
+// OAuth: a window that waits while the user signs in with the browser
+bool sign_in(Slot &slot) {
+	const Account &a = slot.account;
+	mail::SignIn attempt;
+	const std::string url = attempt.start(provider_of(a.auth), {a.client_id, a.client_secret}, a.address);
+	if (url.empty()) {
+		fl_alert("%s", _("Can't start the sign-in: write the client ID in the account settings."));
+		return false;
+	}
+	Fl_Double_Window dialog(520, 150, _("Sign in"));
+	Fl_Box text(10, 8, 500, 46);
+	const std::string explain = std::string(_("Sign in to this account in the web browser:")) + "\n" + a.address;
+	text.copy_label(literal(explain).c_str());
+	text.align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP);
+	Fl_Input address(10, 72, 500, 25, _("If it did not open, copy this address:"));
+	address.align(FL_ALIGN_TOP_LEFT);
+	address.readonly(1);
+	address.value(url.c_str());
+	Fl_Button cancel_button(410, 112, 100, 26, fl_cancel);
+	cancel_button.callback([](Fl_Widget *w, void *) { w->window()->hide(); });
+	dialog.end();
+	dialog.set_modal();
+	dialog.show();
+
+	std::atomic<bool> cancel{false}, done{false};
+	mail::Tokens tokens;
+	std::string error;
+	bool ok = false;
+	std::thread waiter([&] {
+		ok = attempt.finish(tokens, cancel, kSignInSeconds, error);
+		done = true;
+		Fl::awake();
+	});
+	open_browser(url);
+	while (!done && dialog.shown()) Fl::wait(0.2);
+	const bool cancelled = !done;
+	cancel = true;
+	waiter.join();
+	dialog.hide();
+	if (cancelled) return false;
+	if (ok && tokens.refresh.empty()) {
+		ok = false;
+		error = _("the provider sent no lasting token");
+	}
+	if (!ok) {
+		fl_alert(_("Can't sign in:\n%s"), error.c_str());
+		return false;
+	}
+	slot.secret = tokens.refresh;
+	mail::store_password(a.imap.user, keyring_server(a), slot.secret);
+	return true;
+}
+
+// The secret of an account: from the keyring, else asked (a password) or a sign-in (OAuth)
+bool get_secret(Slot &slot, bool try_keyring) {
+	const Account &a = slot.account;
+	if (!a.complete()) return false;
+	if (try_keyring && mail::load_password(a.imap.user, keyring_server(a), slot.secret)) return true;
+	if (a.auth != Auth::Password) return sign_in(slot);
+	const std::string prompt = std::string(_("Password of")) + " " + a.address + ":";
 	const char *p = fl_password("%s", "", literal(prompt).c_str());
 	if (!p) return false;
-	password = p;
-	mail::store_password(keyring_user(), account.imap.host, password);
+	slot.secret = p;
+	mail::store_password(a.imap.user, keyring_server(a), slot.secret);
 	return true;
 }
 
 // ---- settings ----
 
 const char *const kSecurity[] = {"tls", "starttls", "none"};
+const char *const kAuth[] = {"password", "google", "microsoft"};
 
 Security security_of(const std::string &s) {
 	return s == "starttls" ? Security::StartTls : s == "none" ? Security::None : Security::Tls;
 }
 
+// Account 0 is the only one there was before there could be several: its keys have no number
+std::string key_prefix(int id) { return id == 0 ? "mail." : "mail.account." + std::to_string(id) + "."; }
+
 void load_settings() {
 	edelib::Db db;
 	if (!db.open_default()) return;
-	account.name = db.get("mail.name", "");
-	account.address = db.get("mail.address", "");
-	auto server = [&db](mail::Server &s, const std::string &key, int port) {
-		s.host = db.get(key + ".host", "");
-		s.user = db.get(key + ".user", "");
-		if (s.user.empty()) s.user = account.address;
-		s.security = security_of(db.get(key + ".security", ""));
-		const long p = db.get_long(key + ".port", port);
-		s.port = p > 0 && p < 65536 ? int(p) : port;
-	};
-	server(account.imap, "mail.imap", 993);
-	server(account.smtp, "mail.smtp", 465);
+	std::vector<int> ids;
+	std::istringstream list(db.get("mail.accounts", db.get("mail.address", "").empty() ? "" : "0"));
+	std::string word;
+	while (std::getline(list, word, ','))
+		if (!word.empty() && word.size() < 6 && word.find_first_not_of("0123456789") == std::string::npos)
+			ids.push_back(std::stoi(word));
+	std::vector<Slot> loaded;
+	for (int id : ids) {
+		const std::string prefix = key_prefix(id);
+		auto get = [&](const char *key, const std::string &fallback) { return db.get(prefix + key, fallback); };
+		Slot slot;
+		Account &a = slot.account;
+		a.id = id;
+		a.name = get("name", "");
+		a.address = get("address", "");
+		const std::string auth = get("auth", "password");
+		a.auth = auth == "google" ? Auth::Google : auth == "microsoft" ? Auth::Microsoft : Auth::Password;
+		a.client_id = get("client_id", "");
+		a.client_secret = get("client_secret", "");
+		a.save_sent = get("save_sent", "1") != "0";
+		auto server = [&](mail::Server &s, const std::string &key, int port) {
+			s.host = db.get(prefix + key + ".host", "");
+			s.user = db.get(prefix + key + ".user", "");
+			if (s.user.empty()) s.user = a.address;
+			s.security = security_of(db.get(prefix + key + ".security", ""));
+			const long p = db.get_long(prefix + key + ".port", port);
+			s.port = p > 0 && p < 65536 ? int(p) : port;
+		};
+		server(a.imap, "imap", 993);
+		server(a.smtp, "smtp", 465);
+		if (const Slot *old = slot_of(id)) {
+			slot.secret = old->secret;
+			slot.folders = old->folders;
+		}
+		loaded.push_back(std::move(slot));
+	}
+	slots = std::move(loaded);
 	fetch_count = std::clamp(db.get_long("mail.fetch_count", 200), 10L, 5000L);
 	check_minutes = std::clamp(db.get_long("mail.check_minutes", 5), 0L, 1440L);
-	save_sent = db.get("mail.save_sent", "1") != "0";
+}
+
+std::string account_list(const std::vector<Slot> &of) {
+	std::string out;
+	for (const Slot &s : of) out += (out.empty() ? "" : ",") + std::to_string(s.account.id);
+	return out;
 }
 
 struct ServerFields {
@@ -391,14 +617,17 @@ struct ServerFields {
 
 class SettingsDialog : public Fl_Double_Window {
 public:
-	Fl_Input *name, *address;
+	Fl_Input *name, *address, *client_id, *client_secret;
+	Fl_Choice *auth;
 	ServerFields in, out;
 	Fl_Secret_Input *pass;
 	Fl_Int_Input *count, *minutes;
 	Fl_Check_Button *keep_sent;
+	const int id;
 	bool accepted = false;
 
-	SettingsDialog() : Fl_Double_Window(500, 520, _("Account settings")) {
+	explicit SettingsDialog(const Slot &slot) : Fl_Double_Window(500, 610, _("Account settings")), id(slot.account.id) {
+		const Account &account = slot.account;
 		int y = 10;
 		auto input = [&y](const char *label) {
 			auto *i = new Fl_Input(170, y, 320, 25, label);
@@ -413,8 +642,15 @@ public:
 		};
 		name = input(_("Your name:"));
 		address = input(_("Mail address:"));
+		auth = new Fl_Choice(170, y, 320, 25, _("Sign in with:"));
+		auth->add(_("Password"));
+		auth->add("Google (OAuth)");
+		auth->add("Microsoft (OAuth)");
+		y += 30;
 		pass = new Fl_Secret_Input(170, y, 320, 25, _("Password:"));
 		y += 30;
+		client_id = input(_("OAuth client ID:"));
+		client_secret = input(_("OAuth client secret:"));
 		auto server = [&](ServerFields &f, const char *text) {
 			title(text);
 			f.host = input(_("Server:"));
@@ -428,20 +664,24 @@ public:
 		};
 		server(in, _("Incoming mail (IMAP)"));
 		server(out, _("Outgoing mail (SMTP)"));
+		keep_sent = new Fl_Check_Button(170, y, 320, 25, _("Keep a copy of what is sent"));
+		y += 30;
+		title(_("All accounts"));
 		count = new Fl_Int_Input(250, y, 70, 25, _("Messages shown per folder:"));
 		y += 30;
 		minutes = new Fl_Int_Input(250, y, 70, 25, _("Look for mail every (minutes):"));
-		y += 30;
-		keep_sent = new Fl_Check_Button(170, y, 320, 25, _("Keep a copy of what is sent"));
-		auto *ok = new Fl_Return_Button(280, 485, 100, 26, fl_ok);
-		auto *cancel = new Fl_Button(390, 485, 100, 26, fl_cancel);
+		auto *ok = new Fl_Return_Button(280, 575, 100, 26, fl_ok);
+		auto *cancel = new Fl_Button(390, 575, 100, 26, fl_cancel);
 		end();
 		ok->callback([](Fl_Widget *, void *p) { static_cast<SettingsDialog *>(p)->accept(); }, this);
 		cancel->callback([](Fl_Widget *, void *p) { static_cast<SettingsDialog *>(p)->hide(); }, this);
 
 		this->name->value(account.name.c_str());
 		address->value(account.address.c_str());
-		pass->value(password.c_str());
+		auth->value(int(account.auth));
+		client_id->value(account.client_id.c_str());
+		client_secret->value(account.client_secret.c_str());
+		if (account.auth == Auth::Password) pass->value(slot.secret.c_str());
 		pass->tooltip(mail::keyring_built_in() ? _("Kept in the keyring of your session, if there is one")
 		                                       : _("Kept only while the program runs"));
 		auto fill = [](ServerFields &f, const mail::Server &s) {
@@ -454,7 +694,8 @@ public:
 		fill(out, account.smtp);
 		count->value(std::to_string(fetch_count).c_str());
 		minutes->value(std::to_string(check_minutes).c_str());
-		keep_sent->value(save_sent);
+		keep_sent->value(account.save_sent);
+		auth_changed(false);
 
 		// the usual port of the chosen security
 		in.security->callback([](Fl_Widget *w, void *p) {
@@ -464,6 +705,7 @@ public:
 			const int v = static_cast<Fl_Choice *>(w)->value();
 			static_cast<Fl_Int_Input *>(p)->value(v == 0 ? "465" : v == 1 ? "587" : "25");
 		}, out.port);
+		auth->callback([](Fl_Widget *, void *p) { static_cast<SettingsDialog *>(p)->auth_changed(true); }, this);
 		// a first guess of the servers from the address
 		address->when(FL_WHEN_RELEASE);
 		address->callback([](Fl_Widget *, void *p) {
@@ -480,18 +722,60 @@ public:
 		set_modal();
 	}
 
+	// The fields that make sense, and with OAuth the servers of the provider
+	void auth_changed(bool by_user) {
+		const Auth a = static_cast<Auth>(auth->value());
+		auto enable = [](Fl_Widget *w, bool on) {
+			if (on) w->activate();
+			else w->deactivate();
+		};
+		enable(pass, a == Auth::Password);
+		enable(client_id, a != Auth::Password);
+		enable(client_secret, a != Auth::Password);
+		if (!by_user || a == Auth::Password) return;
+		auto fill = [](ServerFields &f, const char *host, int security, const char *port) {
+			f.host->value(host);
+			f.security->value(security);
+			f.port->value(port);
+		};
+		if (a == Auth::Google) {
+			fill(in, "imap.gmail.com", 0, "993");
+			fill(out, "smtp.gmail.com", 0, "465");
+			keep_sent->value(0);  // Gmail keeps its own copy
+		} else {
+			fill(in, "outlook.office365.com", 0, "993");
+			fill(out, "smtp.office365.com", 1, "587");
+		}
+	}
+
 	void accept() {
+		if (auth->value() != int(Auth::Password) && !*client_id->value()) {
+			fl_alert("%s", _("Signing in with OAuth needs a client ID."));
+			return;
+		}
 		edelib::Db db;
-		bool ok = db.open_default(true) && db.set("mail.name", name->value()) && db.set("mail.address", address->value());
+		const std::string prefix = key_prefix(id);
+		bool ok = db.open_default(true);
+		auto set = [&](const std::string &key, const std::string &value) { ok = ok && db.set(prefix + key, value); };
+		set("name", name->value());
+		set("address", address->value());
+		set("auth", kAuth[std::clamp(auth->value(), 0, 2)]);
+		set("client_id", client_id->value());
+		set("client_secret", client_secret->value());
+		set("save_sent", keep_sent->value() ? "1" : "0");
 		auto store = [&](const ServerFields &f, const std::string &key) {
 			const int s = std::clamp(f.security->value(), 0, 2);
-			ok = ok && db.set(key + ".host", f.host->value()) && db.set(key + ".user", f.user->value()) &&
-			     db.set(key + ".port", f.port->value()) && db.set(key + ".security", kSecurity[s]);
+			set(key + ".host", f.host->value());
+			set(key + ".user", f.user->value());
+			set(key + ".port", f.port->value());
+			set(key + ".security", kSecurity[s]);
 		};
-		store(in, "mail.imap");
-		store(out, "mail.smtp");
-		ok = ok && db.set("mail.fetch_count", count->value()) && db.set("mail.check_minutes", minutes->value()) &&
-		     db.set("mail.save_sent", keep_sent->value() ? "1" : "0");
+		store(in, "imap");
+		store(out, "smtp");
+		std::string ids = account_list(slots);
+		if (!slot_of(id)) ids += (ids.empty() ? "" : ",") + std::to_string(id);
+		ok = ok && db.set("mail.accounts", ids) && db.set("mail.fetch_count", count->value()) &&
+		     db.set("mail.check_minutes", minutes->value());
 		if (!ok) {
 			fl_alert(_("Can't save the setting:\n%s"), db.error().c_str());
 			return;
@@ -501,27 +785,82 @@ public:
 	}
 };
 
-void settings_cb(Fl_Widget *, void *) {
-	SettingsDialog d;
+void forget_shown() {
+	folder = "INBOX";
+	items.clear();
+	message_list->clear();
+	clear_message();
+}
+
+// The settings of the account with this number, new or not
+void edit_account(int id) {
+	Slot fresh;
+	fresh.account.id = id;
+	const Slot *old = slot_of(id);
+	SettingsDialog d(old ? *old : fresh);
 	d.show();
 	while (d.shown()) Fl::wait();
 	if (!d.accepted) return;
-	password = d.pass->value();
+	const std::string typed = d.pass->value();
 	load_settings();
+	Slot *slot = slot_of(id);
+	if (!slot) return;
+	shown_account = static_cast<std::size_t>(slot - slots.data());
+	slot->folders.clear();
 	// the old connection is closed by the thread before anything else uses it
-	run([]() -> std::function<void()> {
-		imap.close();
+	run([id]() -> std::function<void()> {
+		drop_connection(id);
 		return [] {};
 	});
-	folder = "INBOX";
-	folders.clear();
-	items.clear();
-	folder_list->clear();
-	message_list->clear();
-	clear_message();
-	if (!password.empty()) mail::store_password(keyring_user(), account.imap.host, password);
-	else if (!ask_password(true)) return;
+	forget_shown();
+	show_folders();
+	if (slot->account.auth == Auth::Password && !typed.empty()) {
+		slot->secret = typed;
+		mail::store_password(slot->account.imap.user, keyring_server(slot->account), typed);
+	} else {
+		slot->secret.clear();
+		if (!get_secret(*slot, true)) return;
+	}
 	refresh();
+}
+
+int new_account_id() {
+	int id = 1;
+	for (const Slot &s : slots) id = std::max(id, s.account.id + 1);
+	return id;
+}
+
+void settings_cb(Fl_Widget *, void *) { edit_account(slots.empty() ? new_account_id() : cur().account.id); }
+
+void add_account_cb(Fl_Widget *, void *) { edit_account(new_account_id()); }
+
+void remove_account_cb(Fl_Widget *, void *) {
+	if (slots.empty()) return;
+	const Account a = cur().account;
+	const std::string question = std::string(_("Remove this account from the program?")) + "\n" + a.address;
+	if (fl_choice("%s", fl_cancel, _("Remove"), nullptr, literal(question).c_str()) != 1) return;
+	std::vector<Slot> left = slots;
+	left.erase(left.begin() + static_cast<std::ptrdiff_t>(shown_account));
+	edelib::Db db;
+	bool ok = db.open_default(true) && db.set("mail.accounts", account_list(left));
+	for (const char *key : {"name", "address", "auth", "client_id", "client_secret", "save_sent", "imap.host", "imap.user",
+	                        "imap.port", "imap.security", "smtp.host", "smtp.user", "smtp.port", "smtp.security"})
+		if (ok) db.unset(key_prefix(a.id) + key);
+	if (!ok) {
+		fl_alert(_("Can't save the setting:\n%s"), db.error().c_str());
+		return;
+	}
+	mail::forget_password(a.imap.user, keyring_server(a));
+	run([id = a.id]() -> std::function<void()> {
+		drop_connection(id);
+		return [] {};
+	});
+	slots = std::move(left);
+	shown_account = 0;
+	forget_shown();
+	show_folders();
+	if (slots.empty()) say(_("No account yet: see Mail, Account settings."));
+	else if (!cur().secret.empty() || get_secret(cur(), true)) refresh();
 }
 
 // ---- writing a message ----
@@ -542,6 +881,9 @@ public:
 	std::unique_ptr<glimmer::Document> document = std::make_unique<glimmer::Document>();
 	glimmer::EditorWidget *editor;
 	mail::Draft draft;
+	Fl_Choice *sender = nullptr;  // only with several accounts
+	std::vector<int> senders;     // their numbers, as listed
+	int account_id = 0;
 	std::vector<mail::Contact> book;
 	bool sending = false, dirty_attachments = false;
 
@@ -555,6 +897,17 @@ public:
 			y += 29;
 			return i;
 		};
+		account_id = cur().account.id;
+		if (slots.size() > 1) {
+			sender = new Fl_Choice(kX, y, kW - kX - 8, 25, _("From:"));
+			for (const Slot &s : slots) {
+				sender->add("x");
+				sender->replace(int(senders.size()), literal(clean(s.account.address)).c_str());
+				senders.push_back(s.account.id);
+			}
+			sender->value(int(shown_account));
+			y += 29;
+		}
 		to = input(_("To:"), kW - kX - 110);
 		contacts = new Fl_Menu_Button(kW - 104, to->y(), 96, 25, _("Contacts"));
 		cc = input(_("Cc:"), kW - kX - 8);
@@ -594,7 +947,7 @@ public:
 		for (std::size_t i = 0; i < book.size(); i++) {
 			contacts->add("x");
 			std::string label = book[i].name.empty() ? book[i].address : book[i].name + "  " + book[i].address;
-			contacts->replace(int(i), clean(label).c_str());
+			contacts->replace(int(i), literal(clean(label)).c_str());
 		}
 		if (book.empty()) contacts->deactivate();
 		contacts->callback([](Fl_Widget *, void *p) {
@@ -671,6 +1024,10 @@ public:
 	}
 
 	void send() {
+		if (sender && sender->value() >= 0 && sender->value() < int(senders.size())) account_id = senders[sender->value()];
+		Slot *slot = slot_of(account_id);
+		if (!slot) slot = &cur();
+		const Account &account = slot->account;
 		draft.from_name = account.name;
 		draft.from_address = account.address;
 		draft.to = to->value();
@@ -687,24 +1044,26 @@ public:
 			say_status(_("Write at least one address."));
 			return;
 		}
-		if (password.empty() && !ask_password(true)) return;
+		if (slot->secret.empty() && !get_secret(*slot, true)) return;
 		sending = true;
 		send_button->deactivate();
 		say_status(_("Sending..."));
-		const std::string raw = mail::compose_message(draft), from = account.address, pass = password;
-		const mail::Server smtp = account.smtp, imap_server = account.imap;
-		std::string sent;
-		if (save_sent)
-			for (const mail::Folder &f : folders)
-				if (f.sent) sent = f.name;
+		const std::string raw = mail::compose_message(draft);
+		const Login login = login_of(*slot);
 		std::vector<mail::Contact> known;
 		for (const std::string &a : recipients) known.push_back({"", a});
 		Compose *self = this;  // stays until the answer: close() waits while sending
-		run([smtp, imap_server, pass, from, recipients, raw, sent, self, known]() -> std::function<void()> {
-			std::string error, warning;
-			if (mail::send_message(smtp, pass, from, recipients, raw, error) && !sent.empty()) {
-				warning = ensure_connected(imap_server, pass);
-				if (warning.empty() && !imap.append(sent, raw)) warning = imap.error();
+		run([login, recipients, raw, self, known]() -> std::function<void()> {
+			const Account &a = login.account;
+			std::string secret, warning, error = credential(login, secret);
+			if (error.empty() && mail::send_message(with_auth(a.smtp, a.auth), secret, a.address, recipients, raw, error) &&
+			    a.save_sent) {
+				mail::Imap *imap = nullptr;
+				warning = ensure_connected(login, imap);
+				std::vector<mail::Folder> found;
+				if (warning.empty() && !imap->list(found)) warning = imap->error();
+				for (const mail::Folder &f : found)
+					if (f.sent && !imap->append(f.name, raw)) warning = imap->error();
 			}
 			return [error, warning, self, known]() {
 				self->sending = false;
@@ -724,9 +1083,9 @@ public:
 };
 
 Compose *compose(const mail::Draft &d) {
-	if (!account.complete()) {
+	if (!cur().account.complete()) {
 		settings_cb(nullptr, nullptr);
-		if (!account.complete()) return nullptr;
+		if (!cur().account.complete()) return nullptr;
 	}
 	auto *c = new Compose(d);
 	c->show();
@@ -749,7 +1108,7 @@ void reply(bool all) {
 		std::string others = current.to;
 		if (!current.cc.empty()) others += (others.empty() ? "" : ", ") + current.cc;
 		for (const std::string &a : mail::addresses(others))
-			if (strcasecmp(a.c_str(), account.address.c_str()) != 0) d.cc += (d.cc.empty() ? "" : ", ") + a;
+			if (strcasecmp(a.c_str(), cur().account.address.c_str()) != 0) d.cc += (d.cc.empty() ? "" : ", ") + a;
 	}
 	d.subject = prefixed("Re:", current.subject);
 	d.in_reply_to = current.message_id;
@@ -774,19 +1133,20 @@ void forward_cb(Fl_Widget *, void *) {
 void delete_cb(Fl_Widget *, void *) {
 	if (!current_uid) return;
 	std::string trash;
-	for (const mail::Folder &f : folders)
+	for (const mail::Folder &f : cur().folders)
 		if (f.trash && f.name != folder) trash = f.name;
 	if (trash.empty() && fl_choice("%s", fl_cancel, _("Delete"), nullptr, _("Delete this message for good?")) != 1) return;
 	const unsigned long uid = current_uid;
-	const mail::Server server = account.imap;
-	const std::string pass = password, name = folder;
+	const Login login = login_of(cur());
+	const std::string name = folder;
 	std::erase_if(items, [uid](const Item &i) { return i.header.uid == uid; });
 	clear_message();
 	show_list();
-	run([server, pass, name, uid, trash]() -> std::function<void()> {
-		std::string error = ensure_connected(server, pass);
+	run([login, name, uid, trash]() -> std::function<void()> {
+		mail::Imap *imap = nullptr;
+		std::string error = ensure_connected(login, imap);
 		unsigned long exists = 0;
-		if (error.empty() && !(imap.select(name, exists) && imap.remove(uid, trash))) error = imap.error();
+		if (error.empty() && !(imap->select(name, exists) && imap->remove(uid, trash))) error = imap->error();
 		return [error] {
 			if (!error.empty()) {
 				problem(_("Can't delete the message"), error);
@@ -815,18 +1175,19 @@ void save_attachment_cb(Fl_Widget *, void *) {
 }
 
 void refresh_cb(Fl_Widget *, void *) {
-	if (!account.complete()) {
+	if (!cur().account.complete()) {
 		settings_cb(nullptr, nullptr);
 		return;
 	}
-	if (password.empty() && !ask_password(true)) return;
+	if (cur().secret.empty() && !get_secret(cur(), true)) return;
 	refresh();
 }
 
+// Asks for the password again, or signs in again with the browser
 void password_cb(Fl_Widget *, void *) {
-	if (!ask_password(false)) return;
-	run([]() -> std::function<void()> {
-		imap.close();
+	if (slots.empty() || !get_secret(cur(), false)) return;
+	run([id = cur().account.id]() -> std::function<void()> {
+		drop_connection(id);
 		return [] {};
 	});
 	refresh();
@@ -836,11 +1197,19 @@ void quit_cb(Fl_Widget *, void *) { win->do_callback(); }
 
 void folder_cb(Fl_Widget *, void *) {
 	const int line = folder_list->value();
-	if (line < 1 || line > int(folders.size()) || !folders[line - 1].selectable || folders[line - 1].name == folder) return;
-	folder = folders[line - 1].name;
-	items.clear();
-	message_list->clear();
-	clear_message();
+	if (line < 1 || line > int(folder_lines.size())) return;
+	const auto [a, i] = folder_lines[static_cast<std::size_t>(line - 1)];
+	std::string name = "INBOX";
+	if (i >= 0) {
+		const mail::Folder &f = slots[a].folders[static_cast<std::size_t>(i)];
+		if (!f.selectable) return;
+		name = f.name;
+	}
+	if (a == shown_account && name == folder && !slots[a].folders.empty()) return;
+	shown_account = a;
+	forget_shown();
+	folder = name;
+	if (cur().secret.empty() && !get_secret(cur(), true)) return;
 	refresh();
 }
 
@@ -851,7 +1220,7 @@ void message_cb(Fl_Widget *, void *) {
 
 void timer(void *) {
 	// quietly, and never while the program is busy or asking something
-	if (pending_jobs == 0 && !Fl::modal() && !password.empty()) refresh();
+	if (pending_jobs == 0 && !Fl::modal() && !cur().secret.empty()) refresh();
 	Fl::repeat_timeout(double(check_minutes) * 60, timer);
 }
 
@@ -860,7 +1229,9 @@ Fl_Menu_Item menu[] = {
     {N_("&Look for mail"), FL_F + 5, refresh_cb},
     {N_("&Write..."), FL_CTRL + 'n', write_cb, nullptr, FL_MENU_DIVIDER},
     {N_("&Account settings..."), 0, settings_cb},
-    {N_("&Password..."), 0, password_cb, nullptr, FL_MENU_DIVIDER},
+    {N_("A&dd account..."), 0, add_account_cb},
+    {N_("Re&move account..."), 0, remove_account_cb},
+    {N_("Sign &in again..."), 0, password_cb, nullptr, FL_MENU_DIVIDER},
     {N_("&Quit"), FL_CTRL + 'q', quit_cb},
     {nullptr},
     {N_("M&essage"), 0, nullptr, nullptr, FL_SUBMENU},
@@ -949,7 +1320,6 @@ int main(int argc, char **argv) {
 	const int Y = MB + TB, CH = H - Y - SB;
 	auto *tile = new Fl_Tile(0, Y, W, CH);
 	folder_list = new Fl_Hold_Browser(0, Y, FW, CH);
-	folder_list->format_char(0);
 	folder_list->callback(folder_cb);
 	auto *right = new Fl_Tile(FW, Y, W - FW, CH);
 	static int widths[] = {150, 380, 0};
@@ -1000,15 +1370,22 @@ int main(int argc, char **argv) {
 
 	if (first < argc) {
 		const std::string a = argv[first];
-		if (account.complete()) {
+		if (cur().account.complete()) {
 			mail::Draft d;
 			if (strncasecmp(a.c_str(), "mailto:", 7) == 0) d = from_mailto(a);
 			else d.to = a;
 			compose(d);
 		}
 	}
-	if (!account.complete()) say(_("No account yet: see Mail, Account settings."));
-	else if (ask_password(true)) refresh();
+	show_folders();
+	if (!cur().account.complete()) say(_("No account yet: see Mail, Account settings."));
+	else if (get_secret(cur(), true)) refresh();
+	// the folders of the other accounts, if the keyring knows them: nothing is asked for
+	for (std::size_t a = 0; a < slots.size(); a++) {
+		Slot &slot = slots[a];
+		if (a != shown_account && mail::load_password(slot.account.imap.user, keyring_server(slot.account), slot.secret))
+			get_folders(slot);
+	}
 	if (check_minutes > 0) Fl::add_timeout(double(check_minutes) * 60, timer);
 	const int rc = Fl::run();
 

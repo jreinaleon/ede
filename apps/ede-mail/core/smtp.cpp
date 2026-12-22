@@ -52,7 +52,11 @@ bool send_message(const Server &server, const std::string &password, const std::
 	if (server.security == Security::StartTls) curl_easy_setopt(curl, CURLOPT_USE_SSL, long(CURLUSESSL_ALL));
 	if (!server.user.empty()) {
 		curl_easy_setopt(curl, CURLOPT_USERNAME, server.user.c_str());
-		curl_easy_setopt(curl, CURLOPT_PASSWORD, password.c_str());
+		if (server.bearer) {
+			curl_easy_setopt(curl, CURLOPT_XOAUTH2_BEARER, password.c_str());
+			curl_easy_setopt(curl, CURLOPT_LOGIN_OPTIONS, "AUTH=XOAUTH2");
+		} else
+			curl_easy_setopt(curl, CURLOPT_PASSWORD, password.c_str());
 	}
 	curl_easy_setopt(curl, CURLOPT_MAIL_FROM, sender.c_str());
 	curl_easy_setopt(curl, CURLOPT_MAIL_RCPT, to);

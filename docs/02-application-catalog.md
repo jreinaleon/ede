@@ -94,7 +94,7 @@ EDE's complete history before git is in **`github.com/edeproject/svn`** ("Copy o
 
 Browser, office (LibreOffice), image editing (GIMP/Krita), messaging and similar. EDE integrates them as preferred applications with correct menu entries.
 
-**Mail (2026-12-22):** Jose asked for an own program, `ede-mail` (one IMAP and SMTP account, plain text). Thunderbird, Evolution or Claws Mail can still be chosen as preferred mail reader.
+**Mail (2026-12-22):** Jose asked for an own program, `ede-mail` (IMAP and SMTP accounts, password or OAuth, plain text). Thunderbird, Evolution or Claws Mail can still be chosen as preferred mail reader.
 
 **Browser (decision of 2026-12-09):**
 - Default web browser: **Firefox ESR** (in Debian the executable is `firefox-esr`), or whatever `x-www-browser` points to. Chromium as an alternative.

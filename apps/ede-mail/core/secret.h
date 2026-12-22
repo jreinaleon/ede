@@ -13,6 +13,7 @@ namespace mail {
 bool keyring_built_in();
 bool load_password(const std::string &user, const std::string &host, std::string &password);
 bool store_password(const std::string &user, const std::string &host, const std::string &password);
+void forget_password(const std::string &user, const std::string &host);
 
 }  // namespace mail
 

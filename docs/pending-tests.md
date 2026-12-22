@@ -125,7 +125,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **6.14 ede-calendar** [Jose] (checked headless: month, new event, saved): new, edit and delete an event, a repeating one (delete one day or all); double click on a day; arrows and Page Up/Down; import an `.ics` file; everything in Spanish.
 - [ ] **6.15 ede-music** [Jose] (checked headless without sound): with songs in the music folder it starts its own mpd and lists them; play, pause, seek, volume; search; save and load a playlist; the music goes on after closing the window.
 - [ ] **6.16 ede-player** [Jose] (checked headless without sound): the control window and the video window together; sound; full screen; subtitles; drag a file onto the window; close the video window and open another file.
-- [ ] **6.17 ede-mail** [Jose] (checked headless against a local test server, unencrypted): account settings with a real account; password (and keyring if there is one); read, attachments in both directions, reply, forward, delete.
+- [ ] **6.17 ede-mail** [Jose] (checked headless against a local test server, unencrypted): account settings with a real account; password (and keyring if there is one); read, attachments in both directions, reply, forward, delete; a second account and the "From" choice; OAuth with a Google and a Microsoft account (needs a client ID, see `apps/ede-mail/CLAUDE.md`, and a browser).
 
 ## 7. Games
 

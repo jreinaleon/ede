@@ -6,6 +6,7 @@
 #include "contacts.h"
 #include "imap.h"
 #include "message.h"
+#include "oauth.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -90,6 +91,12 @@ int main() {
 	std::remove(book.c_str());
 	rmdir((std::string(dir) + "/sub").c_str());
 	rmdir(dir);
+
+	// the example of Microsoft's documentation and the one of RFC 7636
+	CHECK(mail::xoauth2("test@contoso.onmicrosoft.com", "EwBAAl3BAAUFFpUAo7J3Ve0bjLBWZWCclRC3EoAA") ==
+	      "dXNlcj10ZXN0QGNvbnRvc28ub25taWNyb3NvZnQuY29tAWF1dGg9QmVhcmVyIEV3QkFBbDNCQUFVRkZwVUFvN0ozVmUwYmpMQldaV0NjbFJD"
+	      "M0VvQUEBAQ==");
+	CHECK(mail::challenge_of("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk") == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
 
 	std::printf("%s\n", failed ? "FAILED" : "OK");
 	return failed != 0;

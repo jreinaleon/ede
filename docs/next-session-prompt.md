@@ -1,18 +1,24 @@
-# Prompt for the next session (updated 2026-12-22, after calendar, mail, music and video)
+# Prompt for the next session (updated 2026-12-22, after the FLTK switch and the mail accounts)
 
 Paste this into a new chat. Talk to Jose in Spanish; everything that goes to GitHub is in English.
 
 ---
 
-Hi. Continue the EDE project (own compositor, Wayland, patched FLTK 1.4, C++23).
+Hi. Continue the EDE project (own compositor, Wayland, FLTK 1.5 from my fork, C++23).
+
+The FLTK rule (mine, 2026-12-22): the whole desktop is built from the branch `claude/accesskit-prototype` of `jreinaleon/fltk`, which must be kept in step with its `master` (and `master` with upstream), until all the branches are merged. How: `base/ede-fltk/CLAUDE.md`. Attach `fltk` to the session for that.
 
 Everything is in one repository, `jreinaleon/ede` (the components are folders). Read its `CLAUDE.md`, `docs/rules/README.md`, the restart point of `docs/STATUS.md`, `docs/pending-tests.md` and the `CLAUDE.md` of the component you work in. Do not read `docs/for-jose/`. Merge into `main` without asking, once the work is done (standing permission).
 
-State (2026-12-22): `main` has all the finished work. Merged today: `apps/ede-calendar`, `apps/ede-mail`, `apps/ede-music` (front end of mpd) and `apps/ede-player` (front end of mpv), with Spanish catalogues; the missing translations of Paint, the image viewer and FLTK's dialogs; `apps/ede-paint` and the editing tools of the image viewer; `base/ede-office-core` (the Calc formula engine and the Markdown/CSV core of Writer: two libraries and `edesheet-eval`, no window yet), and `base/ede-editor-core` (the editor base split from `ede-ide`) with `apps/epad` on it. All of this was built and tested in the cloud (Ubuntu 24.04, headless); nothing of the office and editor bases or the four new programs has been built on Debian sid or seen on the real screen (limits of each program in its `CLAUDE.md`). Merged on 2026-12-21: the graphical login (greetd, `session/ede-greeter`), EDE's polkit agent and the Spanish translation of the whole desktop (the compositor stays in English). The CI of `ede` compiles no component.
+State (2026-12-22): `main` has all the finished work. Merged today: the switch of the whole build to that FLTK branch; several accounts and OAuth (Google, Microsoft) in `ede-mail`; `apps/ede-calendar`, `apps/ede-mail`, `apps/ede-music` (front end of mpd) and `apps/ede-player` (front end of mpv), with Spanish catalogues; the missing translations of Paint, the image viewer and FLTK's dialogs; `apps/ede-paint` and the editing tools of the image viewer; `base/ede-office-core` (the Calc formula engine and the Markdown/CSV core of Writer: two libraries and `edesheet-eval`, no window yet), and `base/ede-editor-core` (the editor base split from `ede-ide`) with `apps/epad` on it. All of this was built and tested in the cloud (Ubuntu 24.04, headless); nothing of the office and editor bases or the four new programs has been built on Debian sid or seen on the real screen (limits of each program in its `CLAUDE.md`). Merged on 2026-12-21: the graphical login (greetd, `session/ede-greeter`), EDE's polkit agent and the Spanish translation of the whole desktop (the compositor stays in English). The CI of `ede` compiles no component.
+
+A web browser on the WPE engine was asked for on 2026-12-22 and is another session's work: see `docs/STATUS.md` for where it is.
+
+For OAuth in the mail program I have to register a client ID with Google and Microsoft (`apps/ede-mail/CLAUDE.md`); without a keyring on `ede-sid` passwords and sign-ins are asked for at each start.
 
 Two lines of work are open:
 
-1. Tests on the real screen (mine). First, on `ede-sid`: pull `main`, `sudo apt install libcmark-dev libgmime-3.0-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev mpv mpd` (without the `-dev` packages the build fails, without `mpv` and `mpd` video and music do not play; optional: `gnuplot-nox` for the charts, `libpcre2-dev` for the highlighting of the editor), rebuild into `~/ede-work-v2/install`, and into `/opt/ede` for the login screen. There is no record that the translation was installed there: look for wrong wording and cut texts, above all in the panel and its applets. Then `docs/pending-tests.md` from 5.7 on (6.14 to 6.17 are the calendar, music, video and mail; plus 5.17, 2.9, 2.10, 3.5, 3.9, 3.10, and 6.13, `epad`, with 6.1 to check that `ede-ide` still behaves) and the login tests 10.3 to 10.6 (10.6, suspend, needs real hardware; on the VM it never woke).
+1. Tests on the real screen (mine). First, on `ede-sid`: pull `main`, `sudo apt install cargo libcmark-dev libgmime-3.0-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev mpv mpd` (without the `-dev` packages the build fails, without `mpv` and `mpd` video and music do not play; optional: `gnuplot-nox` for the charts, `libpcre2-dev` for the highlighting of the editor), rebuild into `~/ede-work-v2/install`, and into `/opt/ede` for the login screen. There is no record that the translation was installed there: look for wrong wording and cut texts, above all in the panel and its applets. Then `docs/pending-tests.md` from 5.7 on (6.14 to 6.17 are the calendar, music, video and mail; plus 5.17, 2.9, 2.10, 3.5, 3.9, 3.10, and 6.13, `epad`, with 6.1 to check that `ede-ide` still behaves) and the login tests 10.3 to 10.6 (10.6, suspend, needs real hardware; on the VM it never woke).
 
 2. Work that needs no screen (cloud session), in this order:
    a. done: the editor base and `epad` (I will show the EDE 1 `epad` code later as the model for its look);
@@ -39,4 +45,4 @@ Building and testing on `ede-sid`:
 - If you run inside the same VM as my session: do not disturb it. A new compositor or desktop needs `sudo reboot` to be seen; a dialog only needs to be opened again.
 - My Spanish copy of the pending tests is `~/ede-work/repos/ede/ede-pruebas-pendientes.md`: keep it up to date.
 
-In a cloud session: attach `ede`, and `fltk` only to work on the FLTK branches. Apt's sdbus-c++ on Ubuntu 24.04 is too old for `ede-core`: build sdbus-c++ 2.x into the prefix first.
+In a cloud session: attach `ede`, and `fltk` to build (the FLTK branch is cloned from it) or work on its branches. Apt's sdbus-c++ on Ubuntu 24.04 is too old for `ede-core`: build sdbus-c++ 2.x into the prefix first.
