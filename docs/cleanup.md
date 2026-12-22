@@ -29,6 +29,10 @@ Noted while working on other things, to be reviewed across the whole project (Jo
 - `ede-ide` uses `Fl_Native_File_Chooser` and the other tools `Fl_File_Chooser`: both show the
   FLTK dialog now; one way of asking for a file would do.
 
+## Code
+
+- `EDE_CONSOLE_APPLICATION` (`edelib/Ede.h`) cannot be used: its macro has an unbalanced parenthesis. No program uses it (seen on 2026-12-22).
+
 ## Parts that are not EDE's
 
 - `mate-polkit` (GTK) is still installed on `ede-sid`; `ede-polkit-agent` replaces it, it can be removed once tried.

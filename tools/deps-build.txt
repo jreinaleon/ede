@@ -26,6 +26,8 @@ wayland-protocols
 libwayland-dev
 libwayland-bin
 libxkbcommon-dev
+# ede-office-core
+libcmark-dev
 # ede-compositor
 libwlroots-0.20-dev
 libinput-dev

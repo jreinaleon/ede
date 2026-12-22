@@ -1,0 +1,50 @@
+# Spanish translation of ede-office-core.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-office-core\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: calc/edesheet-eval.cpp
+msgid ""
+"Usage: edesheet-eval FILE.csv\n"
+"Prints the file with its formulas evaluated"
+msgstr ""
+"Uso: edesheet-eval ARCHIVO.csv\n"
+"Muestra el archivo con sus fórmulas calculadas"
+
+#: calc/edesheet-eval.cpp writer/markdown.cpp
+msgid "cannot read the file"
+msgstr "no se puede leer el archivo"
+
+#: writer/markdown.cpp
+msgid "only files in the folder of the document"
+msgstr "solo archivos de la carpeta del documento"
+
+#: writer/markdown.cpp
+msgid "symbolic links are not followed"
+msgstr "no se siguen los enlaces simbólicos"
+
+#: writer/markdown.cpp
+msgid "cannot open the file"
+msgstr "no se puede abrir el archivo"
+
+#: writer/markdown.cpp
+msgid "not a regular file"
+msgstr "no es un archivo normal"
+
+#: writer/markdown.cpp
+msgid "the file is too large"
+msgstr "el archivo es demasiado grande"
+
+#: writer/markdown.cpp
+msgid "(table cut)"
+msgstr "(tabla recortada)"
+
+#: writer/markdown.cpp
+msgid "No chart (is gnuplot installed?)"
+msgstr "Sin gráfico (¿está instalado gnuplot?)"

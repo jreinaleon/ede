@@ -72,7 +72,7 @@ The components are folders of this repository (subtrees with their full history)
 Each one is also a repository of its own on GitHub, from which it is built alone.
 Each level has a README.md with its own documentation:
 
-  base/                  ede-core, ede-fltk, ede-data
+  base/                  ede-core, ede-fltk, ede-data, ede-office-core
   compositor/            ede-compositor
   session/               the services of the session
   panel-and-desktop/     the panel, the desktop and applets/

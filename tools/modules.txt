@@ -12,6 +12,7 @@
 ede-fltk:  | 
 ede-games: ede-fltk | 
 ede-core: ede-fltk | 
+ede-office-core: ede-core | 
 ede-data: ede-core | 
 ede-session: ede-core | ede-polkit-agent ede-desktop ede-panel ede-notify-daemon ede-autostart
 ede-about: ede-core | 

@@ -13,6 +13,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-themes` | the 17 window-manager themes of EDE 1.x (20×20 XPM and a frame colour); **parked** (2026-12-17); it has a `CLAUDE.md`, a README and a CI that only checks the structure of the data; commented out in `tools/repos.txt` | — |
 | `ede-fltk` | Wayland-only FLTK 1.4.3 + patches 0001–0006 + `build-fltk.sh` | — |
 | `ede-core` | the shared edelib (core, GUI, D-Bus) and the `ede-core` CMake package with the common rules (`ede_program`, `ede_manual`, `ede_wayland_protocol`…) | ede-fltk |
+| `ede-office-core` | libraries of the office tools (Calc and Writer, to be written): CSV and formulas, Markdown to HTML with CSV tables and charts; `edesheet-eval` | ede-core (CMake rules), cmark |
 | `ede-data` | edeneu icon themes, wallpapers, MIME types, `ede-settings.conf` | ede-core |
 | `ede-session` | sessions: `startede-compositor` (own compositor), `ede-session-autostart`, wayland-sessions entries; and, **frozen** (not maintained), for labwc `startede-labwc`, autostart, `rc.xml`, theme | ede-core (at run time: desktop, panel, notifications) |
 

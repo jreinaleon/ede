@@ -1,0 +1,7 @@
+# ede-office-core: find_package(ede-office-core REQUIRED) gives
+#   ede::edesheet  CSV and formulas (csv.h, sheet.h)
+#   ede::edemark   Markdown to HTML with CSV tables and charts (markdown.h)
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/ede-office-core-targets.cmake")
+check_required_components(ede-office-core)

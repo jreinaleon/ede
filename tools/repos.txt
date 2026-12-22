@@ -3,6 +3,7 @@
 ede-fltk
 ede-games
 ede-core
+ede-office-core
 ede-data
 ede-session
 ede-about

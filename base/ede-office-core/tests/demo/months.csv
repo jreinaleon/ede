@@ -1,0 +1,4 @@
+Month,Sales,Costs,Margin
+January,1200.5,800,=B2-C2
+February,1350,900,=B3-C3
+March,990,850,=B4-C4

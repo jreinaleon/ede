@@ -9,5 +9,6 @@ What the rest of EDE is built on. Build these first; the order for everything is
 | [`ede-core`](ede-core/) | edelib, the common library of EDE Desktop 3.0 (core and GUI), as shared libraries (libedelib, libedelib_gui, SONAME 3), and the CMake pac |
 | [`ede-fltk`](ede-fltk/) | FLTK 1.4.3, Wayland only, with the EDE patches |
 | [`ede-data`](ede-data/) | Common data: icon themes edeneu and edeneu-svg, wallpapers, MIME types and ede-settings.conf (default appearance) |
+| [`ede-office-core`](ede-office-core/) | CSV, spreadsheet formulas and Markdown to HTML for the office tools (libedesheet, libedemark); no windows |
 
 `ede-fltk` carries EDE's patches on FLTK 1.4.3 (see its `CLAUDE.md` for the list). `ede-core` provides the CMake rules (`ede_program`, `ede_manual`) that most components use.

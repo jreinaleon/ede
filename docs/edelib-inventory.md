@@ -79,6 +79,8 @@ These are generic, but they are not in edelib. If a second program needs one, mo
 | `session/ede-bug-tools/ede-crasher/TempFile.h` | `TempFile` (create, close, unlink, auto delete) | A temporary file that must survive a crash handler. |
 | `base/ede-core/src/IconTheme.cpp` and `session/ede-autostart/ede-autostart.cpp` | `list_dir(dir, list)`: visible entries with their full path, sorted by name | Any "read this folder" code. Two private copies of 15 lines; if a third appears, put it in `Util.h`. |
 | `settings/tools/ede-desktop-conf/ede-desktop-conf.cpp` | `choose_font(font, size)` (modal list drawn in each font plus size spinner) | Any font setting (panel font, clock font). |
+| `base/ede-office-core` (libraries `ede::edesheet` and `ede::edemark`, used with `find_package`) | `csv_parse`, `csv_write`, `parse_number`, `format_number` (never depend on the locale), `sheet_evaluate`, `markdown_to_html` | CSV files, formulas, a Markdown preview. |
+| `base/ede-office-core/writer/markdown.cpp` | `run_gnuplot`: runs a program with no shell and kills it after a time limit (private) | A command that may hang; `run_sync` of `Run.h` has no time limit. |
 
 ## 5. Keeping it true
 
