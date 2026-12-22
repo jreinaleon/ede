@@ -37,7 +37,6 @@
 #include <FL/Fl_Widget.H>
 #include <FL/Fl_File_Chooser.H>
 #include <FL/Fl_Native_File_Chooser.H>
-#include <FL/Fl_Image_Surface.H>
 #include <FL/Fl_PNG_Image.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Menu_Button.H>
@@ -304,21 +303,6 @@ void newdir() {
 }
 
 
-// The pixels of a loaded image as a plain RGB image of our own (or null)
-static Fl_RGB_Image *rgb_copy(Fl_Shared_Image *sh) {
-	const Fl_RGB_Image *rgb = dynamic_cast<const Fl_RGB_Image*>(sh->image());
-	if (rgb && rgb->array && rgb->w() == rgb->data_w() && rgb->h() == rgb->data_h())
-		return static_cast<Fl_RGB_Image*>(rgb->copy());
-	// bitmaps and pixmaps: draw them on a white background
-	Fl_Image_Surface surf(sh->w(), sh->h());
-	Fl_Surface_Device::push_current(&surf);
-	fl_color(FL_WHITE);
-	fl_rectf(0, 0, sh->w(), sh->h());
-	sh->draw(0, 0);
-	Fl_Surface_Device::pop_current();
-	return surf.image();
-}
-
 // The window title: file, size, zoom and whether there are unsaved edits
 static void set_title() {
 	char tmp[FL_PATH_MAX];
@@ -378,7 +362,7 @@ void loadimage() {
 	drop_picture();
 	Fl_Shared_Image *im = Fl_Shared_Image::get(filename); // image type is autodetected now
 	if (im) {
-		pic.reset(rgb_copy(im));
+		pic.reset(edelib::image_to_rgb(im));
 		im->release();
 	}
 

@@ -11,7 +11,10 @@
 #ifndef __EDELIB_IMAGEOPS_H__
 #define __EDELIB_IMAGEOPS_H__
 
+#include <FL/Fl_Image_Surface.H>
 #include <FL/Fl_RGB_Image.H>
+#include <FL/Fl_Shared_Image.H>
+#include <FL/fl_draw.H>
 
 #include <algorithm>
 #include <cstddef>
@@ -46,6 +49,25 @@ inline Fl_RGB_Image *make(const Fl_RGB_Image *src, int w, int h, Map map) {
 }
 
 }  // namespace imageops_detail
+
+/* The pixels of any image (also a bitmap, a pixmap or a shared image) as a new RGB image the
+ * caller owns, or nullptr. An image that is already RGB keeps its depth and alpha; the others
+ * are drawn on a white background. Needs a display (the drawing goes through an offscreen). */
+inline Fl_RGB_Image *image_to_rgb(Fl_Image *src) {
+  if (!src || src->w() <= 0 || src->h() <= 0) return nullptr;
+  const Fl_Image *inner = src;
+  if (Fl_Shared_Image *shared = src->as_shared_image()) inner = shared->image();
+  const Fl_RGB_Image *rgb = dynamic_cast<const Fl_RGB_Image *>(inner);
+  if (rgb && rgb->array && rgb->w() == rgb->data_w() && rgb->h() == rgb->data_h())
+    return static_cast<Fl_RGB_Image *>(rgb->copy());
+  Fl_Image_Surface surf(src->w(), src->h());
+  Fl_Surface_Device::push_current(&surf);
+  fl_color(FL_WHITE);
+  fl_rectf(0, 0, src->w(), src->h());
+  src->draw(0, 0);
+  Fl_Surface_Device::pop_current();
+  return surf.image();
+}
 
 /* 90 degrees, clockwise or counter-clockwise */
 inline Fl_RGB_Image *image_rotate90(const Fl_RGB_Image *src, bool clockwise) {
