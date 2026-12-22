@@ -27,6 +27,7 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 | Scrollable expanding group | `ExpandableGroup.h` | `add`, `clear`, `reposition_childs` | 2 | Used by the file manager and the control centre. |
 | XML | `Xml.h` | `xml_load_file`, `xml_save_file` (pugixml) | 2 | Accepts the old `<? xml` header; menus and appearance files. |
 | 12 or 24 hour clock | `ClockFormat.h` | `clock_24_hours(db)`, `clock_locale_24_hours`, `clock_time_format(h24, seconds)`, `EDELIB_CLOCK_FORMAT_KEY`, `EDELIB_CLOCK_FORMAT_CHANGED` | 2 (ede-timedate, ede-applet-clock) | Header-only. Any program that shows the time of day must use it. |
+| Rotate, flip and crop an image | `ImageOps.h` | `image_rotate90(img, clockwise)`, `image_rotate180`, `image_flip(img, horizontal)`, `image_crop(img, x, y, w, h)` | 1 (ede-image-view) | Header-only, on `Fl_RGB_Image`; each returns a new image (caller owns it). |
 | Font by name | `FontFind.h` | `font_find("face size", font, size)` | 2 | Header-only. Parses the `label_fontname` setting. |
 | D-Bus in the FLTK loop | `SdbusFltk.h` | `edelib::SdbusFltk` (sdbus-c++ connection driven by `Fl::add_fd`/`Fl::add_timeout`) | 3 | Use it for every D-Bus connection; never a thread or a second loop. |
 | Logging and checks | `Debug.h` | `E_DEBUG`, `E_WARNING`, `E_FATAL`, `E_ASSERT`, `E_RETURN_IF_FAIL`, `E_RETURN_VAL_IF_FAIL` | 20 | |

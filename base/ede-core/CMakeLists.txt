@@ -194,7 +194,7 @@ if(EDELIB_BUILD_TESTS AND TARGET edelib_gui)
     UnitTest.cpp utest.cpp util.cpp strutil.cpp
     conf.cpp resource.cpp desktopfile.cpp string.cpp
     xml.cpp mime.cpp run.cpp
-    labwc.cpp icontheme.cpp cursor.cpp run_tests.cpp)
+    labwc.cpp icontheme.cpp cursor.cpp imageops.cpp run_tests.cpp)
   list(TRANSFORM EDELIB_TEST_SOURCES PREPEND ${PROJECT_SOURCE_DIR}/test/)
 
   add_executable(run_tests ${EDELIB_TEST_SOURCES})
