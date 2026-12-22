@@ -1,0 +1,250 @@
+# Spanish translation of ede-paint.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-paint\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/ede-paint/ede-paint.cpp:673
+msgid "untitled"
+msgstr "sin título"
+
+#: apps/ede-paint/ede-paint.cpp:675
+msgid "Paint"
+msgstr "Paint"
+
+#: apps/ede-paint/ede-paint.cpp:739
+#, c-format
+msgid "Can't save the image %s"
+msgstr "No se puede guardar la imagen %s"
+
+#: apps/ede-paint/ede-paint.cpp:745
+msgid "Save image"
+msgstr "Guardar imagen"
+
+#: apps/ede-paint/ede-paint.cpp:775
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: apps/ede-paint/ede-paint.cpp:775
+msgid "Save"
+msgstr "Guardar"
+
+#: apps/ede-paint/ede-paint.cpp:775
+msgid "Discard"
+msgstr "Descartar"
+
+#: apps/ede-paint/ede-paint.cpp:775
+msgid "The picture has unsaved changes."
+msgstr "La imagen tiene cambios sin guardar."
+
+#: apps/ede-paint/ede-paint.cpp:787
+#, c-format
+msgid "Can't load image %s"
+msgstr "No se puede cargar la imagen %s"
+
+#: apps/ede-paint/ede-paint.cpp:808
+msgid "Open image"
+msgstr "Abrir imagen"
+
+#: apps/ede-paint/ede-paint.cpp:836
+msgid "Select an area with the selection tool first."
+msgstr "Primero seleccione una zona con la herramienta de selección."
+
+#: apps/ede-paint/ede-paint.cpp:857
+msgid "Width in pixels:"
+msgstr "Anchura en píxeles:"
+
+#: apps/ede-paint/ede-paint.cpp:861
+msgid "Height in pixels:"
+msgstr "Altura en píxeles:"
+
+#: apps/ede-paint/ede-paint.cpp:864
+#, c-format
+msgid "The size must be between 1 and %d."
+msgstr "El tamaño debe estar entre 1 y %d."
+
+#: apps/ede-paint/ede-paint.cpp:887
+msgid "&File"
+msgstr "&Archivo"
+
+#: apps/ede-paint/ede-paint.cpp:888
+msgid "&New"
+msgstr "&Nuevo"
+
+#: apps/ede-paint/ede-paint.cpp:889
+msgid "&Open..."
+msgstr "&Abrir..."
+
+#: apps/ede-paint/ede-paint.cpp:890
+msgid "&Save"
+msgstr "&Guardar"
+
+#: apps/ede-paint/ede-paint.cpp:891
+msgid "Save &as..."
+msgstr "Guardar &como..."
+
+#: apps/ede-paint/ede-paint.cpp:892
+msgid "E&xit"
+msgstr "&Salir"
+
+#: apps/ede-paint/ede-paint.cpp:894
+msgid "&Edit"
+msgstr "&Editar"
+
+#: apps/ede-paint/ede-paint.cpp:895
+msgid "&Undo"
+msgstr "&Deshacer"
+
+#: apps/ede-paint/ede-paint.cpp:896
+msgid "&Redo"
+msgstr "&Rehacer"
+
+#: apps/ede-paint/ede-paint.cpp:897
+msgid "Select &all"
+msgstr "Seleccionar &todo"
+
+#: apps/ede-paint/ede-paint.cpp:898
+msgid "C&lear selection"
+msgstr "&Borrar selección"
+
+#: apps/ede-paint/ede-paint.cpp:899
+msgid "&Crop to selection"
+msgstr "Recor&tar a la selección"
+
+#: apps/ede-paint/ede-paint.cpp:901
+msgid "&View"
+msgstr "&Ver"
+
+#: apps/ede-paint/ede-paint.cpp:902
+msgid "Zoom &100%"
+msgstr "Ampliación &100%"
+
+#: apps/ede-paint/ede-paint.cpp:903
+msgid "Zoom &200%"
+msgstr "Ampliación &200%"
+
+#: apps/ede-paint/ede-paint.cpp:904
+msgid "Zoom &400%"
+msgstr "Ampliación &400%"
+
+#: apps/ede-paint/ede-paint.cpp:905
+msgid "Zoom &800%"
+msgstr "Ampliación &800%"
+
+#: apps/ede-paint/ede-paint.cpp:907
+msgid "&Image"
+msgstr "&Imagen"
+
+#: apps/ede-paint/ede-paint.cpp:908
+msgid "Flip &horizontally"
+msgstr "Voltear &horizontalmente"
+
+#: apps/ede-paint/ede-paint.cpp:909
+msgid "Flip &vertically"
+msgstr "Voltear &verticalmente"
+
+#: apps/ede-paint/ede-paint.cpp:910
+msgid "Rotate &right"
+msgstr "Girar a la &derecha"
+
+#: apps/ede-paint/ede-paint.cpp:911
+msgid "Rotate &left"
+msgstr "Girar a la &izquierda"
+
+#: apps/ede-paint/ede-paint.cpp:912
+msgid "Rotate 180°"
+msgstr "Girar 180°"
+
+#: apps/ede-paint/ede-paint.cpp:913
+msgid "&Invert colors"
+msgstr "In&vertir colores"
+
+#: apps/ede-paint/ede-paint.cpp:914
+msgid "C&anvas size..."
+msgstr "&Tamaño del lienzo..."
+
+#: apps/ede-paint/ede-paint.cpp:915
+msgid "Clear &image"
+msgstr "&Limpiar imagen"
+
+#: apps/ede-paint/ede-paint.cpp:927
+#, c-format
+msgid ""
+"Usage: ede-paint [OPTIONS] [IMAGE_FILE]\n"
+"\n"
+"Available options:\n"
+"%s\n"
+msgstr ""
+"Uso: ede-paint [OPCIONES] [FICHERO_DE_IMAGEN]\n"
+"\n"
+"Opciones disponibles:\n"
+"%s\n"
+
+#: apps/ede-paint/ede-paint.cpp:949
+msgid "Select"
+msgstr "Seleccionar"
+
+#: apps/ede-paint/ede-paint.cpp:950
+msgid "Eraser"
+msgstr "Goma"
+
+#: apps/ede-paint/ede-paint.cpp:951
+msgid "Fill with color"
+msgstr "Rellenar con color"
+
+#: apps/ede-paint/ede-paint.cpp:952
+msgid "Pick color"
+msgstr "Tomar color"
+
+#: apps/ede-paint/ede-paint.cpp:953
+msgid "Magnifier"
+msgstr "Lupa"
+
+#: apps/ede-paint/ede-paint.cpp:954
+msgid "Pencil"
+msgstr "Lápiz"
+
+#: apps/ede-paint/ede-paint.cpp:955
+msgid "Brush"
+msgstr "Pincel"
+
+#: apps/ede-paint/ede-paint.cpp:956
+msgid "Airbrush"
+msgstr "Aerógrafo"
+
+#: apps/ede-paint/ede-paint.cpp:957
+msgid "Line"
+msgstr "Línea"
+
+#: apps/ede-paint/ede-paint.cpp:958
+msgid "Rectangle"
+msgstr "Rectángulo"
+
+#: apps/ede-paint/ede-paint.cpp:959
+msgid "Ellipse"
+msgstr "Elipse"
+
+#: apps/ede-paint/ede-paint.cpp:960
+msgid "Rounded rectangle"
+msgstr "Rectángulo redondeado"
+
+#: apps/ede-paint/ede-paint.cpp:971
+msgid "Size"
+msgstr "Tamaño"
+
+#: apps/ede-paint/ede-paint.cpp:979
+msgid "Outline"
+msgstr "Contorno"
+
+#: apps/ede-paint/ede-paint.cpp:980
+msgid "Outline and fill"
+msgstr "Contorno y relleno"
+
+#: apps/ede-paint/ede-paint.cpp:981
+msgid "Fill"
+msgstr "Relleno"

@@ -6,4 +6,6 @@ Icon=applications-graphics
 Categories=Graphics;2DGraphics;RasterGraphics;
 MimeType=image/png;image/bmp;
 Name=Paint
+Name[es]=Paint
 Comment=Draw and edit pictures
+Comment[es]=Dibujar y retocar imágenes

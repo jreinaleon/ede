@@ -9,5 +9,6 @@ endif()
 set(_src ede-paint.cpp)
 ede_program(ede-paint SOURCES ${_src})
 ede_translation_strings(${_src})
+ede_translations(DOMAIN ede-paint DIR locale)
 
 install(FILES ede-paint.desktop DESTINATION ${EDE_APPLICATIONS_DIR})

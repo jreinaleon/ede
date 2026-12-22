@@ -151,3 +151,59 @@ msgstr "%s: sin wlr-foreign-toplevel-management: no se trae al frente la instanc
 #, c-format
 msgid "%s: %s: %s (offset %ld)\n"
 msgstr "%s: %s: %s (posición %ld)\n"
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "Add to Favorites"
+msgstr "Añadir a favoritos"
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "All Files (*)"
+msgstr "Todos los archivos (*)"
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "Custom Filter"
+msgstr "Filtro personalizado"
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "Please choose an existing file!"
+msgstr "Elija un archivo que exista."
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "Favorites"
+msgstr "Favoritos"
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "Filename:"
+msgstr "Nombre:"
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "File Systems"
+msgstr "Sistemas de archivos"
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "Manage Favorites"
+msgstr "Gestionar favoritos"
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "New Directory?"
+msgstr "¿Nueva carpeta?"
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "Create a new directory."
+msgstr "Crear una carpeta nueva."
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "Preview"
+msgstr "Vista previa"
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "Save"
+msgstr "Guardar"
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "Show:"
+msgstr "Mostrar:"
+
+#: base/ede-core/src/MessageBox.cpp
+msgid "Show hidden files"
+msgstr "Mostrar archivos ocultos"

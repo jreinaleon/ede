@@ -33,7 +33,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 - Not from the original program yet: text, curve, polygon and free-form select tools; moving or copying a selection; clipboard; zoom by a drag of the magnifier; the "Attributes" dialog with units; transparent selection.
 - Icons for the tools are drawn with FLTK primitives (`draw_glyph`): look at them on the real screen and decide whether they need artwork.
-- Translations (`.po`): none yet.
+- Translations: `locale/es.po` (Spanish), installed with `ede_translations()`.
 - A menu entry icon: the `.desktop` file uses the generic `applications-graphics`.
 - CI workflow (`.github/workflows/ci.yml`) and its own GitHub repository `ede-paint` are not created yet (Jose).
 

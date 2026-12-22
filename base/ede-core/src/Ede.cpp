@@ -32,6 +32,9 @@
 
 namespace edelib {
 
+/* in MessageBox.cpp */
+void translate_fltk_labels(void);
+
 static void syslog_logger(int t, const char *domain, const char *msg) {
 	int pr;
 	const char *str;
@@ -89,6 +92,7 @@ ApplicationBootstrap::ApplicationBootstrap(const char *name, const char *path, c
 
 void ApplicationBootstrap::init(const char *name, const char *path) {
 	nls_support_init(name, path);
+	translate_fltk_labels();
 
 	/*
 	 * Dates in the user's language and calendar conventions (month and day names, first day of

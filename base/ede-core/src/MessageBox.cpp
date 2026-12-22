@@ -25,6 +25,7 @@
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
 #include <FL/fl_ask.H>
+#include <FL/Fl_File_Chooser.H>
 #include <FL/Fl_Return_Button.H>
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_Pixmap.H>
@@ -301,6 +302,34 @@ void MessageBox::set_themed_icons(const char* msg, const char* alert, const char
  * themed icon is put there for one dialog only and the box is restored afterwards: plain
  * fl_*() calls elsewhere in the program keep FLTK's default icon.
  */
+/*
+ * FLTK's own dialogs (buttons, input boxes and the file chooser) are translated through these
+ * pointers. Called once at start by EDE_APPLICATION, so that dialogs a program opens with plain
+ * FLTK calls are translated too.
+ */
+void translate_fltk_labels(void) {
+	fl_close  = _("&Close");
+	fl_no     = _("&No");
+	fl_yes    = _("&Yes");
+	fl_ok     = _("&OK");
+	fl_cancel = _("&Cancel");
+
+	Fl_File_Chooser::add_favorites_label     = _("Add to Favorites");
+	Fl_File_Chooser::all_files_label         = _("All Files (*)");
+	Fl_File_Chooser::custom_filter_label     = _("Custom Filter");
+	Fl_File_Chooser::existing_file_label     = _("Please choose an existing file!");
+	Fl_File_Chooser::favorites_label         = _("Favorites");
+	Fl_File_Chooser::filename_label          = _("Filename:");
+	Fl_File_Chooser::filesystems_label       = _("File Systems");
+	Fl_File_Chooser::manage_favorites_label  = _("Manage Favorites");
+	Fl_File_Chooser::new_directory_label     = _("New Directory?");
+	Fl_File_Chooser::new_directory_tooltip   = _("Create a new directory.");
+	Fl_File_Chooser::preview_label           = _("Preview");
+	Fl_File_Chooser::save_label              = _("Save");
+	Fl_File_Chooser::show_label              = _("Show:");
+	Fl_File_Chooser::hidden_label            = _("Show hidden files");
+}
+
 namespace {
 
 class FltkDialogIcon {
@@ -349,15 +378,6 @@ public:
 	}
 };
 
-/* FLTK's buttons are translated through these pointers */
-void translate_fltk_buttons(void) {
-	fl_close  = _("&Close");
-	fl_no     = _("&No");
-	fl_yes    = _("&Yes");
-	fl_ok     = _("&OK");
-	fl_cancel = _("&Cancel");
-}
-
 /*
  * FLTK's dialogs are as wide as their longest line and do not wrap: break long lines at
  * spaces, at about 35 times the font size, so that the box fits on the screen. A single word
@@ -402,7 +422,7 @@ void message(const char *fmt, ...) {
 	vsnprintf(internal_buf, BUF_LEN, fmt, ap);
 	va_end(ap);
 
-	translate_fltk_buttons();
+	translate_fltk_labels();
 	FltkDialogIcon icon(MSGBOX_ICON_TYPE_INFO);
 	fl_message("%s", wrap_text(internal_buf).c_str());
 }
@@ -413,7 +433,7 @@ void alert(const char *fmt, ...) {
 	vsnprintf(internal_buf, BUF_LEN, fmt, ap);
 	va_end(ap);
 
-	translate_fltk_buttons();
+	translate_fltk_labels();
 	FltkDialogIcon icon(MSGBOX_ICON_TYPE_ALERT);
 	fl_alert("%s", wrap_text(internal_buf).c_str());
 }
@@ -424,7 +444,7 @@ int ask(const char *fmt, ...) {
 	vsnprintf(internal_buf, BUF_LEN, fmt, ap);
 	va_end(ap);
 
-	translate_fltk_buttons();
+	translate_fltk_labels();
 	FltkDialogIcon icon(MSGBOX_ICON_TYPE_QUESTION);
 
 	/* first button is the right-most one; closing the window or Escape gives 0 */
@@ -437,7 +457,7 @@ const char* input(const char *fmt, const char *deflt, ...) {
 	vsnprintf(internal_buf, BUF_LEN, fmt, ap);
 	va_end(ap);
 
-	translate_fltk_buttons();
+	translate_fltk_labels();
 	FltkDialogIcon icon(MSGBOX_ICON_TYPE_INPUT);
 
 	const char* ret = fl_input("%s", deflt, internal_buf);

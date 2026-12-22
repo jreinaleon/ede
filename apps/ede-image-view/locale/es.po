@@ -9,70 +9,136 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/ede-image-view/ede-image-view.cpp:73
+#: apps/ede-image-view/ede-image-view.cpp:102
 msgid "Image files"
 msgstr "Ficheros de imagen"
 
-#: apps/ede-image-view/ede-image-view.cpp:79
+#: apps/ede-image-view/ede-image-view.cpp:109
 msgid "Choose image or directory"
 msgstr "Elija una imagen o una carpeta"
 
-#: apps/ede-image-view/ede-image-view.cpp:125
+#: apps/ede-image-view/ede-image-view.cpp:155
 msgid "&Open"
 msgstr "&Abrir"
 
-#: apps/ede-image-view/ede-image-view.cpp:126
+#: apps/ede-image-view/ede-image-view.cpp:156
 msgid "&Previous"
 msgstr "&Anterior"
 
-#: apps/ede-image-view/ede-image-view.cpp:127
+#: apps/ede-image-view/ede-image-view.cpp:157
 msgid "&Next"
 msgstr "&Siguiente"
 
-#: apps/ede-image-view/ede-image-view.cpp:128
+#: apps/ede-image-view/ede-image-view.cpp:158
+msgid "Rotate &left"
+msgstr "Girar a la &izquierda"
+
+#: apps/ede-image-view/ede-image-view.cpp:159
+msgid "Rotate &right"
+msgstr "Girar a la &derecha"
+
+#: apps/ede-image-view/ede-image-view.cpp:160
+msgid "Rotate 180°"
+msgstr "Girar 180°"
+
+#: apps/ede-image-view/ede-image-view.cpp:161
+msgid "Flip &horizontally"
+msgstr "Voltear &horizontalmente"
+
+#: apps/ede-image-view/ede-image-view.cpp:162
+msgid "Flip &vertically"
+msgstr "Voltear &verticalmente"
+
+#: apps/ede-image-view/ede-image-view.cpp:163
+msgid "&Crop to selection"
+msgstr "Recor&tar a la selección"
+
+#: apps/ede-image-view/ede-image-view.cpp:164
+msgid "&Undo"
+msgstr "&Deshacer"
+
+#: apps/ede-image-view/ede-image-view.cpp:165
+msgid "&Save"
+msgstr "&Guardar"
+
+#: apps/ede-image-view/ede-image-view.cpp:166
+msgid "Save &as..."
+msgstr "Guardar &como..."
+
+#: apps/ede-image-view/ede-image-view.cpp:167
 msgid "&Zoom in"
 msgstr "A&mpliar"
 
-#: apps/ede-image-view/ede-image-view.cpp:129
+#: apps/ede-image-view/ede-image-view.cpp:168
 msgid "Zoom &out"
 msgstr "&Reducir"
 
-#: apps/ede-image-view/ede-image-view.cpp:130
+#: apps/ede-image-view/ede-image-view.cpp:169
 msgid "Zoom &auto"
 msgstr "Ajuste a&utomático"
 
-#: apps/ede-image-view/ede-image-view.cpp:131
+#: apps/ede-image-view/ede-image-view.cpp:170
 msgid "&Restore"
 msgstr "Res&taurar"
 
-#: apps/ede-image-view/ede-image-view.cpp:132
+#: apps/ede-image-view/ede-image-view.cpp:171
 msgid "&Fullscreen"
 msgstr "&Pantalla completa"
 
-#: apps/ede-image-view/ede-image-view.cpp:133
+#: apps/ede-image-view/ede-image-view.cpp:172
 msgid "&Exit"
 msgstr "S&alir"
 
-#: apps/ede-image-view/ede-image-view.cpp:228
+#: apps/ede-image-view/ede-image-view.cpp:313
+#: apps/ede-image-view/ede-image-view.cpp:315
+#: apps/ede-image-view/ede-image-view.cpp:602
+msgid "View picture"
+msgstr "Ver imagen"
+
+#: apps/ede-image-view/ede-image-view.cpp:315
+msgid "zoom"
+msgstr "ampliación"
+
+#: apps/ede-image-view/ede-image-view.cpp:371
 #, c-format
 msgid "Fl_Shared_Image::get() failed!\n"
 msgstr "¡Fl_Shared_Image::get() ha fallado!\n"
 
-#: apps/ede-image-view/ede-image-view.cpp:230
+#: apps/ede-image-view/ede-image-view.cpp:372
 #, c-format
 msgid "Can't load image %s\n"
 msgstr "No se puede cargar la imagen %s\n"
 
-#: apps/ede-image-view/ede-image-view.cpp:265 apps/ede-image-view/ede-image-view.cpp:267
-#: apps/ede-image-view/ede-image-view.cpp:392
-msgid "View picture"
-msgstr "Ver imagen"
+#: apps/ede-image-view/ede-image-view.cpp:412
+msgid "Drag with the left mouse button over the picture to select what to keep."
+msgstr "Arrastre con el botón izquierdo sobre la imagen para seleccionar lo que quiere conservar."
 
-#: apps/ede-image-view/ede-image-view.cpp:267
-msgid "zoom"
-msgstr "ampliación"
+#: apps/ede-image-view/ede-image-view.cpp:423
+#, c-format
+msgid "Can't save the image %s"
+msgstr "No se puede guardar la imagen %s"
 
-#: apps/ede-image-view/ede-image-view.cpp:311
+#: apps/ede-image-view/ede-image-view.cpp:437
+msgid "Save image"
+msgstr "Guardar imagen"
+
+#: apps/ede-image-view/ede-image-view.cpp:477
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: apps/ede-image-view/ede-image-view.cpp:477
+msgid "Save"
+msgstr "Guardar"
+
+#: apps/ede-image-view/ede-image-view.cpp:477
+msgid "Discard"
+msgstr "Descartar"
+
+#: apps/ede-image-view/ede-image-view.cpp:477
+msgid "The picture has unsaved changes."
+msgstr "La imagen tiene cambios sin guardar."
+
+#: apps/ede-image-view/ede-image-view.cpp:522
 msgid ""
 "This was the last picture.\n"
 "Press 'Next' again for first one."
@@ -80,7 +146,7 @@ msgstr ""
 "Esta era la última imagen.\n"
 "Pulse otra vez «Siguiente» para ir a la primera."
 
-#: apps/ede-image-view/ede-image-view.cpp:313
+#: apps/ede-image-view/ede-image-view.cpp:524
 msgid ""
 "This was the first picture.\n"
 "Press 'Previous' again for last one."
@@ -88,22 +154,22 @@ msgstr ""
 "Esta era la primera imagen.\n"
 "Pulse otra vez «Anterior» para ir a la última."
 
-#: apps/ede-image-view/ede-image-view.cpp:332
+#: apps/ede-image-view/ede-image-view.cpp:543
 #, c-format
 msgid "Nextpic() - nothing found\n"
 msgstr "Nextpic(): no se encontró nada\n"
 
-#: apps/ede-image-view/ede-image-view.cpp:337
+#: apps/ede-image-view/ede-image-view.cpp:547
 #, c-format
 msgid "No pictures in directory %s"
 msgstr "No hay imágenes en la carpeta %s"
 
-#: apps/ede-image-view/ede-image-view.cpp:342
+#: apps/ede-image-view/ede-image-view.cpp:552
 #, c-format
 msgid "View picture - nothing found in %s"
 msgstr "Ver imagen: no se encontró nada en %s"
 
-#: apps/ede-image-view/ede-image-view.cpp:360
+#: apps/ede-image-view/ede-image-view.cpp:570
 #, c-format
 msgid ""
 "ede-image-view - EDE Image Viewer\n"
@@ -124,7 +190,7 @@ msgstr ""
 "Véase COPYING para más detalles.\n"
 "\n"
 
-#: apps/ede-image-view/ede-image-view.cpp:361
+#: apps/ede-image-view/ede-image-view.cpp:571
 #, c-format
 msgid ""
 "Usage: ede-image-view [OPTIONS] [IMAGE_FILE]\n"
@@ -133,7 +199,7 @@ msgstr ""
 "Uso: ede-image-view [OPCIONES] [FICHERO_DE_IMAGEN]\n"
 "\n"
 
-#: apps/ede-image-view/ede-image-view.cpp:362
+#: apps/ede-image-view/ede-image-view.cpp:572
 #, c-format
 msgid ""
 "Available options:\n"
@@ -142,7 +208,7 @@ msgstr ""
 "Opciones disponibles:\n"
 "%s\n"
 
-#: apps/ede-image-view/ede-image-view.cpp:408
+#: apps/ede-image-view/ede-image-view.cpp:619
 #, c-format
 msgid ""
 "Directory not found:\n"
@@ -151,7 +217,7 @@ msgstr ""
 "No se encuentra la carpeta:\n"
 "%s"
 
-#: apps/ede-image-view/ede-image-view.cpp:414
+#: apps/ede-image-view/ede-image-view.cpp:625
 #, c-format
 msgid ""
 "File not found:\n"
