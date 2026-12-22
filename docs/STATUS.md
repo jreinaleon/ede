@@ -6,7 +6,32 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 **2026-12-21 (graphical login, merged):** `session/ede-greeter` (greetd greeter, its settings tool and root helper) and `session/ede-polkit-agent` (the password dialog of polkit) are in `main`. On `ede-sid` greetd is enabled and replaces the automatic login; the greeter runs from `/opt/ede`. Passed on the real screen: login, log out, saving the settings with the password. Left: tests 10.3 to 10.6 of [`pending-tests.md`](pending-tests.md) (merged before them by Jose's decision). What to go over later is in [`cleanup.md`](cleanup.md), the databases in [`databases.md`](databases.md).
 
-## RESTART POINT (2026-12-21)
+## RESTART POINT (2026-12-22)
+
+**Two lines of work are open.** Neither one changed any code in this repository on 2026-12-22.
+
+**1. Real-screen tests (Jose), unchanged since 2026-12-21:** rebuild `main` on `ede-sid` (there is no record that the translation was installed there), then the tests of [`pending-tests.md`](pending-tests.md) from 5.7 on.
+
+**2. Work queue without the screen** (cloud sessions), in this order:
+
+1. Split from `apps/ede-ide` a common editor base (editor, document, highlighting, search) without changing how `ede-ide` behaves, and build a minimal `epad` on it (Jose will show the EDE 1 `epad` code later as the model for its look).
+2. Bring the Calc formula engine (`libedesheet`) and the Markdown/CSV core of Writer into this repository. They were written with tests on 2026-12-22 and are **in no repository**: they are in `ede-cores.zip`, which Jose has.
+3. Writer window: the editor base plus a Markdown preview (cmark to HTML, `Fl_Help_View`). A CSV link alone on a line, `[Title](data.csv)`, is a table; with `"bar"` or `"line"` it is a chart (gnuplot optional, no shell, validated texts, only CSV files from the folder of the document). CSV with comma separator and decimal point.
+4. Sticky, slow and bounce keys in `compositor/ede-compositor`, off by default, with a headless test ([`accessibility.md`](accessibility.md), B.1 to B.3).
+
+Guideline for the office tools (Jose): spartan, "less is more"; each program does one thing, few dependencies, plain text only.
+
+**Done on 2026-12-22, in the fork `jreinaleon/fltk`** (not merged into its `master`, which stays a clean copy of upstream; `master` was merged into both branches that evening and they were not tested again after that):
+
+- `claude/layer-shell-single-file`: the layer-shell code in its own source file, tested in headless sway. `wayland-layer-shell`, the branch under review, was not touched. Nothing was sent to fltk.coredev and the thread was not read. Sending it is Jose's decision.
+- `claude/accesskit-prototype`: AccessKit prototype on FLTK 1.5, off by default, with a temporary C bridge in Rust because `accesskit-c` could not be obtained. The AT-SPI tree was seen headless; **not tried with Orca, nor on 1.4.3**, the version EDE uses.
+- Found, reported to nobody: FLTK `master` fails on a NULL pointer in `Fl_Help_View` when the link callback returns NULL for an image. It matters for the Writer preview.
+
+**Open question for Jose:** new commits are to be made as `Jose Reina Leon <46574852+jreinaleon@users.noreply.github.com>` (2026-12-22, so that his address is not exposed), but `CLAUDE.md`, `rules/workflow.md` and `tools/hooks/pre-commit` still require the old address.
+
+The text for a new chat is in [`next-session-prompt.md`](next-session-prompt.md).
+
+## Previous restart point (2026-12-21)
 
 **Next:** rebuild `main` on `ede-sid` (the translation is not installed there yet), then Jose's tests of [`pending-tests.md`](pending-tests.md) from 5.7 on. The text for a new chat is in [`next-session-prompt.md`](next-session-prompt.md). What follows is the background from 2026-12-19.
 

@@ -44,6 +44,12 @@ a plan, with what was checked and what was not. Nothing below was tested on a re
 
 ## Plan: screen reader
 
+**Decided by Jose** (2026-12-21 and 22): AT-SPI support goes inside FLTK using AccessKit (through `accesskit-c`); Newton was dropped because it is stalled. Orca is used with the EDE look: an accessibility tab in the EDE settings with an "Advanced" button that opens the Orca window; an own full window comes after AccessKit. None of the settings part is written.
+
+**Prototype (2026-12-22):** branch `claude/accesskit-prototype` of `jreinaleon/fltk`, on FLTK 1.5, option `FLTK_OPTION_ACCESSKIT` (off by default). It publishes windows, groups, buttons, box labels and the keyboard focus. Its C bridge is a temporary one in Rust (`accesskit_unix`), because `accesskit-c` could not be obtained. Seen headless through AT-SPI; not tried with Orca nor on 1.4.3. Details in `accessibility/README.md` of that branch.
+
+The points below were written before that decision.
+
 - Orca speaks to applications through AT-SPI. FLTK 1.4.3 does not implement it (no
   accessible objects in its headers), so Orca cannot read EDE programs or any FLTK program.
   GTK and Qt programs do implement it. Not checked: whether Orca works at all on this
@@ -85,8 +91,8 @@ Legend: **I** = to investigate, **D** = to implement. Nothing here is started.
 | A.1 | Test Orca with a GTK program on the own compositor | I | pending (Jose) | Jose's test on screen |
 | A.2 | Search whether an AT-SPI patch for FLTK exists outside this tree | I | pending | none |
 | A.3 | How the compositor would let Orca listen to the keyboard on Wayland | I | pending | A.1 |
-| A.4 | AT-SPI for FLTK: patch to `ede-fltk` or layer in edelib | D | pending, only if A.1 and A.3 are positive | A.1, A.3, a decision by Jose |
-| A.5 | Self-voicing in edelib with speech-dispatcher (focused widget, window title) | D | pending, alternative to A.4 | a decision by Jose on the dependency |
+| A.4 | AT-SPI for FLTK with AccessKit, inside FLTK | D | prototype only (2026-12-22); not in `ede-fltk` | A.1, A.3, a decision by Jose |
+| A.5 | Self-voicing in edelib with speech-dispatcher (focused widget, window title) | D | set aside: AccessKit was chosen | a decision by Jose on the dependency |
 | B.1 | Read how wlroots 0.20 exposes latched modifiers | I | pending | none |
 | B.2 | Sticky, slow and bounce keys in the compositor (`keyboard_key()`) | D | pending | B.1, go-ahead |
 | B.3 | Group for them in `ede-keyboard-conf` and a headless test with a virtual keyboard | D | pending | B.2 |

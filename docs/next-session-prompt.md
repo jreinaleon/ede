@@ -1,4 +1,4 @@
-# Prompt for the next session (rewritten 2026-12-21, after the Spanish translation)
+# Prompt for the next session (rewritten 2026-12-22, after the cloud run)
 
 Paste this into a new chat. Talk to Jose in Spanish; everything that goes to GitHub is in English.
 
@@ -8,11 +8,13 @@ Hi. Continue the EDE project (own compositor, Wayland, patched FLTK 1.4, C++23).
 
 The current tree is `~/ede-work-v2/ede` on the VM `ede-sid` (one repository, the components are folders); `~/ede-work/repos/*` is stale. Read its `CLAUDE.md`, `docs/rules/`, `docs/STATUS.md`, `docs/pending-tests.md` and the `CLAUDE.md` of the component you work in. Do not read `docs/for-jose/`.
 
-State (2026-12-21, evening): `main` has everything, pushed; no branch is waiting. Last merged: the graphical login (greetd, `session/ede-greeter`), EDE's polkit agent, and the Spanish translation of the whole desktop, terminal messages included. The compositor stays in English. New texts go inside `_()`; a translation is only extracting them (`make potfile`) and translating them in `es.po` (`.desktop` names are translated in the file itself).
+State (2026-12-21, evening): `main` has all the work on this repository. Last merged: the graphical login (greetd, `session/ede-greeter`), EDE's polkit agent, and the Spanish translation of the whole desktop, terminal messages included. The compositor stays in English. New texts go inside `_()`; a translation is only extracting them (`make potfile`) and translating them in `es.po` (`.desktop` names are translated in the file itself).
 
 The translation is NOT installed on `ede-sid` yet: pull `main` and rebuild into `~/ede-work-v2/install` (and into `/opt/ede` for the login screen) before testing. Then look for wrong wording and cut texts, above all in the panel and its applets, which were never seen translated.
 
-Open: the tests of `docs/pending-tests.md` from 5.7 on (plus 5.17, left-handed and the cursor theme fix, and 2.9, 2.10, 3.5, 3.9, 3.10); the login tests 10.3 to 10.6 (10.6, suspend, needs real hardware; on the VM it froze); points 1, 2, 7, 34 and 38 of `docs/06-vm-problems.md`; what `docs/cleanup.md` lists (add to it what you notice and do not do); the databases are listed in `docs/databases.md`. Ask me which one to start; my usual way is to run tests and report what fails. My Spanish copy of the pending tests is `~/ede-work/repos/ede/ede-pruebas-pendientes.md`: keep it up to date.
+Open: the tests of `docs/pending-tests.md` from 5.7 on (plus 5.17, left-handed and the cursor theme fix, and 2.9, 2.10, 3.5, 3.9, 3.10); the login tests 10.3 to 10.6 (10.6, suspend, needs real hardware; on the VM it froze); points 1, 2, 7, 34 and 38 of `docs/06-vm-problems.md`; what `docs/cleanup.md` lists (add to it what you notice and do not do); the databases are listed in `docs/databases.md`. Ask me which one to start; my usual way is to run tests and report what fails.
+
+State (2026-12-22): there is also a work queue that needs no screen (common editor base and `epad`, Writer, sticky/slow/bounce keys); read the restart point of `docs/STATUS.md`. The Calc engine and the Writer core are not in the repository yet: they are in `ede-cores.zip`, ask me to attach it. Two FLTK branches in `jreinaleon/fltk` (layer-shell in one file, AccessKit prototype) wait for my review. A cloud session needs `ede` and, for FLTK, `fltk` attached; the components are folders of `ede`, so no component repository is needed. My Spanish copy of the pending tests is `~/ede-work/repos/ede/ede-pruebas-pendientes.md`: keep it up to date.
 
 My rules from that session: whatever can be configured must be configurable from a tool, with the settings in SQLite; do not scatter files over folders; explain things simply.
 
