@@ -36,6 +36,7 @@ ede-image-view: ede-core |
 ede-keyboard-conf: ede-core | ede-session
 ede-launch: ede-core | ede-bug-tools
 ede-notify-daemon: ede-core | 
+ede-paint: ede-core | 
 ede-preferred-applications: ede-core | ede-launch
 ede-screen-lock: ede-core | 
 ede-screensaver-conf: ede-core | ede-screen-lock

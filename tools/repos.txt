@@ -27,6 +27,7 @@ ede-image-view
 ede-keyboard-conf
 ede-launch
 ede-notify-daemon
+ede-paint
 ede-preferred-applications
 ede-screen-lock
 ede-screensaver-conf

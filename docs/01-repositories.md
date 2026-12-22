@@ -39,6 +39,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-keyboard-conf` | keyboard layout (compositor settings, or the labwc environment) |
 | `ede-launch` | launcher and D-Bus launch service |
 | `ede-notify-daemon` | notifications (layers) |
+| `ede-paint` | paint program in the style of Windows 98 (new 2026-12-22) |
 | `ede-preferred-applications` | preferred applications |
 | `ede-screen-lock` | locking and idle (swaylock, swayidle, `ede-output-power`) |
 | `ede-screensaver-conf` | idle settings |

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-paint %f
+Icon=applications-graphics
+Categories=Graphics;2DGraphics;RasterGraphics;
+MimeType=image/png;image/bmp;
+Name=Paint
+Comment=Draw and edit pictures

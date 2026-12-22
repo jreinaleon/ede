@@ -11,6 +11,7 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-tip`](ede-tip/) | Tips of the day (ede-tip-compiler and tips/) |
 | [`ede-calc`](ede-calc/) | Scientific calculator |
 | [`ede-image-view`](ede-image-view/) | Image viewer |
+| [`ede-paint`](ede-paint/) | Paint program in the style of the one in Windows 98 |
 | [`ede-files`](ede-files/) | File manager of EDE Desktop 3.0 |
 | [`ede-dialog`](ede-dialog/) | Dialogs for scripts (messages, questions, inputs) |
 | [`ede-ide`](ede-ide/) | Code editor with build commands, inspired by Glimmer (formerly ede-glimmer) |
