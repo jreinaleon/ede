@@ -26,6 +26,7 @@ static KnownApp app_browsers[] = {
 };
 
 static KnownApp app_mails[] = {
+	{"EDE Mail", "ede-mail"},
 	{"Mozilla Thunderbird", "thunderbird"},
 	{"Evolution", "evolution"},
 	{"Claws Mail", "claws-mail"},

@@ -40,6 +40,10 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-launch` | launcher and D-Bus launch service |
 | `ede-notify-daemon` | notifications (layers) |
 | `ede-paint` | paint program in the style of Windows 98 (new 2026-12-22) |
+| `ede-calendar` | calendar on an iCalendar file (new 2026-12-22) |
+| `ede-mail` | mail, IMAP and SMTP (new 2026-12-22); ede-editor-core, ede-office-core, GMime, libcurl, OpenSSL, libsecret optional |
+| `ede-music` | music player, front end of mpd (new 2026-12-22) |
+| `ede-player` | video player, front end of mpv (new 2026-12-22) |
 | `ede-preferred-applications` | preferred applications |
 | `ede-screen-lock` | locking and idle (swaylock, swayidle, `ede-output-power`) |
 | `ede-screensaver-conf` | idle settings |

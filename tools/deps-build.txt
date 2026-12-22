@@ -30,6 +30,11 @@ libxkbcommon-dev
 libpcre2-dev
 # ede-office-core
 libcmark-dev
+# ede-mail (libsecret is optional: without it the password is asked for at each start)
+libgmime-3.0-dev
+libcurl4-openssl-dev
+libssl-dev
+libsecret-1-dev
 # ede-compositor
 libwlroots-0.20-dev
 libinput-dev

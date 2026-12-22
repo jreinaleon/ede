@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-mail %u
+Icon=internet-mail
+Categories=Network;Email;
+MimeType=x-scheme-handler/mailto;
+Name=Mail
+Name[es]=Correo
+Comment=Read and write mail
+Comment[es]=Leer y escribir correo

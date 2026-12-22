@@ -28,5 +28,5 @@ cmake --build build && ctest --test-dir build && cmake --install build
 
 ## Rules
 
-- A change here changes `ede-ide` and `epad`: build and test both.
+- A change here changes `ede-ide`, `epad` and `ede-mail` (the editor of a message): build and test them.
 - Code comments and commit messages in English. Wayland only.

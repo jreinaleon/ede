@@ -34,7 +34,7 @@ Messages have a text domain of their own (`ede-office-core`, bound in `Tr.h`), b
 
 ## Pending
 
-- Nothing uses the libraries yet: the Calc and Writer windows are to be written (`docs/STATUS.md`).
+- `ede-mail` uses the CSV of `ede::edesheet` for its address book; nothing uses `ede::edemark` yet: the Calc and Writer windows are to be written (`docs/STATUS.md`).
 - `markdown_to_html()` waits for gnuplot, up to 10 seconds for each chart: Writer must not call it on every key, or has to run it outside the FLTK loop.
 - The caller owns `chart_dir` and removes it; the files stay if `mdview` is killed.
 - `Fl_Help_View` crashes when the link callback returns NULL for an image (seen on FLTK `master`): `mdview` sets no callback, and Writer must not return NULL.

@@ -1,0 +1,244 @@
+# Spanish translation of ede-music.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-music\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/ede-music/ede-music.cpp:203
+msgid "Can't start the music server: "
+msgstr "No se puede arrancar el servidor de música: "
+
+#: apps/ede-music/ede-music.cpp:214
+msgid "The music server does not answer: "
+msgstr "El servidor de música no responde: "
+
+#: apps/ede-music/ede-music.cpp:219
+msgid "Connecting..."
+msgstr "Conectando..."
+
+#: apps/ede-music/ede-music.cpp:222
+msgid "Can't connect to the music server: "
+msgstr "No se puede conectar con el servidor de música: "
+
+#: apps/ede-music/ede-music.cpp:233 apps/ede-music/ede-music.cpp:282
+msgid "Nothing is playing"
+msgstr "No suena nada"
+
+#: apps/ede-music/ede-music.cpp:233
+msgid "No music server"
+msgstr "No hay servidor de música"
+
+#: apps/ede-music/ede-music.cpp:267
+msgid "Reading the music folder..."
+msgstr "Leyendo la carpeta de música..."
+
+#: apps/ede-music/ede-music.cpp:295
+msgid "The connection with the music server was lost."
+msgstr "Se ha perdido la conexión con el servidor de música."
+
+#: apps/ede-music/ede-music.cpp:366
+msgid "Name of the playlist:"
+msgstr "Nombre de la lista:"
+
+#: apps/ede-music/ede-music.cpp:371
+#, c-format
+msgid "The playlist \"%s\" exists. Replace it?"
+msgstr "La lista «%s» ya existe. ¿Reemplazarla?"
+
+#: apps/ede-music/ede-music.cpp:371
+msgid "Replace"
+msgstr "Reemplazar"
+
+#: apps/ede-music/ede-music.cpp:382
+#, c-format
+msgid "Delete the playlist \"%s\"?"
+msgstr "¿Borrar la lista «%s»?"
+
+#: apps/ede-music/ede-music.cpp:382 apps/ede-music/ede-music.cpp:566
+msgid "Delete"
+msgstr "Borrar"
+
+#: apps/ede-music/ede-music.cpp:417
+msgid "This music server was not started by ede-music."
+msgstr "Este servidor de música no lo arrancó ede-music."
+
+#: apps/ede-music/ede-music.cpp:423
+msgid "The music server was stopped."
+msgstr "Servidor de música detenido."
+
+#: apps/ede-music/ede-music.cpp:430
+msgid "Settings"
+msgstr "Ajustes"
+
+#: apps/ede-music/ede-music.cpp:431
+msgid "Server:"
+msgstr "Servidor:"
+
+#: apps/ede-music/ede-music.cpp:432
+msgid "Password:"
+msgstr "Contraseña:"
+
+#: apps/ede-music/ede-music.cpp:433
+msgid "Music folder:"
+msgstr "Carpeta de música:"
+
+#: apps/ede-music/ede-music.cpp:434
+msgid "Choose..."
+msgstr "Elegir..."
+
+#: apps/ede-music/ede-music.cpp:435
+msgid "Leave the server empty to use a music server of your own."
+msgstr "Deje el servidor vacío para usar un servidor de música propio."
+
+#: apps/ede-music/ede-music.cpp:444
+msgid "A socket path or host:port"
+msgstr "La ruta de un socket o equipo:puerto"
+
+#: apps/ede-music/ede-music.cpp:445
+msgid "Kept only while the program runs"
+msgstr "Solo se recuerda mientras el programa está abierto"
+
+#: apps/ede-music/ede-music.cpp:449
+msgid "Music folder"
+msgstr "Carpeta de música"
+
+#: apps/ede-music/ede-music.cpp:465
+#, c-format
+msgid ""
+"Can't save the setting:\n"
+"%s"
+msgstr ""
+"No se puede guardar el ajuste:\n"
+"%s"
+
+#: apps/ede-music/ede-music.cpp:485
+msgid "&Music"
+msgstr "&Música"
+
+#: apps/ede-music/ede-music.cpp:486
+msgid "&Settings..."
+msgstr "&Ajustes..."
+
+#: apps/ede-music/ede-music.cpp:487
+msgid "&Update the library"
+msgstr "A&ctualizar la biblioteca"
+
+#: apps/ede-music/ede-music.cpp:488
+msgid "&Reconnect"
+msgstr "&Reconectar"
+
+#: apps/ede-music/ede-music.cpp:489
+msgid "S&top the music server"
+msgstr "&Detener el servidor de música"
+
+#: apps/ede-music/ede-music.cpp:490
+msgid "&Quit"
+msgstr "&Salir"
+
+#: apps/ede-music/ede-music.cpp:492
+msgid "&Playback"
+msgstr "R&eproducción"
+
+#: apps/ede-music/ede-music.cpp:493
+msgid "&Play or pause"
+msgstr "&Reproducir o pausa"
+
+#: apps/ede-music/ede-music.cpp:494
+msgid "&Stop"
+msgstr "&Detener"
+
+#: apps/ede-music/ede-music.cpp:495
+msgid "P&revious"
+msgstr "&Anterior"
+
+#: apps/ede-music/ede-music.cpp:496
+msgid "&Next"
+msgstr "&Siguiente"
+
+#: apps/ede-music/ede-music.cpp:516
+#, c-format
+msgid ""
+"Usage: ede-music\n"
+"\n"
+"Library, queue and playlists of the Music Player Daemon (mpd).\n"
+msgstr ""
+"Uso: ede-music\n"
+"\n"
+"Biblioteca, cola y listas del demonio de música (mpd).\n"
+
+#: apps/ede-music/ede-music.cpp:524
+msgid "Music"
+msgstr "Música"
+
+#: apps/ede-music/ede-music.cpp:532
+msgid "Library"
+msgstr "Biblioteca"
+
+#: apps/ede-music/ede-music.cpp:533
+msgid "Search:"
+msgstr "Buscar:"
+
+#: apps/ede-music/ede-music.cpp:539 apps/ede-music/ede-music.cpp:565
+msgid "Add to queue"
+msgstr "Añadir a la cola"
+
+#: apps/ede-music/ede-music.cpp:540
+msgid "Play now"
+msgstr "Reproducir ya"
+
+#: apps/ede-music/ede-music.cpp:547
+msgid "Queue"
+msgstr "Cola"
+
+#: apps/ede-music/ede-music.cpp:551
+msgid "Remove"
+msgstr "Quitar"
+
+#: apps/ede-music/ede-music.cpp:552
+msgid "Clear"
+msgstr "Vaciar"
+
+#: apps/ede-music/ede-music.cpp:553
+msgid "Save as playlist..."
+msgstr "Guardar como lista..."
+
+#: apps/ede-music/ede-music.cpp:560
+msgid "Playlists"
+msgstr "Listas"
+
+#: apps/ede-music/ede-music.cpp:564
+msgid "Play"
+msgstr "Reproducir"
+
+#: apps/ede-music/ede-music.cpp:586
+msgid "Previous"
+msgstr "Anterior"
+
+#: apps/ede-music/ede-music.cpp:587
+msgid "Play or pause"
+msgstr "Reproducir o pausa"
+
+#: apps/ede-music/ede-music.cpp:588
+msgid "Stop"
+msgstr "Detener"
+
+#: apps/ede-music/ede-music.cpp:589
+msgid "Next"
+msgstr "Siguiente"
+
+#: apps/ede-music/ede-music.cpp:590
+msgid "Random"
+msgstr "Aleatorio"
+
+#: apps/ede-music/ede-music.cpp:592
+msgid "Repeat"
+msgstr "Repetir"
+
+#: apps/ede-music/ede-music.cpp:595
+msgid "Volume:"
+msgstr "Volumen:"

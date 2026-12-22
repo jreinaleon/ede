@@ -12,6 +12,7 @@ ede-appearance
 ede-autostart
 ede-bug-tools
 ede-calc
+ede-calendar
 ede-files
 ede-conf
 ede-desktop
@@ -26,8 +27,11 @@ ede-input-conf
 ede-image-view
 ede-keyboard-conf
 ede-launch
+ede-mail
+ede-music
 ede-notify-daemon
 ede-paint
+ede-player
 ede-preferred-applications
 ede-screen-lock
 ede-screensaver-conf

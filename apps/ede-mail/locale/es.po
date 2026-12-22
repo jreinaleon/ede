@@ -1,0 +1,326 @@
+# Spanish translation of ede-mail.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-mail\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/ede-mail/ede-mail.cpp:207
+msgid "Inbox"
+msgstr "Bandeja de entrada"
+
+#: apps/ede-mail/ede-mail.cpp:208
+msgid "Sent"
+msgstr "Enviados"
+
+#: apps/ede-mail/ede-mail.cpp:209
+msgid "Trash"
+msgstr "Papelera"
+
+#: apps/ede-mail/ede-mail.cpp:236
+#, c-format
+msgid "Messages: %d"
+msgstr "Mensajes: %d"
+
+#: apps/ede-mail/ede-mail.cpp:243
+msgid "Looking for mail..."
+msgstr "Buscando correo..."
+
+#: apps/ede-mail/ede-mail.cpp:267
+msgid "Can't get the mail"
+msgstr "No se puede recibir el correo"
+
+#: apps/ede-mail/ede-mail.cpp:288 apps/ede-mail/ede-mail.cpp:768
+msgid "From:"
+msgstr "De:"
+
+#: apps/ede-mail/ede-mail.cpp:288 apps/ede-mail/ede-mail.cpp:558
+msgid "To:"
+msgstr "Para:"
+
+#: apps/ede-mail/ede-mail.cpp:289 apps/ede-mail/ede-mail.cpp:560
+msgid "Cc:"
+msgstr "Copia:"
+
+#: apps/ede-mail/ede-mail.cpp:290 apps/ede-mail/ede-mail.cpp:562
+#: apps/ede-mail/ede-mail.cpp:769
+msgid "Subject:"
+msgstr "Asunto:"
+
+#: apps/ede-mail/ede-mail.cpp:290
+msgid "Date:"
+msgstr "Fecha:"
+
+#: apps/ede-mail/ede-mail.cpp:317
+msgid "Getting the message..."
+msgstr "Descargando el mensaje..."
+
+#: apps/ede-mail/ede-mail.cpp:330
+msgid "Can't get the message"
+msgstr "No se puede descargar el mensaje"
+
+#: apps/ede-mail/ede-mail.cpp:350
+msgid "Password of"
+msgstr "Contraseña de"
+
+#: apps/ede-mail/ede-mail.cpp:401
+msgid "Account settings"
+msgstr "Ajustes de la cuenta"
+
+#: apps/ede-mail/ede-mail.cpp:414
+msgid "Your name:"
+msgstr "Su nombre:"
+
+#: apps/ede-mail/ede-mail.cpp:415
+msgid "Mail address:"
+msgstr "Dirección de correo:"
+
+#: apps/ede-mail/ede-mail.cpp:416
+msgid "Password:"
+msgstr "Contraseña:"
+
+#: apps/ede-mail/ede-mail.cpp:420
+msgid "Server:"
+msgstr "Servidor:"
+
+#: apps/ede-mail/ede-mail.cpp:421
+msgid "Security:"
+msgstr "Seguridad:"
+
+#: apps/ede-mail/ede-mail.cpp:424
+msgid "None (this computer only)"
+msgstr "Ninguna (solo este equipo)"
+
+#: apps/ede-mail/ede-mail.cpp:425
+msgid "Port:"
+msgstr "Puerto:"
+
+#: apps/ede-mail/ede-mail.cpp:427
+msgid "User:"
+msgstr "Usuario:"
+
+#: apps/ede-mail/ede-mail.cpp:429
+msgid "Incoming mail (IMAP)"
+msgstr "Correo entrante (IMAP)"
+
+#: apps/ede-mail/ede-mail.cpp:430
+msgid "Outgoing mail (SMTP)"
+msgstr "Correo saliente (SMTP)"
+
+#: apps/ede-mail/ede-mail.cpp:431
+msgid "Messages shown per folder:"
+msgstr "Mensajes por carpeta:"
+
+#: apps/ede-mail/ede-mail.cpp:433
+msgid "Look for mail every (minutes):"
+msgstr "Buscar correo cada (minutos):"
+
+#: apps/ede-mail/ede-mail.cpp:435
+msgid "Keep a copy of what is sent"
+msgstr "Guardar copia de lo enviado"
+
+#: apps/ede-mail/ede-mail.cpp:445
+msgid "Kept in the keyring of your session, if there is one"
+msgstr "Se guarda en el almacén de claves de la sesión, si lo hay"
+
+#: apps/ede-mail/ede-mail.cpp:446
+msgid "Kept only while the program runs"
+msgstr "Solo se recuerda mientras el programa está abierto"
+
+#: apps/ede-mail/ede-mail.cpp:496
+#, c-format
+msgid ""
+"Can't save the setting:\n"
+"%s"
+msgstr ""
+"No se puede guardar el ajuste:\n"
+"%s"
+
+#: apps/ede-mail/ede-mail.cpp:551
+msgid "Write a message"
+msgstr "Escribir un mensaje"
+
+#: apps/ede-mail/ede-mail.cpp:559
+msgid "Contacts"
+msgstr "Contactos"
+
+#: apps/ede-mail/ede-mail.cpp:561
+msgid "Bcc:"
+msgstr "Copia oculta:"
+
+#: apps/ede-mail/ede-mail.cpp:574
+msgid "Send"
+msgstr "Enviar"
+
+#: apps/ede-mail/ede-mail.cpp:575
+msgid "Attach..."
+msgstr "Adjuntar..."
+
+#: apps/ede-mail/ede-mail.cpp:626
+msgid "Discard"
+msgstr "Descartar"
+
+#: apps/ede-mail/ede-mail.cpp:626
+msgid "Discard this message?"
+msgstr "¿Descartar este mensaje?"
+
+#: apps/ede-mail/ede-mail.cpp:633
+msgid "Attached:"
+msgstr "Adjuntos:"
+
+#: apps/ede-mail/ede-mail.cpp:640
+msgid "Attach a file"
+msgstr "Adjuntar un archivo"
+
+#: apps/ede-mail/ede-mail.cpp:649 apps/ede-mail/ede-mail.cpp:660
+#, c-format
+msgid "Can't read %s"
+msgstr "No se puede leer %s"
+
+#: apps/ede-mail/ede-mail.cpp:653
+msgid "The attachments are too big (25 MB at most)."
+msgstr "Los adjuntos son demasiado grandes (25 MB como máximo)."
+
+#: apps/ede-mail/ede-mail.cpp:687
+msgid "Write at least one address."
+msgstr "Escriba al menos una dirección."
+
+#: apps/ede-mail/ede-mail.cpp:693
+msgid "Sending..."
+msgstr "Enviando..."
+
+#: apps/ede-mail/ede-mail.cpp:713
+msgid "Not sent"
+msgstr "No se ha enviado"
+
+#: apps/ede-mail/ede-mail.cpp:719
+msgid "Message sent."
+msgstr "Mensaje enviado."
+
+#: apps/ede-mail/ede-mail.cpp:720
+msgid "Message sent, but no copy was kept"
+msgstr "Mensaje enviado, pero no se guardó copia"
+
+#: apps/ede-mail/ede-mail.cpp:757
+msgid "wrote:"
+msgstr "escribió:"
+
+#: apps/ede-mail/ede-mail.cpp:768
+msgid "Forwarded message"
+msgstr "Mensaje reenviado"
+
+#: apps/ede-mail/ede-mail.cpp:779 apps/ede-mail/ede-mail.cpp:944
+msgid "Delete"
+msgstr "Borrar"
+
+#: apps/ede-mail/ede-mail.cpp:779
+msgid "Delete this message for good?"
+msgstr "¿Borrar este mensaje definitivamente?"
+
+#: apps/ede-mail/ede-mail.cpp:792
+msgid "Can't delete the message"
+msgstr "No se puede borrar el mensaje"
+
+#: apps/ede-mail/ede-mail.cpp:804
+msgid "Save the attachment"
+msgstr "Guardar el adjunto"
+
+#: apps/ede-mail/ede-mail.cpp:813
+#, c-format
+msgid "Can't save %s"
+msgstr "No se puede guardar %s"
+
+#: apps/ede-mail/ede-mail.cpp:814
+msgid "Saved."
+msgstr "Guardado."
+
+#: apps/ede-mail/ede-mail.cpp:859
+msgid "&Mail"
+msgstr "&Correo"
+
+#: apps/ede-mail/ede-mail.cpp:860
+msgid "&Look for mail"
+msgstr "&Buscar correo"
+
+#: apps/ede-mail/ede-mail.cpp:861
+msgid "&Write..."
+msgstr "&Escribir..."
+
+#: apps/ede-mail/ede-mail.cpp:862
+msgid "&Account settings..."
+msgstr "&Ajustes de la cuenta..."
+
+#: apps/ede-mail/ede-mail.cpp:863
+msgid "&Password..."
+msgstr "Co&ntraseña..."
+
+#: apps/ede-mail/ede-mail.cpp:864
+msgid "&Quit"
+msgstr "&Salir"
+
+#: apps/ede-mail/ede-mail.cpp:866
+msgid "M&essage"
+msgstr "&Mensaje"
+
+#: apps/ede-mail/ede-mail.cpp:867
+msgid "&Reply"
+msgstr "&Responder"
+
+#: apps/ede-mail/ede-mail.cpp:868
+msgid "Reply to &all"
+msgstr "Responder a &todos"
+
+#: apps/ede-mail/ede-mail.cpp:869
+msgid "&Forward"
+msgstr "R&eenviar"
+
+#: apps/ede-mail/ede-mail.cpp:870
+msgid "&Delete"
+msgstr "&Borrar"
+
+#: apps/ede-mail/ede-mail.cpp:915
+#, c-format
+msgid ""
+"Usage: ede-mail [ADDRESS or mailto: link]\n"
+"\n"
+"Reads and writes mail (IMAP and SMTP).\n"
+msgstr ""
+"Uso: ede-mail [DIRECCIÓN o enlace mailto:]\n"
+"\n"
+"Lee y escribe correo (IMAP y SMTP).\n"
+
+#: apps/ede-mail/ede-mail.cpp:925
+msgid "Mail"
+msgstr "Correo"
+
+#: apps/ede-mail/ede-mail.cpp:939
+msgid "Get mail"
+msgstr "Recibir"
+
+#: apps/ede-mail/ede-mail.cpp:940
+msgid "Write"
+msgstr "Escribir"
+
+#: apps/ede-mail/ede-mail.cpp:941
+msgid "Reply"
+msgstr "Responder"
+
+#: apps/ede-mail/ede-mail.cpp:942
+msgid "Reply all"
+msgstr "Responder a todos"
+
+#: apps/ede-mail/ede-mail.cpp:943
+msgid "Forward"
+msgstr "Reenviar"
+
+#: apps/ede-mail/ede-mail.cpp:972
+msgid "Save..."
+msgstr "Guardar..."
+
+#: apps/ede-mail/ede-mail.cpp:1010
+msgid "No account yet: see Mail, Account settings."
+msgstr "Aún no hay ninguna cuenta: vea Correo, Ajustes de la cuenta."

@@ -11,4 +11,7 @@ when a new one appears. Merging them is to be studied later (Jose, 2026-12-21).
 | `<greeter prefix>/etc/ede/greeter.db` | the login screen (`bindings` unused) | `ede-login-admin` (root) | `ede-greeter`, `ede-login-conf` |
 
 Not databases: `/etc/greetd/config.toml` (format of greetd) and
-`/var/lib/greetd/ede-greeter.state` (last user and session: notes of the greeter, not settings).
+`/var/lib/greetd/ede-greeter.state` (last user and session: notes of the greeter, not settings),
+`~/.local/share/ede/calendar.ics` (events of `ede-calendar`, iCalendar) and
+`~/.local/share/ede/contacts.csv` (addresses of `ede-mail`): data of the user, exchanged with other
+programs, so kept in their usual formats.

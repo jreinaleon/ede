@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-music
+Icon=multimedia-audio-player
+Categories=AudioVideo;Audio;Player;
+Name=Music Player
+Name[es]=Reproductor de música
+Comment=Listen to your music library
+Comment[es]=Escuchar su biblioteca de música

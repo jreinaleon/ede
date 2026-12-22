@@ -35,8 +35,8 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | # | Function | KDE | GNOME | EDE today | EDE proposal | Type / backend | Eff. |
 |---|---|---|---|---|---|---|---|
 | 13 | Archive manager | Ark | File Roller | — | `ede-archive`: view, extract, create | Front end to **bsdtar** (libarchive) and `7z` | S |
-| 14 | Video player | Dragon / Haruna | Showtime / Videos | — | `ede-player` (single video and audio files) | Front end to **mpv** through its JSON IPC | M |
-| 15 | Music player | Elisa | Music / Decibels | — | `ede-music`: library and playlists | Front end to **mpd** (`mpc` or the protocol directly) | M |
+| 14 | Video player | Dragon / Haruna | Showtime / Videos | — | **`ede-player`** (done, 2026-12-22) | Front end to **mpv** through its JSON IPC | M |
+| 15 | Music player | Elisa | Music / Decibels | — | **`ede-music`** (done, 2026-12-22): library, queue and playlists | Front end to **mpd** (`mpc` or the protocol directly) | M |
 | 16 | Clipboard with history | Klipper | (extension) | — | Clipboard applet | Needs `data-control` in the compositor (08 §7: it waits for this program); then front end to **wl-clipboard + cliphist** | S |
 | 17 | Bluetooth | Bluedevil | Settings → Bluetooth | — | Applet + pairing dialog | D-Bus front end to **BlueZ** (`bluetoothctl` as fallback) | M |
 | 18 | Printers | Printer Manager | Settings → Printers | — | `ede-printers` | Front end to **CUPS** (`lpstat`, `lpadmin`, or the libcups API) | M |
@@ -47,7 +47,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 23 | Appearance | Settings → Appearance | Tweaks | `ede-appearance` (colors, style, font, icons; window frames of the EDE compositor since 8.1.7) | Extend: cursor (`ede-input-conf` already has it) | Native; the compositor reads `decoration.*` from the database | M |
 | 24 | Mouse and touchpad | Settings → Mouse | Settings → Mouse | **`ede-input-conf`** (8.1.7: mouse, touchpad and cursor of the EDE compositor) | Integrate into ede-conf | Sends `pointer.*`, `touchpad.*`, `cursor.*` to the compositor through `CompositorSession` | S |
 | 25 | Log viewer | KSystemLog | Logs | — | `ede-logs` | Front end to **journalctl** `-o json` | S |
-| 26 | Calendar | KOrganizer / clock popup | Calendar | clock applet | Popup calendar on the clock (like the volume slider); agenda later | Native (edelib's Fl_Calendar if there is one) | S |
+| 26 | Calendar | KOrganizer / clock popup | Calendar | **`ede-calendar`** (done, 2026-12-22: month view and events) | Popup calendar on the clock still to do | Native; iCalendar file | S |
 
 ## P3: Complete the desktop
 
@@ -92,7 +92,9 @@ EDE's complete history before git is in **`github.com/edeproject/svn`** ("Copy o
 
 ## External (not reimplemented)
 
-Browser, mail (Thunderbird), office (LibreOffice), image editing (GIMP/Krita), messaging and similar. EDE integrates them as preferred applications with correct menu entries.
+Browser, office (LibreOffice), image editing (GIMP/Krita), messaging and similar. EDE integrates them as preferred applications with correct menu entries.
+
+**Mail (2026-12-22):** Jose asked for an own program, `ede-mail` (one IMAP and SMTP account, plain text). Thunderbird, Evolution or Claws Mail can still be chosen as preferred mail reader.
 
 **Browser (decision of 2026-12-09):**
 - Default web browser: **Firefox ESR** (in Debian the executable is `firefox-esr`), or whatever `x-www-browser` points to. Chromium as an alternative.

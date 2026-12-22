@@ -21,6 +21,7 @@ ede-appearance: ede-core | ede-data
 ede-autostart: ede-core | 
 ede-bug-tools: ede-core | ede-launch
 ede-calc: ede-core | 
+ede-calendar: ede-core | 
 ede-files: ede-core | 
 ede-conf: ede-core | 
 ede-desktop: ede-core | ede-data
@@ -33,10 +34,13 @@ ede-ide: ede-core ede-editor-core |
 epad: ede-core ede-editor-core | 
 ede-input-conf: ede-core | 
 ede-image-view: ede-core | 
+ede-mail: ede-core ede-editor-core ede-office-core | 
+ede-music: ede-core | 
 ede-keyboard-conf: ede-core | ede-session
 ede-launch: ede-core | ede-bug-tools
 ede-notify-daemon: ede-core | 
 ede-paint: ede-core | 
+ede-player: ede-core | 
 ede-preferred-applications: ede-core | ede-launch
 ede-screen-lock: ede-core | 
 ede-screensaver-conf: ede-core | ede-screen-lock

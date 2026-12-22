@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-player %F
+Icon=multimedia-video-player
+Categories=AudioVideo;Video;Player;
+MimeType=video/mp4;video/x-matroska;video/webm;video/x-msvideo;video/quicktime;video/mpeg;video/ogg;video/x-flv;video/x-ms-wmv;
+Name=Video Player
+Name[es]=Reproductor de vídeo
+Comment=Play videos
+Comment[es]=Reproducir vídeos

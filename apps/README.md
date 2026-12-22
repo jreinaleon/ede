@@ -16,5 +16,9 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-dialog`](ede-dialog/) | Dialogs for scripts (messages, questions, inputs) |
 | [`ede-ide`](ede-ide/) | Code editor with build commands, inspired by Glimmer (formerly ede-glimmer) |
 | [`epad`](epad/) | Plain text editor |
+| [`ede-calendar`](ede-calendar/) | Calendar (iCalendar file) |
+| [`ede-mail`](ede-mail/) | Mail: one IMAP and SMTP account, plain text |
+| [`ede-music`](ede-music/) | Music player, front end of mpd |
+| [`ede-player`](ede-player/) | Video player, control window of mpv |
 
 `ede-files` is ported but its file operations are not tested yet; see its `CLAUDE.md`.

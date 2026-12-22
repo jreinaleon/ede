@@ -11,3 +11,6 @@ papirus-icon-theme
 adwaita-icon-theme
 pipewire-audio
 pavucontrol
+# ede-player and ede-music
+mpv
+mpd

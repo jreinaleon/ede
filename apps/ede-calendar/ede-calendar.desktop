@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-calendar %f
+Icon=x-office-calendar
+Categories=Office;Calendar;
+MimeType=text/calendar;
+Name=Calendar
+Name[es]=Calendario
+Comment=Keep your appointments
+Comment[es]=Anotar sus citas

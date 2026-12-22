@@ -1,0 +1,185 @@
+# Spanish translation of ede-player.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-player\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/ede-player/ede-player.cpp:72
+msgid "Nothing is playing"
+msgstr "No se reproduce nada"
+
+#: apps/ede-player/ede-player.cpp:107
+msgid "Can't play the file: "
+msgstr "No se puede reproducir el archivo: "
+
+#: apps/ede-player/ede-player.cpp:175
+msgid "mpv did not start."
+msgstr "mpv no ha arrancado."
+
+#: apps/ede-player/ede-player.cpp:204
+msgid "Can't start mpv: "
+msgstr "No se puede arrancar mpv: "
+
+#: apps/ede-player/ede-player.cpp:216
+msgid "Video and audio"
+msgstr "Vídeo y audio"
+
+#: apps/ede-player/ede-player.cpp:227
+msgid "Open"
+msgstr "Abrir"
+
+#: apps/ede-player/ede-player.cpp:228
+msgid "Add to the list"
+msgstr "Añadir a la lista"
+
+#: apps/ede-player/ede-player.cpp:230
+msgid "Address of the video or the stream:"
+msgstr "Dirección del vídeo o de la emisión:"
+
+#: apps/ede-player/ede-player.cpp:239
+msgid "Load subtitles"
+msgstr "Cargar subtítulos"
+
+#: apps/ede-player/ede-player.cpp:241
+msgid "Subtitles"
+msgstr "Subtítulos"
+
+#: apps/ede-player/ede-player.cpp:283
+msgid "&File"
+msgstr "&Archivo"
+
+#: apps/ede-player/ede-player.cpp:284
+msgid "&Open..."
+msgstr "&Abrir..."
+
+#: apps/ede-player/ede-player.cpp:285
+msgid "&Add to the list..."
+msgstr "A&ñadir a la lista..."
+
+#: apps/ede-player/ede-player.cpp:286
+msgid "Open a&ddress..."
+msgstr "Abrir &dirección..."
+
+#: apps/ede-player/ede-player.cpp:287
+msgid "Load &subtitles..."
+msgstr "Cargar &subtítulos..."
+
+#: apps/ede-player/ede-player.cpp:288
+msgid "&Quit"
+msgstr "&Salir"
+
+#: apps/ede-player/ede-player.cpp:290
+msgid "&Playback"
+msgstr "&Reproducción"
+
+#: apps/ede-player/ede-player.cpp:291
+msgid "&Play or pause"
+msgstr "&Reproducir o pausa"
+
+#: apps/ede-player/ede-player.cpp:292
+msgid "&Stop"
+msgstr "&Detener"
+
+#: apps/ede-player/ede-player.cpp:293
+msgid "P&revious"
+msgstr "&Anterior"
+
+#: apps/ede-player/ede-player.cpp:294
+msgid "&Next"
+msgstr "&Siguiente"
+
+#: apps/ede-player/ede-player.cpp:295
+msgid "&Back 10 seconds"
+msgstr "Re&troceder 10 segundos"
+
+#: apps/ede-player/ede-player.cpp:296
+msgid "&Forward 10 seconds"
+msgstr "A&vanzar 10 segundos"
+
+#: apps/ede-player/ede-player.cpp:297
+msgid "Speed &50%"
+msgstr "Velocidad &50%"
+
+#: apps/ede-player/ede-player.cpp:298
+msgid "Speed &100%"
+msgstr "Velocidad &100%"
+
+#: apps/ede-player/ede-player.cpp:299
+msgid "Speed 1&50%"
+msgstr "Velocidad 1&50%"
+
+#: apps/ede-player/ede-player.cpp:301
+msgid "&Picture and sound"
+msgstr "&Imagen y sonido"
+
+#: apps/ede-player/ede-player.cpp:302
+msgid "&Full screen"
+msgstr "&Pantalla completa"
+
+#: apps/ede-player/ede-player.cpp:303
+msgid "Next &audio track"
+msgstr "Siguiente pista de &audio"
+
+#: apps/ede-player/ede-player.cpp:304
+msgid "Next &subtitle track"
+msgstr "Siguiente pista de &subtítulos"
+
+#: apps/ede-player/ede-player.cpp:305
+msgid "&Mute"
+msgstr "&Silenciar"
+
+#: apps/ede-player/ede-player.cpp:307
+msgid "&List"
+msgstr "&Lista"
+
+#: apps/ede-player/ede-player.cpp:308
+msgid "&Remove the chosen entry"
+msgstr "&Quitar la entrada elegida"
+
+#: apps/ede-player/ede-player.cpp:309
+msgid "&Clear"
+msgstr "&Vaciar"
+
+#: apps/ede-player/ede-player.cpp:364
+#, c-format
+msgid ""
+"Usage: ede-player [FILE or ADDRESS]...\n"
+"\n"
+"Plays video and audio with mpv.\n"
+msgstr ""
+"Uso: ede-player [ARCHIVO o DIRECCIÓN]...\n"
+"\n"
+"Reproduce vídeo y audio con mpv.\n"
+
+#: apps/ede-player/ede-player.cpp:376
+msgid "Video Player"
+msgstr "Reproductor de vídeo"
+
+#: apps/ede-player/ede-player.cpp:395
+msgid "Previous"
+msgstr "Anterior"
+
+#: apps/ede-player/ede-player.cpp:396
+msgid "Play or pause"
+msgstr "Reproducir o pausa"
+
+#: apps/ede-player/ede-player.cpp:397
+msgid "Stop"
+msgstr "Detener"
+
+#: apps/ede-player/ede-player.cpp:398
+msgid "Next"
+msgstr "Siguiente"
+
+#: apps/ede-player/ede-player.cpp:399
+msgid "Full screen"
+msgstr "Completa"
+
+#: apps/ede-player/ede-player.cpp:401
+msgid "Volume:"
+msgstr "Volumen:"

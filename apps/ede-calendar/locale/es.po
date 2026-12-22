@@ -1,0 +1,291 @@
+# Spanish translation of ede-calendar.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-calendar\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/ede-calendar/ede-calendar.cpp:138
+#, c-format
+msgid ""
+"Can't read the calendar %s:\n"
+"%s\n"
+"\n"
+"It is not changed."
+msgstr ""
+"No se puede leer el calendario %s:\n"
+"%s\n"
+"\n"
+"No se modifica."
+
+#: apps/ede-calendar/ede-calendar.cpp:164
+#, c-format
+msgid "The calendar %s could not be read, so it is not written."
+msgstr "El calendario %s no se pudo leer, así que no se escribe."
+
+#: apps/ede-calendar/ede-calendar.cpp:169
+#, c-format
+msgid ""
+"Can't save the calendar %s:\n"
+"%s"
+msgstr ""
+"No se puede guardar el calendario %s:\n"
+"%s"
+
+#: apps/ede-calendar/ede-calendar.cpp:278
+#: apps/ede-calendar/ede-calendar.cpp:352
+msgid "All day"
+msgstr "Todo el día"
+
+#: apps/ede-calendar/ede-calendar.cpp:283
+msgid "(no title)"
+msgstr "(sin título)"
+
+#: apps/ede-calendar/ede-calendar.cpp:346
+msgid "New event"
+msgstr "Nueva cita"
+
+#: apps/ede-calendar/ede-calendar.cpp:346
+msgid "Edit event"
+msgstr "Editar cita"
+
+#: apps/ede-calendar/ede-calendar.cpp:349
+msgid "Title:"
+msgstr "Título:"
+
+#: apps/ede-calendar/ede-calendar.cpp:350
+msgid "Date:"
+msgstr "Fecha:"
+
+#: apps/ede-calendar/ede-calendar.cpp:351
+msgid "Until:"
+msgstr "Hasta:"
+
+#: apps/ede-calendar/ede-calendar.cpp:353
+msgid "From:"
+msgstr "Desde:"
+
+#: apps/ede-calendar/ede-calendar.cpp:354
+msgid "To:"
+msgstr "Hasta:"
+
+#: apps/ede-calendar/ede-calendar.cpp:355
+msgid "Place:"
+msgstr "Lugar:"
+
+#: apps/ede-calendar/ede-calendar.cpp:356
+msgid "Repeat:"
+msgstr "Repetir:"
+
+#: apps/ede-calendar/ede-calendar.cpp:357
+msgid "Every:"
+msgstr "Cada:"
+
+#: apps/ede-calendar/ede-calendar.cpp:358
+msgid "Notes:"
+msgstr "Notas:"
+
+#: apps/ede-calendar/ede-calendar.cpp:372
+msgid "Never"
+msgstr "Nunca"
+
+#: apps/ede-calendar/ede-calendar.cpp:373
+msgid "Daily"
+msgstr "Cada día"
+
+#: apps/ede-calendar/ede-calendar.cpp:374
+msgid "Weekly"
+msgstr "Cada semana"
+
+#: apps/ede-calendar/ede-calendar.cpp:375
+msgid "Monthly"
+msgstr "Cada mes"
+
+#: apps/ede-calendar/ede-calendar.cpp:376
+msgid "Yearly"
+msgstr "Cada año"
+
+#: apps/ede-calendar/ede-calendar.cpp:377
+msgid "Custom rule"
+msgstr "Regla propia"
+
+#: apps/ede-calendar/ede-calendar.cpp:380
+#: apps/ede-calendar/ede-calendar.cpp:381
+msgid "Year-month-day"
+msgstr "Año-mes-día"
+
+#: apps/ede-calendar/ede-calendar.cpp:382
+#: apps/ede-calendar/ede-calendar.cpp:383
+msgid "Hours:minutes, 24 hours"
+msgstr "Horas:minutos, en 24 horas"
+
+#: apps/ede-calendar/ede-calendar.cpp:414
+msgid "Write the dates as year-month-day, for example 2026-12-31."
+msgstr "Escriba las fechas como año-mes-día, por ejemplo 2026-12-31."
+
+#: apps/ede-calendar/ede-calendar.cpp:420
+msgid "Write the times as hours:minutes, for example 17:30."
+msgstr "Escriba las horas como horas:minutos, por ejemplo 17:30."
+
+#: apps/ede-calendar/ede-calendar.cpp:424
+msgid "The event ends before it starts."
+msgstr "La cita termina antes de empezar."
+
+#: apps/ede-calendar/ede-calendar.cpp:484
+#, c-format
+msgid "Delete \"%s\"?"
+msgstr "¿Borrar «%s»?"
+
+#: apps/ede-calendar/ede-calendar.cpp:484
+#: apps/ede-calendar/ede-calendar.cpp:673
+msgid "Delete"
+msgstr "Borrar"
+
+#: apps/ede-calendar/ede-calendar.cpp:486
+#, c-format
+msgid "\"%s\" repeats. What do you want to delete?"
+msgstr "«%s» se repite. ¿Qué quiere borrar?"
+
+#: apps/ede-calendar/ede-calendar.cpp:486
+msgid "This day only"
+msgstr "Solo este día"
+
+#: apps/ede-calendar/ede-calendar.cpp:487
+msgid "All of them"
+msgstr "Todas"
+
+#: apps/ede-calendar/ede-calendar.cpp:521
+#, c-format
+msgid "Can't import %s"
+msgstr "No se puede importar %s"
+
+#: apps/ede-calendar/ede-calendar.cpp:525
+#, c-format
+msgid "There are no events in %s"
+msgstr "No hay citas en %s"
+
+#: apps/ede-calendar/ede-calendar.cpp:528
+#, c-format
+msgid "Add the %d events of %s to your calendar?"
+msgstr "¿Añadir las %d citas de %s a su calendario?"
+
+#: apps/ede-calendar/ede-calendar.cpp:528
+msgid "Import"
+msgstr "Importar"
+
+#: apps/ede-calendar/ede-calendar.cpp:539
+msgid "Import a calendar"
+msgstr "Importar un calendario"
+
+#: apps/ede-calendar/ede-calendar.cpp:541
+#: apps/ede-calendar/ede-calendar.cpp:550
+msgid "Calendars"
+msgstr "Calendarios"
+
+#: apps/ede-calendar/ede-calendar.cpp:548
+msgid "Choose the calendar file"
+msgstr "Elegir el archivo del calendario"
+
+#: apps/ede-calendar/ede-calendar.cpp:558
+#, c-format
+msgid ""
+"Can't save the setting:\n"
+"%s"
+msgstr ""
+"No se puede guardar el ajuste:\n"
+"%s"
+
+#: apps/ede-calendar/ede-calendar.cpp:579
+msgid "&File"
+msgstr "&Archivo"
+
+#: apps/ede-calendar/ede-calendar.cpp:580
+msgid "&Import..."
+msgstr "&Importar..."
+
+#: apps/ede-calendar/ede-calendar.cpp:581
+msgid "&Calendar file..."
+msgstr "Archivo del &calendario..."
+
+#: apps/ede-calendar/ede-calendar.cpp:582
+msgid "&Quit"
+msgstr "&Salir"
+
+#: apps/ede-calendar/ede-calendar.cpp:584
+msgid "&Event"
+msgstr "&Cita"
+
+#: apps/ede-calendar/ede-calendar.cpp:585
+msgid "&New..."
+msgstr "&Nueva..."
+
+#: apps/ede-calendar/ede-calendar.cpp:586
+msgid "&Edit..."
+msgstr "&Editar..."
+
+#: apps/ede-calendar/ede-calendar.cpp:587
+msgid "&Delete"
+msgstr "&Borrar"
+
+#: apps/ede-calendar/ede-calendar.cpp:589
+msgid "&Go"
+msgstr "&Ir"
+
+#: apps/ede-calendar/ede-calendar.cpp:590
+msgid "&Today"
+msgstr "&Hoy"
+
+#: apps/ede-calendar/ede-calendar.cpp:591
+msgid "&Previous month"
+msgstr "Mes &anterior"
+
+#: apps/ede-calendar/ede-calendar.cpp:592
+msgid "&Next month"
+msgstr "Mes &siguiente"
+
+#: apps/ede-calendar/ede-calendar.cpp:593
+msgid "Previous &year"
+msgstr "A&ño anterior"
+
+#: apps/ede-calendar/ede-calendar.cpp:594
+msgid "Next y&ear"
+msgstr "Año sigui&ente"
+
+#: apps/ede-calendar/ede-calendar.cpp:617
+#, c-format
+msgid ""
+"Usage: ede-calendar [FILE.ics]\n"
+"\n"
+"A file given is imported into the calendar, after asking.\n"
+msgstr ""
+"Uso: ede-calendar [ARCHIVO.ics]\n"
+"\n"
+"Si se indica un archivo, se importa al calendario, tras preguntar.\n"
+
+#: apps/ede-calendar/ede-calendar.cpp:634
+msgid "Calendar"
+msgstr "Calendario"
+
+#: apps/ede-calendar/ede-calendar.cpp:642
+msgid "Previous month"
+msgstr "Mes anterior"
+
+#: apps/ede-calendar/ede-calendar.cpp:645
+msgid "Next month"
+msgstr "Mes siguiente"
+
+#: apps/ede-calendar/ede-calendar.cpp:646
+msgid "Today"
+msgstr "Hoy"
+
+#: apps/ede-calendar/ede-calendar.cpp:669
+msgid "New"
+msgstr "Nueva"
+
+#: apps/ede-calendar/ede-calendar.cpp:671
+msgid "Edit"
+msgstr "Editar"
