@@ -1,4 +1,4 @@
-# Prompt for the next session (rewritten 2026-12-22, after the cloud run)
+# Prompt for the next session (rewritten 2026-12-22, evening)
 
 Paste this into a new chat. Talk to Jose in Spanish; everything that goes to GitHub is in English.
 
@@ -6,24 +6,35 @@ Paste this into a new chat. Talk to Jose in Spanish; everything that goes to Git
 
 Hi. Continue the EDE project (own compositor, Wayland, patched FLTK 1.4, C++23).
 
-The current tree is `~/ede-work-v2/ede` on the VM `ede-sid` (one repository, the components are folders); `~/ede-work/repos/*` is stale. Read its `CLAUDE.md`, `docs/rules/`, `docs/STATUS.md`, `docs/pending-tests.md` and the `CLAUDE.md` of the component you work in. Do not read `docs/for-jose/`.
+Everything is in one repository, `jreinaleon/ede` (the components are folders). Read its `CLAUDE.md`, `docs/rules/README.md`, the restart point of `docs/STATUS.md`, `docs/pending-tests.md` and the `CLAUDE.md` of the component you work in. Do not read `docs/for-jose/`. Merge into `main` without asking, once the work is done (standing permission).
 
-State (2026-12-21, evening): `main` has all the work on this repository. Last merged: the graphical login (greetd, `session/ede-greeter`), EDE's polkit agent, and the Spanish translation of the whole desktop, terminal messages included. The compositor stays in English. New texts go inside `_()`; a translation is only extracting them (`make potfile`) and translating them in `es.po` (`.desktop` names are translated in the file itself).
+State (2026-12-22): `main` has all the finished work. Merged today: `base/ede-office-core` (the Calc formula engine and the Markdown/CSV core of Writer: two libraries and `edesheet-eval`, no window yet). It builds and passes its tests on Ubuntu 24.04, also with sanitizers; it has NOT been built on Debian sid. Merged on 2026-12-21: the graphical login (greetd, `session/ede-greeter`), EDE's polkit agent and the Spanish translation of the whole desktop (the compositor stays in English). The CI of `ede` compiles no component.
 
-The translation is NOT installed on `ede-sid` yet: pull `main` and rebuild into `~/ede-work-v2/install` (and into `/opt/ede` for the login screen) before testing. Then look for wrong wording and cut texts, above all in the panel and its applets, which were never seen translated.
+Two lines of work are open:
 
-Open: the tests of `docs/pending-tests.md` from 5.7 on (plus 5.17, left-handed and the cursor theme fix, and 2.9, 2.10, 3.5, 3.9, 3.10); the login tests 10.3 to 10.6 (10.6, suspend, needs real hardware; on the VM it froze); points 1, 2, 7, 34 and 38 of `docs/06-vm-problems.md`; what `docs/cleanup.md` lists (add to it what you notice and do not do); the databases are listed in `docs/databases.md`. Ask me which one to start; my usual way is to run tests and report what fails.
+1. Tests on the real screen (mine). First, on `ede-sid`: pull `main`, `sudo apt install libcmark-dev` (without it the build fails; `gnuplot-nox` is optional, for the charts), rebuild into `~/ede-work-v2/install`, and into `/opt/ede` for the login screen. There is no record that the translation was installed there: look for wrong wording and cut texts, above all in the panel and its applets. Then `docs/pending-tests.md` from 5.7 on (plus 5.17, 2.9, 2.10, 3.5, 3.9, 3.10) and the login tests 10.3 to 10.6 (10.6, suspend, needs real hardware; on the VM it never woke).
 
-State (2026-12-22): there is also a work queue that needs no screen (common editor base and `epad`, Writer, sticky/slow/bounce keys); read the restart point of `docs/STATUS.md`. The Calc engine and the Writer core are in `base/ede-office-core` (no window yet); building it on `ede-sid` needs `libcmark-dev`, and `gnuplot-nox` for the charts. Two FLTK branches in `jreinaleon/fltk` (layer-shell in one file, AccessKit prototype) wait for my review. A cloud session needs `ede` and, for FLTK, `fltk` attached; the components are folders of `ede`, so no component repository is needed. My Spanish copy of the pending tests is `~/ede-work/repos/ede/ede-pruebas-pendientes.md`: keep it up to date.
+2. Work that needs no screen (cloud session), in this order:
+   a. split from `apps/ede-ide` a common editor base (editor, document, highlighting, search) without changing how `ede-ide` behaves, and build a minimal `epad` on it (I will show the EDE 1 `epad` code later as the model for its look);
+   b. the Writer window: the editor base plus a Markdown preview (`ede::edemark`, `Fl_Help_View`), as described in point 3 of the queue in `docs/STATUS.md`; read the pending items of `base/ede-office-core/CLAUDE.md` first;
+   c. sticky, slow and bounce keys in `compositor/ede-compositor`, off by default, with a headless test (`docs/accessibility.md`, B.1 to B.3).
 
-My rules from that session: whatever can be configured must be configurable from a tool, with the settings in SQLite; do not scatter files over folders; explain things simply.
+Guideline for the office tools: spartan, "less is more"; each program does one thing, few dependencies, plain text only.
 
-How it is built and tested on `ede-sid`:
-- Installed prefix, where I test from: `~/ede-work-v2/install`. Build one component with CMake and `-DCMAKE_PREFIX_PATH`, `-DCMAKE_INSTALL_PREFIX` and `PKG_CONFIG_PATH` pointing there; FLTK with `base/ede-fltk/build-fltk.sh`. `tools/repos.txt` does not list `ede-compositor`: build it with CMake directly.
+Also open: points 1, 2, 7, 34 and 38 of `docs/06-vm-problems.md`; what `docs/cleanup.md` lists (add to it what you notice and do not do); two branches in `jreinaleon/fltk` waiting for my review (layer-shell in one file, AccessKit prototype).
+
+If I have not said which to start, ask me. My usual way is to run tests and report what fails.
+
+My rules: whatever can be configured must be configurable from a tool, with the settings in SQLite (`docs/databases.md`); do not scatter files over folders; explain things simply. To me: one command per answer, `git --no-pager`, one question at a time.
+
+Building and testing on `ede-sid`:
+- Tree `~/ede-work-v2/ede`, installed prefix `~/ede-work-v2/install` (where I test from). `~/ede-work` is the old layout: do not use it.
+- Build one module with `tools/build.sh --prefix ~/ede-work-v2/install MODULE` (`--no-deps` for that module alone).
 - Headless session: `cd ~/ede-work-v2/build/headless && unshare -c -n ./run.sh ./t.sh` (virtual mouse and keyboard `v/vinput`, screenshots with `grim`; the `t*.sh` there are examples; initial icon positions are random, read them from `desk.log`).
 - Compositor: `ctest` with `EDE_VINPUT` set to that `vinput`. Library tests: set `LD_LIBRARY_PATH` to the build folder, or they load the installed library.
 - `/tmp` is emptied on reboot: keep worktrees and builds under `~/ede-work-v2/build/`. Once, files of the git repository were left empty after a reboot (recovered from GitHub): run `sync` after committing.
 - The login screen runs from `/opt/ede` (root's, `_greetd` cannot read my home): after changing it, ede-core or FLTK, build in `~/ede-work-v2/build/opt/<module>` and `sudo cmake --install` there. Way out if it fails: Ctrl+Alt+F2, `sudo systemctl disable --now greetd`.
 - If you run inside the same VM as my session: do not disturb it. A new compositor or desktop needs `sudo reboot` to be seen; a dialog only needs to be opened again.
+- My Spanish copy of the pending tests is `~/ede-work/repos/ede/ede-pruebas-pendientes.md`: keep it up to date.
 
-To me: one command per answer, `git --no-pager`, one question at a time.
+In a cloud session: attach `ede`, and `fltk` only to work on the FLTK branches. Apt's sdbus-c++ on Ubuntu 24.04 is too old for `ede-core`: build sdbus-c++ 2.x into the prefix first.
