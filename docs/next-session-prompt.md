@@ -15,7 +15,7 @@ Two lines of work are open:
 1. Tests on the real screen (mine). First, on `ede-sid`: pull `main`, `sudo apt install libcmark-dev` (without it the build fails; `gnuplot-nox` is optional, for the charts), rebuild into `~/ede-work-v2/install`, and into `/opt/ede` for the login screen. There is no record that the translation was installed there: look for wrong wording and cut texts, above all in the panel and its applets. Then `docs/pending-tests.md` from 5.7 on (plus 5.17, 2.9, 2.10, 3.5, 3.9, 3.10) and the login tests 10.3 to 10.6 (10.6, suspend, needs real hardware; on the VM it never woke).
 
 2. Work that needs no screen (cloud session), in this order:
-   a. split from `apps/ede-ide` a common editor base (editor, document, highlighting, search) without changing how `ede-ide` behaves, and build a minimal `epad` on it (I will show the EDE 1 `epad` code later as the model for its look);
+   a. done (2026-12-22): `base/ede-editor-core` and `apps/epad`, not yet tried on sid (tests 6.1 and 6.13); I will show the EDE 1 `epad` code later as the model for its look;
    b. the Writer window: the editor base plus a Markdown preview (`ede::edemark`, `Fl_Help_View`), as described in point 3 of the queue in `docs/STATUS.md`; read the pending items of `base/ede-office-core/CLAUDE.md` first;
    c. sticky, slow and bounce keys in `compositor/ede-compositor`, off by default, with a headless test (`docs/accessibility.md`, B.1 to B.3).
 

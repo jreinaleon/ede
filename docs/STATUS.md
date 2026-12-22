@@ -8,13 +8,13 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 ## RESTART POINT (2026-12-22)
 
-**Two lines of work are open.** The only code merged on 2026-12-22 is `base/ede-office-core` (point 2 of the queue).
+**Two lines of work are open.** Merged on 2026-12-22: `base/ede-office-core` (point 2 of the queue) and `base/ede-editor-core` with `apps/epad` (point 1).
 
 **1. Real-screen tests (Jose), unchanged since 2026-12-21:** on `ede-sid`, pull `main`, install the new package (`sudo apt install libcmark-dev`; `gnuplot-nox` is optional) and rebuild (there is no record that the translation of 2026-12-21 was installed there either), then the tests of [`pending-tests.md`](pending-tests.md) from 5.7 on.
 
 **2. Work queue without the screen** (cloud sessions), in this order:
 
-1. Split from `apps/ede-ide` a common editor base (editor, document, highlighting, search) without changing how `ede-ide` behaves, and build a minimal `epad` on it (Jose will show the EDE 1 `epad` code later as the model for its look).
+1. ~~Split from `apps/ede-ide` a common editor base and build a minimal `epad` on it~~ done: the static library `base/ede-editor-core` (document, editor widget, find bar, highlighting, search) and `apps/epad`. Built on Ubuntu 24.04 and tried in headless sway, **not yet on Debian sid nor on the real screen** (tests 6.1 and 6.13). Jose will show the EDE 1 `epad` code later as the model for its look.
 2. ~~Bring the Calc formula engine and the Markdown/CSV core of Writer into this repository~~ done: the component `base/ede-office-core` (libraries `ede::edesheet` and `ede::edemark`, and `edesheet-eval`). Its tests pass, also with sanitizers, and the preview was seen headless; built on Ubuntu 24.04, **not yet on Debian sid**, where it needs the new package `libcmark-dev` (`gnuplot-nox` is optional, for the charts). It has no window, so there is nothing to see on the real screen.
 3. Writer window: the editor base plus a Markdown preview (`ede::edemark`, `Fl_Help_View`). A CSV link alone on a line, `[Title](data.csv)`, is a table; with `"bar"` or `"line"` it is a chart (gnuplot optional, no shell, validated texts, only CSV files from the folder of the document). CSV with comma separator and decimal point.
 4. Sticky, slow and bounce keys in `compositor/ede-compositor`, off by default, with a headless test ([`accessibility.md`](accessibility.md), B.1 to B.3).
