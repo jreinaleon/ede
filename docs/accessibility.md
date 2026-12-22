@@ -1,7 +1,32 @@
 # Accessibility
 
-Status (2026-12-19): the visual part is done on branch `claude/accessibility`; the rest is
-a plan, with what was checked and what was not. Nothing below was tested on a real screen.
+Status (2026-12-22): the visual part is done and merged. A prototype of a screen-reader
+interface for FLTK exists in the fork (see "AT-SPI prototype" below); the rest is a plan.
+Nothing has been tested on a real screen or with Orca.
+
+## AT-SPI prototype (2026-12-22)
+
+- Branch `claude/accesskit-prototype` of `jreinaleon/fltk` (on FLTK master, not 1.4.3).
+  CMake option `FLTK_OPTION_ACCESSKIT` (off by default, needs `cargo`). It publishes the
+  shown windows to AT-SPI through the Rust crates `accesskit` and `accesskit_unix`, with a
+  small C bridge in `accessibility/` that stands in for accesskit-c (not available when it
+  was written). The FLTK side (`src/Fl_Accessibility.cxx`) only uses the public API and is
+  started from `Fl_Window::show()`; the only change to existing code is that call.
+- What it publishes: windows, groups, buttons (check and radio state), `Fl_Box` labels and the
+  keyboard focus. Missing: actions from the reader, text fields, menus, tooltips, lists,
+  sliders, tabs, tables, window positions, incremental updates. Its README lists them.
+- Checked on 2026-12-22 (headless `ede-compositor`, private session bus, at-spi2-core 2.62):
+  the demo program shows up as an application with its frame, label, buttons and check box,
+  and the focused button is marked. The build needs `cargo`, `orca` and `python3-pyatspi`
+  (installed on `ede-sid`).
+- Orca (checked 2026-12-22, headless `ede-compositor`, private session bus, Orca's debug log
+  and `vinput` Tab presses): Orca sees the program, activates its window and speaks the
+  window title and each focused widget in turn: "Rename botón", "Cancel botón", "Remember
+  casilla de verificación no marcada", "Inside botón". The speech went to speech-dispatcher; what
+  was checked is Orca's log of what it speaks, not the sound.
+- Not checked: Orca's keyboard commands on this compositor (A.3), sound on the real screen,
+  text fields and menus (not published yet), the cost of keeping the tree up to date in a big
+  program, FLTK 1.4.3 (the prototype is on master).
 
 ## Done: visual
 
@@ -84,7 +109,7 @@ a screen reader sees nothing of an FLTK program. Not measured: the real size of 
 
 ## Pending
 
-Legend: **I** = to investigate, **D** = to implement. Nothing here is started.
+Legend: **I** = to investigate, **D** = to implement.
 
 | No. | Item | Kind | State | Depends on |
 |---|---|---|---|---|
