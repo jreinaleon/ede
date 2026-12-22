@@ -22,6 +22,12 @@
 #include <sys/stat.h>
 #include <errno.h>
 
+#include <algorithm>
+#include <cstdlib>
+#include <memory>
+#include <vector>
+#include <string>
+
 #include <FL/Fl.H>
 #include <FL/platform.H>
 #include <FL/Fl_Double_Window.H>
@@ -30,8 +36,16 @@
 #include <FL/Fl_Scroll.H>
 #include <FL/Fl_Widget.H>
 #include <FL/Fl_File_Chooser.H>
+#include <FL/Fl_Native_File_Chooser.H>
+#include <FL/Fl_Image_Surface.H>
+#include <FL/Fl_PNG_Image.H>
+#include <FL/Fl_Box.H>
+#include <FL/Fl_Menu_Button.H>
+#include <FL/fl_draw.H>
+#include <FL/fl_ask.H>
 #include <FL/filename.H>
 #include <edelib/Ede.h>
+#include <edelib/ImageOps.h>
 
 #define DEBUG 1
 
@@ -43,7 +57,12 @@ char filename[FL_PATH_MAX], directory[FL_PATH_MAX];
 Fl_Double_Window* w;
 float zoomfactor;
 bool autozoom=false;
-Fl_Shared_Image *im;
+// The picture being viewed: the pixels of the file plus the edits made so far (rotate, flip,
+// crop). "shown" is the same picture scaled to the zoom; the box of the scroll draws it.
+std::unique_ptr<Fl_RGB_Image> pic;
+std::unique_ptr<Fl_Image> shown;
+std::vector<std::unique_ptr<Fl_RGB_Image>> undo_stack; // earlier states of pic
+bool modified = false;                                 // pic differs from the file
 
 class ScrolledImage;
 ScrolledImage* s;
@@ -59,13 +78,24 @@ int nfiles;
 void nextpic();
 void prevpic();
 void loadimage();
+void showimage();
 void newdir();
+bool discard_edits();
+void rotate_left_cb(Fl_Widget*,void*);
+void rotate_right_cb(Fl_Widget*,void*);
+void rotate_180_cb(Fl_Widget*,void*);
+void flip_h_cb(Fl_Widget*,void*);
+void flip_v_cb(Fl_Widget*,void*);
+void crop_cb(Fl_Widget*,void*);
+void undo_cb(Fl_Widget*,void*);
+void save_cb(Fl_Widget*,void*);
+void saveas_cb(Fl_Widget*,void*);
 
 
 
 // Callbacks for main menu
-void next_cb(Fl_Widget*,void*) { nextpic(); }
-void prev_cb(Fl_Widget*,void*) { prevpic(); }
+void next_cb(Fl_Widget*,void*) { if (discard_edits()) nextpic(); }
+void prev_cb(Fl_Widget*,void*) { if (discard_edits()) prevpic(); }
 void open_cb(Fl_Widget*,void*) {
 	// construct filename filter
 	char filter[FL_PATH_MAX];
@@ -75,6 +105,7 @@ void open_cb(Fl_Widget*,void*) {
 	if (n >= 0 && n < FL_PATH_MAX)
 		snprintf(filter + n, FL_PATH_MAX - n, "})");
 
+	if (!discard_edits()) return;
 	const char* f = fl_file_chooser(_("Choose image or directory"),filter,directory);
 	if (!f) return;
 
@@ -100,30 +131,39 @@ void fullscreen_cb(Fl_Widget* b,void*) {
 void zoomin_cb(Fl_Widget* b,void*) { 
 	if (zoomfactor>=1) zoomfactor += 0.2; else zoomfactor += zoomfactor/5; 
 	autozoom=false; 
-	loadimage(); 
+	showimage(); 
 
-	if((im->w() > w->w() || im->h() > w->h()) && (w->w() < screen_w && w->h() < screen_h))
-		w->size(im->w(), im->h());
+	if(shown && (shown->w() > w->w() || shown->h() > w->h()) && (w->w() < screen_w && w->h() < screen_h))
+		w->size(shown->w(), shown->h());
 }
 
 void zoomout_cb(Fl_Widget* b,void*) { 
 	if (zoomfactor>=1) zoomfactor -= 0.2; else zoomfactor -= zoomfactor/5; 
 	autozoom=false; 
-	loadimage(); 
+	showimage(); 
 
 	// some minimal size
-	if(w->w() > 10 && w->h() > 10)
-		w->size(im->w(), im->h());
+	if(shown && w->w() > 10 && w->h() > 10)
+		w->size(shown->w(), shown->h());
 }
-void zoomrestore_cb(Fl_Widget* b,void*) { zoomfactor = 1; autozoom=false; loadimage(); }
-void zoomauto_cb(Fl_Widget *b,void*) { autozoom = !autozoom; loadimage(); } 
-void exit_cb(Fl_Widget* b,void*) { w->hide(); }
+void zoomrestore_cb(Fl_Widget* b,void*) { zoomfactor = 1; autozoom=false; showimage(); }
+void zoomauto_cb(Fl_Widget *b,void*) { autozoom = !autozoom; showimage(); } 
+void exit_cb(Fl_Widget* b,void*) { if (discard_edits()) w->hide(); }
 
 // Main popup menu
 Fl_Menu_Item mainmenu[] = {
 	{_("&Open"),		FL_CTRL+'o',open_cb, 0, FL_MENU_DIVIDER},
 	{_("&Previous"),	FL_Page_Up,	  prev_cb},
 	{_("&Next"),		FL_Page_Down, next_cb,	0, 	FL_MENU_DIVIDER},
+	{_("Rotate &left"),	FL_CTRL+'l', rotate_left_cb},
+	{_("Rotate &right"),	FL_CTRL+'r', rotate_right_cb},
+	{_("Rotate 180\302\260"),	0,  rotate_180_cb},
+	{_("Flip &horizontally"),	0, flip_h_cb},
+	{_("Flip &vertically"),	0, flip_v_cb},
+	{_("&Crop to selection"),	FL_CTRL+'k', crop_cb},
+	{_("&Undo"),		FL_CTRL+'z', undo_cb, 0, FL_MENU_DIVIDER},
+	{_("&Save"),		FL_CTRL+'s', save_cb},
+	{_("Save &as..."),	FL_CTRL+FL_SHIFT+'s', saveas_cb, 0, FL_MENU_DIVIDER},
 	{_("&Zoom in"),		'+',    	 zoomin_cb},
 	{_("Zoom &out"),	'-',    	 zoomout_cb},
 	{_("Zoom &auto"),	FL_CTRL+'a', zoomauto_cb},
@@ -140,7 +180,7 @@ private:
 
 public:
 	ScrolledImage(int x, int y, int w, int h, const char*l = 0)
-	: Fl_Scroll(x,y,w,h,l) {
+	: Fl_Scroll(x,y,w,h,l), sel_(false), sx0_(0), sy0_(0), sx1_(0), sy1_(0) {
 		align(FL_ALIGN_INSIDE|FL_ALIGN_CENTER);
 		begin();
 	
@@ -155,8 +195,8 @@ public:
 		redraw();
 	}
 
-	void image(Fl_Image* a) { b->image(a); }
-	void image(Fl_Image& a) { b->image(a); }
+	void image(Fl_Image* a) { b->image(a); sel_ = false; }
+	void image(Fl_Image& a) { b->image(a); sel_ = false; }
 	Fl_Image* image() { return b->image(); }
 	void label(const char* a) { 
 		if (a) resizebox(0,0); // center label
@@ -178,12 +218,61 @@ public:
 		redraw();
 	}
 	
+	// The selection for Crop: a rectangle dragged with the left button, in widget coordinates
+	// (kept as two corners; sel_ is set once the button has moved).
+	bool sel_;
+	int sx0_, sy0_, sx1_, sy1_;
+
+	// The selection in pixels of the picture, clipped to it; false if empty
+	bool selection(int &x, int &y, int &W, int &H) {
+		if (!sel_ || !pic || zoomfactor <= 0) return false;
+		int ax = (std::min(sx0_, sx1_) - b->x()), ay = (std::min(sy0_, sy1_) - b->y());
+		int bx = (std::max(sx0_, sx1_) - b->x()), by = (std::max(sy0_, sy1_) - b->y());
+		x = std::max(0, int(ax / zoomfactor)); y = std::max(0, int(ay / zoomfactor));
+		int x2 = std::min(pic->w(), int(bx / zoomfactor)), y2 = std::min(pic->h(), int(by / zoomfactor));
+		W = x2 - x; H = y2 - y;
+		return W > 0 && H > 0;
+	}
+	void clear_selection() { sel_ = false; redraw(); }
+
+	void draw() {
+		Fl_Scroll::draw();
+		if (!sel_) return;
+		fl_push_clip(x(), y(), w(), h());
+		fl_color(FL_WHITE);
+		fl_line_style(FL_DASH, 1);
+		fl_rect(std::min(sx0_, sx1_), std::min(sy0_, sy1_), std::abs(sx1_ - sx0_) + 1, std::abs(sy1_ - sy0_) + 1);
+		fl_color(FL_BLACK);
+		fl_line_style(FL_DOT, 1);
+		fl_rect(std::min(sx0_, sx1_), std::min(sy0_, sy1_), std::abs(sx1_ - sx0_) + 1, std::abs(sy1_ - sy0_) + 1);
+		fl_line_style(0);
+		fl_pop_clip();
+	}
+
 	virtual int handle(int event) {
 		if (event == FL_PUSH) {
 			if(Fl::event_button()==3 && mb->menu()!=0) {
 				mb->popup();
 				return 1;
 			}
+			if (Fl::event_button()==1 && pic && Fl::event_inside(b)) {
+				sx0_ = sx1_ = Fl::event_x();
+				sy0_ = sy1_ = Fl::event_y();
+				sel_ = false;
+				redraw();
+				return 1;
+			}
+		}
+		else if (event == FL_DRAG && Fl::event_button()==1 && pic) {
+			// keep the corner inside the picture
+			sx1_ = std::max(b->x(), std::min(b->x() + b->w() - 1, Fl::event_x()));
+			sy1_ = std::max(b->y(), std::min(b->y() + b->h() - 1, Fl::event_y()));
+			sel_ = (sx1_ != sx0_ && sy1_ != sy0_);
+			redraw();
+			return 1;
+		}
+		else if (event == FL_RELEASE && Fl::event_button()==1) {
+			return 1;
 		}
 		// sometimes PgUp and PgDown aren't handled
 		else if (event == FL_SHORTCUT && mb->menu()!=0) {
@@ -215,26 +304,37 @@ void newdir() {
 }
 
 
-// Load the image given in char[] filename
-void loadimage() {
-	char tmp[FL_PATH_MAX]; // the string buffer
+// The pixels of a loaded image as a plain RGB image of our own (or null)
+static Fl_RGB_Image *rgb_copy(Fl_Shared_Image *sh) {
+	const Fl_RGB_Image *rgb = dynamic_cast<const Fl_RGB_Image*>(sh->image());
+	if (rgb && rgb->array && rgb->w() == rgb->data_w() && rgb->h() == rgb->data_h())
+		return static_cast<Fl_RGB_Image*>(rgb->copy());
+	// bitmaps and pixmaps: draw them on a white background
+	Fl_Image_Surface surf(sh->w(), sh->h());
+	Fl_Surface_Device::push_current(&surf);
+	fl_color(FL_WHITE);
+	fl_rectf(0, 0, sh->w(), sh->h());
+	sh->draw(0, 0);
+	Fl_Surface_Device::pop_current();
+	return surf.image();
+}
 
-	// Load image
-	if (im) { im->release(); im=0; }
-	im = Fl_Shared_Image::get(filename); // image type is autodetected now
+// The window title: file, size, zoom and whether there are unsaved edits
+static void set_title() {
+	char tmp[FL_PATH_MAX];
+	if (!pic) return;
+	const char *star = modified ? "*" : "";
+	if (zoomfactor==1)
+		snprintf(tmp,FL_PATH_MAX, "%s%s (%dx%d) - %s", star, fl_filename_name(filename),pic->w(),pic->h(), _("View picture")); // splitted for easier localization
+	else
+		snprintf(tmp,FL_PATH_MAX, "%s%s (%dx%d) - %s %1.1fx - %s", star, fl_filename_name(filename),pic->w(),pic->h(),_("zoom"),zoomfactor, _("View picture"));
+	w->copy_label(tmp);
+}
 
-	if (!im) {
-		if (DEBUG) fprintf(stderr, "Fl_Shared_Image::get() failed!\n");
-		s->image(0);
-		snprintf(tmp, FL_PATH_MAX, _("Can't load image %s\n"),filename);
-		s->copy_label(tmp);
-		s->redraw();
-		return;
-	}
-
-	// Measure image
-	int realw=im->w(), realh=im->h();
-	int scaledw,scaledh;
+// Scale the picture to the zoom and show it
+void showimage() {
+	if (!pic) return;
+	int realw=pic->w(), realh=pic->h();
 
 	if (autozoom) {
 		// Adjust zoom factor so picture fits inside window
@@ -244,29 +344,157 @@ void loadimage() {
 	}
 
 	// Resample image to new size
-	scaledw=int(realw*zoomfactor);
-	scaledh=int(realh*zoomfactor);
+	int scaledw=int(realw*zoomfactor);
+	int scaledh=int(realh*zoomfactor);
+	if (scaledw < 1) scaledw = 1;
+	if (scaledh < 1) scaledh = 1;
 
-	if (zoomfactor!=1) {
-		Fl_Image *temp = im->copy(scaledw,scaledh);
-		im = (Fl_Shared_Image*) temp;
-	}
+	s->image(0); // the box must not point to the old image while it is replaced
+	if (scaledw != realw || scaledh != realh)
+		shown.reset(pic->copy(scaledw,scaledh));
+	else
+		shown.reset(pic->copy());
 
-	// Set image
-	s->resizebox(scaledw,scaledh); 
-	s->image(im);
-
+	s->resizebox(scaledw,scaledh);
+	s->image(shown.get());
 	s->label(0); // clear any previous labels
 	s->redraw();
-
-	// set window title
-	if (zoomfactor==1)
-		snprintf(tmp,FL_PATH_MAX, "%s (%dx%d) - %s", fl_filename_name(filename),realw,realh, _("View picture")); // splitted for easier localization
-	else
-		snprintf(tmp,FL_PATH_MAX, "%s (%dx%d) - %s %1.1fx - %s", fl_filename_name(filename),realw,realh,_("zoom"),zoomfactor, _("View picture"));
-	w->copy_label(tmp);
+	set_title();
 }
 
+// Forget the picture (nothing is shown)
+static void drop_picture() {
+	s->image(0);
+	shown.reset();
+	pic.reset();
+	undo_stack.clear();
+	modified = false;
+}
+
+// Load the image given in char[] filename
+void loadimage() {
+	char tmp[FL_PATH_MAX]; // the string buffer
+
+	drop_picture();
+	Fl_Shared_Image *im = Fl_Shared_Image::get(filename); // image type is autodetected now
+	if (im) {
+		pic.reset(rgb_copy(im));
+		im->release();
+	}
+
+	if (!pic) {
+		if (DEBUG) fprintf(stderr, "Fl_Shared_Image::get() failed!\n");
+		snprintf(tmp, FL_PATH_MAX, _("Can't load image %s\n"),filename);
+		s->copy_label(tmp);
+		s->redraw();
+		return;
+	}
+	showimage();
+}
+
+// ---- Editing: every change keeps the previous state for Undo ----
+
+// Replace the picture by the result of an edit (null: the edit did nothing)
+static void apply_edit(Fl_RGB_Image *result) {
+	if (!result || !pic) { delete result; return; }
+	undo_stack.push_back(std::move(pic));
+	pic.reset(result);
+	modified = true;
+	showimage();
+}
+
+void rotate_left_cb(Fl_Widget*,void*) { if (pic) apply_edit(edelib::image_rotate90(pic.get(), false)); }
+void rotate_right_cb(Fl_Widget*,void*) { if (pic) apply_edit(edelib::image_rotate90(pic.get(), true)); }
+void rotate_180_cb(Fl_Widget*,void*) { if (pic) apply_edit(edelib::image_rotate180(pic.get())); }
+void flip_h_cb(Fl_Widget*,void*) { if (pic) apply_edit(edelib::image_flip(pic.get(), true)); }
+void flip_v_cb(Fl_Widget*,void*) { if (pic) apply_edit(edelib::image_flip(pic.get(), false)); }
+
+void undo_cb(Fl_Widget*,void*) {
+	if (undo_stack.empty()) return;
+	pic = std::move(undo_stack.back());
+	undo_stack.pop_back();
+	modified = !undo_stack.empty();
+	showimage();
+}
+
+// The selected rectangle, in pixels of the picture; false if there is none
+static bool selection(int &x, int &y, int &W, int &H) { return s->selection(x, y, W, H); }
+static void clear_selection() { s->clear_selection(); }
+
+void crop_cb(Fl_Widget*,void*) {
+	int x, y, W, H;
+	if (!pic || !selection(x, y, W, H)) {
+		fl_message("%s", _("Drag with the left mouse button over the picture to select what to keep."));
+		return;
+	}
+	clear_selection();
+	apply_edit(edelib::image_crop(pic.get(), x, y, W, H));
+}
+
+// Write the picture as PNG (the only format FLTK writes)
+static bool save_png(const char *path) {
+	if (!pic) return false;
+	if (fl_write_png(path, pic.get()) != 0) {
+		fl_alert(_("Can't save the image %s"), path);
+		return false;
+	}
+	return true;
+}
+
+static bool has_png_name(const char *name) {
+	size_t n = strlen(name);
+	return n > 4 && strcasecmp(name + n - 4, ".png") == 0;
+}
+
+bool saveas() {
+	if (!pic) return false;
+	Fl_Native_File_Chooser fc;
+	fc.title(_("Save image"));
+	fc.type(Fl_Native_File_Chooser::BROWSE_SAVE_FILE);
+	fc.options(Fl_Native_File_Chooser::SAVEAS_CONFIRM);
+	fc.filter("PNG\t*.png\n");
+	if (directory[0]) fc.directory(directory);
+	if (filename[0]) {
+		std::string suggestion = fl_filename_name(filename);
+		size_t dot = suggestion.rfind('.');
+		if (dot != std::string::npos) suggestion.erase(dot);
+		fc.preset_file((suggestion + ".png").c_str());
+	}
+	if (fc.show() != 0) return false;
+	std::string path = fc.filename();
+	if (!has_png_name(path.c_str())) path += ".png";
+	if (!save_png(path.c_str())) return false;
+	snprintf(filename, FL_PATH_MAX, "%s", path.c_str());
+	newdir();
+	modified = false;
+	undo_stack.clear();
+	set_title();
+	return true;
+}
+
+bool save() {
+	if (!pic) return false;
+	// only a PNG is written in place: another format is saved as a new PNG file
+	if (!filename[0] || !has_png_name(filename)) return saveas();
+	if (!save_png(filename)) return false;
+	modified = false;
+	undo_stack.clear();
+	set_title();
+	return true;
+}
+
+void save_cb(Fl_Widget*,void*) { save(); }
+void saveas_cb(Fl_Widget*,void*) { saveas(); }
+
+// Before the edits are lost (another file, exit): ask. false = the user cancelled.
+bool discard_edits() {
+	if (!modified) return true;
+	switch (fl_choice("%s", _("Cancel"), _("Save"), _("Discard"), _("The picture has unsaved changes."))) {
+		case 1: return save();
+		case 2: return true;
+		default: return false;
+	}
+}
 
 // Get next/previous picture file in directory
 // (universal func. to be called from nextpic() and prevpic() )
@@ -302,8 +530,7 @@ void prevnext(int direction) {
 	}
 
 	if (found) { //this means that the current picture is the last/first in directory
-		if (im) { im->release(); im=0; }
-		s->image(0);
+		drop_picture();
 		filename[0]=0;
 
 		if (direction)
@@ -330,8 +557,7 @@ void prevnext(int direction) {
 	// Nothing found...
 	if (DEBUG) fprintf(stderr, "Nextpic() - nothing found\n");
 
-	if (im) { im->release(); im=0; }
-	s->image(0);
+	drop_picture();
 	filename[0]=0;
 	snprintf(tmp,FL_PATH_MAX, _("No pictures in directory %s"),directory);
 	s->copy_label(tmp);
@@ -382,7 +608,7 @@ int main (int argc, char **argv) {
 
 	fl_open_display();
 	fl_register_images();
-	zoomfactor=1; im=0; // defaults
+	zoomfactor=1; // defaults
 
 	Fl::screen_xywh(screen_x, screen_y, screen_w, screen_h);
 	
@@ -393,6 +619,7 @@ int main (int argc, char **argv) {
 	s->color(33);
 	s->labelcolor(FL_WHITE);
 	s->setmenu(mainmenu);
+	w->callback([](Fl_Widget*, void*) { if (discard_edits()) w->hide(); });
 	w->resizable(s);
 	w->end();
 	w->align(FL_ALIGN_INSIDE|FL_ALIGN_CENTER);
@@ -417,9 +644,9 @@ int main (int argc, char **argv) {
 
 	// Resize window to image size or screen
 	int W,H;
-	if (im) { // skip if file not found
-		if (im->w()>Fl::w()) W=Fl::w(); else W=im->w();
-		if (im->h()>Fl::h()) H=Fl::h(); else H=im->h();
+	if (shown) { // skip if file not found
+		if (shown->w()>Fl::w()) W=Fl::w(); else W=shown->w();
+		if (shown->h()>Fl::h()) H=Fl::h(); else H=shown->h();
 		w->resize(0,0,W,H);
 	}
 	// Window manager should make sure that window is fully visible

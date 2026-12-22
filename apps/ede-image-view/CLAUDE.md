@@ -1,6 +1,6 @@
 # ede-image-view
 
-Image viewer.
+Image viewer with a few edits: rotate (left, right, 180), flip (horizontal, vertical), crop to a selection, undo, save.
 
 Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
 The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
@@ -20,6 +20,13 @@ cmake --build build && cmake --install build
 
 With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/ede-work/install`, in the package `/opt/ede`).
 
+## Specification
+
+- The viewer keeps one working picture (`pic`, an `Fl_RGB_Image` copy of the file's pixels) and a scaled copy of it for the zoom (`shown`). Edits go through `edelib/ImageOps.h` (`image_rotate90/180`, `image_flip`, `image_crop`; tested in `ede-core/test/imageops.cpp`) and each one pushes the previous picture on an undo stack. Zoom only rescales; it no longer reloads the file (which would have thrown the edits away).
+- Crop: drag with the left button over the picture (dashed rectangle), then "Crop to selection" in the right-click menu. Without a selection it explains how.
+- Save writes PNG, the only format FLTK writes (`fl_write_png`): a file that is not a PNG is saved as a new `.png` through "Save as". Changes are marked with `*` in the title; open, previous/next, exit and the window close button ask before dropping them.
+- Not done: arbitrary-angle rotation, resize, a crop handle that can be adjusted after the drag, saving as JPEG.
+
 ## Pending
 
 - -Wformat-truncation warnings.
@@ -28,6 +35,8 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Tests in the VM
 
 - ⬜ Open PNG, JPG, SVG.
+- Checked headless (2026-12-22, `ede-compositor` + `vinput`): rotate right, selection drawn, crop and Save of a PNG: the file has the size of the selection and the expected colour.
+- ⬜ On the real screen: every item of the right-click menu, Undo, Save as with the file chooser, the question when leaving with changes, the Ctrl shortcuts (not testable with `vinput`: it sends no modifiers).
 
 ## Rules
 
