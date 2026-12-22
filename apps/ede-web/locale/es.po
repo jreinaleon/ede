@@ -1,0 +1,430 @@
+# Spanish translation of ede-web.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-web\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/ede-web/ede-web.cpp:232
+msgid "Browser Preferences"
+msgstr "Preferencias del navegador"
+
+#: apps/ede-web/ede-web.cpp:233
+msgid "Home page:"
+msgstr "Página de inicio:"
+
+#: apps/ede-web/ede-web.cpp:234
+msgid "Search address:"
+msgstr "Dirección de búsqueda:"
+
+#: apps/ede-web/ede-web.cpp:235
+#, c-format
+msgid "The words replace %s. Empty: what is typed is always an address."
+msgstr "Las palabras sustituyen a %s. Vacía: lo escrito es siempre una dirección."
+
+#: apps/ede-web/ede-web.cpp:236
+msgid "Download folder:"
+msgstr "Carpeta de descargas:"
+
+#: apps/ede-web/ede-web.cpp:237
+msgid "Empty: the download folder of your account."
+msgstr "Vacía: la carpeta de descargas de su cuenta."
+
+#: apps/ede-web/ede-web.cpp:238
+msgid "History entries:"
+msgstr "Entradas del historial:"
+
+#: apps/ede-web/ede-web.cpp:239
+msgid "0: keep no history."
+msgstr "0: no guardar historial."
+
+#: apps/ede-web/ede-web.cpp:240
+msgid "Page zoom (%):"
+msgstr "Ampliación (%):"
+
+#: apps/ede-web/ede-web.cpp:241 apps/ede-web/ede-web.cpp:810
+#: apps/ede-web/ede-web.cpp:855
+msgid "OK"
+msgstr "Aceptar"
+
+#: apps/ede-web/ede-web.cpp:242 apps/ede-web/ede-web.cpp:329
+#: apps/ede-web/ede-web.cpp:402 apps/ede-web/ede-web.cpp:810
+#: apps/ede-web/ede-web.cpp:856
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: apps/ede-web/ede-web.cpp:262
+msgid "The settings could not be saved."
+msgstr "No se pudieron guardar las preferencias."
+
+#: apps/ede-web/ede-web.cpp:272
+msgid "Bookmarks"
+msgstr "Marcadores"
+
+#: apps/ede-web/ede-web.cpp:272
+msgid "History"
+msgstr "Historial"
+
+#: apps/ede-web/ede-web.cpp:273 apps/ede-web/ede-web.cpp:498
+msgid "Find:"
+msgstr "Buscar:"
+
+#: apps/ede-web/ede-web.cpp:277
+msgid "Open"
+msgstr "Abrir"
+
+#: apps/ede-web/ede-web.cpp:278 apps/ede-web/ede-web.cpp:329
+#: apps/ede-web/ede-web.cpp:402 apps/ede-web/engine/engine_wpe.cpp:176
+msgid "Delete"
+msgstr "Borrar"
+
+#: apps/ede-web/ede-web.cpp:278
+msgid "Delete all"
+msgstr "Borrar todo"
+
+#: apps/ede-web/ede-web.cpp:279
+msgid "Close"
+msgstr "Cerrar"
+
+#: apps/ede-web/ede-web.cpp:329
+msgid "Delete the whole history?"
+msgstr "¿Borrar todo el historial?"
+
+#: apps/ede-web/ede-web.cpp:356
+msgid "Open File"
+msgstr "Abrir archivo"
+
+#: apps/ede-web/ede-web.cpp:403
+msgid "Delete the history, the cookies and the data of the web sites?"
+msgstr "¿Borrar el historial, las cookies y los datos de los sitios web?"
+
+#: apps/ede-web/ede-web.cpp:410 apps/ede-web/ede-web.cpp:466
+#: apps/ede-web/ede-web.cpp:640 apps/ede-web/ede-web.cpp:969
+msgid "Web Browser"
+msgstr "Navegador web"
+
+#: apps/ede-web/ede-web.cpp:411
+msgid "About"
+msgstr "Acerca de"
+
+#: apps/ede-web/ede-web.cpp:416
+msgid "&File"
+msgstr "&Archivo"
+
+#: apps/ede-web/ede-web.cpp:417
+msgid "New &tab"
+msgstr "Nueva &pestaña"
+
+#: apps/ede-web/ede-web.cpp:418
+msgid "&Open file..."
+msgstr "Abrir a&rchivo..."
+
+#: apps/ede-web/ede-web.cpp:419
+msgid "Open &address"
+msgstr "Abrir &dirección"
+
+#: apps/ede-web/ede-web.cpp:420
+msgid "&Close tab"
+msgstr "&Cerrar pestaña"
+
+#: apps/ede-web/ede-web.cpp:421
+msgid "&Quit"
+msgstr "&Salir"
+
+#: apps/ede-web/ede-web.cpp:423
+msgid "&Edit"
+msgstr "&Editar"
+
+#: apps/ede-web/ede-web.cpp:424
+msgid "Cu&t"
+msgstr "Cor&tar"
+
+#: apps/ede-web/ede-web.cpp:425
+msgid "&Copy"
+msgstr "&Copiar"
+
+#: apps/ede-web/ede-web.cpp:426
+msgid "&Paste"
+msgstr "&Pegar"
+
+#: apps/ede-web/ede-web.cpp:427
+msgid "Select &all"
+msgstr "Seleccionar &todo"
+
+#: apps/ede-web/ede-web.cpp:428
+msgid "&Find in the page..."
+msgstr "&Buscar en la página..."
+
+#: apps/ede-web/ede-web.cpp:429
+msgid "Find &next"
+msgstr "Buscar &siguiente"
+
+#: apps/ede-web/ede-web.cpp:430
+msgid "Find pre&vious"
+msgstr "Buscar &anterior"
+
+#: apps/ede-web/ede-web.cpp:431
+msgid "P&references..."
+msgstr "Pre&ferencias..."
+
+#: apps/ede-web/ede-web.cpp:433
+msgid "&View"
+msgstr "&Ver"
+
+#: apps/ede-web/ede-web.cpp:434
+msgid "&Reload"
+msgstr "&Recargar"
+
+#: apps/ede-web/ede-web.cpp:435
+msgid "Zoom &in"
+msgstr "&Ampliar"
+
+#: apps/ede-web/ede-web.cpp:436
+msgid "Zoom &out"
+msgstr "Re&ducir"
+
+#: apps/ede-web/ede-web.cpp:437
+msgid "&Normal size"
+msgstr "Tamaño &normal"
+
+#: apps/ede-web/ede-web.cpp:438
+msgid "&Full screen"
+msgstr "&Pantalla completa"
+
+#: apps/ede-web/ede-web.cpp:440
+msgid "&Go"
+msgstr "&Ir"
+
+#: apps/ede-web/ede-web.cpp:441
+msgid "&Back"
+msgstr "&Atrás"
+
+#: apps/ede-web/ede-web.cpp:442
+msgid "&Forward"
+msgstr "A&delante"
+
+#: apps/ede-web/ede-web.cpp:443
+msgid "&Home page"
+msgstr "Página de &inicio"
+
+#: apps/ede-web/ede-web.cpp:444
+msgid "H&istory..."
+msgstr "&Historial..."
+
+#: apps/ede-web/ede-web.cpp:445
+msgid "&Delete browsing data..."
+msgstr "&Borrar datos de navegación..."
+
+#: apps/ede-web/ede-web.cpp:447
+msgid "&Bookmarks"
+msgstr "&Marcadores"
+
+#: apps/ede-web/ede-web.cpp:448
+msgid "&Add this page"
+msgstr "&Añadir esta página"
+
+#: apps/ede-web/ede-web.cpp:449
+msgid "&Show bookmarks..."
+msgstr "&Ver marcadores..."
+
+#: apps/ede-web/ede-web.cpp:451
+msgid "&Help"
+msgstr "A&yuda"
+
+#: apps/ede-web/ede-web.cpp:452
+msgid "&About"
+msgstr "&Acerca de"
+
+#: apps/ede-web/ede-web.cpp:472 apps/ede-web/engine/engine_wpe.cpp:162
+msgid "Back"
+msgstr "Atrás"
+
+#: apps/ede-web/ede-web.cpp:473 apps/ede-web/engine/engine_wpe.cpp:163
+msgid "Forward"
+msgstr "Adelante"
+
+#: apps/ede-web/ede-web.cpp:474 apps/ede-web/ede-web.cpp:652
+#: apps/ede-web/engine/engine_wpe.cpp:165
+msgid "Reload"
+msgstr "Recargar"
+
+#: apps/ede-web/ede-web.cpp:475
+msgid "Home page"
+msgstr "Página de inicio"
+
+#: apps/ede-web/ede-web.cpp:482
+msgid "Add this page to the bookmarks"
+msgstr "Añadir esta página a los marcadores"
+
+#: apps/ede-web/ede-web.cpp:575 apps/ede-web/ede-web.cpp:634
+msgid "New tab"
+msgstr "Nueva pestaña"
+
+#: apps/ede-web/ede-web.cpp:652 apps/ede-web/engine/engine_wpe.cpp:164
+msgid "Stop"
+msgstr "Detener"
+
+#: apps/ede-web/ede-web.cpp:656
+msgid "Secure connection"
+msgstr "Conexión segura"
+
+#: apps/ede-web/ede-web.cpp:656
+msgid "The connection is not secure"
+msgstr "La conexión no es segura"
+
+#: apps/ede-web/ede-web.cpp:660
+msgid "Loading..."
+msgstr "Cargando..."
+
+#: apps/ede-web/ede-web.cpp:695
+msgid "Zoom:"
+msgstr "Ampliación:"
+
+#: apps/ede-web/ede-web.cpp:740
+msgid "The bookmarks could not be saved."
+msgstr "No se pudieron guardar los marcadores."
+
+#: apps/ede-web/ede-web.cpp:740
+msgid "Removed from the bookmarks"
+msgstr "Quitada de los marcadores"
+
+#: apps/ede-web/ede-web.cpp:740
+msgid "Added to the bookmarks"
+msgstr "Añadida a los marcadores"
+
+#: apps/ede-web/ede-web.cpp:793
+msgid "This page"
+msgstr "Esta página"
+
+#: apps/ede-web/ede-web.cpp:800 apps/ede-web/ede-web.cpp:809
+#: apps/ede-web/ede-web.cpp:818
+msgid "Message of the page"
+msgstr "Mensaje de la página"
+
+#: apps/ede-web/ede-web.cpp:827
+msgid "wants to know where you are."
+msgstr "quiere saber dónde está usted."
+
+#: apps/ede-web/ede-web.cpp:828
+msgid "wants to use the camera."
+msgstr "quiere usar la cámara."
+
+#: apps/ede-web/ede-web.cpp:829
+msgid "wants to use the microphone."
+msgstr "quiere usar el micrófono."
+
+#: apps/ede-web/ede-web.cpp:830
+msgid "wants to show notifications."
+msgstr "quiere mostrar notificaciones."
+
+#: apps/ede-web/ede-web.cpp:839
+msgid "Permission"
+msgstr "Permiso"
+
+#: apps/ede-web/ede-web.cpp:840
+msgid "Deny"
+msgstr "Denegar"
+
+#: apps/ede-web/ede-web.cpp:840
+msgid "Allow"
+msgstr "Permitir"
+
+#: apps/ede-web/ede-web.cpp:848
+msgid "Sign in"
+msgstr "Identificarse"
+
+#: apps/ede-web/ede-web.cpp:853
+msgid "User:"
+msgstr "Usuario:"
+
+#: apps/ede-web/ede-web.cpp:854
+msgid "Password:"
+msgstr "Contraseña:"
+
+#: apps/ede-web/ede-web.cpp:869
+msgid "Choose a file"
+msgstr "Elegir un archivo"
+
+#: apps/ede-web/ede-web.cpp:931
+msgid "download"
+msgstr "descarga"
+
+#: apps/ede-web/ede-web.cpp:941
+msgid "Download failed:"
+msgstr "La descarga falló:"
+
+#: apps/ede-web/ede-web.cpp:943
+msgid "Downloaded:"
+msgstr "Descargado:"
+
+#: apps/ede-web/ede-web.cpp:945
+msgid "Downloading"
+msgstr "Descargando"
+
+#: apps/ede-web/ede-web.cpp:957
+#, c-format
+msgid ""
+"Usage: ede-web [ADDRESS or FILE]...\n"
+"\n"
+"The web browser of EDE.\n"
+msgstr "Uso: ede-web [DIRECCIÓN o ARCHIVO]...\n\nEl navegador web de EDE.\n"
+
+#: apps/ede-web/ede-web.cpp:970
+msgid "The web engine (WPE WebKit) cannot start."
+msgstr "El motor web (WPE WebKit) no puede arrancar."
+
+#: apps/ede-web/engine/engine_wpe.cpp:154
+msgid "Open Link"
+msgstr "Abrir enlace"
+
+#: apps/ede-web/engine/engine_wpe.cpp:155
+msgid "Open Link in New Tab"
+msgstr "Abrir enlace en una pestaña nueva"
+
+#: apps/ede-web/engine/engine_wpe.cpp:156
+msgid "Download Linked File"
+msgstr "Descargar el archivo enlazado"
+
+#: apps/ede-web/engine/engine_wpe.cpp:157
+msgid "Copy Link Address"
+msgstr "Copiar la dirección del enlace"
+
+#: apps/ede-web/engine/engine_wpe.cpp:158
+msgid "Open Image in New Tab"
+msgstr "Abrir imagen en una pestaña nueva"
+
+#: apps/ede-web/engine/engine_wpe.cpp:159
+msgid "Save Image"
+msgstr "Guardar imagen"
+
+#: apps/ede-web/engine/engine_wpe.cpp:160
+msgid "Copy Image"
+msgstr "Copiar imagen"
+
+#: apps/ede-web/engine/engine_wpe.cpp:161
+msgid "Open Frame in New Tab"
+msgstr "Abrir marco en una pestaña nueva"
+
+#: apps/ede-web/engine/engine_wpe.cpp:166
+msgid "Copy"
+msgstr "Copiar"
+
+#: apps/ede-web/engine/engine_wpe.cpp:167
+msgid "Cut"
+msgstr "Cortar"
+
+#: apps/ede-web/engine/engine_wpe.cpp:168
+msgid "Paste"
+msgstr "Pegar"
+
+#: apps/ede-web/engine/engine_wpe.cpp:175
+msgid "Select All"
+msgstr "Seleccionar todo"
+
+#: apps/ede-web/engine/engine_wpe.cpp:559
+msgid "The page stopped working. Reload it."
+msgstr "La página dejó de funcionar. Vuelva a cargarla."

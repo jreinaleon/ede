@@ -53,6 +53,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-shutdown` | log out, shut down, restart (logind) |
 | `ede-timedate` | date, time and time zone (timedated) |
 | `ede-tip` | tips of the day |
+| `ede-web` | web browser on WPE WebKit 2.54 (new 2026-12-22) |
 
 ## Panel and applets
 

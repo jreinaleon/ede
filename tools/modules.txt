@@ -47,6 +47,7 @@ ede-screensaver-conf: ede-core | ede-screen-lock
 ede-shortcuts-conf: ede-core | 
 ede-shutdown: ede-core | 
 ede-timedate: ede-core | 
+ede-web: ede-core | 
 ede-tip: ede-core | 
 ede-panel: ede-core | ede-data
 ede-applet-battery-monitor: ede-panel | 

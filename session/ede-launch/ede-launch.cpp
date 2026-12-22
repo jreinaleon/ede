@@ -98,6 +98,7 @@ static const char *known_terminals[] = {
  * Wayland clients: there is no XWayland, so X11-only browsers (dillo) would not start.
  */
 static const char *known_browsers[] = {
+	"ede-web",
 	"firefox",
 	"firefox-esr",
 	"chromium",

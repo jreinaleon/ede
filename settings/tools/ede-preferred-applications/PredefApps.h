@@ -16,6 +16,7 @@ struct KnownApp {
 /* to allow inclusion from single place, without issuing gcc warnings */
 #if KNOWN_APP_PREDEFINED
 static KnownApp app_browsers[] = {
+	{"EDE Web Browser", "ede-web"},
 	{"Mozilla Firefox", "firefox"},
 	{"Mozilla Seamonkey", "seamonkey"},
 	{"Google Chrome", "google-chrome"},

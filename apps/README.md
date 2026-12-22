@@ -20,5 +20,6 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-mail`](ede-mail/) | Mail: IMAP and SMTP accounts (password or OAuth), plain text |
 | [`ede-music`](ede-music/) | Music player, front end of mpd |
 | [`ede-player`](ede-player/) | Video player, control window of mpv |
+| [`ede-web`](ede-web/) | Web browser (WPE WebKit) |
 
 `ede-files` is ported but its file operations are not tested yet; see its `CLAUDE.md`.

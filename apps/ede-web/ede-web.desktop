@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-web %U
+Icon=web-browser
+Categories=Network;WebBrowser;
+MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+Name=Web Browser
+Name[es]=Navegador web
+Comment=Browse the web
+Comment[es]=Navegar por la web

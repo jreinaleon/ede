@@ -1,0 +1,42 @@
+# ede-web
+
+The web browser of EDE, on the WPE WebKit engine. New (2026-12-22); Jose asked for it. The program is `ede-web` because `ede-browser` is already the script of `ede-launch` that `$BROWSER` points to.
+
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK, C++23).
+The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
+
+## Depends on
+
+- ede-core (find_package(ede-core))
+- WPE WebKit 2.54 or later, built with WPEPlatform (Debian `libwpewebkit-2.0-dev`): pkg-config `wpe-webkit-2.0` and `wpe-platform-2.0`
+- At run time `ede-launch` starts it when it is the preferred browser, or when the preferred one is not installed
+
+## Build
+
+`tools/build.sh ede-web` from the root of `ede`; tests with `--tests`. Ubuntu 24.04 has no WPE: it has to be built from the sources of wpewebkit.org (`-DPORT=WPE -DENABLE_WPE_LEGACY_API=OFF`; about two hours on four cores).
+
+## Specification
+
+- `core/`, with no window and no engine (tested by `tests/test_core.cpp`): `address` (what is typed in the bar: address, file or search) and `library` (bookmarks and history).
+- `engine/engine.h`: what the window needs from an engine. A page is an FLTK widget; what a page asks of the user comes back through `web::Host`, always answered later, so no engine callback waits for a dialog. Another engine only needs another `engine_*.cpp`.
+- `engine/engine_wpe.cpp`: a WPEPlatform of our own. WebKit draws into shared memory (no EGL or DRM is offered), the widget shows the pixels and turns FLTK events into WPE events; the GLib main loop runs from an FLTK check, fd watches and a timeout, so it keeps running inside FLTK dialogs and menus.
+- `ede-web.cpp`: tabs (middle click closes; Ctrl+Tab), address bar, back, forward, reload, home, bookmarks, history, downloads (never over an existing file), search in the page, zoom, full screen, context menu, `<select>` lists, dialogs of the page, file chooser, HTTP authentication, permissions (asked each time; what cannot be explained is denied), preferences.
+- Settings in EDE's `Db`, edited in Preferences: `web.homepage`, `web.search` (`%s` is replaced by the words), `web.download_dir`, `web.history_size`, `web.zoom`.
+- User data in `$XDG_DATA_HOME/ede/web/`: `bookmarks.tsv`, `history.tsv`, `cookies.sqlite` (no third party cookies) and the data of the sites; cache in `$XDG_CACHE_HOME/ede/web/`.
+
+## Pending
+
+- The picture is copied by the CPU for every frame: video and large animations cost more than in other browsers. Graphics acceleration (DMA-BUF) is not used.
+- No icons of the sites, no private window, no saved passwords, no printing, no ad blocking, no spell checking.
+- Input methods (ibus, fcitx) are not connected; dead keys and compose work through FLTK.
+- No manual in EDE's help. Its own GitHub repository and CI workflow are not created.
+- Signing in to Google or Microsoft (ede-mail's OAuth) with this browser is not tried: providers may refuse browsers they do not know.
+
+## Tests in the VM
+
+- ⬜ Nothing yet.
+
+## Rules
+
+- Code comments and commit messages in English. Wayland only.
+- If anything in this file (state, pending) changes, update it in the same commit.

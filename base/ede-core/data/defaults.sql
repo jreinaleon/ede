@@ -35,6 +35,13 @@ INSERT INTO settings (key, value) VALUES
     ('workspace.3.name',      'Workspace 3'),
     ('workspace.4.name',      'Workspace 4'),
     ('workspace.notice_ms',   '1000'),
+    -- the web browser (ede-web): first page, search address (%s: the words), download
+    -- folder (empty: the one of the account), history entries kept and page zoom (%)
+    ('web.homepage',          'about:blank'),
+    ('web.search',            'https://duckduckgo.com/?q=%s'),
+    ('web.download_dir',      ''),
+    ('web.history_size',      '1000'),
+    ('web.zoom',              '100'),
     ('desktop.color',         '1866896640'),
     ('desktop.wallpaper_use', '1'),
     -- a name without a directory is looked up in the wallpapers of the data directories

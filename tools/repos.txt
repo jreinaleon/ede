@@ -39,6 +39,7 @@ ede-shortcuts-conf
 ede-shutdown
 ede-timedate
 ede-tip
+ede-web
 ede-panel
 ede-applet-battery-monitor
 ede-applet-clock
