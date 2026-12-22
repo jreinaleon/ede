@@ -113,6 +113,8 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **6.4 "Debian Reference" entry** [Other thread]: with no browser it must show a notice box instead of doing nothing.
 - [ ] **6.5 ede-calc** [Jose]: normal sums; 1/0 gives "Error".
 - [ ] **6.6 ede-image-view** [Jose]: opens PNG, JPG and SVG.
+- [ ] **6.7 ede-image-view, edits** [Jose]: right-click menu: rotate left, right and 180, flip both ways, undo; drag a rectangle and "Crop to selection"; Save of a PNG, and "Save as" of a JPG (becomes a PNG); the `*` in the title and the question when leaving with changes. (Checked headless: rotate, crop and Save; the Ctrl shortcuts and Save as were not.)
+- [ ] **6.8 ede-paint** [Jose]: Paint is in the start menu (Graphics). Every tool (pencil, brush, airbrush, eraser, fill, picker, magnifier, line, rectangle, ellipse, rounded rectangle) with both buttons, the three fill styles and the sizes; undo and redo; selection, crop, clear; Image menu (flip, rotate, invert, canvas size); open and save PNG and BMP; look of the tool icons. (Checked headless: the tools, zoom, selection, undo, rotate and Save of a PNG.)
 - [ ] **6.7 ede-tip** [Jose]: tips of the day.
 - [ ] **6.8 ede-about** [Jose]: opens (content still to be rewritten).
 - [ ] **6.9 Run Program (ede-launch)** [Jose]: runs what is typed.
