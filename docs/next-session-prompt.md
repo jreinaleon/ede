@@ -1,4 +1,4 @@
-# Prompt for the next session (rewritten 2026-12-22, evening)
+# Prompt for the next session (updated 2026-12-22, after the editor base)
 
 Paste this into a new chat. Talk to Jose in Spanish; everything that goes to GitHub is in English.
 
@@ -8,20 +8,22 @@ Hi. Continue the EDE project (own compositor, Wayland, patched FLTK 1.4, C++23).
 
 Everything is in one repository, `jreinaleon/ede` (the components are folders). Read its `CLAUDE.md`, `docs/rules/README.md`, the restart point of `docs/STATUS.md`, `docs/pending-tests.md` and the `CLAUDE.md` of the component you work in. Do not read `docs/for-jose/`. Merge into `main` without asking, once the work is done (standing permission).
 
-State (2026-12-22): `main` has all the finished work. Merged today: `base/ede-office-core` (the Calc formula engine and the Markdown/CSV core of Writer: two libraries and `edesheet-eval`, no window yet). It builds and passes its tests on Ubuntu 24.04, also with sanitizers; it has NOT been built on Debian sid. Merged on 2026-12-21: the graphical login (greetd, `session/ede-greeter`), EDE's polkit agent and the Spanish translation of the whole desktop (the compositor stays in English). The CI of `ede` compiles no component.
+State (2026-12-22): `main` has all the finished work. Merged today: `base/ede-office-core` (the Calc formula engine and the Markdown/CSV core of Writer: two libraries and `edesheet-eval`, no window yet), and `base/ede-editor-core` (the editor base split from `ede-ide`) with `apps/epad` on it. Both were built and tested on Ubuntu 24.04, also with sanitizers; neither has been built on Debian sid. Merged on 2026-12-21: the graphical login (greetd, `session/ede-greeter`), EDE's polkit agent and the Spanish translation of the whole desktop (the compositor stays in English). The CI of `ede` compiles no component.
 
 Two lines of work are open:
 
-1. Tests on the real screen (mine). First, on `ede-sid`: pull `main`, `sudo apt install libcmark-dev` (without it the build fails; `gnuplot-nox` is optional, for the charts), rebuild into `~/ede-work-v2/install`, and into `/opt/ede` for the login screen. There is no record that the translation was installed there: look for wrong wording and cut texts, above all in the panel and its applets. Then `docs/pending-tests.md` from 5.7 on (plus 5.17, 2.9, 2.10, 3.5, 3.9, 3.10) and the login tests 10.3 to 10.6 (10.6, suspend, needs real hardware; on the VM it never woke).
+1. Tests on the real screen (mine). First, on `ede-sid`: pull `main`, `sudo apt install libcmark-dev` (without it the build fails; optional: `gnuplot-nox` for the charts, `libpcre2-dev` for the highlighting of the editor), rebuild into `~/ede-work-v2/install`, and into `/opt/ede` for the login screen. There is no record that the translation was installed there: look for wrong wording and cut texts, above all in the panel and its applets. Then `docs/pending-tests.md` from 5.7 on (plus 5.17, 2.9, 2.10, 3.5, 3.9, 3.10, and 6.13, `epad`, with 6.1 to check that `ede-ide` still behaves) and the login tests 10.3 to 10.6 (10.6, suspend, needs real hardware; on the VM it never woke).
 
 2. Work that needs no screen (cloud session), in this order:
-   a. done (2026-12-22): `base/ede-editor-core` and `apps/epad`, not yet tried on sid (tests 6.1 and 6.13); I will show the EDE 1 `epad` code later as the model for its look;
-   b. the Writer window: the editor base plus a Markdown preview (`ede::edemark`, `Fl_Help_View`), as described in point 3 of the queue in `docs/STATUS.md`; read the pending items of `base/ede-office-core/CLAUDE.md` first;
+   a. done: the editor base and `epad` (I will show the EDE 1 `epad` code later as the model for its look);
+   b. next, the Writer window: the editor base plus a Markdown preview (`ede::edemark`, `Fl_Help_View`), as described in point 3 of the queue in `docs/STATUS.md`; read the pending items of `base/ede-office-core/CLAUDE.md` first;
    c. sticky, slow and bounce keys in `compositor/ede-compositor`, off by default, with a headless test (`docs/accessibility.md`, B.1 to B.3).
 
 Guideline for the office tools: spartan, "less is more"; each program does one thing, few dependencies, plain text only.
 
 Also open: points 1, 2, 7, 34 and 38 of `docs/06-vm-problems.md`; what `docs/cleanup.md` lists (add to it what you notice and do not do); two branches in `jreinaleon/fltk` waiting for my review (layer-shell in one file, AccessKit prototype).
+
+Pending, and on hold until I ask: updating the local copies on my laptop.
 
 If I have not said which to start, ask me. My usual way is to run tests and report what fails.
 

@@ -12,6 +12,8 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 **1. Real-screen tests (Jose), unchanged since 2026-12-21:** on `ede-sid`, pull `main`, install the new package (`sudo apt install libcmark-dev`; `gnuplot-nox` is optional) and rebuild (there is no record that the translation of 2026-12-21 was installed there either), then the tests of [`pending-tests.md`](pending-tests.md) from 5.7 on.
 
+Also pending, on hold until Jose asks: updating the local copies on his laptop.
+
 **2. Work queue without the screen** (cloud sessions), in this order:
 
 1. ~~Split from `apps/ede-ide` a common editor base and build a minimal `epad` on it~~ done: the static library `base/ede-editor-core` (document, editor widget, find bar, highlighting, search) and `apps/epad`. Built on Ubuntu 24.04 and tried in headless sway, **not yet on Debian sid nor on the real screen** (tests 6.1 and 6.13). Jose will show the EDE 1 `epad` code later as the model for its look.
