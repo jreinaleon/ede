@@ -10,7 +10,7 @@ enough; read `docs/` only if the task crosses components.
 ## Depends on
 
 - ede-core (CMake rules and edelib: find_package(ede-core)); optional, ede-ide also builds with only FLTK 1.4 (`fltk-config`), without edelib
-- PCRE2 (`libpcre2-dev`), optional: much faster highlighting
+- ede-editor-core (document, editor widget, find bar, highlighting and search: find_package(ede-editor-core)); without ede-core it is added from `../../base/ede-editor-core`
 - At run time, optional: a terminal (EDE's preferred one, else foot...) for `%term%` commands; `python3` for the bundled scripts; `man` for manual pages in a tab
 
 ## Build
@@ -26,7 +26,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 - With ede-core: links `ede::fltk` and `ede::edelib` (only `edelib::Resource`, to read the preferred terminal of `ede-launch`); `--version` prints `ede-ide <EDE_VERSION>` (third digit from git), the About box only the series. Without ede-core: plain CMake against `fltk-config` (static FLTK), no edelib, third digit 0; CI has a `standalone` job for that.
 - Its own `config.h` is called `ede-ide-config.h`, because ede-core puts a `config.h` of its own in the include path.
-- `src/core/` is the text logic without windows (tested by `tests/test_core.cpp`, headless); `src/ui/` the FLTK interface.
+- `src/core/` is the program's logic without windows (build commands, INI, inserted texts, paths); `src/ui/` the FLTK interface. The document, editor, highlighting and search are in `ede-editor-core`. `tests/test_core.cpp` (headless) covers `src/core/` and the highlighting with the bundled languages.
 - Files: `~/.config/ede/ede-ide.conf` (preferences and build commands), `~/.config/ede/ede-ide/` (recent files, sessions), `~/.local/share/ede-ide/{languages,scripts}/` (the user's own). Installed data in `<prefix>/share/ede-ide/`.
 - app_id `ede-ide` (`xclass`), desktop file `ede-ide.desktop`, icon `ede-ide`.
 - FLTK's own file and print dialogs are always used (the GTK ones cannot be placed over a Wayland window; the X11-only option to use them was removed on 2026-12-20).

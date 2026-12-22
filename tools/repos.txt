@@ -3,6 +3,7 @@
 ede-fltk
 ede-games
 ede-core
+ede-editor-core
 ede-office-core
 ede-data
 ede-session
@@ -16,6 +17,7 @@ ede-conf
 ede-desktop
 ede-desktop-conf
 ede-dialog
+epad
 ede-greeter
 ede-polkit-agent
 ede-help

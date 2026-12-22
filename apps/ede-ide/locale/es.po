@@ -9,100 +9,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/ede-ide/src/core/BuildCommand.cpp:69
+#: apps/ede-ide/src/core/BuildCommand.cpp
 msgid "exit status"
 msgstr "estado de salida"
 
-#: apps/ede-ide/src/core/BuildCommand.cpp:70
+#: apps/ede-ide/src/core/BuildCommand.cpp
 msgid "Press Enter to close."
 msgstr "Pulse Intro para cerrar."
 
-#: apps/ede-ide/src/core/FileText.cpp:193
-msgid "read error"
-msgstr "error de lectura"
-
-#: apps/ede-ide/src/core/Language.cpp:157
-msgid ": not a <glimmer-definition>"
-msgstr ": no es una <glimmer-definition>"
-
-#: apps/ede-ide/src/core/Regex.cpp:49
-msgid " at offset "
-msgstr " en la posición "
-
-#: apps/ede-ide/src/core/Search.cpp:30
-msgid "Empty search text"
-msgstr "El texto a buscar está vacío"
-
-#: apps/ede-ide/src/core/Search.cpp:43
-msgid "Invalid regular expression: "
-msgstr "Expresión regular no válida: "
-
-#: apps/ede-ide/src/core/Xml.cpp:69
-msgid "expected the root element"
-msgstr "se esperaba el elemento raíz"
-
-#: apps/ede-ide/src/core/Xml.cpp:89
-msgid "line "
-msgstr "línea "
-
-#: apps/ede-ide/src/core/Xml.cpp:104
-msgid "missing "
-msgstr "falta "
-
-#: apps/ede-ide/src/core/Xml.cpp:134
-msgid "expected a name"
-msgstr "se esperaba un nombre"
-
-#: apps/ede-ide/src/core/Xml.cpp:161
-msgid "bad character reference &"
-msgstr "referencia de carácter incorrecta &"
-
-#: apps/ede-ide/src/core/Xml.cpp:174
-msgid "expected a quoted attribute value"
-msgstr "se esperaba un valor de atributo entre comillas"
-
-#: apps/ede-ide/src/core/Xml.cpp:184
-msgid "unterminated attribute value"
-msgstr "valor de atributo sin terminar"
-
-#: apps/ede-ide/src/core/Xml.cpp:196
-msgid "unterminated tag <"
-msgstr "etiqueta sin terminar <"
-
-#: apps/ede-ide/src/core/Xml.cpp:208
-msgid "expected '=' after attribute "
-msgstr "se esperaba «=» tras el atributo "
-
-#: apps/ede-ide/src/core/Xml.cpp:216
-msgid "missing </"
-msgstr "falta </"
-
-#: apps/ede-ide/src/core/Xml.cpp:223
-msgid "expected </"
-msgstr "se esperaba </"
-
-#: apps/ede-ide/src/core/Xml.cpp:223
-msgid "> but found </"
-msgstr "> pero se encontró </"
-
-#: apps/ede-ide/src/core/Xml.cpp:226
-msgid "expected '>'"
-msgstr "se esperaba «>»"
-
-#: apps/ede-ide/src/core/Xml.cpp:235
-msgid "unterminated CDATA"
-msgstr "CDATA sin terminar"
-
-#: apps/ede-ide/src/core/Xml.cpp:264
-msgid "cannot open "
-msgstr "no se puede abrir "
-
-#: apps/ede-ide/src/main.cpp:28
+#: apps/ede-ide/src/main.cpp
 #, c-format
 msgid "ede-ide %s\n"
 msgstr "ede-ide %s\n"
 
-#: apps/ede-ide/src/main.cpp:32
+#: apps/ede-ide/src/main.cpp
 #, c-format
 msgid ""
 "Usage: ede-ide [OPTION...] [FILE[:LINE[:COLUMN]] | +LINE FILE]...\n"
@@ -125,51 +45,49 @@ msgstr ""
 "\n"
 "También se aceptan opciones de FLTK como -geometry o -scheme.\n"
 
-#: apps/ede-ide/src/main.cpp:126
+#: apps/ede-ide/src/main.cpp
 #, c-format
 msgid "ede-ide: unknown option %s\n"
 msgstr "ede-ide: opción desconocida %s\n"
 
-#: apps/ede-ide/src/main.cpp:156
+#: apps/ede-ide/src/main.cpp
 #, c-format
 msgid "ede-ide: %s\n"
 msgstr "ede-ide: %s\n"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:60 apps/ede-ide/src/ui/EditorWindow.cpp:994
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1076 apps/ede-ide/src/ui/EditorWindow.cpp:1155
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:314
+#: apps/ede-ide/src/ui/Dialogs.cpp apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:62
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "OK"
 msgstr "Aceptar"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:92
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Preferences"
 msgstr "Preferencias"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:97
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "General"
 msgstr "General"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:98
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Name:"
 msgstr "Nombre:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:100
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Used by ChangeLog entries; empty: your account's real name"
 msgstr "Se usa en las entradas de ChangeLog; vacío: el nombre real de su cuenta"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:101
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "E-mail:"
 msgstr "Correo:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:103
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Terminal:"
 msgstr "Terminal:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:105
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid ""
 "Terminal for %term% build commands, e.g. foot.\n"
 "Empty: automatic (EDE's preferred terminal, then foot,\n"
@@ -179,71 +97,71 @@ msgstr ""
 "Vacío: automático (el terminal preferido de EDE y después foot,\n"
 "alacritty, kitty, wezterm, konsole...)"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:108
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Tab position:"
 msgstr "Pestañas:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:109
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Top"
 msgstr "Arriba"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:110
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Bottom"
 msgstr "Abajo"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:112
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Show the full path in the title bar"
 msgstr "Mostrar la ruta completa en la barra de título"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:113
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Reopen the files of the last session"
 msgstr "Reabrir los ficheros de la última sesión"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:117
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Editor"
 msgstr "Editor"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:119 apps/ede-ide/src/ui/Dialogs.cpp:163
+#: apps/ede-ide/src/ui/Dialogs.cpp apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Font:"
 msgstr "Fuente:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:127 apps/ede-ide/src/ui/Dialogs.cpp:171
+#: apps/ede-ide/src/ui/Dialogs.cpp apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Size:"
 msgstr "Tamaño:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:128
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Color scheme:"
 msgstr "Colores:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:137 apps/ede-ide/src/ui/Dialogs.cpp:244
+#: apps/ede-ide/src/ui/Dialogs.cpp apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Tab width:"
 msgstr "Tabulador:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:138 apps/ede-ide/src/ui/Dialogs.cpp:245
+#: apps/ede-ide/src/ui/Dialogs.cpp apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Insert spaces instead of tabs"
 msgstr "Insertar espacios en vez de tabuladores"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:139 apps/ede-ide/src/ui/Dialogs.cpp:246
+#: apps/ede-ide/src/ui/Dialogs.cpp apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Automatic indentation"
 msgstr "Sangrado automático"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:140
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Highlight matching brackets"
 msgstr "Resaltar el paréntesis correspondiente"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:141
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Smart Home key"
 msgstr "Tecla Inicio inteligente"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:142
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Show right margin"
 msgstr "Mostrar el margen derecho"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:143
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Right margin column:"
 msgstr "Columna del margen derecho:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:145
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid ""
 "Languages may set their own indentation (Python uses spaces);\n"
 "Edit > Properties changes it for one document."
@@ -251,136 +169,135 @@ msgstr ""
 "Cada lenguaje puede fijar su propio sangrado (Python usa espacios);\n"
 "Editar > Propiedades lo cambia para un documento."
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:152
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "View"
 msgstr "Vista"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:153
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Show line numbers"
 msgstr "Mostrar números de línea"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:154
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Highlight the current line"
 msgstr "Resaltar la línea actual"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:155 apps/ede-ide/src/ui/Dialogs.cpp:174
+#: apps/ede-ide/src/ui/Dialogs.cpp apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Wrap long lines"
 msgstr "Ajustar las líneas largas"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:156
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Syntax highlighting"
 msgstr "Resaltado de sintaxis"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:157
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Show the toolbar"
 msgstr "Mostrar la barra de herramientas"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:158
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Show the status bar"
 msgstr "Mostrar la barra de estado"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:162
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Printing"
 msgstr "Impresión"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:172
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Print line numbers"
 msgstr "Imprimir números de línea"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:173
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Print a header with the file name"
 msgstr "Imprimir una cabecera con el nombre del fichero"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:220
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Document Properties"
 msgstr "Propiedades del documento"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:222
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "(not saved)"
 msgstr "(sin guardar)"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:226
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid " lines, "
 msgstr " líneas, "
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:226
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid " characters"
 msgstr " caracteres"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:232
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Language:"
 msgstr "Lenguaje:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:233
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "(automatic)"
 msgstr "(automático)"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:234 apps/ede-ide/src/ui/EditorWindow.cpp:265
-#: apps/ede-ide/src/ui/EditorWindow.cpp:798
+#: apps/ede-ide/src/ui/Dialogs.cpp apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Plain Text"
 msgstr "Texto sin formato"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:249
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Line endings:"
 msgstr "Finales de línea:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:250
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Unix (LF)"
 msgstr "Unix (LF)"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:251
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Windows (CR LF)"
 msgstr "Windows (CR LF)"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:252
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Classic Mac (CR)"
 msgstr "Mac clásico (CR)"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:254
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Encoding:"
 msgstr "Codificación:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:256
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "UTF-8 with BOM"
 msgstr "UTF-8 con BOM"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:257
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Windows-1252 (Latin-1)"
 msgstr "Windows-1252 (Latin-1)"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:260
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Convert the indentation now"
 msgstr "Convertir el sangrado ahora"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:261
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Change the leading tabs or spaces of every line to the setting above"
 msgstr "Cambia los tabuladores o espacios iniciales de todas las líneas al ajuste de arriba"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:307
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Build Commands"
 msgstr "Órdenes de compilación"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:308
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Commands for "
 msgstr "Órdenes para "
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:308
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "files without a language"
 msgstr "ficheros sin lenguaje"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:313
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Compile (F9):"
 msgstr "Compilar (F9):"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:315
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Debug:"
 msgstr "Depurar:"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:317
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Execute (F5):"
 msgstr "Ejecutar (F5):"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:320
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid ""
 "Commands run in the folder of the file, which is saved first.\n"
 "%f file name   %p full path   %d folder   %n name without extension\n"
@@ -396,499 +313,486 @@ msgstr ""
 "(el terminal se elige en Preferencias). Las demás muestran su\n"
 "salida en el panel de salida, donde se puede pulsar en los errores."
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:329
+#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Restore Defaults"
 msgstr "Valores por omisión"
 
-#: apps/ede-ide/src/ui/Dialogs.cpp:335 apps/ede-ide/src/ui/EditorWindow.cpp:994
+#: apps/ede-ide/src/ui/Dialogs.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Save"
 msgstr "Guardar"
 
-#: apps/ede-ide/src/ui/Document.cpp:71
-msgid "Untitled "
-msgstr "Sin título "
-
-#: apps/ede-ide/src/ui/Document.cpp:219
-msgid "no file name"
-msgstr "sin nombre de fichero"
-
-#: apps/ede-ide/src/ui/Document.cpp:239
-msgid "the document has never been saved"
-msgstr "el documento no se ha guardado nunca"
-
-#: apps/ede-ide/src/ui/EditorWindow.cpp:214
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "New (Ctrl+N)"
 msgstr "Nuevo (Ctrl+N)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:215
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Open (Ctrl+O)"
 msgstr "Abrir (Ctrl+O)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:216
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Save (Ctrl+S)"
 msgstr "Guardar (Ctrl+S)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:217
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Print (Ctrl+P)"
 msgstr "Imprimir (Ctrl+P)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:219
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Undo (Ctrl+Z)"
 msgstr "Deshacer (Ctrl+Z)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:220
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Redo (Ctrl+Shift+Z)"
 msgstr "Rehacer (Ctrl+Mayús+Z)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:222
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Cut"
 msgstr "Cortar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:222
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Cut (Ctrl+X)"
 msgstr "Cortar (Ctrl+X)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:223
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Copy"
 msgstr "Copiar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:223
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Copy (Ctrl+C)"
 msgstr "Copiar (Ctrl+C)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:224
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Paste"
 msgstr "Pegar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:224
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Paste (Ctrl+V)"
 msgstr "Pegar (Ctrl+V)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:226
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Find (Ctrl+F)"
 msgstr "Buscar (Ctrl+F)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:227
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Repl"
 msgstr "Sust."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:227
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Replace (Ctrl+H)"
 msgstr "Sustituir (Ctrl+H)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:229
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Build"
 msgstr "Comp."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:229
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Compile (F9)"
 msgstr "Compilar (F9)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:230
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Execute (F5)"
 msgstr "Ejecutar (F5)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:231 apps/ede-ide/src/ui/OutputPanel.cpp:32
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/OutputPanel.cpp
 msgid "Stop"
 msgstr "Parar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:251
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Insert or overwrite mode (Insert key)"
 msgstr "Modo insertar o sobrescribir (tecla Insert)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:256
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Language of the document (click to change)"
 msgstr "Lenguaje del documento (pulse para cambiarlo)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:260
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Encoding and line endings (change them in Properties, Alt+Enter)"
 msgstr "Codificación y finales de línea (se cambian en Propiedades, Alt+Intro)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:399
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/&New"
 msgstr "&Archivo/&Nuevo"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:400
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/&Open..."
 msgstr "&Archivo/&Abrir..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:401 apps/ede-ide/src/ui/EditorWindow.cpp:1347
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/Open &Recent"
 msgstr "&Archivo/Abrir &reciente"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:402
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/Re&vert"
 msgstr "&Archivo/Re&vertir"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:403
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/&Save"
 msgstr "&Archivo/&Guardar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:404
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/Save &As..."
 msgstr "&Archivo/Guardar &como..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:405
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/Sa&ve All"
 msgstr "&Archivo/Guardar &todo"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:407
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/&Print..."
 msgstr "&Archivo/&Imprimir..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:408
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/Sess&ion/&Open Session..."
 msgstr "&Archivo/Se&sión/&Abrir sesión..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:409
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/Sess&ion/&Save Session As..."
 msgstr "&Archivo/Se&sión/&Guardar sesión como..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:410
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/Sess&ion"
 msgstr "&Archivo/Se&sión"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:411
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/&Close"
 msgstr "&Archivo/C&errar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:412
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/C&lose All"
 msgstr "&Archivo/Cerrar to&do"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:414
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&File/&Quit"
 msgstr "&Archivo/&Salir"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:417
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/&Undo"
 msgstr "&Editar/&Deshacer"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:418 apps/ede-ide/src/ui/EditorWindow.cpp:422
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/&Redo"
 msgstr "&Editar/&Rehacer"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:420
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/Redo (Ctrl+Y)"
 msgstr "&Editar/Rehacer (Ctrl+Y)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:423
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/Cu&t"
 msgstr "&Editar/Cor&tar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:424
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/&Copy"
 msgstr "&Editar/&Copiar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:425
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/&Paste"
 msgstr "&Editar/&Pegar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:426
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/C&lear"
 msgstr "&Editar/&Borrar selección"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:427
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/&Bookmark Line"
 msgstr "&Editar/&Marcar línea"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:428
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/Clear Boo&kmarks"
 msgstr "&Editar/Quitar las mar&cas"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:429
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/Clear Li&ne"
 msgstr "&Editar/Borrar la lí&nea"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:430
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/Clear to Line &Start"
 msgstr "&Editar/Borrar hasta el &principio"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:431
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/Clear to Line &End"
 msgstr "&Editar/Borrar hasta el &final"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:433
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/Select &All"
 msgstr "&Editar/Seleccionar t&odo"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:435
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/Select L&ine"
 msgstr "&Editar/Seleccionar &línea"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:439
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/Select Current &Word"
 msgstr "&Editar/Seleccionar pala&bra"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:443
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/&Indent"
 msgstr "&Editar/&Sangrar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:447
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/U&nindent"
 msgstr "&Editar/&Quitar sangrado"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:451
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/Toggle Co&mment"
 msgstr "&Editar/Comentar o d&escomentar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:455
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Edit/P&roperties..."
 msgstr "&Editar/Prop&iedades..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:458
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Search/&Find..."
 msgstr "&Buscar/&Buscar..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:459
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Search/Find &Next"
 msgstr "&Buscar/Buscar &siguiente"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:460
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Search/Find Next (F3)"
 msgstr "&Buscar/Buscar siguiente (F3)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:462
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Search/Find Pre&vious"
 msgstr "&Buscar/Buscar &anterior"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:464
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Search/Find Previous (Shift+F3)"
 msgstr "&Buscar/Buscar anterior (Mayús+F3)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:466
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Search/&Replace..."
 msgstr "&Buscar/Su&stituir..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:468
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Search/&Go to Line..."
 msgstr "&Buscar/&Ir a la línea..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:469
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Search/Search &Man Pages..."
 msgstr "&Buscar/Buscar en el &manual..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:470
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Search/&Previous Bookmark"
 msgstr "&Buscar/Marca a&nterior"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:471
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Search/&Next Bookmark"
 msgstr "&Buscar/Marca si&guiente"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:473
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Search/Match &Bracket"
 msgstr "&Buscar/Ir a la &pareja del paréntesis"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:477
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Search/Select &To Bracket"
 msgstr "&Buscar/Seleccionar &hasta la pareja"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:483
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Filter Through &Command..."
 msgstr "&Insertar/Filtrar con una &orden..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:484
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/&Shell Output..."
 msgstr "&Insertar/&Salida de una orden..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:485
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/&File..."
 msgstr "&Insertar/&Fichero..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:486
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/C&olor..."
 msgstr "&Insertar/&Color..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:487
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/ChangeLog &Entry"
 msgstr "&Insertar/&Texto habitual/&Entrada de ChangeLog"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:491
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/&Date && Time"
 msgstr "&Insertar/&Texto habitual/&Fecha y hora"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:492
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/&User Name"
 msgstr "&Insertar/&Texto habitual/Nombre de &usuario"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:493
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/&Name"
 msgstr "&Insertar/&Texto habitual/&Nombre"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:497
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/Email &Address"
 msgstr "&Insertar/&Texto habitual/Dirección de c&orreo"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:500
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Set your e-mail address in Settings > Preferences"
 msgstr "Indique su dirección de correo en Ajustes > Preferencias"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:510
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/GPL Notice"
 msgstr "&Insertar/&Texto habitual/Aviso GPL"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:511
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/GPL Notice (C)"
 msgstr "&Insertar/&Texto habitual/Aviso GPL (C)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:512
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/GPL Notice (C++)"
 msgstr "&Insertar/&Texto habitual/Aviso GPL (C++)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:513
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/GPL Notice (#)"
 msgstr "&Insertar/&Texto habitual/Aviso GPL (#)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:514
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/LGPL Notice"
 msgstr "&Insertar/&Texto habitual/Aviso LGPL"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:515
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/LGPL Notice (C)"
 msgstr "&Insertar/&Texto habitual/Aviso LGPL (C)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:516
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/LGPL Notice (C++)"
 msgstr "&Insertar/&Texto habitual/Aviso LGPL (C++)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:517
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Insert/Common &Text/LGPL Notice (#)"
 msgstr "&Insertar/&Texto habitual/Aviso LGPL (#)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:529
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Build/&Compile"
 msgstr "Com&pilar/&Compilar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:530
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Build/&Debug"
 msgstr "Com&pilar/&Depurar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:531
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Build/&Execute"
 msgstr "Com&pilar/&Ejecutar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:532
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Build/&Stop"
 msgstr "Com&pilar/&Parar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:533
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Build/&Next Message"
 msgstr "Com&pilar/Mensaje &siguiente"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:536 apps/ede-ide/src/ui/EditorWindow.cpp:541
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "No messages with a location"
 msgstr "No hay mensajes con posición"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:538
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Build/&Previous Message"
 msgstr "Com&pilar/Mensaje &anterior"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:543
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Build/Build &Commands..."
 msgstr "Com&pilar/Ó&rdenes de compilación..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:546 apps/ede-ide/src/ui/EditorWindow.cpp:1371
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Sc&ripts"
 msgstr "Scr&ipts"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:549 apps/ede-ide/src/ui/EditorWindow.cpp:883
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/&Toolbar"
 msgstr "&Ver/Barra de &herramientas"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:550 apps/ede-ide/src/ui/EditorWindow.cpp:884
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/&Status Bar"
 msgstr "&Ver/Barra de &estado"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:551 apps/ede-ide/src/ui/EditorWindow.cpp:885
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1435
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/&Output Panel"
 msgstr "&Ver/Panel de &salida"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:554 apps/ede-ide/src/ui/EditorWindow.cpp:886
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/&Line Numbers"
 msgstr "&Ver/&Números de línea"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:555 apps/ede-ide/src/ui/EditorWindow.cpp:887
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/&Highlight Current Line"
 msgstr "&Ver/&Resaltar la línea actual"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:556 apps/ede-ide/src/ui/EditorWindow.cpp:888
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/&Wrap Lines"
 msgstr "&Ver/Ajustar &líneas"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:557 apps/ede-ide/src/ui/EditorWindow.cpp:889
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/Syntax H&ighlighting"
 msgstr "&Ver/Resaltado de sinta&xis"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:558 apps/ede-ide/src/ui/EditorWindow.cpp:890
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/Show Right &Margin"
 msgstr "&Ver/Mostrar el &margen derecho"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:559
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/Zoom &In"
 msgstr "&Ver/A&mpliar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:560
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/Zoom In (Ctrl++)"
 msgstr "&Ver/Ampliar (Ctrl++)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:561
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/Zoom &Out"
 msgstr "&Ver/Re&ducir"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:562
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/&Normal Size"
 msgstr "&Ver/Tamaño n&ormal"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:563 apps/ede-ide/src/ui/EditorWindow.cpp:1452
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&View/&Fullscreen"
 msgstr "&Ver/&Pantalla completa"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:566
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Se&ttings/&Preferences..."
 msgstr "Aj&ustes/&Preferencias..."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:569
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Window/New Main &Window"
 msgstr "Ven&tana/Nueva &ventana principal"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:574
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Window/&Previous File"
 msgstr "Ven&tana/Fichero &anterior"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:582
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Window/&Next File"
 msgstr "Ven&tana/Fichero &siguiente"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:590
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Window/Move File &Backward"
 msgstr "Ven&tana/Mover el fichero a&trás"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:600 apps/ede-ide/src/ui/EditorWindow.cpp:1396
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Window/Move File &Forward"
 msgstr "Ven&tana/Mover el fichero a&delante"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:612
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Help/&About ede-ide"
 msgstr "A&yuda/&Acerca de ede-ide"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:787
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid "Ln %d, Col %d (%d sel)"
 msgstr "Lín %d, col %d (%d sel.)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:790
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid "Ln %d, Col %d"
 msgstr "Lín %d, col %d"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:946
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid "\"%s\" is a folder."
 msgstr "«%s» es una carpeta."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:960
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid ""
 "Could not open \"%s\":\n"
@@ -897,19 +801,19 @@ msgstr ""
 "No se pudo abrir «%s»:\n"
 "%s"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:977
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "The file contained NUL bytes; they were replaced by spaces"
 msgstr "El fichero contenía bytes NUL; se han sustituido por espacios"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:979
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Not UTF-8: read as Windows-1252 and saved the same way"
 msgstr "No es UTF-8: se ha leído como Windows-1252 y se guardará igual"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:981
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "New file: "
 msgstr "Fichero nuevo: "
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:992
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid ""
 "Save the changes to \"%s\" before closing?\n"
@@ -920,15 +824,15 @@ msgstr ""
 "\n"
 "Si no los guarda, se perderán."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:994
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Don't Save"
 msgstr "No guardar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1057
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Open File"
 msgstr "Abrir fichero"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1074
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid ""
 "\"%s\" was changed by another program.\n"
@@ -937,11 +841,11 @@ msgstr ""
 "Otro programa ha cambiado «%s».\n"
 "¿Guardar de todos modos y sobrescribir esos cambios?"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1076
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Overwrite"
 msgstr "Sobrescribir"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1083 apps/ede-ide/src/ui/EditorWindow.cpp:1118
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid ""
 "Could not save \"%s\":\n"
@@ -950,41 +854,40 @@ msgstr ""
 "No se pudo guardar «%s»:\n"
 "%s"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1088
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid " character(s) could not be written in "
 msgstr " carácter(es) no se pudieron escribir en "
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1089
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid " and were saved as '?'"
 msgstr " y se guardaron como «?»"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1092 apps/ede-ide/src/ui/EditorWindow.cpp:1128
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1141
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Saved "
 msgstr "Guardado "
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1101
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Save File As"
 msgstr "Guardar como"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1112
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid "\"%s\" is open in another tab. Close it first."
 msgstr "«%s» está abierto en otra pestaña. Ciérrela primero."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1141
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid " file(s)"
 msgstr " fichero(s)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1141
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Nothing to save"
 msgstr "No hay nada que guardar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1151
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "This document has not been saved yet."
 msgstr "Este documento aún no se ha guardado."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1155
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid ""
 "Revert \"%s\" to the saved version?\n"
@@ -993,11 +896,11 @@ msgstr ""
 "¿Volver «%s» a la versión guardada?\n"
 "Se perderán los cambios."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1156
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Revert"
 msgstr "Revertir"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1161 apps/ede-ide/src/ui/EditorWindow.cpp:1192
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid ""
 "Could not reload \"%s\":\n"
@@ -1006,11 +909,11 @@ msgstr ""
 "No se pudo volver a cargar «%s»:\n"
 "%s"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1165
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Reverted "
 msgstr "Revertido "
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1178
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid ""
 "\"%s\" was changed by another program, and you have unsaved changes.\n"
@@ -1019,15 +922,15 @@ msgstr ""
 "Otro programa ha cambiado «%s» y usted tiene cambios sin guardar.\n"
 "¿Volver a cargarlo y perder sus cambios?"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1180
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Keep Mine"
 msgstr "Conservar los míos"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1180 apps/ede-ide/src/ui/EditorWindow.cpp:1183
+#: apps/ede-ide/src/ui/EditorWindow.cpp apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Reload"
 msgstr "Volver a cargar"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1182
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid ""
 "\"%s\" was changed by another program.\n"
@@ -1036,11 +939,11 @@ msgstr ""
 "Otro programa ha cambiado «%s».\n"
 "¿Volver a cargarlo?"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1182
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Keep This Version"
 msgstr "Conservar esta versión"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1214
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid ""
 "Printing failed:\n"
@@ -1049,16 +952,16 @@ msgstr ""
 "La impresión ha fallado:\n"
 "%s"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1269
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid "Could not read the session \"%s\"."
 msgstr "No se pudo leer la sesión «%s»."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1310
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Open Session"
 msgstr "Abrir sesión"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1316
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid ""
 "Sessions\t*.session\n"
 "All Files\t*"
@@ -1066,48 +969,48 @@ msgstr ""
 "Sesiones\t*.session\n"
 "Todos los ficheros\t*"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1323
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Save Session As"
 msgstr "Guardar sesión como"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1330
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Sessions\t*.session"
 msgstr "Sesiones\t*.session"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1338
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Session saved: "
 msgstr "Sesión guardada: "
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1340
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid "Could not save the session \"%s\"."
 msgstr "No se pudo guardar la sesión «%s»."
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1361
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "(none)"
 msgstr "(ninguno)"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1363
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Clear List"
 msgstr "Vaciar la lista"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1383
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Regenerate Menu"
 msgstr "&Regenerar el menú"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1387
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Open Scripts Folder"
 msgstr "&Abrir la carpeta de scripts"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1392
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "&Window"
 msgstr "Ven&tana"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1457
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "About ede-ide"
 msgstr "Acerca de ede-ide"
 
-#: apps/ede-ide/src/ui/EditorWindow.cpp:1458
+#: apps/ede-ide/src/ui/EditorWindow.cpp
 #, c-format
 msgid ""
 "ede-ide %s\n"
@@ -1132,55 +1035,39 @@ msgstr ""
 "y modificarlo según los términos de la Licencia Pública\n"
 "General de GNU, versión 2 o posterior."
 
-#: apps/ede-ide/src/ui/EditorWindowEdit.cpp:64
+#: apps/ede-ide/src/ui/EditorWindowEdit.cpp
 msgid "Bookmark set"
 msgstr "Marca puesta"
 
-#: apps/ede-ide/src/ui/EditorWindowEdit.cpp:64
+#: apps/ede-ide/src/ui/EditorWindowEdit.cpp
 msgid "Bookmark removed"
 msgstr "Marca quitada"
 
-#: apps/ede-ide/src/ui/EditorWindowEdit.cpp:78
+#: apps/ede-ide/src/ui/EditorWindowEdit.cpp
 msgid "No bookmarks (Ctrl+B sets one)"
 msgstr "No hay marcas (Ctrl+B pone una)"
 
-#: apps/ede-ide/src/ui/EditorWindowEdit.cpp:125
+#: apps/ede-ide/src/ui/EditorWindowEdit.cpp
 msgid "Font size "
 msgstr "Tamaño de fuente "
 
-#: apps/ede-ide/src/ui/EditorWindowEdit.cpp:209 apps/ede-ide/src/ui/EditorWindowEdit.cpp:266
-msgid "Not found"
-msgstr "No se encontró"
-
-#: apps/ede-ide/src/ui/EditorWindowEdit.cpp:214
-msgid "Wrapped around"
-msgstr "Se ha dado la vuelta"
-
-#: apps/ede-ide/src/ui/EditorWindowEdit.cpp:280
-msgid " replacement"
-msgstr " sustitución"
-
-#: apps/ede-ide/src/ui/EditorWindowEdit.cpp:280
-msgid " replacements"
-msgstr " sustituciones"
-
-#: apps/ede-ide/src/ui/EditorWindowEdit.cpp:288
+#: apps/ede-ide/src/ui/EditorWindowEdit.cpp
 msgid "Go to line (1-"
 msgstr "Ir a la línea (1-"
 
-#: apps/ede-ide/src/ui/EditorWindowEdit.cpp:289
+#: apps/ede-ide/src/ui/EditorWindowEdit.cpp
 msgid "; also line:column, +N or -N):"
 msgstr "; también línea:columna, +N o -N):"
 
-#: apps/ede-ide/src/ui/EditorWindowEdit.cpp:295
+#: apps/ede-ide/src/ui/EditorWindowEdit.cpp
 msgid "Not a line number: "
 msgstr "No es un número de línea: "
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:114
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Insert File"
 msgstr "Insertar fichero"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:122
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 #, c-format
 msgid ""
 "Could not read \"%s\":\n"
@@ -1189,31 +1076,31 @@ msgstr ""
 "No se pudo leer «%s»:\n"
 "%s"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:140
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Insert Color"
 msgstr "Insertar color"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:152
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Another command is still running"
 msgstr "Todavía hay otra orden en marcha"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:159
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Could not create a temporary file."
 msgstr "No se pudo crear un fichero temporal."
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:185
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Could not run the command."
 msgstr "No se pudo ejecutar la orden."
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:188
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Running: "
 msgstr "Ejecutando: "
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:197
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Insert the output of this command:"
 msgstr "Insertar la salida de esta orden:"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:198
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid ""
 "Filter the selection (or the whole document)\n"
 "through this command, e.g. \"indent -kr\" or \"sort\":"
@@ -1221,11 +1108,11 @@ msgstr ""
 "Filtrar la selección (o todo el documento)\n"
 "con esta orden, p. ej. «indent -kr» o «sort»:"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:226
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "The command failed (exit status "
 msgstr "La orden ha fallado (estado de salida "
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:237
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid ""
 "The document changed while the command was running;\n"
 "its output was not inserted."
@@ -1233,28 +1120,28 @@ msgstr ""
 "El documento cambió mientras la orden se ejecutaba;\n"
 "no se ha insertado su salida."
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:252
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Done"
 msgstr "Hecho"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:266
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Show the manual page of (e.g. \"printf\" or \"3 printf\"):"
 msgstr "Mostrar la página del manual de (p. ej. «printf» o «3 printf»):"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:275
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 #, c-format
 msgid "No manual entry for \"%s\".%s%s"
 msgstr "No hay página del manual de «%s».%s%s"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:298
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Open a file first"
 msgstr "Abra antes un fichero"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:302
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "A command is already running; stop it first"
 msgstr "Ya hay una orden en marcha; párela primero"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:314
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 #, c-format
 msgid ""
 "There is no %s command for %s.\n"
@@ -1263,15 +1150,15 @@ msgstr ""
 "No hay orden de %s para %s.\n"
 "¿Definirla ahora?"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:314
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Set Command"
 msgstr "Definir orden"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:316
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "plain text"
 msgstr "texto sin formato"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:328
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid ""
 "No terminal was found.\n"
 "Install foot (or set a terminal in Settings > Preferences)."
@@ -1279,11 +1166,11 @@ msgstr ""
 "No se ha encontrado ningún terminal.\n"
 "Instale foot (o indique un terminal en Ajustes > Preferencias)."
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:334
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "xterm needs XWayland; set a Wayland terminal such as foot"
 msgstr "xterm necesita XWayland; indique un terminal de Wayland como foot"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:337
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 #, c-format
 msgid ""
 "Could not start the terminal \"%s\".\n"
@@ -1292,36 +1179,36 @@ msgstr ""
 "No se pudo abrir el terminal «%s».\n"
 "Indique el terminal en Ajustes > Preferencias."
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:341
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Started in "
 msgstr "Iniciado en "
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:350
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Finished"
 msgstr "Terminado"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:350
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Finished with errors"
 msgstr "Terminado con errores"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:361 apps/ede-ide/src/ui/EditorWindowTools.cpp:364
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Stopping..."
 msgstr "Deteniendo..."
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:366
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Nothing is running"
 msgstr "No hay nada en marcha"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:382
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "File not found: "
 msgstr "No se encuentra el fichero: "
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:426
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 #, c-format
 msgid "The script \"%s\" failed (exit status %d).%s%s"
 msgstr "El script «%s» ha fallado (estado de salida %d).%s%s"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:434
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid ""
 "The document changed while the script was running;\n"
 "its output was not used."
@@ -1329,11 +1216,11 @@ msgstr ""
 "El documento cambió mientras el script se ejecutaba;\n"
 "no se ha usado su salida."
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:465
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Done: "
 msgstr "Hecho: "
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:474
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 #, c-format
 msgid ""
 "Your scripts folder is:\n"
@@ -1342,106 +1229,54 @@ msgstr ""
 "Su carpeta de scripts es:\n"
 "%s"
 
-#: apps/ede-ide/src/ui/EditorWindowTools.cpp:475
+#: apps/ede-ide/src/ui/EditorWindowTools.cpp
 msgid "Scripts folder: "
 msgstr "Carpeta de scripts: "
 
-#: apps/ede-ide/src/ui/FindBar.cpp:42
-msgid "Find:"
-msgstr "Buscar:"
-
-#: apps/ede-ide/src/ui/FindBar.cpp:58
-msgid "Find next (Enter, F3, Ctrl+G)"
-msgstr "Buscar siguiente (Intro, F3, Ctrl+G)"
-
-#: apps/ede-ide/src/ui/FindBar.cpp:65
-msgid "Find previous (Shift+Enter, Shift+F3, Ctrl+Shift+G)"
-msgstr "Buscar anterior (Mayús+Intro, Mayús+F3, Ctrl+Mayús+G)"
-
-#: apps/ede-ide/src/ui/FindBar.cpp:77
-msgid "Match case"
-msgstr "Mayúsculas"
-
-#: apps/ede-ide/src/ui/FindBar.cpp:80
-msgid "Whole word"
-msgstr "Palabra entera"
-
-#: apps/ede-ide/src/ui/FindBar.cpp:83
-msgid "Regex"
-msgstr "Regex"
-
-#: apps/ede-ide/src/ui/FindBar.cpp:85
-msgid "Regular expression (ECMAScript syntax; $1 in the replacement)"
-msgstr "Expresión regular (sintaxis ECMAScript; $1 en la sustitución)"
-
-#: apps/ede-ide/src/ui/FindBar.cpp:94
-msgid "Close (Escape)"
-msgstr "Cerrar (Escape)"
-
-#: apps/ede-ide/src/ui/FindBar.cpp:101
-msgid "Replace:"
-msgstr "Sustituir:"
-
-#: apps/ede-ide/src/ui/FindBar.cpp:109
-msgid "Replace"
-msgstr "Sustituir"
-
-#: apps/ede-ide/src/ui/FindBar.cpp:111
-msgid "Replace the match and find the next one"
-msgstr "Sustituye la coincidencia y busca la siguiente"
-
-#: apps/ede-ide/src/ui/FindBar.cpp:117
-msgid "Replace All"
-msgstr "Sustituir todo"
-
-#: apps/ede-ide/src/ui/FindBar.cpp:124
-msgid "In selection"
-msgstr "En la selección"
-
-#: apps/ede-ide/src/ui/OutputPanel.cpp:31
+#: apps/ede-ide/src/ui/OutputPanel.cpp
 msgid "Output"
 msgstr "Salida"
 
-#: apps/ede-ide/src/ui/OutputPanel.cpp:34
+#: apps/ede-ide/src/ui/OutputPanel.cpp
 msgid "Stop the running command"
 msgstr "Parar la orden en marcha"
 
-#: apps/ede-ide/src/ui/OutputPanel.cpp:41
+#: apps/ede-ide/src/ui/OutputPanel.cpp
 msgid "Hide"
 msgstr "Ocultar"
 
-#: apps/ede-ide/src/ui/OutputPanel.cpp:43
+#: apps/ede-ide/src/ui/OutputPanel.cpp
 msgid "Hide the output panel"
 msgstr "Ocultar el panel de salida"
 
-#: apps/ede-ide/src/ui/OutputPanel.cpp:72
+#: apps/ede-ide/src/ui/OutputPanel.cpp
 msgid "   (in "
 msgstr "   (en "
 
-#: apps/ede-ide/src/ui/OutputPanel.cpp:160
+#: apps/ede-ide/src/ui/OutputPanel.cpp
 msgid "Finished successfully"
 msgstr "Terminado correctamente"
 
-#: apps/ede-ide/src/ui/OutputPanel.cpp:162
+#: apps/ede-ide/src/ui/OutputPanel.cpp
 msgid "Stopped (signal "
 msgstr "Detenido (señal "
 
-#: apps/ede-ide/src/ui/OutputPanel.cpp:164
+#: apps/ede-ide/src/ui/OutputPanel.cpp
 msgid "Finished with exit status "
 msgstr "Terminado con estado de salida "
 
-#: apps/ede-ide/src/ui/OutputPanel.cpp:166
+#: apps/ede-ide/src/ui/OutputPanel.cpp
 msgid " error(s), "
 msgstr " error(es), "
 
-#: apps/ede-ide/src/ui/OutputPanel.cpp:167
+#: apps/ede-ide/src/ui/OutputPanel.cpp
 msgid " warning(s)"
 msgstr " aviso(s)"
 
-#: apps/ede-ide/src/ui/Printer.cpp:118
+#: apps/ede-ide/src/ui/Printer.cpp
 msgid "    Page "
 msgstr "    Página "
 
-#: apps/ede-ide/src/ui/Printer.cpp:119
+#: apps/ede-ide/src/ui/Printer.cpp
 msgid " of "
 msgstr " de "

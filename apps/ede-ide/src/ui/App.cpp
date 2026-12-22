@@ -29,6 +29,7 @@ App &App::instance() {
 }
 
 void App::init() {
+    set_dialog_window([]() -> Fl_Window * { return App::instance().active_window(); });
     ini_.load(config_file());
     settings_.load(ini_);
     ede_terminal_ = ede_preferred_terminal();
@@ -250,11 +251,5 @@ std::string App::sessions_dir() const { return app_config_dir() + "/sessions"; }
 std::string App::last_session_file() const { return app_config_dir() + "/last-session"; }
 
 int App::next_untitled() { return ++untitled_; }
-
-void center_next_dialog() {
-    EditorWindow *w = App::instance().active_window();
-    if (w && w->shown() && w->visible())
-        fl_message_position(w);
-}
 
 }  // namespace glimmer

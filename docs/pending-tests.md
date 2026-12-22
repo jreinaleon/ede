@@ -107,6 +107,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 ## 6. Applications
 
 - [ ] **6.1 ede-ide** [VM: opened a file headless]: starts from the menu (Development) and from `foot` with `ede-ide file.c:12`; highlighting, search and replace, go to line, bookmarks, tabs (drag, middle click); F9 compiles a C file, a click on an error jumps to it, F5 runs it in `foot`; preferences and session are saved; printing to PDF.
+- [ ] **6.13 epad** [headless sway]: "Text Editor" in Accessories and `epad file.txt`; open, save, save as; closing with changes asks; Escape closes only the find bar; find, replace, go to line; drop a file; Spanish texts. In `ede-ide`, check that search and replace and highlighting still work (their code moved to `ede-editor-core`).
 - [ ] **6.2 ede-dialog** [Jose]: `ede-dialog --error "text"` shows the notice; launching from the menu something with no executable shows the error dialog (no crash, no `core`).
 - [ ] **6.3 ede-help** [Jose] (needs a browser): opens the help in the browser; with none it warns.
 - [ ] **6.4 "Debian Reference" entry** [Other thread]: with no browser it must show a notice box instead of doing nothing.

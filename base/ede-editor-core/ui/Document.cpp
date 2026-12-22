@@ -193,6 +193,20 @@ void Document::set_new_path(const std::string &path) {
         on_status_change();
 }
 
+void Document::clear() {
+    loading_ = true;
+    text_->text("");  // also clears the undo history
+    loading_ = false;
+    info_ = FileText{};
+    path_.clear();
+    title_.clear();
+    bookmarks_.clear();
+    remember_disk_state();
+    modified_ = false;
+    if (on_status_change)
+        on_status_change();
+}
+
 bool Document::load(const std::string &path, std::string &error) {
     std::string bytes;
     if (!read_file(path, bytes, error))

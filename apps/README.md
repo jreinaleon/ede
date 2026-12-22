@@ -14,5 +14,6 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-files`](ede-files/) | File manager of EDE Desktop 3.0 |
 | [`ede-dialog`](ede-dialog/) | Dialogs for scripts (messages, questions, inputs) |
 | [`ede-ide`](ede-ide/) | Code editor with build commands, inspired by Glimmer (formerly ede-glimmer) |
+| [`epad`](epad/) | Plain text editor |
 
 `ede-files` is ported but its file operations are not tested yet; see its `CLAUDE.md`.

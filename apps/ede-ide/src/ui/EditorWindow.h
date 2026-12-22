@@ -5,7 +5,7 @@
 // and status bar.
 #pragma once
 
-#include "Search.h"
+#include "SearchActions.h"
 
 #include <FL/Fl_Double_Window.H>
 
@@ -88,8 +88,7 @@ private:
     std::unique_ptr<Process> tool_process_;  // filters, shell output, man
     std::string tool_output_;
     std::string tool_errors_;
-    Searcher searcher_;
-    int search_origin_ = -1;  // cursor when incremental search started
+    SearchActions search_;
     bool fullscreen_ = false;
     int saved_x_ = 0, saved_y_ = 0, saved_w_ = 0, saved_h_ = 0;
     bool checking_disk_ = false;
@@ -148,14 +147,10 @@ private:
     void cmd_clear_line(int which);  // 0 line, 1 to start, 2 to end
     void cmd_properties();
     void cmd_find(bool replace);
-    void do_find(bool forward, bool incremental);
-    void do_replace();
-    void do_replace_all();
     void cmd_find_again(bool forward);
     void cmd_goto_line();
     void cmd_zoom(int delta);
     void close_findbar();
-    bool prepare_searcher(bool quiet);
 
     // Insert, Build, Scripts and tools (EditorWindowTools.cpp).
     void insert_text(const std::string &text);

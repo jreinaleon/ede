@@ -1,0 +1,171 @@
+# Spanish translation of epad.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: epad\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/epad/epad.cpp:88
+#, c-format
+msgid ""
+"Could not open \"%s\":\n"
+"%s"
+msgstr "No se pudo abrir \"%s\":\n%s"
+
+#: apps/epad/epad.cpp:93
+#, c-format
+msgid "\"%s\" does not look like a text file: saving it would change it."
+msgstr "\"%s\" no parece un archivo de texto: al guardarlo cambiaría."
+
+#: apps/epad/epad.cpp:182
+msgid "&File/&New"
+msgstr "&Archivo/&Nuevo"
+
+#: apps/epad/epad.cpp:183
+msgid "&File/&Open..."
+msgstr "&Archivo/&Abrir..."
+
+#: apps/epad/epad.cpp:184
+msgid "&File/&Save"
+msgstr "&Archivo/&Guardar"
+
+#: apps/epad/epad.cpp:185
+msgid "&File/Save &As..."
+msgstr "&Archivo/Guardar &como..."
+
+#: apps/epad/epad.cpp:187
+msgid "&File/&Quit"
+msgstr "&Archivo/&Salir"
+
+#: apps/epad/epad.cpp:188
+msgid "&Edit/&Undo"
+msgstr "&Editar/&Deshacer"
+
+#: apps/epad/epad.cpp:189
+msgid "&Edit/&Redo"
+msgstr "&Editar/&Rehacer"
+
+#: apps/epad/epad.cpp:191
+msgid "&Edit/Cu&t"
+msgstr "&Editar/Cor&tar"
+
+#: apps/epad/epad.cpp:192
+msgid "&Edit/&Copy"
+msgstr "&Editar/&Copiar"
+
+#: apps/epad/epad.cpp:193
+msgid "&Edit/&Paste"
+msgstr "&Editar/&Pegar"
+
+#: apps/epad/epad.cpp:194
+msgid "&Edit/Select &All"
+msgstr "&Editar/Seleccionar &todo"
+
+#: apps/epad/epad.cpp:196
+msgid "&Search/&Find..."
+msgstr "&Buscar/&Buscar..."
+
+#: apps/epad/epad.cpp:197
+msgid "&Search/Find &Next"
+msgstr "&Buscar/Buscar &siguiente"
+
+#: apps/epad/epad.cpp:198
+msgid "&Search/Find Pre&vious"
+msgstr "&Buscar/Buscar &anterior"
+
+#: apps/epad/epad.cpp:199
+msgid "&Search/&Replace..."
+msgstr "&Buscar/&Reemplazar..."
+
+#: apps/epad/epad.cpp:200
+msgid "&Search/&Go to Line..."
+msgstr "&Buscar/&Ir a la línea..."
+
+#: apps/epad/epad.cpp:201
+msgid "&View/&Word Wrap"
+msgstr "&Ver/&Ajuste de línea"
+
+#: apps/epad/epad.cpp:202
+msgid "&View/&Line Numbers"
+msgstr "&Ver/&Números de línea"
+
+#: apps/epad/epad.cpp:203
+msgid "&Help/&About"
+msgstr "A&yuda/&Acerca de"
+
+#: apps/epad/epad.cpp:218
+msgid "Line "
+msgstr "Línea "
+
+#: apps/epad/epad.cpp:219
+msgid "column "
+msgstr "columna "
+
+#: apps/epad/epad.cpp:231
+#, c-format
+msgid "Save the changes to \"%s\"?"
+msgstr "¿Guardar los cambios de \"%s\"?"
+
+#: apps/epad/epad.cpp:231 apps/epad/epad.cpp:265
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: apps/epad/epad.cpp:231
+msgid "Save"
+msgstr "Guardar"
+
+#: apps/epad/epad.cpp:232
+msgid "Discard"
+msgstr "Descartar"
+
+#: apps/epad/epad.cpp:248
+#, c-format
+msgid ""
+"Could not save \"%s\":\n"
+"%s"
+msgstr "No se pudo guardar \"%s\":\n%s"
+
+#: apps/epad/epad.cpp:253
+#, c-format
+msgid "Saved, but %d characters do not exist in the encoding of the file."
+msgstr "Guardado, pero %d caracteres no existen en la codificación del archivo."
+
+#: apps/epad/epad.cpp:264
+#, c-format
+msgid ""
+"\"%s\" was changed by another program.\n"
+"Overwrite it?"
+msgstr "Otro programa ha cambiado \"%s\".\n¿Sobrescribirlo?"
+
+#: apps/epad/epad.cpp:265
+msgid "Overwrite"
+msgstr "Sobrescribir"
+
+#: apps/epad/epad.cpp:277
+msgid "Save File As"
+msgstr "Guardar archivo como"
+
+#: apps/epad/epad.cpp:298
+msgid "Open File"
+msgstr "Abrir archivo"
+
+#: apps/epad/epad.cpp:355
+msgid "Go to line:"
+msgstr "Ir a la línea:"
+
+#: apps/epad/epad.cpp:376 apps/epad/epad.cpp:382
+msgid "Plain text editor of EDE."
+msgstr "Editor de texto plano de EDE."
+
+#: apps/epad/epad.cpp:381
+msgid "Usage: epad [FILE]"
+msgstr "Uso: epad [ARCHIVO]"
+
+#: apps/epad/epad.cpp:397
+#, c-format
+msgid "epad: unexpected argument %s\n"
+msgstr "epad: argumento inesperado %s\n"

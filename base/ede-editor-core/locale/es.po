@@ -1,0 +1,170 @@
+# Spanish translation of ede-editor-core.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-editor-core\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: base/ede-editor-core/core/FileText.cpp
+msgid "read error"
+msgstr "error de lectura"
+
+#: base/ede-editor-core/core/Language.cpp
+msgid ": not a <glimmer-definition>"
+msgstr ": no es una <glimmer-definition>"
+
+#: base/ede-editor-core/core/Regex.cpp
+msgid " at offset "
+msgstr " en la posición "
+
+#: base/ede-editor-core/core/Search.cpp
+msgid "Empty search text"
+msgstr "El texto a buscar está vacío"
+
+#: base/ede-editor-core/core/Search.cpp
+msgid "Invalid regular expression: "
+msgstr "Expresión regular no válida: "
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "expected the root element"
+msgstr "se esperaba el elemento raíz"
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "line "
+msgstr "línea "
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "missing "
+msgstr "falta "
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "expected a name"
+msgstr "se esperaba un nombre"
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "bad character reference &"
+msgstr "referencia de carácter incorrecta &"
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "expected a quoted attribute value"
+msgstr "se esperaba un valor de atributo entre comillas"
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "unterminated attribute value"
+msgstr "valor de atributo sin terminar"
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "unterminated tag <"
+msgstr "etiqueta sin terminar <"
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "expected '=' after attribute "
+msgstr "se esperaba «=» tras el atributo "
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "missing </"
+msgstr "falta </"
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "expected </"
+msgstr "se esperaba </"
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "> but found </"
+msgstr "> pero se encontró </"
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "expected '>'"
+msgstr "se esperaba «>»"
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "unterminated CDATA"
+msgstr "CDATA sin terminar"
+
+#: base/ede-editor-core/core/Xml.cpp
+msgid "cannot open "
+msgstr "no se puede abrir "
+
+#: base/ede-editor-core/ui/Document.cpp
+msgid "Untitled "
+msgstr "Sin título "
+
+#: base/ede-editor-core/ui/Document.cpp
+msgid "no file name"
+msgstr "sin nombre de fichero"
+
+#: base/ede-editor-core/ui/Document.cpp
+msgid "the document has never been saved"
+msgstr "el documento no se ha guardado nunca"
+
+#: base/ede-editor-core/ui/SearchActions.cpp
+msgid "Not found"
+msgstr "No se encontró"
+
+#: base/ede-editor-core/ui/SearchActions.cpp
+msgid "Wrapped around"
+msgstr "Se ha dado la vuelta"
+
+#: base/ede-editor-core/ui/SearchActions.cpp
+msgid " replacement"
+msgstr " sustitución"
+
+#: base/ede-editor-core/ui/SearchActions.cpp
+msgid " replacements"
+msgstr " sustituciones"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "Find:"
+msgstr "Buscar:"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "Find next (Enter, F3, Ctrl+G)"
+msgstr "Buscar siguiente (Intro, F3, Ctrl+G)"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "Find previous (Shift+Enter, Shift+F3, Ctrl+Shift+G)"
+msgstr "Buscar anterior (Mayús+Intro, Mayús+F3, Ctrl+Mayús+G)"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "Match case"
+msgstr "Mayúsculas"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "Whole word"
+msgstr "Palabra entera"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "Regex"
+msgstr "Regex"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "Regular expression (ECMAScript syntax; $1 in the replacement)"
+msgstr "Expresión regular (sintaxis ECMAScript; $1 en la sustitución)"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "Close (Escape)"
+msgstr "Cerrar (Escape)"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "Replace:"
+msgstr "Sustituir:"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "Replace"
+msgstr "Sustituir"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "Replace the match and find the next one"
+msgstr "Sustituye la coincidencia y busca la siguiente"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "Replace All"
+msgstr "Sustituir todo"
+
+#: base/ede-editor-core/ui/FindBar.cpp
+msgid "In selection"
+msgstr "En la selección"

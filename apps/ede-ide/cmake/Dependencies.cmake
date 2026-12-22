@@ -1,4 +1,4 @@
-# FLTK, edelib (only with ede-core) and the optional PCRE2.
+# FLTK and edelib (only with ede-core). PCRE2 is looked for by ede-editor-core.
 
 if(TARGET ede::fltk)
   # EDE's patched FLTK and edelib, from ede-core (EdeCore.cmake).
@@ -53,25 +53,4 @@ if(NOT _fltk_ldflags MATCHES "wayland")
   set(EDE_IDE_FLTK_WAYLAND 0)
 else()
   set(EDE_IDE_FLTK_WAYLAND 1)
-endif()
-
-# PCRE2 (optional): much faster syntax highlighting than std::regex.
-set(EDE_IDE_WITH_PCRE2 AUTO CACHE STRING "Use PCRE2 for highlighting (AUTO, ON or OFF)")
-set_property(CACHE EDE_IDE_WITH_PCRE2 PROPERTY STRINGS AUTO ON OFF)
-set(HAVE_PCRE2 0)
-set(EDE_IDE_REGEX_STATUS "std::regex")
-if(NOT EDE_IDE_WITH_PCRE2 STREQUAL "OFF")
-  find_package(PkgConfig)
-  if(PKG_CONFIG_FOUND)
-    pkg_check_modules(PCRE2 QUIET libpcre2-8)
-  endif()
-  if(PCRE2_FOUND)
-    add_library(glimmer_pcre2 INTERFACE)
-    target_compile_options(glimmer_pcre2 INTERFACE ${PCRE2_CFLAGS})
-    target_link_libraries(glimmer_pcre2 INTERFACE ${PCRE2_LDFLAGS})
-    set(HAVE_PCRE2 1)
-    set(EDE_IDE_REGEX_STATUS "PCRE2 ${PCRE2_VERSION}")
-  elseif(EDE_IDE_WITH_PCRE2 STREQUAL "ON")
-    message(FATAL_ERROR "libpcre2-8 not found; install libpcre2-dev or use -DEDE_IDE_WITH_PCRE2=OFF")
-  endif()
 endif()

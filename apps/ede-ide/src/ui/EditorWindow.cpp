@@ -140,9 +140,17 @@ EditorWindow::EditorWindow(int w, int h) : Fl_Double_Window(w, h, "ede-ide") {
 
     findbar_ = new FindBar(0, 0, w);
     findbar_->hide();
-    findbar_->on_find = [this](bool fwd, bool inc) { do_find(fwd, inc); };
-    findbar_->on_replace = [this] { do_replace(); };
-    findbar_->on_replace_all = [this] { do_replace_all(); };
+    search_.bar = findbar_;
+    search_.editor = [this] { return current_editor(); };
+    search_.on_options = [](const SearchOptions &o) {
+        Settings &st = App::instance().settings();
+        st.search_match_case = o.match_case;
+        st.search_whole_word = o.whole_word;
+        st.search_regex = o.regex;
+    };
+    findbar_->on_find = [this](bool fwd, bool inc) { search_.find(fwd, inc); };
+    findbar_->on_replace = [this] { search_.replace(); };
+    findbar_->on_replace_all = [this] { search_.replace_all(); };
     findbar_->on_close = [this] { close_findbar(); };
     SearchOptions so;
     so.match_case = s.search_match_case;

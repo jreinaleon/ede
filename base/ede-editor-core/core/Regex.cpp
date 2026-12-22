@@ -4,7 +4,7 @@
 #include "Tr.h"
 #include "Regex.h"
 
-#include "ede-ide-config.h"
+#include "editor-config.h"
 
 #if HAVE_PCRE2
 #define PCRE2_CODE_UNIT_WIDTH 8

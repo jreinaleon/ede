@@ -45,6 +45,8 @@ public:
 
     // Name a document whose file does not exist yet.
     void set_new_path(const std::string &path);
+    // Back to a new, empty document (no name, UTF-8, no undo).
+    void clear();
     // Load a file into the document. Returns false and sets error.
     bool load(const std::string &path, std::string &error);
     // Save to path (the current one if empty). lost receives the number of

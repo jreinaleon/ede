@@ -77,7 +77,7 @@ FindBar::FindBar(int x, int y, int w) : Fl_Group(x, y, w, kRowHeight) {
     case_ = new Fl_Check_Button(0, y + kPad, 90, bh, _("Match case"));
     case_->labelsize(12);
     case_->callback(opt_cb, this);
-    word_ = new Fl_Check_Button(0, y + kPad, 90, bh, _("Whole word"));
+    word_ = new Fl_Check_Button(0, y + kPad, 106, bh, _("Whole word"));
     word_->labelsize(12);
     word_->callback(opt_cb, this);
     regex_ = new Fl_Check_Button(0, y + kPad, 70, bh, _("Regex"));

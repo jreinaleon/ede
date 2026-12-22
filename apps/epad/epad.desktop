@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=epad %f
+Icon=accessories-text-editor
+Categories=Utility;TextEditor;
+MimeType=text/plain;
+StartupNotify=false
+Name=Text Editor
+Name[es]=Editor de textos
+GenericName=Text Editor
+GenericName[es]=Editor de textos
+Comment=Read and write plain text
+Comment[es]=Leer y escribir texto plano

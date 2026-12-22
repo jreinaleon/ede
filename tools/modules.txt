@@ -13,6 +13,7 @@ ede-fltk:  |
 ede-games: ede-fltk | 
 ede-core: ede-fltk | 
 ede-office-core: ede-core | 
+ede-editor-core: ede-core | 
 ede-data: ede-core | 
 ede-session: ede-core | ede-polkit-agent ede-desktop ede-panel ede-notify-daemon ede-autostart
 ede-about: ede-core | 
@@ -28,7 +29,8 @@ ede-dialog: ede-core |
 ede-greeter: ede-core | ede-compositor
 ede-polkit-agent: ede-core | 
 ede-help: ede-core | ede-launch
-ede-ide: ede-core | 
+ede-ide: ede-core ede-editor-core | 
+epad: ede-core ede-editor-core | 
 ede-input-conf: ede-core | 
 ede-image-view: ede-core | 
 ede-keyboard-conf: ede-core | ede-session

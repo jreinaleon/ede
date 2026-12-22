@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// Message dialogs centred on the active editor window.
+// Message dialogs centred on the active window of the program.
 //
 // FLTK puts fl_choice() and friends under the mouse pointer by default;
 // these wrappers place the next dialog over the window instead.
@@ -9,9 +9,16 @@
 
 #include <FL/fl_ask.H>
 
+#include <functional>
+
+class Fl_Window;
+
 namespace glimmer {
 
-// Centre the next FLTK message dialog over the active window.
+// The program says which window the dialogs belong to (may return nullptr).
+void set_dialog_window(std::function<Fl_Window *()> window);
+
+// Centre the next FLTK message dialog over that window.
 void center_next_dialog();
 
 template <typename... A>

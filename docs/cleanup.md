@@ -31,6 +31,8 @@ Noted while working on other things, to be reviewed across the whole project (Jo
 
 ## Code
 
+- FLTK (1.4.3) crashes in `wl_keyboard_modifiers` (NULL xkb state) when the modifiers arrive before a keymap: seen once in headless sway with two virtual keyboards (`wtype` and `vinput`), in `epad` (2026-12-22). Not seen with a real keyboard.
+- The find bar of `ede-ide` and `epad` cannot reach the Replace field with Tab (only with the mouse); it was so before the split (2026-12-22).
 - `EDE_CONSOLE_APPLICATION` (`edelib/Ede.h`) cannot be used: its macro has an unbalanced parenthesis. No program uses it (seen on 2026-12-22).
 
 ## Parts that are not EDE's

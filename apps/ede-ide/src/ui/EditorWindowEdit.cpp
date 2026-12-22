@@ -129,24 +129,10 @@ void EditorWindow::cmd_zoom(int delta) {
 // Search
 
 void EditorWindow::cmd_find(bool replace) {
-    EditorWidget *e = current_editor();
-    if (!e)
+    if (!current_editor())
         return;
-    std::string initial;
-    int s, en;
-    // A selection within one line is the text to look for.
-    if (e->buffer()->selection_position(&s, &en) && en > s &&
-        e->buffer()->count_lines(s, en) == 0)
-        initial = buffer_text(e->buffer(), s, en);
-    else if (!findbar_->visible() && initial.empty()) {
-        int a, b;
-        word_at(e->buffer(), e->insert_position(), a, b);
-        if (b > a)
-            initial = buffer_text(e->buffer(), a, b);
-    }
     bool was_visible = findbar_->visible();
-    findbar_->open(replace, initial);
-    search_origin_ = s < en ? s : e->insert_position();
+    search_.open(replace);
     if (!was_visible || findbar_->h() != findbar_->wanted_height()) {
         layout();
         redraw();
@@ -163,121 +149,12 @@ void EditorWindow::close_findbar() {
         e->take_focus();
 }
 
-bool EditorWindow::prepare_searcher(bool quiet) {
-    SearchOptions o = findbar_->options();
-    Settings &s = App::instance().settings();
-    s.search_match_case = o.match_case;
-    s.search_whole_word = o.whole_word;
-    s.search_regex = o.regex;
-    if (!searcher_.set_pattern(findbar_->pattern(), o)) {
-        if (!quiet || !findbar_->pattern().empty())
-            findbar_->message(findbar_->pattern().empty() ? "" : searcher_.error(), true);
-        return false;
-    }
-    return true;
-}
-
-void EditorWindow::do_find(bool forward, bool incremental) {
-    EditorWidget *e = current_editor();
-    if (!e)
-        return;
-    if (findbar_->pattern().empty()) {
-        findbar_->message("");
-        return;
-    }
-    if (!prepare_searcher(incremental))
-        return;
-    Fl_Text_Buffer *b = e->buffer();
-    std::string text = buffer_text(b, 0, b->length());
-    int from;
-    int s, en;
-    bool sel = b->selection_position(&s, &en);
-    if (incremental) {
-        // While typing, search again from where the search started.
-        if (search_origin_ < 0)
-            search_origin_ = sel ? s : e->insert_position();
-        from = std::min(search_origin_, b->length());
-    } else if (forward) {
-        from = sel ? en : e->insert_position();
-        search_origin_ = -1;
-    } else {
-        from = sel ? s : e->insert_position();
-        search_origin_ = -1;
-    }
-    SearchMatch m = searcher_.find(text, from, forward, true);
-    if (!m) {
-        findbar_->message(_("Not found"), true);
-        fl_beep(FL_BEEP_ERROR);
-        return;
-    }
-    bool wrapped = forward ? m.start < from : m.end > from;
-    findbar_->message(wrapped ? _("Wrapped around") : "");
-    e->buffer()->select(m.start, m.end);
-    e->insert_position(m.end);
-    // Centre the match when it is off screen.
-    e->go_to(m.end);
-    e->buffer()->select(m.start, m.end);
-    e->update_cursor_state(true);
-}
-
 void EditorWindow::cmd_find_again(bool forward) {
     if (findbar_->pattern().empty()) {
         cmd_find(false);
         return;
     }
-    do_find(forward, false);
-}
-
-void EditorWindow::do_replace() {
-    EditorWidget *e = current_editor();
-    if (!e || !prepare_searcher(false))
-        return;
-    Fl_Text_Buffer *b = e->buffer();
-    int s, en;
-    std::string text = buffer_text(b, 0, b->length());
-    // Replace the selection if it is a match, then find the next one.
-    if (b->selection_position(&s, &en)) {
-        SearchMatch m = searcher_.find(text, s, true, false);
-        if (m && m.start == s && m.end == en) {
-            std::string rep = searcher_.replacement(text, m, findbar_->replacement());
-            b->replace(s, en, rep.c_str());
-            e->insert_position(s + int(rep.size()));
-        }
-    }
-    do_find(true, false);
-}
-
-void EditorWindow::do_replace_all() {
-    EditorWidget *e = current_editor();
-    if (!e || !prepare_searcher(false))
-        return;
-    Fl_Text_Buffer *b = e->buffer();
-    std::string text = buffer_text(b, 0, b->length());
-    int start = 0, end = int(text.size());
-    int s, en;
-    bool in_sel = findbar_->in_selection() && b->selection_position(&s, &en) && en > s;
-    if (in_sel) {
-        start = s;
-        end = en;
-    }
-    int count = 0;
-    std::string out = searcher_.replace_all(text, start, end, findbar_->replacement(), count);
-    if (count == 0) {
-        findbar_->message(_("Not found"), true);
-        return;
-    }
-    // One replace of the changed span keeps it a single undo step and
-    // leaves the rest of the buffer (and its styles) alone.
-    int tail = int(text.size()) - end;
-    int new_end = int(out.size()) - tail;
-    int pos = e->insert_position();
-    b->replace(start, end, out.substr(start, new_end - start).c_str());
-    if (in_sel)
-        b->select(start, new_end);
-    e->insert_position(std::min(pos, b->length()));
-    e->show_insert_position();
-    e->update_cursor_state(true);
-    findbar_->message(std::to_string(count) + (count == 1 ? _(" replacement") : _(" replacements")));
+    search_.find(forward, false);
 }
 
 void EditorWindow::cmd_goto_line() {

@@ -15,6 +15,7 @@ path = [
   "data/ede-ide.desktop",
   "data/icons/**",
   "data/scripts/**",
+  "locale/**",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Jose Reina Leon"

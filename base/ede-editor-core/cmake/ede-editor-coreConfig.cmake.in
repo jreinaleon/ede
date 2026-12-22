@@ -1,0 +1,13 @@
+# ede-editor-core: find_package(ede-editor-core REQUIRED) gives ede::editor, the base of EDE's
+# text editors (Document, EditorWidget, FindBar, SearchActions, highlighting).
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(ede-core)
+if(@HAVE_PCRE2@)
+  find_dependency(PkgConfig)
+  pkg_check_modules(PCRE2 REQUIRED IMPORTED_TARGET libpcre2-8)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/ede-editor-core-targets.cmake")
+check_required_components(ede-editor-core)
