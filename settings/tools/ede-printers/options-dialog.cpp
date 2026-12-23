@@ -3,6 +3,7 @@
 
 // What a printer does when a program says nothing: paper, both sides, colour and quality
 
+#include <edelib/ToolBar.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -88,6 +89,7 @@ void open_options_dialog(const std::string &printer, std::vector<printers::Optio
 	auto *cancel = new Fl_Button(200, y + 10, 100, 25, _("Cancel"));
 	cancel->callback([](Fl_Widget *, void *) { d.window->hide(); });
 	auto *ok = new Fl_Return_Button(310, y + 10, 100, 25, _("Save"));
+	edelib::button_icon(ok, "document-save");
 	ok->callback(ok_cb);
 	d.window->end();
 	d.window->set_modal();

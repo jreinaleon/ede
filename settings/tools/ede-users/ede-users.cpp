@@ -3,6 +3,7 @@
 
 // ede-users: the accounts of the computer, a front end of accountsservice on the system bus.
 
+#include <edelib/ToolBar.h>
 #include <edelib/Debug.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
@@ -368,6 +369,7 @@ void make_window() {
 	list->column_char(0);
 	list->callback(list_cb);
 	add_button = button(GAP, GAP + list_h + GAP, LIST_W, _("Add &user..."), add_cb);
+	edelib::button_icon(add_button, "list-add");
 
 	const int half = (RIGHT_W - GAP) / 2;
 	const int rows_h = 3 * BUTTON_H + 2 * GAP;
@@ -377,12 +379,16 @@ void make_window() {
 	int y = bottom - rows_h - GAP;
 	auto *buttons = new Fl_Group(RIGHT_X, y, RIGHT_W, rows_h);
 	name_button = button(RIGHT_X, y, half, _("Change &name..."), name_cb);
+	edelib::button_icon(name_button, "document-edit");
 	password_button = button(RIGHT_X + half + GAP, y, half, _("&Password..."), password_cb);
+	edelib::button_icon(password_button, "dialog-password");
 	y += BUTTON_H + GAP;
 	type_button = button(RIGHT_X, y, half, _("Make &administrator"), type_cb);
 	lock_button = button(RIGHT_X + half + GAP, y, half, _("&Lock"), lock_cb);
+	edelib::button_icon(lock_button, "system-lock-screen");
 	y += BUTTON_H + GAP;
 	remove_button = button(RIGHT_X + half + GAP, y, half, _("&Delete user..."), remove_cb);
+	edelib::button_icon(remove_button, "list-remove");
 	buttons->end();
 	right->resizable(info);
 	right->end();

@@ -3,6 +3,7 @@
 
 // ede-printers: the printers of CUPS and their jobs
 
+#include <edelib/ToolBar.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -371,6 +372,7 @@ void build() {
 	list->column_char(0);
 	list->callback(list_cb);
 	add_button = button(GAP, bottom - LINE, LIST_W, _("Add a printer..."), add_cb);
+	edelib::button_icon(add_button, "list-add");
 	add_button->deactivate();
 
 	const int x = LIST_W + 2 * GAP, w = WIN_W - x - GAP;
@@ -389,11 +391,15 @@ void build() {
 	nothing->hide();
 	default_button = button(x + GAP, buttons_y, third, _("Make default"), default_cb);
 	pause_button = button(x + 2 * GAP + third, buttons_y, third, _("Pause"), pause_cb);
+	edelib::button_icon(pause_button, "media-playback-pause");
 	accept_button = button(x + 3 * GAP + 2 * third, buttons_y, third, _("Reject jobs"), accept_cb);
 	const int second = buttons_y + LINE + GAP;
 	test_button = button(x + GAP, second, third, _("Test page"), test_cb);
+	edelib::button_icon(test_button, "document-print");
 	options_button = button(x + 2 * GAP + third, second, third, _("Options..."), options_cb);
+	edelib::button_icon(options_button, "document-properties");
 	remove_button = button(x + 3 * GAP + 2 * third, second, third, _("Remove..."), remove_cb);
+	edelib::button_icon(remove_button, "list-remove");
 	printer_tab->resizable(details);
 	printer_tab->end();
 
@@ -410,6 +416,7 @@ void build() {
 	finished = new Fl_Check_Button(x + GAP, buttons_y + GAP, w - 2 * GAP, LINE, _("Show finished jobs"));
 	finished->callback([](Fl_Widget *, void *) { refresh(); });
 	cancel_button = button(x + GAP, second, third, _("Cancel job"), cancel_job_cb);
+	edelib::button_icon(cancel_button, "process-stop");
 	hold_button = button(x + 2 * GAP + third, second, third, _("Hold"), hold_cb);
 	release_button = button(x + 3 * GAP + 2 * third, second, third, _("Release"), release_cb);
 	job_tab->resizable(job_list);

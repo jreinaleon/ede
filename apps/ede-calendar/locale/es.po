@@ -289,3 +289,15 @@ msgstr "Nueva"
 #: apps/ede-calendar/ede-calendar.cpp:671
 msgid "Edit"
 msgstr "Editar"
+
+msgid "New event (Ctrl+N)"
+msgstr "Nueva cita (Ctrl+N)"
+
+msgid "Edit the chosen event (Ctrl+E)"
+msgstr "Editar la cita elegida (Ctrl+E)"
+
+msgid "Delete the chosen event (Delete)"
+msgstr "Borrar la cita elegida (Supr)"
+
+msgid "Go to today (Ctrl+T)"
+msgstr "Ir a hoy (Ctrl+T)"

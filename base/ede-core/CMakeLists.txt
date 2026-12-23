@@ -113,6 +113,7 @@ set(EDELIB_GUI_SOURCES
   src/DirWatch.cpp src/Ede.cpp src/ExpandableGroup.cpp
   src/ForeignCallback.cpp
   src/IconLoader.cpp
+  src/ToolBar.cpp
   src/MessageBox.cpp src/SingleInstance.cpp
   src/Window.cpp)
 

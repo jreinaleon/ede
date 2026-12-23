@@ -31,6 +31,7 @@
 #include <FL/fl_ask.H>
 #include <FL/fl_draw.H>
 
+#include <edelib/ToolBar.h>
 #include <edelib/LocalPath.h>
 #include <edelib/Ede.h>
 #include <edelib/MessageBox.h>
@@ -589,6 +590,11 @@ Fl_Button *tool(int &x, int w, const char *label, const char *tip, Fl_Callback *
 	return b;
 }
 
+// the icon of the theme instead of the symbol, when there is one
+void icon(Fl_Button *b, const char *name) {
+	if (edelib::button_icon(b, name)) b->label(nullptr);
+}
+
 void make_window() {
 	auto *w = new MainWindow(WIDTH, HEIGHT);
 	win = w;
@@ -600,10 +606,12 @@ void make_window() {
 
 	toolbar = new Fl_Group(0, MENU_H, WIDTH, BAR_H);
 	int x = 4;
-	tool(x, 60, _("Open"), _("Open a document"), open_cb);
-	outline_button = tool(x, 70, _("Outline"), _("Show or hide the outline"), side_cb);
+	edelib::button_icon(tool(x, 70, _("Open"), _("Open a document"), open_cb), "document-open");
+	outline_button = tool(x, 90, _("Outline"), _("Show or hide the outline"), side_cb);
+	edelib::button_icon(outline_button, "view-list-tree");
 	x += 10;
 	prev_button = tool(x, 28, "@<", _("Previous page"), prev_cb);
+	icon(prev_button, "go-previous");
 	page_input = new Field<Fl_Int_Input>(x, MENU_H + 3, 48, BAR_H - 6);
 	page_input->tooltip(_("Page"));
 	page_input->when(FL_WHEN_ENTER_KEY | FL_WHEN_NOT_CHANGED);
@@ -613,12 +621,16 @@ void make_window() {
 	count_box->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT);
 	x += 58;
 	next_button = tool(x, 28, "@>", _("Next page"), next_cb);
+	icon(next_button, "go-next");
 	x += 10;
 	out_button = tool(x, 28, "-", _("Zoom out"), zoom_out_cb);
+	icon(out_button, "zoom-out");
 	zoom_box = new Fl_Box(x, MENU_H + 3, 56, BAR_H - 6);
 	x += 58;
 	in_button = tool(x, 28, "+", _("Zoom in"), zoom_in_cb);
-	width_button = tool(x, 90, _("Fit width"), _("Fit the page to the width of the window"), fit_width_cb);
+	icon(in_button, "zoom-in");
+	width_button = tool(x, 120, _("Fit width"), _("Fit the page to the width of the window"), fit_width_cb);
+	edelib::button_icon(width_button, "zoom-fit-width");
 	auto *space = new Fl_Box(x, MENU_H + 3, std::max(1, WIDTH - x), BAR_H - 6);
 	toolbar->resizable(space);
 	toolbar->end();
@@ -642,14 +654,17 @@ void make_window() {
 	find_input->when(FL_WHEN_ENTER_KEY | FL_WHEN_NOT_CHANGED);
 	find_input->callback(find_input_cb);
 	auto *up = new Fl_Button(284, fy, 28, BAR_H - 6, "@8>");
+	if (edelib::button_icon(up, "go-up")) up->label(nullptr);
 	up->tooltip(_("Previous match"));
 	up->callback(find_prev_cb);
 	auto *down = new Fl_Button(314, fy, 28, BAR_H - 6, "@2>");
+	if (edelib::button_icon(down, "go-down")) down->label(nullptr);
 	down->tooltip(_("Next match"));
 	down->callback(find_next_cb);
 	find_status = new Fl_Box(350, fy, WIDTH - 350 - 40, BAR_H - 6);
 	find_status->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_CLIP);
 	auto *close = new Fl_Button(WIDTH - 34, fy, 28, BAR_H - 6, "X");
+	if (edelib::button_icon(close, "window-close")) close->label(nullptr);
 	close->tooltip(_("Close the search"));
 	close->callback(find_close_cb);
 	findbar->resizable(find_status);

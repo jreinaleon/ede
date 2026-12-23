@@ -6,6 +6,8 @@
 // Everything that uses the network runs in a second thread, so the window never stops.
 
 #include <edelib/Handle.h>
+#include <edelib/ToolBar.h>
+#include <edelib/Window.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -926,7 +928,9 @@ public:
 		attached = new Fl_Box(8, kH - 60, kW - 16, 20);
 		attached->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_CLIP);
 		send_button = new Fl_Button(8, kH - 36, 110, 28, _("Send"));
+		edelib::button_icon(send_button, "mail-send");
 		auto *attach = new Fl_Button(124, kH - 36, 110, 28, _("Attach..."));
+		edelib::button_icon(attach, "mail-attachment");
 		status = new Fl_Box(242, kH - 36, kW - 250, 28);
 		status->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP | FL_ALIGN_CLIP);
 		bottom->resizable(status);
@@ -1292,30 +1296,23 @@ int main(int argc, char **argv) {
 	std::thread network(worker);
 
 	fl_open_display();
-	constexpr int W = 800, H = 560, MB = 25, TB = 34, SB = 22, FW = 160;
-	win = new Fl_Double_Window(W, H, _("Mail"));
+	constexpr int W = 800, H = 560, MB = 25, TB = edelib::ToolBar::HEIGHT, SB = 22, FW = 160;
+	win = new edelib::Window(W, H, _("Mail"));
 	auto *bar = new Fl_Menu_Bar(0, 0, W, MB);
 	ede_translate_menu(menu);
 	bar->menu(menu);
 
-	auto *tools = new Fl_Group(0, MB, W, TB);
-	int x = 5;
-	auto tool = [&x](const char *label, int w, Fl_Callback *cb) {
-		auto *b = new Fl_Button(x, MB + 4, w, 26, label);
-		b->callback(cb);
-		b->visible_focus(0);
-		x += w + 5;
-		return b;
-	};
-	tool(_("Get mail"), 110, refresh_cb);
-	tool(_("Write"), 90, write_cb);
-	reply_button = tool(_("Reply"), 90, reply_cb);
-	reply_all_button = tool(_("Reply all"), 130, reply_all_cb);
-	forward_button = tool(_("Forward"), 90, forward_cb);
-	delete_button = tool(_("Delete"), 90, delete_cb);
-	auto *tools_space = new Fl_Box(x, MB + 4, std::max(1, W - x), 26);
-	tools->resizable(tools_space);
-	tools->end();
+	auto *tools = new edelib::ToolBar(0, MB, W);
+	tools->add_text(_("Get mail"), _("Look for mail (F5)"), refresh_cb, nullptr, "mail-send-receive");
+	tools->add_text(_("Write"), _("Write a message (Ctrl+N)"), write_cb, nullptr, "mail-message-new");
+	tools->gap();
+	reply_button = tools->add_text(_("Reply"), _("Reply (Ctrl+R)"), reply_cb, nullptr, "mail-reply-sender");
+	reply_all_button =
+	    tools->add_text(_("Reply all"), _("Reply to all (Ctrl+Shift+R)"), reply_all_cb, nullptr, "mail-reply-all");
+	forward_button = tools->add_text(_("Forward"), _("Forward (Ctrl+L)"), forward_cb, nullptr, "mail-forward");
+	tools->gap();
+	delete_button = tools->add_text(_("Delete"), _("Delete (Delete)"), delete_cb, nullptr, "edit-delete");
+	tools->finish();
 
 	const int Y = MB + TB, CH = H - Y - SB;
 	auto *tile = new Fl_Tile(0, Y, W, CH);
@@ -1340,6 +1337,7 @@ int main(int argc, char **argv) {
 	auto *files = new Fl_Group(FW, VY + VH - 30, W - FW, 30);
 	attachment_choice = new Fl_Choice(FW + 5, VY + VH - 28, 300, 25);
 	save_attachment_button = new Fl_Button(FW + 310, VY + VH - 28, 90, 25, _("Save..."));
+	edelib::button_icon(save_attachment_button, "document-save");
 	save_attachment_button->callback(save_attachment_cb);
 	auto *files_space = new Fl_Box(FW + 405, VY + VH - 28, std::max(1, W - FW - 410), 25);
 	files->resizable(files_space);

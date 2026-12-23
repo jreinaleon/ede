@@ -37,6 +37,10 @@
 #include <filesystem>
 #include <sstream>
 
+#if HAVE_EDELIB
+#include <edelib/ToolBar.h>
+#endif
+
 namespace fs = std::filesystem;
 
 namespace glimmer {
@@ -207,7 +211,7 @@ void EditorWindow::build_toolbar() {
     toolbar_ = new Fl_Group(0, kMenuH, w(), kToolbarH);
     toolbar_->box(FL_FLAT_BOX);
     int x = 4;
-    auto button = [&](const char *label, const char *tip, std::function<void()> fn, int bw = 28) {
+    auto button = [&](const char *icon, const char *label, const char *tip, std::function<void()> fn, int bw = 28) {
         auto *b = new Fl_Button(x, kMenuH + 2, bw, kToolbarH - 4, label);
         b->box(FL_FLAT_BOX);
         b->down_box(FL_DOWN_BOX);
@@ -216,27 +220,33 @@ void EditorWindow::build_toolbar() {
         b->tooltip(tip);
         b->clear_visible_focus();
         b->callback(menu_cb, add_action(std::move(fn)));
+#if HAVE_EDELIB
+        if (edelib::button_icon(b, icon))
+            b->label(nullptr);
+#else
+        static_cast<void>(icon);
+#endif
         x += bw + 2;
     };
     auto sep = [&] { x += 8; };
-    button("@filenew", _("New (Ctrl+N)"), [this] { cmd_new(); });
-    button("@fileopen", _("Open (Ctrl+O)"), [this] { cmd_open(); });
-    button("@filesave", _("Save (Ctrl+S)"), [this] { cmd_save(current_page()); });
-    button("@fileprint", _("Print (Ctrl+P)"), [this] { cmd_print(); });
+    button("document-new", "@filenew", _("New (Ctrl+N)"), [this] { cmd_new(); });
+    button("document-open", "@fileopen", _("Open (Ctrl+O)"), [this] { cmd_open(); });
+    button("document-save", "@filesave", _("Save (Ctrl+S)"), [this] { cmd_save(current_page()); });
+    button("document-print", "@fileprint", _("Print (Ctrl+P)"), [this] { cmd_print(); });
     sep();
-    button("@undo", _("Undo (Ctrl+Z)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_undo); });
-    button("@redo", _("Redo (Ctrl+Shift+Z)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_redo); });
+    button("edit-undo", "@undo", _("Undo (Ctrl+Z)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_undo); });
+    button("edit-redo", "@redo", _("Redo (Ctrl+Shift+Z)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_redo); });
     sep();
-    button(_("Cut"), _("Cut (Ctrl+X)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_cut); }, 34);
-    button(_("Copy"), _("Copy (Ctrl+C)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_copy); }, 38);
-    button(_("Paste"), _("Paste (Ctrl+V)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_paste); }, 40);
+    button("edit-cut", _("Cut"), _("Cut (Ctrl+X)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_cut); }, 34);
+    button("edit-copy", _("Copy"), _("Copy (Ctrl+C)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_copy); }, 38);
+    button("edit-paste", _("Paste"), _("Paste (Ctrl+V)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_paste); }, 40);
     sep();
-    button("@search", _("Find (Ctrl+F)"), [this] { cmd_find(false); });
-    button(_("Repl"), _("Replace (Ctrl+H)"), [this] { cmd_find(true); }, 36);
+    button("edit-find", "@search", _("Find (Ctrl+F)"), [this] { cmd_find(false); });
+    button("edit-find-replace", _("Repl"), _("Replace (Ctrl+H)"), [this] { cmd_find(true); }, 36);
     sep();
-    button(_("Build"), _("Compile (F9)"), [this] { cmd_build("compile"); }, 40);
-    button("@>", _("Execute (F5)"), [this] { cmd_build("execute"); });
-    button("@square", _("Stop"), [this] { cmd_stop(); });
+    button("run-build", _("Build"), _("Compile (F9)"), [this] { cmd_build("compile"); }, 40);
+    button("media-playback-start", "@>", _("Execute (F5)"), [this] { cmd_build("execute"); });
+    button("process-stop", "@square", _("Stop"), [this] { cmd_stop(); });
     auto *filler = new Fl_Box(x, kMenuH, 1, kToolbarH);
     toolbar_->resizable(filler);
     toolbar_->end();

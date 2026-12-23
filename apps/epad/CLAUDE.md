@@ -17,7 +17,7 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 ## Specification
 
 - `epad [FILE]`: a file that does not exist yet is a new document with that name. `--help`, `--version`.
-- File (new, open, save, save as, quit), Edit (undo, redo, clipboard), Search (find, replace, go to line), View (word wrap, line numbers).
+- File (new, open, save, save as, quit), Edit (undo, redo, clipboard), Search (find, replace, go to line), View (word wrap, line numbers). A toolbar with new, open, save, undo, redo, cut, copy, paste and find.
 - Unsaved changes are asked about on new, open, drop and close. Saving over a file changed by another program asks first. The encoding (UTF-8 or Windows-1252) and the line endings of the file are kept.
 - Escape closes the find bar, never the window.
 - No syntax highlighting, tabs or settings. Colours are the system ones; the font is FLTK's monospace.

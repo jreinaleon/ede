@@ -3,6 +3,7 @@
 
 // ede-diff: two text files side by side with their differences, a front end of diff.
 
+#include <edelib/ToolBar.h>
 #include <edelib/Child.h>
 #include <edelib/LocalPath.h>
 #include <edelib/MessageBox.h>
@@ -360,6 +361,7 @@ void make_window() {
 		auto *group = new Fl_Group(side * half, GAP, half, LINE);
 		auto *button = new Fl_Button(side * half + GAP, GAP, OPEN_W, LINE,
 		                             side == 0 ? _("&Open...") : _("O&pen..."));
+		edelib::button_icon(button, "document-open");
 		button->callback(open_cb, reinterpret_cast<void *>(static_cast<std::intptr_t>(side)));
 		button->tooltip(side == 0 ? _("Open the first file (Ctrl+O)") : _("Open the second file (Ctrl+Shift+O)"));
 		name_box[side] = new Fl_Box(side * half + 2 * GAP + OPEN_W, GAP, half - OPEN_W - 3 * GAP, LINE);
@@ -390,6 +392,7 @@ void make_window() {
 	bx += 140 + GAP;
 	auto *space = new Fl_Box(bx, bar_y, WIN_W - bx - 140 - 2 * GAP, BUTTON_H);
 	patch_button = new Fl_Button(WIN_W - 140 - GAP, bar_y, 140, BUTTON_H, _("Save pa&tch..."));
+	edelib::button_icon(patch_button, "document-save-as");
 	patch_button->callback(patch_cb);
 	patch_button->tooltip(_("Save the differences for the program patch (Ctrl+S)"));
 	bar->resizable(space);

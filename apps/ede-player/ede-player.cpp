@@ -4,6 +4,8 @@
 // ede-player: the control window of mpv. mpv plays and shows the picture in a window of its
 // own; this program holds the list and the controls and talks to it through its JSON IPC.
 
+#include <edelib/ToolBar.h>
+#include <edelib/Window.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -61,6 +63,18 @@ Fl_Double_Window *win;
 Fl_Hold_Browser *list;
 Fl_Slider *seek, *volume;
 Fl_Button *play_button;
+
+// the play button shows what a press would do
+void show_play(bool playing) {
+	static int shown = -1;
+	if (shown == int(playing)) return;
+	shown = int(playing);
+	if (edelib::button_icon(play_button, playing ? "media-playback-pause" : "media-playback-start"))
+		play_button->label(nullptr);
+	else
+		play_button->label(playing ? "@||" : "@>");
+	play_button->redraw();
+}
 Fl_Box *title_box, *time_label, *status_line;
 
 // FLTK reads '@' in a label as the start of a symbol
@@ -87,8 +101,7 @@ void show_time() {
 }
 
 void show_state() {
-	play_button->label(idle || paused ? "@>" : "@||");
-	play_button->redraw();
+	show_play(!(idle || paused));
 	if (idle) title_box->copy_label(_("Nothing is playing"));
 	show_time();
 }
@@ -331,9 +344,9 @@ Fl_Menu_Item menu[] = {
     {nullptr}};
 
 // Files dropped on the window are opened
-class PlayerWindow : public Fl_Double_Window {
+class PlayerWindow : public edelib::Window {
 public:
-	using Fl_Double_Window::Fl_Double_Window;
+	PlayerWindow(int w, int h, const char *title) : edelib::Window(w, h, title) {}
 	int handle(int event) override {
 		switch (event) {
 		case FL_KEYBOARD:
@@ -381,6 +394,12 @@ Fl_Button *button(int x, int y, int w, const char *label, Fl_Callback *cb, const
 	return b;
 }
 
+// the icon of the theme instead of the symbol, when there is one
+Fl_Button *icon(Fl_Button *b, const char *name) {
+	if (edelib::button_icon(b, name)) b->label(nullptr);
+	return b;
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
@@ -421,11 +440,11 @@ int main(int argc, char **argv) {
 	time_label = new Fl_Box(W - 128, BY + 23, 120, 20);
 	time_label->align(FL_ALIGN_INSIDE | FL_ALIGN_RIGHT);
 	auto *controls = new Fl_Group(0, BY + 46, W, 28);
-	button(8, BY + 46, 34, "@|<", prev_cb, _("Previous"));
-	play_button = button(44, BY + 46, 44, "@>", play_cb, _("Play or pause"));
-	button(90, BY + 46, 34, "@square", stop_cb, _("Stop"));
-	button(126, BY + 46, 34, "@>|", next_cb, _("Next"));
-	button(172, BY + 46, 90, _("Full screen"), fullscreen_cb, nullptr);
+	icon(button(8, BY + 46, 34, "@|<", prev_cb, _("Previous")), "media-skip-backward");
+	play_button = icon(button(44, BY + 46, 44, "@>", play_cb, _("Play or pause")), "media-playback-start");
+	icon(button(90, BY + 46, 34, "@square", stop_cb, _("Stop")), "media-playback-stop");
+	icon(button(126, BY + 46, 34, "@>|", next_cb, _("Next")), "media-skip-forward");
+	edelib::button_icon(button(172, BY + 46, 90, _("Full screen"), fullscreen_cb, nullptr), "view-fullscreen");
 	auto *space = new Fl_Box(265, BY + 46, W - 265 - 180, 26);
 	volume = new Fl_Slider(W - 108, BY + 51, 100, 16, _("Volume:"));
 	volume->align(FL_ALIGN_LEFT);

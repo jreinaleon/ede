@@ -5,6 +5,7 @@
 
 #include "store.h"
 
+#include <edelib/ToolBar.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
 #include <config.h>
@@ -153,6 +154,7 @@ std::optional<Entry> ask_entry(const char *title, const Entry &now, bool details
 		f.shown = new Field<Fl_Input>(label + PAD, y, field - generate_w - 4, LINE, _("Password:"));
 		f.shown->hide();
 		auto *make = new Fl_Button(w - PAD - generate_w, y, generate_w, LINE, _("&Generate"));
+		edelib::button_icon(make, "view-refresh");
 		make->callback(generate_cb, &f);
 		y += LINE + 6;
 		f.show = new Fl_Check_Button(label + PAD, y, field, LINE, _("Sho&w the password"));
@@ -164,6 +166,7 @@ std::optional<Entry> ask_entry(const char *title, const Entry &now, bool details
 			note->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT);
 		}
 		auto *ok = new Fl_Return_Button(w - 2 * BUTTON_W - 2 * PAD, h - PAD - BUTTON_H, BUTTON_W, BUTTON_H, _("&Save"));
+		edelib::button_icon(ok, "document-save");
 		ok->callback(Modal::accept_cb, &m);
 		auto *cancel = new Fl_Button(w - BUTTON_W - PAD, h - PAD - BUTTON_H, BUTTON_W, BUTTON_H, _("Cancel"));
 		cancel->callback(Modal::cancel_cb, &m);

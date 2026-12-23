@@ -8,7 +8,7 @@ set(_hdr_core
 set(_hdr_gui
   DirWatch.h Ede.h ExpandableGroup.h FontFind.h
   ForeignCallback.h IconLoader.h MessageBox.h SingleInstance.h
-  ImageOps.h SizeFormat.h Child.h UserDirs.h Window.h WindowUtils.h)
+  ImageOps.h SizeFormat.h Child.h ToolBar.h UserDirs.h Window.h WindowUtils.h)
 
 set(_hdr_dbus SdbusFltk.h)
 

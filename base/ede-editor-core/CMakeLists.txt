@@ -46,10 +46,14 @@ add_library(ede_editor STATIC
   ui/Document.cpp
   ui/EditorWidget.cpp
   ui/FindBar.cpp
-  ui/PadWindow.cpp
   ui/SearchActions.cpp
   ui/Theme.cpp
 )
+# the whole window of an editor needs edelib: not in a build against a plain FLTK
+if(TARGET ede::fltk)
+  target_sources(ede_editor PRIVATE ui/PadWindow.cpp)
+  target_link_libraries(ede_editor PUBLIC ede::edelib_gui)
+endif()
 add_library(ede::editor ALIAS ede_editor)
 set_target_properties(ede_editor PROPERTIES EXPORT_NAME editor)
 target_include_directories(ede_editor

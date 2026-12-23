@@ -53,3 +53,6 @@ and `plocate` if installed, to test the index on a temporary folder).
 
 - Code comments and commit messages in English. Wayland only.
 - If anything in this file (state, pending) changes, update it in the same commit.
+
+## Icons on buttons (2026-12-23)
+Buttons carry icons of the theme through `edelib::button_icon` (`edelib/ToolBar.h`); without the icon the text stays. Rebuild `ede-core` first. Tried only in headless sway.

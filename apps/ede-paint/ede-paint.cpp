@@ -29,6 +29,8 @@
 #include <FL/fl_draw.H>
 #include <FL/platform.H>
 
+#include <edelib/ToolBar.h>
+#include <edelib/Window.h>
 #include <edelib/Ede.h>
 #include <edelib/ImageOps.h>
 
@@ -935,8 +937,9 @@ int main(int argc, char **argv) {
 	Fl_Image::RGB_scaling(FL_RGB_SCALING_NEAREST);  // zoom shows the pixels, not a blur
 	Fl_Tooltip::enable();
 
-	const int WW = 760, WH = 560, MB = 24, TB = 56, PB = 40, SB = 22;
-	win = new Fl_Double_Window(WW, WH);
+	const int WW = 760, WH = 592, MB = 24, TB = 56, PB = 40, SB = 22;
+	const int Y = MB + edelib::ToolBar::HEIGHT;
+	win = new edelib::Window(WW, WH);
 
 	Fl_Menu_Bar *menubar = new Fl_Menu_Bar(0, 0, WW, MB);
 	// the menu texts go through gettext once, here
@@ -944,8 +947,17 @@ int main(int argc, char **argv) {
 	for (auto &i : items) if (i.text) i.text = _(i.text);
 	menubar->copy(items.data());
 
+	auto *bar = new edelib::ToolBar(0, MB, WW);
+	bar->add("document-new", _("New (Ctrl+N)"), new_cb, nullptr, _("New"));
+	bar->add("document-open", _("Open (Ctrl+O)"), open_cb, nullptr, _("Open"));
+	bar->add("document-save", _("Save (Ctrl+S)"), save_cb, nullptr, _("Save"));
+	bar->gap();
+	bar->add("edit-undo", _("Undo (Ctrl+Z)"), undo_cb, nullptr, _("Undo"));
+	bar->add("edit-redo", _("Redo (Ctrl+Y)"), redo_cb, nullptr, _("Redo"));
+	bar->finish();
+
 	// toolbox: two columns of tools, then the options
-	Fl_Group *toolbox = new Fl_Group(0, MB, TB, WH - MB - PB - SB);
+	Fl_Group *toolbox = new Fl_Group(0, Y, TB, WH - Y - PB - SB);
 	toolbox->box(FL_FLAT_BOX);
 	static const char *tips[T_COUNT];
 	tips[T_SELECT] = _("Select");
@@ -960,39 +972,39 @@ int main(int argc, char **argv) {
 	tips[T_RECT] = _("Rectangle");
 	tips[T_ELLIPSE] = _("Ellipse");
 	tips[T_ROUND] = _("Rounded rectangle");
-	Fl_Group *tools = new Fl_Group(0, MB + 2, TB, 6 * 26 + 2);
+	Fl_Group *tools = new Fl_Group(0, Y + 2, TB, 6 * 26 + 2);
 	for (int i = 0; i < T_COUNT; i++) {
-		ToolButton *b = new ToolButton(2 + (i % 2) * 26, MB + 4 + (i / 2) * 26, 26, 26, Tool(i), tips[i]);
+		ToolButton *b = new ToolButton(2 + (i % 2) * 26, Y + 4 + (i / 2) * 26, 26, 26, Tool(i), tips[i]);
 		b->callback(tool_cb);
 		if (Tool(i) == tool) b->value(1);
 	}
 	tools->end();
-	size_group = new Fl_Group(2, MB + 6 * 26 + 12, 52, 5 * 12 + 4);
+	size_group = new Fl_Group(2, Y + 6 * 26 + 12, 52, 5 * 12 + 4);
 	size_group->box(FL_THIN_DOWN_BOX);
 	for (int i = 1; i <= 5; i++) {
-		OptionButton *o = new OptionButton(4, MB + 6 * 26 + 14 + (i - 1) * 12, 48, 12, false, i, _("Size"));
+		OptionButton *o = new OptionButton(4, Y + 6 * 26 + 14 + (i - 1) * 12, 48, 12, false, i, _("Size"));
 		o->callback(size_option_cb);
 		if (i == 1) o->value(1);
 	}
 	size_group->end();
-	fill_group = new Fl_Group(2, MB + 6 * 26 + 12 + 5 * 12 + 8, 52, 3 * 16 + 4);
+	fill_group = new Fl_Group(2, Y + 6 * 26 + 12 + 5 * 12 + 8, 52, 3 * 16 + 4);
 	fill_group->box(FL_THIN_DOWN_BOX);
 	static const char *fill_tips[3];
 	fill_tips[0] = _("Outline");
 	fill_tips[1] = _("Outline and fill");
 	fill_tips[2] = _("Fill");
 	for (int i = 0; i < 3; i++) {
-		OptionButton *o = new OptionButton(4, MB + 6 * 26 + 12 + 5 * 12 + 10 + i * 16, 48, 16, true, i, fill_tips[i]);
+		OptionButton *o = new OptionButton(4, Y + 6 * 26 + 12 + 5 * 12 + 10 + i * 16, 48, 16, true, i, fill_tips[i]);
 		o->callback(fill_option_cb);
 		if (i == 0) o->value(1);
 	}
 	fill_group->end();
 	toolbox->end();
 
-	scroll = new Fl_Scroll(TB, MB, WW - TB, WH - MB - PB - SB);
+	scroll = new Fl_Scroll(TB, Y, WW - TB, WH - Y - PB - SB);
 	scroll->box(FL_DOWN_FRAME);
 	scroll->color(fl_color_average(FL_BACKGROUND_COLOR, FL_BLACK, 0.7f));
-	canvas = new Canvas(TB + 2, MB + 2, 640, 480);
+	canvas = new Canvas(TB + 2, Y + 2, 640, 480);
 	scroll->end();
 	scroll->resizable(0);
 

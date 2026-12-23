@@ -4,6 +4,7 @@
 // ede-charmap: find any character or emoji and copy it. The list comes from the files of
 // unicode-data and unicode-cldr-core; fontconfig says what the installed fonts can draw.
 
+#include <edelib/ToolBar.h>
 #include <edelib/Nls.h>
 #include <edelib/SingleInstance.h>
 #include <edelib/Util.h>
@@ -600,8 +601,10 @@ void make_window() {
 	auto *close = new Fl_Button(WIN_W - GAP - BUTTON_W, row_y, BUTTON_W, LINE, _("C&lose"));
 	close->callback(close_cb);
 	auto *copy = new Fl_Button(close->x() - GAP - BUTTON_W, row_y, BUTTON_W, LINE, _("&Copy"));
+	edelib::button_icon(copy, "edit-copy");
 	copy->callback(copy_cb);
 	auto *clear = new Fl_Button(copy->x() - GAP - BUTTON_W, row_y, BUTTON_W, LINE, _("C&lear"));
+	edelib::button_icon(clear, "edit-clear");
 	clear->callback(clear_cb);
 	const int text_x = GAP + 120;
 	text = new Field(text_x, row_y, clear->x() - GAP - text_x, LINE, _("&Text to copy:"));

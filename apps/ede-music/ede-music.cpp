@@ -4,6 +4,8 @@
 // ede-music: a front end of the Music Player Daemon (library, queue and playlists). The music
 // is played by mpd, so it goes on when the window is closed.
 
+#include <edelib/ToolBar.h>
+#include <edelib/Window.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -71,6 +73,18 @@ Fl_Input *search;
 Fl_Box *now_playing, *time_label, *status_line;
 Fl_Slider *seek, *volume;
 Fl_Button *play_button;
+
+// the play button shows what a press would do
+void show_play(bool playing) {
+	static int shown = -1;
+	if (shown == int(playing)) return;
+	shown = int(playing);
+	if (edelib::button_icon(play_button, playing ? "media-playback-pause" : "media-playback-start"))
+		play_button->label(nullptr);
+	else
+		play_button->label(playing ? "@||" : "@>");
+	play_button->redraw();
+}
 Fl_Check_Button *random_check, *repeat_check;
 std::vector<Row> library_rows, queue_rows, list_rows;
 std::string directory;  // shown in the library
@@ -255,7 +269,7 @@ void set_idle() {
 	now_playing->copy_label(client.connected() ? _("Nothing is playing") : _("No music server"));
 	time_label->copy_label("");
 	seek->value(0);
-	play_button->label("@>");
+	show_play(false);
 }
 
 void refresh_status() {
@@ -272,8 +286,7 @@ void refresh_status() {
 		queue_version = version;
 		refresh_queue();
 	}
-	play_button->label(playing_state == "play" ? "@||" : "@>");
-	play_button->redraw();
+	show_play(playing_state == "play");
 	if (!Fl::pushed() || Fl::pushed() != volume) {
 		const std::string v = mpd::value(st, "volume");
 		if (v.empty() || v == "-1") volume->deactivate();
@@ -527,6 +540,12 @@ Fl_Button *button(int x, int y, int w, const char *label, Fl_Callback *cb, const
 	return b;
 }
 
+// the icon of the theme instead of the symbol, when there is one
+Fl_Button *icon(Fl_Button *b, const char *name) {
+	if (edelib::button_icon(b, name)) b->label(nullptr);
+	return b;
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
@@ -543,7 +562,7 @@ int main(int argc, char **argv) {
 
 	fl_open_display();
 	constexpr int W = 640, H = 480, MB = 25, BOTTOM = 104;
-	win = new Fl_Double_Window(W, H, _("Music"));
+	win = new edelib::Window(W, H, _("Music"));
 	auto *bar = new Fl_Menu_Bar(0, 0, W, MB);
 	ede_translate_menu(menu);
 	bar->menu(menu);
@@ -558,8 +577,8 @@ int main(int argc, char **argv) {
 	library = new Fl_Multi_Browser(5, CY + 33, W - 10, CH - 66);
 	library->callback(library_cb);
 	auto *lb = new Fl_Group(0, CY + CH - 30, W, 30);
-	button(5, CY + CH - 29, 130, _("Add to queue"), add_cb);
-	button(140, CY + CH - 29, 130, _("Play now"), play_now_cb);
+	edelib::button_icon(button(5, CY + CH - 29, 130, _("Add to queue"), add_cb), "list-add");
+	edelib::button_icon(button(140, CY + CH - 29, 130, _("Play now"), play_now_cb), "media-playback-start");
 	auto *lbs = new Fl_Box(275, CY + CH - 29, W - 280, 26);
 	lb->resizable(lbs);
 	lb->end();
@@ -570,9 +589,9 @@ int main(int argc, char **argv) {
 	queue = new Fl_Multi_Browser(5, CY + 4, W - 10, CH - 37);
 	queue->callback(queue_cb);
 	auto *qb = new Fl_Group(0, CY + CH - 30, W, 30);
-	button(5, CY + CH - 29, 130, _("Remove"), remove_cb);
-	button(140, CY + CH - 29, 130, _("Clear"), clear_cb);
-	button(275, CY + CH - 29, 150, _("Save as playlist..."), save_list_cb);
+	edelib::button_icon(button(5, CY + CH - 29, 130, _("Remove"), remove_cb), "list-remove");
+	edelib::button_icon(button(140, CY + CH - 29, 130, _("Clear"), clear_cb), "edit-clear");
+	edelib::button_icon(button(275, CY + CH - 29, 150, _("Save as playlist..."), save_list_cb), "document-save");
 	auto *qbs = new Fl_Box(430, CY + CH - 29, W - 435, 26);
 	qb->resizable(qbs);
 	qb->end();
@@ -583,9 +602,9 @@ int main(int argc, char **argv) {
 	lists = new Fl_Multi_Browser(5, CY + 4, W - 10, CH - 37);
 	lists->callback(lists_cb);
 	auto *pb = new Fl_Group(0, CY + CH - 30, W, 30);
-	button(5, CY + CH - 29, 130, _("Play"), load_cb);
-	button(140, CY + CH - 29, 130, _("Add to queue"), append_cb);
-	button(275, CY + CH - 29, 130, _("Delete"), delete_list_cb);
+	edelib::button_icon(button(5, CY + CH - 29, 130, _("Play"), load_cb), "media-playback-start");
+	edelib::button_icon(button(140, CY + CH - 29, 130, _("Add to queue"), append_cb), "list-add");
+	edelib::button_icon(button(275, CY + CH - 29, 130, _("Delete"), delete_list_cb), "edit-delete");
 	auto *pbs = new Fl_Box(410, CY + CH - 29, W - 415, 26);
 	pb->resizable(pbs);
 	pb->end();
@@ -606,10 +625,10 @@ int main(int argc, char **argv) {
 	time_label = new Fl_Box(W - 118, BY + 26, 110, 20);
 	time_label->align(FL_ALIGN_INSIDE | FL_ALIGN_RIGHT);
 	auto *controls = new Fl_Group(0, BY + 50, W, 28);
-	button(8, BY + 50, 34, "@|<", prev_cb, _("Previous"));
-	play_button = button(44, BY + 50, 44, "@>", play_cb, _("Play or pause"));
-	button(90, BY + 50, 34, "@square", stop_cb, _("Stop"));
-	button(126, BY + 50, 34, "@>|", next_cb, _("Next"));
+	icon(button(8, BY + 50, 34, "@|<", prev_cb, _("Previous")), "media-skip-backward");
+	play_button = icon(button(44, BY + 50, 44, "@>", play_cb, _("Play or pause")), "media-playback-start");
+	icon(button(90, BY + 50, 34, "@square", stop_cb, _("Stop")), "media-playback-stop");
+	icon(button(126, BY + 50, 34, "@>|", next_cb, _("Next")), "media-skip-forward");
 	random_check = new Fl_Check_Button(170, BY + 50, 100, 26, _("Random"));
 	random_check->callback(random_cb);
 	repeat_check = new Fl_Check_Button(272, BY + 50, 100, 26, _("Repeat"));

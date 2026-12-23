@@ -17,6 +17,7 @@
 #include <FL/Fl_Shared_Image.H>
 #include <FL/fl_draw.H>
 
+#include <edelib/ToolBar.h>
 #include <edelib/Ede.h>
 #include <edelib/IconLoader.h>
 #include <edelib/MessageBox.h>
@@ -316,9 +317,13 @@ int main(int argc, char **argv) {
 	show_hidden->value(1);
 	const int x = 2 * MARGIN + MENUS_W, w = (WIDTH - x - 4 * MARGIN) / 4;
 	new_button = new Fl_Button(x, y, w, BUTTON_H, _("&New..."));
+	edelib::button_icon(new_button, "list-add");
 	edit_button = new Fl_Button(x + (w + MARGIN), y, w, BUTTON_H, _("&Edit..."));
+	edelib::button_icon(edit_button, "document-edit");
 	hide_button = new Fl_Button(x + 2 * (w + MARGIN), y, w, BUTTON_H, _("&Hide"));
+	edelib::button_icon(hide_button, "view-hidden");
 	restore_button = new Fl_Button(x + 3 * (w + MARGIN), y, w, BUTTON_H, _("&Restore"));
+	edelib::button_icon(restore_button, "edit-undo");
 	win->end();
 	win->resizable(entries);
 	win->size_range(520, 300);

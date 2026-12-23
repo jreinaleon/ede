@@ -5,6 +5,7 @@
 
 #include "vnc.h"
 
+#include <edelib/ToolBar.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
 
@@ -235,6 +236,7 @@ bool ask_login(std::string *user, std::string &password) {
 	const int y = user ? 45 : 10;
 	auto *secret = new Fl_Secret_Input(100, y, 230, 25, _("Password:"));
 	auto *ok = new Fl_Return_Button(230, y + 50, 100, 28, _("Connect"));
+	edelib::button_icon(ok, "network-connect");
 	auto *cancel = new Fl_Button(120, y + 50, 100, 28, _("Cancel"));
 	dialog.end();
 	dialog.set_modal();
@@ -306,6 +308,7 @@ int run_viewer(const remote::Connection &c) {
 	fit_button = new Fl_Check_Button(8, 5, 130, 26, _("Fit to window"));
 	fit_button->value(1);
 	auto *full = new Fl_Button(146, 5, 140, 26, _("Full screen (F8)"));
+	edelib::button_icon(full, "view-fullscreen");
 	auto *cad = new Fl_Button(292, 5, 110, 26, "Ctrl+Alt+Del");
 	auto *quit = new Fl_Button(408, 5, 68, 26, _("Close"));
 	for (Fl_Widget *widget : {static_cast<Fl_Widget *>(fit_button), static_cast<Fl_Widget *>(full),
