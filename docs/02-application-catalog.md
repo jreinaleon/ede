@@ -57,7 +57,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 28 | Disks and partitions | Partition Manager | Disks | **`ede-disks`** (done, 2026-12-23): partitions, format, resize, check, SMART | D-Bus front end to **udisks2** | L |
 | 29 | Password manager and keyring | KWalletManager | Passwords and Keys (Seahorse) | Use **gnome-keyring** as Secret Service; simple viewer | External / Secret Service front end | S |
 | 30 | Users | Settings → Users | Settings → Users | **`ede-users`** (done, 2026-12-23): add, delete, passwords, administrators | D-Bus front end to **accountsservice** | M |
-| 31 | Character and emoji map | KCharSelect | Characters | `ede-charmap` | Native (FLTK + fontconfig) | S |
+| 31 | Character and emoji map | KCharSelect | Characters | **`ede-charmap`** (done, 2026-12-23) | Native (FLTK + fontconfig), data of `unicode-data` and CLDR | S |
 | 32 | Font viewer | Font Viewer (KFontView) | Fonts | `ede-fonts` | Native (fontconfig) | S |
 | 33 | Screen recorder | Spectacle (video) | (built in) | Option in `ede-screenshot` | Front end to **wf-recorder** | S |
 | 34 | Color picker | KColorChooser | (extensions) | `ede-colorpicker` | grim + reading the pixel | S |

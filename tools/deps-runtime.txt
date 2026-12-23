@@ -51,6 +51,10 @@ xdg-utils
 # ede-archive: bsdtar, and 7z (passwords, encrypted archives)
 libarchive-tools
 7zip
+# ede-charmap: the characters, their names and colour emoji
+unicode-data
+unicode-cldr-core
+fonts-noto-color-emoji
 # ede-screenshot
 grim
 slurp
