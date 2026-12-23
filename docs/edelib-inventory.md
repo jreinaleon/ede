@@ -30,6 +30,7 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 | Screen brightness of the backlight | `Backlight.h` | `backlight_read(percent)`, `backlight_set(percent)`, `backlight_change(delta)` | 2 (ede-applet-brightness, ede-screensaver-conf) | Header-only, runs `brightnessctl`; false without it or without a backlight. |
 | Any image as RGB; rotate, flip and crop | `ImageOps.h` | `image_to_rgb(img)`, `image_rotate90(img, clockwise)`, `image_rotate180`, `image_flip(img, horizontal)`, `image_crop(img, x, y, w, h)` | 1 (ede-image-view) | Header-only, on `Fl_RGB_Image`; each returns a new image (caller owns it). |
 | A size in bytes as text | `SizeFormat.h` | `format_size(bytes)` ("1.5 KiB") | 2 (ede-sysmon, ede-diskusage) | Header-only. `ede-archive` and `ede-removable-media` still have private copies. |
+| Text folded for searching (lower case, no accents) | `Fold.h` | `fold(text)` | 2 (ede-charmap, ede-notes) | Header-only. ASCII and Latin-1 letters. |
 | A program run from a window without blocking | `Child.h` | `Child` (no shell; input, output and errors, `poll()`, `interrupt()`, `stop()`), `have_program(name)` | 2 (ede-screenshot, ede-colorpicker) | Header-only. Only the last 64 KiB of output are kept. `ede-archive`'s `Job` and others in section 4 are older private versions. |
 | Font by name | `FontFind.h` | `font_find("face size", font, size)` | 2 | Header-only. Parses the `label_fontname` setting. |
 | D-Bus in the FLTK loop | `SdbusFltk.h` | `edelib::SdbusFltk` (sdbus-c++ connection driven by `Fl::add_fd`/`Fl::add_timeout`) | 3 | Use it for every D-Bus connection; never a thread or a second loop. |
@@ -92,7 +93,7 @@ These are generic, but they are not in edelib. If a second program needs one, mo
 | `apps/ede-diskusage/core/scan.h` | `diskusage::scan` (size of a folder tree as `du` counts it, without following links or leaving the filesystem, cancellable), `printable` | Folder sizes (properties of a folder in the file manager). |
 | `apps/ede-disks/core/model.h`, `ops.h` | `disks::read_disks` (udisks2's objects as disks, partitions and free space), `disks::Client` (its operations, asynchronous), `printable`. `ede-removable-media` has its own smaller reader. | Anything else that needs udisks2. |
 | `apps/ede-find/core/find.h` | `find::Search` (find or plocate with no shell, results read from the window's loop, stop), `printable` | Searching files from another program |
-| `apps/ede-charmap/core/chars.h` | `utf8`, `code_points` (checked UTF-8 decoding), `fold` (lower case without accents), `read_recent`/`write_recent` | Text searches that ignore accents, recently used lists. |
+| `apps/ede-charmap/core/chars.h` | `utf8`, `code_points` (checked UTF-8 decoding), `read_recent`/`write_recent` | Character names, recently used lists. |
 | `base/ede-menu-core` (`ede::menu`) | `xdg_menu_tree` (the XDG menu as data: menus, entries, hidden ones too) | Anything that lists the installed programs as the start menu does. |
 
 ## 5. Keeping it true

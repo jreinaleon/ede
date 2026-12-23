@@ -19,7 +19,7 @@ pkg_check_modules(PUGIXML REQUIRED IMPORTED_TARGET pugixml)
 # The characters and their names, with no window (tested by itself)
 add_library(ede-charmap-core STATIC core/chars.cpp)
 target_include_directories(ede-charmap-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
-target_link_libraries(ede-charmap-core PRIVATE PkgConfig::PUGIXML)
+target_link_libraries(ede-charmap-core PRIVATE ede::edelib PkgConfig::PUGIXML)
 
 ede_program(ede-charmap SOURCES ede-charmap.cpp LIBS ede-charmap-core PkgConfig::FONTCONFIG)
 ede_translation_strings(ede-charmap.cpp)
