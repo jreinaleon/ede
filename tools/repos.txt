@@ -43,6 +43,7 @@ ede-screenshot
 ede-screensaver-conf
 ede-shortcuts-conf
 ede-shutdown
+ede-sysmon
 ede-timedate
 ede-tip
 ede-web

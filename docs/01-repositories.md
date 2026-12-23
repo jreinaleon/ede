@@ -50,6 +50,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-music` | music player, front end of mpd (new 2026-12-22) |
 | `ede-player` | video player, front end of mpv (new 2026-12-22) |
 | `ede-screenshot` | screenshots, front end of grim and slurp (new 2026-12-23) |
+| `ede-sysmon` | system monitor: processes, processor, memory, network and disks, read from /proc (new 2026-12-23) |
 | `ede-preferred-applications` | preferred applications |
 | `ede-screen-lock` | locking and idle (swaylock, swayidle, `ede-output-power`) |
 | `ede-screensaver-conf` | idle settings |

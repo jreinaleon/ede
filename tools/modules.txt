@@ -51,6 +51,7 @@ ede-screen-lock: ede-core |
 ede-screenshot: ede-core | 
 ede-screensaver-conf: ede-core | ede-screen-lock
 ede-shortcuts-conf: ede-core | 
+ede-sysmon: ede-core | 
 ede-shutdown: ede-core | 
 ede-timedate: ede-core | 
 ede-web: ede-core | 

@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.20)
+project(ede-sysmon VERSION 2.99.0 LANGUAGES C CXX)
+
+# Standalone: against an installed ede-core. Inside a bigger tree the rules are already loaded.
+if(NOT COMMAND ede_program)
+  find_package(ede-core REQUIRED)
+endif()
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+add_compile_options(-Wall -Wextra -Wno-missing-field-initializers)
+add_compile_definitions(_GNU_SOURCE)
+
+# /proc and the processes, with no window (tested by itself)
+add_library(ede-sysmon-core STATIC core/proc.cpp core/control.cpp)
+target_include_directories(ede-sysmon-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
+
+ede_program(ede-sysmon SOURCES ede-sysmon.cpp LIBS ede-sysmon-core)
+ede_translation_strings(ede-sysmon.cpp)
+ede_translations(DOMAIN ede-sysmon DIR locale)
+install(FILES ede-sysmon.desktop DESTINATION ${EDE_APPLICATIONS_DIR})
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(test_sysmon tests/test_sysmon.cpp)
+  target_link_libraries(test_sysmon PRIVATE ede-sysmon-core)
+  add_test(NAME sysmon COMMAND test_sysmon)
+  set_tests_properties(sysmon PROPERTIES TIMEOUT 60)
+endif()

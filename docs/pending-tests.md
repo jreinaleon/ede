@@ -133,6 +133,8 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **6.20 ede-screenshot** [Jose] (checked headless): needs `grim`, `slurp`, `wl-clipboard`, the new compositor and ede-core. "Screenshot" in the menu; whole screen, a window, a region; the delay with a menu open; Print, Shift+Print, Ctrl+Print; Escape while choosing; copy and paste into another program; save.
 - [ ] **6.21 Screen brightness** [Jose] (needs a laptop or any machine with a backlight; only a fake brightnessctl so far): install `brightnessctl`, rebuild ede-core; the panel icon (wheel, click, slider), the slider and Cancel in "Screen Lock and Power Saving", and the brightness keys of the keyboard. It never goes fully dark. In the VM: no icon and no slider.
 
+- [ ] **6.22 ede-sysmon** [Jose] (checked headless): needs the new ede-core. "System monitor" in the menu and Ctrl+Shift+Escape; sort by each column, search, "only my processes"; end and force end a program of yours; lower its priority; try on a process of root (it must say there is no permission); the three graphs while something is busy; a USB stick in the disks tab.
+
 ## 7. Games
 
 - [ ] **7.1 Icons and menu** [VM]: the eight games are under Games, each with its own icon.

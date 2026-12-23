@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-sysmon
+Icon=utilities-system-monitor
+Categories=System;Monitor;
+Name=System monitor
+Name[es]=Monitor del sistema
+Comment=Processes, processor, memory, network and disks
+Comment[es]=Procesos, procesador, memoria, red y discos

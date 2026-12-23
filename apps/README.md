@@ -22,5 +22,6 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-player`](ede-player/) | Video player, control window of mpv |
 | [`ede-screenshot`](ede-screenshot/) | Screenshots of the screen, a window or a region (grim, slurp) |
 | [`ede-web`](ede-web/) | Web browser (WPE WebKit) |
+| [`ede-sysmon`](ede-sysmon/) | System monitor: processes, processor, memory, network, disks |
 
 `ede-files` is ported but its file operations are not tested yet; see its `CLAUDE.md`.

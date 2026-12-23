@@ -1,0 +1,166 @@
+# Spanish translation of ede-sysmon.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-sysmon\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Running"
+msgstr "En ejecución"
+
+msgid "Sleeping"
+msgstr "Durmiendo"
+
+msgid "Waiting for disk"
+msgstr "Esperando al disco"
+
+msgid "Stopped"
+msgstr "Detenido"
+
+msgid "Zombie"
+msgstr "Zombi"
+
+msgid "Idle"
+msgstr "Inactivo"
+
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+msgid "You don't have permission to do this."
+msgstr "No tiene permiso para hacer esto."
+
+msgid "&Force end"
+msgstr "&Forzar final"
+
+msgid "&End"
+msgstr "&Terminar"
+
+msgid "Very high"
+msgstr "Muy alta"
+
+msgid "High"
+msgstr "Alta"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Low"
+msgstr "Baja"
+
+msgid "Very low"
+msgstr "Muy baja"
+
+#, c-format
+msgid "Processor: %.0f %%"
+msgstr "Procesador: %.0f %%"
+
+#, c-format
+msgid "Memory (blue): %s of %s"
+msgstr "Memoria (azul): %s de %s"
+
+#, c-format
+msgid "Swap (orange): %s of %s"
+msgstr "Intercambio (naranja): %s de %s"
+
+msgid "No swap"
+msgstr "Sin intercambio"
+
+#, c-format
+msgid "Network: receiving %s (blue), sending %s (orange). Scale: %s"
+msgstr "Red: recibiendo %s (azul), enviando %s (naranja). Escala: %s"
+
+#, c-format
+msgid "Disks: reading %s (blue), writing %s (orange). Scale: %s"
+msgstr "Discos: leyendo %s (azul), escribiendo %s (naranja). Escala: %s"
+
+#, c-format
+msgid "Processes: %d (%d shown)"
+msgstr "Procesos: %d (%d a la vista)"
+
+msgid "Processes"
+msgstr "Procesos"
+
+msgid "Search:"
+msgstr "Buscar:"
+
+msgid "Only &my processes"
+msgstr "Solo &mis procesos"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "PID"
+msgstr "PID"
+
+msgid "User"
+msgstr "Usuario"
+
+msgid "CPU"
+msgstr "CPU"
+
+msgid "Memory"
+msgstr "Memoria"
+
+msgid "Nice"
+msgstr "Nice"
+
+msgid "State"
+msgstr "Estado"
+
+msgid "&Priority"
+msgstr "&Prioridad"
+
+msgid "End"
+msgstr "Terminar"
+
+msgid "Force end"
+msgstr "Forzar final"
+
+msgid "Priority"
+msgstr "Prioridad"
+
+msgid "Resources"
+msgstr "Recursos"
+
+msgid "Disks"
+msgstr "Discos"
+
+msgid "Folder"
+msgstr "Carpeta"
+
+msgid "Device"
+msgstr "Dispositivo"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Used"
+msgstr "Usado"
+
+msgid "Free"
+msgstr "Libre"
+
+msgid "Use"
+msgstr "Uso"
+
+msgid "System monitor"
+msgstr "Monitor del sistema"
+
+#, c-format
+msgid "Force \"%s\" (process %d) to end?\nWhat it has not saved is lost."
+msgstr "¿Forzar el final de «%s» (proceso %d)?\nLo que no haya guardado se pierde."
+
+#, c-format
+msgid "Ask \"%s\" (process %d) to end?\nWhat it has not saved may be lost."
+msgstr "¿Pedir a «%s» (proceso %d) que termine?\nLo que no haya guardado puede perderse."
+
+#, c-format
+msgid "Usage: ede-sysmon\n\nProcesses, processor, memory, network and disks.\n"
+msgstr "Uso: ede-sysmon\n\nProcesos, procesador, memoria, red y discos.\n"
