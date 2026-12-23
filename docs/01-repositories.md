@@ -38,6 +38,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-accessibility-conf` | screen reader (Orca), accessibility keys and magnifier |
 | `ede-mixer` | audio mixer: outputs, inputs, per-program volume (pactl) (new 2026-12-23) |
 | `ede-input-conf` | mouse, touchpad and cursor of the EDE compositor (new in 8.1.7) |
+| `ede-display-conf` | resolution, position and scale of the screens (`wlr-output-management`) |
 | `ede-keyboard-conf` | keyboard layout (compositor settings, or the labwc environment) |
 | `ede-launch` | launcher and D-Bus launch service |
 | `ede-notify-daemon` | notifications (layers) |

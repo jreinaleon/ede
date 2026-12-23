@@ -1,0 +1,102 @@
+# Spanish translation of ede-display-conf.
+# SPDX-FileCopyrightText: 2026 Jose Reina Leon
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-display-conf\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ede-display-conf.cpp:556
+msgid "Default"
+msgstr "Predeterminada"
+
+#: ede-display-conf.cpp:587
+msgid "off"
+msgstr "apagada"
+
+#: ede-display-conf.cpp:660
+#, c-format
+msgid ""
+"Keep this screen configuration?\n"
+"\n"
+"The previous one comes back in %d seconds."
+msgstr ""
+"¿Conservar esta configuración de pantallas?\n"
+"\n"
+"La anterior volverá en %d segundos."
+
+#: ede-display-conf.cpp:688 ede-display-conf.cpp:787
+msgid "Screens"
+msgstr "Pantallas"
+
+#: ede-display-conf.cpp:692
+msgid "&Keep"
+msgstr "Con&servar"
+
+#: ede-display-conf.cpp:694
+msgid "&Revert"
+msgstr "&Deshacer"
+
+#: ede-display-conf.cpp:723
+msgid "The screen configuration could not be applied"
+msgstr "No se pudo aplicar la configuración de pantallas"
+
+#: ede-display-conf.cpp:727
+msgid "The previous screen configuration could not be restored"
+msgstr "No se pudo recuperar la configuración de pantallas anterior"
+
+#: ede-display-conf.cpp:732
+msgid "The screen configuration could not be saved"
+msgstr "No se pudo guardar la configuración de pantallas"
+
+#: ede-display-conf.cpp:779
+msgid "The screen settings need the EDE compositor"
+msgstr "La configuración de pantallas necesita el compositor de EDE"
+
+#: ede-display-conf.cpp:783
+msgid "The compositor does not let the screens be configured"
+msgstr "El compositor no permite configurar las pantallas"
+
+#: ede-display-conf.cpp:790
+msgid "Drag a screen to where it stands"
+msgstr "Arrastre cada pantalla al lugar que ocupa"
+
+#: ede-display-conf.cpp:791
+msgid "Screen:"
+msgstr "Pantalla:"
+
+#: ede-display-conf.cpp:792
+msgid "Resolution:"
+msgstr "Resolución:"
+
+#: ede-display-conf.cpp:793
+msgid "Refresh rate:"
+msgstr "Frecuencia:"
+
+#: ede-display-conf.cpp:794
+msgid "Scale:"
+msgstr "Escala:"
+
+#: ede-display-conf.cpp:795
+msgid "Position, across:"
+msgstr "Posición, horizontal:"
+
+#: ede-display-conf.cpp:796
+msgid "down:"
+msgstr "vertical:"
+
+#: ede-display-conf.cpp:798
+msgid "&OK"
+msgstr "&Aceptar"
+
+#: ede-display-conf.cpp:800
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+#: ede-display-conf.cpp:802
+msgid "&Apply"
+msgstr "Ap&licar"

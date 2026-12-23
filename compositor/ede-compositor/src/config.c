@@ -366,12 +366,89 @@ static const char *parse_scale(const char *text, float *out)
 	return nullptr;
 }
 
+// Digits only (with an optional minus sign), within [min, max]; *text moves past them.
+static bool parse_part(const char **text, long min, long max, int *out)
+{
+	const char *p = *text;
+	bool negative = *p == '-';
+	if (negative) {
+		p++;
+	}
+	if (*p < '0' || *p > '9') {
+		return false;
+	}
+	long value = 0;
+	while (*p >= '0' && *p <= '9') {
+		value = value * 10 + (*p++ - '0');
+		if (value > 10000000) {
+			return false;
+		}
+	}
+	value = negative ? -value : value;
+	if (value < min || value > max) {
+		return false;
+	}
+	*text = p;
+	*out = (int)value;
+	return true;
+}
+
+// Moves *text past `c`; false if something else is there.
+static bool skip(const char **text, char c)
+{
+	if (**text != c) {
+		return false;
+	}
+	(*text)++;
+	return true;
+}
+
+// "preferred", "1920x1080" or "1920x1080@59940" (the refresh rate in mHz).
+static const char *set_output_mode(struct server *server, const char *name, const char *text)
+{
+	int width = 0, height = 0, refresh = 0;
+	if (strcmp(text, "preferred") != 0) {
+		const char *p = text;
+		if (!parse_part(&p, 1, OUTPUT_SIZE_MAX, &width) || !skip(&p, 'x') ||
+		    !parse_part(&p, 1, OUTPUT_SIZE_MAX, &height)) {
+			return "bad value";
+		}
+		if (*p == '@') {
+			p++;
+			if (!parse_part(&p, 1, OUTPUT_REFRESH_MAX, &refresh)) {
+				return "bad value";
+			}
+		}
+		if (*p != '\0') {
+			return "bad value";
+		}
+	}
+	return output_set_mode(server, name, width, height, refresh);
+}
+
+// "auto" or "X,Y".
+static const char *set_output_position(struct server *server, const char *name, const char *text)
+{
+	if (strcmp(text, "auto") == 0) {
+		return output_set_position(server, name, false, 0, 0);
+	}
+	int x = 0, y = 0;
+	const char *p = text;
+	if (!parse_part(&p, -OUTPUT_POSITION_MAX, OUTPUT_POSITION_MAX, &x) || !skip(&p, ',') ||
+	    !parse_part(&p, -OUTPUT_POSITION_MAX, OUTPUT_POSITION_MAX, &y) || *p != '\0') {
+		return "bad value";
+	}
+	return output_set_position(server, name, true, x, y);
+}
+
 // output.NAME.scale N: the scale of an output (whole or fractional, 1 to 4).
+// output.NAME.mode and output.NAME.position: see above.
 static const char *set_output(struct server *server, const struct ipc_command *command)
 {
 	const char *name = command->name + strlen("output.");
 	const char *dot = strrchr(name, '.');
-	if (dot == nullptr || dot == name || strcmp(dot, ".scale") != 0) {
+	if (dot == nullptr || dot == name || (strcmp(dot, ".scale") != 0 &&
+	    strcmp(dot, ".mode") != 0 && strcmp(dot, ".position") != 0)) {
 		return "unknown key";
 	}
 	char output_name[64];
@@ -381,6 +458,12 @@ static const char *set_output(struct server *server, const struct ipc_command *c
 	}
 	memcpy(output_name, name, length);
 	output_name[length] = '\0';
+	if (strcmp(dot, ".mode") == 0) {
+		return set_output_mode(server, output_name, command->text);
+	}
+	if (strcmp(dot, ".position") == 0) {
+		return set_output_position(server, output_name, command->text);
+	}
 	float scale = 1.0f;
 	const char *reason = parse_scale(command->text, &scale);
 	if (reason != nullptr) {

@@ -34,6 +34,7 @@ ede-ide: ede-core ede-editor-core |
 epad: ede-core ede-editor-core | 
 ede-accessibility-conf: ede-core | ede-appearance ede-compositor
 ede-input-conf: ede-core | 
+ede-display-conf: ede-core | ede-compositor
 ede-image-view: ede-core | 
 ede-mail: ede-core ede-editor-core ede-office-core | 
 ede-mixer: ede-core | 

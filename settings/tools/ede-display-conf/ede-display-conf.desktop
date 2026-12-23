@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Encoding=UTF-8
+Exec=ede-display-conf
+Icon=video-display
+Categories=X-EDE;Settings;X-EDE-Settings;
+Name=Screens
+Name[es]=Pantallas
+Comment=Resolution, position and scale of the screens
+Comment[es]=Resolución, posición y escala de las pantallas

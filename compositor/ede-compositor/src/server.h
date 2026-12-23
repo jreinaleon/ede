@@ -43,7 +43,15 @@ struct output_config {
 	bool used;
 	char name[64];
 	float scale; // 1.0 to 4.0, in steps of 1/120 (what wp-fractional-scale can say)
+	int width, height, refresh; // mode; width 0: the preferred one. refresh in mHz, 0: the highest
+	bool positioned; // false: to the right of the outputs already there
+	int x, y;        // in layout coordinates
 };
+
+// Safeguards of what a configuration can ask of an output.
+constexpr int OUTPUT_SIZE_MAX = 16384;
+constexpr int OUTPUT_REFRESH_MAX = 1000000; // mHz
+constexpr int OUTPUT_POSITION_MAX = 32767;
 
 struct layer; // layer.c
 struct fcft_font;
@@ -104,6 +112,11 @@ struct server {
 	struct wlr_scene_output_layout *scene_layout;
 	struct wlr_output_layout *output_layout;
 	struct wl_listener layout_change;
+
+	// wlr-output-management (output.c): display settings programs read and change the outputs
+	struct wlr_output_manager_v1 *output_manager;
+	struct wl_listener output_apply;
+	struct wl_listener output_test;
 
 	// Event-loop sources added by main(); each is removed explicitly at the end.
 	struct wl_event_source *sources[8];
@@ -322,6 +335,9 @@ void output_finish(struct server *server);
 struct output *output_at_cursor(struct server *server);
 // Applies `output.NAME.scale` (kept for an output that is not there yet). Returns a reason or nullptr.
 const char *output_set_scale(struct server *server, const char *name, float scale);
+// `output.NAME.mode` (width 0: preferred) and `output.NAME.position` (positioned false: automatic).
+const char *output_set_mode(struct server *server, const char *name, int width, int height, int refresh);
+const char *output_set_position(struct server *server, const char *name, bool positioned, int x, int y);
 // What a window frame is drawn for: the scale of the output under the point (1 if none).
 float output_scale_at(struct server *server, double lx, double ly);
 // Test only (--test-protocols, headless backend): add an output / remove one by name.

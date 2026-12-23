@@ -85,8 +85,9 @@ The applier reads the database, sends the commands and ends.
 | foreign-toplevel, ext-workspace-v1 | taskbar, pager, single instance | 8.1.5 |
 | ext-session-lock, ext-idle-notify, idle-inhibit, output-power | lock and idle | 8.1.6 |
 | data-device, primary-selection, viewporter, fractional-scale, cursor-shape, xdg-activation | Firefox and the rest | 8.1.6 |
+| output-management | `ede-display-conf` (added 2026-12-23) | 8.2 |
 
-These wait until something uses them: data-control (clipboard history), output-management (`ede-display-conf`; until then, the preferred resolution), input methods, pointer capture (games), gamma-control.
+These wait until something uses them: data-control (clipboard history), input methods, pointer capture (games), gamma-control.
 
 ## 8. Phases
 

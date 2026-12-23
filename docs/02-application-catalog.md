@@ -24,7 +24,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 5 | Terminal | Konsole | Console / Ptyxis | external xterm/uxterm | Use **foot** (Wayland) as the default preferred terminal; an own terminal only if decided later | External | S |
 | 6 | Network (Wi-Fi, wired, VPN) | Plasma NM | Settings → Network | — (the SNI tray accepts `nm-applet --indicator`) | Network applet + connections dialog | D-Bus front end to **NetworkManager** (`nmcli` as fallback) | M |
 | 7 | Audio mixer | Plasma PA | Settings → Sound | **`ede-mixer`** (2026-12-23) and the volume applet | `ede-mixer`: outputs/inputs, per-application volume | Front end to `pactl` (later the PipeWire API) | M |
-| 8 | Displays (resolution, position, scale) | KScreen | Settings → Displays | — | `ede-display-conf` | Needs the `wlr-output-management` protocol in the compositor (08 §7: it waits for this program); until then the compositor uses each output's preferred mode and `output.NAME.scale` through the IPC | M |
+| 8 | Displays (resolution, position, scale) | KScreen | Settings → Displays | **`ede-display-conf`** (2026-12-23) | Done: `wlr-output-management` in the compositor, `output.NAME.mode/position/scale` saved. Left: turning a screen off, rotation, mirroring | M |
 | 9 | Screenshots | Spectacle | Screenshot (built in) | — | `ede-screenshot`: screen, window, region, delay, copy/save | Front end to **grim + slurp** (+ `wl-copy`) | S |
 | 10 | Power, idle and brightness | PowerDevil | Settings → Power | ede-screensaver-conf (idle with swayidle) | Add brightness | Front end to **swayidle/swaylock** and **brightnessctl** | S |
 | 11 | System monitor | System Monitor | System Monitor | CPU and memory applets | `ede-sysmon`: processes (kill, priority), CPU, memory, network, disks | Native on `/proc` | M |
@@ -121,7 +121,7 @@ Browser, office (LibreOffice), image editing (GIMP/Krita), messaging and similar
 2. **5 terminal** (foot as preferred) and **9 screenshots**: very useful for very little effort.
 3. **4 text editor** and **13 archives**: needed day to day, and they exercise the edelib file dialog.
 4. **3 mounting (udisks2)** and **2 file manager `ede-files`**, starting from the original efiler: first port it as is (build, remove X11, browse, copy, trash, open with) and then extend it.
-5. **6 network**, **7 mixer**, **10 power/brightness** and **8 displays**, integrated into ede-conf.
+5. **6 network**, **7 mixer**, **10 power/brightness** and **8 displays** (done), integrated into ede-conf.
 6. **11 system monitor**, **12 PDF viewer**, **14 video** and **15 music**.
 7. The rest of P2 and then P3 (including **49 `ede-themes`**), depending on what is missed in real use.
 

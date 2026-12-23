@@ -264,6 +264,11 @@ add_test(NAME startup COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/startup.sh $<TAR
   ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py)
 set_tests_properties(ipc startup PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
 
+# Output settings: the IPC keys and wlr-output-management, driven with wlr-randr.
+add_test(NAME outputs COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/outputs.sh $<TARGET_FILE:ede-compositor>
+  ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py)
+set_tests_properties(outputs PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
+
 # With the real applier of ede-core (EDE_CORE_TOOLS=<ede-core build>/tools); skipped without it.
 add_test(NAME applier COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/applier.sh $<TARGET_FILE:ede-compositor>)
 set_tests_properties(applier PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
