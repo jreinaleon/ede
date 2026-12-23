@@ -27,6 +27,7 @@
 #include <FL/Fl_Secret_Input.H>
 #include <FL/fl_ask.H>
 
+#include <edelib/ToolBar.h>
 #include <edelib/LocalPath.h>
 #include <edelib/Ede.h>
 #include <edelib/MessageBox.h>
@@ -781,14 +782,6 @@ public:
 	}
 };
 
-Fl_Button *tool(int &x, int w, const char *label, const char *tip, Fl_Callback *callback) {
-	auto *b = new Fl_Button(x, MENU_H + 3, w, BAR_H - 6, label);
-	b->tooltip(tip);
-	b->callback(callback);
-	x += w + 2;
-	return b;
-}
-
 void make_window() {
 	win = new MainWindow(WIDTH, HEIGHT);
 	win->copy_label(_("Archive Manager"));
@@ -797,13 +790,14 @@ void make_window() {
 	ede_translate_menu(items);
 	menu->menu(items);
 
-	auto *toolbar = new Fl_Group(0, MENU_H, WIDTH, BAR_H);
-	int x = 4;
-	new_button = tool(x, 70, _("New"), _("Create an archive"), new_cb);
-	open_button = tool(x, 70, _("Open"), _("Open an archive"), open_cb);
-	extract_button = tool(x, 90, _("Extract"), _("Extract what is selected, or everything"), extract_cb);
-	x += 10;
-	up_button = tool(x, 60, _("Up"), _("Go to the folder above"), up_cb);
+	auto *toolbar = new edelib::ToolBar(0, MENU_H, WIDTH);
+	new_button = toolbar->add_text(_("New"), _("Create an archive"), new_cb, nullptr, "document-new");
+	open_button = toolbar->add_text(_("Open"), _("Open an archive"), open_cb, nullptr, "document-open");
+	extract_button = toolbar->add_text(_("Extract"), _("Extract what is selected, or everything"), extract_cb,
+	                                   nullptr, "archive-extract");
+	toolbar->gap();
+	up_button = toolbar->add_text(_("Up"), _("Go to the folder above"), up_cb, nullptr, "go-up");
+	const int x = toolbar->take(1);
 	folder_box = new Fl_Box(x + 4, MENU_H + 3, std::max(1, WIDTH - x - 8), BAR_H - 6);
 	folder_box->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_CLIP);
 	toolbar->resizable(folder_box);

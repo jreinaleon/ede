@@ -17,6 +17,7 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 
 ## Specification
 
+- Toolbar (`edelib::ToolBar`, with icons): new, open, extract, up.
 - `ede-archive [ARCHIVE]`; `ede-archive --add FILE...` opens the dialog of a new archive.
 - View: folders as folders (double click, Enter, Backspace), size and date. Reads what bsdtar or
   7z read (zip, 7z, rar, tar and compressed tar, iso, cab, deb, rpm, single compressed files...).
