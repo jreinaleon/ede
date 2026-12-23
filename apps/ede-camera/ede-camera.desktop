@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-camera
+Icon=camera-web
+Categories=AudioVideo;Video;Recorder;
+Keywords=camera;webcam;photo;video;
+Keywords[es]=cámara;webcam;foto;vídeo;
+Name=Camera
+Name[es]=Cámara
+Comment=Take photos and record videos
+Comment[es]=Hacer fotos y grabar vídeos

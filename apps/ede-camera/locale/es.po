@@ -1,0 +1,138 @@
+# Spanish translation of ede-camera
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ede-camera.cpp:108 ede-camera.cpp:437 ede-camera.cpp:441
+msgid "Camera"
+msgstr "Cámara"
+
+#: ede-camera.cpp:181
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+#: ede-camera.cpp:181
+msgid "Take &photo"
+msgstr "Hacer &foto"
+
+#: ede-camera.cpp:183
+msgid "S&top recording"
+msgstr "&Detener grabación"
+
+#: ede-camera.cpp:183
+msgid "&Record video"
+msgstr "&Grabar vídeo"
+
+#: ede-camera.cpp:194
+msgid "Can't open: "
+msgstr "No se puede abrir: "
+
+#: ede-camera.cpp:219
+msgid "Another program is using the camera. Close it and it will start here."
+msgstr "Otro programa está usando la cámara. Ciérrelo y aparecerá aquí."
+
+#: ede-camera.cpp:221
+msgid "You may not use the camera. Your user has to be in the group \"video\"."
+msgstr "No tiene permiso para usar la cámara. Su usuario debe estar en el grupo \"video\"."
+
+#: ede-camera.cpp:222
+msgid "The camera does not work."
+msgstr "La cámara no funciona."
+
+#: ede-camera.cpp:237
+msgid "Starting the camera..."
+msgstr "Iniciando la cámara..."
+
+#: ede-camera.cpp:268
+msgid "No camera found. Connect one and it will appear here."
+msgstr "No se ha encontrado ninguna cámara. Conecte una y aparecerá aquí."
+
+#: ede-camera.cpp:284
+msgid "The camera is gone."
+msgstr "La cámara ha desaparecido."
+
+#: ede-camera.cpp:313
+msgid "Photo"
+msgstr "Foto"
+
+#: ede-camera.cpp:315
+msgid "Can't save the photo."
+msgstr "No se puede guardar la foto."
+
+#: ede-camera.cpp:319 ede-camera.cpp:360
+msgid "Saved: "
+msgstr "Guardado: "
+
+#: ede-camera.cpp:362 ede-camera.cpp:387
+msgid "The video could not be recorded."
+msgstr "No se ha podido grabar el vídeo."
+
+#: ede-camera.cpp:363
+msgid "Try again without sound."
+msgstr "Pruebe sin sonido."
+
+#: ede-camera.cpp:376
+msgid "Saving the video..."
+msgstr "Guardando el vídeo..."
+
+#: ede-camera.cpp:383
+msgid "Video"
+msgstr "Vídeo"
+
+#: ede-camera.cpp:392
+msgid "Recording..."
+msgstr "Grabando..."
+
+#: ede-camera.cpp:419
+msgid "The camera gives no picture."
+msgstr "La cámara no da imagen."
+
+#: ede-camera.cpp:444
+msgid "Size"
+msgstr "Tamaño"
+
+#: ede-camera.cpp:447
+msgid "Self-timer"
+msgstr "Temporizador"
+
+#: ede-camera.cpp:449
+msgid "Off"
+msgstr "No"
+
+#: ede-camera.cpp:450
+msgid "3 seconds"
+msgstr "3 segundos"
+
+#: ede-camera.cpp:451
+msgid "10 seconds"
+msgstr "10 segundos"
+
+#: ede-camera.cpp:454
+msgid "&Mirror the view"
+msgstr "Vista en &espejo"
+
+#: ede-camera.cpp:457
+msgid "Record so&und"
+msgstr "Grabar &sonido"
+
+#: ede-camera.cpp:466
+msgid "&Open last"
+msgstr "&Abrir última"
+
+#: ede-camera.cpp:468
+msgid "Open &folder"
+msgstr "Abrir carp&eta"
+
+#: ede-camera.cpp:485
+msgid ""
+"Usage: ede-camera\n"
+"\n"
+"Takes photos and records videos with the computer's camera.\n"
+msgstr "Uso: ede-camera\n\nHace fotos y graba vídeos con la cámara del equipo.\n"
+
+#: ede-camera.cpp:506
+msgid "Recording video needs the program ffmpeg, which is not installed."
+msgstr "Para grabar vídeo hace falta el programa ffmpeg, que no está instalado."

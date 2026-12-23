@@ -17,6 +17,7 @@ ede-archive
 ede-autostart
 ede-bug-tools
 ede-calc
+ede-camera
 ede-charmap
 ede-colorpicker
 ede-notes

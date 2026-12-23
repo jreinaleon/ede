@@ -74,6 +74,8 @@ wf-recorder
 wl-clipboard
 # ede-applet-clipboard: keeps the history
 cliphist
+# ede-camera: records videos (photos work without it)
+ffmpeg
 # ede-diff
 diffutils
 # ede-applet-weather and ede-weather: ask the weather service

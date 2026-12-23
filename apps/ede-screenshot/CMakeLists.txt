@@ -15,6 +15,8 @@ add_compile_definitions(_GNU_SOURCE)
 # what is done with no window (tested by itself)
 add_library(ede-screenshot-core STATIC core/capture.cpp core/record.cpp)
 target_include_directories(ede-screenshot-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
+# edelib's header-only helpers
+target_link_libraries(ede-screenshot-core PRIVATE ede::edelib)
 
 ede_program(ede-screenshot SOURCES ede-screenshot.cpp LIBS ede-screenshot-core)
 ede_translation_strings(ede-screenshot.cpp)
