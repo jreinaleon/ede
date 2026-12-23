@@ -42,7 +42,6 @@ Noted while working on other things, to be reviewed across the whole project (Jo
 
 ## Documents
 
-- `tools/cloud/setup.sh` (frozen labwc session) and `.github/workflows/component.yml` still build the old `ede-fltk` repository (FLTK 1.4.3 with patches), not the FLTK branch the desktop uses since 2026-12-22.
 - The CI of `ede` fails since before 2026-12-22 on `tools/check/english.sh`: `ede-pruebas-pendientes.md` (Jose's Spanish copy, at the root of the repository) and two quoted Spanish lines in `accessibility.md`.
 - `01-repositories.md` still says there is one repository per component; `ede` is now the only one.
 - `~/ede-work-v2/build/ede-core` still points to a removed worktree (`wt-tz`); ede-core was built in `build/ede-core-tree` instead (2026-12-21).

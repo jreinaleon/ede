@@ -257,7 +257,7 @@ bool Imap::read_values(std::vector<Value> &out, bool in_list, int depth) {
 bool Imap::read_response(Response &r) {
 	r = Response{};
 	received_ = 0;
-	char c = 0;
+	char c;
 	while (get(c) && c != ' ' && c != '\n') r.tag += c;
 	if (fd_ < 0) return false;
 	if (r.tag == "+" ) return read_line(r.text);

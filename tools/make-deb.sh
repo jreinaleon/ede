@@ -10,14 +10,14 @@
 #   --version V     package version (default: 3.0.0~git<date>)
 #   --no-namespace  build straight into /opt/ede (must be writable) instead of a private one
 #
-# Environment: BUILD_DIR (default: <src>/build-deb), FLTK_REPO and FLTK_BRANCH (see ede-fltk/build-fltk.sh).
+# Environment: BUILD_DIR (default: <src>/build-deb), FLTK_TAG (see ede-fltk/build-fltk.sh).
 # Needs the build dependencies (tools/make-deb.sh --deps), dpkg-dev and, for the default
 # mode, unprivileged user namespaces (the Debian default).
 #
 # How: everything is built with the prefix /opt/ede (the database path, the RPATH of the
 # programs and the paths in the session scripts are made from it), but into a private place:
 # a user and mount namespace where /opt is an empty tmpfs, so no root is needed and nothing
-# touches the system. What is installed there is copied into the package. EDE's FLTK
+# touches the system. What is installed there is copied into the package. The patched FLTK
 # (ede-fltk) is built here, never at install time, and goes to /opt/ede/lib: the programs find
 # it through their RPATH and it does not clash with the system's libfltk1.4 (decision of
 # 2026-12-11; when Debian ships an FLTK with the patches the package depends on that instead).
