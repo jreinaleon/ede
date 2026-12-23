@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// The window of a one-file editor: menu, editor, find bar and status line, with the File, Edit,
+// The window of a one-file editor: menu, toolbar, editor, find bar and status line, with the File, Edit,
 // Search and View commands. epad is this window; Writer adds a preview and two menus.
 #pragma once
 
@@ -19,6 +19,10 @@
 
 class Fl_Box;
 class Fl_Menu_Bar;
+
+namespace edelib {
+class ToolBar;
+}
 
 namespace glimmer {
 
@@ -50,6 +54,8 @@ public:
 protected:
     // Commands of the File menu, before Quit.
     virtual void add_file_menus() {}
+    // Buttons after those of the files and of editing.
+    virtual void add_tools() {}
     // Extra menus, between View and Help.
     virtual void add_menus() {}
     // Where the text goes: the editor alone, unless the program shows more.
@@ -64,6 +70,11 @@ protected:
     // The state of the toggle item whose action is running.
     bool toggle_state() const;
 
+    // A button of the toolbar: an icon of the theme, and fallback where the theme lacks it.
+    void add_tool(const char *icon, const char *tooltip, std::function<void()> action,
+                  const char *fallback);
+    void tool_gap();
+
     Document &document() { return *doc_; }
     EditorWidget &editor() { return *editor_; }
     void layout();
@@ -72,6 +83,7 @@ private:
     Program program_;
     std::deque<std::function<void()>> actions_;  // stable addresses: the menu keeps them
     Fl_Menu_Bar *menu_ = nullptr;
+    edelib::ToolBar *tools_ = nullptr;
     std::unique_ptr<Document> doc_;
     EditorWidget *editor_ = nullptr;
     FindBar *find_ = nullptr;
