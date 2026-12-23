@@ -11,6 +11,8 @@
 
 #include <sys/types.h>
 
+#include <edelib/Handle.h>
+
 #include "archive.h"
 
 namespace arc {
@@ -31,18 +33,18 @@ public:
 
 	bool start(const Command &command);
 	bool running() const { return pid > 0; }
-	int output_fd() const { return out; }
-	int error_fd() const { return err; }
+	int output_fd() const { return out.get(); }
+	int error_fd() const { return err.get(); }
 	// Reads what there is. True when the command has ended and 'result' is complete.
 	bool poll(Result &result);
 	void cancel();
 
 private:
 	pid_t pid = -1;
-	int out = -1, err = -1;
+	edelib::UniqueFd out, err;
 	Result gathered;
 	void kill_all();
-	void drain(int &fd, std::string &into, size_t limit);
+	void drain(edelib::UniqueFd &fd, std::string &into, size_t limit);
 };
 
 // Start and wait (tests, and short work)

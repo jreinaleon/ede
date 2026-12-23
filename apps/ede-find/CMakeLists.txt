@@ -15,6 +15,7 @@ add_compile_definitions(_GNU_SOURCE)
 # the commands and their output, with no window (tested by itself)
 add_library(ede-find-core STATIC core/find.cpp)
 target_include_directories(ede-find-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
+target_link_libraries(ede-find-core PUBLIC ede::edelib) # edelib/Handle.h
 
 ede_program(ede-find SOURCES ede-find.cpp LIBS ede-find-core)
 ede_translation_strings(ede-find.cpp)

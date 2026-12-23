@@ -23,10 +23,17 @@ namespace {
 
 constexpr size_t MAX_OUTPUT = 64 * 1024 * 1024, MAX_ERRORS = 64 * 1024;
 
-void close_fd(int &fd) {
-	if (fd >= 0) close(fd);
-	fd = -1;
-}
+// a pipe that closes itself
+struct Pipe {
+	edelib::UniqueFd read, write;
+	bool open() {
+		int fd[2];
+		if (pipe2(fd, O_CLOEXEC) != 0) return false;
+		read.reset(fd[0]);
+		write.reset(fd[1]);
+		return true;
+	}
+};
 
 }  // namespace
 
@@ -35,19 +42,13 @@ Job::~Job() { cancel(); }
 bool Job::start(const Command &command) {
 	if (running() || command.argv.empty() || command.argv[0].empty()) return false;
 	gathered = Result();
-	int in_pipe[2] = {-1, -1}, out_pipe[2] = {-1, -1}, err_pipe[2] = {-1, -1};
-	if (pipe2(in_pipe, O_CLOEXEC) || pipe2(out_pipe, O_CLOEXEC) || pipe2(err_pipe, O_CLOEXEC)) {
-		for (int *p : {in_pipe, out_pipe, err_pipe}) {
-			close_fd(p[0]);
-			close_fd(p[1]);
-		}
-		return false;
-	}
+	Pipe in_pipe, out_pipe, err_pipe;
+	if (!in_pipe.open() || !out_pipe.open() || !err_pipe.open()) return false;
 	posix_spawn_file_actions_t actions;
 	posix_spawn_file_actions_init(&actions);
-	posix_spawn_file_actions_adddup2(&actions, in_pipe[0], 0);
-	posix_spawn_file_actions_adddup2(&actions, out_pipe[1], 1);
-	posix_spawn_file_actions_adddup2(&actions, err_pipe[1], 2);
+	posix_spawn_file_actions_adddup2(&actions, in_pipe.read.get(), 0);
+	posix_spawn_file_actions_adddup2(&actions, out_pipe.write.get(), 1);
+	posix_spawn_file_actions_adddup2(&actions, err_pipe.write.get(), 2);
 	if (!command.directory.empty()) posix_spawn_file_actions_addchdir_np(&actions, command.directory.c_str());
 	// its own session: no terminal to ask anything on, and cancel stops its children too
 	posix_spawnattr_t attr;
@@ -75,42 +76,38 @@ bool Job::start(const Command &command) {
 	const int error = posix_spawn(&child, argv[0], &actions, &attr, argv.data(), envp.data());
 	posix_spawn_file_actions_destroy(&actions);
 	posix_spawnattr_destroy(&attr);
-	close(in_pipe[0]);
-	close(out_pipe[1]);
-	close(err_pipe[1]);
-	if (error != 0) {
-		close(in_pipe[1]);
-		close(out_pipe[0]);
-		close(err_pipe[0]);
-		return false;
-	}
+	// the child's ends are the child's alone
+	in_pipe.read.reset();
+	out_pipe.write.reset();
+	err_pipe.write.reset();
+	if (error != 0) return false;
 	// a password is far smaller than the pipe
 	size_t done = 0;
 	while (done < command.input.size()) {
-		const ssize_t n = write(in_pipe[1], command.input.data() + done, command.input.size() - done);
+		const ssize_t n = write(in_pipe.write.get(), command.input.data() + done, command.input.size() - done);
 		if (n <= 0) break;
 		done += static_cast<size_t>(n);
 	}
-	close(in_pipe[1]);
+	in_pipe.write.reset();
 	pid = child;
-	out = out_pipe[0];
-	err = err_pipe[0];
-	fcntl(out, F_SETFL, O_NONBLOCK);
-	fcntl(err, F_SETFL, O_NONBLOCK);
+	out = std::move(out_pipe.read);
+	err = std::move(err_pipe.read);
+	fcntl(out.get(), F_SETFL, O_NONBLOCK);
+	fcntl(err.get(), F_SETFL, O_NONBLOCK);
 	return true;
 }
 
-void Job::drain(int &fd, std::string &into, size_t limit) {
+void Job::drain(edelib::UniqueFd &fd, std::string &into, size_t limit) {
 	char buffer[65536];
-	while (fd >= 0) {
-		const ssize_t n = read(fd, buffer, sizeof(buffer));
+	while (fd) {
+		const ssize_t n = read(fd.get(), buffer, sizeof(buffer));
 		if (n > 0) {
 			if (into.size() + static_cast<size_t>(n) <= limit) into.append(buffer, static_cast<size_t>(n));
 			else if (&into == &gathered.output) gathered.too_long = true;
 		} else if (n < 0 && errno == EINTR) {
 			continue;
 		} else {
-			if (n == 0 || errno != EAGAIN) close_fd(fd);
+			if (n == 0 || errno != EAGAIN) fd.reset();
 			return;
 		}
 		// without a tty bsdtar asks for a passphrase again and again, for ever
@@ -135,7 +132,7 @@ bool Job::poll(Result &result) {
 	drain(err, gathered.errors, MAX_ERRORS);
 	drain(out, gathered.output, MAX_OUTPUT);
 	// both pipes closed: it has ended or is about to
-	if (out >= 0 || err >= 0) return false;
+	if (out || err) return false;
 	int status = 0;
 	const pid_t got = waitpid(pid, &status, WNOHANG);
 	if (got == 0) return false;
@@ -158,8 +155,8 @@ void Job::cancel() {
 	int status = 0;
 	while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
 	pid = -1;
-	close_fd(out);
-	close_fd(err);
+	out.reset();
+	err.reset();
 }
 
 Result run(const Command &command) {

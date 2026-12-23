@@ -3,6 +3,7 @@
 
 #include "scan.h"
 
+#include <edelib/Handle.h>
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
@@ -39,18 +40,18 @@ void mark_unreadable(Walk &walk, Node &node) {
 	node.unreadable = true;
 }
 
-// `node` is a folder already open as `fd`, which is closed here
-void walk_folder(Walk &walk, Node &node, int fd, int depth) {
-	DIR *dir = fdopendir(fd);
+// `node` is a folder already open as `fd`
+void walk_folder(Walk &walk, Node &node, edelib::UniqueFd fd, int depth) {
+	const edelib::DirHandle dir(fdopendir(fd.get()));
 	if (!dir) {
-		close(fd);
 		mark_unreadable(walk, node);
 		return;
 	}
+	fd.release();  // closedir() closes it from here on
 	std::vector<std::unique_ptr<Node>> files;
 	while (!walk.progress.cancel.load(std::memory_order_relaxed)) {
 		errno = 0;
-		const dirent *entry = readdir(dir);
+		const dirent *entry = readdir(dir.get());
 		if (!entry) {
 			if (errno != 0) mark_unreadable(walk, node);
 			break;
@@ -58,7 +59,7 @@ void walk_folder(Walk &walk, Node &node, int fd, int depth) {
 		const char *name = entry->d_name;
 		if (std::strcmp(name, ".") == 0 || std::strcmp(name, "..") == 0) continue;
 		struct stat st;
-		if (fstatat(dirfd(dir), name, &st, AT_SYMLINK_NOFOLLOW) != 0) {
+		if (fstatat(dirfd(dir.get()), name, &st, AT_SYMLINK_NOFOLLOW) != 0) {
 			if (errno != ENOENT) mark_unreadable(walk, node);  // gone meanwhile is fine
 			continue;
 		}
@@ -74,10 +75,10 @@ void walk_folder(Walk &walk, Node &node, int fd, int depth) {
 				count(walk, 0);
 			} else {
 				count(walk, child->size);
-				const int inside = depth < walk.limits.depth
-				    ? openat(dirfd(dir), name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) : -1;
-				if (inside < 0) mark_unreadable(walk, *child);
-				else walk_folder(walk, *child, inside, depth + 1);
+				edelib::UniqueFd inside(depth < walk.limits.depth
+				    ? openat(dirfd(dir.get()), name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC) : -1);
+				if (!inside) mark_unreadable(walk, *child);
+				else walk_folder(walk, *child, std::move(inside), depth + 1);
 			}
 			node.size += child->size;
 			node.files += child->files;
@@ -92,7 +93,6 @@ void walk_folder(Walk &walk, Node &node, int fd, int depth) {
 			files.push_back(std::move(child));
 		}
 	}
-	closedir(dir);
 
 	std::sort(files.begin(), files.end(), larger);
 	if (files.size() > walk.limits.files_per_folder + 1) {
@@ -116,11 +116,10 @@ void walk_folder(Walk &walk, Node &node, int fd, int depth) {
 Result scan(const std::string &path, Progress &progress, const Limits &limits) {
 	Result result;
 	// the chosen folder itself may be reached through a link
-	const int fd = open(path.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	edelib::UniqueFd fd(open(path.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC));
 	struct stat st;
-	if (fd < 0 || fstat(fd, &st) != 0) {
+	if (!fd || fstat(fd.get(), &st) != 0) {
 		result.error = errno;
-		if (fd >= 0) close(fd);
 		return result;
 	}
 	auto root = std::make_unique<Node>();
@@ -128,7 +127,7 @@ Result scan(const std::string &path, Progress &progress, const Limits &limits) {
 	root->kind = Kind::Folder;
 	root->size = std::uint64_t(st.st_blocks) * 512;
 	Walk walk{progress, limits, st.st_dev, {}, 0};
-	walk_folder(walk, *root, fd, 0);
+	walk_folder(walk, *root, std::move(fd), 0);
 	if (progress.cancel.load()) return result;
 	result.unreadable = walk.unreadable;
 	result.root = std::move(root);

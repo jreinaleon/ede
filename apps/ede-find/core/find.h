@@ -13,6 +13,8 @@
 
 #include <sys/types.h>
 
+#include <edelib/Handle.h>
+
 namespace find {
 
 enum class Type { ANY, FILES, FOLDERS };
@@ -76,7 +78,7 @@ private:
 
 	Query query_;
 	pid_t pid_ = -1;
-	int out_ = -1, err_ = -1;
+	edelib::UniqueFd out_, err_;
 	std::string pending_, errors_, first_problem_;
 	std::uint64_t problems_ = 0;
 	bool failed_ = false;

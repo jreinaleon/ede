@@ -15,6 +15,7 @@ add_compile_definitions(_GNU_SOURCE)
 # what is done with no window (tested by itself)
 add_library(ede-alarms-core STATIC core/alarms.cpp)
 target_include_directories(ede-alarms-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
+target_link_libraries(ede-alarms-core PUBLIC ede::edelib) # edelib/Handle.h
 
 ede_program(ede-alarms SOURCES ede-alarms.cpp window.cpp ring.cpp watch.cpp LIBS ede-alarms-core)
 ede_translation_strings(ede-alarms.cpp window.cpp ring.cpp watch.cpp)

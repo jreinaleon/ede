@@ -14,6 +14,7 @@ add_compile_options(-Wall -Wextra -Wno-missing-field-initializers)
 # Formats, listings, commands and the moving of what is extracted, with no window (tested by itself)
 add_library(ede-archive-core STATIC core/archive.cpp core/job.cpp)
 target_include_directories(ede-archive-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
+target_link_libraries(ede-archive-core PUBLIC ede::edelib) # edelib/Handle.h
 
 ede_program(ede-archive SOURCES ede-archive.cpp LIBS ede-archive-core)
 ede_translation_strings(ede-archive.cpp)

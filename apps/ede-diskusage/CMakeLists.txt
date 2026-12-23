@@ -17,6 +17,7 @@ find_package(Threads REQUIRED)
 # the reading of the folders, with no window (tested by itself)
 add_library(ede-diskusage-core STATIC core/scan.cpp)
 target_include_directories(ede-diskusage-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
+target_link_libraries(ede-diskusage-core PUBLIC ede::edelib) # edelib/Handle.h
 
 ede_program(ede-diskusage SOURCES ede-diskusage.cpp LIBS ede-diskusage-core Threads::Threads)
 ede_translation_strings(ede-diskusage.cpp)

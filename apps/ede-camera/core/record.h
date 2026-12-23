@@ -17,6 +17,8 @@
 #include <thread>
 #include <vector>
 
+#include <edelib/Handle.h>
+
 namespace camera {
 
 // "Photo_2026-12-23_10-30-00.jpg" in `dir`, with _2, _3... if it is taken
@@ -47,11 +49,11 @@ public:
 	const std::string &error() const { return error_; }  // the last line ffmpeg said
 
 private:
-	void write_loop(int fd);
+	void write_loop(edelib::UniqueFd fd);
 	void join();
 
 	pid_t pid_ = -1;
-	int errors_ = -1;
+	edelib::UniqueFd errors_;
 	bool ok_ = false;
 	std::string error_;
 	std::thread writer_;

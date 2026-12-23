@@ -3,6 +3,7 @@
 
 #include "Process.h"
 
+#include <edelib/Handle.h>
 #include <FL/Fl.H>
 
 #include <cerrno>
@@ -39,24 +40,19 @@ bool Process::start(const std::string &command, const std::string &dir,
                     const std::string &stdin_file, bool merge_stderr) {
     if (pid_ > 0)
         return false;
-    int out[2], err[2] = {-1, -1};
-    if (::pipe(out) != 0)
+    int ends[2];
+    if (::pipe(ends) != 0)
         return false;
-    if (!merge_stderr && ::pipe(err) != 0) {
-        ::close(out[0]);
-        ::close(out[1]);
-        return false;
+    edelib::UniqueFd out_read(ends[0]), out_write(ends[1]), err_read, err_write;
+    if (!merge_stderr) {
+        if (::pipe(ends) != 0)
+            return false;
+        err_read.reset(ends[0]);
+        err_write.reset(ends[1]);
     }
     pid_t pid = ::fork();
-    if (pid < 0) {
-        ::close(out[0]);
-        ::close(out[1]);
-        if (err[0] >= 0) {
-            ::close(err[0]);
-            ::close(err[1]);
-        }
+    if (pid < 0)
         return false;
-    }
     if (pid == 0) {
         // Child: own process group so stop() reaches its children too.
         ::setpgid(0, 0);
@@ -65,14 +61,12 @@ bool Process::start(const std::string &command, const std::string &dir,
             ::dup2(in, 0);
             ::close(in);
         }
-        ::dup2(out[1], 1);
-        ::dup2(merge_stderr ? out[1] : err[1], 2);
-        ::close(out[0]);
-        ::close(out[1]);
-        if (err[0] >= 0) {
-            ::close(err[0]);
-            ::close(err[1]);
-        }
+        ::dup2(out_write.get(), 1);
+        ::dup2(merge_stderr ? out_write.get() : err_write.get(), 2);
+        out_read.reset();
+        out_write.reset();
+        err_read.reset();
+        err_write.reset();
         if (!dir.empty() && ::chdir(dir.c_str()) != 0)
             _exit(127);
         ::execl("/bin/sh", "sh", "-c", command.c_str(), static_cast<char *>(nullptr));
@@ -81,13 +75,13 @@ bool Process::start(const std::string &command, const std::string &dir,
     ::setpgid(pid, pid);  // also from the parent, to avoid a race
     pid_ = pid;
     stopping_ = false;
-    ::close(out[1]);
-    out_fd_ = out[0];
+    out_write.reset();
+    err_write.reset();
+    out_fd_ = out_read.release();
     ::fcntl(out_fd_, F_SETFL, O_NONBLOCK);
     Fl::add_fd(out_fd_, FL_READ, fd_cb, this);
-    if (err[0] >= 0) {
-        ::close(err[1]);
-        err_fd_ = err[0];
+    if (err_read) {
+        err_fd_ = err_read.release();
         ::fcntl(err_fd_, F_SETFL, O_NONBLOCK);
         Fl::add_fd(err_fd_, FL_READ, fd_cb, this);
     }

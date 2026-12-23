@@ -3,6 +3,7 @@
 
 #include "alarms.h"
 
+#include <edelib/Handle.h>
 #include <algorithm>
 #include <cerrno>
 #include <charconv>
@@ -55,22 +56,21 @@ std::size_t utf8_length(std::string_view s) {
 }
 
 bool read_file(const std::string &path, std::string &text) {
-	const int fd = open(path.c_str(), O_RDONLY | O_CLOEXEC);
-	if (fd < 0) return errno == ENOENT;
+	const edelib::UniqueFd fd(open(path.c_str(), O_RDONLY | O_CLOEXEC));
+	if (!fd) return errno == ENOENT;
 	char buffer[4096];
 	ssize_t n;
-	while ((n = read(fd, buffer, sizeof(buffer))) > 0 && text.size() <= MAX_FILE) text.append(buffer, std::size_t(n));
-	close(fd);
+	while ((n = read(fd.get(), buffer, sizeof(buffer))) > 0 && text.size() <= MAX_FILE) text.append(buffer, std::size_t(n));
 	return n == 0;
 }
 
 bool write_file(const std::string &path, const std::string &text) {
 	std::string temporary = path + ".XXXXXX";
-	const int fd = mkostemp(temporary.data(), O_CLOEXEC);
-	if (fd < 0) return false;
-	bool ok = write(fd, text.data(), text.size()) == ssize_t(text.size());
-	ok = fsync(fd) == 0 && ok;
-	ok = close(fd) == 0 && ok;
+	edelib::UniqueFd fd(mkostemp(temporary.data(), O_CLOEXEC));
+	if (!fd) return false;
+	bool ok = write(fd.get(), text.data(), text.size()) == ssize_t(text.size());
+	ok = fsync(fd.get()) == 0 && ok;
+	ok = close(fd.release()) == 0 && ok;
 	ok = ok && std::rename(temporary.c_str(), path.c_str()) == 0;
 	if (!ok) unlink(temporary.c_str());
 	return ok;
@@ -259,13 +259,11 @@ Book load(const std::string &path) {
 bool update(const std::string &path, const std::function<void(Book &)> &change) {
 	std::error_code error;
 	std::filesystem::create_directories(std::filesystem::path(path).parent_path(), error);
-	const int lock = open((path + ".lock").c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
-	if (lock < 0) return false;
-	while (flock(lock, LOCK_EX) != 0)
-		if (errno != EINTR) {
-			close(lock);
-			return false;
-		}
+	// closing it releases the lock
+	const edelib::UniqueFd lock(open((path + ".lock").c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600));
+	if (!lock) return false;
+	while (flock(lock.get(), LOCK_EX) != 0)
+		if (errno != EINTR) return false;
 
 	std::string text;
 	bool ok = read_file(path, text);
@@ -275,7 +273,6 @@ bool update(const std::string &path, const std::function<void(Book &)> &change) 
 		const std::string result = serialize(book);
 		if (result != text) ok = write_file(path, result);
 	}
-	close(lock);
 	return ok;
 }
 

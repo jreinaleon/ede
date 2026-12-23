@@ -120,7 +120,6 @@ Recorder::~Recorder() {
 		pid_ = -1;
 	}
 	join();
-	if (errors_ >= 0) close(errors_);
 }
 
 void Recorder::join() {
@@ -135,22 +134,22 @@ void Recorder::join() {
 bool Recorder::start(const std::vector<std::string> &argv) {
 	if (pid_ > 0 || argv.empty()) return false;
 	join();
-	if (errors_ >= 0) close(errors_);
 	queue_.clear();
 	closing_ = false;
 	ok_ = false;
 	finishing_ = 0;
 	signals_ = 0;
 	error_.clear();
-	errors_ = memfd_create("ede-camera-ffmpeg", MFD_CLOEXEC);
-	int in[2];
-	if (errors_ < 0 || pipe2(in, O_CLOEXEC) != 0) return false;
+	errors_.reset(memfd_create("ede-camera-ffmpeg", MFD_CLOEXEC));
+	int ends[2];
+	if (!errors_ || pipe2(ends, O_CLOEXEC) != 0) return false;
+	edelib::UniqueFd in_read(ends[0]), in_write(ends[1]);
 
 	posix_spawn_file_actions_t actions;
 	posix_spawn_file_actions_init(&actions);
-	posix_spawn_file_actions_adddup2(&actions, in[0], 0);
+	posix_spawn_file_actions_adddup2(&actions, in_read.get(), 0);
 	posix_spawn_file_actions_addopen(&actions, 1, "/dev/null", O_WRONLY, 0);
-	posix_spawn_file_actions_adddup2(&actions, errors_, 2);
+	posix_spawn_file_actions_adddup2(&actions, errors_.get(), 2);
 	// the caller ignores SIGPIPE; the program must not inherit that
 	posix_spawnattr_t attributes;
 	posix_spawnattr_init(&attributes);
@@ -166,17 +165,14 @@ bool Recorder::start(const std::vector<std::string> &argv) {
 	const int rc = posix_spawnp(&pid, args[0], &actions, &attributes, args.data(), environ);
 	posix_spawnattr_destroy(&attributes);
 	posix_spawn_file_actions_destroy(&actions);
-	close(in[0]);
-	if (rc != 0) {
-		close(in[1]);
-		return false;
-	}
+	in_read.reset();
+	if (rc != 0) return false;
 	pid_ = pid;
-	writer_ = std::thread(&Recorder::write_loop, this, in[1]);
+	writer_ = std::thread(&Recorder::write_loop, this, std::move(in_write));
 	return true;
 }
 
-void Recorder::write_loop(int fd) {
+void Recorder::write_loop(edelib::UniqueFd fd) {
 	// a write to an ffmpeg that has ended must fail, not end this program
 	sigset_t block;
 	sigemptyset(&block);
@@ -193,15 +189,14 @@ void Recorder::write_loop(int fd) {
 		}
 		std::size_t done = 0;
 		while (done < picture.size()) {
-			const ssize_t n = write(fd, picture.data() + done, picture.size() - done);
+			const ssize_t n = write(fd.get(), picture.data() + done, picture.size() - done);
 			if (n < 0 && errno == EINTR) continue;
 			if (n <= 0) break;
 			done += static_cast<std::size_t>(n);
 		}
 		if (done < picture.size()) break;  // ffmpeg is gone
 	}
-	close(fd);
-}
+}  // closing its end of the pipe tells ffmpeg that the video is complete
 
 void Recorder::add(const Frame &frame) {
 	if (pid_ <= 0) return;
@@ -241,9 +236,9 @@ bool Recorder::poll() {
 	pid_ = -1;
 	join();
 	char text[4096];
-	const off_t size = lseek(errors_, 0, SEEK_END);
+	const off_t size = lseek(errors_.get(), 0, SEEK_END);
 	const off_t from = size > off_t(sizeof(text)) ? size - off_t(sizeof(text)) : 0;
-	const ssize_t n = size > 0 ? pread(errors_, text, sizeof(text), from) : 0;
+	const ssize_t n = size > 0 ? pread(errors_.get(), text, sizeof(text), from) : 0;
 	if (n > 0) {
 		std::string all(text, static_cast<std::size_t>(n));
 		const std::size_t end = all.find_last_not_of(" \r\n\t");

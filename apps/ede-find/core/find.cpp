@@ -30,24 +30,20 @@ void reap() {
 	std::erase_if(abandoned, [](pid_t p) { return waitpid(p, nullptr, WNOHANG) != 0; });
 }
 
-void close_fd(int &fd) {
-	if (fd >= 0) close(fd);
-	fd = -1;
-}
 
 // Reads at most `limit` bytes; closes the pipe at its end
-void drain(int &fd, std::string &into, std::size_t limit) {
+void drain(edelib::UniqueFd &fd, std::string &into, std::size_t limit) {
 	char buffer[65536];
 	std::size_t got = 0;
-	while (fd >= 0 && got < limit) {
-		const ssize_t n = read(fd, buffer, sizeof(buffer));
+	while (fd && got < limit) {
+		const ssize_t n = read(fd.get(), buffer, sizeof(buffer));
 		if (n > 0) {
 			into.append(buffer, static_cast<std::size_t>(n));
 			got += static_cast<std::size_t>(n);
 		} else if (n < 0 && errno == EINTR) {
 			continue;
 		} else {
-			if (n == 0 || errno != EAGAIN) close_fd(fd);
+			if (n == 0 || errno != EAGAIN) fd.reset();
 			return;
 		}
 	}
@@ -150,18 +146,16 @@ bool Search::start(const Query &query, const std::string &program) {
 	problems_ = 0;
 	failed_ = false;
 	if (program.empty()) return false;
-	int out[2] = {-1, -1}, err[2] = {-1, -1};
-	if (pipe2(out, O_CLOEXEC) != 0) return false;
-	if (pipe2(err, O_CLOEXEC) != 0) {
-		close(out[0]);
-		close(out[1]);
-		return false;
-	}
+	int ends[2];
+	if (pipe2(ends, O_CLOEXEC) != 0) return false;
+	edelib::UniqueFd out_read(ends[0]), out_write(ends[1]);
+	if (pipe2(ends, O_CLOEXEC) != 0) return false;
+	edelib::UniqueFd err_read(ends[0]), err_write(ends[1]);
 	posix_spawn_file_actions_t actions;
 	posix_spawn_file_actions_init(&actions);
 	posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0);
-	posix_spawn_file_actions_adddup2(&actions, out[1], 1);
-	posix_spawn_file_actions_adddup2(&actions, err[1], 2);
+	posix_spawn_file_actions_adddup2(&actions, out_write.get(), 1);
+	posix_spawn_file_actions_adddup2(&actions, err_write.get(), 2);
 	// its own group: stop() ends grep too
 	posix_spawnattr_t attr;
 	posix_spawnattr_init(&attr);
@@ -188,18 +182,14 @@ bool Search::start(const Query &query, const std::string &program) {
 	const int error = posix_spawnp(&child, argv[0], &actions, &attr, argv.data(), envp.data());
 	posix_spawn_file_actions_destroy(&actions);
 	posix_spawnattr_destroy(&attr);
-	close(out[1]);
-	close(err[1]);
-	if (error != 0) {
-		close(out[0]);
-		close(err[0]);
-		return false;
-	}
+	out_write.reset();
+	err_write.reset();
+	if (error != 0) return false;
 	pid_ = child;
-	out_ = out[0];
-	err_ = err[0];
-	fcntl(out_, F_SETFL, O_NONBLOCK);
-	fcntl(err_, F_SETFL, O_NONBLOCK);
+	out_ = std::move(out_read);
+	err_ = std::move(err_read);
+	fcntl(out_.get(), F_SETFL, O_NONBLOCK);
+	fcntl(err_.get(), F_SETFL, O_NONBLOCK);
 	return true;
 }
 
@@ -225,7 +215,7 @@ bool Search::poll(std::vector<Entry> &found) {
 	if (errors_.size() > PER_POLL) errors_.clear();
 	drain(out_, pending_, PER_POLL);
 	take(found);
-	if (out_ >= 0 || err_ >= 0) return false;
+	if (out_ || err_) return false;
 	int status = 0;
 	const pid_t got = waitpid(pid_, &status, WNOHANG);
 	if (got == 0) return false;
@@ -236,8 +226,8 @@ bool Search::poll(std::vector<Entry> &found) {
 }
 
 void Search::close_pipes() {
-	close_fd(out_);
-	close_fd(err_);
+	out_.reset();
+	err_.reset();
 }
 
 void Search::stop() {

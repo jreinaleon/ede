@@ -18,7 +18,7 @@ find_package(Threads REQUIRED)
 # the camera and the files written, with no window (tested by itself)
 add_library(ede-camera-core STATIC core/camera.cpp core/record.cpp)
 target_include_directories(ede-camera-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
-target_link_libraries(ede-camera-core PRIVATE JPEG::JPEG PUBLIC Threads::Threads)
+target_link_libraries(ede-camera-core PRIVATE JPEG::JPEG PUBLIC Threads::Threads ede::edelib)
 
 ede_program(ede-camera SOURCES ede-camera.cpp LIBS ede-camera-core)
 ede_translation_strings(ede-camera.cpp)
