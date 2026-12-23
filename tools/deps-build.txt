@@ -31,6 +31,9 @@ wayland-protocols
 libwayland-dev
 libwayland-bin
 libxkbcommon-dev
+# ede-archive: its test creates and extracts real archives
+libarchive-tools
+7zip
 # ede-docview
 libpoppler-glib-dev
 # ede-editor-core (optional: without it highlighting uses std::regex)

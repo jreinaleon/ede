@@ -20,6 +20,7 @@ ede-data: ede-core |
 ede-session: ede-core | ede-polkit-agent ede-desktop ede-panel ede-notify-daemon ede-autostart
 ede-about: ede-core | 
 ede-appearance: ede-core | ede-data
+ede-archive: ede-core | 
 ede-autostart: ede-core | 
 ede-bug-tools: ede-core | ede-launch
 ede-calc: ede-core | 

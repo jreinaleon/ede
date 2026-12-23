@@ -1,0 +1,222 @@
+# Spanish messages of ede-archive.
+msgid ""
+msgstr ""
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#, c-format
+msgid "Files: %d, %s"
+msgstr "Archivos: %d, %s"
+
+#, c-format
+msgid "Not shown, with unsafe names: %d"
+msgstr "No se muestran, con nombres peligrosos: %d"
+
+msgid "link"
+msgstr "enlace"
+
+#, c-format
+msgid "Can't run %s."
+msgstr "No se puede ejecutar %s."
+
+msgid "Cancelled."
+msgstr "Cancelado."
+
+msgid "Wrong password. Try again:"
+msgstr "Contraseña incorrecta. Vuelva a intentarlo:"
+
+msgid "This archive needs a password:"
+msgstr "Este archivo necesita una contraseña:"
+
+msgid "Reading..."
+msgstr "Leyendo..."
+
+msgid "This archive is encrypted: 7z is needed to read it, and it is not installed."
+msgstr "Este archivo está cifrado: para leerlo hace falta 7z, que no está instalado."
+
+#, c-format
+msgid "Can't open the archive %s\n%s"
+msgstr "No se puede abrir el archivo %s\n%s"
+
+msgid "Archive Manager"
+msgstr "Gestor de archivos comprimidos"
+
+#, c-format
+msgid "This is not a file:\n%s"
+msgstr "Esto no es un archivo:\n%s"
+
+msgid "Neither bsdtar (libarchive-tools) nor 7z is installed."
+msgstr "No está instalado ni bsdtar (libarchive-tools) ni 7z."
+
+msgid "Nothing was extracted."
+msgstr "No se ha extraído nada."
+
+#, c-format
+msgid "Some files are there already (%d), for example:"
+msgstr "Algunos archivos ya existen (%d), por ejemplo:"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Keep both"
+msgstr "Conservar ambos"
+
+msgid "Replace"
+msgstr "Reemplazar"
+
+#, c-format
+msgid "These files could not be put in place:\n%s"
+msgstr "No se han podido colocar estos archivos:\n%s"
+
+msgid "Extracted to"
+msgstr "Extraído en"
+
+#, c-format
+msgid "Can't write in the folder %s"
+msgstr "No se puede escribir en la carpeta %s"
+
+msgid "Can't write a temporary file."
+msgstr "No se puede escribir un archivo temporal."
+
+msgid "Extracting..."
+msgstr "Extrayendo..."
+
+#, c-format
+msgid "Links of an encrypted archive are not extracted (%d)."
+msgstr "No se extraen los enlaces de un archivo cifrado (%d)."
+
+msgid "Not everything could be extracted:"
+msgstr "No se ha podido extraer todo:"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Keep what was extracted"
+msgstr "Conservar lo extraído"
+
+msgid "Select what to extract first."
+msgstr "Seleccione antes qué quiere extraer."
+
+msgid "Extract to"
+msgstr "Extraer en"
+
+msgid "New archive"
+msgstr "Nuevo archivo comprimido"
+
+msgid "Files and folders to put in it:"
+msgstr "Archivos y carpetas que contendrá:"
+
+msgid "Add files..."
+msgstr "Añadir archivos..."
+
+msgid "Add folder..."
+msgstr "Añadir carpeta..."
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "Format:"
+msgstr "Formato:"
+
+msgid "Password:"
+msgstr "Contraseña:"
+
+msgid "Repeat it:"
+msgstr "Repítala:"
+
+msgid "Create..."
+msgstr "Crear..."
+
+msgid "Add a folder"
+msgstr "Añadir una carpeta"
+
+msgid "Add files"
+msgstr "Añadir archivos"
+
+msgid "Add the files or folders first."
+msgstr "Añada antes los archivos o las carpetas."
+
+msgid "The two passwords are not the same."
+msgstr "Las dos contraseñas no coinciden."
+
+msgid "Save the archive as"
+msgstr "Guardar el archivo como"
+
+#, c-format
+msgid "%s is there already. Replace it?"
+msgstr "%s ya existe. ¿Reemplazarlo?"
+
+msgid "Two of the items have the same name. Put them in separate archives."
+msgstr "Dos de los elementos tienen el mismo nombre. Póngalos en archivos separados."
+
+msgid "Can't create the archive."
+msgstr "No se puede crear el archivo."
+
+msgid "The archive can't be saved inside a folder that goes into it."
+msgstr "El archivo no se puede guardar dentro de una carpeta que va en él."
+
+msgid "Creating..."
+msgstr "Creando..."
+
+#, c-format
+msgid "Can't create the archive.\n%s"
+msgstr "No se puede crear el archivo.\n%s"
+
+msgid "Open an archive"
+msgstr "Abrir un archivo comprimido"
+
+msgid "Archives"
+msgstr "Archivos comprimidos"
+
+msgid "&Archive"
+msgstr "&Archivo"
+
+msgid "&New..."
+msgstr "&Nuevo..."
+
+msgid "&Open..."
+msgstr "A&brir..."
+
+msgid "&Extract all..."
+msgstr "E&xtraer todo..."
+
+msgid "Extract &selected..."
+msgstr "Extraer la &selección..."
+
+msgid "&Quit"
+msgstr "&Salir"
+
+msgid "&Edit"
+msgstr "&Editar"
+
+msgid "Select &all"
+msgstr "Seleccionar &todo"
+
+msgid "New"
+msgstr "Nuevo"
+
+msgid "Create an archive"
+msgstr "Crear un archivo comprimido"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Extract"
+msgstr "Extraer"
+
+msgid "Extract what is selected, or everything"
+msgstr "Extraer lo seleccionado, o todo"
+
+msgid "Up"
+msgstr "Subir"
+
+msgid "Go to the folder above"
+msgstr "Ir a la carpeta superior"
+
+msgid "Usage: ede-archive [ARCHIVE]\n       ede-archive --add FILE...\n\nShows, extracts and creates archives.\n"
+msgstr "Uso: ede-archive [ARCHIVO]\n       ede-archive --add FICHERO...\n\nMuestra, extrae y crea archivos comprimidos.\n"
+
+msgid "Open an archive with Ctrl+O, or create one with Ctrl+N."
+msgstr "Abra un archivo comprimido con Ctrl+O, o cree uno con Ctrl+N."

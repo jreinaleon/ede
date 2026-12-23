@@ -24,5 +24,6 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-docview`](ede-docview/) | Document viewer (PDF, poppler) |
 | [`ede-web`](ede-web/) | Web browser (WPE WebKit) |
 | [`ede-sysmon`](ede-sysmon/) | System monitor: processes, processor, memory, network, disks |
+| [`ede-archive`](ede-archive/) | Archive manager: view, extract and create (front end of bsdtar and 7z) |
 
 `ede-files` is ported but its file operations are not tested yet; see its `CLAUDE.md`.

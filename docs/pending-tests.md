@@ -135,6 +135,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 
 - [ ] **6.22 ede-sysmon** [Jose] (checked headless): needs the new ede-core. "System monitor" in the menu and Ctrl+Shift+Escape; sort by each column, search, "only my processes"; end and force end a program of yours; lower its priority; try on a process of root (it must say there is no permission); the three graphs while something is busy; a USB stick in the disks tab.
 - [ ] **6.23 ede-docview** [Jose] (checked headless): needs `libpoppler-glib-dev` to build. "Document Viewer" in the menu, and "Open with" on a PDF from the file manager; real documents (large, scanned, with accents); search, selection and copy, middle-button paste; Ctrl+wheel and the Ctrl shortcuts; drop a file; print to a real printer; a web link opens the browser.
+- [ ] **6.24 ede-archive** [Jose] (checked headless): needs `libarchive-tools` and `7zip`. "Archive Manager" in Accessories, and "Open with" on an archive from the file manager; open zip, tar.gz, 7z and rar; extract all and a selection, also onto files that exist; create with and without a password; drop files on the window and on the new-archive dialog; Ctrl shortcuts and Backspace.
 
 ## 7. Games
 
