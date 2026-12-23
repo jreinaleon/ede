@@ -49,7 +49,7 @@ Noted while working on other things, to be reviewed across the whole project (Jo
 
 ## Seen while moving to RAII and the standard library (2026-12-23), not changed
 
-- **Data loss risk:** `ede-files` deleting a folder that holds a symbolic link to a folder deletes what is inside the link's target.
+- `ede-files` copying a folder that holds a link to one of its parents recurses until the path is too long.
 - `ede-files`: the mailcap files are read only when none of them exists (misplaced brace in `mailcap.cpp`).
 - `ede-files`: Properties shows the size of a directory entry where the file size is meant; sorting by the date column does nothing.
 - `edelib`: `DesktopFile::create_new` has no `break` for the `Directory` type; `fork_child_sync` in `Run` tests `WIFEXITED` the wrong way round.

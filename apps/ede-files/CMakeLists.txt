@@ -21,6 +21,7 @@ set(FILES_SOURCES
     Util.cpp
     ede_strverscmp.c
     fileops.cpp
+    fsops.cpp
     filesystem.cpp
     mailcap.cpp)
 
@@ -33,3 +34,11 @@ install(FILES ede-files.desktop DESTINATION ${EDE_APPLICATIONS_DIR})
 
 # "Home Folder" at the top level of the start menu
 install(FILES ede-home.desktop DESTINATION ${EDE_APPLICATIONS_DIR})
+
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(test_fsops tests/test_fsops.cpp fsops.cpp)
+  target_compile_features(test_fsops PRIVATE cxx_std_23)
+  target_include_directories(test_fsops PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+  add_test(NAME fsops COMMAND test_fsops)
+endif()

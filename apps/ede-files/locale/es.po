@@ -879,3 +879,14 @@ msgid ""
 msgstr ""
 "No se pudo eliminar el fichero\n"
 "\t%s"
+
+#: apps/ede-files/fileops.cpp
+#, c-format
+msgid ""
+"Couldn't move\n"
+"\t%s\n"
+"%s"
+msgstr ""
+"No se pudo mover\n"
+"\t%s\n"
+"%s"

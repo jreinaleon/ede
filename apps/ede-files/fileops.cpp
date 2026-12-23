@@ -41,6 +41,7 @@
 #include "EDE_FileView.h"
 #include "Util.h"
 #include "filesystem.h" // is_on_same_fs()
+#include "fsops.h"
 
 
 Fl_Progress* cut_copy_progress;
@@ -165,7 +166,9 @@ void do_cut_copy(bool m_copy) {
 
 // Note that at this point directories should be expanded into subdirectories and files,
 // so when "copying" a directory we actually mean creating a new directory with same properties
-bool my_copy(const char* src, const char* dest) {
+bool my_copy(const char* src, const char* dest, bool& copied) {
+	copied = false;
+
 	// this shouldn't happen
 	if (strcmp(src,dest)==0)
 		return true;
@@ -250,40 +253,18 @@ bool my_copy(const char* src, const char* dest) {
 	if (stat(src,&buf)==0)
 		chmod (dest, buf.st_mode);
 
+	copied = !stop_now;
 	return true;
 }
 
 
-// Frees what fl_filename_list() returned
-struct FlFileList {
-	dirent** files = nullptr;
-	int count = 0;
-	explicit FlFileList(const char* dir) : count(fl_filename_list(dir, &files, fl_casenumericsort)) {}
-	~FlFileList() { if (files) fl_filename_free_list(&files, count); }
-	FlFileList(const FlFileList&) = delete;
-	FlFileList& operator=(const FlFileList&) = delete;
-};
-
-// Recursive function that creates a list of all files to be copied. All 
-// directories are opened and all files and subdirectories etc. are added
-// separately to the list. Returns false if user decided to interrupt copying.
-static bool expand_dirs(const std::string& src, std::vector<std::string>& list) {
-	// We add both files and directories to list
-	list.push_back(src);
-
-	if (my_isdir(src)) { // fl_filename_list makes sure that directories are appended with /
-		// FIXME: use same sort as used in view
-		// FIXME: detect errors on accessing directory
-		const FlFileList entries(src.c_str());
-		for (int i=0; i<entries.count; i++) {
-			const std::string_view name = entries.files[i]->d_name;
-			if (name=="./" || name=="../") continue;
-			Fl::check(); // update gui
-			if (stop_now || !expand_dirs(src + std::string(name), list))
-				return false;
-		}
-	}
-	return true;
+// Lists what has to be copied, moved or deleted. Returns false if the user pressed Stop.
+static bool expand_dirs(const std::string& src, std::vector<std::string>& list, Walk walk = {}) {
+	walk.go_on = [] {
+		Fl::check(); // update gui
+		return !stop_now;
+	};
+	return list_tree(src, walk, list);
 }
 
 
@@ -318,25 +299,18 @@ void do_delete() {
 	if (ede_choice_alert(question.c_str(), _("Do&n't delete"), _("&Delete"), 0) != 1)
 		return;
 
-	// first remove files...
-	for (const std::string& file : files_list)
-		if (!my_isdir(file))
-			if (unlink(file.c_str()) != 0)
-				edelib::alert(_("Couldn't delete file\n\t%s\n%s"), file.c_str(), strerror(errno));
-
-	// ...then directories
-	// since expand_dirs() returns first dirs then files, we should go in oposite direction
-	for (auto file = files_list.rbegin(); file != files_list.rend(); ++file)
-		if (my_isdir(*file))
-			if (rmdir(file->c_str()) != 0)
-				edelib::alert(_("Couldn't delete directory\n\t%s\n%s"), file->c_str(), strerror(errno));
+	remove_listed(files_list, [](const std::string& path, bool directory, int error) {
+		edelib::alert(directory ? _("Couldn't delete directory\n\t%s\n%s") : _("Couldn't delete file\n\t%s\n%s"),
+		              path.c_str(), strerror(error));
+	});
 
 	// refresh directory listing - optimized
 	// if notify is available, it will do it for us
 	if (!notify_available) {
 		for (int i=view->size(); i>=1; i--)
 			for (const std::string& file : files_list)
-				if (file == view->path(i)) {
+				// a link to a directory is listed without the '/' the view shows
+				if (file == view->path(i) || file + '/' == view->path(i)) {
 					view->remove(i);
 					break;
 				}
@@ -484,9 +458,20 @@ static void paste_files(const std::string& to) {
 	cut_copy_progress->value(0);
 
 	// Count files in directories
+	// A move on the same filesystem is a rename: what has nothing to merge with goes in one
+	// piece. Listing what is inside would find it "already there" once its folder had moved.
+	const bool rename_only = operation == CUT && is_on_same_fs(to.c_str(), from[0].c_str());
+	const auto dest_of = [&](const std::string& src) {
+		return to + src.substr(std::min(srcdir.size(), src.size()));
+	};
+	Walk walk;
+	walk.follow_links = operation == COPY;
+	if (rename_only)
+		walk.whole = [&](const std::string& src) { return access(dest_of(src).c_str(), F_OK) != 0; };
+
 	std::vector<std::string> files_list;
 	for (int i=0; i<count; i++) {
-		if (!stop_now) expand_dirs(from[i], files_list);
+		if (!stop_now) expand_dirs(from[i], files_list, walk);
 		cut_copy_progress->value(i+1);
 		Fl::check(); // check to see if user pressed Stop
 	}
@@ -507,7 +492,7 @@ static void paste_files(const std::string& to) {
 		const std::string& src = files_list[i];
 
 		// Prepare dest filename
-		const std::string dest = to + src.substr(std::min(srcdir.size(), src.size()));
+		const std::string dest = dest_of(src);
 
 		if (operation == COPY)
 			caption->copy_label(tsprintf(_("Copying %d of %d files to %s"), i, list_size, to.c_str()).c_str());
@@ -519,6 +504,11 @@ static void paste_files(const std::string& to) {
 
 			// if both src and dest are directories, do nothing
 			if (my_isdir(src) && my_isdir(dest))
+				continue;
+
+			// the same file reached through a link: removing dest would remove src
+			std::error_code ec;
+			if (std::filesystem::equivalent(src, dest, ec))
 				continue;
 
 			// copy file over directory
@@ -571,19 +561,38 @@ static void paste_files(const std::string& to) {
 		}
 
 		// Moving on same filesystem is actually rename
-		if (operation == CUT && is_on_same_fs(to.c_str(), from[0].c_str()))
-			::rename(src.c_str(),dest.c_str());
+		std::error_code ec;
+		if (rename_only) {
 			// this is extremely fast, user won't have time to click on stop ;)
+			if (::rename(src.c_str(), dest.c_str()) != 0)
+				edelib::alert(_("Couldn't move\n\t%s\n%s"), src.c_str(), strerror(errno));
 
-		else {
-			if (stop_now || !my_copy(src.c_str(), dest.c_str()))
+		} else if (operation == CUT && std::filesystem::is_symlink(src, ec)) {
+			// a moved link stays a link
+			std::filesystem::copy_symlink(src, dest, ec);
+			if (ec)
+				edelib::alert(_("Couldn't move\n\t%s\n%s"), src.c_str(), ec.message().c_str());
+			else
+				unlink(src.c_str());
+
+		} else {
+			bool copied;
+			if (stop_now || !my_copy(src.c_str(), dest.c_str(), copied))
 				break;
 			// Delete file after moving
-			if (operation == CUT) unlink(src.c_str());
+			if (operation == CUT && copied && !my_isdir(src)) unlink(src.c_str());
 			cut_copy_progress->value(cut_copy_progress->value()+1);
 			Fl::check(); // check to see if user pressed Stop
 		}
 	}
+
+	// Remove the folders that a move left empty (rmdir refuses the others)
+	if (operation == CUT && !stop_now)
+		for (auto src = files_list.rbegin(); src != files_list.rend(); ++src) {
+			std::error_code ec;
+			if (my_isdir(*src) && std::filesystem::is_directory(dest_of(*src), ec))
+				rmdir(src->c_str());
+		}
 	progress_window->hide();
 
 	if (stop_now) { // User pressed Stop but we don't know when, so we'll just reload
