@@ -244,7 +244,7 @@ int Bluetooth::handle(int e) {
 
 EDE_PANEL_APPLET_EXPORT (
  Bluetooth,
- EDE_PANEL_APPLET_OPTION_ALIGN_RIGHT,
+ EDE_PANEL_APPLET_OPTION_ALIGN_RIGHT | EDE_PANEL_APPLET_OPTION_RIGHT_CLICK,
  "Bluetooth applet",
  "0.1",
  "empty",

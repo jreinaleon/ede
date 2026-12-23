@@ -177,6 +177,9 @@ void StartMenu::setup_menu(XdgMenuContent *m) {
 	}
 }
 
+/* the panel's space before its first applet */
+#define EDGE_GAP 5
+
 static StartMenu *pressed_menu_button = 0;
 
 void StartMenu::draw(void) {
@@ -226,7 +229,8 @@ void StartMenu::popup(void) {
 	if(!box() || type())
 		m = menu()->popup(Fl::event_x(), Fl::event_y(), label(), mvalue(), this);
 	else
-		m = menu()->pulldown(x(), y(), w(), h(), 0, this);
+		/* the button leaves a small gap at the panel's edge: the menu starts at the edge itself */
+		m = menu()->pulldown(x() <= EDGE_GAP ? 0 : x(), y(), w(), h(), 0, this);
 
 	picked(m);
 	pressed_menu_button = 0;

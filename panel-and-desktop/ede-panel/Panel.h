@@ -37,6 +37,8 @@ enum {
 };
 
 class Hider;
+class DropDown;
+class DropButton;
 
 /* id of the foreign callback ede-panel-conf sends after it saves the settings */
 #define EDE_PANEL_CONFIG_CHANGED "ede-panel-config"
@@ -58,8 +60,15 @@ private:
 
 	AppletManager mgr;
 
+	/* the drop-down for the applets from the fourth on; NULL when not configured */
+	DropDown   *drop;
+	DropButton *drop_button;
+
 	void read_config(void);
 	void do_layout(void);
+	bool drop_position(int &edge, int &right);
+	void close_drop(void);
+	static void drop_cb(Fl_Widget *, void *data);
 	bool menu_wanted(void);
 	void show_menu(int X);
 	bool in_use(void) const;

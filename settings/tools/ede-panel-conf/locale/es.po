@@ -137,3 +137,11 @@ msgstr "Solo con el compositor de EDE."
 
 msgid "The number of virtual desktops could not be changed"
 msgstr "No se ha podido cambiar el número de escritorios virtuales"
+
+#: ede-panel-conf.cpp
+msgid "Only three applets beside the clock, the rest in a drop-down"
+msgstr "Solo tres applets junto al reloj, el resto en un desplegable"
+
+#: ede-panel-conf.cpp
+msgid "The clock and the keyboard layout always stay in the panel."
+msgstr "El reloj y la distribución de teclado siempre se quedan en el panel."

@@ -170,7 +170,7 @@ int KeyLayout::handle(int e) {
 
 EDE_PANEL_APPLET_EXPORT (
  KeyLayout, 
- EDE_PANEL_APPLET_OPTION_ALIGN_RIGHT,
+ EDE_PANEL_APPLET_OPTION_ALIGN_RIGHT | EDE_PANEL_APPLET_OPTION_KEEP,
  "Keyboard Layout applet",
  "0.1",
  "empty",

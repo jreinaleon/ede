@@ -8,8 +8,8 @@ endif()
 
 ede_require_layer_shell()
 
-ede_program(ede-panel SOURCES Hider.cpp Panel.cpp AppletManager.cpp ede-panel.cpp LIBS dl)
-ede_translation_strings(Hider.cpp Panel.cpp AppletManager.cpp ede-panel.cpp)
+ede_program(ede-panel SOURCES DropDown.cpp Hider.cpp Panel.cpp AppletManager.cpp ede-panel.cpp LIBS dl)
+ede_translation_strings(DropDown.cpp Hider.cpp Panel.cpp AppletManager.cpp ede-panel.cpp)
 ede_translations(DOMAIN ede-panel DIR locale)
 
 # ---------------------------------------------------------------- applet SDK

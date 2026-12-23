@@ -213,6 +213,12 @@ void AppletManager::clear(Panel *p) {
 	applet_list.clear();
 }
 
+void AppletManager::widgets(std::vector<Fl_Widget*> &out) const {
+	for(const auto &a : applet_list)
+		if(a->awidget)
+			out.push_back(a->awidget);
+}
+
 bool AppletManager::get_applet_options(Fl_Widget *o, unsigned long &opts) {
 	AListIter it = applet_list.begin(), ite = applet_list.end();
 

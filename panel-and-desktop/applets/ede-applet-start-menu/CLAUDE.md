@@ -60,3 +60,5 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Keyboard and screen readers (2026-12-23)
 
 - Enter, Space or Down open the menu when the button has the keyboard focus.
+
+- The menu opens against the left edge of the screen when the applet is beside it (2026-12-23, Jose).

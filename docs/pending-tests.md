@@ -73,6 +73,8 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **3.15 Automatic hiding** [Jose] (tried headless only): windows use the whole screen; the pointer at the edge brings the panel back; it stays while a menu or popup is open; Super opens the start menu with the panel shown; Ctrl+Alt+Tab shows it; at scale 1.5.
 - [ ] **3.16 Right click** [Jose]: on a window button, its own menu; on a tray icon, what it did before; elsewhere, "Panel settings...".
 - [ ] **3.17 Virtual desktops** [Jose] (checked headless on `ede-compositor`): rebuild `ede-core`, `ede-compositor`, `ede-applet-pager`, `ede-panel-conf`, log out and in. In the panel settings choose 1, 2, 3 and 4 desktops and "Apply": the switcher follows, with 1 it is gone and the window list takes its room; windows of a removed desktop appear on the last one; the choice survives logging in again.
+- [ ] **3.18 Start menu and drop-down** [Jose] (checked headless on `ede-compositor`): rebuild `ede-core`, `ede-panel`, every applet and `ede-panel-conf`, log out and in. The start menu opens against the left edge. Tick the drop-down in the panel settings: three applets stay beside the clock and the keyboard layout, the others are in the column of the arrow; volume and brightness work from there; it closes by itself.
+- [ ] **3.19 Right click on applets** [Jose]: right click on volume, network, Bluetooth, removable devices and updates does the applet's action, not the panel's menu.
 
 ## 4. Desktop
 

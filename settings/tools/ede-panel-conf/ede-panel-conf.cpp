@@ -126,7 +126,7 @@ static AppletList *lists[2]; /* left, right */
 static Fl_Choice *position, *desktops;
 static int desktops_in_force; /* what the compositor has, to send only a change */
 static Fl_Hor_Value_Slider *width;
-static Fl_Check_Button *autohide, *hider;
+static Fl_Check_Button *autohide, *hider, *dropdown;
 
 static PanelApplets applets;
 static std::vector<Applet> installed;
@@ -223,6 +223,7 @@ static void load(bool defaults) {
 	width->value(w < 10 ? 10 : w > 100 ? 100 : w);
 	autohide->value(db.get_long("panel.autohide", 0) != 0);
 	hider->value(db.get_long("panel.hider", 1) != 0);
+	dropdown->value(db.get_long("panel.dropdown", 0) != 0);
 	autohide_cb(nullptr, nullptr);
 }
 
@@ -249,6 +250,7 @@ static bool apply(void) {
 	ok = save("panel.width", std::to_string((int)width->value())) && ok;
 	ok = save("panel.autohide", autohide->value() ? "1" : "0") && ok;
 	ok = save("panel.hider", hider->value() ? "1" : "0") && ok;
+	ok = save("panel.dropdown", dropdown->value() ? "1" : "0") && ok;
 	if(!ok) {
 		alert(_("The settings could not be saved"));
 		return false;
@@ -298,17 +300,20 @@ int main(int argc, char **argv) {
 
 	installed = find_applets();
 
-	win = new AppWindow(500, 465, _("Panel"));
+	win = new AppWindow(500, 490, _("Panel"));
 	win->begin();
-		Fl_Tabs *tabs = new Fl_Tabs(5, 5, 490, 410);
+		Fl_Tabs *tabs = new Fl_Tabs(5, 5, 490, 435);
 		tabs->begin();
-			Fl_Group *shown = new Fl_Group(10, 35, 480, 375, _("Applets"));
+			Fl_Group *shown = new Fl_Group(10, 35, 480, 400, _("Applets"));
 				applet_side(0, 20, _("Left side"));
 				applet_side(1, 255, _("Right side"));
-				Fl_Box *note = new Fl_Box(20, 340, 460, 30,
+				Fl_Box *note = new Fl_Box(20, 336, 460, 30,
 				                          _("Ticked applets are shown. The top of each list is leftmost."));
 				note->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP);
-				desktops = new Fl_Choice(180, 377, 70, 28, _("Virtual desktops:"));
+				dropdown = new Fl_Check_Button(20, 370, 460, 25,
+				                               _("Only three applets beside the clock, the rest in a drop-down"));
+				dropdown->tooltip(_("The clock and the keyboard layout always stay in the panel."));
+				desktops = new Fl_Choice(180, 402, 70, 28, _("Virtual desktops:"));
 				desktops->add("1|2|3|4");
 				desktops->tooltip(_("With one desktop the panel shows no switcher."));
 				if(!compositor_session()) {
@@ -317,7 +322,7 @@ int main(int argc, char **argv) {
 				}
 			shown->end();
 
-			Fl_Group *look = new Fl_Group(10, 35, 480, 375, _("Position"));
+			Fl_Group *look = new Fl_Group(10, 35, 480, 400, _("Position"));
 				position = new Fl_Choice(150, 55, 160, 28, _("Screen edge:"));
 				position->add(_("Top"));
 				position->add(_("Bottom"));
@@ -334,15 +339,15 @@ int main(int argc, char **argv) {
 			look->end();
 		tabs->end();
 
-		Fl_Button *defaults = new Fl_Button(10, 425, 110, 30, _("Defaults"));
+		Fl_Button *defaults = new Fl_Button(10, 450, 110, 30, _("Defaults"));
 		defaults->callback(defaults_cb);
-		Fl_Button *ok = new Fl_Button(195, 425, 95, 30, _("&OK"));
+		Fl_Button *ok = new Fl_Button(195, 450, 95, 30, _("&OK"));
 		button_icon(ok, "dialog-ok");
 		ok->callback(ok_cb);
-		Fl_Button *cancel = new Fl_Button(295, 425, 95, 30, _("&Cancel"));
+		Fl_Button *cancel = new Fl_Button(295, 450, 95, 30, _("&Cancel"));
 		button_icon(cancel, "dialog-cancel");
 		cancel->callback(cancel_cb);
-		Fl_Button *apply_button = new Fl_Button(395, 425, 95, 30, _("&Apply"));
+		Fl_Button *apply_button = new Fl_Button(395, 450, 95, 30, _("&Apply"));
 		button_icon(apply_button, "dialog-ok-apply");
 		apply_button->callback(apply_cb);
 	win->end();

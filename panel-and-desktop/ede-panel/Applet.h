@@ -49,8 +49,13 @@ enum {
 	EDE_PANEL_APPLET_OPTION_RESIZABLE_V = (1 << 2),
 	EDE_PANEL_APPLET_OPTION_ALIGN_LEFT  = (1 << 3),
 	EDE_PANEL_APPLET_OPTION_ALIGN_RIGHT = (1 << 4),
-	/* the applet's child widgets use the right button: the panel's own menu does not cover them */
-	EDE_PANEL_APPLET_OPTION_RIGHT_CLICK = (1 << 5)
+	/*
+	 * The applet uses the right button (on its child widgets, if it is a group): the
+	 * panel's own menu does not cover it
+	 */
+	EDE_PANEL_APPLET_OPTION_RIGHT_CLICK = (1 << 5),
+	/* a right aligned applet that never goes into the panel's drop-down (the clock) */
+	EDE_PANEL_APPLET_OPTION_KEEP        = (1 << 6)
 };
 
 struct AppletInfo {

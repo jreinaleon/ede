@@ -50,6 +50,7 @@
 
 #include "Panel.h"
 #include "Hider.h"
+#include "DropDown.h"
 
 /* empty space from left and right panel border */
 #define INITIAL_SPACING 5
@@ -64,6 +65,9 @@
 #define HIDDEN_EDGE     2
 #define AUTOHIDE_TICK   0.25
 #define AUTOHIDE_TICKS  3
+
+/* with the drop-down, how many of the right side's applets stay in the panel */
+#define APPLETS_BEFORE_DROP 3
 
 #undef MIN
 #undef MAX
@@ -130,6 +134,8 @@ static void menu_request_cb(Fl_Window *, void *data) {
 
 Panel::Panel() : PanelWindow(300, 30, "ede-panel") {
 	hider = NULL;
+	drop = NULL;
+	drop_button = NULL;
 
 	clicked = 0; 
 	vpos = PANEL_POSITION_BOTTOM;
@@ -149,6 +155,7 @@ Panel::Panel() : PanelWindow(300, 30, "ede-panel") {
 Panel::~Panel() {
 	Fl::remove_timeout(autohide_cb, this);
 	edelib::foreign_callback_remove(menu_request_cb);
+	delete drop;
 }
 
 void Panel::read_config(void) {
@@ -178,6 +185,27 @@ void Panel::read_config(void) {
 	else
 		hider->hide();
 
+	const bool dropdown = db.get_long("panel.dropdown", 0) != 0;
+	if(dropdown && !drop_button) {
+		Fl_Group::current(NULL);
+		drop_button = new DropButton();
+		drop_button->callback(drop_cb, this);
+		drop = new DropDown(this);
+		Fl_Group::current(NULL);
+		add(drop_button);
+	} else if(!dropdown && drop_button) {
+		remove(drop_button);
+		delete drop_button;
+		/* its applets go back to the panel when they are set below */
+		while(drop->children())
+			add(drop->child(0));
+		delete drop;
+		drop_button = NULL;
+		drop = NULL;
+	}
+	if(drop_button)
+		drop_button->direction(vpos == PANEL_POSITION_TOP);
+
 	std::string applets = db.get("panel.applets", "");
 	load_applets(applets.c_str());
 }
@@ -192,6 +220,7 @@ void Panel::apply_config(void) {
 	if(hider && hider->panel_hidden())
 		hider->panel_show();
 	clicked = 0;
+	close_drop();
 
 	bool was_shown = shown();
 	if(was_shown)
@@ -213,8 +242,23 @@ void Panel::do_layout(void) {
 	WidgetList left, right, center, unmanaged;
 	std::vector<Fl_Widget*> stretch;
 
+	/* the hider, the applets in their order (some may be in the drop-down), the rest */
+	std::vector<Fl_Widget*> ordered;
+	if(hider)
+		ordered.push_back(hider);
+	mgr.widgets(ordered);
 	for(int i = 0; i < children(); i++) {
-		o = child(i);
+		unsigned long unused;
+		if(child(i) != hider && child(i) != drop_button && !mgr.get_applet_options(child(i), unused))
+			ordered.push_back(child(i));
+	}
+
+	std::vector<Fl_Widget*> overflow;
+	int counted = 0;
+	bool button_placed = false;
+
+	for(Fl_Widget *item : ordered) {
+		o = item;
 
 		/* first resize it to some reasonable height and center it vertically */
 		fix_widget_h(o, this);
@@ -242,6 +286,18 @@ void Panel::do_layout(void) {
 		}
 
 		if(opts & EDE_PANEL_APPLET_OPTION_ALIGN_RIGHT) {
+			/* from the fourth one with something to show on (an empty tray is 1 wide), into the drop-down */
+			if(drop && !(opts & EDE_PANEL_APPLET_OPTION_KEEP) && o->visible() && o->w() > 1 &&
+			   ++counted > APPLETS_BEFORE_DROP) {
+				if(!button_placed) {
+					fix_widget_h(drop_button, this);
+					right.push_back(drop_button);
+					button_placed = true;
+				}
+				overflow.push_back(o);
+				continue;
+			}
+
 			/* first item will be most rightest */
 			right.push_back(o);
 			continue;
@@ -249,6 +305,33 @@ void Panel::do_layout(void) {
 
 		/* rest of them */
 		center.push_back(o);
+	}
+
+	/* applets that leave the drop-down start working again, if it was closed */
+	if(drop) {
+		for(Fl_Widget *item : ordered) {
+			bool stays = false;
+			for(Fl_Widget *d : overflow)
+				if(d == item) stays = true;
+			if(stays || item->parent() != drop)
+				continue;
+			add(item);
+			if(shown() && !drop->shown())
+				item->handle(FL_SHOW);
+		}
+
+		for(Fl_Widget *item : overflow)
+			if(item->parent() != drop)
+				drop->add(item);
+
+		if(button_placed)
+			drop_button->show();
+		else {
+			drop_button->hide();
+			add(drop_button);
+			close_drop();
+		}
+		drop->arrange(overflow);
 	}
 
 	left.splice(left.end(), center);
@@ -307,6 +390,38 @@ void Panel::do_layout(void) {
 		if(!is_left)
 			add(item);
 	}
+
+	int edge, from_right;
+	if(drop && drop->shown() && drop_position(edge, from_right))
+		drop->place(vpos == PANEL_POSITION_TOP, edge, from_right);
+}
+
+/* where the drop-down goes: next to the panel, centered on the arrow */
+bool Panel::drop_position(int &edge, int &right) {
+	if(!drop_button || !drop_button->visible())
+		return false;
+
+	edge = h();
+	/* a narrower panel is centered on the screen */
+	const int beside = (width_perc < 100 && screen_w > w()) ? (screen_w - w()) / 2 : 0;
+	right = beside + w() - (drop_button->x() + drop_button->w() / 2) - drop->w() / 2;
+	if(right < 0)
+		right = 0;
+	return true;
+}
+
+void Panel::close_drop(void) {
+	if(drop)
+		drop->close();
+}
+
+void Panel::drop_cb(Fl_Widget *, void *data) {
+	Panel *p = (Panel*)data;
+	int edge, right;
+	if(p->drop->shown())
+		p->drop->close();
+	else if(p->drop_position(edge, right))
+		p->drop->open(p->vpos == PANEL_POSITION_TOP, edge, right);
 }
 
 void Panel::show(void) {
@@ -345,12 +460,16 @@ void Panel::resize(int X, int Y, int W, int H) {
 }
 
 void Panel::hide(void) {
+	close_drop();
 	/* clear loaded widgets */
 	mgr.clear(this);
 
 	/* clear whatever was left out, but was not part of applet manager */
 	clear();
 	hider = NULL;
+	drop_button = NULL;
+	delete drop;
+	drop = NULL;
 
 	Fl_Window::hide();
 }
@@ -518,6 +637,9 @@ int Panel::handle(int e) {
 		case FL_PUSH:
 			keyboard_used = false;
 			reveal();
+			/* a click elsewhere on the panel closes the drop-down */
+			if(drop && drop_button->visible() && !Fl::event_inside(drop_button))
+				close_drop();
 			clicked = Fl::belowmouse();
 
 			/*
@@ -603,6 +725,7 @@ void Panel::load_applets(const char *applets) {
 }
 
 void Panel::collapse(bool c, int keep_w) {
+	close_drop();
 	/*
 	 * The layer surface is anchored to both sides: a left margin leaves only the
 	 * Hider visible at the right edge; the exclusive zone goes away meanwhile.

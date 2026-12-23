@@ -35,3 +35,5 @@ cmake --build build && ctest --test-dir build && cmake --install build
 
 - Comments and commit messages in English. Wayland only. Platform: Debian sid.
 - Update this file in the same commit when the state or the pending list changes.
+
+- A check box sets `panel.dropdown` (only three applets beside the clock, the rest in a drop-down; 2026-12-23).

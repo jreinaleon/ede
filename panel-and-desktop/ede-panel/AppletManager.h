@@ -54,6 +54,8 @@ public:
 	 */
 	void set(Panel *p, const std::string &dir, const std::vector<std::string> &names);
 	void clear(Panel *p);
+	/* appends the applet widgets, in the configured order */
+	void widgets(std::vector<Fl_Widget*> &out) const;
 
 	bool get_applet_options(Fl_Widget *o, unsigned long &opts);
 	unsigned int napplets(void) const { return applet_list.size(); }

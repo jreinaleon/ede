@@ -69,3 +69,7 @@ msgstr "Panel"
 #: panel-and-desktop/ede-panel/Panel.cpp
 msgid "Panel settings..."
 msgstr "Ajustes del panel..."
+
+#: DropDown.cpp
+msgid "More applets"
+msgstr "Más applets"
