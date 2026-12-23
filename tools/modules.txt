@@ -94,4 +94,5 @@ ede-applet-taskbar: ede-panel |
 ede-applet-volume: ede-panel | 
 ede-applet-brightness: ede-panel | 
 ede-applet-clipboard: ede-panel | 
+ede-applet-weather: ede-panel | 
 ede-compositor:  | 

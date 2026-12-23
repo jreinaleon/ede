@@ -66,7 +66,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 37 | Scanner | Skanlite | Document Scanner | **`ede-scan`** (done, 2026-12-23): flatbed and feeder, PDF, PNG, JPEG | Front end to **scanimage** (SANE) | S |
 | 38 | Remote desktop | KRDC | Connections | `ede-remote` | Front end to **xfreerdp** / **wlvncc** | S |
 | 39 | File comparison | Kompare | Meld (external) | `ede-diff` | Front end to `diff -u` | S |
-| 40 | Weather | KWeather | Weather | applet | Front end to a web service (e.g. wttr.in with `curl`) | S |
+| 40 | Weather | KWeather | Weather | **`ede-applet-weather`** (done, 2026-12-23): current conditions and four days, place chosen in `ede-weather` | Open-Meteo with `curl` | S |
 | 41 | Webcam | Kamoso | Camera (Snapshot) | `ede-camera` | Front end to **ffmpeg** / v4l2 | M |
 | 49 | Desktop themes | (global themes) | (themes) | — (scattered: icons in `ede-data`, colors in `ede-settings.conf`, window frames in `decoration.*` of the database) | **PARKED** (Jose, 2026-12-17). `ede-themes` (decision of 2026-12-11) holds the 17 EDE 1.x themes, which are window-manager themes (20×20 XPM buttons and a frame colour), not widget themes; they cannot be applied to FLTK. With the own compositor drawing the decorations, the plan to convert them into labwc themes no longer applies; it is to be redefined when the compositor is in daily use | Data | S–M |
 

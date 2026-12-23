@@ -105,6 +105,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-applet-volume` | volume (wpctl/pactl) |
 | `ede-applet-brightness` | screen brightness (brightnessctl); hidden with no backlight (new 2026-12-23) |
 | `ede-applet-clipboard` | clipboard history (wl-clipboard and cliphist, over data-control) (new 2026-12-23) |
+| `ede-applet-weather` | weather of one place (Open-Meteo, through curl) and its dialog `ede-weather` (new 2026-12-23) |
 
 ## Games
 

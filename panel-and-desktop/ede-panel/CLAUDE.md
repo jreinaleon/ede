@@ -55,7 +55,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Translations of the applets (2026-12-21)
 
-`ede_panel_applet()` gives each applet its own gettext domain, `ede-applet-<name>` (the project name), built from `<applet>/locale/*.po`; `AppletManager` binds it from the file name (`start_menu.so` -> `ede-applet-start-menu`) to the panel's locale directory before loading the module.
+`ede_panel_applet()` gives each applet its own gettext domain, `ede-applet-<name>` (the project name), built from `<applet>/locale/*.po`; `AppletManager` binds it from the file name (`start_menu.so` -> `ede-applet-start-menu`) to the panel's locale directory before loading the module. `POTFILES` adds to the applet's `potfile` other sources with texts of the same domain (the dialog of `ede-applet-weather`).
 
 ## Keyboard and screen readers (2026-12-23)
 
