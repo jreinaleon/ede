@@ -73,19 +73,13 @@ void FileDetailsView::show_editbox(int row) {
 	editbox_row=row;
 
 	// Copy filename to editbox
-	char* filename = strdup(text(row));
-	char* tmp = strchr(filename, column_char());
-	if (tmp) *tmp='\0';
-	editbox_->value(filename);
-	bucket.add(filename);
+	std::string filename = text(row);
+	filename = filename.substr(0, filename.find(column_char()));
+	editbox_->value(filename.c_str());
 
 	// make the row "invisible"
-	char* ntext = (char*)malloc(sizeof(char)*(strlen(text(row))+8)); // add 7 places for format chars
-	memcpy(ntext+7, text(row), strlen(text(row)));
-	memcpy(ntext, "@C255@.", 7);
-	ntext[strlen(text(row))+7]='\0';
-	text(row,ntext);
-	bucket.add(ntext);
+	const std::string hidden = "@C255@." + std::string(text(row));
+	text(row, hidden.c_str());
 
 
 	// calculate location for editbox
@@ -111,12 +105,9 @@ void FileDetailsView::hide_editbox() {
 EDEBUG(DBG "hide_editbox()\n");
 	editbox_->hide();
 
-	// Make the edited row visible again
-	char* ntext = (char*)malloc(sizeof(char)*(strlen(text(editbox_row))-6)); // remove 7 places for format chars
-	strncpy(ntext, text(editbox_row)+7, strlen(text(editbox_row))-7);
-	ntext[strlen(text(editbox_row))-7]='\0';
-	text(editbox_row,ntext);
-	bucket.add(ntext);
+	// Make the edited row visible again: remove the 7 format characters
+	const std::string visible_text = std::string(text(editbox_row)).substr(7);
+	text(editbox_row, visible_text.c_str());
 }
 
 
@@ -241,13 +232,11 @@ void FileDetailsView::insert(int row, FileItem *item) {
 
 	// Construct browser line
 	std::string value = item->name + cc + item->description + cc + item->size + cc + item->date + cc + item->permissions;
-	char* realpath = strdup(item->realpath.c_str());
-	EDE_Browser::insert(row, value.c_str(), realpath); // put realpath into data
-	bucket.add(realpath);
+	EDE_Browser::insert(row, value.c_str(), keep_path(item->realpath)); // put realpath into data
 EDEBUG(DBG "value: %s\n", value.c_str());
 
 	// Don't crash if try_icon returns nothing
-	Fl_Image *tmp = try_icon(item->icon);
+	Fl_Image *tmp = keep_image(try_icon(item->icon));
 	if (tmp) set_icon(row, tmp);
 }
 
@@ -267,14 +256,11 @@ void FileDetailsView::update(FileItem *item) {
 
 	// Construct browser line
 	std::string value = item->name + cc + item->description + cc + item->size + cc + item->date + cc + item->permissions;
-	char* realpath = strdup(item->realpath.c_str());
-	text(row, value.c_str());
-	data(row, realpath);
-	bucket.add(realpath);
+	text(row, value.c_str()); // the path is the same, so data() stays
 EDEBUG(DBG "value: %s\n", value.c_str());
 
 	// Don't crash if try_icon returns nothing
-	Fl_Image *tmp = try_icon(item->icon);
+	Fl_Image *tmp = keep_image(try_icon(item->icon));
 	if (tmp) set_icon(row, tmp);
 }
 
@@ -282,9 +268,7 @@ EDEBUG(DBG "value: %s\n", value.c_str());
 void FileDetailsView::update_path(const char* oldpath,const char* newpath) {
 	int row=findrow(oldpath);
 	if (row==0) return;
-	char* c = strdup(newpath);
-	data(row,c);
-	bucket.add(c);
+	data(row, keep_path(newpath));
 
 	// Update filename in list
 	const char* oldline = strchr(text(row), column_char());
@@ -300,15 +284,12 @@ void FileDetailsView::update_path(const char* oldpath,const char* newpath) {
 void FileDetailsView::gray(int row) {
 	if (text(row)[0] == '@' && text(row)[1] == 'C') return; // already greyed
 
-	char *ntext = (char*)malloc(sizeof(char)*(strlen(text(row))+7)); // add 6 places for format chars
-	memcpy(ntext+6, text(row), strlen(text(row)));
-	memcpy(ntext, "@C25@.", 6);
-	ntext[strlen(text(row))+6]='\0';
-	text(row,ntext);
-	bucket.add(ntext);
+	const std::string grayed = "@C25@." + std::string(text(row));
+	text(row, grayed.c_str());
 
 	// grey icon - but how to ungray?
-	Fl_Image* im = get_icon(row)->copy();
+	if (!get_icon(row)) return;
+	Fl_Image* im = keep_image(get_icon(row)->copy());
 	im->inactive();
 	set_icon(row,im);
 }
@@ -316,14 +297,12 @@ void FileDetailsView::gray(int row) {
 void FileDetailsView::ungray(int row) {
 	if (text(row)[0] != '@' || text(row)[1] != 'C') return;  // not greyed
 
-	char *ntext = (char*)malloc(sizeof(char)*(strlen(text(row))-5)); // remove 6 places for format chars
-	strncpy(ntext, text(row)+6, strlen(text(row))-6);
-	ntext[strlen(text(row))-6]='\0';
-	text(row,ntext);
-	bucket.add(ntext);
+	const std::string normal = std::string(text(row)).substr(6);
+	text(row, normal.c_str());
 
 	// doesn't work
-	Fl_Image* im = get_icon(row)->copy();
+	if (!get_icon(row)) return;
+	Fl_Image* im = keep_image(get_icon(row)->copy());
 	//im->refresh();
 	//im->uncache(); // doesn't work
 	//im->color_average(FL_BACKGROUND_COLOR, 1.0);

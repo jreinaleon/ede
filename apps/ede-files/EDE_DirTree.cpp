@@ -33,25 +33,15 @@
 #include <edelib/IconLoader.h>
 #include <edelib/StrUtil.h>
 
+#include <vector>
+
+#include "ScanDir.h"
+#include "Util.h"
+#include "filesystem.h"
+
 
 #define MAX_TREE_DEPTH 100
 #define FL_PATH_MAX 256
-
-
-
-
-// Fn that makes sure path ends with slash
-// (ensure that path allocation is large enough to take one extra char)
-void make_end_with_slash(char* path) {
-	int i=strlen(path);
-	if (path[i-1] != '/') {
-		path[i]='/';
-		path[i+1]='\0';
-	}
-}
-
-
-
 
 
 
@@ -166,23 +156,24 @@ void DirTree::init()
 {
 
 	int num_files=0;
-	char buffer[PATH_MAX];	// buffer for labels
 
 	clear();
+	paths_.clear();
 
 	// Top level icon
 	add(_("System"));
 	set_icon(1, Fl_Shared_Image::get(edelib::IconLoader::get_path("computer",edelib::ICON_SIZE_TINY).c_str()));
 	// TODO: use OS icons: Tux for Linux, devil for FreeBSD...
-	data(1, strdup("about:sysinfo"));
+	data(1, keep_path("about:sysinfo"));
 
 	// Home icon
-	snprintf(buffer,PATH_MAX,_("%s's Home"), getenv("USER"));
-	add(strdup(buffer));
+	const char* user = getenv("USER");
+	const char* home_env = getenv("HOME");
+	std::string home = home_env && *home_env ? home_env : "/";
+	if (!home.ends_with('/')) home += '/';
+	add(tsprintf(_("%s's Home"), user ? user : "").c_str());
 	set_icon(2, Fl_Shared_Image::get(edelib::IconLoader::get_path("user-home",edelib::ICON_SIZE_TINY).c_str()));
-	snprintf(buffer,sizeof(buffer),"%s",getenv("HOME") ? getenv("HOME") : "/");
-	make_end_with_slash(buffer);
-	data(2, strdup(buffer));
+	data(2, keep_path(home));
 	indent(2,1);
 
 	// Root icon
@@ -191,75 +182,51 @@ void DirTree::init()
 	if (root_icon=="") // sigh...
 		root_icon = edelib::IconLoader::get_path("folder",edelib::ICON_SIZE_TINY);
 	set_icon(3, Fl_Shared_Image::get(root_icon.c_str()));
-	data(3,strdup("/"));
+	data(3, keep_path("/"));
 	indent(3,1);
 
 	// Read mtab/fstab/whatever
 	num_files=3;
-	FILE	*mtab;		// /etc/mtab or /etc/mnttab file
-	char	line[1024];	// Input line
-	char	device[1024], mountpoint[1024], fs[1024];
 
 	// mtab doesn't contain removable entries, but we will find another way
 	// to add them (some day)
-
-	mtab = fopen("/etc/mnttab", "r");	// Fairly standard
-	if (mtab == NULL)
-		mtab = fopen("/etc/mtab", "r");	// More standard
-	if (mtab == NULL)
-		mtab = fopen("/etc/fstab", "r");	// Otherwise fallback to full list
-	if (mtab == NULL)
-		mtab = fopen("/etc/vfstab", "r");	// Alternate full list file
-
-	while (mtab!= NULL && fgets(line, sizeof(line), mtab) != NULL) {
-		if (line[0] == '#' || line[0] == '\n')
-			continue;
-		if (sscanf(line, "%s%s%s", device, mountpoint, fs) != 3)
-			continue;
-
-		make_end_with_slash(mountpoint);
+	for (const MountEntry& mount : read_mounts()) {
+		std::string mountpoint = mount.mountpoint;
+		if (!mountpoint.ends_with('/')) mountpoint += '/';
 
 		// Stuff that should be invisible cause we already show it
-		if (strcmp(mountpoint,"/") == 0) continue; // root
-		if (strcmp(mountpoint,getenv("HOME")) == 0) continue; // home dir
+		if (mountpoint == "/") continue; // root
+		if (mountpoint == home) continue; // home dir
 
 		// Device name without "/dev/"
-		char *shortdev = strrchr(device,'/');
-		if (shortdev==NULL) shortdev=device; else shortdev++;
+		const std::string shortdev = mount.device.substr(mount.device.rfind('/')+1);
 
 		// Go through list of known filesystems
 		for (int i=0; filesystems[i].id[0] != '\0'; i++) {
-			if (strcmp(fs, filesystems[i].id) == 0) {
+			if (mount.type == filesystems[i].id) {
 				if (filesystems[i].uiname[0] == '\0') break; // skipping this fs
 
-				snprintf(buffer, PATH_MAX, _(filesystems[i].uiname), shortdev);
-				add(strdup(buffer));
+				add(tsprintf(_(filesystems[i].uiname), shortdev.c_str()).c_str());
 				set_icon(num_files+1, Fl_Shared_Image::get( edelib::IconLoader::get_path(filesystems[i].icon,edelib::ICON_SIZE_TINY).c_str()));
-				data(num_files+1, strdup(mountpoint));
+				data(num_files+1, keep_path(mountpoint));
 				indent(num_files+1, 1);
 				num_files++;
 			}
 		}
 	}
-	fclose(mtab);
 }
 
 
 
 // FIXME: this is copied from ede-files.cpp
 // modification of versionsort which ignores case
-int mmyversionsort(const void *a, const void *b) {
-	struct dirent** ka = (struct dirent**)a;
-	struct dirent** kb = (struct dirent**)b;
-	char* ma = strdup((*ka)->d_name);
-	char* mb = strdup((*kb)->d_name);
-	for(char *c = ma; *c; c++)
-		*c = (char)tolower((unsigned char)*c);
-	for(char *c = mb; *c; c++)
-		*c = (char)tolower((unsigned char)*c);
-	int k = strverscmp(ma,mb);
-	free(ma); free(mb);
-	return k;
+static int mmyversionsort(const struct dirent** a, const struct dirent** b) {
+	std::string ma = (*a)->d_name, mb = (*b)->d_name;
+	for(char& c : ma)
+		c = (char)tolower((unsigned char)c);
+	for(char& c : mb)
+		c = (char)tolower((unsigned char)c);
+	return strverscmp(ma.c_str(),mb.c_str());
 }
 
 
@@ -269,41 +236,30 @@ bool DirTree::subdir_scan(int line) {
 	if (line==0) return false; // we don't allow scanning of first item
 	if (indent(line+1) > indent(line)) return false; // apparently it's already scanned
 
-	int size=0;
-	dirent** files;
 	struct stat buf;
-	char fullpath[FL_PATH_MAX];
-	char* directory = (char*)data(line);
-	if (ignore_case_)
-		size = scandir(directory, &files, 0, (int(*)(const dirent **, const dirent**))mmyversionsort);
-	else
-		size = scandir(directory, &files, 0, versionsort);
+	const std::string directory = system_path(line);
+	const std::vector<std::string> names = scan_names(directory.c_str(), ignore_case_ ? mmyversionsort : versionsort);
 
-	if (size<1) return false; // Permission denied - but view will warn the user
+	if (names.empty()) return false; // Permission denied - but view will warn the user
 
 
 	int pos=line+1;
-	for(int i=0; i<size; i++) {
-		char *n = files[i]->d_name; //shortcut
-		if (i>0) free(files[i-1]); // see scandir(3)
-
+	for(const std::string& n : names) {
 		// don't show . (current directory)
-		if (strcmp(n,".")==0 || strcmp(n,"..")==0) continue;
+		if (n=="." || n=="..") continue;
 
-		// hide files with dot except .. (up directory)
-		if (!show_hidden_ && (n[0] == '.') && (strcmp(n,"..")!=0)) continue;
+		// hide files with dot
+		if (!show_hidden_ && n.starts_with('.')) continue;
 
-		std::string full = std::string(directory) + n + "/"; // all dirs should end with /
-		if (full.size() >= sizeof(fullpath)) continue; // path too long
-		memcpy(fullpath, full.c_str(), full.size() + 1);
-		if (stat(fullpath,&buf)) continue; // happens when user has traverse but not read privilege
+		const std::string fullpath = directory + n + "/"; // all dirs should end with /
+		if (fullpath.size() >= FL_PATH_MAX) continue; // path too long
+		if (stat(fullpath.c_str(),&buf)) continue; // happens when user has traverse but not read privilege
 		if (!S_ISDIR(buf.st_mode)) continue; // not a directory
 
-		insert(pos, strdup(n), strdup(fullpath));
+		insert(pos, n.c_str(), keep_path(fullpath));
 		set_icon(pos, Fl_Shared_Image::get(edelib::IconLoader::get_path("folder", edelib::ICON_SIZE_TINY).c_str()));
 		indent(pos++, indent(line)+1);
 	}
-	free(files[size-1]); free(files); // see scandir(3)
 
 	return (pos>line+1);
 }

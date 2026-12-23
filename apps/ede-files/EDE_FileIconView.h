@@ -14,7 +14,11 @@
 #define EDE_FileIconView_H
 
 
+#include <algorithm>
 #include <string>
+#include <vector>
+
+#include <FL/Fl_Widget.H>
 
 //#include "EDE_FileView.h"
 
@@ -40,7 +44,7 @@ private:
 	// private vars for handling selection and focus
 	// because group doesn't do it
 	int focused;
-	int* m_selected;
+	std::vector<int> selected_rows_;
 
 	// callbacks
 	rename_callback_type* rename_callback_;
@@ -50,15 +54,31 @@ private:
 	// selection box
 	int select_x1,select_y1,select_x2,select_y2;
 
-	// Find the widget corresponding to real path (encoded in user_data())
-	Fl_Widget* find_icon(std::string realpath) {
+	// The real path of an icon; its widget owns it
+	struct PathData : public Fl_Callback_User_Data {
+		std::string path;
+		explicit PathData(std::string p) : path(std::move(p)) {}
+	};
+
+	static const std::string& path_of(const Fl_Widget* w) {
+		return static_cast<const PathData*>(w->user_data())->path;
+	}
+
+	static void set_path(Fl_Widget* w, const std::string& path) {
+		w->user_data(new PathData(path), true);
+	}
+
+	// Find the widget corresponding to real path
+	Fl_Widget* find_icon(const std::string& realpath) {
 		for (int i=0; i<children(); i++) {
 			Fl_Widget* w = child(i);
-			char *tmp = (char*)w->user_data();
-			if (realpath==tmp) return w;
+			if (path_of(w)==realpath) return w;
 		}
 		return 0;
 	}
+
+	// The label of an icon: the file name wrapped to the width of the icon
+	void set_name_label(Fl_Widget* w, const std::string& name);
 
 	// EditBox is displayed when renaming a file
 	// We subclass Fl_Input so we can handle keyboard events
@@ -127,17 +147,12 @@ public:
 	// Item real path (user_data)
 	const char* path(int row) {
 		if (row<1 || row>children()) return 0;
-		Fl_Widget* w = child(row-1);
-		return (const char*)w->user_data();
+		return path_of(child(row-1)).c_str();
 	}
 
 	// Is item selected?
 	int selected(int row) { 
-		if (row<1 || row>children()) return 0;
-		int i=0;
-		while(m_selected[i]!=0)
-			if (m_selected[i++]==row) return 1;
-		return 0;
+		return std::find(selected_rows_.begin(), selected_rows_.end(), row) != selected_rows_.end();
 	}
 
 	// Select item (if value==1) or unselect (if value==0)
@@ -188,8 +203,7 @@ public:
 	// Override clear so that we can empty selected & focused values
 	void clear() {
 		focused=0;
-		if (m_selected) free(m_selected);
-		m_selected = 0;
+		selected_rows_.clear();
 #ifdef USE_FLU_WRAP_GROUP
 		Flu_Wrap_Group::clear();
 		scroll_to_beginning(); // move scrollbar to top

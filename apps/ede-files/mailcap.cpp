@@ -24,21 +24,14 @@
 #include <edelib/StrUtil.h>
 
 #include <cstdio>
-#include <string>
 #include <fstream>
+#include <sstream>
 
 // See: [2] Appendix A
 #define MAILCAPS "/etc/mailcap:/usr/etc/mailcap:/usr/local/etc/mailcap"
 
 // FIXME: use favourite aplications to find xterm
 #define TERM "xterm"
-
-// Maximum length of a mailcap spec
-// We could've used std::string, but that would make the whole code a bit 
-// more complex and a bit slower. There's no reason for mailcap to be longer
-// (very long mailcaps are usually application specific codes /e.g. mutt/ which
-// isn't useful to us)
-#define BUFLEN 1000
 
 using namespace edelib;		// this drastically shortened the code...
 
@@ -61,7 +54,7 @@ bool files_read = false;
 // Expand various macros in mailcap command spec and prevent
 // certain security issues
 
-std::string mailcap_sanitize(char *cmd, std::string type)
+std::string mailcap_sanitize(const std::string& cmd, const std::string& type)
 {
 	std::string s(cmd);
 
@@ -148,78 +141,54 @@ void read_files()
 			mailcap = tmpvar.c_str();
 
 			// Read data into list
-			FILE *fp = fopen(mailcap, "r");
-			char buffer[BUFLEN];
-			while (fgets(buffer, BUFLEN, fp)) {
-				str_trim(buffer);
-				if (buffer[0] == '#')
+			std::ifstream in(mailcap);
+			std::string line;
+			while (std::getline(in, line)) {
+				str_trim(line);
+				if (line.starts_with('#'))
 					continue;	//comment
-				if (strlen(buffer) < 2)
+				if (line.size() < 2)
 					continue;	//empty line
 
 				// Multiline
-				if (buffer[strlen(buffer) - 1] == '\\') {
-					std::string line(buffer);	//Use string for dynamic growing
-					while (fgets(buffer, BUFLEN, fp)) {
-						str_trim(buffer);
-						line =
-						    line.substr(0,
-								line.length() -
-								2);
-						line += buffer;
-						if (buffer[strlen(buffer) - 1]
-						    != '\\')
-							break;
-					}
-					// Use just the first BUFLEN chars
-					strncpy(buffer, line.c_str(), BUFLEN);
-					buffer[BUFLEN - 1] = '\0';
+				std::string next;
+				while (line.ends_with('\\') && std::getline(in, next)) {
+					line.pop_back();
+					line += str_trim(next);
 				}
+
 				// Parse line
+				std::istringstream fields(line);
+				std::string field;
+				std::getline(fields, field, ';');
 				mime_db_struct parsed;
-				char *tmp = strtok(buffer, ";");
-				str_trim(tmp);
-				parsed.type = tmp;
+				parsed.type = str_trim(field);
 
 				// Command for viewing file
-				tmp = strtok(NULL, ";");
-				if (tmp == NULL)
+				if (!std::getline(fields, field, ';'))
 					continue;	// no view cmd in line!?
-				str_trim(tmp);
 				parsed.viewcmd =
-				    mailcap_sanitize(tmp, parsed.type);
+				    mailcap_sanitize(str_trim(field), parsed.type);
 
 				// Other mailcap parameters...
 				parsed.copiousoutput = parsed.needsterminal =
 				    false;
-				while ((tmp = strtok(NULL, ";")) != NULL) {
-					str_trim(tmp);
-					if (strcmp(tmp, "copiousoutput") == 0)
+				while (std::getline(fields, field, ';')) {
+					str_trim(field);
+					if (field == "copiousoutput")
 						parsed.copiousoutput = true;
-					else if (strcmp(tmp, "needsterminal") ==
-						 0)
+					else if (field == "needsterminal")
 						parsed.needsterminal = true;
-					else if (strncmp(tmp, "compose=", 8) ==
-						 0)
-						parsed.createcmd =
-						    mailcap_sanitize(tmp + 8,
-								     parsed.
-								     type);
-					else if (strncmp(tmp, "print=", 6) == 0)
-						parsed.printcmd =
-						    mailcap_sanitize(tmp + 6,
-								     parsed.
-								     type);
-					else if (strncmp(tmp, "edit=", 5) == 0)
-						parsed.editcmd =
-						    mailcap_sanitize(tmp + 5,
-								     parsed.
-								     type);
+					else if (field.starts_with("compose="))
+						parsed.createcmd = mailcap_sanitize(field.substr(8), parsed.type);
+					else if (field.starts_with("print="))
+						parsed.printcmd = mailcap_sanitize(field.substr(6), parsed.type);
+					else if (field.starts_with("edit="))
+						parsed.editcmd = mailcap_sanitize(field.substr(5), parsed.type);
 					// We ignore other parameters
 				}
 				mime_db.push_back(parsed);
 			}
-			fclose(fp);
 		} else
 			files_read = false;
 
@@ -253,7 +222,7 @@ std::list< mime_db_struct >::iterator find_type(const char *type)
 
 const char *mailcap_opener(const char *type, MailcapAction action)
 {
-	static char buffer[BUFLEN];
+	static std::string command;
 	if (!files_read)
 		read_files();
 	std::list< mime_db_struct >::iterator it = find_type(type);
@@ -265,13 +234,12 @@ const char *mailcap_opener(const char *type, MailcapAction action)
 		if ((*it).copiousoutput) {
 			// copiousoutput and needsterminal are mutually exclusive [2]
 			// TODO: use enotepad? - when it supports stdin
-			snprintf(buffer, BUFLEN - 1, TERM " -e \"%s\" | less",
-				 c);
+			command = std::string(TERM " -e \"") + c + "\" | less";
 		} else if ((*it).needsterminal) {
-			snprintf(buffer, BUFLEN - 1, TERM " -e \"%s\"", c);
+			command = std::string(TERM " -e \"") + c + "\"";
 		} else
 			return c;
-		return buffer;
+		return command.c_str();
 	}
 
 	else if (action == MAILCAP_CREATE)
@@ -335,39 +303,15 @@ void mailcap_add_type(const char *type, const char *opener)
 	std::string ede_mailcap =
 	    user_config_dir() +
 	    "/" "ede" "/" "mailcap";
-	FILE *fp = fopen(ede_mailcap.c_str(), "w");
-
-	it = mime_db.begin();
-	std::list< mime_db_struct >::iterator it_end = mime_db.end();
-	while (it != it_end) {
-		char buffer[BUFLEN];
-		snprintf(buffer, BUFLEN - 1, "%s; %s", (*it).type.c_str(),
-			 (*it).viewcmd.c_str());
-		if ((*it).createcmd != "") {
-			strncat(buffer, "; compose=",
-				BUFLEN - 1 - strlen(buffer));
-			strncat(buffer, (*it).createcmd.c_str(),
-				BUFLEN - 1 - strlen(buffer));
-		}
-		if ((*it).editcmd != "") {
-			strncat(buffer, "; edit=", BUFLEN - 1 - strlen(buffer));
-			strncat(buffer, (*it).editcmd.c_str(),
-				BUFLEN - 1 - strlen(buffer));
-		}
-		if ((*it).printcmd != "") {
-			strncat(buffer, "; print=",
-				BUFLEN - 1 - strlen(buffer));
-			strncat(buffer, (*it).printcmd.c_str(),
-				BUFLEN - 1 - strlen(buffer));
-		}
-		if (strlen(buffer) > BUFLEN - 2)
-			// Even if line is too long, we don't want to mangle the next one
-			buffer[strlen(buffer) - 1] = '\n';
-		else
-			strcat(buffer, "\n");
-		fputs(buffer, fp);
-		++it;
+	std::ofstream out(ede_mailcap);
+	for (const mime_db_struct& entry : mime_db) {
+		out << entry.type << "; " << entry.viewcmd;
+		if (!entry.createcmd.empty())
+			out << "; compose=" << entry.createcmd;
+		if (!entry.editcmd.empty())
+			out << "; edit=" << entry.editcmd;
+		if (!entry.printcmd.empty())
+			out << "; print=" << entry.printcmd;
+		out << '\n';
 	}
-	fclose(fp);
-
 }

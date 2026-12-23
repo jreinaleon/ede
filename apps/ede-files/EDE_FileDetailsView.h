@@ -17,7 +17,10 @@
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Image.H>
 
+#include <deque>
+#include <memory>
 #include <string>
+#include <vector>
 
 #include "EDE_Browser.h"
 //#include "EDE_FileView.h"
@@ -73,43 +76,19 @@ private:
 
 
 
-	// Deallocator class is used to prevent memleaks
-	// It stores pointers to allocated memory that will be cleaned up later
-	// Just remember to call empty() when needed - everything else is automatic :)
+	// Fl_Browser copies the text of a line but not its data, and does not own icons:
+	// these keep them alive until clear()
+	std::deque<std::string> paths_;
+	struct ImageRelease {
+		void operator()(Fl_Image* image) const { image->release(); }
+	};
+	std::vector<std::unique_ptr<Fl_Image, ImageRelease>> images_;
 
-	// -- The reason we need such class is that there are no insert_copy() or 
-	// data_copy() methods in Fl_Browser (cf. label_copy() in Fl_Widget)
-
-	#define MEM_STEP 1000
-	class Deallocator {
-		void** items;
-		int size, capacity;
-	public:
-		Deallocator() : size(0), capacity(MEM_STEP) {
-			items = (void**)malloc(sizeof(void*)*capacity);
-			for (int i=0; i<capacity; i++) items[i]=0;
-		}
-		~Deallocator() { empty(); free(items); }
-		void add(void* p) {
-			if (size>=capacity) {
-				capacity+=MEM_STEP;
-				items = (void**)realloc(items,sizeof(void*)*capacity);
-				for (int i=capacity-MEM_STEP; i<capacity; i++)
-					items[i]=0;
-			}
-			items[size++]=p;
-		}
-		void empty() {
-			for (int i=0; i<size; i++) {
-				if (items[i]) free(items[i]);
-				items[i]=0;
-			}
-			size=0;
-		}
-		void debug() {
-			fprintf(stderr, "Bucket size %d, capacity %d\n", size, capacity);
-		}
-	} bucket;
+	void* keep_path(const std::string& path) { return paths_.emplace_back(path).data(); }
+	Fl_Image* keep_image(Fl_Image* image) {
+		if (image) images_.emplace_back(image);
+		return image;
+	}
 
 public:
 	FileDetailsView(int X, int Y, int W, int H, char*label=0);
@@ -149,8 +128,9 @@ public:
 
 	// Avoid memory leak
 	void clear() {
-		bucket.empty();
 		EDE_Browser::clear();
+		paths_.clear();
+		images_.clear();
 	}
 
 	int visible() { return Fl_Widget::visible(); }

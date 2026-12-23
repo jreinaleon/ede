@@ -13,68 +13,50 @@
 
 #include "filesystem.h"
 
-#include <string.h>
-#include <stdio.h>
+#include <fstream>
+#include <sstream>
+#include <string_view>
 #include <sys/vfs.h> // used for statfs()
-
-// for fltk compatibility:
-#define PATH_MAX 256
-
-char filesystems[50][PATH_MAX]; // must be global
 
 
 // Read filesystems - adapted from fltk file chooser
-int get_filesystems() {
-	FILE	*mtab;		// /etc/mtab or /etc/mnttab file
+std::vector<MountEntry> read_mounts() {
+	std::vector<MountEntry> mounts;
 
-	// Results are cached in a static array
-	static int fs_number=0;
+	for (const char* table : {"/etc/mnttab", "/etc/mtab", "/etc/fstab", "/etc/vfstab"}) {
+		std::ifstream mtab(table);
+		if (!mtab) continue;
 
-	// On first access read filesystems
-	if (fs_number == 0) {
-		mtab = fopen("/etc/mnttab", "r");	// Fairly standard
-		if (mtab == NULL)
-			mtab = fopen("/etc/mtab", "r");	// More standard
-		if (mtab == NULL)
-			mtab = fopen("/etc/fstab", "r");	// Otherwise fallback to full list
-		if (mtab == NULL)
-			mtab = fopen("/etc/vfstab", "r");	// Alternate full list file
-
-		char	line[PATH_MAX];	// Input line
-		char	device[PATH_MAX], mountpoint[PATH_MAX], fs[PATH_MAX];
-		while (mtab!= NULL && fgets(line, sizeof(line), mtab) != NULL) {
-			if (line[0] == '#' || line[0] == '\n')
-				continue;
-			if (sscanf(line, "%s%s%s", device, mountpoint, fs) != 3)
-				continue;
-			strcpy(filesystems[fs_number],mountpoint);
-			fs_number++;
-		}	
-		fclose (mtab);
-
-		if (fs_number == 0) return 0; // error reading mtab/fstab
+		std::string line;
+		while (std::getline(mtab, line)) {
+			if (line.starts_with('#')) continue;
+			std::istringstream fields(line);
+			MountEntry entry;
+			if (fields >> entry.device >> entry.mountpoint >> entry.type)
+				mounts.push_back(std::move(entry));
+		}
+		break;
 	}
-	return fs_number;
+	return mounts;
 }
 
 
 // Get mount point of filesystem for given file
 const char* find_fs_for(const char* file) {
-	int fs_number = get_filesystems();
-	if (fs_number==0) return 0; // error reading mtab/fstab
+	// read on first access
+	static const std::vector<MountEntry> mounts = read_mounts();
 
 	// Find filesystem for file (largest mount point match)
-	char *max;
-	int maxlen = 0;
-	for (int i=0; i<fs_number; i++) {
-		int mylen = strlen(filesystems[i]);
-		if ((strncmp(file,filesystems[i],mylen)==0) && (mylen>maxlen)) {
-			maxlen=mylen;
-			max = (char*)filesystems[i];
+	const std::string_view path = file;
+	const char* best = nullptr;
+	size_t best_len = 0;
+	for (const MountEntry& mount : mounts) {
+		if (path.starts_with(mount.mountpoint) && mount.mountpoint.size()>best_len) {
+			best_len = mount.mountpoint.size();
+			best = mount.mountpoint.c_str();
 		}
 	}
-	if (maxlen == 0) return 0; // doesn't match any fs? there should always be root
-	return max;
+	return best; // there should always be root
 }
 
 
@@ -85,14 +67,14 @@ bool is_on_same_fs(const char* file1, const char* file2) {
 	const char* fs1 = find_fs_for(file1);
 	const char* fs2 = find_fs_for(file2);
 	// See if file2 matches the same filesystem
-	return (strcmp(fs1,fs2)==0);
+	return fs1 && fs2 && std::string_view(fs1)==fs2;
 }
 
 
 // Find filesystem total size and free space (in bytes)
 // dir is any directory on the filesystem
 bool fs_usage(const char* dir, double &total, double &free) {
-	static struct statfs statfs_buffer;
+	struct statfs statfs_buffer;
 	if (statfs(dir, &statfs_buffer)!=0) return false;
 
 	total = double(statfs_buffer.f_bsize) * statfs_buffer.f_blocks;

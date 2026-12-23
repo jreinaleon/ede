@@ -15,6 +15,7 @@
 #include <string.h>
 #include <errno.h>
 #include <stdlib.h>
+#include <algorithm>
 
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
@@ -25,26 +26,26 @@
 
 
 // convert size string to float - used for sorting files by size
-double sizetof(char *s) {
-	double d=atof(s);
-	if (strchr(s,'g') || strchr(s,'G'))
+static double sizetof(const std::string& s) {
+	double d=atof(s.c_str());
+	if (s.find_first_of("gG") != std::string::npos)
 		d*=1024*1024*1024;
-	else if (strchr(s,'m') || strchr(s,'M'))
+	else if (s.find_first_of("mM") != std::string::npos)
 		d*=1024*1024;
-	else if (strchr(s,'k') || strchr(s,'K'))
+	else if (s.find_first_of("kK") != std::string::npos)
 		d*=1024;
 	return d;
 }
 
 // Sort function - return true if first is larger then second, otherwise false
-bool EDE_Browser::sortfn(char*s1,char*s2,SortType type) {
+bool EDE_Browser::sortfn(const std::string& s1, const std::string& s2, SortType type) {
 	switch(type) {
 	  case ALPHA_SORT:
-		return (strcmp(s1,s2)>0);
+		return s1>s2;
 	  case ALPHA_CASE_SORT:
-		return (strcasecmp(s1,s2)>0);
+		return (strcasecmp(s1.c_str(),s2.c_str())>0);
 	  case NUMERIC_SORT:
-		return (atof(s1)>atof(s2));
+		return (atof(s1.c_str())>atof(s2.c_str()));
 	  case DATE_SORT:
 		// unimplemented
 		// TODO: use edelib::Date
@@ -58,11 +59,11 @@ bool EDE_Browser::sortfn(char*s1,char*s2,SortType type) {
 
 
 // Optimized quick sort algorithm 
-void EDE_Browser::mqsort(char* arr[], int beg, int end, SortType type) {
+void EDE_Browser::mqsort(std::vector<std::string>& arr, int beg, int end, SortType type) {
 	bool k = sort_direction ? false : true;
 	if (end > beg + 1)
 	{
-		char* piv = arr[beg]; int l = beg + 1, r = end;
+		const std::string piv = arr[beg]; int l = beg + 1, r = end;
 		while (l < r)
 		{
 			if (k^sortfn(arr[l],piv,type)) // ^ is XOR
@@ -71,9 +72,7 @@ void EDE_Browser::mqsort(char* arr[], int beg, int end, SortType type) {
 				r--;
 			else {
 				swap(--r,l); // Fl_Browser::swap()
-				char *tmp=arr[l]; // update array
-				arr[l]=arr[r];
-				arr[r]=tmp;
+				std::swap(arr[l], arr[r]); // update array
 			}
 		}
 		// avoid costly swap if they're the same
@@ -81,9 +80,7 @@ void EDE_Browser::mqsort(char* arr[], int beg, int end, SortType type) {
 			l--;
 		else {
 			swap(--l,beg);
-			char*tmp=arr[beg]; // update array
-			arr[beg]=arr[l];
-			arr[l]=tmp;
+			std::swap(arr[beg], arr[l]); // update array
 		}
 
 		// recursion
@@ -114,90 +111,62 @@ void EDE_Browser::sort(int column) {
 
 // Real sorting method with three parameters
 #define SYMLEN 6
+
+// Where column n of a delimited line ends; npos if the line has fewer columns
+static std::string::size_type column_end(const std::string& line, int column, char delim) {
+	std::string::size_type start = 0;
+	for (int col=0; ; col++) {
+		const auto end = line.find(delim, start);
+		if (col==column) return end==std::string::npos ? line.size() : end;
+		if (end==std::string::npos) return std::string::npos;
+		start = end+1;
+	}
+}
+
 void EDE_Browser::sort(int column, SortType type, bool reverse) {
-	char *h=column_header_;
-	int hlen=strlen(h);
-	char colchar = Fl_Icon_Browser::column_char();
+	const char colchar = Fl_Icon_Browser::column_char();
 
 	// FIXME sort() shouldn't call column_header() because that calls show_header() and that
 	// deletes all buttons from header (so they could be recreated). This cause valgrind errors
 	// since sort is called in button callback - you can't delete a widget in its own callback
 
+	std::string header = column_header_;
+
 	// Remove old sort direction symbol (if any) from header
-	char *delim = 0;
-	int col=0;
 	if (sort_type != NO_SORT) {
-		bool found=false;
-		while ((delim=strchr(h, colchar))) {
-			if (col==sort_column) {
-				for (uint i=0; i<=strlen(delim); i++) delim[i-SYMLEN+1]=delim[i];
-				found=true;
-				break;
-			}
-			h=delim+1;
-			col++;
-		}
-		if (!found && col==sort_column)
-			column_header_[hlen-SYMLEN+1]='\0';
-		h=column_header_;
-		delim = 0;
-		col=0;
+		const auto end = column_end(header, sort_column, colchar);
+		if (end != std::string::npos && end >= SYMLEN-1)
+			header.erase(end-(SYMLEN-1), SYMLEN-1);
 	}
 
 	// Add new symbol
-	char *newheader = new char[hlen+6];
 	if (type != NO_SORT) {
-		// Construct symbol
-		char sym[SYMLEN];
-		if (reverse) snprintf(sym,SYMLEN,"@-22<");
-		else snprintf(sym,SYMLEN,"@-22>");
-
-		// Find column
-		bool found=false;
-		while ((delim=strchr(h, colchar))) {
-			if (col==column) {
-				*delim='\0';
-				snprintf(newheader,hlen+SYMLEN,"%s%s\t%s",column_header_,sym,delim+1);
-				found=true;
-				break;
-			}
-			h=delim+1;
-			col++;
-		}
-		if (!found && col==column) // Just append symbol to string
-			snprintf(newheader, hlen+SYMLEN,"%s%s",column_header_,sym);
-	} else {
-		strncpy (newheader, column_header_, hlen);
-		newheader[hlen]='\0';
+		const auto end = column_end(header, column, colchar);
+		if (end != std::string::npos)
+			header.insert(end, reverse ? "@-22<" : "@-22>");
 	}
-	column_header(newheader);
-	delete[] newheader;
+	column_header(header.c_str());
 	sort_column=column; sort_type=type; sort_direction=reverse;
 
 	// Start actually sorting
 	if (type != NO_SORT) {
 		// First create an array of strings in a given column
-		char** sorttext = (char**)malloc(sizeof(char*)*(size()+1)); // index starts from 1 for simplicity in mqsort
+		std::vector<std::string> sorttext(size()+1); // index starts from 1 for simplicity in mqsort
 		for (int i=1;i<=size();i++) {
-			char *tmp = strdup(text(i));
-			char *l = tmp;
-			int col=0;
-			while ((delim=strchr(l, Fl_Icon_Browser::column_char()))) {
-				*delim = '\0';
-				if (col==column) break;
-				l=delim+1;
-				col++;
+			const std::string line = text(i);
+			// the column, or the last one if the line has fewer
+			std::string::size_type start = 0;
+			for (int col=0; col<column; col++) {
+				const auto next = line.find(colchar, start);
+				if (next==std::string::npos) break;
+				start = next+1;
 			}
-			sorttext[i] = strdup(l);
-			free(tmp);
+			const auto end = line.find(colchar, start);
+			sorttext[i] = line.substr(start, end==std::string::npos ? end : end-start);
 		}
 
 		mqsort(sorttext, 1, size()+1, type);
 		redraw();
-
-		// Free the allocated memory
-		for (int i=1; i<=size(); i++) free (sorttext[i]);
-		free(sorttext);
 	}
 }
 
@@ -214,7 +183,7 @@ static void scroll_cb(Fl_Widget* w, void*) {
 
 // ctor
 EDE_Browser::EDE_Browser(int X,int Y,int W,int H,const char *L) : Fl_Icon_Browser(X,Y,W,H),
-	  totalwidth_(0), column_header_(0), sort_column(0), sort_type(NO_SORT), sort_direction(false) {
+	  totalwidth_(0), has_header_(false), sort_column(0), sort_type(NO_SORT), sort_direction(false) {
 
 	thegroup = new Fl_Group(X,Y,W,H);
 	thegroup->begin();
@@ -242,18 +211,13 @@ EDE_Browser::EDE_Browser(int X,int Y,int W,int H,const char *L) : Fl_Icon_Browse
 	// EDE_Browser is always a multiple-selection browser 
 	type(FL_MULTI_BROWSER);
 
-	column_sort_types_ = new SortType[256]; // 256 columns should be enough for anyone (tm)
-	for (int i=0; i<256; i++) column_sort_types_[i]=NO_SORT;
+	column_sort_types_.fill(NO_SORT);
 }
 
 
 // Deallocate all memory used by header labels
 void EDE_Browser::cleanup_header() {
 	// Deallocate old button labels
-	for (int i=0; i<heading->children(); i++) {
-		char *l = (char*)heading->child(i)->label();
-		if (l && l[0]!='\0') free(l);
-	}
 	heading->clear();
 }
 
@@ -267,7 +231,7 @@ void EDE_Browser::hide_header() {
 // Regenerate and display header
 void EDE_Browser::show_header() {
 	int button_x=0;
-	char *hdr = column_header_;
+	std::string::size_type start = 0;
 	const int* l = Fl_Icon_Browser::column_widths();
 	cleanup_header();
 	for (int i=0; i==0||l[i-1]; i++) {
@@ -276,16 +240,9 @@ void EDE_Browser::show_header() {
 		if (button_w == 0) button_w = totalwidth_-button_x;
 
 		// Get part of header until delimiter char
-		char *delim = 0;
-		Fl_Button *b;
-
-		if (hdr) {
-			delim = strchr(hdr, Fl_Icon_Browser::column_char());
-			if (delim) *delim='\0'; // temporarily
-			b=new Fl_Button(button_x,heading->y(),button_w,buttonheight,strdup(hdr));
-		} else {
-			b=new Fl_Button(button_x,heading->y(),button_w,buttonheight,"");
-		}
+		const auto delim = column_header_.find(Fl_Icon_Browser::column_char(), start);
+		Fl_Button *b = new Fl_Button(button_x,heading->y(),button_w,buttonheight);
+		b->copy_label(column_header_.substr(start, delim==std::string::npos ? delim : delim-start).c_str());
 
 		b->align(FL_ALIGN_INSIDE|FL_ALIGN_LEFT|FL_ALIGN_CLIP);
 		b->callback(header_callback);
@@ -294,10 +251,8 @@ void EDE_Browser::show_header() {
 		heading->add(b);
 		button_x += l[i];
 
-		if (delim) {
-			*delim=Fl_Icon_Browser::column_char(); // put back delimiter
-			hdr=delim+1; // next field
-		}
+		if (delim != std::string::npos)
+			start=delim+1; // next field
 	}
 	if (!heading->visible()) resize(x(),y()+buttonheight,w(),h()-buttonheight);
 	heading->resizable(0); // We will resize the heading and individual buttons manually
@@ -319,13 +274,11 @@ void EDE_Browser::column_widths(const int* l) {
 //		show_header();
 
 	// Second array for the Fl_Browser
-	static int *tmp = 0;
-	if (tmp) delete[] tmp;
-	tmp=new int[i]; // FIXME: Dtor should cleanup this memory
-	for (int j=0; j<i-1; j++) tmp[j]=l[j];
-	tmp[i-1]=0;
-	Fl_Icon_Browser::column_widths(tmp);
-	// delete[] tmp; -- can't do this, browser goes berserk
+	std::vector<int> widths(l, l+std::max(i-1,0));
+	widths.push_back(0);
+	// l may point into browser_widths_, so it is replaced only now
+	browser_widths_.swap(widths);
+	Fl_Icon_Browser::column_widths(browser_widths_.data());
 
 	// Redraw parent so we don't get ugly artifacts after shrinking last button
 	// Doesn't work anymore!
@@ -337,14 +290,10 @@ const int* EDE_Browser::column_widths() const {
 	const int *l=Fl_Icon_Browser::column_widths();
 	for (i=0; l[i]; i++) total+=l[i];
 
-	static int *tmp = 0;
-	if (tmp) delete[] tmp;
-	tmp=new int[i+2]; // FIXME: Someone should cleanup this memory sometimes...
-	for (int j=0; l[j]; j++) tmp[j]=l[j];
-
-	tmp[i]=(totalwidth_-total);
-	tmp[i+1]=0;
-	return tmp;
+	all_widths_.assign(l, l+i);
+	all_widths_.push_back(totalwidth_-total);
+	all_widths_.push_back(0);
+	return all_widths_.data();
 }
 
 
@@ -542,7 +491,7 @@ int EDE_Browser::Heading::handle(int event) {
 			if (newx>=w()) newx+=dx; // last button is resized by dragging the edge
 			
 			// Go again through list of widgets and resize everything
-			int *columns = new int[children()+1];
+			std::vector<int> columns(children()+1);
 			int j=0;
 			for (int i=children(); i--; ) {
 				Fl_Widget* o = *a++;
@@ -563,9 +512,8 @@ int EDE_Browser::Heading::handle(int event) {
 			// This is the EDE_Browser method. It will also resize the heading and
 			// the browser if neccessary
 			EDE_Browser*b = (EDE_Browser*)parent(); 
-			b->column_widths(columns);
+			b->column_widths(columns.data());
 			b->redraw(); // OPTIMIZE (some smart damage in column_widths() ?)
-			delete[] columns;
 			
 			// There will be many RELEASE events, so we update sx (used when calculating dx)
 			sx=Fl::event_x();

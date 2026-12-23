@@ -97,11 +97,9 @@ void FileIconView::show_editbox(int row) {
 	editbox_row=row;
 
 	// Copy filename to editbox
-	char* path_ = strdup(path(row));
-	if (path_[strlen(path_)-1] == '/') path_[strlen(path_)-1]='\0';
-	const char* filename = fl_filename_name(path_);
-	editbox_->value(filename);
-	free(path_);
+	std::string file_path = path(row);
+	if (file_path.ends_with('/')) file_path.pop_back();
+	editbox_->value(fl_filename_name(file_path.c_str()));
 
 	// make the label "invisible"
 	w->labelcolor(FL_BACKGROUND2_COLOR);
@@ -160,7 +158,6 @@ FileIconView::FileIconView(int X, int Y, int W, int H, char*label) : edelib::Exp
 
 	select_x1=select_y1=select_x2=select_y2=0;
 	focused=0;
-	m_selected = 0;
 
 	rename_callback_ = 0;
 	paste_callback_ = 0;
@@ -237,14 +234,28 @@ fprintf (stderr, "-- Trying %s\n", icon_name.c_str());
 // They are named similarly to Browser methods, except that they take 
 // struct FileItem (defined in EDE_FileView.h)
 
-void FileIconView::insert(int row, FileItem *item) {
-	// update list of selected[] items
-	if (!m_selected)
-		m_selected = (int*)malloc(sizeof(int)*(children()+1));
-	else
-		m_selected = (int*)realloc(m_selected,sizeof(int)*(children()+1));
-	m_selected[children()]=0;
+void FileIconView::set_name_label(Fl_Widget* w, const std::string& name) {
+	std::string label;
+	for (size_t i=0; i<name.size(); i++) {
+		label += name[i];
+		if (name[i] == '@') label += '@'; // escape @
+		w->copy_label(label.c_str());
+		int lw =0, lh = 0;
+		fl_measure(w->label(), lw, lh);
+		if (lw>ICONW) {
+			if (label.size() >= 3 && label.size() == i+3) { // already added 2 newlines
+				label.replace(label.size()-3, 3, "...");
+				break;
+			}
+			label.insert(label.size()-1, 1, '\n'); // add newline
+		}
+	}
+	while (label.size() <= name.size()+2)
+		label += '\n';
+	w->copy_label(label.c_str());
+}
 
+void FileIconView::insert(int row, FileItem *item) {
 	Fl_Button* b = new Fl_Button(0,0,ICONW,ICONH);
 //	b->box(FL_RFLAT_BOX); // Rounded box - has bug with selection box
 	b->box(FL_FLAT_BOX);
@@ -252,51 +263,18 @@ void FileIconView::insert(int row, FileItem *item) {
 	b->align(FL_ALIGN_INSIDE|FL_ALIGN_CENTER|FL_ALIGN_CLIP);
 
 	// Set the label
-	char buffer[FL_PATH_MAX];
-	uint j=0;
-	for (uint i=0; i<item->name.length(); i++,j++) {
-		buffer[j] = item->name[i];
-		buffer[j+1] = '\0';
-		if (buffer[j] == '@') { // escape @
-			buffer[++j] = '@';
-			buffer[j+1] = '\0';
-		}
-		b->copy_label(buffer);
-		int lw =0, lh = 0;
-		fl_measure(b->label(), lw, lh);
-		if (lw>ICONW) {
-			if (j==i+2) { // already added 2 newlines
-				buffer[j-2]='.';
-				buffer[j-1]='.';
-				buffer[j]='.';
-				buffer[j+1]='\0';
-				j+=2;
-				break; // for
-			} else { // add newline
-				buffer[j+1]=buffer[j];
-				buffer[j]='\n';
-				buffer[j+2]='\0';
-				j++;
-			}
-		}
-	}
-	while (j<=item->name.length()+2){ 
-		buffer[j++]='\n';
-		//buffer[j++]='L';
-	}
-	buffer[j]='\0';
-	b->copy_label(buffer);
+	set_name_label(b, item->name);
 
 	// Tooltip text
 	std::string tooltip = _("Name: ")+item->name;
 	if (item->size != "") tooltip += _("\nSize: ")+item->size;
 	tooltip += _("\nType: ")+item->description+_("\nDate: ")+item->date+_("\nPermissions: ")+item->permissions;
-	b->tooltip(strdup(tooltip.c_str()));
-	b->user_data(strdup(item->realpath.c_str()));
+	b->copy_tooltip(tooltip.c_str());
+	set_path(b, item->realpath);
 
 	// Don't crash if try_icon returns nothing
 	Fl_Image *tmp = try_icon(item->icon);
-	if (tmp) b->image(tmp);
+	if (tmp) b->bind_image(tmp); // the widget releases it
 
 #ifdef USE_FLU_WRAP_GROUP
 	Flu_Wrap_Group::insert(*b,row);
@@ -340,11 +318,11 @@ void FileIconView::update(FileItem *item) {
 
 	// Tooltip text
 	std::string tooltip = _("Name: ")+item->name+_("\nSize: ")+item->size+_("\nType: ")+item->description+_("\nDate: ")+item->date+_("\nPermissions: ")+item->permissions;
-	w->tooltip(strdup(tooltip.c_str()));
+	w->copy_tooltip(tooltip.c_str());
 
 	// Don't crash if try_icon returns nothing
 	Fl_Image *tmp = try_icon(item->icon);
-	if (tmp) w->image(tmp);
+	if (tmp) w->bind_image(tmp);
 
 	w->redraw();
 }
@@ -353,44 +331,10 @@ void FileIconView::update(FileItem *item) {
 void FileIconView::update_path(const char* oldpath,const char* newpath) {
 	Fl_Widget* w = find_icon(oldpath);
 	if (!w) return;
-	w->user_data(strdup(newpath));
+	set_path(w, newpath);
 
 	// Set the label
-	char buffer[FL_PATH_MAX];
-	const char* name = fl_filename_name(newpath);
-	uint j=0;
-	for (uint i=0; i<strlen(name); i++,j++) {
-		buffer[j] = name[i];
-		buffer[j+1] = '\0';
-		if (buffer[j] == '@') { // escape @
-			buffer[++j] = '@';
-			buffer[j+1] = '\0';
-		}
-		w->copy_label(buffer);
-		int lw =0, lh = 0;
-		fl_measure(w->label(), lw, lh);
-		if (lw>ICONW) {
-			if (j==i+2) { // already added 2 newlines
-				buffer[j-2]='.';
-				buffer[j-1]='.';
-				buffer[j]='.';
-				buffer[j+1]='\0';
-				j+=2;
-				break; // for
-			} else { // add newline
-				buffer[j+1]=buffer[j];
-				buffer[j]='\n';
-				buffer[j+2]='\0';
-				j++;
-			}
-		}
-	}
-	while (j<=strlen(name)+2){ 
-		buffer[j++]='\n';
-		//buffer[j++]='L';
-	}
-	buffer[j]='\0';
-	w->copy_label(buffer);
+	set_name_label(w, fl_filename_name(newpath));
 }
 
 // Select item (if value==1) or unselect (if value==0)
@@ -398,29 +342,16 @@ void FileIconView::update_path(const char* oldpath,const char* newpath) {
 // TODO: create a new class for icons that should handle selection internally
 void FileIconView::select(int row, int value) {
 	if (row<1 || row>children()) return;
-	if (!m_selected) return; // shouldn't happen
 	set_focus(row);
-	int i=0;
 	Fl_Button* b = (Fl_Button*)child(row-1);
 	if (value) {
-		while (m_selected[i++]!=0);
-		m_selected[i-1]=row;
+		if (!selected(row)) selected_rows_.push_back(row);
 
 		b->color(FL_SELECTION_COLOR);
 		b->labelcolor(fl_contrast(FL_FOREGROUND_COLOR,FL_SELECTION_COLOR));
 		b->redraw();
 	} else {
-		while (m_selected[i]!=0) {
-			if (m_selected[i]==row) {
-				int j=i;
-				while (m_selected[j]!=0) {
-					m_selected[j]=m_selected[j+1];
-					j++;
-				}
-				break;
-			}
-			i++;
-		}
+		std::erase(selected_rows_, row);
 		
 		b->color(FL_BACKGROUND2_COLOR);
 		b->labelcolor(FL_FOREGROUND_COLOR);
@@ -762,8 +693,7 @@ EDEBUG(DBG"scrolling\n");
 						b->color(FL_BACKGROUND2_COLOR);
 						b->labelcolor(FL_FOREGROUND_COLOR);
 					}
-					int i=0;
-					while (m_selected[i]!=0) m_selected[i++]=0;
+					selected_rows_.clear();
 					select(inside,1);
 					redraw(); // show changes in selection state
 				}
@@ -836,8 +766,7 @@ EDEBUG(DBG"FL_RELEASE! ");
 				b->labelcolor(FL_FOREGROUND_COLOR);
 			}
 			redraw();
-			int i=0;
-			while (m_selected[i]!=0) m_selected[i++]=0;
+			selected_rows_.clear();
 		}
 
 		if (scrolling) {

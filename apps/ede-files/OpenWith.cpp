@@ -13,6 +13,8 @@
 // Open with.. dialog window
 
 
+#include <sstream>
+#include "ScanDir.h"
 #include <edelib/Nls.h>
 #include "OpenWith.h"
 
@@ -113,9 +115,7 @@ OpenWith::OpenWith()  : edelib::Window(DIALOG_WIDTH, DIALOG_HEIGHT, _("Choose pr
 	set_modal();
 
 	std::list<std::string>::iterator it1, it2;
-	dirent **files;
 	struct stat buf;
-	char pn[FL_PATH_MAX];
 
 	Fl_Box *img;
 	Fl_Image* i;
@@ -162,36 +162,27 @@ OpenWith::OpenWith()  : edelib::Window(DIALOG_WIDTH, DIALOG_HEIGHT, _("Choose pr
 	// -- Find all executables in $PATH and add them to programs list
 
 	// Split $PATH at ':' character
-	char* path = strdup(getenv("PATH")); // original would get destroyed
-	char *pathpart = strtok(path, ":");
-	while (pathpart) {
+	const char* path_env = getenv("PATH");
+	std::istringstream path(path_env ? path_env : "");
+	std::string pathpart;
+	while (std::getline(path, pathpart, ':')) {
+		if (pathpart.empty()) continue;
 		// Get list of files in pathpart
-		int size = scandir(pathpart, &files, 0, alphasort);
-		for (int i=0; i<size; i++) {
+		for (const std::string& name : scan_names(pathpart.c_str(), alphasort)) {
 			// Attach filename to directory to get full path
-			char *n = files[i]->d_name;
-			snprintf (pn,FL_PATH_MAX-1,"%s/%s",pathpart,n);
-			if (stat(pn,&buf)) continue; // some kind of error
+			const std::string full = pathpart + "/" + name;
+			if (stat(full.c_str(),&buf)) continue; // some kind of error
 
 			// Skip all directories and non-executables
-			if (!S_ISDIR(buf.st_mode) && (buf.st_mode&S_IXOTH)) {
-				std::string name(n);
-				it1=programs.begin(); it2=programs.end();
-				bool exists=false;
-				while (it1 != it2) {
-					if (*it1==name) { exists=true;break;}
-					++it1;
-				}
-				if (!exists) programs.push_back(n);
-			}
+			if (!S_ISDIR(buf.st_mode) && (buf.st_mode&S_IXOTH))
+				programs.push_back(name);
 			Fl::check();
 		}
-		pathpart=strtok(NULL, ":");
 		Fl::check();
 	}
-	free(path);
 
 	programs.sort();
+	programs.unique();
 
 }
 
@@ -204,10 +195,10 @@ void OpenWith::show(const char* pfile, const char* ptype, const char* pcomment) 
 	inpt->value("");
 
 	// Set textual description
-	txt->copy_label(tsprintf(_("Enter the name of application used to open file \"%s\":"),fl_filename_name(pfile)));
+	txt->copy_label(tsprintf(_("Enter the name of application used to open file \"%s\":"),fl_filename_name(pfile)).c_str());
 
 	// Set "always use" label
-	always_use->copy_label(tsprintf(_("Always use this program for opening files of type \"%s\""), pcomment));
+	always_use->copy_label(tsprintf(_("Always use this program for opening files of type \"%s\""), pcomment).c_str());
 
 	edelib::Window::show();
 }

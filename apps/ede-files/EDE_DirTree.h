@@ -11,6 +11,8 @@
 
 
 
+#include <deque>
+#include <string>
 #include "Fl_Icon_Browser.h"
 #include <stdlib.h>
 #include <string.h>
@@ -24,18 +26,14 @@ class DirTree : public Fl_Icon_Browser
 	bool subdir_scan(int line);
 	int find_best_match(const char* path, int parent=0);
 
+	// Fl_Browser copies the text of a line but not its data: the paths live here
+	std::deque<std::string> paths_;
+	void* keep_path(const std::string& path) { return paths_.emplace_back(path).data(); }
+
 public:
 
 	DirTree(int X, int Y, int W, int H, const char *l = 0) : Fl_Icon_Browser(X, Y, W, H, l), show_hidden_(false), ignore_case_(false) {
 		type(FL_HOLD_BROWSER);
-	}
-
-	// All texts and datas are dynamically allocated and need to be freed
-	~DirTree() {
-		for (int i=1; i<=size(); i++) {
-			free (data(i));
-//			free ((void*)text(i));
-		}
 	}
 
 	// Load top-level directories into widget
@@ -50,11 +48,11 @@ public:
 
 	// Shortcut function to redraw directory tree
 	void reload() {
-		char* path = strdup(system_path(get_focus()));
+		const char* focused = system_path(get_focus());
+		const std::string path = focused ? focused : "";
 		clear();
 		init();
-		set_current(path);
-		free(path);
+		set_current(path.c_str());
 		redraw();
 	}
 

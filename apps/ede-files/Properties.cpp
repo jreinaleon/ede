@@ -13,7 +13,8 @@
 
 #include "Properties.h"
 
-#include <stdlib.h> // for free()
+#include <map>
+#include <string>
 #include <stdio.h> // for snprintf()
 #include <sys/stat.h> // for stat
 #include <unistd.h> // for getuid()
@@ -58,22 +59,13 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 	Fl_Button *ok_but, *canc_but;
 
 	// Create path from filename
-	int k=0;
-	char filename[FL_PATH_MAX], filepath[FL_PATH_MAX];
-	strncpy(filename, file, FL_PATH_MAX-1);
+	std::string name_part = file;
 
 	// Fix bug in fl_filename_name which returns nothing for directories
-	if (filename[strlen(filename)-1] == '/') {
-		filename[strlen(filename)-1]='\0';
-		k--;
-	}
-	const char *tmp = fl_filename_name(filename);
-	strcpy(filename, tmp);
-
-	k+=strlen(file)-strlen(filename);
-	if (k>FL_PATH_MAX-1) k=FL_PATH_MAX-1;
-	memcpy(filepath, file, k);
-	filepath[k]='\0';
+	const bool is_dir = name_part.ends_with('/');
+	if (is_dir) name_part.pop_back();
+	const std::string filename = fl_filename_name(name_part.c_str());
+	const std::string filepath = name_part.substr(0, name_part.size()-filename.size());
 
 
 	// Init mimetype
@@ -85,7 +77,7 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 
 	bool can_rename=false, can_chown=false, can_chmod=false;
 	int is_executable=0, n_owner=0, n_group=0, n_others=0;
-	char mode_nr[5];
+	std::string mode_nr;
 
 	uid_t owner_uid=0;
 	gid_t owner_gid=0;
@@ -115,7 +107,7 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 		if (mode&S_IROTH) m3+=4;
 		if (mode&S_IWOTH) m3+=2;
 		if (mode&S_IXOTH) m3+=1;
-		snprintf(mode_nr, 5, "%d%d%d%d", m0, m1, m2, m3);
+		mode_nr = tsprintf("%d%d%d%d", m0, m1, m2, m3);
 
 		// Simple modes
 		if (mode&S_IXUSR) is_executable=1;
@@ -132,31 +124,29 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 
 	// Stat for directory the file resides in
 	// Needed to see if user can rename file
-	if (!stat64(filepath,&stat_buffer)) { 
+	if (!stat64(filepath.c_str(),&stat_buffer)) { 
 		if (stat_buffer.st_uid==user_uid || stat_buffer.st_gid==user_gid)
 			can_rename=true;
 	}
 
 	// List of users
-	char *users_list[65535];
-	for (int i=0; i<65535; i++) users_list[i]=0;
+	std::map<uid_t, std::string> users_list;
 	struct passwd *pwent;
 	setpwent();
 	while ((pwent = getpwent()) != nullptr) {
 		if (strcmp(pwent->pw_gecos, pwent->pw_name)==0 || strlen(pwent->pw_gecos)<2) // just one char
-			users_list[pwent->pw_uid] = strdup(pwent->pw_name);
+			users_list[pwent->pw_uid] = pwent->pw_name;
 		else
-			users_list[pwent->pw_uid] = tasprintf("%s (%s)", pwent->pw_gecos, pwent->pw_name);
+			users_list[pwent->pw_uid] = std::string(pwent->pw_gecos) + " (" + pwent->pw_name + ")";
 	}
 	endpwent();
 
 	// List of groups
-	char *groups_list[65535];
-	for (int i=0; i<65535; i++) groups_list[i]=0;
+	std::map<gid_t, std::string> groups_list;
 	struct group *grent;
 	setgrent();
 	while ((grent = getgrent()) != nullptr) {
-		groups_list[grent->gr_gid] = strdup(grent->gr_name);
+		groups_list[grent->gr_gid] = grent->gr_name;
 	}
 	endgrent();
 
@@ -187,7 +177,7 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 					fn->readonly(1);
 					fn->color(FL_BACKGROUND_COLOR);
 				}
-				fn->value(filename);
+				fn->value(filename.c_str());
 			}
 
 			// Directory
@@ -195,7 +185,7 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 				Fl_Input *fp = new Fl_Input (135, 65, w()-145, 20, _("Location:"));
 				fp->readonly(1);
 				fp->color(FL_BACKGROUND_COLOR);
-				fp->value(filepath);
+				fp->value(filepath.c_str());
 			}
 
 			// Size
@@ -205,7 +195,7 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 
 				Fl_Box *sizebox = new Fl_Box (135, 95, w()-145, 20);
 				sizebox->align (FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-				if (stat_succeeded) sizebox->copy_label(nice_size(stat_buffer.st_size));
+				if (stat_succeeded) sizebox->copy_label(nice_size(stat_buffer.st_size).c_str());
 			}
 
 			// Type
@@ -229,13 +219,11 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 			{
 				Fl_Choice *owner = new Fl_Choice (70, 35, w()-80, 20, _("Owner:"));
 				int j=-1, selected=0;
-				for (int i=0; i<65535; i++)
-					if (users_list[i]!=0) {
-						owner->add(users_list[i]);
-						free(users_list[i]);
-						j++;
-						if (static_cast<uid_t>(i)==owner_uid) selected=j;
-					}
+				for (const auto& [id, name] : users_list) {
+					owner->add(name.c_str());
+					j++;
+					if (id==owner_uid) selected=j;
+				}
 				owner->value(selected);
 				if (!can_chown) owner->deactivate();
 			}
@@ -244,13 +232,11 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 			{
 				Fl_Choice *group = new Fl_Choice (70, 65, w()-80, 20, _("Group:"));
 				int j=-1, selected=0;
-				for (int i=0; i<65535; i++)
-					if (groups_list[i]!=0) {
-						group->add(groups_list[i]);
-						free(groups_list[i]);
-						j++;
-						if (static_cast<gid_t>(i)==owner_gid) selected=j;
-					}
+				for (const auto& [id, name] : groups_list) {
+					group->add(name.c_str());
+					j++;
+					if (id==owner_gid) selected=j;
+				}
 				group->value(selected);
 				if (!can_chown) group->deactivate();
 			}
@@ -296,7 +282,7 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 			// TODO: move to advanced window
 			{
 				Fl_Input *modenr = new Fl_Input (135, 215, 50, 20, _("Mode number:"));
-				if (stat_succeeded) modenr->value(mode_nr);
+				if (stat_succeeded) modenr->value(mode_nr.c_str());
 				if (!can_chmod) modenr->deactivate();
 			}
 		perms_tab->end();

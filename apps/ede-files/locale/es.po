@@ -584,8 +584,8 @@ msgstr "%d elementos seleccionados para mover"
 
 #: apps/ede-files/fileops.cpp:207
 #, c-format
-msgid "Cannot create directory %s (%d)"
-msgstr "No se puede crear la carpeta %s (%d)"
+msgid "Cannot create directory %s (%s)"
+msgstr "No se puede crear la carpeta %s (%s)"
 
 #: apps/ede-files/fileops.cpp:207 apps/ede-files/fileops.cpp:214 apps/ede-files/fileops.cpp:220
 #: apps/ede-files/fileops.cpp:227 apps/ede-files/fileops.cpp:232 apps/ede-files/fileops.cpp:244

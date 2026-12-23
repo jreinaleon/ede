@@ -15,7 +15,10 @@
 // ede-files interface, display warnings to user etc.
 
 #include <filesystem>
+#include <memory>
+#include <string_view>
 #include <unistd.h>
+#include <vector>
 #include "fileops.h"
 
 #include <sys/stat.h>
@@ -32,6 +35,7 @@
 #include <edelib/StrUtil.h>
 #include <edelib/MimeType.h>
 #include <edelib/MessageBox.h>
+#include <edelib/Handle.h>
 
 
 #include "EDE_FileView.h"
@@ -89,31 +93,22 @@ fprintf (stderr, "Add button: '%s'\n", btn);
 // ----------------------------------------------
 
 // is last character a / (avoid calling stat)?
-bool my_isdir(const char* path) {
-	return (path[strlen(path)-1]=='/');
+static bool my_isdir(std::string_view path) {
+	return path.ends_with('/');
 }
 
 // wrapper around fl_filename_name() that also works with directories
-const char* my_filename_name(const char* path) {
-	if (!my_isdir(path)) return fl_filename_name(path);
-
-	static char buffer[FL_PATH_MAX];
-	strncpy(buffer, path, FL_PATH_MAX);
-	buffer[strlen(path)-1]='\0';
-	return fl_filename_name(buffer);
+std::string my_filename_name(const char* path) {
+	std::string copy = path;
+	if (my_isdir(copy)) copy.pop_back();
+	return fl_filename_name(copy.c_str());
 }
 
 // opposite to fl_filename_name(), returns the first part of path (a.k.a. directory)
-const char* my_filename_dir(const char* path) {
-	const char* name = my_filename_name(path);
-
-	int pathlen = strlen(path)-strlen(name);
-	if (pathlen>=FL_PATH_MAX) pathlen=FL_PATH_MAX-1;
- 
-	static char buffer[FL_PATH_MAX];
-	memcpy(buffer, path, pathlen);
-	buffer[pathlen]='\0';
-	return buffer; // This is pointer to static buffer!! warning!
+static std::string my_filename_dir(const char* path) {
+	const std::string_view full = path;
+	const std::string name = my_filename_name(path);
+	return std::string(full.substr(0, full.size() - name.size() - (my_isdir(full) ? 1 : 0)));
 }
 
 
@@ -125,45 +120,31 @@ void do_cut_copy(bool m_copy) {
 	int num = view->size();
 	if (m_copy) operation = COPY; else operation = CUT;
 
-	// Allocate buffer
-	uint bufsize=10000;
-	char* buf = (char*)malloc(sizeof(char)*bufsize);
-	buf[0]='\0';
+	std::string buf;
 
 	// Add selected files to buffer and optionally grey icons (for cut effect)
 	int nselected=0;
 	for (int i=1; i<=num; i++) {
 		view->ungray(i);
 		if (view->selected(i)==1) {
-			char* p = (char*)view->path(i);
-			if (strncmp(p+strlen(p)-3, "/..", 3)==0) {
+			const std::string_view p = view->path(i);
+			if (p.ends_with("/..")) {
 				// Can't cut/copy the Up button ("..")
-				free(buf);
 				return;
 			}
-			while (strlen(buf)+strlen(p)+8 >= bufsize) {
-				bufsize+=10000;
-				buf = (char*)realloc(buf,sizeof(char)*bufsize);
-			}
-			strcat(buf, "file://");
-			strcat(buf, p);
-			strcat(buf, "\r\n");
+			buf.append("file://").append(p).append("\r\n");
 			if (operation == CUT) view->gray(i);
 			nselected++;
 		}
 	}
 	if (nselected==0) { //nothing selected, use the focused item
-		int i=view->get_focus();
-		char* p = (char*)view->path(i);
-		// an individual path should never be longer > 10000 chars!
-		strcat(buf, "file://");
-		strcat(buf, p);
-		strcat(buf, "\r\n");
+		const char* p = view->path(view->get_focus());
+		if (!p) return;
+		buf.append("file://").append(p).append("\r\n");
 		nselected=1;
 	}
 
-	Fl::copy(buf,strlen(buf),1); // use clipboard
-	free(buf);
+	Fl::copy(buf.c_str(),buf.size(),1); // use clipboard
 
 	// Deselect all and restore focus
 	int focused = view->get_focus();
@@ -173,9 +154,9 @@ void do_cut_copy(bool m_copy) {
 
 	// Update statusbar
 	if (m_copy)
-		statusbar->copy_label(tsprintf(_("Selected %d items for copying"), nselected));
+		statusbar->copy_label(tsprintf(_("Selected %d items for copying"), nselected).c_str());
 	else
-		statusbar->copy_label(tsprintf(_("Selected %d items for moving"), nselected));
+		statusbar->copy_label(tsprintf(_("Selected %d items for moving"), nselected).c_str());
 	// TODO: add total selected size? would require a stat on each file + expanding directories
 }
 
@@ -185,9 +166,6 @@ void do_cut_copy(bool m_copy) {
 // Note that at this point directories should be expanded into subdirectories and files,
 // so when "copying" a directory we actually mean creating a new directory with same properties
 bool my_copy(const char* src, const char* dest) {
-	FILE *fold, *fnew;
-	int c;
-
 	// this shouldn't happen
 	if (strcmp(src,dest)==0)
 		return true;
@@ -196,130 +174,112 @@ bool my_copy(const char* src, const char* dest) {
 	if ((access(dest, F_OK) == 0))
 		return true;
 
+	// ask whether to go on with the other files after a failure
+	auto go_on = [](const std::string& message) {
+		return ede_choice_alert(message.c_str(), _("&Stop"), _("&Continue"), 0) == 1;
+	};
+
 	if (my_isdir(src)) {
 		// try to preserve permissions
 		// FIXME: this is not entirely cross-platform (due to different headers on *BSD)
 		struct stat buf;
-		stat(src,&buf);
-		if (mkdir (dest, buf.st_mode)==0)
+		const mode_t mode = stat(src,&buf)==0 ? buf.st_mode : 0777;
+		if (mkdir (dest, mode)==0)
 			return true; // success
 
-		int q = ede_choice_alert(tsprintf(_("Cannot create directory %s (%d)"),dest,strerror(errno)), _("&Stop"), _("&Continue"), 0);
-		if (q == 1) return true; else return false;
+		return go_on(tsprintf(_("Cannot create directory %s (%s)"),dest,strerror(errno)));
 	}
 
 	std::error_code ec;
 
-	if ( !(access(src, R_OK) == 0) ) {
-		int q = ede_choice_alert(tsprintf(_("Cannot read file\n\t%s\n%s"),src,strerror(errno)), _("&Stop"), _("&Continue"), 0);
-		if (q == 1) return true; else return false;
-	}
+	if ( !(access(src, R_OK) == 0) )
+		return go_on(tsprintf(_("Cannot read file\n\t%s\n%s"),src,strerror(errno)));
 
 	// file_test(dest, FILE_TEST_IS_WRITEABLE) is false if dest doesn't exist
-	if ((access(dest, F_OK) == 0) && (access(dest, W_OK) != 0)) {
-		int q = ede_choice_alert(tsprintf(_("You don't have permission to overwrite file\n\t%s"),dest), _("&Stop"), _("&Continue"), 0);
-		if (q == 1) return true; else return false;
+	if ((access(dest, F_OK) == 0) && (access(dest, W_OK) != 0))
 		// this is redundant ATM cause dest is removed in do_paste()
-	}
+		return go_on(tsprintf(_("You don't have permission to overwrite file\n\t%s"),dest));
 
-	if (!std::filesystem::is_directory(my_filename_dir(dest), ec)) {
+	const std::string dir = my_filename_dir(dest);
+	if (!std::filesystem::is_directory(dir, ec))
 		// Shouldn't happen, unless someone is deleting stuff behind our back
-		int q = ede_choice_alert(tsprintf(_("Directory\n\t%s\ndoesn't exist."), my_filename_dir(dest)), _("&Stop"), _("&Continue"), 0);
-		if (q == 1) return true; else return false;
-	}
+		return go_on(tsprintf(_("Directory\n\t%s\ndoesn't exist."), dir.c_str()));
 
-	if (!(access(dest, F_OK) == 0) && (access(my_filename_dir(dest), W_OK) != 0)) {
-		int q = ede_choice_alert(tsprintf(_("Cannot create file in directory\n\t%s\nYou don't have permission."), my_filename_dir(dest)), _("&Stop"), _("&Continue"), 0);
-		if (q == 1) return true; else return false;
-	}
+	if (!(access(dest, F_OK) == 0) && (access(dir.c_str(), W_OK) != 0))
+		return go_on(tsprintf(_("Cannot create file in directory\n\t%s\nYou don't have permission."), dir.c_str()));
 
-/*	// we don't use edelib::file_copy because we want to call Fl::check() periodically so user
-	// can stop copying
-	if (!edelib::file_copy(src,dest,true)) 
-		fl_alert(tsprintf(_("Error copying %s to %s"),src,dest)); */
-
+	// std::filesystem::copy_file() is not used because we want to call Fl::check()
+	// periodically so the user can stop copying
 
 	// This should already be checked by file_readable and file_writeable
-	if ( ( fold = fopen( src, "rb" ) ) == NULL ) {
-		int q = ede_choice_alert(tsprintf(_("Cannot read file\n\t%s\n%s"), src, strerror(errno)), _("&Stop"), _("&Continue"), 0);
-		if (q == 1) return true; else return false;
-	}
+	edelib::FileHandle fold(fopen(src, "rb"));
+	if (!fold)
+		return go_on(tsprintf(_("Cannot read file\n\t%s\n%s"), src, strerror(errno)));
 
-	if ( ( fnew = fopen( dest, "wb" ) ) == NULL  )
-	{
-		fclose ( fold );
-		int q = ede_choice_alert(tsprintf(_("Cannot create file\n\t%s\n%s"), dest, strerror(errno)), _("&Stop"), _("&Continue"), 0);
-		if (q == 1) return true; else return false;
-	}
+	edelib::FileHandle fnew(fopen(dest, "wb"));
+	if (!fnew)
+		return go_on(tsprintf(_("Cannot create file\n\t%s\n%s"), dest, strerror(errno)));
 
-	int count=0;
-	while (!feof(fold)) {
-		c = fgetc(fold);
-		fputc(c, fnew);
+	char block[4096];
+	size_t got;
+	while ((got = fread(block, 1, sizeof(block), fold.get())) > 0) {
+		if (fwrite(block, 1, got, fnew.get()) != got)
+			break;
+
 		// Update interface
-		if (count++ > 1000) {
-			count=0;
-			Fl::check();
-		}
+		Fl::check();
 
 		if (stop_now) {
-			edelib::alert(_("Copying interrupted!\nFile %s is only half-copied and probably incorrect."), my_filename_name(dest));
+			edelib::alert(_("Copying interrupted!\nFile %s is only half-copied and probably incorrect."), my_filename_name(dest).c_str());
 			break; 
 		}
 	}
 
-	if (ferror(fold) || ferror(fnew)) {
-		// This is probably a filesystem error (such as ejected disk or bad sector)
+	// This is probably a filesystem error (such as ejected disk or bad sector)
+	const bool read_error = ferror(fold.get()) != 0;
+	const bool write_error = ferror(fnew.get()) != 0 || fclose(fnew.release()) != 0;
 
-		// read the error flag before closing: the stream must not be used after fclose()
-		bool read_error = ferror(fold);
-		fclose(fold);
-		fclose(fnew);
-		int q;
-		if (read_error)
-			q = ede_choice_alert(tsprintf(_("Error while reading file\n\t%s\n%s"), src, strerror(errno)), _("&Stop"), _("&Continue"), 0);
-		else
-			q = ede_choice_alert(tsprintf(_("Error while writing file\n\t%s\n%s"), dest, strerror(errno)), _("&Stop"), _("&Continue"), 0);
-		if (q == 1) return true; else return false;
-	} else {
-		fclose(fold);
-		fclose(fnew);
-	}
+	if (read_error)
+		return go_on(tsprintf(_("Error while reading file\n\t%s\n%s"), src, strerror(errno)));
+	if (write_error)
+		return go_on(tsprintf(_("Error while writing file\n\t%s\n%s"), dest, strerror(errno)));
 
 	// attempt to preserve permissions - if it fails, we don't care
 	// FIXME: this is not entirely cross-platform (due to different headers on *BSD)
 	struct stat buf;
-	stat(src,&buf);
-	chmod (dest, buf.st_mode);
+	if (stat(src,&buf)==0)
+		chmod (dest, buf.st_mode);
 
 	return true;
 }
 
 
+// Frees what fl_filename_list() returned
+struct FlFileList {
+	dirent** files = nullptr;
+	int count = 0;
+	explicit FlFileList(const char* dir) : count(fl_filename_list(dir, &files, fl_casenumericsort)) {}
+	~FlFileList() { if (files) fl_filename_free_list(&files, count); }
+	FlFileList(const FlFileList&) = delete;
+	FlFileList& operator=(const FlFileList&) = delete;
+};
+
 // Recursive function that creates a list of all files to be copied. All 
 // directories are opened and all files and subdirectories etc. are added
-// separately to the list. The total number of elements will be stored in 
-// listsize. Returns false if user decided to interrupt copying.
-bool expand_dirs(const char* src, char** &list, int &list_size, int &list_capacity) {
-	// Grow list if neccessary
-	if (list_size >= list_capacity-1) {
-		list_capacity += 1000;
-		list = (char**)realloc(list, sizeof(char**)*list_capacity);
-	}
+// separately to the list. Returns false if user decided to interrupt copying.
+static bool expand_dirs(const std::string& src, std::vector<std::string>& list) {
 	// We add both files and directories to list
-	list[list_size++] = strdup(src);
+	list.push_back(src);
 
 	if (my_isdir(src)) { // fl_filename_list makes sure that directories are appended with /
-		char new_src[FL_PATH_MAX];
-		dirent	**files;
 		// FIXME: use same sort as used in view
 		// FIXME: detect errors on accessing directory
-		int num_files = fl_filename_list(src, &files, fl_casenumericsort);
-		for (int i=0; i<num_files; i++) {
-			if (strcmp(files[i]->d_name,"./")==0 || strcmp(files[i]->d_name,"../")==0) continue;
-			snprintf(new_src, sizeof(new_src), "%s%s", src, files[i]->d_name);
+		const FlFileList entries(src.c_str());
+		for (int i=0; i<entries.count; i++) {
+			const std::string_view name = entries.files[i]->d_name;
+			if (name=="./" || name=="../") continue;
 			Fl::check(); // update gui
-			if (stop_now || !expand_dirs(new_src, list, list_size, list_capacity))
+			if (stop_now || !expand_dirs(src + std::string(name), list))
 				return false;
 		}
 	}
@@ -334,72 +294,72 @@ void do_delete() {
 	// Delete is, in my experience, *very* fast (don't know why Konqueror takes so long)
 
 	// Count all selected items, expanding directories as neccessary
-	int list_size = 0, list_capacity = 1000;
-	char** files_list = (char**)malloc(sizeof(char**)*list_capacity);
+	std::vector<std::string> files_list;
 
 	for (int i=1; i<=view->size(); i++)
 		if (view->selected(i)==1)
-			expand_dirs(view->path(i), files_list, list_size, list_capacity);
+			expand_dirs(view->path(i), files_list);
 
-	if (list_size==0) { //nothing selected, use the focused item
-		int i=view->get_focus();
-		expand_dirs(view->path(i), files_list, list_size, list_capacity);
+	if (files_list.empty()) { //nothing selected, use the focused item
+		const char* focused = view->path(view->get_focus());
+		if (!focused) return;
+		expand_dirs(focused, files_list);
 	}
 
 	// Issue a warning
-	int c;
-	if (list_size==1 && my_isdir(files_list[0]))
-		c = ede_choice_alert(tsprintf(_("Are you sure that you want to delete directory\n\t%s\nincluding everything in it?"), files_list[0]), _("Do&n't delete"), _("&Delete"), 0);
-	else if (list_size==1)
-		c = ede_choice_alert(tsprintf(_("Are you sure that you want to delete file %s ?"), my_filename_name(files_list[0])), _("Do&n't delete"), _("&Delete"), 0);
+	std::string question;
+	if (files_list.size()==1 && my_isdir(files_list[0]))
+		question = tsprintf(_("Are you sure that you want to delete directory\n\t%s\nincluding everything in it?"), files_list[0].c_str());
+	else if (files_list.size()==1)
+		question = tsprintf(_("Are you sure that you want to delete file %s ?"), my_filename_name(files_list[0].c_str()).c_str());
 	else
-		c = ede_choice_alert(tsprintf(_("Are you sure that you want to delete %d files and directories?"), list_size), _("Do&n't delete"), _("&Delete"), 0);
+		question = tsprintf(_("Are you sure that you want to delete %d files and directories?"), (int)files_list.size());
 
-	if (c==1) {
-		// first remove files...
-		for (int i=0; i<list_size; i++)
-			if (!my_isdir(files_list[i])) 
-				if (unlink(files_list[i]) != 0)
-					edelib::alert(_("Couldn't delete file\n\t%s\n%s"), files_list[i], strerror(errno));
+	if (ede_choice_alert(question.c_str(), _("Do&n't delete"), _("&Delete"), 0) != 1)
+		return;
 
-		// ...then directories
-		// since expand_dirs() returns first dirs then files, we should go in oposite direction
-		for (int i=list_size-1; i>=0; i--)
-			if (my_isdir(files_list[i])) 
-				if (rmdir(files_list[i]) != 0)
-					edelib::alert(_("Couldn't delete directory\n\t%s\n%s"), files_list[i], strerror(errno));
+	// first remove files...
+	for (const std::string& file : files_list)
+		if (!my_isdir(file))
+			if (unlink(file.c_str()) != 0)
+				edelib::alert(_("Couldn't delete file\n\t%s\n%s"), file.c_str(), strerror(errno));
 
-		// refresh directory listing - optimized
-		// if notify is available, it will do it for us
-		if (!notify_available) {
-			for (int i=1; i<=view->size(); i++)
-				for (int j=0; j<list_size; j++)
-					if (strcmp(files_list[j],view->path(i))==0)
-						view->remove(i);
-		}
+	// ...then directories
+	// since expand_dirs() returns first dirs then files, we should go in oposite direction
+	for (auto file = files_list.rbegin(); file != files_list.rend(); ++file)
+		if (my_isdir(*file))
+			if (rmdir(file->c_str()) != 0)
+				edelib::alert(_("Couldn't delete directory\n\t%s\n%s"), file->c_str(), strerror(errno));
+
+	// refresh directory listing - optimized
+	// if notify is available, it will do it for us
+	if (!notify_available) {
+		for (int i=view->size(); i>=1; i--)
+			for (const std::string& file : files_list)
+				if (file == view->path(i)) {
+					view->remove(i);
+					break;
+				}
 	}
-
-	// Cleanup memory
-	for (int i=0; i<list_size; i++) free(files_list[i]);
-	free(files_list);
 }
 
 
 // Rename the file that has focus to the given name 'newname'
 void do_rename(const char* newname) {
-	int focus = view->get_focus();
-	const char* oldname = fl_filename_name(view->path(focus)); // get filename
+	const char* path = view->path(view->get_focus());
+	if (!path) return;
+	const bool is_dir = my_isdir(path);
+	const std::string oldname = my_filename_name(path); // get filename
 
-	char oldpath[FL_PATH_MAX], newpath[FL_PATH_MAX];
-	snprintf(oldpath, FL_PATH_MAX-1, "%s%s", current_dir, oldname);
-	snprintf(newpath, FL_PATH_MAX-1, "%s%s", current_dir, newname);
+	const std::string oldpath = current_dir + oldname + (is_dir ? "/" : "");
+	const std::string newpath = current_dir + newname + (is_dir ? "/" : "");
 	
-	if ((access(newpath, F_OK) == 0))
+	if ((access(newpath.c_str(), F_OK) == 0))
 		edelib::alert(_("Filename already in use: %s"), newname);
-	else if (::rename(oldpath,newpath) != 0)
-		edelib::alert(_("Rename %s to %s failed!"), oldname, newname);
+	else if (::rename(oldpath.c_str(),newpath.c_str()) != 0)
+		edelib::alert(_("Rename %s to %s failed!"), oldname.c_str(), newname);
 	else 
-		if (!notify_available) view->update_path(oldpath,newpath);
+		if (!notify_available) view->update_path(oldpath.c_str(),newpath.c_str());
 }
 
 
@@ -422,68 +382,52 @@ void stop_copying_cb(Fl_Widget*,void* v) {
 // - Konqueror handles this by inventing a different mimetype for non-dnd buffer
 // - Nautilus has the same bug!
 
-void do_paste(const char* t) {
-	char *to = (char*)t;
-	if (!t || !fl_filename_isdir(t) || (strncmp(t+strlen(t)-3,"/..",3)==0))
-		to = current_dir;
+// The paths in the pasted text: one per line, plain or as file:// URIs
+static std::vector<std::string> pasted_paths(std::string_view text) {
+	std::vector<std::string> paths;
+	while (!text.empty()) {
+		const auto end = text.find('\n');
+		std::string_view line = text.substr(0, end);
+		text.remove_prefix(end == std::string_view::npos ? text.size() : end+1);
 
-fprintf (stderr, "PASTE from '%s', to '%s', type=%d\n",(char*)Fl::event_text(),to,operation);
+		if (line.ends_with('\r')) line.remove_suffix(1);
+		if (line.starts_with("file://")) line.remove_prefix(7);
+		if (line.size()<2) continue;
 
-	if (!strchr(Fl::event_text(), '/'))
+		std::string path(line);
+		// All directories must end in /
+		if (fl_filename_isdir(path.c_str()) && !my_isdir(path))
+			path += '/';
+		paths.push_back(std::move(path));
+	}
+	return paths;
+}
+
+static void paste_files(const std::string& to) {
+	const std::string_view text = Fl::event_text() ? Fl::event_text() : "";
+	if (text.find('/') == std::string_view::npos)
 		return; // User is pasting something that isn't files
 		// TODO: create a text file?
 
-	// Tokenize event text into an array of strings ("from")
-	char* tmp = (char*)Fl::event_text();
-	int count=0;
-	do count++; while (tmp && (tmp = strchr(tmp+1,'\n')));
-
-	char** from = (char**)malloc(sizeof(char*) * count);
-	tmp = (char*)Fl::event_text();
-	char* tmp2;
-	int k=0;
-	do {
-		tmp2 = strchr(tmp,'\n');
-		int len=tmp2-tmp;
-		if (!tmp2) len=strlen(tmp);
-		if (len<2) { tmp=tmp2+1; count--; continue; }
-		from[k] = (char*)malloc(sizeof(char) * (len+2));
-		strncpy(from[k],tmp,len);
-		from[k][len]='\0';
-		if (from[k][len-1] == '\r') from[k][--len]='\0';
-		// We accept both URIs (beginning with file://) and plain filename
-		if (strncmp(from[k],"file://",7)==0)
-			for (int i=0; i<=len-7; i++) 
-				from[k][i]=from[k][i+7];
-
-		// All directories must end in /
-		if (fl_filename_isdir(from[k]) && (from[k][len-1] != '/')) {
-			from[k][len++]='/';
-			from[k][len]='\0';
-		}
-
-fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
-		k++;
-		tmp=tmp2+1;
-	} while (tmp2);
+	const std::vector<std::string> from = pasted_paths(text);
+	if (from.empty()) return;
+	const int count = from.size();
 
 	// Some sanity checks
-	for (int i=0; i<count; i++) {
+	for (const std::string& source : from) {
 		// If this window is below others, try to get focus
 		win->take_focus();
-		if (strcmp(to,from[i])==0) {
-			//ede_alert(tsprintf(_("Can't copy directory\n\t%s\ninto itself."), to));
-
+		if (to==source) {
 			// This usually happens accidentally, so statusbar is less annoying
-			statusbar->copy_label(tsprintf(_("Can't copy directory %s into itself."), my_filename_name(to)));
-			goto FINISH;
+			statusbar->copy_label(tsprintf(_("Can't copy directory %s into itself."), my_filename_name(to.c_str()).c_str()).c_str());
+			return;
 		}
-		if ((strncmp(to,from[i],strlen(to))==0)) {
-			char *k = strchr(from[i]+strlen(to), '/');
-			if (!k || *(k+1)=='\0') {
-				//ede_alert(tsprintf(_("File %s is already in directory\n\t%s"), from[i]+strlen(to), to));
-				statusbar->copy_label(tsprintf(_("File %s is already in directory %s"), from[i]+strlen(to), to));
-				goto FINISH;
+		if (source.starts_with(to)) {
+			const std::string rest = source.substr(to.size());
+			const auto slash = rest.find('/');
+			if (slash == std::string::npos || slash+1 == rest.size()) {
+				statusbar->copy_label(tsprintf(_("File %s is already in directory %s"), rest.c_str(), to.c_str()).c_str());
+				return;
 			}
 		}
 	}
@@ -492,45 +436,33 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 	// Resolve operation
 	if (operation == ASK) {
 		// TODO make a popup menu just like in Konqueror
-/*		fprintf(stderr, "x=%d y=%d\n", Fl::event_x_root(),Fl::event_y_root());
-		Fl_Menu_Button* mb = new Fl_Menu_Button (Fl::event_x_root(),Fl::event_y_root(),0,0);
-		mb->box(FL_NO_BOX);
-		mb->type(Fl_Menu_Button::POPUP123);
-		mb->add(_("&Copy"),0,cb_dnd_copy);
-		mb->add(_("_&Move"),0,cb_dnd_cut);
-		mb->add(_("C&ancel"),0,0);
-		mb->popup();
-		goto FINISH;*/
-
-		int c;
+		std::string question;
 		if (count==1 && my_isdir(from[0])) 
-			c = ede_choice_alert(tsprintf(_("Copy or move directory\n\t%s\nto directory\n\t%s ?"), from[0], to), _("C&ancel"), _("&Copy"), _("&Move"), 0);
+			question = tsprintf(_("Copy or move directory\n\t%s\nto directory\n\t%s ?"), from[0].c_str(), to.c_str());
 		else if (count==1)
-			c = ede_choice_alert(tsprintf(_("Copy or move file %s to directory\n\t%s ?"), fl_filename_name(from[0]), to), _("C&ancel"), _("&Copy"), _("&Move"), 0);
+			question = tsprintf(_("Copy or move file %s to directory\n\t%s ?"), fl_filename_name(from[0].c_str()), to.c_str());
 		else
-			c = ede_choice_alert(tsprintf(_("Copy or move these %d files to directory\n\t%s ?"), count, to), _("C&ancel"), _("&Copy"), _("&Move"), 0);
+			question = tsprintf(_("Copy or move these %d files to directory\n\t%s ?"), count, to.c_str());
 
-		if (c<1) goto FINISH;
+		const int c = ede_choice_alert(question.c_str(), _("C&ancel"), _("&Copy"), _("&Move"), 0);
+		if (c<1) return;
 		if (c==1) operation=COPY; else operation=CUT;
 	}
-
-
-	{ // to silence warning caused by goto
 
 	overwrite_all=false; skip_all=false;
 	stop_now=false;
 
 	// srcdir is root directory of from[] array
-	char *srcdir = strdup(my_filename_dir(from[0]));
-	if (strcmp(srcdir,to)==0) {
+	const std::string srcdir = my_filename_dir(from[0].c_str());
+	if (srcdir==to) {
 		// This should never happen cause we already checked it...
 		edelib::alert(_("You cannot copy a file onto itself!"));
-		free(srcdir);
-		goto FINISH;
+		return;
 	}
 
 	// Draw progress dialog
-	Fl_Window* progress_window = new Fl_Window(350,150);
+	Fl_Group::current(nullptr);
+	auto progress_window = std::make_unique<Fl_Window>(350,150);
 	if (operation == COPY)
 		progress_window->label(_("Copying files"));
 	else
@@ -552,49 +484,38 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 	cut_copy_progress->value(0);
 
 	// Count files in directories
-	int list_size = 0, list_capacity = 1000;
-	char** files_list = (char**)malloc(sizeof(char**)*list_capacity);
+	std::vector<std::string> files_list;
 	for (int i=0; i<count; i++) {
-		if (!stop_now) expand_dirs(from[i], files_list, list_size, list_capacity);
+		if (!stop_now) expand_dirs(from[i], files_list);
 		cut_copy_progress->value(i+1);
 		Fl::check(); // check to see if user pressed Stop
 	}
 
-	if (stop_now) { // user pressed stop while counting, cleanup and exit
-		for (int i=0; i<list_size; i++) free(files_list[i]);
-		free(files_list);
-		goto FINISH;
-	}
+	if (stop_now) // user pressed stop while counting
+		return;
 
 	// Now copying those files
+	const int list_size = files_list.size();
 	cut_copy_progress->minimum(0);
 	cut_copy_progress->maximum(list_size);
 	cut_copy_progress->value(0);
-	char dest[FL_PATH_MAX];
-
 
 	// This list is used for updating mimetypes after the copying is finished
-	FileItem **item_list=0; 
-	int item_list_size=0;
-	if (!notify_available && strncmp(to,current_dir,strlen(to))==0)
-		// avoid malloc if current dir isn't inside the scope of paste
-		item_list = new FileItem*[list_size];
-
+	std::vector<std::unique_ptr<FileItem>> item_list;
 
 	for (int i=0; i<list_size; i++) {
+		const std::string& src = files_list[i];
 
 		// Prepare dest filename
-		char *srcfile = files_list[i] + strlen(srcdir);
-		snprintf (dest, sizeof(dest), "%s%s", to, srcfile);
-		char *src = files_list[i]; // shortcut
+		const std::string dest = to + src.substr(std::min(srcdir.size(), src.size()));
 
 		if (operation == COPY)
-			caption->copy_label(tsprintf(_("Copying %d of %d files to %s"), i, list_size, to));
+			caption->copy_label(tsprintf(_("Copying %d of %d files to %s"), i, list_size, to.c_str()).c_str());
 		else
-			caption->copy_label(tsprintf(_("Moving %d of %d files to %s"), i, list_size, to));
+			caption->copy_label(tsprintf(_("Moving %d of %d files to %s"), i, list_size, to.c_str()).c_str());
 		caption->redraw();
 
-		if ((access(dest, F_OK) == 0)) {
+		if ((access(dest.c_str(), F_OK) == 0)) {
 
 			// if both src and dest are directories, do nothing
 			if (my_isdir(src) && my_isdir(dest))
@@ -608,7 +529,7 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 	
 			// copy directory over file
 			if (my_isdir(src)) {
-				int q = ede_choice_alert(tsprintf(_("You're trying to copy directory\n\t%s\nbut there is already a file with this name. What to do?"),dest), _("&Stop"), _("S&kip directory"), _("&Delete file"), 0);
+				int q = ede_choice_alert(tsprintf(_("You're trying to copy directory\n\t%s\nbut there is already a file with this name. What to do?"),dest.c_str()).c_str(), _("&Stop"), _("S&kip directory"), _("&Delete file"), 0);
 				if (q < 1) break; 
 				else if (q == 1) continue;
 				// else q==2 (delete file)
@@ -617,25 +538,25 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 			} else {
 				int c = -1;
 				if (!overwrite_all && !skip_all) 
-					c = ede_choice_alert(tsprintf(_("File with name\n\t%s\nalready exists. What to do?"), dest), _("&Overwrite"), _("Over&write all"), _("&Skip"), _("Skip &all"), 0);
+					c = ede_choice_alert(tsprintf(_("File with name\n\t%s\nalready exists. What to do?"), dest.c_str()).c_str(), _("&Overwrite"), _("Over&write all"), _("&Skip"), _("Skip &all"), 0);
 
 				if (c==1) overwrite_all=true;
 				if (c==3) skip_all=true; 
-				if (c==2 || c==-1 || skip_all) continue; // go to next entry
+				if (c==2 || (c==-1 && !overwrite_all) || skip_all) continue; // go to next entry
 
 				// At this point c==0 (Overwrite) or overwrite_all == true
 			}
 
-			if (unlink(dest) != 0) {
-				int q = ede_choice_alert(tsprintf(_("Couldn't remove file\n\t%s"),dest), _("&Stop"), _("&Continue"), 0);
+			if (unlink(dest.c_str()) != 0) {
+				int q = ede_choice_alert(tsprintf(_("Couldn't remove file\n\t%s"),dest.c_str()).c_str(), _("&Stop"), _("&Continue"), 0);
 				if (q==1) continue;
 				else break;
 			}
 
 		// Update interface - add file to list (if we are viewing the destination directory)
-		} else if (!notify_available && strcmp(current_dir,my_filename_dir(dest))==0) {
-			FileItem *item = new FileItem;
-			item->name = my_filename_name(dest);
+		} else if (!notify_available && current_dir==my_filename_dir(dest.c_str())) {
+			auto item = std::make_unique<FileItem>();
+			item->name = my_filename_name(dest.c_str());
 			item->realpath = dest;
 			if (my_isdir(dest)) {
 				item->icon = "folder";
@@ -645,89 +566,76 @@ fprintf (stderr, "from[%d]='%s'\n", k, from[k]);
 				item->icon = "unknown";
 				item->description = _("Unknown");
 			}
-			item_list[item_list_size++] = item;
-			view->add(item); // don't bother with sorting, that would be too complex
+			view->add(item.get()); // don't bother with sorting, that would be too complex
+			item_list.push_back(std::move(item));
 		}
 
 		// Moving on same filesystem is actually rename
-		if (operation == CUT && is_on_same_fs(to, from[0]))
-			::rename(src,dest);
+		if (operation == CUT && is_on_same_fs(to.c_str(), from[0].c_str()))
+			::rename(src.c_str(),dest.c_str());
 			// this is extremely fast, user won't have time to click on stop ;)
 
 		else {
-			if (stop_now || !my_copy(src, dest))
+			if (stop_now || !my_copy(src.c_str(), dest.c_str()))
 				break;
 			// Delete file after moving
-			if (operation == CUT) unlink(src);
+			if (operation == CUT) unlink(src.c_str());
 			cut_copy_progress->value(cut_copy_progress->value()+1);
 			Fl::check(); // check to see if user pressed Stop
 		}
 	}
 	progress_window->hide();
 
-	// Cleanup memory
-	for (int i=0; i<list_size; i++) free(files_list[i]);
-	free(files_list);
-	free(srcdir);
-
 	if (stop_now) { // User pressed Stop but we don't know when, so we'll just reload
-		loaddir(current_dir);
-		goto FINISH;
+		loaddir(current_dir.c_str());
+		return;
 	}
 
 	// -- Update interface in a smart way - but only if there is no notify
 	if (!notify_available) {
 
-	// Remove cutted files
-	if (operation == CUT)
-		for (int i=0; i<count; i++)
-			for (int j=1; j<=view->size(); j++)
-				if (strcmp(from[i],view->path(j))==0)
-					view->remove(j);
+		// Remove cutted files
+		if (operation == CUT)
+			for (const std::string& source : from)
+				for (int j=view->size(); j>=1; j--)
+					if (source==view->path(j))
+						view->remove(j);
 
-	// Update mimetypes for pasted files
-	for (int i=0; i<item_list_size; i++) {
-		struct stat buf;
-		if (stat(from[i],&buf)) { delete item_list[i]; continue; }
-		FileItem *item = item_list[i];
-		item->date = nice_time(buf.st_mtime);
-		item->permissions = ""; // todo
-		if (item->description != _("Directory")) {
-			item->size = nice_size(buf.st_size);
-			edelib::MimeType mt;
-			mt.set(from[i]);
-			std::string desc,icon;
-			desc = mt.comment();
-			// First letter of desc should be upper case:
-			if (desc.length()>0 && desc[0]>='a' && desc[0]<='z') desc[0] = desc[0]-'a'+'A';
-			icon = mt.icon_name();
-			if (desc!="" || icon!="") {
+		// Update mimetypes for pasted files
+		for (const auto& item : item_list) {
+			struct stat buf;
+			if (stat(item->realpath.c_str(),&buf)) continue;
+			item->date = nice_time(buf.st_mtime);
+			item->permissions = ""; // todo
+			if (item->description != _("Directory")) {
+				item->size = nice_size(buf.st_size);
+				edelib::MimeType mt;
+				mt.set(item->realpath.c_str());
+				std::string desc = mt.comment();
+				// First letter of desc should be upper case:
+				if (desc.length()>0 && desc[0]>='a' && desc[0]<='z') desc[0] = desc[0]-'a'+'A';
+				const std::string icon = mt.icon_name();
 				if (desc != "") item->description = desc;
 				if (icon != "") item->icon = icon;
+				Fl::check();
 			}
-			Fl::check();
+			view->update(item.get());
 		}
-		view->update(item);
-		delete item_list[i];
-	} // for...
-
-	delete[] item_list; // this was allocated before
 
 	} // if (!notify_available)...
 
 	// Select the just pasted files (they're at the bottom)
-	if (item_list_size>0) {
+	if (!item_list.empty()) {
 		view->redraw();
-		for (int i=view->size(),j=0; j<item_list_size; i--,j++)
+		for (int i=view->size(),j=0; j<(int)item_list.size(); i--,j++)
 			view->select(i,1);
 	}
+}
 
-	} // scoping to silence goto warning
+void do_paste(const char* t) {
+	const std::string to = (!t || !fl_filename_isdir(t) || std::string_view(t).ends_with("/..")) ? current_dir : t;
 
-	// Cleanup memory and exit
-FINISH:
-	for (int i=0; i<count; i++) free(from[i]);
-	free(from);
+	paste_files(to);
 
 	// Set operation for future dnd; do_cut_copy() will change this if
 	// classic cut or copy is used

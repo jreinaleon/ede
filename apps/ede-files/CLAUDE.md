@@ -20,6 +20,9 @@ enough; read `docs/` only if the task crosses components.
 - **Checked:** builds with FLTK 1.4.3 and the ede-fltk patches (cloud session, Ubuntu 24.04, ede-core installed to a prefix); starts and runs for 8 to 12 seconds on headless Weston with ASan and UBSan without reports; `tools/check/no-x11.sh` OK.
 - **Warnings: none** (clean build with GCC 13 and the default flags; the GCC of Debian sid also found two unused counters in `Flu_Wrap_Group::layout`, removed on 2026-12-20). The legacy C string code (`strcpy`/`strcat`/`snprintf` with fixed buffers) was made bounded: `snprintf` with `sizeof`, `memcpy` with a checked length, `std::string` for the directory paths, and the dead `get_sys_dir()` and `DOC_PATH` removed. Fixed on the same pass: the `start` pointer in the whitespace trimmer (set by the loop before), the size formatting overflow above 10 GB, a NULL mailcap printed with `%s`, and the uid/gid types in Properties.
 - **Not tested:** copying, moving, deleting, the trash (the freedesktop Trash protocol is still an idea), drag and drop, the mailcap "open with" flow, and the real screen.
+- **Standard library (2026-12-23):** memory, file handles and strings are owned by standard types (`std::string`, `std::vector`, `std::map`, `edelib/Handle.h`); `ScanDir.h` wraps `scandir()`. `Fl_Icon_Browser.cxx` (a copy of FLTK's browser) and `Flu_Wrap_Group.cpp` are left as they are. Fixed on the way: every copied file got one extra byte (0xFF) at the end; "Overwrite all" skipped the rest of the files; folders could not be renamed, and a removed folder stayed in the list; the file manager could overflow with long names, mount points or large user ids.
+- **Tried (2026-12-23):** headless sway, Ubuntu 24.04: listing, sorting, properties, copy and paste of a file (identical), rename, delete, icon view and folder tree. Not tried: move, drag and drop, the progress window with many files.
+- **Known and not changed:** mailcap files are only read when none exists (a misplaced brace in `mailcap.cpp`), so "open with" never follows the system mailcap; deleting a folder that contains a symbolic link to a folder deletes the contents of the link's target.
 
 ## Tests in the VM
 
@@ -33,7 +36,6 @@ enough; read `docs/` only if the task crosses components.
 
 ## Pending
 
-- Replace the remaining C string code with `std::string` / `std::filesystem` where it is simple.
 - The ideas of the original `TODO` file (drag and drop in the tree, notifications from edelib, the freedesktop Trash protocol).
 - Licence: no `COPYING` yet (decision of Jose, see `docs/STATUS.md`); the files carry the original copyright notices.
 

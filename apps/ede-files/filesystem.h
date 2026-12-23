@@ -11,6 +11,17 @@
 
 // Functions for filesystems
 
+#include <string>
+#include <vector>
+
+// A line of the table of mounted filesystems
+struct MountEntry {
+	std::string device, mountpoint, type;
+};
+
+// The mounted filesystems (mtab, else fstab); empty if none can be read
+std::vector<MountEntry> read_mounts();
+
 // Get mount point of filesystem for given file
 const char* find_fs_for(const char* file);
 

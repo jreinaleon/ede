@@ -13,6 +13,9 @@
 #ifndef EDE_Browser_H
 #define EDE_Browser_H
 
+#include <array>
+#include <string>
+#include <vector>
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
@@ -79,8 +82,12 @@ private:
 
 	int totalwidth_; // total width of all columns
 
-	char *column_header_;
-	SortType *column_sort_types_;
+	std::string column_header_;
+	bool has_header_;
+	std::array<SortType, 256> column_sort_types_; // 256 columns should be enough for anyone (tm)
+	// Fl_Browser keeps the pointer to the widths, so they live here
+	std::vector<int> browser_widths_;
+	mutable std::vector<int> all_widths_;
 
 	// current sort:
 	int sort_column;
@@ -91,8 +98,8 @@ private:
 	void hide_header();
 	void show_header();
 
-	void mqsort(char *labels[], int beg, int end, SortType type); // my implementation of qsort
-	bool sortfn(char *,char*,SortType); // sort function, per type
+	void mqsort(std::vector<std::string>& labels, int beg, int end, SortType type); // my implementation of qsort
+	bool sortfn(const std::string&, const std::string&, SortType); // sort function, per type
 
 	Fl_Group* thegroup;
 
@@ -100,12 +107,10 @@ public:
 	EDE_Browser(int X,int Y,int W,int H,const char *L=0);
 
 	~EDE_Browser() {
-		delete[] column_sort_types_;
 		cleanup_header();
 		delete heading;
 		// delete scroll;
 		delete hscrollbar;
-		if (column_header_) free(column_header_); // this is a C-string
 	}
 
 	/**
@@ -115,16 +120,12 @@ public:
 	 * To hide the header, just call with a null pointer (this is the default value).
 	 */
 	void column_header(const char *c) { 
-		free(column_header_);
-		if (c) { 
-			column_header_=strdup(c);
-			show_header();
-		} else {
-			column_header_=0;
-			hide_header();
-		} 
+		has_header_ = c != nullptr;
+		column_header_ = c ? c : "";
+		if (has_header_) show_header();
+		else hide_header();
 	}
-	const char *column_header() { return column_header_; }
+	const char *column_header() { return has_header_ ? column_header_.c_str() : nullptr; }
 
 	/**
 	 * Sets the way various columns are sorted. By default all columns will use

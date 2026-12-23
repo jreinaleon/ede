@@ -45,6 +45,10 @@
 #include "OpenWith.h"  // Open with... window
 #include "Properties.h"  // File properties window
 
+#include <memory>
+#include <string_view>
+#include <vector>
+#include "ScanDir.h"
 #include "fileops.h" // file operations
 #include "filesystem.h" // filesystem support
 #include "ede_strverscmp.h" // local copy of strverscmp
@@ -71,7 +75,7 @@ struct stat64 stat_buffer;
 
 // global values
 
-char current_dir[FL_PATH_MAX];
+std::string current_dir;
 bool showhidden;
 bool semaphore;
 bool dirsfirst;
@@ -94,7 +98,6 @@ const bool dumpcore_on_exec = true; // if external handler crashes
 
 int default_tree_width=150;
 
-char* new_icon_theme;
 
 
 /*-----------------------------------------------------------------
@@ -191,25 +194,18 @@ public:
 
 
 // Use local copy of strverscmp
-int ede_versionsort(const void *a, const void *b) {
-	struct dirent** ka = (struct dirent**)a;
-	struct dirent** kb = (struct dirent**)b;
-	return ede_strverscmp((*ka)->d_name,(*kb)->d_name);
+static int ede_versionsort(const struct dirent** a, const struct dirent** b) {
+	return ede_strverscmp((*a)->d_name,(*b)->d_name);
 }
 
 // Modification of versionsort which ignores case
-int ede_versioncasesort(const void *a, const void *b) {
-	struct dirent** ka = (struct dirent**)a;
-	struct dirent** kb = (struct dirent**)b;
-	char* ma = strdup((*ka)->d_name);
-	char* mb = strdup((*kb)->d_name);
-	for(char *c = ma; *c; c++)
-		*c = (char)tolower((unsigned char)*c);
-	for(char *c = mb; *c; c++)
-		*c = (char)tolower((unsigned char)*c);
-	int k = ede_strverscmp(ma,mb);
-	free(ma); free(mb);
-	return k;
+static int ede_versioncasesort(const struct dirent** a, const struct dirent** b) {
+	std::string ma = (*a)->d_name, mb = (*b)->d_name;
+	for(char& c : ma)
+		c = (char)tolower((unsigned char)c);
+	for(char& c : mb)
+		c = (char)tolower((unsigned char)c);
+	return ede_strverscmp(ma.c_str(),mb.c_str());
 }
 
 
@@ -289,57 +285,45 @@ void loaddir(const char *path) {
 
 
 	std::error_code ec;
-	char old_dir[FL_PATH_MAX];
-	snprintf(old_dir, sizeof(old_dir), "%s", current_dir); // Restore olddir in case of error
+	const std::string old_dir = current_dir; // Restore olddir in case of error
 
-	// Sometimes path is just a pointer to current_dir
-	char* tmpath = strdup(path);
+	// Sometimes path points into current_dir
+	const std::string requested = path;
 
 	// Set current_dir  ( fl_filename_isdir() thinks that / isn't a dir :(
-	if (strcmp(path,"/")==0 || fl_filename_isdir(path)) {
-		if (path[0] == '~' && path[1] == '/') {// Expand tilde
-			snprintf(current_dir,FL_PATH_MAX,"%s/%s",edelib::dir_home().c_str(),tmpath+1);
-		} else if (path[0] != '/') { // Relative path
-			char *t = tmpath;
-			if (path[0] == '.' && path[1] == '/') t+=2; // remove '.'
-			else if (path[0] == '.' && path[1] != '.') t+=1;
-			snprintf(current_dir,FL_PATH_MAX,"%s/%s",std::filesystem::current_path(ec).c_str(),t);
-		} else {
-			if (path!=current_dir) snprintf(current_dir,FL_PATH_MAX,"%s",tmpath);
-		}
+	if (requested=="/" || fl_filename_isdir(requested.c_str())) {
+		if (requested.starts_with("~/")) // Expand tilde
+			current_dir = edelib::dir_home() + requested.substr(1);
+		else if (!requested.starts_with('/')) { // Relative path
+			std::string_view rest = requested;
+			if (rest.starts_with("./")) rest.remove_prefix(2); // remove '.'
+			else if (rest.starts_with('.') && !rest.starts_with("..")) rest.remove_prefix(1);
+			current_dir = std::filesystem::current_path(ec).string() + "/";
+			current_dir += rest;
+		} else
+			current_dir = requested;
 	} else {
-		edelib::alert(_("Directory not found: %s"),path);
-		free(tmpath);
+		edelib::alert(_("Directory not found: %s"),requested.c_str());
 		semaphore=false;
 		return;
 	}
-	
-	free(tmpath);
 
 	// Trailing slash should always be there
-	if (current_dir[strlen(current_dir)-1] != '/') strcat(current_dir,"/");
+	if (!current_dir.ends_with('/')) current_dir += '/';
 
 	// Compact dotdot (..)
-	while (char *tmp = strstr(current_dir,"/../")) {
-		char *tmp2 = tmp+4;
-		tmp--;
-		while (tmp != current_dir && *tmp != '/') tmp--;
-		tmp++;
-		while (*tmp2 != '\0') *tmp++ = *tmp2++;
-		*tmp='\0';
+	for (auto dots = current_dir.find("/../"); dots != std::string::npos; dots = current_dir.find("/../")) {
+		const auto parent = dots==0 ? std::string::npos : current_dir.rfind('/', dots-1);
+		const auto start = parent==std::string::npos ? 0 : parent;
+		current_dir.erase(start, dots+3-start);
 	}
 
 	// List all files in directory
-	int size=0;
-	dirent **files;
-	if (ignorecase) 
-		size = scandir(current_dir, &files, 0, (int(*)(const dirent**, const dirent**))ede_versioncasesort);
-	else
-		size = scandir(current_dir, &files, 0, (int(*)(const dirent**, const dirent**))ede_versionsort);
+	const std::vector<std::string> names = scan_names(current_dir.c_str(), ignorecase ? ede_versioncasesort : ede_versionsort);
 
-	if (size<1) { // there should always be at least '.' and '..'
+	if (names.empty()) { // there should always be at least '.' and '..'
 		edelib::alert(_("Permission denied!"));
-		strncpy(current_dir,old_dir,strlen(current_dir));
+		current_dir = old_dir;
 		semaphore=false;
 		return;
 	}
@@ -347,49 +331,44 @@ void loaddir(const char *path) {
 	// Ok, now we know everything is fine...
 
 	// Remove old watch and add new one
-	edelib::DirWatch::remove(old_dir);
-	edelib::DirWatch::add(current_dir, edelib::DW_CREATE | edelib::DW_DELETE | edelib::DW_ATTRIB | edelib::DW_RENAME | edelib::DW_MODIFY);
+	edelib::DirWatch::remove(old_dir.c_str());
+	edelib::DirWatch::add(current_dir.c_str(), edelib::DW_CREATE | edelib::DW_DELETE | edelib::DW_ATTRIB | edelib::DW_RENAME | edelib::DW_MODIFY);
 
 	// Update directory tree
-	if (showtree) dirtree->set_current(current_dir);
-	location_input->value(current_dir);
+	if (showtree) dirtree->set_current(current_dir.c_str());
+	location_input->value(current_dir.c_str());
 
 	// set window label
 	// copy_label() is a method that calls strdup() and later free()
-	win->copy_label(tsprintf(_("%s - File manager"), my_filename_name(current_dir)));
-	statusbar->copy_label(tsprintf(_("Scanning directory %s..."), current_dir)); 
+	win->copy_label(tsprintf(_("%s - File manager"), my_filename_name(current_dir.c_str()).c_str()).c_str());
+	statusbar->copy_label(tsprintf(_("Scanning directory %s..."), current_dir.c_str()).c_str());
 
 	view->clear();
 
-	FileItem **item_list = new FileItem*[size];
-	int fsize=0;
+	std::vector<std::unique_ptr<FileItem>> item_list;
 
-	for (int i=0; i<size; i++) {
-		char *n = files[i]->d_name; //shortcut
-		if (i>0) free(files[i-1]); // see scandir(3)
-
+	for (const std::string& n : names) {
 		// don't show . (current directory)
-		if (strcmp(n,".")==0) continue;
+		if (n==".") continue;
 
 		// hide files with dot except .. (up directory)
-		if (!showhidden && (n[0] == '.') && (strcmp(n,"..")!=0)) continue;
+		if (!showhidden && n.starts_with('.') && n!="..") continue;
 
 		// hide files ending with tilde (backup)
-		if (!showhidden && (n[strlen(n)-1] == '~')) continue;
+		if (!showhidden && n.ends_with('~')) continue;
 
-		char fullpath[FL_PATH_MAX];
-		std::string full = std::string(current_dir) + n;
-		if (full.size() >= sizeof(fullpath)) continue; // path too long
-		memcpy(fullpath, full.c_str(), full.size() + 1);
+		const std::string full = current_dir + n;
+		if (full.size() >= FL_PATH_MAX) continue; // path too long
+		const char* fullpath = full.c_str();
 
 		if (stat64(fullpath,&stat_buffer)) continue; // happens when user has traverse but not read privilege
 
-		FileItem *item = new FileItem;
+		auto item = std::make_unique<FileItem>();
 		item->name = n;
 		item->realpath = fullpath;
 		item->date = nice_time(stat_buffer.st_mtime);
 		item->permissions = permission_text(stat_buffer.st_mode,stat_buffer.st_uid,stat_buffer.st_gid);
-		if (strcmp(n,"..")==0) {
+		if (n=="..") {
 			// item->icon = "go-up"; // undo is prettier?!
 			// in edeneu theme, I prefer go-jump rotated 180 degrees... in crystalsvg, undo is best
 			item->icon = "edit-undo";
@@ -410,60 +389,54 @@ void loaddir(const char *path) {
 			item->size = nice_size(stat_buffer.st_size);
 		}
 
-		item_list[fsize++] = item;
+		item_list.push_back(std::move(item));
 	}
-	free(files[size-1]); free(files); // see scandir(3)
 
 
 	// Populate view
-	for (int i=0; i<fsize; i++)
-		if (item_list[i]->description == _("Go up"))
-			view->add(item_list[i]);
+	for (const auto& item : item_list)
+		if (item->description == _("Go up"))
+			view->add(item.get());
 	if (dirsfirst) {
-		for (int i=0; i<fsize; i++)
-			if (item_list[i]->description == _("Directory"))
-				view->add(item_list[i]);
-		for (int i=0; i<fsize; i++) 
-			if (item_list[i]->description != _("Directory") && item_list[i]->description != _("Go up"))
-				view->add(item_list[i]);
+		for (const auto& item : item_list)
+			if (item->description == _("Directory"))
+				view->add(item.get());
+		for (const auto& item : item_list)
+			if (item->description != _("Directory") && item->description != _("Go up"))
+				view->add(item.get());
 	} else {
-		for (int i=0; i<fsize; i++) 
-			if (item_list[i]->description != _("Go up"))
-				view->add(item_list[i]);
+		for (const auto& item : item_list)
+			if (item->description != _("Go up"))
+				view->add(item.get());
 	}
 	view->redraw();
 	Fl::check();
 
 	// Update mime types - can be slow...
-	for (int i=0; i<fsize; i++) {
-		if (item_list[i]->description != _("Directory") && item_list[i]->description != _("Go up")) {
-			mime_resolver.set(item_list[i]->realpath.c_str());
-			std::string desc,icon;
-			desc = mime_resolver.comment();
+	for (const auto& item : item_list) {
+		if (item->description != _("Directory") && item->description != _("Go up")) {
+			mime_resolver.set(item->realpath.c_str());
+			std::string desc = mime_resolver.comment();
 			// First letter of desc should be upper case:
 			if (desc.length()>0 && desc[0]>='a' && desc[0]<='z') desc[0] = desc[0]-'a'+'A';
-			icon = mime_resolver.icon_name();
+			const std::string icon = mime_resolver.icon_name();
 			if (desc!="" || icon!="") {
-				if (desc != "") item_list[i]->description = desc;
-				if (icon != "") item_list[i]->icon = icon;
-				view->update(item_list[i]);
+				if (desc != "") item->description = desc;
+				if (icon != "") item->icon = icon;
+				view->update(item.get());
 			}
 			Fl::check(); // keep interface responsive while updating mimetypes
 		}
 	}
 
-	// Cleanup
-	for (int i=0; i<fsize; i++) delete item_list[i];
-	delete[] item_list;
 	semaphore=false;
 
 	// Get partition size and free space
 	double totalsize, freesize;
-	if (fs_usage(current_dir,totalsize,freesize)) {
+	if (fs_usage(current_dir.c_str(),totalsize,freesize)) {
 		double percent = (totalsize-freesize)/totalsize*100;
-		char *tmp = strdup(nice_size(totalsize)); // nice_size() operates on a static char buffer, we can't use two calls in the same command
-		statusbar->copy_label(tsprintf(_("Filesystem %s, Size %s, Free %s (%4.1f%% used)"), find_fs_for(current_dir), tmp, nice_size(freesize), percent));
-		free(tmp);
+		const char* mount = find_fs_for(current_dir.c_str());
+		statusbar->copy_label(tsprintf(_("Filesystem %s, Size %s, Free %s (%4.1f%% used)"), mount ? mount : "", nice_size(totalsize).c_str(), nice_size(freesize).c_str(), percent).c_str());
 	} else
 		statusbar->label(_("Error reading filesystem information!"));
 }
@@ -488,17 +461,19 @@ void file_open(const char* path, MailcapAction action) {
 //	char* opener = simpleopener(mime_resolver.type().c_str());
 	const char* opener = mailcap_opener(mime_resolver.type().c_str(), action);
 
-	struct rlimit *rlim; rlim_t old_rlimit;
+	struct rlimit rlim; rlim_t old_rlimit = 0;
 	if (dumpcore_on_exec) {
-		rlim = (struct rlimit*)malloc(sizeof(struct rlimit));
-		getrlimit (RLIMIT_CORE, rlim);
-		old_rlimit = rlim->rlim_cur; // keep previous rlimit
-		rlim->rlim_cur = RLIM_INFINITY;
-		setrlimit (RLIMIT_CORE, rlim);
+		getrlimit (RLIMIT_CORE, &rlim);
+		old_rlimit = rlim.rlim_cur; // keep previous rlimit
+		rlim.rlim_cur = RLIM_INFINITY;
+		setrlimit (RLIMIT_CORE, &rlim);
 	}
 
-	const char *o2 = tsprintf(opener,path); // opener should contain %s
-	fprintf (stderr, "run_sync: %s\n", o2);
+	// opener should contain %s; it comes from a file, so it is not used as a printf format
+	std::string o2 = opener ? opener : "";
+	for (auto at = o2.find("%s"); at != std::string::npos; at = o2.find("%s", at + strlen(path)))
+		o2.replace(at, 2, path);
+	fprintf (stderr, "run_sync: %s\n", o2.c_str());
 
 	if (action == MAILCAP_EXEC) {
 		// File is an executable - run it
@@ -506,23 +481,22 @@ void file_open(const char* path, MailcapAction action) {
 	} else if (mime_resolver.type() == "application/x-executable") {
 		edelib::MessageBox mb;
 		mb.label(_("Warning"));
-		mb.set_text(tsprintf(_("The file \"%s\" is an executable program. Do you want to run it? It might be a virus!"), fl_filename_name(path)));
+		mb.set_text(tsprintf(_("The file \"%s\" is an executable program. Do you want to run it? It might be a virus!"), fl_filename_name(path)).c_str());
 		mb.set_theme_icon(MSGBOX_ICON_WARNING);
 		mb.add_button(_("&No"), edelib::MSGBOX_BUTTON_RETURN);
 		mb.add_button(_("&Yes"));
 		int k=mb.run();
 		if (k==1) k=edelib::run_async(path);
 	} else if (opener) {
-		edelib::run_async(o2);
+		edelib::run_async("%s", o2.c_str());
 	} else {
 		// Show "Open with..." dialog
 		ow->show(path, mime_resolver.type().c_str(), mime_resolver.type().c_str());
 	}
 
 	if (dumpcore_on_exec) {
-		rlim->rlim_cur = old_rlimit;
-		setrlimit (RLIMIT_CORE, rlim);
-		free(rlim);
+		rlim.rlim_cur = old_rlimit;
+		setrlimit (RLIMIT_CORE, &rlim);
 	}
 }
 
@@ -576,7 +550,7 @@ void openwith_cb(Fl_Widget*, void*) {
 void new_cb(Fl_Widget*, void*) {
 	// FIXME: use program path, in case it's not in PATH
 	// quoted: a folder name with spaces was split into two arguments
-	edelib::run_async("ede-files %s", edelib::shell_quote(current_dir).c_str());
+	edelib::run_async("ede-files %s", edelib::shell_quote(current_dir.c_str()).c_str());
 }
 
 // File > Quit
@@ -600,13 +574,13 @@ void showtree_cb(Fl_Widget*, void*) {
 	} else {
 		int currentw = dirtree->w();
 		tile->move_intersection(currentw, 1, tree_width, 1);
-		dirtree->set_current(current_dir);
+		dirtree->set_current(current_dir.c_str());
 	}
 }
 
 // View > Refresh (and also F5 key)
 void refresh_cb(Fl_Widget*, void*) { 
-	loaddir(current_dir); 
+	loaddir(current_dir.c_str()); 
 }
 
 // View > Location bar
@@ -632,7 +606,7 @@ void showhidden_cb(Fl_Widget*, void*) {
 	showhidden=!showhidden; 
 	dirtree->show_hidden(showhidden);
 	dirtree->reload(); 
-	loaddir(current_dir); 
+	loaddir(current_dir.c_str()); 
 }
 
 // View > Sort > Ignore case
@@ -640,13 +614,13 @@ void case_cb(Fl_Widget*, void*) {
 	ignorecase=!ignorecase;
 	dirtree->ignore_case(ignorecase);
 	dirtree->reload(); 
-	loaddir(current_dir); 
+	loaddir(current_dir.c_str()); 
 }
 
 // View > Sort > Directories first
 void dirsfirst_cb(Fl_Widget*, void*) { 
 	dirsfirst=!dirsfirst; 
-	loaddir(current_dir); 
+	loaddir(current_dir.c_str()); 
 }
 
 
@@ -657,7 +631,7 @@ void update_menu_item(const char* label, bool value);
 void iconsview_cb(Fl_Widget*, void*) {
 	if (view->type() != FILE_ICON_VIEW) {  
 		view->type(FILE_ICON_VIEW);
-		loaddir(current_dir);
+		loaddir(current_dir.c_str());
 		update_menu_item(_("&Icons"),true);
 		update_menu_item(_("&Detailed list"),false);
 	}
@@ -667,7 +641,7 @@ void iconsview_cb(Fl_Widget*, void*) {
 void listview_cb(Fl_Widget*, void*) { 
 	if (view->type() != FILE_DETAILS_VIEW) {
 		view->type(FILE_DETAILS_VIEW); 
-		loaddir(current_dir);
+		loaddir(current_dir.c_str());
 		update_menu_item(_("&Icons"),false);
 		update_menu_item(_("&Detailed list"),true);
 	}
@@ -736,7 +710,7 @@ void location_input_cb(Fl_Widget*, void*) {
 		int mark = location_input->mark();
 
 		// To avoid scandir, we will use view contents
-		if ((strlen(loc)>strlen(current_dir)) && (!strchr(loc+strlen(current_dir),'/'))) {
+		if ((strlen(loc)>current_dir.size()) && (!strchr(loc+current_dir.size(),'/'))) {
 			int i;
 			for (i=1; i<=view->size(); i++) {
 				const char* p = view->path(i);
@@ -755,32 +729,27 @@ void location_input_cb(Fl_Widget*, void*) {
 			// sigh, we need to scandir....
 			const char* k;
 			if (!(k=strrchr(loc,'/'))) return;
-			char* updir = strdup(loc);
-			updir[k-loc+1] = '\0';
+			const std::string updir(loc, k-loc+1);
 
-			dirent **files;
-			int size = scandir(updir, &files, 0, versionsort);
-			if (size<1) { free(updir); return; }
-
-			int i;
-			char p[FL_PATH_MAX];
-			for (i=0; i<size; i++) {
-				snprintf (p,FL_PATH_MAX-1,"%s%s",updir,files[i]->d_name);
+			std::string p;
+			bool found = false;
+			for (const std::string& name : scan_names(updir.c_str(), versionsort)) {
+				p = updir + name;
 
 				struct stat buf;
-				if (stat(p,&buf)) continue; // happens when user has traverse but not read privilege
+				if (stat(p.c_str(),&buf)) continue; // happens when user has traverse but not read privilege
 				if (S_ISDIR(buf.st_mode)) {
-					strcat(p,"/");
-					if (strncmp(loc, p, strlen(loc))==0)
+					p += '/';
+					if (p.starts_with(loc)) {
+						found = true;
 						break;
+					}
 				}
-				free(files[i]);
 			}
-			free(files); free(updir);
-			if (i<size) {
-				location_input->replace(pos, mark, p+pos);
+			if (found && pos <= p.size()) {
+				location_input->replace(pos, mark, p.c_str()+pos);
 				location_input->insert_position(pos, pos);
-				location_input->mark(strlen(p));
+				location_input->mark(p.size());
 			}
 			// else beep();  ??
 		}
@@ -791,13 +760,16 @@ void location_input_cb(Fl_Widget*, void*) {
 // Callback called by edelib::DirWatch
 void directory_change_cb(const char* dir, const char* what_changed, int flags, void* d) {
 	if (!what_changed || flags==edelib::DW_REPORT_NONE) return; // edelib whas unable to figure out what exactly changed
-	if (strcmp(current_dir,dir)) return; // for some reason we're being notified about non-current dir
+	if (current_dir!=dir) return; // for some reason we're being notified about non-current dir
 
 	// Find item in view
 	int found=-1;
 	for (int i=1; i<=view->size(); i++) {
-		const char *item = view->path(i);
-		if (strcmp(item+strlen(dir),what_changed)==0) { found=i; break; }
+		std::string_view item = view->path(i);
+		if (!item.starts_with(dir)) continue;
+		item.remove_prefix(strlen(dir));
+		if (item.ends_with('/')) item.remove_suffix(1); // folders
+		if (item == what_changed) { found=i; break; }
 	}
 
 	// If item was changed, it's simplest to remove it from the list then add it again
@@ -806,12 +778,12 @@ void directory_change_cb(const char* dir, const char* what_changed, int flags, v
 
 	// Adding new item - code mostly copied from loaddir()
 	// TODO: create a separate function for this
-	char fullpath[FL_PATH_MAX];
-	snprintf (fullpath,FL_PATH_MAX-1,"%s%s",dir,what_changed);
+	const std::string full = std::string(dir) + what_changed;
+	const char* fullpath = full.c_str();
 
 	if (stat64(fullpath,&stat_buffer)) return; // happens when user has traverse but not read privilege
 
-	FileItem *item = new FileItem;
+	const auto item = std::make_unique<FileItem>();
 	item->name = what_changed;
 	item->realpath = fullpath;
 	item->date = nice_time(stat_buffer.st_mtime);
@@ -832,7 +804,7 @@ void directory_change_cb(const char* dir, const char* what_changed, int flags, v
 		item->size = nice_size(stat_buffer.st_size);
 	}
 
-	view->add(item);
+	view->add(item.get());
 	view->redraw();
 
 	mime_resolver.set(fullpath);
@@ -844,7 +816,7 @@ void directory_change_cb(const char* dir, const char* what_changed, int flags, v
 	if (desc!="" || icon!="") {
 		if (desc != "") item->description = desc;
 		if (icon != "") item->icon = icon;
-		view->update(item);
+		view->update(item.get());
 	}
 	view->redraw();
 }
@@ -1020,8 +992,7 @@ void context_cb(Fl_Widget*, void*) {
 int parsecmd(int argc, char**argv, int &index) {
 	if ((strcmp(argv[index],"-ic")==0) || (strcmp(argv[index],"-icons")==0)) {
 //		edelib::IconTheme::init(argv[++index]);
-		new_icon_theme = strdup(argv[++index]);
-		++index;
+		index += 2;
 		return 1;
 	}
 	return 0;
@@ -1036,10 +1007,9 @@ int main (int argc, char **argv) {
 
 	// Parse command line - this must come first
 	int unknown=0;
-	new_icon_theme=0;
 	Fl::args(argc,argv,unknown,parsecmd);
 	if (unknown==argc)
-		snprintf(current_dir, FL_PATH_MAX, "%s", edelib::dir_home().c_str());
+		current_dir = edelib::dir_home();
 	else {
 		if (strcmp(argv[unknown],"--help")==0) {
 			printf(_("ede-files - EDE File Manager\nPart of Equinox Desktop Environment (EDE).\nCopyright (c) 2000-2007 EDE Authors.\n\nThis program is licenced under terms of the\nGNU General Public Licence version 2 or newer.\nSee COPYING for details.\n\n"));
@@ -1047,7 +1017,7 @@ int main (int argc, char **argv) {
 			printf(_("Options:\n -ic[ons] icon theme\n%s\n"),Fl::help);
 			return 1;
 		}
-		snprintf(current_dir, FL_PATH_MAX, "%s", argv[unknown]);
+		current_dir = argv[unknown];
 	}
 
 	edelib::DirWatch::init();
@@ -1064,15 +1034,6 @@ FL_NORMAL_SIZE=12;
 	// Main GUI design
 	win = new FilesWindow(default_window_width, default_window_height);
 
-	/* Not needeed anymore? - bocke
-	win->init(); // new method required by edelib::Window
-	if (new_icon_theme) {
-		fprintf(stderr, "Inicijalizujem %s\n", new_icon_theme);
-		if (edelib::IconTheme::inited()) edelib::IconTheme::shutdown();
-		edelib::IconTheme::init(new_icon_theme);
-		free(new_icon_theme);
-	}
-	*/
 
 	win->begin();
 		main_menu = new Fl_Menu_Bar(0,0,default_window_width,menubar_height);
@@ -1140,7 +1101,7 @@ FL_NORMAL_SIZE=12;
 
 	win->show(argc,argv);
 	view->take_focus();
-	loaddir(current_dir);
+	loaddir(current_dir.c_str());
 
 	// Main event loop
 	Fl::run();
