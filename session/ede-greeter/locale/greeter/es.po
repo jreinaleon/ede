@@ -75,3 +75,35 @@ msgstr "No se puede contactar con greetd"
 #: session/ede-greeter/Greetd.cpp:51
 msgid "greetd does not answer"
 msgstr "greetd no responde"
+
+#: session/ede-greeter/ede-greeter.cpp:689
+msgid "User"
+msgstr "Usuario"
+
+#: session/ede-greeter/ede-greeter.cpp:742
+msgid "Accessibility"
+msgstr "Accesibilidad"
+
+#: session/ede-greeter/ede-greeter.cpp:745
+msgid "Screen reader"
+msgstr "Lector de pantalla"
+
+#: session/ede-greeter/ede-greeter.cpp:746
+msgid "Zoom in"
+msgstr "Ampliar"
+
+#: session/ede-greeter/ede-greeter.cpp:747
+msgid "Zoom out"
+msgstr "Reducir"
+
+#: session/ede-greeter/ede-greeter.cpp:748
+msgid "Normal size"
+msgstr "Tamaño normal"
+
+#: session/ede-greeter/ede-greeter.cpp:749
+msgid "Sticky keys"
+msgstr "Teclas persistentes"
+
+#: session/ede-greeter/ede-greeter.cpp:519
+msgid "The screen reader (Orca) is not installed"
+msgstr "El lector de pantalla (Orca) no está instalado"

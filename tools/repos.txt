@@ -24,6 +24,7 @@ ede-polkit-agent
 ede-help
 ede-ide
 ede-input-conf
+ede-accessibility-conf
 ede-image-view
 ede-keyboard-conf
 ede-launch

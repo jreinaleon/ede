@@ -26,3 +26,9 @@ It must live where `_greetd` can read it (`/opt/ede`, not a 0700 home), with pat
 ## Pending
 
 - Real screen: log in, wrong password, log out and back, the three power buttons, save from ede-login-conf.
+
+## Accessibility (2026-12-23; headless only)
+
+- Every control is reached with Tab and shows a focus ring; fields and lists have names for screen readers and messages are announced.
+- "Accessibility" menu (top right): screen reader (Super+Alt+S), zoom in, out and normal (Super+= / Super+- / Super+0), sticky keys. The keys work from a text field too. The compositor has no bindings here, so the greeter sends the settings itself.
+- The screen reader needs `orca` and speech for the `_greetd` user; `ede-greeter-session` makes a session bus if there is none. Not tried with greetd or with sound.

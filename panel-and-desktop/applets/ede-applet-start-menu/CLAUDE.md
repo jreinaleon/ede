@@ -53,3 +53,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Code comments and commit messages in English.
 - Wayland only: no X11. Platform: Debian sid.
 - If anything in this file (state, pending) changes, update it in the same commit.
+
+## Keyboard and screen readers (2026-12-23)
+
+- Enter, Space or Down open the menu when the button has the keyboard focus.

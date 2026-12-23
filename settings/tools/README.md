@@ -8,6 +8,7 @@ Settings tools of EDE. Each one is a separate program that `ede-conf` shows as a
 |---|---|
 | [`ede-appearance`](ede-appearance/) | Colours, FLTK style, font size and icon theme in ~/.config/ede/ede-settings.conf, and (with the EDE compositor) the window frames |
 | [`ede-desktop-conf`](ede-desktop-conf/) | Background and Icons |
+| [`ede-accessibility-conf`](ede-accessibility-conf/) | Screen reader, accessibility keys, magnifier and focus frame |
 | [`ede-input-conf`](ede-input-conf/) | Mouse, touchpad and cursor of the EDE compositor (what labwc-tweaks did under labwc) |
 | [`ede-keyboard-conf`](ede-keyboard-conf/) | Keyboard layout. It saves keyboard.layout in the database and sends it to the EDE compositor (edelib::compositor_setting_set) |
 | [`ede-shortcuts-conf`](ede-shortcuts-conf/) | Keyboard shortcuts of the EDE compositor (what the keybinds of rc.xml and labwc-tweaks were under labwc) |

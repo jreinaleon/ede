@@ -45,3 +45,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Code comments and commit messages in English.
 - Wayland only: no X11. Platform: Debian sid.
 - If anything in this file (state, pending) changes, update it in the same commit.
+
+## Keyboard and screen readers (2026-12-23)
+
+- Takes the keyboard focus; Enter or Space open the popup, + and - change the level, M mutes. The popup itself takes no keys.

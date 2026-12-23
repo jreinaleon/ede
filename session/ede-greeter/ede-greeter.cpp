@@ -12,8 +12,10 @@
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Hold_Browser.H>
 #include <FL/Fl_Input.H>
+#include <FL/Fl_Menu_Button.H>
 #include <FL/Fl_Secret_Input.H>
 #include <FL/Fl_Shared_Image.H>
+#include <FL/fl_accessibility.H>
 #include <FL/fl_draw.H>
 #include <FL/platform.H>
 
@@ -26,6 +28,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstring>
 #include <ctime>
 #include <fstream>
@@ -36,6 +39,7 @@
 
 EDELIB_NS_USING(compositor_command)
 EDELIB_NS_USING(compositor_setting_set)
+EDELIB_NS_USING(run_async)
 EDELIB_NS_USING(run_sync)
 
 namespace {
@@ -69,6 +73,8 @@ void wipe(std::string &s) {
 void say(const std::string &text) {
 	message->copy_label(text.c_str());
 	message->redraw();
+	if (!text.empty())
+		fl_accessible_announce(text.c_str());
 }
 
 void busy(bool on) {
@@ -324,6 +330,16 @@ void button_box(int x, int y, int w, int h, Fl_Color c) {
 	rounded(x, y, w, h, 7, fill, fl_darker(fill));
 }
 
+// around the widgets drawn here, when they are reached with the keyboard
+void focus_ring(const Fl_Widget *w) {
+	if (Fl::focus() != w)
+		return;
+	fl_color(ACCENT);
+	fl_line_style(FL_SOLID, 2);
+	fl_rounded_rect(w->x(), w->y(), w->w(), w->h(), 7);
+	fl_line_style(0);
+}
+
 // a password field that says what it is while it is empty
 class Password : public Fl_Secret_Input {
 public:
@@ -367,7 +383,6 @@ public:
 
 	PowerButton(int X, int Y, Symbol s, const char *l) : Fl_Button(X, Y, 90, 76, l), symbol(s) {
 		box(FL_NO_BOX);
-		visible_focus(0);
 	}
 
 	int handle(int event) override {
@@ -399,6 +414,13 @@ public:
 			fl_pie(cx - 4, cy - 15, 22, 22, 0, 360);
 		}
 		fl_line_style(0);
+		// reached with Tab: a ring around the circle
+		if (Fl::focus() == this) {
+			fl_color(FL_WHITE);
+			fl_line_style(FL_SOLID, 2);
+			fl_arc(cx - 28, cy - 28, 56, 56, 0, 360);
+			fl_line_style(0);
+		}
 		fl_font(labelfont(), FL_NORMAL_SIZE - 1);
 		fl_color(FL_WHITE);
 		fl_draw(label(), x(), y() + 52, w(), 22, FL_ALIGN_CENTER);
@@ -424,6 +446,7 @@ public:
 		fl_line_style(FL_SOLID | FL_CAP_ROUND | FL_JOIN_ROUND, 2);
 		fl_line(cx - 5, cy - 2, cx, cy + 3, cx + 5, cy - 2);
 		fl_line_style(0);
+		focus_ring(this);
 	}
 };
 
@@ -444,6 +467,7 @@ public:
 		fl_line_style(FL_SOLID | FL_CAP_ROUND | FL_JOIN_ROUND, 2);
 		fl_line(cx - 5, cy - 2, cx, cy + 3, cx + 5, cy - 2);
 		fl_line_style(0);
+		focus_ring(this);
 		draw_outside_label_above();
 	}
 
@@ -472,13 +496,69 @@ void white_label(Fl_Widget *w) {
 	w->align(FL_ALIGN_TOP_LEFT);
 }
 
+// ---- accessibility ----
+
+bool in_path(const char *name) {
+	const char *path = std::getenv("PATH");
+	std::istringstream dirs(path ? path : "/usr/bin:/bin");
+	for (std::string dir; std::getline(dirs, dir, ':');)
+		if (!dir.empty() && access((dir + "/" + name).c_str(), X_OK) == 0)
+			return true;
+	return false;
+}
+
+void reader_cb(Fl_Widget *w, void *) {
+	const Fl_Menu_Item *item = static_cast<Fl_Menu_Button *>(w)->mvalue();
+	if (!item)
+		return;
+	if (!item->value()) {
+		run_async("pkill -u %u -x orca", static_cast<unsigned>(getuid()));
+		return;
+	}
+	if (!in_path("orca")) {
+		say(_("The screen reader (Orca) is not installed"));
+		return;
+	}
+	if (in_path("busctl"))
+		run_async("busctl --user set-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled b true");
+	run_async("orca --replace");
+}
+
+void zoom_cb(Fl_Widget *, void *data) {
+	static int step;  // each step zooms half as much again
+	const char what = *static_cast<const char *>(data);
+	step = what == '0' ? 0 : std::clamp(step + (what == '+' ? 1 : -1), 0, 5);
+	char line[64];
+	std::snprintf(line, sizeof(line), "set magnifier.factor %d.%02d", static_cast<int>(std::pow(1.5, step)),
+	              static_cast<int>(std::pow(1.5, step) * 100) % 100);
+	compositor_command(line);
+}
+
+void sticky_cb(Fl_Widget *w, void *) {
+	const Fl_Menu_Item *item = static_cast<Fl_Menu_Button *>(w)->mvalue();
+	if (item)
+		compositor_command(item->value() ? "set keyboard.sticky_keys 1" : "set keyboard.sticky_keys 0");
+}
+
+// the accessibility menu; its keys work from anywhere, a text field included
+Fl_Menu_Button *access_menu;
+
+int access_keys(int event, Fl_Window *w) {
+	if (event == FL_KEYBOARD && access_menu && Fl::event_state(FL_META))
+		if (const Fl_Menu_Item *item = access_menu->menu()->test_shortcut()) {
+			access_menu->picked(item);
+			return 1;
+		}
+	return Fl::handle_(event, w);
+}
+
 class Screen : public Fl_Double_Window {
 	std::unique_ptr<Fl_Image> scaled_;
 
 public:
 	Fl_Image *source = nullptr;
 	Fl_Group *panel = nullptr, *bottom = nullptr, *corner = nullptr;
-	Fl_Widget *list = nullptr;
+	Fl_Widget *list = nullptr, *access = nullptr;
 	using Fl_Double_Window::Fl_Double_Window;
 
 	// the panel stays in the middle and the buttons in the corner at any screen size
@@ -493,6 +573,8 @@ public:
 			bottom->position(W - bottom->w() - 24, H - bottom->h() - 16);
 		if (corner)
 			corner->position(24, H - corner->h() - 30);
+		if (access)
+			access->position(W - access->w() - 24, 24);
 		if (list) {
 			const int height = std::min(360, H - 120);
 			list->resize(236, H - 30 - (FL_NORMAL_SIZE + 24) - 8 - height, 260, height);
@@ -612,13 +694,14 @@ int main(int argc, char **argv) {
 		int y = flag(conf, "show_avatar", true) ? 134 : 30;
 		user_choice = new Choice(40, y, 280, field_h);
 		dress(user_choice);
-		user_choice->visible_focus(0);
 		for (const std::string &u : users)
 			add_item(user_choice, u);
 		add_item(user_choice, _("Other..."));
 		user_choice->callback(user_cb);
+		fl_accessible_name(user_choice, _("User"));
 		user_input = new Fl_Input(40, y, 280, field_h);
 		user_input->box(FL_DOWN_BOX);
+		fl_accessible_name(user_input, _("User"));
 		user_input->textsize(FL_NORMAL_SIZE);
 		user_input->color(FIELD);
 		user_input->textcolor(TEXT);
@@ -632,10 +715,10 @@ int main(int argc, char **argv) {
 		pw->color(FIELD);
 		pw->textcolor(TEXT);
 		secret = pw;
+		fl_accessible_name(pw, pw->hint);
 		y += field_h + 16;
 		login_button = new Fl_Button(40, y, 280, field_h, _("Log in"));
 		login_button->shortcut(FL_Enter);
-		login_button->visible_focus(0);
 		login_button->color(ACCENT);
 		login_button->down_color(fl_darker(ACCENT));
 		login_button->labelcolor(FL_WHITE);
@@ -655,7 +738,6 @@ int main(int argc, char **argv) {
 	Fl_Group *corner = new Fl_Group(0, 0, 472, field_h);
 		session_choice = new Choice(0, 0, 200, field_h, _("Session"));
 		dress(session_choice);
-		session_choice->visible_focus(0);
 		white_label(session_choice);
 		for (const Session &s : sessions)
 			add_item(session_choice, s.name);
@@ -663,10 +745,23 @@ int main(int argc, char **argv) {
 			session_choice->value(0);
 		layout_button = new Picker(212, 0, 260, field_h);
 		layout_button->tooltip(_("Keyboard"));
+		fl_accessible_description(layout_button, _("Keyboard"));
 		layout_button->callback(layout_open_cb);
-		layout_button->visible_focus(0);
 	corner->end();
 	screen->corner = corner;
+
+	// help to use this screen, also by keys: the compositor has no bindings of its own here
+	auto *access = new Fl_Menu_Button(0, 0, 200, field_h, _("Accessibility"));
+	dress(access);
+	access->box(FL_DOWN_BOX);
+	access->add(_("Screen reader"), FL_META + FL_ALT + 's', reader_cb, nullptr, FL_MENU_TOGGLE);
+	access->add(_("Zoom in"), FL_META + '=', zoom_cb, const_cast<char *>("+"));
+	access->add(_("Zoom out"), FL_META + '-', zoom_cb, const_cast<char *>("-"));
+	access->add(_("Normal size"), FL_META + '0', zoom_cb, const_cast<char *>("0"));
+	access->add(_("Sticky keys"), 0, sticky_cb, nullptr, FL_MENU_TOGGLE);
+	screen->access = access;
+	access_menu = access;
+	Fl::event_dispatch(access_keys);
 
 	Fl_Group *bottom = new Fl_Group(0, 0, 282, 76);
 		auto *suspend = new PowerButton(0, 0, PowerButton::Sleep, _("Suspend"));

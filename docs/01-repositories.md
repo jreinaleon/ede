@@ -35,6 +35,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-ide` | code editor with build commands, inspired by Glimmer (formerly `ede-glimmer`; FLTK, edelib optional) |
 | `epad` | plain text editor (FLTK, `ede-editor-core`) |
 | `ede-image-view` | image viewer |
+| `ede-accessibility-conf` | screen reader (Orca), accessibility keys and magnifier |
 | `ede-input-conf` | mouse, touchpad and cursor of the EDE compositor (new in 8.1.7) |
 | `ede-keyboard-conf` | keyboard layout (compositor settings, or the labwc environment) |
 | `ede-launch` | launcher and D-Bus launch service |

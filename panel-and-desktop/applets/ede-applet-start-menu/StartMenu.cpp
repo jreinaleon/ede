@@ -272,6 +272,12 @@ int StartMenu::handle(int e) {
 		case FL_KEYBOARD:
 			if(!box()) return 0;
 
+			/* reached with the keyboard: open it like any menu button */
+			if(Fl::focus() == this && (Fl::event_key() == ' ' || Fl::event_key() == FL_Enter || Fl::event_key() == FL_KP_Enter || Fl::event_key() == FL_Down)) {
+				popup();
+				return 1;
+			}
+
 			/* 
 			 * Win key will show the menu.
 			 *

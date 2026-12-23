@@ -170,6 +170,10 @@ public:
 	void toggle_mute(void);
 	void open_mixer(void);
 	int handle(int e);
+	void draw(void) {
+		Fl_Box::draw();
+		if(Fl::focus() == this) draw_focus();
+	}
 };
 
 int VolumePopup::handle(int e) {
@@ -476,6 +480,27 @@ int Volume::handle(int e) {
 
 		case FL_PUSH:
 			return 1;
+
+		/* reachable with Tab: Enter opens the popup, + and - change the level, M mutes */
+		case FL_FOCUS:
+		case FL_UNFOCUS:
+			if(!Fl::visible_focus()) break;
+			redraw();
+			return 1;
+		case FL_KEYBOARD:
+			if(Fl::event_key() == ' ' || Fl::event_key() == FL_Enter || Fl::event_key() == FL_KP_Enter) {
+				show_popup();
+				return 1;
+			}
+			if(Fl::event_key() == 'm') {
+				toggle_mute();
+				return 1;
+			}
+			if(Fl::event_text()[0] == '+' || Fl::event_text()[0] == '-') {
+				change_level(Fl::event_text()[0] == '+' ? VOLUME_STEP : -VOLUME_STEP);
+				return 1;
+			}
+			break;
 
 		case FL_RELEASE:
 			if(Fl::event_button() == FL_LEFT_MOUSE)

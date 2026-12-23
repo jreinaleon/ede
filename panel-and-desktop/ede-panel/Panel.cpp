@@ -29,6 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
+#include <FL/fl_accessibility.H>
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
 #include <FL/platform.H>
@@ -191,6 +192,7 @@ Panel::Panel() : PanelWindow(300, 30, "ede-panel") {
 	can_move_widgets = false;
 
 	box(FL_UP_BOX); 
+	fl_accessible_name(this, _("Panel"));
 	read_config();
 }
 

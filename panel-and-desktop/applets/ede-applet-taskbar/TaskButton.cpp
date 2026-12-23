@@ -185,7 +185,16 @@ void TaskButton::draw(void) {
 		draw_focus();
 }
 
-void TaskButton::display_menu(void) {
+int TaskButton::handle(int e) {
+	if(e == FL_KEYBOARD && Fl::focus() == this &&
+	   (Fl::event_key() == FL_Menu || (Fl::event_key() == FL_F + 10 && Fl::event_state(FL_SHIFT)))) {
+		display_menu(x(), y());
+		return 1;
+	}
+	return Fl_Button::handle(e);
+}
+
+void TaskButton::display_menu(int X, int Y) {
 	const char *t = tooltip();
 
 	/* do not popup tooltip when the menu is on */
@@ -197,7 +206,7 @@ void TaskButton::display_menu(void) {
 	menu_[2].user_data(this);
 	menu_[3].user_data(this);
 
-	const Fl_Menu_Item *item = menu_->popup(Fl::event_x(), Fl::event_y(), 0, 0, 0);
+	const Fl_Menu_Item *item = menu_->popup(X, Y, 0, 0, 0);
 	if(item && item->callback())
 		item->do_callback(this);
 

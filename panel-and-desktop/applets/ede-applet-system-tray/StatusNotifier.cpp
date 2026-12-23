@@ -46,6 +46,7 @@
 #include <string>
 #include <vector>
 
+#include <FL/fl_accessibility.H>
 #include <FL/Fl.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Menu_Item.H>
@@ -118,7 +119,6 @@ public:
 	{
 		box(FL_FLAT_BOX);
 		down_box(FL_FLAT_BOX);
-		clear_visible_focus();
 	}
 
 	~SniItem() {
@@ -143,6 +143,18 @@ public:
 		switch(e) {
 			case FL_PUSH:
 				return 1;
+			case FL_KEYBOARD:
+				/* Enter or Space is the left click, the Menu key or Shift+F10 the right one */
+				if(Fl::event_key() == ' ' || Fl::event_key() == FL_Enter || Fl::event_key() == FL_KP_Enter) {
+					if(item_is_menu) item_menu(this);
+					else call("Activate", true);
+					return 1;
+				}
+				if(Fl::event_key() == FL_Menu || (Fl::event_key() == FL_F + 10 && Fl::event_state(FL_SHIFT))) {
+					item_menu(this);
+					return 1;
+				}
+				break;
 			case FL_RELEASE:
 				if(!Fl::event_inside(this)) return 1;
 
@@ -245,6 +257,8 @@ static void item_refresh(SniItem *item) {
 	if(item->tip.empty())
 		item->tip = title;
 	item->tooltip(item->tip.empty() ? NULL : item->tip.c_str());
+	/* an icon alone says nothing to a screen reader */
+	fl_accessible_name(item, item->tip.empty() ? item->id.c_str() : item->tip.c_str());
 
 	/* an item that does not want attention right now */
 	if(status == "Passive") {

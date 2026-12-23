@@ -46,3 +46,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Code comments and commit messages in English.
 - Wayland only: no X11. Platform: Debian sid.
 - If anything in this file (state, pending) changes, update it in the same commit.
+
+## Keyboard and screen readers (2026-12-23)
+
+- Menu or Shift+F10 open the menu of the focused window button.

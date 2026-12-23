@@ -125,6 +125,10 @@ public:
 	DesktopIcon *renaming_icon(void) const { return renaming; }
 	void select_in_area(void);
 
+	/* use with the keyboard: the icons (arrows, Home, End, Enter, Ctrl+A) and the menus */
+	bool handle_navigation(void);
+	void keyboard_select(DesktopIcon *ic, bool extend);
+
 	void draw(void);
 	int  handle(int event);
 	void resize(int X, int Y, int W, int H);

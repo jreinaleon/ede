@@ -54,3 +54,5 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - If anything in this file (state, pending) changes, update it in the same commit.
 
 - **Graphical login (2026-12-21):** `session/ede-greeter` (greetd). `startede-compositor` reads `/etc/default/locale` when `LANG` is empty, because greetd does not. The autologin of `tools/autologin.sh` is removed on `ede-sid`.
+
+- `ede-session-autostart` runs `ede-accessibility-conf --screen-reader session`, which starts Orca if it was left on (2026-12-23).

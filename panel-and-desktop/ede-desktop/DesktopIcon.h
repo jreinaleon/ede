@@ -145,6 +145,10 @@ public:
 	 */
 	void fast_redraw(void);
 
+	/* what a double click does, and the context menu at (X, Y): also used by the keyboard */
+	void open_target(void);
+	void popup_menu(int X, int Y);
+
 	void draw(void);
 	int handle(int event);
 };

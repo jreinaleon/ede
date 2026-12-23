@@ -35,7 +35,13 @@ unset DISPLAY WAYLAND_DISPLAY
 # Nothing on the console, which shows for a moment before and after the compositor: clear it,
 # hide its cursor and send the logs to the journal (journalctl -t ede-greeter)
 [ -t 1 ] && printf '\033[H\033[2J\033[3J\033[?25l'
-if command -v systemd-cat >/dev/null 2>&1; then
-    exec systemd-cat -t ede-greeter ede-compositor -- ede-greeter
+# A session bus, which the screen reader of the login screen needs
+bus=
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && command -v dbus-run-session >/dev/null 2>&1; then
+    bus="dbus-run-session --"
 fi
-exec ede-compositor -- ede-greeter >/dev/null 2>&1
+
+if command -v systemd-cat >/dev/null 2>&1; then
+    exec systemd-cat -t ede-greeter $bus ede-compositor -- ede-greeter
+fi
+exec $bus ede-compositor -- ede-greeter >/dev/null 2>&1

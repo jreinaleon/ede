@@ -44,6 +44,10 @@ public:
 	}
 
 	int handle(int e);
+	void draw(void) {
+		Fl_Box::draw();
+		if(Fl::focus() == this) draw_focus();
+	}
 	void update_time(void);
 
 	/* 12 or 24 hours from the database (ede-timedate), else from the locale */
@@ -130,6 +134,19 @@ int Clock::handle(int e) {
 
 		case FL_RELEASE:
 			run_async("ede-timedate");
+			break;
+
+		/* reachable with Tab, as any button */
+		case FL_FOCUS:
+		case FL_UNFOCUS:
+			if(!Fl::visible_focus()) break;
+			redraw();
+			return 1;
+		case FL_KEYBOARD:
+			if(Fl::event_key() == ' ' || Fl::event_key() == FL_Enter || Fl::event_key() == FL_KP_Enter) {
+				run_async("ede-timedate");
+				return 1;
+			}
 			break;
 
 		case FL_HIDE:

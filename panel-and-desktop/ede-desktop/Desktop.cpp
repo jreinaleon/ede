@@ -35,6 +35,7 @@
 #include <errno.h>
 #include <unistd.h>
 #include <stdio.h>
+#include <FL/fl_accessibility.H>
 #include <FL/Fl.H>
 #include <FL/Fl_Multiline_Input.H>
 #include <algorithm>
@@ -228,6 +229,8 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 	dmenu->box(FL_NO_BOX);
 	ede_translate_menu(desktop_menu);
 	dmenu->menu(desktop_menu);
+	fl_accessible_name(dmenu, _("Desktop menu"));
+	fl_accessible_name(this, _("Desktop"));
 	set_menu_icon(&desktop_menu[1], &desktop_menu_ml[1], IconLoader::get("folder", ICON_SIZE_TINY));
 	desktop_menu[0].user_data(this);
 	desktop_menu[1].user_data(this);
@@ -1185,6 +1188,101 @@ void Desktop::draw(void) {
 	clear_damage();
 }
 
+/* moves the selection to an icon, with the focus on it so that a screen reader says it */
+void Desktop::keyboard_select(DesktopIcon *ic, bool extend) {
+	if(extend) {
+		/* the last one selected is the one the arrows start from */
+		selectionbuf.remove(ic);
+		select(ic);
+	} else {
+		select_only(ic);
+	}
+	Fl::focus(ic);
+}
+
+/* the icon to go to from 'from' in the direction (dx, dy): the closest one, preferring the same row or column */
+static DesktopIcon *icon_towards(Fl_Group *desk, const DesktopIcon *from, int dx, int dy) {
+	DesktopIcon *best = NULL;
+	int best_score = 0;
+	for(int i = 0; i < desk->children(); i++) {
+		DesktopIcon *o = dynamic_cast<DesktopIcon*>(desk->child(i));
+		if(!o || o == from) continue;
+		int along = (o->x() - from->x()) * dx + (o->y() - from->y()) * dy;
+		int across = (o->x() - from->x()) * dy + (o->y() - from->y()) * dx;
+		if(along <= 0) continue;
+		int score = along + 2 * (across < 0 ? -across : across);
+		if(!best || score < best_score) {
+			best = o;
+			best_score = score;
+		}
+	}
+	return best;
+}
+
+/* the first or (last = true) the last icon, column by column from the left */
+static DesktopIcon *end_icon(Fl_Group *desk, bool last) {
+	DesktopIcon *best = NULL;
+	for(int i = 0; i < desk->children(); i++) {
+		DesktopIcon *o = dynamic_cast<DesktopIcon*>(desk->child(i));
+		if(!o) continue;
+		if(!best || (last ? (o->x() > best->x() || (o->x() == best->x() && o->y() > best->y()))
+		                  : (o->x() < best->x() || (o->x() == best->x() && o->y() < best->y()))))
+			best = o;
+	}
+	return best;
+}
+
+bool Desktop::handle_navigation(void) {
+	int key = Fl::event_key();
+	bool extend = Fl::event_state(FL_SHIFT) != 0;
+	DesktopIcon *current = selectionbuf.empty() ? NULL : selectionbuf.back();
+
+	if(key == FL_Left || key == FL_Right || key == FL_Up || key == FL_Down) {
+		DesktopIcon *next = current
+			? icon_towards(this, current, key == FL_Left ? -1 : key == FL_Right ? 1 : 0,
+			               key == FL_Up ? -1 : key == FL_Down ? 1 : 0)
+			: end_icon(this, false);
+		if(next) keyboard_select(next, extend);
+		return true;
+	}
+	if(key == FL_Home || key == FL_End) {
+		DesktopIcon *next = end_icon(this, key == FL_End);
+		if(next) keyboard_select(next, extend);
+		return true;
+	}
+	if(key == FL_Enter || key == FL_KP_Enter) {
+		for(DesktopIcon *o : selectionbuf)
+			o->open_target();
+		return true;
+	}
+	if(key == 'a' && Fl::event_state(FL_CTRL)) {
+		for(int i = 0; i < children(); i++) {
+			DesktopIcon *o = dynamic_cast<DesktopIcon*>(child(i));
+			if(o) select(o);
+		}
+		return true;
+	}
+	if(key == FL_Escape && current) {
+		unfocus_all();
+		selectionbuf.clear();
+		Fl::focus(this);
+		return true;
+	}
+	if(key == FL_Menu || (key == FL_F + 10 && extend)) {
+		if(current) {
+			current->popup_menu(current->x() + current->w() / 2, current->y() + current->h() / 2);
+		} else {
+			last_px = w() / 2;
+			last_py = h() / 2;
+			damage(EDE_DESKTOP_DAMAGE_OVERLAY);
+			const Fl_Menu_Item *item = dmenu->menu()->popup(last_px, last_py, 0, 0, dmenu);
+			dmenu->picked(item);
+		}
+		return true;
+	}
+	return false;
+}
+
 int Desktop::handle(int event) {
 	switch(event) {
 		case FL_FOCUS:
@@ -1208,6 +1306,8 @@ int Desktop::handle(int event) {
 				delete_selection();
 				return 1;
 			}
+			if(event == FL_KEYBOARD && !rename_input && handle_navigation())
+				return 1;
 			/* also keeps Escape away from the window callback, which would close the surface */
 			return 1;
 

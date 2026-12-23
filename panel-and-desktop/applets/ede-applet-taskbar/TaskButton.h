@@ -37,7 +37,10 @@ public:
 	~TaskButton();
 
 	void draw(void);
-	void display_menu(void);
+	/* the window menu at (X, Y) */
+	void display_menu(int X, int Y);
+	/* the Menu key and Shift+F10 open the menu */
+	int handle(int e);
 
 	void  set_toplevel(void *t) { toplevel = t; }
 	void *get_toplevel(void) { return toplevel; }

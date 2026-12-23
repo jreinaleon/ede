@@ -407,6 +407,45 @@ void DesktopIcon::draw(void) {
 	}
 }
 
+void DesktopIcon::open_target(void) {
+	if(path.empty()) return;
+	/* quoted: a name with spaces ("new folder") was split into two arguments */
+	run_async("ede-launch %s", shell_quote(path.c_str()).c_str());
+}
+
+void DesktopIcon::popup_menu(int X, int Y) {
+	/*
+	 * init icon specific menu only when needed
+	 * TODO: since menu for all icons is mostly the same, it can be shared; Desktop can
+	 * have menu instance seeded to all icons
+	 */
+	if(!imenu) {
+		imenu.reset(new Fl_Menu_Button(0, 0, 0, 0));
+		imenu->menu(icon_type == DESKTOP_ICON_TYPE_HOME  ? home_menu :
+		            icon_type == DESKTOP_ICON_TYPE_TRASH ? trash_menu : icon_menu);
+	}
+
+	/*
+	 * Fl_Menu_Item::popup() by default does not call callbacks. The button is in the
+	 * desktop while the menu is open, so FLTK attaches the menu to the desktop
+	 * surface and not to an open dialog (the window focused last).
+	 */
+	/* only launchers (.desktop files) have something to edit */
+	if(icon_type == DESKTOP_ICON_TYPE_NORMAL) icon_menu[MENU_EDIT].activate();
+	else icon_menu[MENU_EDIT].deactivate();
+	if(trash_has_items()) trash_menu[1].activate();
+	else trash_menu[1].deactivate();
+
+	Fl_Group *desk = parent();
+	if(desk) desk->add(imenu.get());
+	const Fl_Menu_Item *m = imenu->menu()->popup(X, Y, 0, 0, imenu.get());
+	if(desk) desk->remove(imenu.get());
+
+	/* call menu callbacks, passing correct parameters */
+	if(m && m->callback())
+		m->do_callback(0, this);
+}
+
 int DesktopIcon::handle(int event) {
 	switch(event) {
 		case FL_FOCUS:
@@ -418,38 +457,8 @@ int DesktopIcon::handle(int event) {
 			return 1;
 
 		case FL_PUSH:
-			if(Fl::event_button() == 3) {
-				/*
-				 * init icon specific menu only when needed
-				 * TODO: since menu for all icons is mostly the same, it can be shared; Desktop can
-				 * have menu instance seeded to all icons
-				 */
-				if(!imenu) {
-					imenu.reset(new Fl_Menu_Button(0, 0, 0, 0));
-					imenu->menu(icon_type == DESKTOP_ICON_TYPE_HOME  ? home_menu :
-					            icon_type == DESKTOP_ICON_TYPE_TRASH ? trash_menu : icon_menu);
-				}
-
-				/*
-				 * Fl_Menu_Item::popup() by default does not call callbacks. The button is in the
-				 * desktop while the menu is open, so FLTK attaches the menu to the desktop
-				 * surface and not to an open dialog (the window focused last).
-				 */
-				/* only launchers (.desktop files) have something to edit */
-				if(icon_type == DESKTOP_ICON_TYPE_NORMAL) icon_menu[MENU_EDIT].activate();
-				else icon_menu[MENU_EDIT].deactivate();
-				if(trash_has_items()) trash_menu[1].activate();
-				else trash_menu[1].deactivate();
-
-				Fl_Group *desk = parent();
-				if(desk) desk->add(imenu.get());
-				const Fl_Menu_Item *m = imenu->menu()->popup(Fl::event_x(), Fl::event_y(), 0, 0, imenu.get());
-				if(desk) desk->remove(imenu.get());
-
-				/* call menu callbacks, passing correct parameters */
-				if(m && m->callback())
-					m->do_callback(0, this);
-			}
+			if(Fl::event_button() == 3)
+				popup_menu(Fl::event_x(), Fl::event_y());
 			return 1;
 
 		case FL_RELEASE: {
@@ -464,8 +473,7 @@ int DesktopIcon::handle(int event) {
 			if(open) {
 				/* the second click of a double click must not open it twice */
 				Fl::event_clicks(0);
-				/* quoted: a name with spaces ("new folder") was split into two arguments */
-				run_async("ede-launch %s", shell_quote(path.c_str()).c_str());
+				open_target();
 			}
 			return 1;
 		}

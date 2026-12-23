@@ -1,0 +1,122 @@
+# Spanish translation of ede-accessibility-conf.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-accessibility-conf\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:151
+msgid "The screen reader (Orca) could not be started. Is it installed?"
+msgstr "No se pudo iniciar el lector de pantalla (Orca). ¿Está instalado?"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:222
+msgid "Some settings could not be applied"
+msgstr "No se pudieron aplicar algunos ajustes"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:241
+msgid "The appearance settings could not be opened"
+msgstr "No se pudieron abrir los ajustes de apariencia"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:260
+msgid "Accessibility"
+msgstr "Accesibilidad"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:264
+msgid "Seeing"
+msgstr "Visión"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:265
+msgid "Screen reader (Orca)"
+msgstr "Lector de pantalla (Orca)"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:266
+msgid "Super+Alt+S turns it on and off at any time."
+msgstr "Super+Alt+S lo enciende y apaga en cualquier momento."
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:267
+msgid "Orca is not installed."
+msgstr "Orca no está instalado."
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:268
+msgid "Screen reader options..."
+msgstr "Opciones del lector..."
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:272
+msgid "Magnifier: how much each step zooms"
+msgstr "Lupa: cuánto amplía cada paso"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:274
+msgid "Super and + or - zoom the screen; Super and 0 go back."
+msgstr "Super con + o - amplía la pantalla; Super con 0 vuelve."
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:277
+msgid "Contrast, text and cursor size..."
+msgstr "Contraste, texto y tamaño del cursor..."
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:281
+msgid "Keyboard"
+msgstr "Teclado"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:282
+msgid "Sticky keys: press Shift, Ctrl, Alt or Super one at a time"
+msgstr "Teclas persistentes: Mayús, Ctrl, Alt o Super una a una"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:285
+msgid "Slow keys: a key must be held down"
+msgstr "Teclas lentas: hay que mantener la tecla"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:286
+msgid "Time to hold (ms)"
+msgstr "Tiempo de pulsación (ms)"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:289
+msgid "Bounce keys: ignore quick repeated presses"
+msgstr "Rebote de teclas: ignorar repeticiones rápidas"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:291
+msgid "Time between presses (ms)"
+msgstr "Tiempo entre pulsaciones (ms)"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:293
+msgid "Tell when Caps Lock or Num Lock changes"
+msgstr "Avisar al cambiar Bloq Mayús o Bloq Num"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:295
+msgid "Frame around the control that has the keyboard"
+msgstr "Marco en el control que tiene el teclado"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:299
+msgid "Pointer"
+msgstr "Puntero"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:300
+msgid "Move the pointer with the number pad"
+msgstr "Mover el puntero con el teclado numérico"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:302
+msgid "Top speed (pixels per second)"
+msgstr "Velocidad máxima (píxeles por segundo)"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:304
+msgid "With Num Lock off: the arrows and corners move; 5 clicks, + double clicks, 0 holds the button and . lets it go; / * and - choose the left, middle or right button."
+msgstr "Con Bloq Num apagado: flechas y esquinas mueven; 5 hace clic, + doble clic, 0 mantiene el botón y . lo suelta; / * y - eligen el botón izquierdo, central o derecho."
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:314
+msgid "Accessibility (keys and magnifier need the EDE compositor)"
+msgstr "Accesibilidad (teclas y lupa necesitan el compositor EDE)"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:318
+msgid "&OK"
+msgstr "&Aceptar"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:320
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+#: settings/tools/ede-accessibility-conf/ede-accessibility-conf.cpp:322
+msgid "&Apply"
+msgstr "A&plicar"

@@ -299,3 +299,11 @@ msgstr "E&xaminar..."
 #: panel-and-desktop/ede-desktop/IconPicker.cpp:500
 msgid "Use an image file instead of an icon of the theme"
 msgstr "Usar un fichero de imagen en vez de un icono del tema"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:233
+msgid "Desktop"
+msgstr "Escritorio"
+
+#: panel-and-desktop/ede-desktop/Desktop.cpp:232
+msgid "Desktop menu"
+msgstr "Menú del escritorio"

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Encoding=UTF-8
+Exec=ede-accessibility-conf
+Icon=preferences-desktop-accessibility
+Categories=X-EDE;Settings;
+Name=Accessibility
+Name[es]=Accesibilidad
+Comment=Screen reader, keyboard and pointer help, magnifier
+Comment[es]=Lector de pantalla, ayudas de teclado y ratón, lupa

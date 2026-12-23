@@ -56,3 +56,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Translations of the applets (2026-12-21)
 
 `ede_panel_applet()` gives each applet its own gettext domain, `ede-applet-<name>` (the project name), built from `<applet>/locale/*.po`; `AppletManager` binds it from the file name (`start_menu.so` -> `ede-applet-start-menu`) to the panel's locale directory before loading the module.
+
+## Keyboard and screen readers (2026-12-23)
+
+- Ctrl+Alt+Tab gives the panel the keyboard; Tab moves between its controls and Enter or Space presses them (each applet's `CLAUDE.md`).

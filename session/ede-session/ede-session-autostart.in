@@ -50,6 +50,10 @@ ede-panel >"$logdir/ede-panel.log" 2>&1 &
 ede-notify-daemon --no-daemon >"$logdir/ede-notify-daemon.log" 2>&1 &
 # lock and blank the screen when idle (settings in ede-screensaver-conf)
 ede-idle >"$logdir/ede-idle.log" 2>&1 &
+# the screen reader, if it was left on (ede-accessibility-conf)
+if command -v ede-accessibility-conf >/dev/null 2>&1; then
+    ede-accessibility-conf --screen-reader session >"$logdir/ede-screen-reader.log" 2>&1 &
+fi
 # XDG autostart programs (/etc/xdg/autostart, ~/.config/autostart), without asking first;
 # 'ede-autostart --safe' shows the list and lets the user choose
 ede-autostart >"$logdir/ede-autostart.log" 2>&1 &

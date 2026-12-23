@@ -35,8 +35,9 @@
 static void button_cb(TaskButton *b, void *t) {
 	Taskbar *tt = (Taskbar*)t;
 
-	if(Fl::event_button() == FL_RIGHT_MOUSE)
-		b->display_menu();
+	/* a key leaves the button of the last click behind: only a click is a right click */
+	if(Fl::event() == FL_RELEASE && Fl::event_button() == FL_RIGHT_MOUSE)
+		b->display_menu(Fl::event_x(), Fl::event_y());
 	else 
 		tt->activate_window(b);
 }
