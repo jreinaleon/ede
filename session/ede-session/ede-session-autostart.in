@@ -48,6 +48,11 @@ fi
 ede-desktop >"$logdir/ede-desktop.log" 2>&1 &
 ede-panel >"$logdir/ede-panel.log" 2>&1 &
 ede-notify-daemon --no-daemon >"$logdir/ede-notify-daemon.log" 2>&1 &
+# software updates: checks now and then and says when there are some
+if command -v ede-updates >/dev/null 2>&1; then
+    ede-updates --watch >"$logdir/ede-updates.log" 2>&1 &
+fi
+
 # removable devices: mounted and announced when they are plugged in
 if command -v ede-removable-media >/dev/null 2>&1; then
     ede-removable-media >"$logdir/ede-removable-media.log" 2>&1 &

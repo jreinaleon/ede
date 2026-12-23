@@ -66,6 +66,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-greeter` | graphical login for greetd and its settings tool |
 | `ede-polkit-agent` | authentication agent of polkit (password dialog) |
 | `ede-removable-media` | removable devices (udisks2): background program and panel applet |
+| `ede-updates` | software updates and installation (PackageKit): window, background check and panel applet (new 2026-12-23) |
 | `ede-shutdown` | log out, shut down, restart (logind) |
 | `ede-timedate` | date, time and time zone (timedated) |
 | `ede-tip` | tips of the day |

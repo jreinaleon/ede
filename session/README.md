@@ -14,6 +14,7 @@ The services that make a session: start-up, launching programs, notifications, s
 | [`ede-shutdown`](ede-shutdown/) | Exit dialog: log out |
 | [`ede-screen-lock`](ede-screen-lock/) | Screen lock |
 | [`ede-removable-media`](ede-removable-media/) | Removable devices through udisks2: mounts and announces them; panel applet to open, unlock and eject |
+| [`ede-updates`](ede-updates/) | Software updates and installation through PackageKit: window, background check and panel applet |
 | [`ede-notify-daemon`](ede-notify-daemon/) | Notification server org.freedesktop.Notifications |
 | [`ede-bug-tools`](ede-bug-tools/) | ede-crasher (dialog shown when a program crashes, started by ede-launch) and ede-bug-report (opens a GitHub issue) |
 

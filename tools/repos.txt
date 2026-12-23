@@ -57,6 +57,7 @@ ede-tip
 ede-web
 ede-panel
 ede-removable-media
+ede-updates
 ede-applet-battery-monitor
 ede-applet-clock
 ede-applet-cpu-monitor
