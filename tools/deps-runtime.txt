@@ -22,3 +22,7 @@ mpv
 mpd
 # ede-applet-network and ede-network-conf; network-manager-openvpn is optional (OpenVPN files)
 network-manager
+# ede-screenshot
+grim
+slurp
+wl-clipboard

@@ -1,0 +1,94 @@
+# Spanish translation of ede-screenshot.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-screenshot\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "The picture can't be shown."
+msgstr "No se puede mostrar la imagen."
+
+msgid "Can't take the picture: "
+msgstr "No se puede capturar la pantalla: "
+
+msgid "Can't create a temporary file."
+msgstr "No se puede crear un archivo temporal."
+
+msgid "Can't run grim."
+msgstr "No se puede ejecutar grim."
+
+msgid "The compositor did not give the list of windows."
+msgstr "El compositor no ha dado la lista de ventanas."
+
+msgid "There are no windows."
+msgstr "No hay ventanas."
+
+msgid "Can't run slurp."
+msgstr "No se puede ejecutar slurp."
+
+msgid "PNG images"
+msgstr "Imágenes PNG"
+
+msgid "Save the picture"
+msgstr "Guardar la captura"
+
+msgid "Can't save the file: "
+msgstr "No se puede guardar el archivo: "
+
+msgid "Saved: "
+msgstr "Guardado: "
+
+msgid "Copied to the clipboard."
+msgstr "Copiado al portapapeles."
+
+msgid "Can't copy the picture."
+msgstr "No se puede copiar la imagen."
+
+msgid "Screenshot"
+msgstr "Captura de pantalla"
+
+msgid "&Whole screen"
+msgstr "&Toda la pantalla"
+
+msgid "A w&indow"
+msgstr "Una &ventana"
+
+msgid "A &region"
+msgstr "Una &región"
+
+msgid "Delay in seconds:"
+msgstr "Espera en segundos:"
+
+msgid "Include the &pointer"
+msgstr "Incluir el &puntero"
+
+msgid "&Take picture"
+msgstr "C&apturar"
+
+msgid "&Save..."
+msgstr "&Guardar..."
+
+msgid "&Copy"
+msgstr "&Copiar"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Pictures need the program grim, which is not installed."
+msgstr "Para capturar hace falta el programa grim, que no está instalado."
+
+msgid "Needs the program slurp."
+msgstr "Necesita el programa slurp."
+
+msgid "Only on the EDE compositor."
+msgstr "Solo en el compositor de EDE."
+
+msgid "Needs the program wl-copy (wl-clipboard)."
+msgstr "Necesita el programa wl-copy (wl-clipboard)."
+
+msgid "Usage: ede-screenshot [--screen | --window | --region] [--delay SECONDS]\n\nTakes a picture of the screen. With --screen, --window or --region it is\ntaken at once.\n"
+msgstr "Uso: ede-screenshot [--screen | --window | --region] [--delay SEGUNDOS]\n\nCaptura la pantalla. Con --screen, --window o --region la captura\nse hace al momento.\n"

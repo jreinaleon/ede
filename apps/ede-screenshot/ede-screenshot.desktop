@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-screenshot
+Icon=applets-screenshooter
+Categories=Utility;
+Name=Screenshot
+Name[es]=Captura de pantalla
+Comment=Take a picture of the screen
+Comment[es]=Capturar la pantalla

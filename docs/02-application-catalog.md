@@ -25,7 +25,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 6 | Network (Wi-Fi, wired, VPN) | Plasma NM | Settings → Network | — (the SNI tray accepts `nm-applet --indicator`) | **`ede-applet-network` and `ede-network-conf`** (done, 2026-12-23) | D-Bus front end to **NetworkManager** (`nmcli` as fallback) | M |
 | 7 | Audio mixer | Plasma PA | Settings → Sound | **`ede-mixer`** (2026-12-23) and the volume applet | `ede-mixer`: outputs/inputs, per-application volume | Front end to `pactl` (later the PipeWire API) | M |
 | 8 | Displays (resolution, position, scale) | KScreen | Settings → Displays | **`ede-display-conf`** (2026-12-23) | Done: `wlr-output-management` in the compositor, `output.NAME.mode/position/scale` saved. Left: turning a screen off, rotation, mirroring | M |
-| 9 | Screenshots | Spectacle | Screenshot (built in) | — | `ede-screenshot`: screen, window, region, delay, copy/save | Front end to **grim + slurp** (+ `wl-copy`) | S |
+| 9 | Screenshots | Spectacle | Screenshot (built in) | — | **`ede-screenshot`** (done, 2026-12-23): screen, window, region, delay, copy/save | Front end to **grim + slurp** (+ `wl-copy`) | S |
 | 10 | Power, idle and brightness | PowerDevil | Settings → Power | ede-screensaver-conf (idle with swayidle) | Add brightness | Front end to **swayidle/swaylock** and **brightnessctl** | S |
 | 11 | System monitor | System Monitor | System Monitor | CPU and memory applets | `ede-sysmon`: processes (kill, priority), CPU, memory, network, disks | Native on `/proc` | M |
 | 12 | PDF and document viewer | Okular | Papers / Document Viewer | — | `ede-docview` | Native on **libmupdf** or **poppler-cpp** (to be decided) | M |

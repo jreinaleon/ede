@@ -113,5 +113,8 @@ INSERT INTO bindings (combo, action, arg) VALUES
     ('Super+KP_Subtract', 'zoom-out', ''),
     ('Super+0',     'zoom-reset', ''),
     ('Super+Alt+S', 'exec',       'ede-accessibility-conf --screen-reader toggle'),
+    ('Print',       'exec',       'ede-screenshot --screen'),
+    ('Shift+Print', 'exec',       'ede-screenshot --region'),
+    ('Ctrl+Print',  'exec',       'ede-screenshot --window'),
     ('Alt+Button1', 'move-window', ''),
     ('Alt+Button3', 'resize-window', '');
