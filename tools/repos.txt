@@ -16,6 +16,7 @@ ede-archive
 ede-autostart
 ede-bug-tools
 ede-calc
+ede-charmap
 ede-calendar
 ede-files
 ede-conf
@@ -51,6 +52,7 @@ ede-paint
 ede-player
 ede-preferred-applications
 ede-printers
+ede-users
 ede-screen-lock
 ede-screenshot
 ede-screensaver-conf

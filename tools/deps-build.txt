@@ -38,6 +38,8 @@ libarchive-tools
 libpoppler-glib-dev
 # ede-printers
 libcups2-dev
+# ede-users: the password hash (libcrypt)
+libcrypt-dev
 # ede-editor-core (optional: without it highlighting uses std::regex)
 libpcre2-dev
 # ede-office-core

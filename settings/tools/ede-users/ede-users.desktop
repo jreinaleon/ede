@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-users
+Icon=system-users
+Categories=Settings;X-EDE-Settings;
+Name=Users
+Name[es]=Usuarios
+Comment=Add users and change their passwords
+Comment[es]=Añadir usuarios y cambiar sus contraseñas

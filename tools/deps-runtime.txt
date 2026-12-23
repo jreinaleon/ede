@@ -45,12 +45,18 @@ network-manager
 cups-client
 # ede-printers: the print server
 cups
+# ede-users: the accounts service
+accountsservice
 # ede-find: the index of file names, and opening what is found
 plocate
 xdg-utils
 # ede-archive: bsdtar, and 7z (passwords, encrypted archives)
 libarchive-tools
 7zip
+# ede-charmap: the characters, their names and colour emoji
+unicode-data
+unicode-cldr-core
+fonts-noto-color-emoji
 # ede-screenshot
 grim
 slurp

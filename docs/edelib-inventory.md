@@ -91,6 +91,7 @@ These are generic, but they are not in edelib. If a second program needs one, mo
 | `apps/ede-diskusage/core/scan.h` | `diskusage::scan` (size of a folder tree as `du` counts it, without following links or leaving the filesystem, cancellable), `printable` | Folder sizes (properties of a folder in the file manager). |
 | `apps/ede-disks/core/model.h`, `ops.h` | `disks::read_disks` (udisks2's objects as disks, partitions and free space), `disks::Client` (its operations, asynchronous), `printable`. `ede-removable-media` has its own smaller reader. | Anything else that needs udisks2. |
 | `apps/ede-find/core/find.h` | `find::Search` (find or plocate with no shell, results read from the window's loop, stop), `printable` | Searching files from another program |
+| `apps/ede-charmap/core/chars.h` | `utf8`, `code_points` (checked UTF-8 decoding), `fold` (lower case without accents), `read_recent`/`write_recent` | Text searches that ignore accents, recently used lists. |
 | `base/ede-menu-core` (`ede::menu`) | `xdg_menu_tree` (the XDG menu as data: menus, entries, hidden ones too) | Anything that lists the installed programs as the start menu does. |
 
 ## 5. Keeping it true

@@ -1,0 +1,269 @@
+# Spanish translation of ede-users.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-users\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, c-format
+msgid "User name: %s"
+msgstr "Nombre de usuario: %s"
+
+#, c-format
+msgid "Account type: %s"
+msgstr "Tipo de cuenta: %s"
+
+msgid "Administrator"
+msgstr "Administrador"
+
+msgid "Standard"
+msgstr "Normal"
+
+#, c-format
+msgid "Home folder: %s"
+msgstr "Carpeta personal: %s"
+
+msgid "Account locked"
+msgstr "Cuenta bloqueada"
+
+msgid "No password"
+msgstr "Sin contraseña"
+
+msgid "Set at the next login"
+msgstr "Se pondrá en el próximo inicio de sesión"
+
+msgid "Set"
+msgstr "Puesta"
+
+#, c-format
+msgid "Password: %s"
+msgstr "Contraseña: %s"
+
+msgid "Logged in now"
+msgstr "Con la sesión iniciada"
+
+#, c-format
+msgid "Last login: %s"
+msgstr "Último inicio de sesión: %s"
+
+msgid "This account comes from a network and cannot be changed here."
+msgstr "Esta cuenta viene de una red y no se puede cambiar aquí."
+
+msgid "It is the only administrator, so it cannot be deleted, locked or made standard."
+msgstr "Es el único administrador, así que no se puede borrar, bloquear ni hacer normal."
+
+msgid "Nothing was changed: the permission was not given."
+msgstr "No se ha cambiado nada: no se ha dado el permiso."
+
+msgid "That user name is already taken."
+msgstr "Ese nombre de usuario ya existe."
+
+msgid "The accounts service (accountsservice) is not available."
+msgstr "El servicio de cuentas (accountsservice) no está disponible."
+
+#, c-format
+msgid "It did not work: %s"
+msgstr "No ha funcionado: %s"
+
+#, c-format
+msgid "Unable to read the accounts: %s\n"
+msgstr "No se pueden leer las cuentas: %s\n"
+
+msgid "The account changed in the meantime, so nothing was done."
+msgstr "La cuenta ha cambiado entretanto, así que no se ha hecho nada."
+
+msgid "Adding the user..."
+msgstr "Añadiendo el usuario..."
+
+msgid "The account was added but has no password yet, so it cannot be used. Set one."
+msgstr "La cuenta se ha añadido pero aún no tiene contraseña, así que no se puede usar. Póngale una."
+
+#, c-format
+msgid "User %s added."
+msgstr "Usuario %s añadido."
+
+msgid "Changing the name..."
+msgstr "Cambiando el nombre..."
+
+msgid "Name changed."
+msgstr "Nombre cambiado."
+
+msgid "Changing the password..."
+msgstr "Cambiando la contraseña..."
+
+msgid "Password changed."
+msgstr "Contraseña cambiada."
+
+#, c-format
+msgid "Make %s an administrator? Administrators can change anything in this computer."
+msgstr "¿Hacer administrador a %s? Los administradores pueden cambiar cualquier cosa de este equipo."
+
+#, c-format
+msgid "Make %s a standard user?"
+msgstr "¿Hacer usuario normal a %s?"
+
+msgid "It is your own account: you will not be able to do this again by yourself."
+msgstr "Es su propia cuenta: no podrá volver a hacer esto por sí mismo."
+
+msgid "Make administrator"
+msgstr "Hacer administrador"
+
+msgid "Make standard"
+msgstr "Hacer normal"
+
+msgid "Changing the account type..."
+msgstr "Cambiando el tipo de cuenta..."
+
+msgid "Account type changed. It counts from the next login."
+msgstr "Tipo de cuenta cambiado. Vale desde el próximo inicio de sesión."
+
+#, c-format
+msgid "Lock the account %s? It will not be able to log in with its password."
+msgstr "¿Bloquear la cuenta %s? No podrá iniciar sesión con su contraseña."
+
+msgid "Lock"
+msgstr "Bloquear"
+
+msgid "Locking the account..."
+msgstr "Bloqueando la cuenta..."
+
+msgid "Unlocking the account..."
+msgstr "Desbloqueando la cuenta..."
+
+msgid "Account locked."
+msgstr "Cuenta bloqueada."
+
+msgid "Account unlocked."
+msgstr "Cuenta desbloqueada."
+
+#, c-format
+msgid "Delete the user %s? What is in the home folder is kept unless you mark the box, and then it cannot be recovered."
+msgstr "¿Borrar el usuario %s? Lo que hay en su carpeta personal se conserva salvo que marque la casilla, y entonces no se podrá recuperar."
+
+msgid "Deleting the user..."
+msgstr "Borrando el usuario..."
+
+#, c-format
+msgid "User %s deleted."
+msgstr "Usuario %s borrado."
+
+msgid "(you)"
+msgstr "(usted)"
+
+msgid "There are no users."
+msgstr "No hay usuarios."
+
+msgid "Make &standard"
+msgstr "Hacer &normal"
+
+msgid "Make &administrator"
+msgstr "Hacer &administrador"
+
+msgid "&Unlock"
+msgstr "Des&bloquear"
+
+msgid "&Lock"
+msgstr "&Bloquear"
+
+msgid "Reading the users..."
+msgstr "Leyendo los usuarios..."
+
+msgid "Users"
+msgstr "Usuarios"
+
+msgid "Add &user..."
+msgstr "Añadir &usuario..."
+
+msgid "Change &name..."
+msgstr "&Cambiar nombre..."
+
+msgid "&Password..."
+msgstr "Contrase&ña..."
+
+msgid "&Delete user..."
+msgstr "Borra&r usuario..."
+
+msgid ""
+"Usage: ede-users\n"
+"\n"
+"The user accounts of the computer.\n"
+msgstr "Uso: ede-users\n\nLas cuentas de usuario del equipo.\n"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Write a password."
+msgstr "Escriba una contraseña."
+
+msgid "The two passwords are not the same."
+msgstr "Las dos contraseñas no son iguales."
+
+msgid "The password is too long."
+msgstr "La contraseña es demasiado larga."
+
+msgid "The password could not be encrypted."
+msgstr "No se ha podido cifrar la contraseña."
+
+msgid "Write a user name."
+msgstr "Escriba un nombre de usuario."
+
+msgid "The user name can have 32 characters at most."
+msgstr "El nombre de usuario puede tener 32 caracteres como máximo."
+
+msgid "The user name must start with a small letter or '_'."
+msgstr "El nombre de usuario debe empezar por una letra minúscula o '_'."
+
+msgid "The user name can only have small letters (without accents), digits, '-' and '_'."
+msgstr "El nombre de usuario solo puede tener letras minúsculas (sin acentos ni eñe), cifras, '-' y '_'."
+
+msgid "The full name cannot have ':' or ',', and 128 characters at most."
+msgstr "El nombre completo no puede tener ':' ni ',', y 128 caracteres como máximo."
+
+msgid "Please confirm"
+msgstr "Confirme"
+
+msgid "Add user"
+msgstr "Añadir usuario"
+
+msgid "Full name:"
+msgstr "Nombre completo:"
+
+msgid "User name:"
+msgstr "Usuario:"
+
+msgid "Account type:"
+msgstr "Tipo de cuenta:"
+
+msgid "Password:"
+msgstr "Contraseña:"
+
+msgid "Repeat password:"
+msgstr "Repetir contraseña:"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Change password"
+msgstr "Cambiar la contraseña"
+
+msgid "User:"
+msgstr "Usuario:"
+
+msgid "New password:"
+msgstr "Contraseña nueva:"
+
+msgid "Change"
+msgstr "Cambiar"
+
+msgid "Change name"
+msgstr "Cambiar el nombre"
+
+msgid "Delete user"
+msgstr "Borrar usuario"
+
+msgid "Delete also the home folder and the mail"
+msgstr "Borrar también su carpeta y su correo"

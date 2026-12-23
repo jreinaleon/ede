@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-charmap
+Icon=accessories-character-map
+Categories=X-EDE;Utility;
+Keywords=emoji;unicode;symbols;
+Keywords[es]=emoji;unicode;símbolos;acentos;
+Name=Character map
+Name[es]=Mapa de caracteres
+Comment=Find characters and emoji and copy them
+Comment[es]=Buscar caracteres y emoji y copiarlos
