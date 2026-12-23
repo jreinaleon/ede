@@ -1,0 +1,116 @@
+# Spanish translation of ede-charmap.
+# SPDX-FileCopyrightText: 2026 Jose Reina Leon
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-charmap\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Smileys & Emotion"
+msgstr "Caras y emociones"
+
+msgid "People & Body"
+msgstr "Personas y cuerpo"
+
+msgid "Animals & Nature"
+msgstr "Animales y naturaleza"
+
+msgid "Food & Drink"
+msgstr "Comida y bebida"
+
+msgid "Travel & Places"
+msgstr "Viajes y lugares"
+
+msgid "Activities"
+msgstr "Actividades"
+
+msgid "Objects"
+msgstr "Objetos"
+
+msgid "Symbols"
+msgstr "Símbolos"
+
+msgid "Flags"
+msgstr "Banderas"
+
+msgid "Unnamed character"
+msgstr "Carácter sin nombre"
+
+msgid "Nothing found."
+msgstr "No se ha encontrado nada."
+
+msgid "Too many results: write more."
+msgstr "Demasiados resultados: escriba más."
+
+msgid "The names of the characters are missing: install unicode-data."
+msgstr "Faltan los nombres de los caracteres: instale unicode-data."
+
+msgid "Cannot save the recently used characters."
+msgstr "No se pueden guardar los caracteres usados recientemente."
+
+msgid "Copied: %s"
+msgstr "Copiado: %s"
+
+msgid "Recently used"
+msgstr "Usados recientemente"
+
+msgid "Character map"
+msgstr "Mapa de caracteres"
+
+msgid "&Search:"
+msgstr "&Buscar:"
+
+msgid "Words of the name, a code such as U+20AC, or a character"
+msgstr "Palabras del nombre, un código como U+20AC o un carácter"
+
+msgid "Font:"
+msgstr "Tipo de letra:"
+
+msgid "Skin tone"
+msgstr "Tono de piel"
+
+msgid "Default tone"
+msgstr "Tono normal"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Medium-light"
+msgstr "Claro medio"
+
+msgid "Medium"
+msgstr "Medio"
+
+msgid "Medium-dark"
+msgstr "Oscuro medio"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Any font"
+msgstr "Cualquiera"
+
+msgid "Categories"
+msgstr "Categorías"
+
+msgid "Characters"
+msgstr "Caracteres"
+
+msgid "C&lose"
+msgstr "&Cerrar"
+
+msgid "&Copy"
+msgstr "C&opiar"
+
+msgid "C&lear"
+msgstr "&Limpiar"
+
+msgid "&Text to copy:"
+msgstr "&Texto a copiar:"
+
+msgid "Usage: ede-charmap\n\nFind characters and emoji and copy them.\n"
+msgstr "Uso: ede-charmap\n\nBusca caracteres y emoji y los copia.\n"
