@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-logs
+Icon=utilities-log-viewer
+Categories=System;Monitor;
+Name=Logs
+Name[es]=Registros del sistema
+Comment=Messages of the system and of your session
+Comment[es]=Mensajes del sistema y de tu sesión

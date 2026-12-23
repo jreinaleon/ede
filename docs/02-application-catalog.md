@@ -46,7 +46,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 22 | File search | KFind | (Files / Tracker) | — | `ede-find` | Front end to **plocate** and `find` | S |
 | 23 | Appearance | Settings → Appearance | Tweaks | `ede-appearance` (colors, style, font, icons; window frames of the EDE compositor since 8.1.7) | Extend: cursor (`ede-input-conf` already has it) | Native; the compositor reads `decoration.*` from the database | M |
 | 24 | Mouse and touchpad | Settings → Mouse | Settings → Mouse | **`ede-input-conf`** (8.1.7: mouse, touchpad and cursor of the EDE compositor) | Integrate into ede-conf | Sends `pointer.*`, `touchpad.*`, `cursor.*` to the compositor through `CompositorSession` | S |
-| 25 | Log viewer | KSystemLog | Logs | — | `ede-logs` | Front end to **journalctl** `-o json` | S |
+| 25 | Log viewer | KSystemLog | Logs | — | **`ede-logs`** (done, 2026-12-23): filters, search, live view | Front end to **journalctl** `-o json` | S |
 | 26 | Calendar | KOrganizer / clock popup | Calendar | **`ede-calendar`** (done, 2026-12-22: month view and events) | Popup calendar on the clock still to do | Native; iCalendar file | S |
 
 ## P3: Complete the desktop

@@ -59,6 +59,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-archive` | archive manager, front end of bsdtar and 7z (new 2026-12-23) |
 | `ede-diskusage` | disk usage analyzer: what takes the space of a folder or disk (new 2026-12-23) |
 | `ede-menu-edit` | menu editor: hide, edit, move and add programs of the menu (new 2026-12-23); ede-menu-core |
+| `ede-logs` | log viewer: a front end of journalctl with filters, search and a live view (new 2026-12-23) |
 | `ede-preferred-applications` | preferred applications |
 | `ede-screen-lock` | locking and idle (swaylock, swayidle, `ede-output-power`) |
 | `ede-screensaver-conf` | idle settings |

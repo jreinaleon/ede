@@ -37,6 +37,7 @@ ede-keyboard-conf
 ede-launch
 ede-mail
 ede-menu-edit
+ede-logs
 ede-mixer
 ede-music
 ede-network-conf

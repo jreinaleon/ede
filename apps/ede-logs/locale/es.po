@@ -1,0 +1,118 @@
+# Spanish translation of ede-logs.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-logs\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Time"
+msgstr "Hora"
+
+msgid "Program"
+msgstr "Programa"
+
+msgid "Message"
+msgstr "Mensaje"
+
+msgid "Only this &program"
+msgstr "Solo este &programa"
+
+msgid "All &programs"
+msgstr "Todos los &programas"
+
+msgid "Reading..."
+msgstr "Leyendo..."
+
+msgid "No messages."
+msgstr "No hay mensajes."
+
+msgid "The newest %ld messages."
+msgstr "Los %ld mensajes más recientes."
+
+msgid "Messages: %ld."
+msgstr "Mensajes: %ld."
+
+msgid "Only from %s."
+msgstr "Solo de %s."
+
+msgid "Only your messages: join the group adm or systemd-journal to see all."
+msgstr "Solo sus mensajes: para verlos todos, entre en el grupo adm o systemd-journal."
+
+msgid "journalctl said: %s"
+msgstr "journalctl dijo: %s"
+
+msgid "The journal can't be read: journalctl is not installed."
+msgstr "No se puede leer el registro: journalctl no está instalado."
+
+msgid "The journal can't be read: %s"
+msgstr "No se puede leer el registro: %s"
+
+msgid "Save the messages shown"
+msgstr "Guardar los mensajes mostrados"
+
+msgid "The file could not be saved"
+msgstr "No se ha podido guardar el archivo"
+
+msgid "Logs"
+msgstr "Registros del sistema"
+
+msgid "Period:"
+msgstr "Periodo:"
+
+msgid "This boot"
+msgstr "Este arranque"
+
+msgid "Previous boot"
+msgstr "Arranque anterior"
+
+msgid "All boots"
+msgstr "Todos los arranques"
+
+msgid "Level:"
+msgstr "Nivel:"
+
+msgid "All messages"
+msgstr "Todos los mensajes"
+
+msgid "Notices and worse"
+msgstr "Notificaciones y más graves"
+
+msgid "Warnings and errors"
+msgstr "Advertencias y errores"
+
+msgid "Errors only"
+msgstr "Solo errores"
+
+msgid "From:"
+msgstr "Origen:"
+
+msgid "Everything"
+msgstr "Todo"
+
+msgid "The system"
+msgstr "El sistema"
+
+msgid "My session"
+msgstr "Mi sesión"
+
+msgid "The kernel"
+msgstr "El núcleo"
+
+msgid "Search:"
+msgstr "Buscar:"
+
+msgid "F&ollow new messages"
+msgstr "Se&guir los mensajes nuevos"
+
+msgid "&Copy"
+msgstr "&Copiar"
+
+msgid "&Save..."
+msgstr "&Guardar..."
+
+msgid "Usage: ede-logs\n\nThe messages of the system and of your session.\n"
+msgstr "Uso: ede-logs\n\nLos mensajes del sistema y de su sesión.\n"
