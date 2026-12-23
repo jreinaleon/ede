@@ -1,0 +1,14 @@
+# Spanish translation of ede-updates.
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-updates\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: applet/Updates.cpp:132
+#, c-format
+msgid "Updates available: %d"
+msgstr "Actualizaciones disponibles: %d"

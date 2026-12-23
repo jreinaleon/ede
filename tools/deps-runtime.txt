@@ -17,6 +17,8 @@ pulseaudio-utils
 pavucontrol
 # ede-applet-brightness, ede-screensaver-conf and the brightness keys
 brightnessctl
+# ede-updates: updates and software
+packagekit
 # ede-removable-media: removable devices
 udisks2
 # ede-player and ede-music

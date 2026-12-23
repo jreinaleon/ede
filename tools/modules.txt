@@ -63,6 +63,7 @@ ede-web: ede-core |
 ede-tip: ede-core | 
 ede-panel: ede-core | ede-data
 ede-removable-media: ede-panel | ede-launch ede-notify-daemon
+ede-updates: ede-panel | ede-notify-daemon ede-polkit-agent
 ede-applet-battery-monitor: ede-panel | 
 ede-applet-clock: ede-panel | ede-timedate
 ede-applet-cpu-monitor: ede-panel | 

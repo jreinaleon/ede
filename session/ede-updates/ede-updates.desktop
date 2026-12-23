@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-updates
+Icon=system-software-update
+Categories=System;X-EDE;
+Name=Software updates
+Name[es]=Actualizaciones
+Comment=Install updates and add or remove software
+Comment[es]=Instalar actualizaciones y añadir o quitar programas
