@@ -22,11 +22,12 @@ cmake --build build && ctest --test-dir build && cmake --install build
 ## Contents
 
 - `core/` (no windows): files and encodings (`FileText`), editing operations (`TextOps`), search and replace (`Search`), highlighting (`Highlighter`, `Language`, `Regex`, `RegexConvert`, `Xml`). Tested by `tests/test_editor.cpp`.
-- `ui/`: `Document` (one open file), `EditorWidget`, `FindBar`, `SearchActions` (find and replace of a bar on an editor), `Theme` (colour schemes and fonts), `Ask` (FLTK dialogs over the window the program names with `set_dialog_window()`).
+- `ui/`: `Document` (one open file), `EditorWidget`, `FindBar`, `SearchActions` (find and replace of a bar on an editor), `PadWindow` (the whole window of a one-file editor, with its File, Edit, Search and View menus: `epad` is it, `ede-writer` derives from it), `Theme` (colour schemes and fonts), `Ask` (FLTK dialogs over the window the program names with `set_dialog_window()`).
 - The `.lang` language definitions belong to `ede-ide`, which installs and loads them; a program that loads none gets plain text. The highlighting tests with real languages are in `ede-ide`.
+- `EditorWidget` does not take the function keys: they reach the menus of the window.
 - Its messages have their own text domain, `ede-editor-core` (`Tr.h`, `locale/es.po`).
 
 ## Rules
 
-- A change here changes `ede-ide`, `epad` and `ede-mail` (the editor of a message): build and test them.
+- A change here changes `ede-ide`, `epad`, `ede-writer` and `ede-mail` (the editor of a message): build and test them.
 - Code comments and commit messages in English. Wayland only.

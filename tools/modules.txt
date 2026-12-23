@@ -50,6 +50,7 @@ ede-polkit-agent: ede-core |
 ede-help: ede-core | ede-launch
 ede-ide: ede-core ede-editor-core | 
 epad: ede-core ede-editor-core | 
+ede-writer: ede-core ede-editor-core ede-office-core | 
 ede-accessibility-conf: ede-core | ede-appearance ede-compositor
 ede-input-conf: ede-core | 
 ede-display-conf: ede-core | ede-compositor

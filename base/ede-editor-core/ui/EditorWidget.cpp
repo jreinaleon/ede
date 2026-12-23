@@ -308,6 +308,9 @@ int EditorWidget::handle(int event) {
         if (Fl::focus() == this) {
             int key = Fl::event_key();
             int state = Fl::event_state() & (FL_CTRL | FL_ALT | FL_META);
+            // Fl_Text_Editor takes function keys as text to compose: they are for the menus.
+            if (key > FL_F && key <= FL_F_Last)
+                return 0;
             if (handle_key()) {
                 update_cursor_state();
                 return 1;

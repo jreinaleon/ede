@@ -1,0 +1,108 @@
+# Spanish translation of ede-writer.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-writer\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Documents in Markdown with a preview."
+msgstr "Documentos en Markdown con vista previa."
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "&View/&Preview"
+msgstr "&Ver/Vista &previa"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "&View/Re&fresh Preview"
+msgstr "&Ver/Ac&tualizar la vista previa"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "&Insert/&Table from CSV..."
+msgstr "&Insertar/&Tabla de un CSV..."
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "&Insert/&Bar Chart from CSV..."
+msgstr "&Insertar/Gráfico de &barras de un CSV..."
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "&Insert/&Line Chart from CSV..."
+msgstr "&Insertar/Gráfico de &líneas de un CSV..."
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "&Insert/&Picture..."
+msgstr "&Insertar/&Imagen..."
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "F&ormat/&Bold"
+msgstr "F&ormato/&Negrita"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "F&ormat/&Italic"
+msgstr "F&ormato/&Cursiva"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "F&ormat/Heading &1"
+msgstr "F&ormato/Título &1"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "F&ormat/Heading &2"
+msgstr "F&ormato/Título &2"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "F&ormat/Heading &3"
+msgstr "F&ormato/Título &3"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "F&ormat/Bulleted &List"
+msgstr "F&ormato/&Lista con viñetas"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "The files must be in the folder of the document.\nSave the document first?"
+msgstr "Los archivos deben estar en la carpeta del documento.\n¿Guardar antes el documento?"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Save"
+msgstr "Guardar"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Insert Picture"
+msgstr "Insertar imagen"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Insert CSV File"
+msgstr "Insertar archivo CSV"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Pictures"
+msgstr "Imágenes"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "CSV files"
+msgstr "Archivos CSV"
+
+#: apps/ede-writer/ede-writer.cpp
+#, c-format
+msgid "\"%s\" is not in the folder of the document:\n%s\nCopy it there first."
+msgstr "\"%s\" no está en la carpeta del documento:\n%s\nCópielo allí primero."
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Usage: ede-writer [FILE]"
+msgstr "Uso: ede-writer [ARCHIVO]"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Writer of EDE: documents in Markdown with a preview."
+msgstr "Writer de EDE: documentos en Markdown con vista previa."
+
+#: apps/ede-writer/ede-writer.cpp
+#, c-format
+msgid "ede-writer: unexpected argument %s\n"
+msgstr "ede-writer: argumento inesperado %s\n"

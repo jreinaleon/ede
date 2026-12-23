@@ -168,3 +168,158 @@ msgstr "Sustituir todo"
 #: base/ede-editor-core/ui/FindBar.cpp
 msgid "In selection"
 msgstr "En la selección"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+#, c-format
+msgid ""
+"Could not open \"%s\":\n"
+"%s"
+msgstr "No se pudo abrir \"%s\":\n%s"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+#, c-format
+msgid "\"%s\" does not look like a text file: saving it would change it."
+msgstr "\"%s\" no parece un archivo de texto: al guardarlo cambiaría."
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&File/&New"
+msgstr "&Archivo/&Nuevo"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&File/&Open..."
+msgstr "&Archivo/&Abrir..."
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&File/&Save"
+msgstr "&Archivo/&Guardar"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&File/Save &As..."
+msgstr "&Archivo/Guardar &como..."
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&File/&Quit"
+msgstr "&Archivo/&Salir"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&Edit/&Undo"
+msgstr "&Editar/&Deshacer"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&Edit/&Redo"
+msgstr "&Editar/&Rehacer"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&Edit/Cu&t"
+msgstr "&Editar/Cor&tar"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&Edit/&Copy"
+msgstr "&Editar/&Copiar"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&Edit/&Paste"
+msgstr "&Editar/&Pegar"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&Edit/Select &All"
+msgstr "&Editar/Seleccionar &todo"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&Search/&Find..."
+msgstr "&Buscar/&Buscar..."
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&Search/Find &Next"
+msgstr "&Buscar/Buscar &siguiente"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&Search/Find Pre&vious"
+msgstr "&Buscar/Buscar &anterior"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&Search/&Replace..."
+msgstr "&Buscar/&Reemplazar..."
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&Search/&Go to Line..."
+msgstr "&Buscar/&Ir a la línea..."
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&View/&Word Wrap"
+msgstr "&Ver/&Ajuste de línea"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&View/&Line Numbers"
+msgstr "&Ver/&Números de línea"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "&Help/&About"
+msgstr "A&yuda/&Acerca de"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Line "
+msgstr "Línea "
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "column "
+msgstr "columna "
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+#, c-format
+msgid "Save the changes to \"%s\"?"
+msgstr "¿Guardar los cambios de \"%s\"?"
+
+#: base/ede-editor-core/ui/PadWindow.cppapps/epad/epad.cpp:265
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Save"
+msgstr "Guardar"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Discard"
+msgstr "Descartar"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+#, c-format
+msgid ""
+"Could not save \"%s\":\n"
+"%s"
+msgstr "No se pudo guardar \"%s\":\n%s"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+#, c-format
+msgid "Saved, but %d characters do not exist in the encoding of the file."
+msgstr "Guardado, pero %d caracteres no existen en la codificación del archivo."
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+#, c-format
+msgid ""
+"\"%s\" was changed by another program.\n"
+"Overwrite it?"
+msgstr "Otro programa ha cambiado \"%s\".\n¿Sobrescribirlo?"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Overwrite"
+msgstr "Sobrescribir"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Save File As"
+msgstr "Guardar archivo como"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Open File"
+msgstr "Abrir archivo"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Go to line:"
+msgstr "Ir a la línea:"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+#, c-format
+msgid ""
+"\"%s\" already exists.\n"
+"Overwrite it?"
+msgstr "\"%s\" ya existe.\n¿Sobrescribirlo?"

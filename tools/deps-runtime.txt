@@ -80,3 +80,5 @@ ffmpeg
 diffutils
 # ede-applet-weather and ede-weather: ask the weather service
 curl
+# ede-writer (optional: without it a chart is shown as a table)
+gnuplot-nox

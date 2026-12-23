@@ -190,10 +190,13 @@ bool chart_png(const std::string &title, const Table &t, bool bars,
   png = base + ".png";
   std::string script = base + ".gp";
 
-  std::string s = "set encoding utf8\nset terminal pngcairo size 640,360 noenhanced\n";
+  int width = std::max(o.chart_width, 200), height = std::max(o.chart_height, 120);
+  std::string s = "set encoding utf8\nset terminal pngcairo size " + std::to_string(width) + "," +
+                  std::to_string(height) + " noenhanced\n";
   s += "set output '"; // not quote(): the path must not be cut
   for (char c : png) { if (c == '\'') s += "''"; else s += c; }
   s += "'\n";
+  s += "set key outside top center horizontal\n"; // never over the data
   s += "set title " + quote(title) + "\nset datafile missing '?'\n$d << EOD\n";
   std::string tics;
   for (size_t r = 1; r < t.size(); r++) {
@@ -299,8 +302,23 @@ void tame_links(cmark_node *doc, const MarkdownOptions &o) {
 
   for (cmark_node *node : nodes) {
     bool image = cmark_node_get_type(node) == CMARK_NODE_IMAGE;
-    if (image && is_image_in_folder(o.document_dir, url_decode(cmark_node_get_url(node))))
-      continue;
+    if (image) {
+      std::string name = url_decode(cmark_node_get_url(node));
+      if (is_image_in_folder(o.document_dir, name)) {
+        std::string path = o.document_dir;
+        if (path.empty() || path[0] != '/') continue;
+        if (path.back() != '/') path += '/';
+        path += name;
+        // written here: cmark would percent-encode the path, and the viewer does not decode it
+        if (path.find('"') != std::string::npos) continue;
+        std::string html = "<img src=\"" + path + "\" alt=\"" + escape(text_of(node)) + "\">";
+        cmark_node *img = cmark_node_new(CMARK_NODE_CUSTOM_INLINE);
+        cmark_node_set_on_enter(img, html.c_str());
+        cmark_node_replace(node, img);
+        cmark_node_free(node);
+        continue;
+      }
+    }
     cmark_node *inl = cmark_node_new(CMARK_NODE_CUSTOM_INLINE);
     cmark_node_set_on_enter(inl, image ? "[" : "<u>");
     cmark_node_set_on_exit(inl, image ? "]" : "</u>");
@@ -322,7 +340,8 @@ std::string render(const CsvLink &link, const MarkdownOptions &o, size_t &charts
     std::string png;
     if (charts < MAX_CHARTS && chart_png(title, t, link.mode == "bar", o, ++charts, png))
       return "<p><img src=\"" + escape(png) + "\" alt=\"" + escape(title) +
-             "\" width=\"640\" height=\"360\"></p>\n";
+             "\" width=\"" + std::to_string(std::max(o.chart_width, 200)) + "\" height=\"" +
+             std::to_string(std::max(o.chart_height, 120)) + "\"></p>\n";
     return "<p><i>" + escape(_("No chart (is gnuplot installed?)")) + "</i></p>\n" + table_html(title, t);
   }
   return table_html(title, t);

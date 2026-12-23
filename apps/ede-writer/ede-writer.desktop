@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-writer %f
+Icon=x-office-document
+Categories=Office;WordProcessor;
+MimeType=text/markdown;
+StartupNotify=false
+Name=Writer
+Name[es]=Writer
+GenericName=Word Processor
+GenericName[es]=Procesador de textos
+Comment=Write documents in Markdown with a preview
+Comment[es]=Escribir documentos en Markdown con vista previa

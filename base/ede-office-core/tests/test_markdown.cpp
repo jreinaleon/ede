@@ -67,7 +67,7 @@ int main() {
   put(docs + "/dot.png", "not really");
   h = markdown_to_html("![here](dot.png) ![away](../secret.png) ![text](sales.csv) "
                        "![web](http://example.org/a.png)\n", o);
-  check("only images of the folder", has(h, "src=\"dot.png\"") && h.find("<img") == h.rfind("<img") &&
+  check("only images of the folder", has(h, "src=\"" + docs + "/dot.png\"") && h.find("<img") == h.rfind("<img") &&
         has(h, "[away]") && has(h, "[web]"));
   h = markdown_to_html("[![alt](x.txt)](http://example.org)\n", o);
   check("image inside a link", has(h, "<u>[alt]</u>") && !has(h, "href"));

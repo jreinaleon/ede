@@ -1,6 +1,6 @@
 # epad
 
-The plain text editor of EDE: one window, one file, plain text. Built on `ede-editor-core`. Named like the editor of EDE 1, whose code Jose will show later as the model for its look: the present window is the minimal one.
+The plain text editor of EDE: one window, one file, plain text. Built on `ede-editor-core`: the window is its `PadWindow`, also used by `ede-writer`. Named like the editor of EDE 1, whose code Jose will show later as the model for its look: the present window is the minimal one.
 
 Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
 The common rules are in the `jreinaleon/ede` repository, folder `docs/`.

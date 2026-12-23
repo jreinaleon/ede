@@ -46,6 +46,7 @@ add_library(ede_editor STATIC
   ui/Document.cpp
   ui/EditorWidget.cpp
   ui/FindBar.cpp
+  ui/PadWindow.cpp
   ui/SearchActions.cpp
   ui/Theme.cpp
 )
@@ -77,7 +78,7 @@ target_compile_definitions(ede_editor PRIVATE
 # ---------------------------------------------------------------- translations (locale/*.po)
 if(COMMAND ede_translations)
   ede_translation_strings(core/FileText.cpp core/Language.cpp core/Regex.cpp core/Search.cpp
-                          core/Xml.cpp ui/Document.cpp ui/FindBar.cpp ui/SearchActions.cpp)
+                          core/Xml.cpp ui/Document.cpp ui/FindBar.cpp ui/PadWindow.cpp ui/SearchActions.cpp)
   ede_translations(DOMAIN ede-editor-core DIR locale)
 endif()
 
@@ -88,7 +89,8 @@ if(TARGET ede::fltk)
   install(FILES
     core/FileText.h core/Highlighter.h core/Language.h core/Regex.h core/RegexConvert.h
     core/Search.h core/TextOps.h core/Xml.h
-    ui/Ask.h ui/Document.h ui/EditorWidget.h ui/FindBar.h ui/SearchActions.h ui/Theme.h
+    ui/Ask.h ui/Document.h ui/EditorWidget.h ui/FindBar.h ui/PadWindow.h ui/SearchActions.h
+    ui/Theme.h
     DESTINATION include/ede-editor-core)
   install(EXPORT ede-editor-core-targets NAMESPACE ede:: DESTINATION lib/cmake/ede-editor-core)
   include(CMakePackageConfigHelpers)

@@ -35,6 +35,7 @@ ede-find
 ede-dialog
 ede-docview
 epad
+ede-writer
 ede-greeter
 ede-polkit-agent
 ede-help

@@ -1,0 +1,14 @@
+version = 1
+
+[[annotations]]
+path = [
+  ".gitignore",
+  "CLAUDE.md",
+  "CMakeLists.txt",
+  "README.md",
+  "ede-writer.desktop",
+  "locale/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Jose Reina Leon"
+SPDX-License-Identifier = "GPL-2.0-or-later"
