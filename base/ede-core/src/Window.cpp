@@ -19,6 +19,8 @@
 
 
 #ifdef HAVE_CONFIG_H
+#include <vector>
+
 #include <config.h>
 #endif
 
@@ -146,9 +148,19 @@ void Window::reload_settings(void) {
 	if(changed) redraw();
 }
 
+/*
+ * The windows that exist. A foreign callback can be registered only once per function, so there
+ * is one for all of them. Never freed: a static window may be destroyed after it would be.
+ */
+static std::vector<Window*> &windows(void) {
+	static std::vector<Window*> *list = new std::vector<Window*>;
+	return *list;
+}
+
 /* a settings tool rewrote ede-settings.conf and called foreign_callback_call("ede-settings") */
-static void settings_changed_cb(Fl_Window *, void *data) {
-	((Window*)data)->reload_settings();
+static void settings_changed_cb(Fl_Window *, void *) {
+	for(Window *w : windows())
+		w->reload_settings();
 }
 
 Window::Window(int X, int Y, int W, int H, const char* l, int c) : Fl_Double_Window(X, Y, W, H, l),
@@ -164,11 +176,14 @@ Window::Window(int W, int H, const char* l, int c) : Fl_Double_Window(W, H, l),
 }
 
 Window::~Window() {
-	foreign_callback_remove(settings_changed_cb);
-	IconLoader::shutdown();
+	std::erase(windows(), this);
+	if(windows().empty())
+		foreign_callback_remove(settings_changed_cb);
 
-	free(seen_theme);
-	seen_theme = NULL;
+	/*
+	 * The icon loader is not shut down: it belongs to the whole program, and other windows
+	 * (and the program itself) go on using its icons after a dialog is destroyed.
+	 */
 	hide();
 }
 
@@ -191,7 +206,8 @@ void Window::init(int c) {
 								 MSGBOX_ICON_PASSWORD);
 
 	reload_settings();
-	foreign_callback_add(this, "ede-settings", settings_changed_cb, this);
+	windows().push_back(this);
+	foreign_callback_add(this, "ede-settings", settings_changed_cb);
 }
 
 void Window::show(void) {

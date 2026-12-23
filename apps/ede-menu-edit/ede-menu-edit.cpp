@@ -11,7 +11,6 @@
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Check_Button.H>
 #include <FL/Fl_Choice.H>
-#include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Hold_Browser.H>
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Native_File_Chooser.H>
@@ -176,8 +175,7 @@ bool ask(const char *title, Fields &fields, int &menu_index) {
 	constexpr int W = 430, H = 250, X = 110, ROW = 32, FIELD = W - X - MARGIN, SHORT = FIELD - 90;
 	Dialog d;
 
-	// not an edelib::Window: destroying one shuts the icon loader down for the whole program
-	Fl_Double_Window dialog(W, H, title);
+	edelib::Window dialog(W, H, title);
 	d.name = new Fl_Input(X, MARGIN, FIELD, 26, _("Name:"));
 	d.comment = new Fl_Input(X, MARGIN + ROW, FIELD, 26, _("Description:"));
 	d.command = new Fl_Input(X, MARGIN + 2 * ROW, SHORT, 26, _("Command:"));
