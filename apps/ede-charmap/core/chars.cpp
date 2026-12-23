@@ -3,6 +3,8 @@
 
 #include "chars.h"
 
+#include <edelib/Fold.h>
+
 #include <pugixml.hpp>
 
 #include <algorithm>
@@ -152,24 +154,7 @@ std::string html_text(const std::string &ch) {
 	return out;
 }
 
-std::string fold(const std::string &text) {
-	// the letters of U+00C0..U+00FF without their accents; a space keeps the character
-	static const char latin[] = "aaaaaa ceeeeiiii nooooo ouuuuy  aaaaaa ceeeeiiii nooooo ouuuuy y";
-	std::string out;
-	for (std::size_t i = 0; i < text.size(); i++) {
-		const auto c = static_cast<unsigned char>(text[i]);
-		if (c == 0xC3 && i + 1 < text.size()) {
-			const int n = static_cast<unsigned char>(text[i + 1]) - 0x80;
-			if (n >= 0 && n < 64 && latin[n] != ' ') {
-				out += latin[n];
-				i++;
-				continue;
-			}
-		}
-		out += (c >= 'A' && c <= 'Z') ? static_cast<char>(c + 32) : static_cast<char>(c);
-	}
-	return out;
-}
+std::string fold(const std::string &text) { return edelib::fold(text); }
 
 bool needs_glyph(char32_t cp) {
 	return !(cp == 0x200D || (cp >= 0xFE00 && cp <= 0xFE0F) || (cp >= 0xE0000 && cp <= 0xE01EF));

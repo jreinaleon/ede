@@ -1,0 +1,127 @@
+# Spanish translation of ede-notes.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-notes\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "(new note)"
+msgstr "(nota nueva)"
+
+msgid "The note is not saved: "
+msgstr "La nota no está guardada: "
+
+msgid "Another program changed this note, so yours was saved as a new one."
+msgstr "Otro programa cambió esta nota; la tuya se ha guardado como una nota nueva."
+
+msgid "Empty notes are not kept."
+msgstr "Las notas vacías no se conservan."
+
+msgid "Saved."
+msgstr "Guardada."
+
+msgid "Changed: "
+msgstr "Modificada: "
+
+msgid "Delete the note \"%s\"?"
+msgstr "¿Eliminar la nota «%s»?"
+
+msgid "Can't delete the note: %s"
+msgstr "No se puede eliminar la nota: %s"
+
+msgid "Note deleted. It can be restored from the Note menu until Notes is closed."
+msgstr "Nota eliminada. Se puede recuperar desde el menú Nota hasta que cierres Notas."
+
+msgid "Can't save the note: %s"
+msgstr "No se puede guardar la nota: %s"
+
+msgid "There is no deleted note to restore."
+msgstr "No hay ninguna nota eliminada que recuperar."
+
+msgid "Import a text file"
+msgstr "Importar un archivo de texto"
+
+msgid "%s is not a text file of at most 1 MiB with something in it."
+msgstr "%s no es un archivo de texto de 1 MiB como máximo y con contenido."
+
+msgid "There is nothing to export."
+msgstr "No hay nada que exportar."
+
+msgid "Export the note"
+msgstr "Exportar la nota"
+
+msgid "Can't write %s: %s"
+msgstr "No se puede escribir %s: %s"
+
+msgid "Exported to "
+msgstr "Exportada a "
+
+msgid "The note could not be saved. Close and lose the changes?"
+msgstr "No se ha podido guardar la nota. ¿Cerrar y perder los cambios?"
+
+msgid "&Note"
+msgstr "&Nota"
+
+msgid "&New"
+msgstr "&Nueva"
+
+msgid "&Delete..."
+msgstr "&Eliminar..."
+
+msgid "&Restore the deleted note"
+msgstr "&Recuperar la nota eliminada"
+
+msgid "&Import..."
+msgstr "&Importar..."
+
+msgid "&Export..."
+msgstr "E&xportar..."
+
+msgid "&Quit"
+msgstr "&Salir"
+
+msgid "&Edit"
+msgstr "&Editar"
+
+msgid "&Undo"
+msgstr "&Deshacer"
+
+msgid "&Redo"
+msgstr "&Rehacer"
+
+msgid "Cu&t"
+msgstr "Cor&tar"
+
+msgid "&Copy"
+msgstr "&Copiar"
+
+msgid "&Paste"
+msgstr "&Pegar"
+
+msgid "Select &all"
+msgstr "Seleccionar &todo"
+
+msgid "&Search the notes"
+msgstr "&Buscar en las notas"
+
+msgid "Notes"
+msgstr "Notas"
+
+msgid "Search:"
+msgstr "Buscar:"
+
+msgid "New note"
+msgstr "Nueva nota"
+
+msgid "Usage: ede-notes [--new]\n\nShort notes, saved as they are written. With --new it starts with an\nempty note.\n"
+msgstr "Uso: ede-notes [--new]\n\nNotas breves, guardadas según se escriben. Con --new empieza con una\nnota vacía.\n"
+
+msgid "There is no folder for the notes."
+msgstr "No hay carpeta para las notas."
+
+msgid "Some files of the notes folder are not text notes and are not listed."
+msgstr "Algunos archivos de la carpeta de notas no son notas de texto y no aparecen en la lista."

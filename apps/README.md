@@ -34,6 +34,7 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-charmap`](ede-charmap/) | Character and emoji map: search, view and copy |
 | [`ede-colorpicker`](ede-colorpicker/) | Colour picker: the colour of a point of the screen as HEX, RGB, HSL and HSV |
 | [`ede-alarms`](ede-alarms/) | Alarms at a time of day and countdown timers |
+| [`ede-notes`](ede-notes/) | Notes: a list of short texts, searched and saved as they are written |
 | [`ede-fonts`](ede-fonts/) | Font viewer: see fonts and font files, install and remove your own |
 
 `ede-files` is ported but its file operations are not tested yet; see its `CLAUDE.md`.

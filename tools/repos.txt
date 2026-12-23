@@ -19,6 +19,7 @@ ede-bug-tools
 ede-calc
 ede-charmap
 ede-colorpicker
+ede-notes
 ede-fonts
 ede-calendar
 ede-files
