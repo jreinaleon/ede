@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <memory>
 #include <sys/random.h>
 #include <utility>
 
@@ -39,6 +40,16 @@ template <class T> struct Ref {
 		if (p) g_object_unref(p);
 	}
 };
+
+// what GLib and libsecret hand out, each with its own way of being released
+using Table = std::unique_ptr<GHashTable, void (*)(GHashTable *)>;
+using Value = std::unique_ptr<SecretValue, void (*)(gpointer)>;
+using List = std::unique_ptr<GList, void (*)(GList *)>;
+
+// a list of objects the caller holds a reference to
+List objects(GList *list) {
+	return List(list, [](GList *l) { g_list_free_full(l, g_object_unref); });
+}
 
 Error error_of(GError *error) {
 	Error out;
@@ -140,8 +151,8 @@ std::vector<Keyring> snapshot(const Shared &s, const std::string &default_path) 
 	std::vector<Keyring> out;
 	s->keyrings.clear();
 	s->items.clear();
-	GList *collections = secret_service_get_collections(s->service.p);
-	for (GList *c = collections; c; c = c->next) {
+	const List collections = objects(secret_service_get_collections(s->service.p));
+	for (GList *c = collections.get(); c; c = c->next) {
 		auto *collection = SECRET_COLLECTION(c->data);
 		Keyring ring;
 		ring.path = g_dbus_proxy_get_object_path(G_DBUS_PROXY(collection));
@@ -150,32 +161,29 @@ std::vector<Keyring> snapshot(const Shared &s, const std::string &default_path) 
 		ring.is_default = ring.path == default_path;
 		ring.temporary = ring.path == SESSION_PATH;
 		s->keyrings.emplace(ring.path, Ref<SecretCollection>(SECRET_COLLECTION(g_object_ref(collection))));
-		GList *items = secret_collection_get_items(collection);
-		for (GList *i = items; i; i = i->next) {
+		const List items = objects(secret_collection_get_items(collection));
+		for (GList *i = items.get(); i; i = i->next) {
 			auto *item = SECRET_ITEM(i->data);
 			Item it;
 			it.path = g_dbus_proxy_get_object_path(G_DBUS_PROXY(item));
 			it.label = printable(take(secret_item_get_label(item)));
 			it.created = secret_item_get_created(item);
 			it.modified = secret_item_get_modified(item);
-			GHashTable *attributes = secret_item_get_attributes(item);
+			const Table attributes(secret_item_get_attributes(item), g_hash_table_unref);
 			GHashTableIter iter;
 			gpointer key, value;
-			g_hash_table_iter_init(&iter, attributes);
+			g_hash_table_iter_init(&iter, attributes.get());
 			while (g_hash_table_iter_next(&iter, &key, &value))
 				it.attributes.emplace(static_cast<const char *>(key), static_cast<const char *>(value));
-			g_hash_table_unref(attributes);
 			s->items.emplace(it.path, Ref<SecretItem>(SECRET_ITEM(g_object_ref(item))));
 			ring.items.push_back(std::move(it));
 		}
-		g_list_free_full(items, g_object_unref);
 		std::sort(ring.items.begin(), ring.items.end(), [](const Item &a, const Item &b) {
 			const int order = g_utf8_collate(a.label.c_str(), b.label.c_str());
 			return order != 0 ? order < 0 : a.path < b.path;
 		});
 		out.push_back(std::move(ring));
 	}
-	g_list_free_full(collections, g_object_unref);
 	std::sort(out.begin(), out.end(), [](const Keyring &a, const Keyring &b) {
 		if (a.temporary != b.temporary) return b.temporary;
 		if (a.is_default != b.is_default) return a.is_default;
@@ -274,9 +282,9 @@ void Store::secret(const std::string &item, std::function<void(const Error *, co
 		                        gsize length = 0;
 		                        const gchar *data = secret_value_get(value, &length);
 		                        Secret secret;
+		                        const Value owned(value, secret_value_unref);
 		                        if (data) secret.value.assign(data, length);
 		                        secret.text = secret.value.find('\0') == std::string::npos && valid(secret.value);
-		                        secret_value_unref(value);
 		                        done(nullptr, secret);
 	                        }));
 }
@@ -285,17 +293,15 @@ void Store::add(const std::string &keyring, const std::string &label, const Attr
                 const std::string &password, Done done) {
 	const auto it = state_->keyrings.find(keyring);
 	if (it == state_->keyrings.end()) return missing(done);
-	GHashTable *table = table_of(attributes);
-	SecretValue *value = value_of(password);
-	secret_item_create(it->second.p, nullptr, table, label.c_str(), value, SECRET_ITEM_CREATE_NONE, state_->cancel.p,
+	const Table table(table_of(attributes), g_hash_table_unref);
+	const Value value(value_of(password), secret_value_unref);
+	secret_item_create(it->second.p, nullptr, table.get(), label.c_str(), value.get(), SECRET_ITEM_CREATE_NONE, state_->cancel.p,
 	                   ready, call(state_, [done](GObject *, GAsyncResult *result) {
 		                   GError *error = nullptr;
 		                   SecretItem *item = secret_item_create_finish(result, &error);
 		                   finish(done, error, item != nullptr);
 		                   if (item) g_object_unref(item);
 	                   }));
-	secret_value_unref(value);
-	g_hash_table_unref(table);
 }
 
 void Store::change(const std::string &item, const std::string &label, const Attributes *attributes,
@@ -306,7 +312,7 @@ void Store::change(const std::string &item, const std::string &label, const Attr
 	Ref<SecretItem> ref = it->second;
 	// one step after the other: the name, the attributes, the password
 	std::shared_ptr<SecretValue> value;
-	if (password) value = std::shared_ptr<SecretValue>(value_of(*password), [](SecretValue *v) { secret_value_unref(v); });
+	if (password) value = std::shared_ptr<SecretValue>(value_of(*password), secret_value_unref);
 	std::shared_ptr<GHashTable> table;
 	if (attributes) table = std::shared_ptr<GHashTable>(table_of(*attributes), g_hash_table_unref);
 
@@ -351,28 +357,26 @@ void Store::remove(const std::string &item, Done done) {
 void Store::lock(const std::string &keyring, Done done) {
 	const auto it = state_->keyrings.find(keyring);
 	if (it == state_->keyrings.end()) return missing(done);
-	GList *objects = g_list_append(nullptr, it->second.p);
-	secret_service_lock(state_->service.p, objects, state_->cancel.p, ready,
+	const List one(g_list_append(nullptr, it->second.p), g_list_free);
+	secret_service_lock(state_->service.p, one.get(), state_->cancel.p, ready,
 	                    call(state_, [done](GObject *source, GAsyncResult *result) {
 		                    GError *error = nullptr;
 		                    const gint count = secret_service_lock_finish(SECRET_SERVICE(source), result, nullptr, &error);
 		                    finish(done, error, count > 0);
 	                    }));
-	g_list_free(objects);
 }
 
 void Store::unlock(const std::string &keyring, Done done) {
 	const auto it = state_->keyrings.find(keyring);
 	if (it == state_->keyrings.end()) return missing(done);
-	GList *objects = g_list_append(nullptr, it->second.p);
-	secret_service_unlock(state_->service.p, objects, state_->cancel.p, ready,
+	const List one(g_list_append(nullptr, it->second.p), g_list_free);
+	secret_service_unlock(state_->service.p, one.get(), state_->cancel.p, ready,
 	                      call(state_, [done](GObject *source, GAsyncResult *result) {
 		                      GError *error = nullptr;
 		                      const gint count =
 		                          secret_service_unlock_finish(SECRET_SERVICE(source), result, nullptr, &error);
 		                      finish(done, error, count > 0);
 	                      }));
-	g_list_free(objects);
 }
 
 void Store::add_keyring(const std::string &label, bool as_default, Done done) {
