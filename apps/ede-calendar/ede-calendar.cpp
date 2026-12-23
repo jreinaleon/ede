@@ -4,6 +4,8 @@
 // ede-calendar: a month view, the events of the chosen day and a dialog to edit one. The events
 // live in one iCalendar file.
 
+#include <edelib/ToolBar.h>
+#include <edelib/Window.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -633,34 +635,38 @@ int main(int argc, char **argv) {
 	}
 
 	fl_open_display();
-	constexpr int W = 760, H = 500, MB = 25, TOP = 32, SIDE = 260;
-	win = new Fl_Double_Window(W, H, _("Calendar"));
+	constexpr int W = 760, H = 500, MB = 25, TB = edelib::ToolBar::HEIGHT, TOP = 32, SIDE = 260;
+	constexpr int Y = MB + TB;
+	win = new edelib::Window(W, H, _("Calendar"));
 	auto *bar = new Fl_Menu_Bar(0, 0, W, MB);
 	ede_translate_menu(menu);
 	bar->menu(menu);
 
-	auto *top = new Fl_Group(0, MB, W - SIDE, TOP);
-	auto *prev = new Fl_Button(5, MB + 4, 30, 25, "@<");
-	prev->callback(prev_cb);
-	prev->tooltip(_("Previous month"));
-	auto *next = new Fl_Button(40, MB + 4, 30, 25, "@>");
-	next->callback(next_cb);
-	next->tooltip(_("Next month"));
-	auto *go_today = new Fl_Button(75, MB + 4, 70, 25, _("Today"));
-	go_today->callback(today_cb);
-	month_title = new Fl_Box(150, MB + 4, W - SIDE - 155, 25);
+	auto *tools = new edelib::ToolBar(0, MB, W);
+	tools->add_text(_("New"), _("New event (Ctrl+N)"), new_cb, nullptr, "appointment-new");
+	edit_button = tools->add_text(_("Edit"), _("Edit the chosen event (Ctrl+E)"), edit_cb, nullptr, "document-edit");
+	delete_button =
+	    tools->add_text(_("Delete"), _("Delete the chosen event (Delete)"), delete_cb, nullptr, "edit-delete");
+	tools->gap();
+	tools->add("go-previous", _("Previous month"), prev_cb, nullptr, "<");
+	tools->add_text(_("Today"), _("Go to today (Ctrl+T)"), today_cb, nullptr, "go-jump-today");
+	tools->add("go-next", _("Next month"), next_cb, nullptr, ">");
+	tools->finish();
+
+	auto *top = new Fl_Group(0, Y, W - SIDE, TOP);
+	month_title = new Fl_Box(5, Y + 4, W - SIDE - 10, 25);
 	month_title->labelfont(FL_HELVETICA_BOLD);
 	month_title->labelsize(16);
 	top->resizable(month_title);
 	top->end();
 
-	month_view = new MonthView(5, MB + TOP, W - SIDE - 5, H - MB - TOP - 5);
+	month_view = new MonthView(5, Y + TOP, W - SIDE - 5, H - Y - TOP - 5);
 
-	auto *side = new Fl_Group(W - SIDE, MB, SIDE, H - MB);
-	day_title = new Fl_Box(W - SIDE + 5, MB + 4, SIDE - 10, 25);
+	auto *side = new Fl_Group(W - SIDE, Y, SIDE, H - Y);
+	day_title = new Fl_Box(W - SIDE + 5, Y + 4, SIDE - 10, 25);
 	day_title->labelfont(FL_HELVETICA_BOLD);
 	day_title->align(FL_ALIGN_INSIDE | FL_ALIGN_CENTER | FL_ALIGN_CLIP);
-	day_list = new Fl_Hold_Browser(W - SIDE + 5, MB + TOP, SIDE - 10, H - MB - TOP - 38);
+	day_list = new Fl_Hold_Browser(W - SIDE + 5, Y + TOP, SIDE - 10, H - Y - TOP - 5);
 	day_list->callback([](Fl_Widget *, void *) {
 		update_buttons();
 		if (Fl::event_clicks() > 0 && chosen_event() >= 0) {
@@ -668,13 +674,6 @@ int main(int argc, char **argv) {
 			edit_event(chosen_event());
 		}
 	});
-	const int bw = (SIDE - 20) / 3, by = H - 32;
-	auto *add = new Fl_Button(W - SIDE + 5, by, bw, 26, _("New"));
-	add->callback(new_cb);
-	edit_button = new Fl_Button(add->x() + bw + 5, by, bw, 26, _("Edit"));
-	edit_button->callback(edit_cb);
-	delete_button = new Fl_Button(edit_button->x() + bw + 5, by, bw, 26, _("Delete"));
-	delete_button->callback(delete_cb);
 	side->resizable(day_list);
 	side->end();
 

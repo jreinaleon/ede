@@ -394,3 +394,21 @@ msgstr "Reenviar"
 #: apps/ede-mail/ede-mail.cpp:1342
 msgid "Save..."
 msgstr "Guardar..."
+
+msgid "Look for mail (F5)"
+msgstr "Recibir el correo (F5)"
+
+msgid "Write a message (Ctrl+N)"
+msgstr "Escribir un mensaje (Ctrl+N)"
+
+msgid "Reply (Ctrl+R)"
+msgstr "Responder (Ctrl+R)"
+
+msgid "Reply to all (Ctrl+Shift+R)"
+msgstr "Responder a todos (Ctrl+Mayús+R)"
+
+msgid "Forward (Ctrl+L)"
+msgstr "Reenviar (Ctrl+L)"
+
+msgid "Delete (Delete)"
+msgstr "Borrar (Supr)"

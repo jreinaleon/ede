@@ -4,6 +4,7 @@
 // ede-notes: the list of notes and the text of the chosen one. A note is saved by itself, a
 // moment after it is written and before anything else is done with it.
 
+#include <edelib/ToolBar.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -407,26 +408,37 @@ private:
 };
 
 void make_window() {
-	constexpr int W = 720, H = 460, MH = 25, LW = 220, SH = 24;
+	constexpr int W = 720, H = 460, MH = 25, TB = edelib::ToolBar::HEIGHT, LW = 220, SH = 24;
+	constexpr int Y = MH + TB;
 	win = new NotesWindow(W, H, _("Notes"));
 	auto *bar = new Fl_Menu_Bar(0, 0, W, MH);
 	ede_translate_menu(menu);
 	bar->menu(menu);
 
-	auto *body = new Fl_Group(0, MH, W, H - MH - SH);
-	auto *left = new Fl_Group(0, MH, LW, H - MH - SH);
-	search = new Fl_Input(70, MH + 4, LW - 74, 25, _("Search:"));
+	auto *tools = new edelib::ToolBar(0, MH, W);
+	tools->add_text(_("New note"), _("New note (Ctrl+N)"), new_cb, nullptr, "document-new");
+	tools->add("edit-delete", _("Delete (Ctrl+D)"), delete_cb, nullptr, _("Delete"));
+	tools->gap();
+	tools->add("edit-undo", _("Undo (Ctrl+Z)"), undo_cb, nullptr, _("Undo"));
+	tools->add("edit-redo", _("Redo (Ctrl+Shift+Z)"), redo_cb, nullptr, _("Redo"));
+	tools->gap();
+	tools->add("edit-cut", _("Cut (Ctrl+X)"), cut_cb, nullptr, _("Cut"));
+	tools->add("edit-copy", _("Copy (Ctrl+C)"), copy_cb, nullptr, _("Copy"));
+	tools->add("edit-paste", _("Paste (Ctrl+V)"), paste_cb, nullptr, _("Paste"));
+	tools->finish();
+
+	auto *body = new Fl_Group(0, Y, W, H - Y - SH);
+	auto *left = new Fl_Group(0, Y, LW, H - Y - SH);
+	search = new Fl_Input(70, Y + 4, LW - 74, 25, _("Search:"));
 	search->when(FL_WHEN_CHANGED);
 	search->callback(search_cb);
-	list = new Fl_Hold_Browser(4, MH + 33, LW - 8, H - MH - SH - 33 - 34);
+	list = new Fl_Hold_Browser(4, Y + 33, LW - 8, H - Y - SH - 33 - 4);
 	list->format_char(0);  // a title is never a format
 	list->column_char(0);
 	list->callback(list_cb);
-	auto *add = new Fl_Button(4, H - SH - 30, LW - 8, 28, _("New note"));
-	add->callback(new_cb);
 	left->resizable(list);
 	left->end();
-	editor = new Fl_Text_Editor(LW, MH + 4, W - LW - 4, H - MH - SH - 6);
+	editor = new Fl_Text_Editor(LW, Y + 4, W - LW - 4, H - Y - SH - 6);
 	editor->wrap_mode(Fl_Text_Display::WRAP_AT_BOUNDS, 0);
 	editor->textfont(FL_HELVETICA);
 	editor->textsize(FL_NORMAL_SIZE);

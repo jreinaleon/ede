@@ -3,6 +3,7 @@
 
 // ede-sheet: the spreadsheet of EDE, tables and formulas in CSV files.
 
+#include <edelib/ToolBar.h>
 #include <edelib/LocalPath.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
@@ -525,19 +526,33 @@ void make_window() {
 	menu->add((file + _("&Quit")).c_str(), FL_COMMAND + 'q', quit_cb);
 	add_edit_commands(menu, edit);
 
-	auto *bar = new Fl_Group(0, MENU_H, WIN_W, BAR_H);
-	name_box = new Fl_Input(GAP, MENU_H + 3, NAME_W, LINE);
+	auto *tools = new edelib::ToolBar(0, MENU_H, WIN_W);
+	tools->add("document-new", _("New (Ctrl+N)"), new_cb, nullptr, _("New"));
+	tools->add("document-open", _("Open (Ctrl+O)"), open_cb, nullptr, _("Open"));
+	tools->add("document-save", _("Save (Ctrl+S)"), save_cb, nullptr, _("Save"));
+	tools->gap();
+	tools->add("edit-undo", _("Undo (Ctrl+Z)"), undo_cb, nullptr, _("Undo"));
+	tools->add("edit-redo", _("Redo (Ctrl+Y)"), redo_cb, nullptr, _("Redo"));
+	tools->gap();
+	tools->add("edit-cut", _("Cut (Ctrl+X)"), cut_cb, nullptr, _("Cut"));
+	tools->add("edit-copy", _("Copy (Ctrl+C)"), copy_cb, nullptr, _("Copy"));
+	tools->add("edit-paste", _("Paste (Ctrl+V)"), paste_cb, nullptr, _("Paste"));
+	tools->finish();
+
+	const int line_y = MENU_H + edelib::ToolBar::HEIGHT;
+	auto *bar = new Fl_Group(0, line_y, WIN_W, BAR_H);
+	name_box = new Fl_Input(GAP, line_y + 3, NAME_W, LINE);
 	name_box->when(FL_WHEN_ENTER_KEY_ALWAYS);
 	name_box->callback(go_to);
 	name_box->tooltip(_("The selected cell. Write another and press Enter to go there."));
-	entry = new Entry(2 * GAP + NAME_W, MENU_H + 3, WIN_W - NAME_W - 3 * GAP, LINE);
+	entry = new Entry(2 * GAP + NAME_W, line_y + 3, WIN_W - NAME_W - 3 * GAP, LINE);
 	entry->when(FL_WHEN_CHANGED);
 	entry->callback(entry_changed);
 	entry->tooltip(_("What the cell holds. A formula starts with =, as in =SUM(A1:A5)."));
 	bar->resizable(entry);
 	bar->end();
 
-	const int top = MENU_H + BAR_H;
+	const int top = line_y + BAR_H;
 	grid = new Grid(0, top, WIN_W, WIN_H - top - LINE, model);
 	grid->leaving = commit;
 	grid->selected = show_cell;

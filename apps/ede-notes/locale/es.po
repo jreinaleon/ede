@@ -125,3 +125,42 @@ msgstr "No hay carpeta para las notas."
 
 msgid "Some files of the notes folder are not text notes and are not listed."
 msgstr "Algunos archivos de la carpeta de notas no son notas de texto y no aparecen en la lista."
+
+msgid "New note (Ctrl+N)"
+msgstr "Nueva nota (Ctrl+N)"
+
+msgid "Delete (Ctrl+D)"
+msgstr "Borrar (Ctrl+D)"
+
+msgid "Delete"
+msgstr "Borrar"
+
+msgid "Undo (Ctrl+Z)"
+msgstr "Deshacer (Ctrl+Z)"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Redo (Ctrl+Shift+Z)"
+msgstr "Rehacer (Ctrl+Mayús+Z)"
+
+msgid "Redo"
+msgstr "Rehacer"
+
+msgid "Cut (Ctrl+X)"
+msgstr "Cortar (Ctrl+X)"
+
+msgid "Cut"
+msgstr "Cortar"
+
+msgid "Copy (Ctrl+C)"
+msgstr "Copiar (Ctrl+C)"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Paste (Ctrl+V)"
+msgstr "Pegar (Ctrl+V)"
+
+msgid "Paste"
+msgstr "Pegar"

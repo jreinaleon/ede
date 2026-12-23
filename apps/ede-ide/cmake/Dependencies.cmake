@@ -13,7 +13,7 @@ if(TARGET ede::fltk)
     OUTPUT_VARIABLE _fltk_ldflags OUTPUT_STRIP_TRAILING_WHITESPACE)
 
   add_library(glimmer_edelib INTERFACE)
-  target_link_libraries(glimmer_edelib INTERFACE ede::edelib)
+  target_link_libraries(glimmer_edelib INTERFACE ede::edelib_gui)
   set(HAVE_EDELIB 1)
   set(EDE_IDE_EDELIB_STATUS "ede-core ${EDE_CORE_VERSION}")
 else()

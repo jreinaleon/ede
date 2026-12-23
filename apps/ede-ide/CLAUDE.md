@@ -53,3 +53,6 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Code comments and commit messages in English.
 - Wayland only: no X11. Platform: Debian sid.
 - If anything in this file (state, pending) changes, update it in the same commit.
+
+## Toolbar and icons (2026-12-23)
+Buttons use icons of the theme through `edelib/ToolBar.h` (`ToolBar`, `button_icon`); without the icon the text stays. Rebuild `ede-core` first. Tried only in headless sway.

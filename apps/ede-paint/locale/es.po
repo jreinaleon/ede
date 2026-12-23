@@ -248,3 +248,30 @@ msgstr "Contorno y relleno"
 #: apps/ede-paint/ede-paint.cpp:981
 msgid "Fill"
 msgstr "Relleno"
+
+msgid "New (Ctrl+N)"
+msgstr "Nuevo (Ctrl+N)"
+
+msgid "New"
+msgstr "Nuevo"
+
+msgid "Open (Ctrl+O)"
+msgstr "Abrir (Ctrl+O)"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Save (Ctrl+S)"
+msgstr "Guardar (Ctrl+S)"
+
+msgid "Undo (Ctrl+Z)"
+msgstr "Deshacer (Ctrl+Z)"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Redo (Ctrl+Y)"
+msgstr "Rehacer (Ctrl+Y)"
+
+msgid "Redo"
+msgstr "Rehacer"

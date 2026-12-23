@@ -4,6 +4,8 @@
 // ede-web: the web browser of EDE. The window is FLTK; the pages are drawn by WPE WebKit
 // (engine/). Tabs, bookmarks, history, downloads and search in the page.
 
+#include <edelib/ToolBar.h>
+#include <edelib/Window.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -132,7 +134,7 @@ struct Tab {
 	double zoom = 1;
 };
 
-class BrowserWindow : public Fl_Double_Window, public web::Host {
+class BrowserWindow : public edelib::Window, public web::Host {
 public:
 	BrowserWindow(int w, int h);
 
@@ -464,16 +466,22 @@ Fl_Button *tool_button(int x, const char *label, Fl_Callback *cb, const char *ti
 	return b;
 }
 
-BrowserWindow::BrowserWindow(int w, int h) : Fl_Double_Window(w, h, _("Web Browser")) {
+// the icon of the theme instead of the symbol, when there is one
+Fl_Button *themed(Fl_Button *b, const char *name) {
+	if (edelib::button_icon(b, name)) b->label(nullptr);
+	return b;
+}
+
+BrowserWindow::BrowserWindow(int w, int h) : edelib::Window(w, h, _("Web Browser")) {
 	bar = new Fl_Menu_Bar(0, 0, w, MB);
 	ede_translate_menu(menu_items);
 	bar->menu(menu_items);
 
 	tool = new Fl_Group(0, MB, w, TOOL);
-	back_button = tool_button(3, "@<-", back_cb, _("Back"));
-	forward_button = tool_button(35, "@->", forward_cb, _("Forward"));
-	reload_button = tool_button(67, "@reload", reload_stop_cb, _("Reload"));
-	tool_button(99, "", home_cb, _("Home page"))->label("\xe2\x8c\x82");
+	back_button = themed(tool_button(3, "@<-", back_cb, _("Back")), "go-previous");
+	forward_button = themed(tool_button(35, "@->", forward_cb, _("Forward")), "go-next");
+	reload_button = themed(tool_button(67, "@reload", reload_stop_cb, _("Reload")), "view-refresh");
+	themed(tool_button(99, "\xe2\x8c\x82", home_cb, _("Home page")), "go-home");
 	lock_box = new Fl_Box(132, MB + 3, 24, 28);
 	address = new Fl_Input(156, MB + 4, w - 156 - 38, 26);
 	address->when(FL_WHEN_ENTER_KEY | FL_WHEN_NOT_CHANGED);
@@ -500,10 +508,13 @@ BrowserWindow::BrowserWindow(int w, int h) : Fl_Double_Window(w, h, _("Web Brows
 	find_input->when(FL_WHEN_CHANGED | FL_WHEN_ENTER_KEY_ALWAYS);
 	find_input->callback([](Fl_Widget *, void *) { main_window->find_next(!Fl::event_shift()); });
 	auto *previous = new Fl_Button(335, h - STATUS - FIND + 3, 30, 26, "@8->");
+	themed(previous, "go-up");
 	previous->callback(find_previous_cb);
 	auto *next = new Fl_Button(367, h - STATUS - FIND + 3, 30, 26, "@2->");
+	themed(next, "go-down");
 	next->callback(find_next_cb);
 	auto *done = new Fl_Button(399, h - STATUS - FIND + 3, 30, 26, "@1+");
+	themed(done, "window-close");
 	done->callback([](Fl_Widget *, void *) { main_window->close_find(); });
 	find_bar->resizable(nullptr);
 	find_bar->end();
@@ -652,7 +663,10 @@ void BrowserWindow::changed(web::Page &p) {
 	else back_button->deactivate();
 	if (p.can_forward()) forward_button->activate();
 	else forward_button->deactivate();
-	reload_button->label(p.loading() ? "@1+" : "@reload");
+	if (edelib::button_icon(reload_button, p.loading() ? "process-stop" : "view-refresh"))
+		reload_button->label(nullptr);
+	else
+		reload_button->label(p.loading() ? "@1+" : "@reload");
 	reload_button->tooltip(p.loading() ? _("Stop") : _("Reload"));
 	reload_button->redraw();
 	const bool https = p.uri().rfind("https:", 0) == 0;

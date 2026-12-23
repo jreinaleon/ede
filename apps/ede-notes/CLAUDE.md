@@ -46,3 +46,6 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 
 - Code comments and commit messages in English. Wayland only.
 - If anything in this file (state, pending) changes, update it in the same commit.
+
+## Toolbar and icons (2026-12-23)
+Buttons use icons of the theme through `edelib/ToolBar.h` (`ToolBar`, `button_icon`); without the icon the text stays. Rebuild `ede-core` first. Tried only in headless sway.
