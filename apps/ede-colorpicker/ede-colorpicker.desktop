@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-colorpicker
+Icon=applications-graphics
+Categories=Graphics;
+Keywords=color;colour;dropper;
+Keywords[es]=color;cuentagotas;
+Name=Colour Picker
+Name[es]=Cuentagotas
+Comment=Take a colour from the screen
+Comment[es]=Tomar un color de la pantalla

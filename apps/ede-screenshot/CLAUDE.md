@@ -21,7 +21,8 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 - A front end: the picture is taken by `grim` into a temporary PNG in `$XDG_RUNTIME_DIR`, shown
   in the window, then saved (default: the user's pictures folder, `Screenshot_DATE_TIME.png`) or
   copied with `wl-copy`. Programs are run without a shell and never block the window
-  (`core/capture.{h,cpp}`, tested by `tests/test_capture.cpp`).
+  (`edelib/Child.h` of ede-core; the rest is in `core/capture.{h,cpp}`, both tested by
+  `tests/test_capture.cpp`).
 - The window hides while the picture is taken. Order: choose (window or region), wait the delay,
   take, so the delay can be used to open a menu inside the chosen area.
 - A window is chosen with `slurp -r` among the rectangles that `ede-compositor` answers to its

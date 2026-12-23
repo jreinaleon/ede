@@ -1,0 +1,89 @@
+# Spanish translation of ede-colorpicker.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-colorpicker\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Pick a colour to see its pixels here."
+msgstr "Toma un color para ver aquí sus píxeles."
+
+msgid "Can't save the recent colours."
+msgstr "No se pueden guardar los colores recientes."
+
+msgid "Can't read the screen."
+msgstr "No se puede leer la pantalla."
+
+msgid "Can't create a temporary file."
+msgstr "No se puede crear un archivo temporal."
+
+msgid "Can't run grim."
+msgstr "No se puede ejecutar grim."
+
+msgid "Can't run slurp."
+msgstr "No se puede ejecutar slurp."
+
+msgid "That is not a colour. Write it as #RRGGBB or as R, G, B."
+msgstr "Eso no es un color. Escríbelo como #RRGGBB o como R, G, B."
+
+msgid "Copied: "
+msgstr "Copiado: "
+
+msgid "Adjust the colour"
+msgstr "Ajustar el color"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Colour picker"
+msgstr "Cuentagotas"
+
+msgid "Pixels around the point (arrows choose one)"
+msgstr "Píxeles alrededor del punto (las flechas eligen uno)"
+
+msgid "HEX"
+msgstr "HEX"
+
+msgid "RGB"
+msgstr "RGB"
+
+msgid "HSL"
+msgstr "HSL"
+
+msgid "HSV"
+msgstr "HSV"
+
+msgid "Copy the HEX (Ctrl+C)"
+msgstr "Copiar el HEX (Ctrl+C)"
+
+msgid "Copy the RGB"
+msgstr "Copiar el RGB"
+
+msgid "Copy the HSL"
+msgstr "Copiar el HSL"
+
+msgid "Copy the HSV"
+msgstr "Copiar el HSV"
+
+msgid "Recent colours"
+msgstr "Colores recientes"
+
+msgid "&Pick a colour"
+msgstr "&Tomar un color"
+
+msgid "&Adjust..."
+msgstr "&Ajustar..."
+
+msgid "Close"
+msgstr "Cerrar"
+
+#, c-format
+msgid "Picking needs the program %s, which is not installed."
+msgstr "Para tomar colores hace falta el programa %s, que no está instalado."
+
+msgid "Usage: ede-colorpicker [--pick]\n\nTakes the colour of a point of the screen. With --pick the point is asked\nfor at once.\n"
+msgstr "Uso: ede-colorpicker [--pick]\n\nToma el color de un punto de la pantalla. Con --pick pide el punto\ndirectamente.\n"

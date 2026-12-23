@@ -26,6 +26,7 @@ ede-autostart: ede-core |
 ede-bug-tools: ede-core | ede-launch
 ede-calc: ede-core | 
 ede-charmap: ede-core | 
+ede-colorpicker: ede-core | 
 ede-calendar: ede-core | 
 ede-files: ede-core | 
 ede-conf: ede-core | 

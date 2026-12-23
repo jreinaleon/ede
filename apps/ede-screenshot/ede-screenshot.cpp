@@ -5,6 +5,7 @@
 // the picture, slurp lets the user choose the window or the region and wl-copy puts it in the
 // clipboard. The list of windows comes from the EDE compositor.
 
+#include <edelib/Child.h>
 #include <edelib/CompositorSession.h>
 #include <edelib/Nls.h>
 #include <config.h>
@@ -53,7 +54,7 @@ Fl_Check_Button *pointer_check;
 Fl_Button *take_button, *save_button, *copy_button;
 Fl_Box *preview, *status_line;
 
-shot::Child selector, grabber, copier;
+edelib::Child selector, grabber, copier;
 std::unique_ptr<Fl_PNG_Image> picture;
 std::string picture_file;  // the last picture, in the runtime folder
 std::string geometry;      // empty: the whole screen
@@ -84,7 +85,7 @@ void update_buttons() {
 		copy_button->deactivate();
 	} else {
 		save_button->activate();
-		if (shot::have_program("wl-copy")) copy_button->activate();
+		if (edelib::have_program("wl-copy")) copy_button->activate();
 	}
 }
 
@@ -310,17 +311,17 @@ void make_window() {
 
 // Without a program or a compositor that answers, what needs it is off and says why
 void check_programs() {
-	if (!shot::have_program("grim")) {
+	if (!edelib::have_program("grim")) {
 		take_button->deactivate();
 		say(_("Pictures need the program grim, which is not installed."));
 	}
-	const bool slurp = shot::have_program("slurp");
+	const bool slurp = edelib::have_program("slurp");
 	if (!slurp) region_radio->deactivate();
 	if (!slurp || !edelib::compositor_session()) window_radio->deactivate();
 	if (!slurp) window_radio->tooltip(_("Needs the program slurp."));
 	else if (!window_radio->active()) window_radio->tooltip(_("Only on the EDE compositor."));
 	if (!slurp) region_radio->tooltip(_("Needs the program slurp."));
-	if (!shot::have_program("wl-copy")) copy_button->tooltip(_("Needs the program wl-copy (wl-clipboard)."));
+	if (!edelib::have_program("wl-copy")) copy_button->tooltip(_("Needs the program wl-copy (wl-clipboard)."));
 }
 
 void usage() {

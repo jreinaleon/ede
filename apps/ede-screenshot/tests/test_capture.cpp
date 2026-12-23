@@ -3,6 +3,8 @@
 
 #include "capture.h"
 
+#include <edelib/Child.h>
+
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -20,7 +22,7 @@ static int failures = 0;
 		} \
 	} while (0)
 
-static bool run(shot::Child &child, const std::vector<std::string> &argv, const std::string &input = {}) {
+static bool run(edelib::Child &child, const std::vector<std::string> &argv, const std::string &input = {}) {
 	if (!child.start(argv, input)) return false;
 	for (int i = 0; i < 500 && !child.poll(); i++) usleep(10000);
 	return !child.running();
@@ -56,7 +58,7 @@ int main() {
 	CHECK(shot::pictures_dir(home, home + "/cfg") == home + "/Fotos");
 	fs::remove_all(dir);
 
-	shot::Child child;
+	edelib::Child child;
 	CHECK(run(child, {"cat"}, "hello") && child.succeeded() && child.output() == "hello");
 	CHECK(run(child, {"false"}) && !child.succeeded());
 	CHECK(run(child, {"sh", "-c", "echo bad >&2"}) && child.errors() == "bad\n");
@@ -64,7 +66,7 @@ int main() {
 	CHECK(child.start({"sleep", "10"}) && !child.poll());
 	child.stop();
 	CHECK(!child.running());
-	CHECK(shot::have_program("cat") && !shot::have_program("ede-no-such-program"));
+	CHECK(edelib::have_program("cat") && !edelib::have_program("ede-no-such-program"));
 
 	if (failures == 0) std::printf("ok\n");
 	return failures == 0 ? 0 : 1;

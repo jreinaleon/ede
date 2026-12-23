@@ -17,6 +17,7 @@ ede-autostart
 ede-bug-tools
 ede-calc
 ede-charmap
+ede-colorpicker
 ede-calendar
 ede-files
 ede-conf
