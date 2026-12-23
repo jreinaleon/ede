@@ -29,6 +29,7 @@ ede-image-view
 ede-keyboard-conf
 ede-launch
 ede-mail
+ede-mixer
 ede-music
 ede-notify-daemon
 ede-paint

@@ -1,6 +1,6 @@
 # ede-applet-volume
 
-Volume with wpctl or pactl: pop-up slider, wheel ±5 %, middle click mutes, right click opens the mixer (pavucontrol).
+Volume with wpctl or pactl: pop-up slider, wheel ±5 %, middle click mutes, right click opens the mixer (ede-mixer, else pavucontrol).
 
 Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
 The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
@@ -29,7 +29,6 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Pending
 
 - Listen for changes instead of polling (pactl subscribe or PipeWire).
-- Own ede-mixer (catalogue no. 7).
 
 ## How to test
 

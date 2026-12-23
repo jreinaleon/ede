@@ -36,6 +36,7 @@ ede-accessibility-conf: ede-core | ede-appearance ede-compositor
 ede-input-conf: ede-core | 
 ede-image-view: ede-core | 
 ede-mail: ede-core ede-editor-core ede-office-core | 
+ede-mixer: ede-core | 
 ede-music: ede-core | 
 ede-keyboard-conf: ede-core | ede-session
 ede-launch: ede-core | ede-bug-tools

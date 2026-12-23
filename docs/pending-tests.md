@@ -103,6 +103,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **5.11 ede-timedate, time and zone** [Jose]: needs polkit; with no agent it must warn, not hang.
 - [ ] **5.12 ede-preferred-applications** [Jose]: choose browser, terminal and file manager; they are used.
 - [ ] **5.13 ede-screensaver-conf** [Jose]: save and it applies (lock and screen off after the chosen time).
+- [ ] **5.18 ede-mixer** [Jose] (checked headless against a test server with silent devices; needs `pulseaudio-utils`): with music playing, the program appears under Playback and its slider and Mute change what is heard; output slider, port (speakers or headphones) and Default; the microphone under Inputs; a change made with the panel applet shows in the mixer; "Mixer..." in the applet opens it.
 
 ## 6. Applications
 

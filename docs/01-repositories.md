@@ -36,6 +36,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `epad` | plain text editor (FLTK, `ede-editor-core`) |
 | `ede-image-view` | image viewer |
 | `ede-accessibility-conf` | screen reader (Orca), accessibility keys and magnifier |
+| `ede-mixer` | audio mixer: outputs, inputs, per-program volume (pactl) (new 2026-12-23) |
 | `ede-input-conf` | mouse, touchpad and cursor of the EDE compositor (new in 8.1.7) |
 | `ede-keyboard-conf` | keyboard layout (compositor settings, or the labwc environment) |
 | `ede-launch` | launcher and D-Bus launch service |

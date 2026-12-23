@@ -12,6 +12,8 @@ swayidle
 papirus-icon-theme
 adwaita-icon-theme
 pipewire-audio
+# ede-mixer and the volume applet
+pulseaudio-utils
 pavucontrol
 # ede-removable-media: removable devices
 udisks2

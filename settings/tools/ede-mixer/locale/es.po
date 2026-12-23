@@ -1,0 +1,79 @@
+# Spanish translation of ede-mixer.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-mixer\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "No output device found"
+msgstr "No se ha encontrado ningún dispositivo de salida"
+
+msgid "No input device found"
+msgstr "No se ha encontrado ningún dispositivo de entrada"
+
+msgid "No program is playing sound"
+msgstr "Ningún programa está reproduciendo sonido"
+
+msgid "No program is recording"
+msgstr "Ningún programa está grabando"
+
+msgid "Unknown program"
+msgstr "Programa desconocido"
+
+msgid "The sound server refused the change."
+msgstr "El servidor de sonido ha rechazado el cambio."
+
+msgid "(unplugged)"
+msgstr "(desconectado)"
+
+msgid "Default"
+msgstr "Predeterminado"
+
+msgid "Play new sounds here"
+msgstr "Reproducir aquí los sonidos nuevos"
+
+msgid "Record from here"
+msgstr "Grabar desde aquí"
+
+msgid "Mute"
+msgstr "Silenciar"
+
+msgid "Volume"
+msgstr "Volumen"
+
+msgid "Port:"
+msgstr "Puerto:"
+
+msgid "Output:"
+msgstr "Salida:"
+
+msgid "Input:"
+msgstr "Entrada:"
+
+msgid "No sound server. Waiting for it..."
+msgstr "No hay servidor de sonido. Esperándolo..."
+
+msgid "pactl is not installed (package pulseaudio-utils)."
+msgstr "pactl no está instalado (paquete pulseaudio-utils)."
+
+msgid "Usage: ede-mixer\n\nVolume of the outputs, the inputs and each program.\n"
+msgstr "Uso: ede-mixer\n\nVolumen de las salidas, las entradas y cada programa.\n"
+
+msgid "Audio mixer"
+msgstr "Mezclador de audio"
+
+msgid "Outputs"
+msgstr "Salidas"
+
+msgid "Inputs"
+msgstr "Entradas"
+
+msgid "Playback"
+msgstr "Reproducción"
+
+msgid "Recording"
+msgstr "Grabación"

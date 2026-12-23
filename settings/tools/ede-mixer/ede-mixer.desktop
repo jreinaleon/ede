@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-mixer
+Icon=multimedia-volume-control
+Categories=X-EDE;Settings;X-EDE-Settings;
+Name=Audio mixer
+Name[es]=Mezclador de audio
+Comment=Volume of the outputs, the inputs and each program
+Comment[es]=Volumen de las salidas, las entradas y cada programa

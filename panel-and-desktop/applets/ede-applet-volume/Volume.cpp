@@ -24,7 +24,7 @@
  * The applet shows the volume of the default output as an icon, with the level in the tooltip.
  * Left click opens a popup with a volume slider, a mute button and a button for the mixer;
  * mouse wheel changes the volume, middle click toggles mute and right click opens the mixer
- * (pavucontrol) if one is installed. The sound server is driven through its command line tool,
+ * (ede-mixer, else pavucontrol) if one is installed. The sound server is driven through its command line tool,
  * so it works the same with PipeWire (wpctl) and PulseAudio (pactl, also provided by
  * pipewire-pulse); with neither installed the applet hides itself.
  */
@@ -78,6 +78,13 @@ static bool read_command(const char *cmd, char *buf, size_t sz) {
 	bool ok = fgets(buf, (int)sz, f) != NULL;
 	pclose(f);
 	return ok;
+}
+
+/* EDE's mixer, else pavucontrol */
+static const char *find_mixer(void) {
+	if(have_program("ede-mixer")) return "ede-mixer";
+	if(have_program("pavucontrol")) return "pavucontrol";
+	return NULL;
 }
 
 static void volume_refresh(void *o);
@@ -424,8 +431,9 @@ void Volume::toggle_mute(void) {
 }
 
 void Volume::open_mixer(void) {
-	if(have_program("pavucontrol"))
-		run_async("pavucontrol");
+	const char *mixer = find_mixer();
+	if(mixer)
+		run_async("%s", mixer);
 }
 
 void Volume::show_popup(void) {
@@ -434,7 +442,7 @@ void Volume::show_popup(void) {
 		Fl_Group::current(NULL);
 		popup = new VolumePopup(this);
 		Fl_Group::current(cur);
-		if(!have_program("pavucontrol"))
+		if(!find_mixer())
 			popup->mixer->deactivate();
 	}
 
