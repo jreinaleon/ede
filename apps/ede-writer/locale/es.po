@@ -190,3 +190,55 @@ msgstr "No se puede imprimir. Compruebe que hay una impresora configurada.\n%s"
 #: apps/ede-writer/ede-writer.cpp
 msgid "Address of the link:"
 msgstr "Dirección del enlace:"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Bold"
+msgstr "Negrita"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Italic"
+msgstr "Cursiva"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Code"
+msgstr "Código"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Link"
+msgstr "Enlace"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Heading"
+msgstr "Título"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Bulleted List"
+msgstr "Lista con viñetas"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Numbered List"
+msgstr "Lista numerada"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Quote"
+msgstr "Cita"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Table from CSV"
+msgstr "Tabla de un CSV"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Table"
+msgstr "Tabla"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Bar Chart from CSV"
+msgstr "Gráfico de barras de un CSV"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Chart"
+msgstr "Gráfico"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Picture"
+msgstr "Imagen"

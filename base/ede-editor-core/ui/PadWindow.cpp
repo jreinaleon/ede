@@ -12,6 +12,8 @@
 #include <FL/Fl_Menu_Bar.H>
 #include <FL/Fl_Native_File_Chooser.H>
 #include <FL/Fl_Text_Buffer.H>
+#include <edelib/IconLoader.h>
+#include <edelib/ToolBar.h>
 
 #include <filesystem>
 
@@ -23,6 +25,7 @@ namespace {
 
 constexpr int kMenuH = 25;
 constexpr int kStatusH = 22;
+constexpr int kTopH = kMenuH + edelib::ToolBar::HEIGHT;
 constexpr int kTabWidth = 8;
 
 void run_action(Fl_Widget *, void *data) { (*static_cast<std::function<void()> *>(data))(); }
@@ -33,7 +36,7 @@ PadWindow::PadWindow(int w, int h, Program program)
     : Fl_Double_Window(w, h), program_(std::move(program)) {
     menu_ = new Fl_Menu_Bar(0, 0, w, kMenuH);
     doc_ = std::make_unique<Document>();
-    editor_ = new EditorWidget(0, kMenuH, w, h - kMenuH - kStatusH, doc_.get());
+    editor_ = new EditorWidget(0, kTopH, w, h - kTopH - kStatusH, doc_.get());
     find_ = new FindBar(0, h - kStatusH - FindBar::kRowHeight, w);
     find_->hide();
     status_ = new Fl_Box(0, h - kStatusH, w / 2, kStatusH);
@@ -109,6 +112,25 @@ void PadWindow::build() {
         ask_message("%s\n%s", program_.name.c_str(), program_.about.c_str());
     });
 
+    if (!edelib::IconLoader::inited())
+        edelib::IconLoader::init();
+    begin();
+    tools_ = new edelib::ToolBar(0, kMenuH, w());
+    add_tool("document-new", _("New"), [this] { cmd_new(); }, _("New"));
+    add_tool("document-open", _("Open"), [this] { cmd_open(); }, _("Open"));
+    add_tool("document-save", _("Save"), [this] { save(); }, _("Save"));
+    tool_gap();
+    add_tool("edit-undo", _("Undo"), [this] { editor_key(Fl_Text_Editor::kf_undo); }, _("Undo"));
+    add_tool("edit-redo", _("Redo"), [this] { editor_key(Fl_Text_Editor::kf_redo); }, _("Redo"));
+    add_tool("edit-cut", _("Cut"), [this] { editor_key(Fl_Text_Editor::kf_cut); }, _("Cut"));
+    add_tool("edit-copy", _("Copy"), [this] { editor_key(Fl_Text_Editor::kf_copy); }, _("Copy"));
+    add_tool("edit-paste", _("Paste"), [this] { editor_key(Fl_Text_Editor::kf_paste); },
+             _("Paste"));
+    add_tool("edit-find", _("Find"), [this] { show_find(false); }, _("Find"));
+    add_tools();
+    tools_->finish();
+    end();
+
     if (program_.word_wrap)
         editor_->wrap_mode(Fl_Text_Display::WRAP_AT_BOUNDS, 0);
     doc_->on_status_change = [this] {
@@ -132,6 +154,14 @@ void PadWindow::add_command(const char *path, int shortcut, std::function<void()
     actions_.push_back(std::move(action));
     menu_->add(path, shortcut, run_action, &actions_.back(), flags);
 }
+
+void PadWindow::add_tool(const char *icon, const char *tooltip, std::function<void()> action,
+                         const char *fallback) {
+    actions_.push_back(std::move(action));
+    tools_->add(icon, tooltip, run_action, &actions_.back(), fallback);
+}
+
+void PadWindow::tool_gap() { tools_->gap(); }
 
 bool PadWindow::toggle_state() const { return menu_->mvalue() && menu_->mvalue()->value(); }
 
@@ -166,8 +196,9 @@ void PadWindow::layout() {
         find_->resize(0, bottom - fh, w(), fh);
         bottom -= fh;
     }
-    place_content(0, kMenuH, w(), bottom - kMenuH);
+    place_content(0, kTopH, w(), bottom - kTopH);
     menu_->resize(0, 0, w(), kMenuH);
+    tools_->resize(0, kMenuH, w(), edelib::ToolBar::HEIGHT);
     status_->resize(0, h() - kStatusH, w() / 2, kStatusH);
     format_->resize(w() / 2, h() - kStatusH, w() - w() / 2, kStatusH);
     init_sizes();

@@ -323,3 +323,35 @@ msgid ""
 "\"%s\" already exists.\n"
 "Overwrite it?"
 msgstr "\"%s\" ya existe.\n¿Sobrescribirlo?"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "New"
+msgstr "Nuevo"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Open"
+msgstr "Abrir"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Undo"
+msgstr "Deshacer"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Redo"
+msgstr "Rehacer"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Cut"
+msgstr "Cortar"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Copy"
+msgstr "Copiar"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Paste"
+msgstr "Pegar"
+
+#: base/ede-editor-core/ui/PadWindow.cpp
+msgid "Find"
+msgstr "Buscar"

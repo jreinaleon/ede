@@ -2,7 +2,9 @@
 
 Updated at the end of each session. There is **one** restart point, the next section; what each component does is in its own `CLAUDE.md`. Everything here is in English (see `00-guidelines.md`, section 3).
 
-**2026-12-23 (Writer: export and print, merged):** `apps/ede-writer` exports to PDF (pango and cairo) and to a single HTML file, prints through `lp`, has numbered list, quote, code and link commands, and shows wide pictures smaller; **rebuild `ede-editor-core` and `ede-writer`**. Unit tests and headless sway on Ubuntu 24.04 with a stand-in `lp`: **no real printer, not on Debian sid nor the real screen** (test 6.46 of [`pending-tests.md`](pending-tests.md)). The toolbar is still to come.
+**2026-12-23 (Writer and epad toolbar, merged):** `ede-writer` and `epad` have a toolbar with theme icons (`edelib/ToolBar.h`); **rebuild `ede-core`, `ede-editor-core`, `epad` and `ede-writer`**. Headless sway on Ubuntu 24.04 with edeneu and Papirus: **not on Debian sid nor the real screen** (test 6.46 of [`pending-tests.md`](pending-tests.md)).
+
+**2026-12-23 (Writer: export and print, merged):** `apps/ede-writer` exports to PDF (pango and cairo) and to a single HTML file, prints through `lp`, has numbered list, quote, code and link commands, and shows wide pictures smaller; **rebuild `ede-editor-core` and `ede-writer`**. Unit tests and headless sway on Ubuntu 24.04 with a stand-in `lp`: **no real printer, not on Debian sid nor the real screen** (test 6.46 of [`pending-tests.md`](pending-tests.md)).
 
 **2026-12-23 (spreadsheet, merged):** new component `apps/ede-sheet` (catalogue no. 51, number 2 of the queue, the "Calc" window): tables and formulas in CSV files, undo, clipboard, fill, rows and columns; in Spanish. `edesheet` gained `$` references and the rewriting of formulas, so **rebuild `ede-office-core` too**. Unit tests (also ASan/UBSan) and headless sway on Ubuntu 24.04: **not on Debian sid nor the real screen, dead keys not tried** (test 6.47 of [`pending-tests.md`](pending-tests.md)). Its GitHub repository and CI are not created.
 

@@ -21,6 +21,7 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 
 - `ede-writer [FILE]`; `--help`, `--version`. A file that does not exist yet is a new document with that name. Save As adds `.md` to a name without extension.
 - File, Edit, Search and View are those of `epad`. Word wrap is on.
+- Toolbar (`edelib/ToolBar.h`): that of `PadWindow` (new, open, save, undo, redo, cut, copy, paste, find), then print, PDF, bold, italic, code, link, heading, lists, quote, table, bar chart and picture. Icons of the theme; where it lacks one, a short text. What the toolbar does is also in the menus.
 - File also has Export as PDF, Export as HTML and Print (Ctrl+P). `core/export.{h,cpp}` draws the HTML of the preview with cairo and pango on the paper of the locale (no window, tested by `tests/test_export.cpp`); the HTML file has its pictures inside. Print asks first and sends the PDF to the default printer with `lp`.
 - View: Preview (F9) shows or hides it; Refresh Preview (F5) reads the CSV files and pictures again. The bar between text and preview can be dragged.
 - Insert: a table, bar chart or line chart from a CSV file, or a picture. The file must be in the folder of the document (a document without a name is saved first); it goes in as a paragraph of its own.
@@ -33,7 +34,6 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 
 ## Pending
 
-- No toolbar yet: it uses `edelib/ToolBar.h`, being written.
 - Printing has no choice of printer, pages or copies.
 - Export and Print wait for gnuplot.
 - The preview does not scroll with the text, except at the end.

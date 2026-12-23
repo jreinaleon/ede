@@ -87,6 +87,33 @@ protected:
     add_command(_("&File/&Print..."), FL_CTRL + 'p', [this] { print(); }, FL_MENU_DIVIDER);
   }
 
+  void add_tools() override {
+    tool_gap();
+    add_tool("document-print", _("Print"), [this] { print(); }, _("Print"));
+    add_tool("application-pdf", _("Export as PDF"), [this] { export_document(true); }, "PDF");
+    tool_gap();
+    add_tool("format-text-bold", _("Bold"), [this] { emphasis("**"); }, "B");
+    add_tool("format-text-italic", _("Italic"), [this] { emphasis("*"); }, "I");
+    add_tool("format-text-code", _("Code"), [this] { code(); }, "< >");
+    add_tool("insert-link", _("Link"), [this] { insert_link(); }, _("Link"));
+    tool_gap();
+    add_tool("format-text-heading", _("Heading"), [this] { heading(2); }, "H");
+    add_tool("format-list-unordered", _("Bulleted List"),
+             [this] { change_lines([](const std::string &s) { return writer::toggle_list(s); }); },
+             "•");
+    add_tool("format-list-ordered", _("Numbered List"), [this] {
+      change_lines([](const std::string &s) { return writer::toggle_numbered(s); });
+    }, "1.");
+    add_tool("format-text-blockquote", _("Quote"), [this] {
+      change_lines([](const std::string &s) { return writer::toggle_quote(s); });
+    }, "“ ”");
+    tool_gap();
+    add_tool("insert-table", _("Table from CSV"), [this] { insert_file("", false); }, _("Table"));
+    add_tool("office-chart-bar", _("Bar Chart from CSV"), [this] { insert_file("bar", false); },
+             _("Chart"));
+    add_tool("insert-image", _("Picture"), [this] { insert_file("", true); }, _("Picture"));
+  }
+
   void add_menus() override {
     add_command(_("&View/&Preview"), FL_F + 9, [this] {
       show_preview_ = toggle_state();
