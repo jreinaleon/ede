@@ -23,6 +23,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Specification
 
+- Terminal to run in: the preferred one, else `$EDE_LAUNCH_TERMINAL`, else the first installed of `known_terminals` (before 2026-12-23 the search ended with an empty name).
 - The child inherits stdin/stdout/stderr; no limit on the arguments; an empty command = "not found".
 - Default preferred applications: x-terminal-emulator, x-www-browser and ede-files (`ede-launch.conf`).
 - Folders (2026-12-20): `ede-launch DIR...` and `ede-launch --launch file_manager [DIR...]` start the preferred file

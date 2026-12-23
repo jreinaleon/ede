@@ -59,6 +59,7 @@
 #include <edelib/DesktopFile.h>
 #include <edelib/StrUtil.h>
 #include <edelib/Debug.h>
+#include <algorithm>
 #include <regex>
 #include <edelib/Util.h>
 #include <edelib/Ede.h>
@@ -140,7 +141,6 @@ static const char *browser_delegates[] = {
 
 EDELIB_NS_USING_AS(Window, LaunchWindow)
 using std::string;
-using std::list;
 EDELIB_NS_USING_LIST(11, (Resource,
 						  DesktopFile,
 						  RES_USER_ONLY,
@@ -203,32 +203,18 @@ static char *get_basename(const char* path) {
 	return p ? p + 1 : p;
 }
 
-static char **cmd_split(const char* cmd) {
-	int i = 0, sz = 10;
-	char *c = strdup(cmd);
+/* the words of a command line, split at spaces */
+static std::vector<std::string> cmd_split(std::string_view cmd) {
+	std::vector<std::string> words;
 
-	char **arr = (char**)malloc(sizeof(char*) * sz);
-
-	if(!arr) {
-		free(c);
-		return NULL;
+	for(std::size_t start = 0; (start = cmd.find_first_not_of(' ', start)) != std::string_view::npos; ) {
+		std::size_t end = cmd.find(' ', start);
+		if(end == std::string_view::npos) end = cmd.size();
+		words.emplace_back(cmd.substr(start, end - start));
+		start = end;
 	}
 
-	for(char *p = strtok(c, " "); p; p = strtok(NULL, " ")) {
-		/* keep room for the terminating NULL: with exactly 'sz' words it was written past the end */
-		if(i + 1 >= sz) {
-			char **tmp = (char**)realloc(arr, sizeof(char*) * sz * 2);
-			if(!tmp) break;
-			arr = tmp;
-			sz *= 2;
-		}
-		arr[i++] = strdup(p);
-	}
-
-	arr[i] = NULL;
-	free(c);
-
-	return arr;
+	return words;
 }
 
 static bool allowed_launch_type(const char *t) {
@@ -252,13 +238,14 @@ static bool allowed_launch_type(const char *t) {
 	return false;
 }
 
-#define RETURN_IF_VALID_TERM(t, r) \
-do { \
-	if(t && ((strcmp(t, "linux") != 0) || (strcmp(t, "dumb") != 0))) { \
-		r = file_path(t, false); \
-		if(E_UNLIKELY(r.empty())) return true; \
-	} \
-} while(0)
+/* 't' names an installed terminal program (the console and "dumb" are not programs) */
+static bool valid_term(const char *t, std::string &ret) {
+	if(!t || strcmp(t, "linux") == 0 || strcmp(t, "dumb") == 0)
+		return false;
+
+	ret = file_path(t, false);
+	return !ret.empty();
+}
 
 static bool find_terminal(std::string &ret) {
 	const char *term = resource_get(KEY_PREFERRED, "terminal");
@@ -267,12 +254,12 @@ static bool find_terminal(std::string &ret) {
 		return true;
 	}
 
-	term = getenv("EDE_LAUNCH_TERMINAL");
-	RETURN_IF_VALID_TERM(term, ret);
+	if(valid_term(getenv("EDE_LAUNCH_TERMINAL"), ret))
+		return true;
 
 	for(int i = 0; known_terminals[i]; i++) {
-		term = known_terminals[i];
-		RETURN_IF_VALID_TERM(term, ret);
+		if(valid_term(known_terminals[i], ret))
+			return true;
 	}
 
 	return false;
@@ -351,15 +338,20 @@ static void start_crasher(const char* cmd, int sig, int pid) {
 }
 
 /* 'argv', when given, is run as it is (words with spaces stay whole); 'cmd' is then only for messages */
-static int start_child_process(const char* cmd, char **argv = NULL) {
+static int start_child_process(const char* cmd, const std::vector<std::string> *argv = NULL) {
 	int pid;
-	char** params = argv ? argv : cmd_split(cmd);
+	std::vector<std::string> words = argv ? *argv : cmd_split(cmd);
 
 	/* an empty command has nothing to execute (execvp(NULL) would crash the child) */
-	if(!params || !params[0]) {
-		free(params);
+	if(words.empty())
 		return 199;
-	}
+
+	/* what execvp() takes, pointing into 'words' */
+	std::vector<char*> params;
+	params.reserve(words.size() + 1);
+	for(std::string &w : words)
+		params.push_back(w.data());
+	params.push_back(NULL);
 
 	signal(SIGCHLD, SIG_DFL);
 
@@ -374,7 +366,7 @@ static int start_child_process(const char* cmd, char **argv = NULL) {
 			errno = 0;
 
 			/* start it */
-			execvp(params[0], params);
+			execvp(params[0], params.data());
 
 			/* some programs use value 2 (tar) */
 			if(errno == 2)
@@ -384,23 +376,11 @@ static int start_child_process(const char* cmd, char **argv = NULL) {
 			break;
 		case -1:
 			E_WARNING(_("%s: fork() failed with '%s'\n"), E_STRLOC, strerror(errno));
-			if(!argv) {
-				for(int i = 0; params[i]; i++)
-					free(params[i]);
-				free(params);
-			}
 			/* there is no child to wait for */
 			return 1;
 		default:
 			/* parent */
 			break;
-	}
-
-	/* cleanup when returns from the child */
-	if(!argv) {
-		for(int i = 0; params[i]; i++)
-			free(params[i]);
-		free(params);
 	}
 
 	int status = 0, ret = 1;
@@ -421,7 +401,7 @@ static int start_child_process(const char* cmd, char **argv = NULL) {
 	return ret;
 }
 
-static int start_child_process_with_core(const char* cmd, char **argv = NULL) {
+static int start_child_process_with_core(const char* cmd, const std::vector<std::string> *argv = NULL) {
 #ifndef __minix
 	/* 
 	 * Minix does not have setrlimit() so we disable everything as by default it
@@ -456,7 +436,7 @@ static int start_child_process_with_core(const char* cmd, char **argv = NULL) {
 	return ret;
 }
 
-static bool start_child(const char *cmd, char **argv = NULL) {
+static bool start_child(const char *cmd, const std::vector<std::string> *argv = NULL) {
 	E_DEBUG(E_STRLOC ": Starting '%s'\n", cmd);
 	int ret = start_child_process_with_core(cmd, argv);
 
@@ -582,15 +562,8 @@ static bool open_folders(int start, int argc, char **argv) {
 	}
 
 	/* the preference may carry options ("thunar --daemon"); the folders are added whole */
-	char **words = cmd_split(fm.c_str());
-	if(!words) return false;
-
-	std::vector<char*> args;
-	for(int i = 0; words[i]; i++)
-		args.push_back(words[i]);
-	for(int i = start; i < argc; i++)
-		args.push_back(argv[i]);
-	args.push_back(NULL);
+	std::vector<std::string> args = cmd_split(fm);
+	args.insert(args.end(), argv + start, argv + argc);
 
 	std::string cmd = fm;
 	for(int i = start; i < argc; i++) {
@@ -598,22 +571,15 @@ static bool open_folders(int start, int argc, char **argv) {
 		cmd += argv[i];
 	}
 
-	bool ok = start_child(cmd.c_str(), args.data());
-
-	for(int i = 0; words[i]; i++)
-		free(words[i]);
-	free(words);
-	return ok;
+	return start_child(cmd.c_str(), &args);
 }
 
 static void join_args(int start, int argc, char **argv, const char *program, std::string &ret, bool is_mailto = false) {
-	std::string       args;
-	unsigned int alen;
-	char         sep = ' ';
+	std::string args;
 
 	/* append program if given */
 	if(program) {
-	   	args = program;
+		args = program;
 		args += ' ';
 	}
 
@@ -622,32 +588,14 @@ static void join_args(int start, int argc, char **argv, const char *program, std
 
 	for(int i = start; i < argc; i++) {
 		args += argv[i];
-		args += sep;
+		args += ' ';
 	}
-
-	alen = args.length();
 
 	/* remove start/ending quotes and spaces */
-	if((args[0] == '"') || isspace(args[0]) || (args[alen - 1] == '"') || isspace(args[alen - 1])) {
-		int i;
-		char *copy = strdup(args.c_str());
-		char *ptr = copy;
-
-		/* remove ending first */
-		for(i = (int)alen - 1; i > 0 && (ptr[i] == '"' || isspace(ptr[i])); i--)
-			;
-
-		ptr[i + 1] = 0;
-
-		/* remove then starting */
-		for(; *ptr && (*ptr == '"' || isspace(*ptr)); ptr++)
-			;
-
-		ret = copy;
-		free(copy);
-	} else {
-		ret = args;
-	}
+	auto trimmed = [](char c) { return c == '"' || isspace(static_cast<unsigned char>(c)); };
+	while(!args.empty() && trimmed(args.back()))
+		args.pop_back();
+	ret.assign(std::find_if_not(args.begin(), args.end(), trimmed), args.end());
 }
 
 static void cancel_cb(Fl_Widget*, void* w) {

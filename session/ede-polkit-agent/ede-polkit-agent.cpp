@@ -21,6 +21,7 @@
 #include <edelib/WindowUtils.h>
 
 #include <pwd.h>
+#include <memory>
 #include <string>
 #include <unistd.h>
 #include <vector>
@@ -31,20 +32,33 @@ namespace {
 
 constexpr int MAX_TRIES = 3;
 
+struct GUnref {
+	void operator()(gpointer object) const { g_object_unref(object); }
+};
+template <class T> using GPtr = std::unique_ptr<T, GUnref>;
+
 // The request being answered: one at a time
 struct Request {
-	GTask *task = nullptr;
+	GPtr<GTask> task;
 	std::string cookie;
-	std::vector<PolkitIdentity *> identities;
-	PolkitAgentSession *session = nullptr;
+	std::vector<GPtr<PolkitIdentity>> identities;
+	GPtr<PolkitAgentSession> session;
 	GCancellable *cancellable = nullptr;
 	gulong cancel_id = 0;
 	std::string answer;   // typed before polkit asks for it
 	bool waiting = false; // the helper asked and nothing was typed yet
 	int tries = 0;
+
+	~Request() { forget_answer(); }
+
+	void forget_answer() {
+		if (!answer.empty())
+			explicit_bzero(answer.data(), answer.size());
+		answer.clear();
+	}
 };
 
-Request *request = nullptr;
+std::unique_ptr<Request> request;
 
 edelib::Window *window;
 Fl_Box *what, *status;
@@ -80,35 +94,27 @@ void ready(bool on) {
 void drop_session() {
 	if (!request->session)
 		return;
-	g_signal_handlers_disconnect_by_data(request->session, request);
-	g_object_unref(request->session);
-	request->session = nullptr;
+	g_signal_handlers_disconnect_by_data(request->session.get(), request.get());
+	request->session.reset();
 }
 
 // Ends the request; `error` is null when the user authenticated
 void finish(GError *error) {
-	Request *r = request;
-	if (!r)
+	if (!request)
 		return;
-	if (r->session)
-		polkit_agent_session_cancel(r->session);
+	if (request->session)
+		polkit_agent_session_cancel(request->session.get());
 	drop_session();
-	request = nullptr;
+	const std::unique_ptr<Request> r = std::move(request);
 	if (r->cancel_id)
 		g_signal_handler_disconnect(r->cancellable, r->cancel_id);
 	wipe_secret();
 	window->hide();
 	Fl::check();
 	if (error)
-		g_task_return_error(r->task, error);
+		g_task_return_error(r->task.get(), error);
 	else
-		g_task_return_boolean(r->task, TRUE);
-	g_object_unref(r->task);
-	for (PolkitIdentity *i : r->identities)
-		g_object_unref(i);
-	if (!r->answer.empty())
-		explicit_bzero(r->answer.data(), r->answer.size());
-	delete r;
+		g_task_return_boolean(r->task.get(), TRUE);
 }
 
 void dismiss() {
@@ -116,10 +122,8 @@ void dismiss() {
 }
 
 void respond() {
-	polkit_agent_session_response(request->session, request->answer.c_str());
-	if (!request->answer.empty())
-		explicit_bzero(request->answer.data(), request->answer.size());
-	request->answer.clear();
+	polkit_agent_session_response(request->session.get(), request->answer.c_str());
+	request->forget_answer();
 	request->waiting = false;
 }
 
@@ -151,12 +155,13 @@ void start_session() {
 	int i = who->value();
 	if (i < 0 || i >= static_cast<int>(request->identities.size()))
 		i = 0;
-	request->session = polkit_agent_session_new(request->identities[i], request->cookie.c_str());
-	g_signal_connect(request->session, "request", G_CALLBACK(on_request), request);
-	g_signal_connect(request->session, "show-error", G_CALLBACK(on_message), request);
-	g_signal_connect(request->session, "show-info", G_CALLBACK(on_message), request);
-	g_signal_connect(request->session, "completed", G_CALLBACK(on_completed), request);
-	polkit_agent_session_initiate(request->session);
+	request->session.reset(polkit_agent_session_new(request->identities[i].get(), request->cookie.c_str()));
+	PolkitAgentSession *session = request->session.get();
+	g_signal_connect(session, "request", G_CALLBACK(on_request), request.get());
+	g_signal_connect(session, "show-error", G_CALLBACK(on_message), request.get());
+	g_signal_connect(session, "show-info", G_CALLBACK(on_message), request.get());
+	g_signal_connect(session, "completed", G_CALLBACK(on_completed), request.get());
+	polkit_agent_session_initiate(session);
 }
 
 void accept_cb(Fl_Widget *, void *) {
@@ -207,14 +212,14 @@ void fill_identities(GList *identities) {
 		if (uid == getuid())
 			mine = static_cast<int>(request->identities.size());
 		who->replace(who->add("x"), name.c_str());  // the name as it is, no menu syntax
-		request->identities.push_back(POLKIT_IDENTITY(g_object_ref(l->data)));
+		request->identities.emplace_back(POLKIT_IDENTITY(g_object_ref(l->data)));
 	}
 	if (!request->identities.empty())
 		who->value(mine);
 }
 
 gboolean on_cancelled_idle(gpointer task) {
-	if (request && request->task == task)
+	if (request && request->task.get() == task)
 		finish(g_error_new_literal(POLKIT_ERROR, POLKIT_ERROR_CANCELLED, "Cancelled by the caller"));
 	g_object_unref(task);
 	return G_SOURCE_REMOVE;
@@ -223,7 +228,7 @@ gboolean on_cancelled_idle(gpointer task) {
 // not from inside the "cancelled" signal: the handler is disconnected when the request ends
 void on_cancelled(GCancellable *, gpointer) {
 	if (request)
-		g_idle_add(on_cancelled_idle, g_object_ref(request->task));
+		g_idle_add(on_cancelled_idle, g_object_ref(request->task.get()));
 }
 
 void initiate(PolkitAgentListener *listener, const gchar *, const gchar *message, const gchar *, PolkitDetails *,
@@ -235,8 +240,8 @@ void initiate(PolkitAgentListener *listener, const gchar *, const gchar *message
 		g_object_unref(task);
 		return;
 	}
-	request = new Request;
-	request->task = task;
+	request = std::make_unique<Request>();
+	request->task.reset(task);
 	request->cookie = cookie;
 	fill_identities(identities);
 	if (request->identities.empty())

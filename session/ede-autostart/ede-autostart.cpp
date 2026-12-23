@@ -40,6 +40,8 @@
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
 #include <list>
+#include <set>
+#include <vector>
 #include <edelib/Util.h>
 #include <edelib/DesktopFile.h>
 #include <edelib/Debug.h>
@@ -52,7 +54,6 @@
 
 EDELIB_NS_USING_AS(Window, AppWindow)
 using std::string;
-using std::list;
 EDELIB_NS_USING_LIST(9, (DesktopFile,
 						  IconLoader,
 						  system_config_dirs,
@@ -87,65 +88,28 @@ struct DialogEntry {
 	std::string comment;
 };
 
-typedef std::list<std::string>           StringList;
-typedef std::list<std::string>::iterator StringListIter;
-
-typedef std::list<DialogEntry*>                 DialogEntryList;
-typedef std::list<DialogEntry*>::iterator       DialogEntryListIter;
+typedef std::list<std::string>   StringList; /* what edelib's system_config_dirs() fills */
+typedef std::vector<DialogEntry> DialogEntryList;
 
 static AppWindow*        dialog_win;
 static Fl_Check_Browser* cbrowser;
 
-static char* get_basename(const char* path) {
-	char* p = (char*)strrchr(path, '/');
-	if(p) 
-		return (p + 1);
-
-	return (char*)path;
-}
-
 /*
- * 'Remove' duplicate entries by looking at their basename
- * (aka. filename, but ignoring directory path). Item is not actually removed from
- * the list (will mess up list pointers, but this can be resolved), but data it points
- * to is cleared, which is a sort of marker to caller to skip it. Dumb yes, but very simple.
- *
- * It will use brute force for lookup and 'removal' and (hopfully) it should not have 
- * a large impact on startup since, afaik, no one keeps hundreds of files in autostart 
- * directories (if keeps them, then that issue is not up to this program :-P).
- *
- * Alternative would be to sort items (by their basename) and apply consecutive unique on 
- * them, but... is it worth ?
+ * Drops every file whose name (ignoring the directory) was already seen: the first one has
+ * priority, as the specification requires. So a user file with 'Hidden = true' also hides the
+ * system file of the same name.
  */
-static void unique_by_basename(StringList& lst) {
-	if(lst.empty())
-		return;
-
-	StringListIter first, last, first1, last1;
-	first = lst.begin();
-	last  = lst.end();
-
-	if(first == last)
-		return;
-
-	const char* p1, *p2;
-	for(; first != last; ++first) {
-		for(first1 = lst.begin(), last1 = lst.end(); first1 != last1; ++first1) {
-			p1 = (*first).c_str();
-			p2 = (*first1).c_str();
-
-			if(first != first1 && strcmp(get_basename(p1), get_basename(p2)) == 0)
-				(*first1).clear();
-		}
-	}
+static void unique_by_basename(StringList &lst) {
+	std::set<std::string> seen;
+	lst.remove_if([&seen](const std::string &path) {
+		return !seen.insert(path.substr(path.rfind('/') + 1)).second;
+	});
 }
 
-static void entry_list_run_clear(DialogEntryList& l, bool run) {
-	DialogEntryListIter dit = l.begin(), dite = l.end();
-	for(; dit != dite; ++dit) {
-		if(run)
-			AUTOSTART_RUN((*dit)->exec.c_str());
-		delete *dit;
+static void entry_list_run_clear(DialogEntryList &l, bool run) {
+	if(run) {
+		for(const DialogEntry &e : l)
+			AUTOSTART_RUN(e.exec.c_str());
 	}
 
 	l.clear();
@@ -155,10 +119,9 @@ static void dialog_runsel_cb(Fl_Widget*, void* e) {
 	DialogEntryList* lst = (DialogEntryList*)e;
 	E_ASSERT(lst->size() == (unsigned int)cbrowser->nitems() && "Size mismatch in local list and browser widget");
 
-	DialogEntryListIter it = lst->begin();
-	for(int i = 1; i <= cbrowser->nitems(); i++, ++it) {
+	for(int i = 1; i <= cbrowser->nitems(); i++) {
 		if(cbrowser->checked(i))
-			AUTOSTART_RUN((*it)->exec.c_str());
+			AUTOSTART_RUN((*lst)[i - 1].exec.c_str());
 	}
 
 	dialog_win->hide();
@@ -194,16 +157,11 @@ static void run_autostart_dialog(DialogEntryList& l) {
 		txt->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP);
 		cbrowser = new Fl_Check_Browser(10, 75, 350, 185);
 
-		DialogEntryListIter it = l.begin(), ite = l.end();
-		for(; it != ite; ++it) {
-			if((*it)->comment.empty())
-				cbrowser->add((*it)->name.c_str());
-			else {
-				char buf[256];
-				
-				snprintf(buf, sizeof(buf), "%s (%s)", (*it)->name.c_str(), (*it)->comment.c_str());
-				cbrowser->add(buf);
-			}
+		for(const DialogEntry &e : l) {
+			if(e.comment.empty())
+				cbrowser->add(e.name.c_str());
+			else
+				cbrowser->add((e.name + " (" + e.comment + ")").c_str());
 		}
 
 		Fl_Button* rsel = new Fl_Button(45, 270, 125, 25, _("Run &selected"));
@@ -252,24 +210,13 @@ static void perform_autostart(bool safe) {
 	adir += AUTOSTART_DIRNAME;
 
 	StringList dfiles, sysdirs, tmp;
-	StringListIter it, ite, tmp_it, tmp_ite;
 
 	list_dir(adir, dfiles);
 
 	system_config_dirs(sysdirs);
-	if(!sysdirs.empty()) {
-		for(it = sysdirs.begin(), ite = sysdirs.end(); it != ite; ++it) {
-			*it += AUTOSTART_DIRNAME;
-
-			/*
-			 * append content
-			 * FIXME: too much of copying. There should be some way to merge list items
-			 * probably via merge() member
-			 */
-			list_dir(*it, tmp);
-			for(tmp_it = tmp.begin(), tmp_ite = tmp.end(); tmp_it != tmp_ite; ++tmp_it)
-				dfiles.push_back(*tmp_it);
-		}
+	for(const std::string &sysdir : sysdirs) {
+		list_dir(sysdir + AUTOSTART_DIRNAME, tmp);
+		dfiles.splice(dfiles.end(), tmp);
 	}
 
 	if(dfiles.empty()) return;
@@ -289,11 +236,8 @@ static void perform_autostart(bool safe) {
 	DesktopFile df;
 	DialogEntryList entry_list;
 
-	for(it = dfiles.begin(), ite = dfiles.end(); it != ite; ++it) {
-		if((*it).empty())
-			continue;
-
-		name = (*it).c_str();
+	for(const std::string &file : dfiles) {
+		name = file.c_str();
 
 		if(!std::string_view(name).ends_with(".desktop"))
 			continue;
@@ -321,20 +265,20 @@ static void perform_autostart(bool safe) {
 		if(df.hidden() || !df.exec(buf, sizeof(buf)))
 			continue;
 
-		DialogEntry* en = new DialogEntry;
-		en->exec = buf;
+		DialogEntry en;
+		en.exec = buf;
 
 		/* figure out the name */
 		if(df.name(buf, sizeof(buf)))
-			en->name = buf;
+			en.name = buf;
 		else
-			en->name = name;
+			en.name = name;
 
 		/* get the comment */
 		if(df.comment(buf, sizeof(buf)))
-			en->comment = buf;
+			en.comment = buf;
 
-		entry_list.push_back(en);
+		entry_list.push_back(std::move(en));
 	}
 
 	if(entry_list.empty())
@@ -347,13 +291,12 @@ static void perform_autostart(bool safe) {
 }
 
 static void perform_autostart_scripts(const char* dir) {
-	char path[PATH_MAX];
 	std::error_code ec;
 
 	for(int i = 0; autostart_names[i]; i++) {
-		snprintf(path, sizeof(path), "%s%s%s", dir, "/", autostart_names[i]);
+		const std::string path = std::string(dir) + "/" + autostart_names[i];
 
-		if(std::filesystem::is_regular_file(path, ec) && access(path, X_OK) == 0) {
+		if(std::filesystem::is_regular_file(path, ec) && access(path.c_str(), X_OK) == 0) {
 			if(ask(_("Mounted media at '%s' would like to start some files. "
 					 "Content of these files is not checked and could be malicious. "
 					 "Would you like to start them?"), dir))
@@ -361,7 +304,7 @@ static void perform_autostart_scripts(const char* dir) {
 				/* spec said how we must chdir to the root of the medium */
 				errno = 0;
 				if(chdir(dir) == 0)
-					AUTOSTART_RUN(path);
+					AUTOSTART_RUN(path.c_str());
 				else
 					alert(_("Unable to change folder: %s"), strerror(errno));
 			}

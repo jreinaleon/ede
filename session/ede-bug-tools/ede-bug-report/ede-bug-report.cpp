@@ -20,6 +20,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Handle.h>
 #include <edelib/Nls.h>
 #include <config.h>
 #endif
@@ -101,9 +102,8 @@ static void open_cb(Fl_Widget *, void *w) {
 		return;
 	}
 
-	char *txt = text_buf->text();
-	std::string body = txt ? txt : "";
-	free(txt);
+	edelib::MallocPtr<char> txt(text_buf->text());
+	std::string body = txt ? txt.get() : "";
 
 	if(empty_entry(body.c_str())) {
 		alert(_("Detailed problem description is missing"));
