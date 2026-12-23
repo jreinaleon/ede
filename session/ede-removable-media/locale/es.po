@@ -1,0 +1,126 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-removable-media\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ede-removable-media.cpp:72
+msgid "Removable devices"
+msgstr "Dispositivos extraíbles"
+
+#: ede-removable-media.cpp:76
+#, c-format
+msgid "Unable to show a notification: %s\n"
+msgstr "No se puede mostrar una notificación: %s\n"
+
+#: ede-removable-media.cpp:152
+#, c-format
+msgid "Passphrase for %s:"
+msgstr "Frase de contraseña de %s:"
+
+#: ede-removable-media.cpp:187
+#, c-format
+msgid "%s is not a volume of a removable drive\n"
+msgstr "%s no es un volumen de una unidad extraíble\n"
+
+#: ede-removable-media.cpp:201
+msgid "It is now safe to remove it."
+msgstr "Ya se puede extraer con seguridad."
+
+#: ede-removable-media.cpp:214
+#, c-format
+msgid "Unable to eject %s"
+msgstr "No se puede expulsar %s"
+
+#: ede-removable-media.cpp:215
+#, c-format
+msgid "Unable to unmount %s"
+msgstr "No se puede desmontar %s"
+
+#: ede-removable-media.cpp:216
+#, c-format
+msgid "Unable to unlock %s"
+msgstr "No se puede desbloquear %s"
+
+#: ede-removable-media.cpp:216
+#, c-format
+msgid "Unable to open %s"
+msgstr "No se puede abrir %s"
+
+#: ede-removable-media.cpp:285
+#, c-format
+msgid "udisks2 is not available: %s\n"
+msgstr "udisks2 no está disponible: %s\n"
+
+#: ede-removable-media.cpp:295
+msgid "Encrypted device. Unlock it from the panel."
+msgstr "Dispositivo cifrado. Desbloquéelo desde el panel."
+
+#: ede-removable-media.cpp:304
+#, c-format
+msgid "Unable to mount %s: %s\n"
+msgstr "No se puede montar %s: %s\n"
+
+#: ede-removable-media.cpp:309
+msgid "Connected. Open it from the panel."
+msgstr "Conectado. Ábralo desde el panel."
+
+#: ede-removable-media.cpp:309
+#, c-format
+msgid "Mounted at %s"
+msgstr "Montado en %s"
+
+#: ede-removable-media.cpp:322
+msgid "No session bus, or another copy is running\n"
+msgstr "No hay bus de sesión o ya hay otra copia en marcha\n"
+
+#: ede-removable-media.cpp:329
+#, c-format
+msgid "No system bus: %s\n"
+msgstr "No hay bus del sistema: %s\n"
+
+#: ede-removable-media.cpp:369
+msgid "Usage: ede-removable-media [ACTION DEVICE]"
+msgstr "Uso: ede-removable-media [ACCIÓN DISPOSITIVO]"
+
+#: ede-removable-media.cpp:370
+msgid ""
+"Mounts removable devices and tells you about them. Without arguments it stays"
+msgstr "Monta los dispositivos extraíbles y le avisa. Sin argumentos se queda"
+
+#: ede-removable-media.cpp:371
+msgid "in the background. DEVICE is a block object of udisks2."
+msgstr "en segundo plano. DISPOSITIVO es un objeto de bloque de udisks2."
+
+#: ede-removable-media.cpp:372
+msgid "Options:"
+msgstr "Opciones:"
+
+#: ede-removable-media.cpp:373
+msgid "  --open DEVICE     mount it and open its folder"
+msgstr "  --open DISPOSITIVO     montarlo y abrir su carpeta"
+
+#: ede-removable-media.cpp:374
+msgid "  --mount DEVICE    mount it"
+msgstr "  --mount DISPOSITIVO    montarlo"
+
+#: ede-removable-media.cpp:375
+msgid "  --unmount DEVICE  unmount it"
+msgstr "  --unmount DISPOSITIVO  desmontarlo"
+
+#: ede-removable-media.cpp:376
+msgid ""
+"  --eject DEVICE    unmount everything on its drive so it can be removed"
+msgstr "  --eject DISPOSITIVO    desmontar todo lo de su unidad para poder extraerla"
+
+#: ede-removable-media.cpp:377
+msgid "  --unlock DEVICE   ask for the passphrase of an encrypted device"
+msgstr "  --unlock DISPOSITIVO   pedir la frase de un dispositivo cifrado"
+
+#: ede-removable-media.cpp:378
+msgid "  -h, --help        this help"
+msgstr "  -h, --help             esta ayuda"

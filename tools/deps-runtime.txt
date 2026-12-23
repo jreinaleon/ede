@@ -13,6 +13,8 @@ papirus-icon-theme
 adwaita-icon-theme
 pipewire-audio
 pavucontrol
+# ede-removable-media: removable devices
+udisks2
 # ede-player and ede-music
 mpv
 mpd

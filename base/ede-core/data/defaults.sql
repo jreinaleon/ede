@@ -66,10 +66,11 @@ INSERT INTO settings (key, value) VALUES
     ('icons.one_click_exec',  '0'),
     ('icons.show_home',       '1'),
     ('icons.show_trash',      '1'),
+    ('media.automount',       '1'),
     ('panel.position',        '1'),
     ('panel.width',           '100'),
     ('panel.hider',           '1'),
-    ('panel.applets',         'start_menu,quick_launch,pager,clock,taskbar,keyboard_layout,volume,battery_monitor,cpu_monitor,mem_monitor,system_tray');
+    ('panel.applets',         'start_menu,quick_launch,pager,clock,taskbar,keyboard_layout,volume,removable_media,battery_monitor,cpu_monitor,mem_monitor,system_tray');
 
 INSERT INTO bindings (combo, action, arg) VALUES
     ('Ctrl+Alt+F1',  'switch-vt', '1'),

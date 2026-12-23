@@ -127,6 +127,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **6.16 ede-player** [Jose] (checked headless without sound): the control window and the video window together; sound; full screen; subtitles; drag a file onto the window; close the video window and open another file.
 - [ ] **6.17 ede-mail** [Jose] (checked headless against a local test server, unencrypted): account settings with a real account; password (and keyring if there is one); read, attachments in both directions, reply, forward, delete; a second account and the "From" choice; OAuth with a Google and a Microsoft account (needs a client ID, see `apps/ede-mail/CLAUDE.md`, and a browser).
 - [ ] **6.18 ede-web** [Jose] (checked headless on a test machine): needs `libwpewebkit-2.0-dev`; "Web browser" in the menu; real sites (text, pictures, video with sound); typing with accents and the Spanish n with tilde; tabs, back, bookmarks, history, a download; copy and paste with another program; resize the window; preferences (search address); speed of scrolling.
+- [ ] **6.19 Removable devices** [Jose] (checked headless against a fake udisks2): needs `udisks2`. Plug a USB stick in: a notice says where it is mounted and an icon appears in the panel; open it, unmount it, eject it (the notice says it is safe, the icon goes); eject while a file is open (it must say it cannot); an SD card or a CD if there is one; an encrypted stick (unlock with a wrong and a right passphrase). In the VM the stick is attached with the USB menu of the host.
 
 ## 7. Games
 

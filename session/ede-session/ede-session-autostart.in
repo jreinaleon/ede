@@ -48,6 +48,10 @@ fi
 ede-desktop >"$logdir/ede-desktop.log" 2>&1 &
 ede-panel >"$logdir/ede-panel.log" 2>&1 &
 ede-notify-daemon --no-daemon >"$logdir/ede-notify-daemon.log" 2>&1 &
+# removable devices: mounted and announced when they are plugged in
+if command -v ede-removable-media >/dev/null 2>&1; then
+    ede-removable-media >"$logdir/ede-removable-media.log" 2>&1 &
+fi
 # lock and blank the screen when idle (settings in ede-screensaver-conf)
 ede-idle >"$logdir/ede-idle.log" 2>&1 &
 # the screen reader, if it was left on (ede-accessibility-conf)

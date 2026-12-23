@@ -7,6 +7,9 @@ pkg-config
 git
 dpkg-dev
 dbus-daemon
+# ede-removable-media: its test (a fake udisks2; without them it is skipped)
+python3-dbus
+python3-gi
 libdbus-1-dev
 libsdbus-c++-dev
 libpugixml-dev

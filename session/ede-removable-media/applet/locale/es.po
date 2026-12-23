@@ -1,0 +1,29 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-applet-removable-media\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: Media.cpp:166
+msgid "Removable devices"
+msgstr "Dispositivos extraíbles"
+
+#: Media.cpp:201
+msgid "Unlock..."
+msgstr "Desbloquear..."
+
+#: Media.cpp:203
+msgid "Open"
+msgstr "Abrir"
+
+#: Media.cpp:205
+msgid "Unmount"
+msgstr "Desmontar"
+
+#: Media.cpp:207
+msgid "Eject"
+msgstr "Expulsar"

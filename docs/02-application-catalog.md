@@ -19,7 +19,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 |---|---|---|---|---|---|---|---|
 | 1 | polkit authentication agent | polkit-kde-agent | (built into gnome-shell) | — (ede-timedate and shutdown need it) | `ede-polkit-agent` | Native on `polkit-agent-1` (libpolkit-agent) | M |
 | 2 | File manager | Dolphin | Files (Nautilus) | — | **`ede-files`** (Jose's decision, 2026-12-11): start from EDE's original efiler (see "Code recoverable from the original EDE"); side panel, icons/list, copy/move with progress, XDG trash, open with (edelib MimeType) | Native; mounting with udisks2 (D-Bus) | L (less starting from the original) |
-| 3 | Mounting removable devices | (Dolphin + Solid) | (Files + gvfs) | emountd removed (7.3) | Service + applet to notify and eject | D-Bus front end to **udisks2** | M |
+| 3 | Mounting removable devices | (Dolphin + Solid) | (Files + gvfs) | **`ede-removable-media`** (done, 2026-12-23) | Service + applet to notify and eject | D-Bus front end to **udisks2** | M |
 | 4 | Text editor | Kate / KWrite | Text Editor | — | `ede-edit` with Fl_Text_Editor: tabs, find/replace, basic highlighting | Native | M |
 | 5 | Terminal | Konsole | Console / Ptyxis | external xterm/uxterm | Use **foot** (Wayland) as the default preferred terminal; an own terminal only if decided later | External | S |
 | 6 | Network (Wi-Fi, wired, VPN) | Plasma NM | Settings → Network | — (the SNI tray accepts `nm-applet --indicator`) | Network applet + connections dialog | D-Bus front end to **NetworkManager** (`nmcli` as fallback) | M |
