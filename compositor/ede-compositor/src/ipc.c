@@ -79,6 +79,18 @@ static bool on_line(void *user, const char *line, size_t length)
 		case IPC_READY:
 			startup_ready(server);
 			break;
+		case IPC_WINDOWS: {
+			char list[2048];
+			view_list_boxes(server, list, sizeof(list));
+			// longer than other replies: a client that does not read it is closed all the same
+			char text[2100];
+			int size = snprintf(text, sizeof(text), "ok%s%s\n", list[0] != '\0' ? " " : "", list);
+			if (size < 0 || (size_t)size >= sizeof(text) ||
+			    send(client->fd, text, (size_t)size, MSG_NOSIGNAL | MSG_DONTWAIT) != size) {
+				client->dead = true;
+			}
+			return !client->dead;
+		}
 		case IPC_OUTPUT_ADD: {
 			char name[64];
 			reason = output_test_add(server, name, sizeof(name));

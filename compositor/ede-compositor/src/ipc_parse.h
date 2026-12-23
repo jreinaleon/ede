@@ -19,6 +19,7 @@ enum ipc_type {
 	IPC_BIND,   // bind COMBO ACTION [ARG]
 	IPC_UNBIND, // unbind COMBO
 	IPC_READY,  // ready
+	IPC_WINDOWS, // windows (the rectangles of the windows on screen)
 	IPC_EXIT,   // exit
 	IPC_OUTPUT_ADD,    // output-add (tests only: a headless output comes)
 	IPC_OUTPUT_REMOVE, // output-remove NAME (tests only: it goes)

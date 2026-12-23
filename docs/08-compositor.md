@@ -79,13 +79,16 @@ The applier reads the database, sends the commands and ends.
 | Protocol | What for | Item |
 |---|---|---|
 | xdg-shell | applications | 8.1.1 |
-| virtual-keyboard, virtual-pointer, screencopy | tests (`vinput`, `grim`) | 8.1.1 |
+| virtual-keyboard, virtual-pointer | tests (`vinput`) | 8.1.1 |
+| screencopy | screenshots (`ede-screenshot`, `grim`) and recorders | 8.1.1 (tests), always on since 2026-12-23 |
 | wlr-layer-shell, xdg-output | panel, desktop, notifications | 8.1.3 |
 | xdg-decoration | decorations | 8.1.4 |
 | foreign-toplevel, ext-workspace-v1 | taskbar, pager, single instance | 8.1.5 |
 | ext-session-lock, ext-idle-notify, idle-inhibit, output-power | lock and idle | 8.1.6 |
 | data-device, primary-selection, viewporter, fractional-scale, cursor-shape, xdg-activation | Firefox and the rest | 8.1.6 |
 | output-management | `ede-display-conf` (added 2026-12-23) | 8.2 |
+
+**Screen capture (Jose, 2026-12-23):** `wlr-screencopy` is offered to every client, as sway and labwc do, so `grim`, `ede-screenshot` and recorders work; the cost is that any program of the session can read the screen. The alternative is to open capture only to EDE's own tool (the compositor starts it on a private connection and hides the global from everyone else, `wl_display_set_global_filter`). Jose: **if that restriction is later recommended for security, implement then the tools it needs** (that connection, and whatever must replace `grim` and the recorders).
 
 These wait until something uses them: data-control (clipboard history), input methods, pointer capture (games), gamma-control.
 
@@ -166,7 +169,7 @@ Jose left the order and scope to Claude ("choose the most suitable solution"). O
 - **Keyboard on click in every layer (2026-12-21):** until now only the top and overlay layers got it, so the desktop (background, `on_demand`) never had the keyboard and F2 and Delete did nothing. An exclusive layer still keeps it.
 - **Layer popups** (the menus of the panel and of the background): they live in a tree above the windows so that a menu opened from the desktop is not covered; they are limited to the output of their layer.
 - **Windows:** a new window opens in what the panels leave free of the output where the cursor is (the real placement belongs to 8.1.4). Those of an output that disappears pass to the first one.
-- **xdg-output** always on (the panel and `grim` ask for it); screencopy stays only with `--test-protocols`.
+- **xdg-output** always on (the panel and `grim` ask for it); screencopy stayed only with `--test-protocols` (changed on 2026-12-23, see section 7).
 - **Headless tests:** IPC commands `output-add` and `output-remove NAME`, only with `--test-protocols` and the headless backend. The `layers` test puts two outputs with a panel with an exclusive zone and a popup on each, looks at the pixels with `grim`, checks the placement of a window and a scale change, makes **100 cycles** of an output appearing and disappearing with the panel running and 20 removals with the popup open; in Release and with ASan/UBSan.
 - **Fault found:** a commit that only brought a buffer made the compositor reconfigure the surface, and the client answered with another commit, endlessly (about a thousand configures per second). Now it is only rearranged on the first commit and on those that change the state.
 - **Unavoidable protocol race:** a client that asks a layer for a popup that the compositor has already closed is left with a popup without a parent and wlroots disconnects it; it is not EDE's fault. The test client only opens popups on outputs that will not be removed, or removes the output after seeing it.

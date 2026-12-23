@@ -33,7 +33,7 @@ Files: `src/pointer.c` (libinput settings of mice and touchpads, cursor theme an
 
 ### Command line
 
-`ede-compositor [--init-only] [--debug] [--test-protocols] [--timeout SECONDS] [--applier PROGRAM] [--ready-timeout SECONDS] [-- PROGRAM [ARGS...]]`. The program after `--` (the desktop) is started with `execvp` (no shell) when the input turns on, with `WAYLAND_DISPLAY` set. With `--applier` the compositor starts without input (black screen, nothing reaches the clients; the safeguard keys work), runs the applier and waits for `ready` (or `--ready-timeout`, default 5 s: then it goes on with the safeguards); without it, or if the IPC socket cannot be made, input turns on at once. `--timeout` ends the session by itself. `--test-protocols` enables virtual-keyboard, virtual-pointer, screencopy and xdg-output (what `vinput` and `grim` need); **without it no client can inject input or take screenshots**.
+`ede-compositor [--init-only] [--debug] [--test-protocols] [--timeout SECONDS] [--applier PROGRAM] [--ready-timeout SECONDS] [-- PROGRAM [ARGS...]]`. The program after `--` (the desktop) is started with `execvp` (no shell) when the input turns on, with `WAYLAND_DISPLAY` set. With `--applier` the compositor starts without input (black screen, nothing reaches the clients; the safeguard keys work), runs the applier and waits for `ready` (or `--ready-timeout`, default 5 s: then it goes on with the safeguards); without it, or if the IPC socket cannot be made, input turns on at once. `--timeout` ends the session by itself. `--test-protocols` enables virtual-keyboard and virtual-pointer (what `vinput` needs); **without it no client can inject input**. Screen capture (`wlr-screencopy`, for `grim` and `ede-screenshot`) is always offered, so any client of the session can read the screen (Jose's choice, 2026-12-23; `08-compositor.md`, section 7, has the restricted alternative).
 
 ### IPC (`ipc.c`, `ipc_parse.c`, `config.c`)
 
@@ -49,6 +49,7 @@ Socket `$XDG_RUNTIME_DIR/ede-compositor-$WAYLAND_DISPLAY.sock`, mode 0600, same 
 - `set output.NAME.scale N` (1 to 4, whole or with decimals such as `1.25`; rounded to a multiple of 1/120; NAME as in `wl_output.name`, e.g. `eDP-1`; kept if the output is not there yet).
 - `set output.NAME.mode WxH[@mHz]|preferred` and `output.NAME.position X,Y|auto` (2026-12-23): kept like the scale for outputs that are not there yet; a mode the output does not have leaves the preferred one.
 - `wlr-output-management` (2026-12-23, `src/output.c`): display settings programs (`ede-display-conf`, `wlr-randr`) read the outputs, their modes, positions and scales and change them; a request is applied whole or not at all, and one that turns an output off is refused. Like output power, any client may use it. Test `outputs` (`tests/outputs.sh`, needs `wlr-randr`); headless only, not on the real screen.
+- `windows`: answers `ok X,Y WxH;X,Y WxH` with the windows on screen (workspace shown, not minimized), frames included, the focused one first; `ede-screenshot` uses it to choose a window.
 - `ready`: turn the input on and start the desktop (twice is harmless). `exit`. Only with `--test-protocols` on the headless backend: `output-add` (answers `ok NAME`) and `output-remove NAME`, used by the tests to plug and unplug outputs.
 
 ### Reference code

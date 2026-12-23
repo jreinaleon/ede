@@ -257,8 +257,9 @@ static bool server_init(struct server *server)
 		wlr_log(WLR_ERROR, "cannot create xdg-output");
 		return false;
 	}
-	// Screenshots (grim) only for tests: any client could read the screen with it.
-	if (server->test_protocols && wlr_screencopy_manager_v1_create(server->display) == nullptr) {
+	// Screenshots (ede-screenshot through grim, recorders). Any client can read the screen with
+	// it: chosen by Jose over opening it only to EDE's own tool (08-compositor.md, section 7).
+	if (wlr_screencopy_manager_v1_create(server->display) == nullptr) {
 		wlr_log(WLR_ERROR, "cannot create screencopy");
 		return false;
 	}

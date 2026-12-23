@@ -415,6 +415,8 @@ void view_set_minimized(struct toplevel *toplevel, bool minimized);
 void view_close(struct toplevel *toplevel);
 void view_refit(struct server *server); // the area for windows changed: maximized ones follow
 struct toplevel *view_current(struct server *server);          // the window that has the keyboard
+// "X,Y WxH;..." of the windows on screen, frames included, for a screenshot of one of them
+void view_list_boxes(struct server *server, char *text, size_t size);
 void view_restore_minimized(struct server *server);            // the last minimized one comes back
 bool view_visible(const struct toplevel *toplevel);            // mapped, not minimized, on the shown workspace
 void view_activate(struct toplevel *toplevel);                 // bring it to the user: workspace, minimized, focus

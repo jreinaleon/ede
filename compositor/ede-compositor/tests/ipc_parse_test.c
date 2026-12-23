@@ -63,6 +63,8 @@ static void test_rejections(void)
 	CHECK(parse("unbind", &c) != nullptr);
 	CHECK(parse("unbind a b", &c) != nullptr);
 	CHECK(parse("ready now", &c) != nullptr);
+	CHECK(parse("windows", &c) == nullptr && c.type == IPC_WINDOWS);
+	CHECK(parse("windows all", &c) != nullptr);
 	CHECK(parse("output-add 1", &c) != nullptr);
 	CHECK(parse("output-remove", &c) != nullptr);
 	CHECK(parse("output-remove a b", &c) != nullptr);

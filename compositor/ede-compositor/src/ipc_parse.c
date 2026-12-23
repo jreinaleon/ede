@@ -148,6 +148,12 @@ const char *ipc_parse_line(const char *line, size_t len, struct ipc_command *com
 				reason = "unexpected text";
 			}
 		}
+	} else if (strcmp(word, "windows") == 0) {
+		command->type = IPC_WINDOWS;
+		skip_spaces(&s);
+		if (s.p != s.end) {
+			reason = "unexpected text";
+		}
 	} else if (strcmp(word, "ready") == 0 || strcmp(word, "exit") == 0 || strcmp(word, "output-add") == 0) {
 		command->type = word[0] == 'r' ? IPC_READY : word[0] == 'e' ? IPC_EXIT : IPC_OUTPUT_ADD;
 		skip_spaces(&s);

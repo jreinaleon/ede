@@ -2,6 +2,7 @@
 // Windows (xdg-shell): map, focus, interactive move and resize, popups, placement.
 // Derived from tinywl (wlroots, CC0).
 
+#include <stdio.h>
 #include <stdlib.h>
 
 #include <linux/input-event-codes.h>
@@ -123,6 +124,32 @@ struct toplevel *view_current(struct server *server)
 		}
 	}
 	return nullptr;
+}
+
+void view_list_boxes(struct server *server, char *text, size_t size)
+{
+	size_t length = 0;
+	text[0] = '\0';
+	struct toplevel *toplevel;
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		if (!view_visible(toplevel)) {
+			continue;
+		}
+		struct wlr_box box = view_client_box(toplevel);
+		struct decor_insets in = decor_insets(toplevel);
+		int width = box.width + in.left + in.right;
+		int height = box.height + in.top + in.bottom;
+		if (box.width <= 0 || box.height <= 0) {
+			continue;
+		}
+		int n = snprintf(text + length, size - length, "%s%d,%d %dx%d", length > 0 ? ";" : "",
+			box.x - in.left, box.y - in.top, width, height);
+		if (n < 0 || (size_t)n >= size - length) {
+			text[length] = '\0'; // the windows that do not fit are left out
+			return;
+		}
+		length += (size_t)n;
+	}
 }
 
 struct toplevel *scene_pick(struct server *server, double lx, double ly,
