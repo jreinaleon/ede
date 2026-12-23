@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Small protocols of the daily session (8.1.6): primary selection (middle-click paste),
-// viewporter, cursor-shape and xdg-activation. The clipboard itself (data-device) is created
-// in main.c and its requests are answered in input.c.
+// viewporter, cursor-shape, xdg-activation and data-control. The clipboard itself (data-device)
+// is created in main.c and its requests are answered in input.c.
 
 #include <wlr/types/wlr_cursor_shape_v1.h>
+#include <wlr/types/wlr_data_control_v1.h>
+#include <wlr/types/wlr_ext_data_control_v1.h>
 #include <wlr/types/wlr_primary_selection.h>
 #include <wlr/types/wlr_primary_selection_v1.h>
 #include <wlr/types/wlr_viewporter.h>
@@ -79,6 +81,14 @@ bool protocols_init(struct server *server)
 	    wlr_viewporter_create(server->display) == nullptr || shapes == nullptr ||
 	    activation == nullptr) {
 		wlr_log(WLR_ERROR, "cannot create the 8.1.6 protocols");
+		return false;
+	}
+	// data-control: a program with no window reads and sets the clipboard (the history of
+	// the clipboard applet, wl-copy and wl-paste). Offered to every client, like screen capture.
+	// Both versions: wl-clipboard before 2.3 only knows the wlr one.
+	if (wlr_data_control_manager_v1_create(server->display) == nullptr ||
+	    wlr_ext_data_control_manager_v1_create(server->display, 1) == nullptr) {
+		wlr_log(WLR_ERROR, "cannot create data-control");
 		return false;
 	}
 	server->request_set_primary_selection.notify = request_set_primary_selection;

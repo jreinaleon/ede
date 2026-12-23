@@ -37,7 +37,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 13 | Archive manager | Ark | File Roller | — | `ede-archive`: view, extract, create | Front end to **bsdtar** (libarchive) and `7z` | S |
 | 14 | Video player | Dragon / Haruna | Showtime / Videos | — | **`ede-player`** (done, 2026-12-22) | Front end to **mpv** through its JSON IPC | M |
 | 15 | Music player | Elisa | Music / Decibels | — | **`ede-music`** (done, 2026-12-22): library, queue and playlists | Front end to **mpd** (`mpc` or the protocol directly) | M |
-| 16 | Clipboard with history | Klipper | (extension) | — | Clipboard applet | Needs `data-control` in the compositor (08 §7: it waits for this program); then front end to **wl-clipboard + cliphist** | S |
+| 16 | Clipboard with history | Klipper | (extension) | — | **`ede-applet-clipboard`** (done, 2026-12-23) | Front end to **wl-clipboard + cliphist**, over `data-control` in the compositor (08 §7) | S |
 | 17 | Bluetooth | Bluedevil | Settings → Bluetooth | — | **`ede-applet-bluetooth` and `ede-bluetooth-conf`** (done, 2026-12-23) | D-Bus front end to **BlueZ** (`base/ede-bluetooth-core`); no `bluetoothctl` fallback | M |
 | 18 | Printers | Printer Manager | Settings → Printers | **`ede-printers`** (2026-12-23) | `ede-printers` | Front end to **CUPS** (the libcups API) | M |
 | 19 | Menu editor | KMenuEdit | Alacarte / Menu Main | — | `ede-menu-edit` | Native on XdgMenuReader (`ede-menu-core`) and DesktopFile (edelib); done 2026-12-23 | S |

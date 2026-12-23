@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 Jose Reina Leon
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-applet-clipboard\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: Clipboard.cpp
+#, c-format
+msgid "ede-applet-clipboard: '%s' is not installed: no clipboard history\n"
+msgstr "ede-applet-clipboard: '%s' no está instalado: no hay historial del portapapeles\n"
+
+#: Clipboard.cpp
+msgid "Clipboard history"
+msgstr "Historial del portapapeles"
+
+#: Clipboard.cpp
+msgid "ede-applet-clipboard: the clipboard cannot be watched (no data-control): no clipboard history\n"
+msgstr "ede-applet-clipboard: no se puede vigilar el portapapeles (sin data-control): no hay historial\n"
+
+#: Clipboard.cpp
+#, c-format
+msgid "Picture %s (%s)"
+msgstr "Imagen %s (%s)"
+
+#: Clipboard.cpp
+msgid "The history cannot be read"
+msgstr "No se puede leer el historial"
+
+#: Clipboard.cpp
+msgid "The history is empty"
+msgstr "El historial está vacío"
+
+#: Clipboard.cpp
+msgid "Clear history"
+msgstr "Vaciar el historial"
+
+#: Clipboard.cpp
+msgid "ede-applet-clipboard: the history could not be cleared\n"
+msgstr "ede-applet-clipboard: no se pudo vaciar el historial\n"
+
+#: Clipboard.cpp
+msgid "ede-applet-clipboard: the entry could not be copied\n"
+msgstr "ede-applet-clipboard: no se pudo copiar la entrada\n"

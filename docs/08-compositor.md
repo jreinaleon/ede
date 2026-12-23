@@ -87,10 +87,13 @@ The applier reads the database, sends the commands and ends.
 | ext-session-lock, ext-idle-notify, idle-inhibit, output-power | lock and idle | 8.1.6 |
 | data-device, primary-selection, viewporter, fractional-scale, cursor-shape, xdg-activation | Firefox and the rest | 8.1.6 |
 | output-management | `ede-display-conf` (added 2026-12-23) | 8.2 |
+| data-control (ext and wlr) | clipboard history (`ede-applet-clipboard`), `wl-copy`, `wl-paste` (added 2026-12-23) | 8.2 |
 
 **Screen capture (Jose, 2026-12-23):** `wlr-screencopy` is offered to every client, as sway and labwc do, so `grim`, `ede-screenshot` and recorders work; the cost is that any program of the session can read the screen. The alternative is to open capture only to EDE's own tool (the compositor starts it on a private connection and hides the global from everyone else, `wl_display_set_global_filter`). Jose: **if that restriction is later recommended for security, implement then the tools it needs** (that connection, and whatever must replace `grim` and the recorders).
 
-These wait until something uses them: data-control (clipboard history), input methods, pointer capture (games), gamma-control.
+**Clipboard (2026-12-23):** data-control is offered to every client, so `wl-clipboard` and the history work; the cost is the same as with screen capture: any program of the session can read and change the clipboard without having a window. Restricting it would go the same way (a global filter).
+
+These wait until something uses them: input methods, pointer capture (games), gamma-control.
 
 ## 8. Phases
 

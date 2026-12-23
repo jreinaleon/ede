@@ -39,4 +39,7 @@ libarchive-tools
 # ede-screenshot
 grim
 slurp
+# ede-screenshot (copy) and ede-applet-clipboard
 wl-clipboard
+# ede-applet-clipboard: keeps the history
+cliphist

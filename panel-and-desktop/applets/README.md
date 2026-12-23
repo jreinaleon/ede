@@ -20,3 +20,4 @@ Applets of the panel. An applet is built against the `ede-panel` SDK (`find_pack
 | [`ede-applet-taskbar`](ede-applet-taskbar/) | Taskbar with wlr-foreign-toplevel |
 | [`ede-applet-volume`](ede-applet-volume/) | Volume with wpctl or pactl |
 | [`ede-applet-brightness`](ede-applet-brightness/) | Screen brightness (brightnessctl) |
+| [`ede-applet-clipboard`](ede-applet-clipboard/) | Clipboard history (wl-clipboard, cliphist) |

@@ -72,5 +72,6 @@ ede-applet-system-tray
 ede-applet-taskbar
 ede-applet-volume
 ede-applet-brightness
+ede-applet-clipboard
 # Not built yet: ede-themes holds data only and is parked.
 # ede-themes

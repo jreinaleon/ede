@@ -110,7 +110,8 @@ PY
 "$client" globals >"$dir/globals.out" 2>&1 || fail "cannot list the globals"
 for g in wl_data_device_manager zwp_primary_selection_device_manager_v1 wp_viewporter \
 	wp_cursor_shape_manager_v1 xdg_activation_v1 wp_fractional_scale_manager_v1 ext_idle_notifier_v1 \
-	zwp_idle_inhibit_manager_v1 zwlr_output_power_manager_v1 ext_session_lock_manager_v1; do
+	zwp_idle_inhibit_manager_v1 zwlr_output_power_manager_v1 ext_session_lock_manager_v1 \
+	ext_data_control_manager_v1 zwlr_data_control_manager_v1; do
 	grep -qx "global $g" "$dir/globals.out" || fail "the compositor does not offer $g"
 done
 
@@ -126,6 +127,22 @@ run c --primary-copy "hello primary"
 wait_for "$dir/c.out" "^copied" 50 || fail "C did not set the primary selection"
 run d --primary-paste
 wait_for "$dir/d.out" "^pasted hello primary$" 50 || fail "D did not paste the primary selection"
+
+# 3b. data-control: a program with no window reads and sets the clipboard, and is told of
+# changes (what the clipboard history does). Needs wl-clipboard; skipped without it.
+if command -v wl-copy >/dev/null 2>&1 && command -v wl-paste >/dev/null 2>&1; then
+	wl-paste --type text --watch sh -c 'cat; echo' >"$dir/watch.out" 2>&1 &
+	pids="$pids $!"
+	run e --copy "seen by the watcher"
+	wait_for "$dir/watch.out" "^seen by the watcher$" 50 || fail "the watcher did not get the clipboard"
+	wl-copy "set without a window" >"$dir/wlcopy.out" 2>&1 || fail "wl-copy failed"
+	wait_for "$dir/watch.out" "^set without a window$" 50 || fail "the watcher did not see wl-copy"
+	run f --paste
+	wait_for "$dir/f.out" "^pasted set without a window$" 50 || fail "a window did not paste what wl-copy set"
+	wl-copy --clear
+else
+	echo "data-control round trip skipped: wl-clipboard not found"
+fi
 
 # 4. idle: a notification after the time, activity ends it; a visible inhibitor holds it off
 for tool in grim python3; do command -v "$tool" >/dev/null 2>&1 || { echo "skipped: $tool not found"; exit 77; }; done

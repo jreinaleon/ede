@@ -72,7 +72,7 @@ INSERT INTO settings (key, value) VALUES
     ('panel.position',        '1'),
     ('panel.width',           '100'),
     ('panel.hider',           '1'),
-    ('panel.applets',         'start_menu,quick_launch,pager,clock,taskbar,keyboard_layout,network,bluetooth,volume,brightness,removable_media,updates,battery_monitor,cpu_monitor,mem_monitor,system_tray');
+    ('panel.applets',         'start_menu,quick_launch,pager,clock,taskbar,keyboard_layout,clipboard,network,bluetooth,volume,brightness,removable_media,updates,battery_monitor,cpu_monitor,mem_monitor,system_tray');
 
 INSERT INTO bindings (combo, action, arg) VALUES
     ('Ctrl+Alt+F1',  'switch-vt', '1'),
