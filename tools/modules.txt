@@ -31,6 +31,7 @@ ede-conf: ede-core |
 ede-desktop: ede-core | ede-data
 ede-desktop-conf: ede-core | ede-desktop
 ede-diskusage: ede-core | ede-launch
+ede-find: ede-core | ede-launch
 ede-dialog: ede-core | 
 ede-docview: ede-core | ede-launch
 ede-greeter: ede-core | ede-compositor
@@ -44,6 +45,7 @@ ede-display-conf: ede-core | ede-compositor
 ede-image-view: ede-core | 
 ede-mail: ede-core ede-editor-core ede-office-core | 
 ede-menu-edit: ede-menu-core | 
+ede-logs: ede-core | 
 ede-mixer: ede-core | 
 ede-music: ede-core | 
 ede-network-conf: ede-network-core | 

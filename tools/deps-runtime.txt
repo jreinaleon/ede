@@ -33,6 +33,9 @@ network-manager
 cups-client
 # ede-printers: the print server
 cups
+# ede-find: the index of file names, and opening what is found
+plocate
+xdg-utils
 # ede-archive: bsdtar, and 7z (passwords, encrypted archives)
 libarchive-tools
 7zip

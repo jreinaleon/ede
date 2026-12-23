@@ -215,6 +215,14 @@ if(EDELIB_BUILD_TESTS AND TARGET edelib_gui)
 
   add_test(NAME edelib COMMAND run_tests WORKING_DIRECTORY ${PROJECT_BINARY_DIR}/test)
 
+  # destroying a window (a dialog) must not take anything from the others; needs a display
+  add_executable(window_test ${PROJECT_SOURCE_DIR}/test/window.cpp)
+  target_compile_definitions(window_test PRIVATE HAVE_CONFIG_H)
+  target_compile_options(window_test PRIVATE -Wall ${FLTK_CXXFLAGS_LIST})
+  target_link_libraries(window_test PRIVATE edelib_gui)
+  add_test(NAME edelib-window COMMAND window_test)
+  set_tests_properties(edelib-window PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 30)
+
   # EDE_APPLICATION answers "--version" with the version ede_program() gives the program
   add_executable(version_arg ${PROJECT_SOURCE_DIR}/test/version_arg.cpp)
   set_target_properties(version_arg PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/test)

@@ -39,7 +39,7 @@ mapfile -t DEPS < <(grep -vE '^\s*(#|$)' "$meta/tools/deps-build.txt")
 
 # What the session needs at run time and the package cannot find out by itself
 DEPENDS_EXTRA="polkitd, xkb-data"
-RECOMMENDS="foot | xterm, papirus-icon-theme, swaylock, swayidle, dbus-user-session, pipewire-audio, pulseaudio-utils, pavucontrol, adwaita-icon-theme, udisks2, mpv, mpd, grim, slurp, wl-clipboard, cliphist, cups-client, cups, at-spi2-core, network-manager, bluez, libspa-0.2-bluetooth"
+RECOMMENDS="foot | xterm, papirus-icon-theme, swaylock, swayidle, dbus-user-session, pipewire-audio, pulseaudio-utils, pavucontrol, adwaita-icon-theme, udisks2, mpv, mpd, grim, slurp, wl-clipboard, cliphist, cups-client, cups, at-spi2-core, network-manager, bluez, libspa-0.2-bluetooth, plocate, xdg-utils"
 SUGGESTS="labwc (>= 0.8.3), xwayland, orca"
 
 while [ $# -gt 0 ]; do

@@ -26,6 +26,8 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-sysmon`](ede-sysmon/) | System monitor: processes, processor, memory, network, disks |
 | [`ede-archive`](ede-archive/) | Archive manager: view, extract and create (front end of bsdtar and 7z) |
 | [`ede-diskusage`](ede-diskusage/) | Disk usage analyzer: list by size and rings |
+| [`ede-find`](ede-find/) | File search by name, content and date (plocate or find) |
 | [`ede-menu-edit`](ede-menu-edit/) | Menu editor: hide, edit, move and add the programs of the menu |
+| [`ede-logs`](ede-logs/) | Log viewer: the journal with filters, search and a live view |
 
 `ede-files` is ported but its file operations are not tested yet; see its `CLAUDE.md`.

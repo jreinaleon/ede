@@ -1,0 +1,129 @@
+# Spanish translation of ede-find.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-find\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, c-format
+msgid "Results: %zu"
+msgstr "Resultados: %zu"
+
+msgid "too many results: narrow the search"
+msgstr "demasiados resultados: concreta la búsqueda"
+
+msgid "nothing in the index: untick \"Use the index\" to search the disk"
+msgstr "nada en el índice: desmarca \"Usar el índice\" para buscar en el disco"
+
+#, c-format
+msgid "places that could not be read: %llu"
+msgstr "sitios que no se han podido leer: %llu"
+
+msgid "Searching…"
+msgstr "Buscando…"
+
+msgid "stopped"
+msgstr "detenido"
+
+msgid "&Search"
+msgstr "&Buscar"
+
+msgid "&Stop"
+msgstr "&Parar"
+
+#, c-format
+msgid "This is not a folder:\n%s"
+msgstr "Esto no es una carpeta:\n%s"
+
+msgid "The search program cannot be run."
+msgstr "No se puede ejecutar el programa de búsqueda."
+
+#, c-format
+msgid "The program %s is not installed."
+msgstr "El programa %s no está instalado."
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "In folder"
+msgstr "En la carpeta"
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Modified"
+msgstr "Modificado"
+
+msgid "Find files"
+msgstr "Buscar archivos"
+
+msgid "&Name:"
+msgstr "&Nombre:"
+
+msgid "Con&taining text:"
+msgstr "Que con&tenga:"
+
+msgid "&Folder:"
+msgstr "&Carpeta:"
+
+msgid "&Choose..."
+msgstr "&Elegir..."
+
+msgid "Choose a folder"
+msgstr "Elegir una carpeta"
+
+msgid "Files and folders"
+msgstr "Archivos y carpetas"
+
+msgid "Only files"
+msgstr "Solo archivos"
+
+msgid "Only folders"
+msgstr "Solo carpetas"
+
+msgid "Any date"
+msgstr "Cualquier fecha"
+
+msgid "Last day"
+msgstr "Último día"
+
+msgid "Last week"
+msgstr "Última semana"
+
+msgid "Last month"
+msgstr "Último mes"
+
+msgid "Last year"
+msgstr "Último año"
+
+msgid "Match c&ase"
+msgstr "M&ayúsculas"
+
+msgid "&Hidden"
+msgstr "&Ocultos"
+
+msgid "Use the &index"
+msgstr "Usar el índic&e"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Open containing folder"
+msgstr "Abrir la carpeta que lo contiene"
+
+msgid "Copy path"
+msgstr "Copiar la ruta"
+
+msgid "plocate is not installed or has no index yet"
+msgstr "plocate no está instalado o aún no tiene índice"
+
+#, c-format
+msgid "Much faster, but only names, as they were on %s"
+msgstr "Mucho más rápido, pero solo nombres, tal como estaban el %s"
+
+msgid "Usage: ede-find [FOLDER]\n\nSearch for files in a folder (the home folder by default).\n"
+msgstr "Uso: ede-find [CARPETA]\n\nBusca archivos en una carpeta (la carpeta personal si no se indica).\n"

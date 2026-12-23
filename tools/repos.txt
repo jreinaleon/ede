@@ -22,6 +22,7 @@ ede-conf
 ede-desktop
 ede-desktop-conf
 ede-diskusage
+ede-find
 ede-dialog
 ede-docview
 epad
@@ -37,6 +38,7 @@ ede-keyboard-conf
 ede-launch
 ede-mail
 ede-menu-edit
+ede-logs
 ede-mixer
 ede-music
 ede-network-conf
