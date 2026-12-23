@@ -4,9 +4,9 @@ Paste this into a new chat. Talk to Jose in Spanish; everything that goes to Git
 
 ---
 
-Hi. Continue the EDE project (own compositor, Wayland, FLTK 1.5 from my fork, C++23).
+Hi. Continue the EDE project (own compositor, Wayland, FLTK 1.4.3 with our patches, C++23).
 
-The FLTK rule (mine, 2026-12-22): the whole desktop is built from the branch `claude/accesskit-prototype` of `jreinaleon/fltk`, which must be kept in step with its `master` (and `master` with upstream), until all the branches are merged. How: `base/ede-fltk/CLAUDE.md`. Attach `fltk` to the session for that.
+The FLTK rule (mine, 2026-12-23): the desktop is built with FLTK 1.4.3 and the patches of `base/ede-fltk/patches/`. AccessKit is a separate branch of the fork (`claude/accesskit-1.4.3`, also from 1.4.3), not used by the desktop build until I say so.
 
 Everything is in one repository, `jreinaleon/ede` (the components are folders). Read its `CLAUDE.md`, `docs/rules/README.md`, the restart point of `docs/STATUS.md`, `docs/pending-tests.md` and the `CLAUDE.md` of the component you work in. Do not read `docs/for-jose/`. Merge into `main` without asking, once the work is done (standing permission).
 
