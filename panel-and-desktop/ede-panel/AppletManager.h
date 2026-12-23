@@ -30,6 +30,7 @@
 #include <edelib/edelib-global.h>
 #include <string.h>
 #include <string>
+#include <vector>
 #include "Applet.h"
 
 class  Panel;
@@ -42,14 +43,17 @@ typedef AList::iterator AListIter;
 class AppletManager {
 private:
 	AList applet_list;
+	bool load(const std::string &dir, const std::string &name);
 public:
 	AppletManager();
 	~AppletManager();
 
-	bool load(const char *path);
+	/*
+	 * Makes the panel hold exactly these applets, in this order: loads and creates the new
+	 * ones, destroys the ones left out and moves the rest without creating them again.
+	 */
+	void set(Panel *p, const std::string &dir, const std::vector<std::string> &names);
 	void clear(Panel *p);
-	void fill_group(Panel *p);
-	void unfill_group(Panel *p);
 
 	bool get_applet_options(Fl_Widget *o, unsigned long &opts);
 	unsigned int napplets(void) const { return applet_list.size(); }

@@ -24,7 +24,10 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Specification
 
-- Applets in PREFIX/share/ede/panel-applets/*.so; order in the `panel.applets` key of `Db` (default in `ede-core/data/defaults.sql`; the code no longer has a list). Configuration migrated to `Db` (2026-12-16): `panel.position`, `panel.width`, `panel.hider`, `panel.applets`; `save_config()` stores the position in the user database.
+- Applets in PREFIX/share/ede/panel-applets/*.so; order in the `panel.applets` key of `Db` (default in `ede-core/data/defaults.sql`, 14 applets; the code has no list). The left side is written from the left, the right side from the right edge. Keys: `panel.position`, `panel.width`, `panel.hider`, `panel.autohide`, `panel.applets`. The panel only reads them; `ede-panel-conf` writes them.
+- Live reload (2026-12-23): the foreign callback `ede-panel-config` makes `Panel::apply_config()` hide the surface, read the settings, create and destroy applets (`AppletManager::set()`; the others are moved, not created again) and show it, so every applet gets FL_HIDE and FL_SHOW. It waits while a menu is open. The library of a removed applet stays loaded until the panel quits. An applet is created with the panel as its current group (the window list needs its parent in the constructor) and its destructor must remove every timeout, fd and callback it added.
+- Automatic hiding (`panel.autohide`): no exclusive zone; after 0.75 s with no pointer, popup, grab or keyboard use the surface gets a negative margin that leaves 2 px at its edge. The pointer on it, Ctrl+Alt+Tab or Super (start menu) bring it back. The fold button is hidden meanwhile.
+- A right click, or the Menu key, opens "Panel settings..." (`ede-panel-conf`). An applet with `EDE_PANEL_APPLET_OPTION_RIGHT_CLICK` keeps the right clicks on its child widgets (window list, tray, quick launch).
 - Left/right alignment; RESIZABLE_H for the one that takes the free space (taskbar); a hidden applet or one with width ≤ 0 takes no room.
 - Applets do not use symbols of the panel: they ask for a new layout with EDE_PANEL_APPLET_RELAYOUT() (event EDE_PANEL_EVENT_RELAYOUT).
 - Escape never closes the panel. Click: if Fl::belowmouse() is the panel, the applet is found by position.
@@ -33,6 +36,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Pending
 
+- Automatic hiding with screens one above another: the hidden part of the panel may show on the other screen. Not tried on `ede-compositor`, only on sway.
 - Folding with the Hider and then changing the resolution can leave a margin larger than the output.
 - After the Hider the surface gets no "enter" until the mouse moves.
 - Tooltips per menu item (FLTK does not support them).
@@ -42,6 +46,8 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Headless on `ede-compositor` (grim for screenshots, vinput for the input, ASan/UBSan with a separate prefix).
 
 ## Tests in the VM
+
+- ⬜ Settings window, live changes, automatic hiding and the right-click menu (`ede/docs/pending-tests.md`, 3.13 to 3.16).
 
 - ✅ At the bottom, full width, reserved zone.
 - ✅ Hider (fold) and that it receives the mouse again; also at scale 1.5.

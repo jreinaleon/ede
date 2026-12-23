@@ -51,3 +51,4 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Keyboard and screen readers (2026-12-23)
 
 - Items take the keyboard focus (Enter or Space: activate; Menu or Shift+F10: menu) and are named for screen readers.
+- Right clicks on its child widgets are its own (`EDE_PANEL_APPLET_OPTION_RIGHT_CLICK`); elsewhere they open the panel menu.

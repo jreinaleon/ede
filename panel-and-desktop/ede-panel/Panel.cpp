@@ -34,13 +34,17 @@
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
 #include <FL/platform.H>
+#include <FL/Fl_Menu_Item.H>
 
 #include <edelib/Debug.h>
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
 #include <list>
+#include <vector>
 #include <edelib/Resource.h>
 #include <edelib/Db.h>
+#include <edelib/ForeignCallback.h>
+#include <edelib/Run.h>
 #include <edelib/Util.h>
 #include <edelib/StrUtil.h>
 
@@ -56,7 +60,10 @@
 /* default panel height */
 #define DEFAULT_PANEL_H 35
 
-#define APPLET_EXTENSION ".so"
+/* automatic hiding: what stays on the screen, and how long the panel must be left alone */
+#define HIDDEN_EDGE     2
+#define AUTOHIDE_TICK   0.25
+#define AUTOHIDE_TICKS  3
 
 #undef MIN
 #undef MAX
@@ -71,11 +78,6 @@ EDELIB_NS_USING_LIST(2, (Resource,
 typedef std::list<Fl_Widget*> WidgetList;
 typedef std::list<Fl_Widget*>::iterator WidgetListIt;
 
-
-inline bool intersects(Fl_Widget *o1, Fl_Widget *o2) {
-	    return (MAX(o1->x(), o2->x()) <= MIN(o1->x() + o1->w(), o2->x() + o2->w()) &&
-	            MAX(o1->y(), o2->y()) <= MIN(o1->y() + o1->h(), o2->y() + o2->h()));
-}
 
 /* horizontaly centers widget in the panel */
 static void fix_widget_h(Fl_Widget *o, Panel *self) {
@@ -121,80 +123,32 @@ static void add_from_list(WidgetList &lst, Panel *self, int &X, bool inc) {
 	}
 }
 
-#if 0
-static void move_widget(Panel *self, Fl_Widget *o, int &sx, int &sy) {
-	int tx, ty, px, py;
-	Fl_Widget *const *a;
-
-	tx = Fl::event_x() - sx;
-	ty = Fl::event_y() - sy;
-
-	px = o->x() + tx;
-	py = o->y() + ty;
-
-	/* check the bounds */
-	if(px < 0)
-		px = 0;
-	if(px + o->w() > self->panel_w())
-		px = self->panel_w() - o->w();
-	if(py < 0)
-		py = 0;
-	if(py + o->h() > self->y() + self->panel_h())
-		py = self->y() + self->panel_h() - o->h();
-	if(py + o->h() > self->panel_h())
-		py = self->panel_h() - o->h();
-
-	/* o->position(px, py); */
-	o->position(px, o->y());
-
-	/* find possible collision and move others */
-	a = self->array();
-	for(int i = self->children(); i--; ) {
-		if(o == a[i])
-			continue;
-
-		if(intersects(a[i], o)) {
-			px = a[i]->x() + tx;
-			py = a[i]->y() + ty;
-
-			/* check the bounds */
-			if(px < 0)
-				px = 0;
-			if(px + o->w() > self->panel_w())
-				px = self->panel_w() - o->w();
-			if(py < 0)
-				py = 0;
-			if(py + o->h() > self->y() + self->panel_h())
-				py = self->y() + self->panel_h() - o->h();
-			if(py + o->h() > self->panel_h())
-				py = self->panel_h() - o->h();
-
-			/* a[i]->position(px, py); */
-			a[i]->position(px, a[i]->y());
-		}
-	}
-
-	/* update current position */
-	sx = Fl::event_x();
-	sy = Fl::event_y();
-
-	o->parent()->redraw();
+/* the start menu was asked for (Super): a concealed panel has to be seen with it */
+static void menu_request_cb(Fl_Window *, void *data) {
+	((Panel*)data)->reveal();
 }
-#endif
 
 Panel::Panel() : PanelWindow(300, 30, "ede-panel") {
 	hider = NULL;
 
 	clicked = 0; 
-	sx = sy = 0;
 	vpos = PANEL_POSITION_BOTTOM;
 	screen_x = screen_y = screen_w = screen_h = 0;
 	width_perc = 100;
-	can_move_widgets = false;
+	autohide = concealed = keyboard_used = false;
+	idle_ticks = 0;
 
 	box(FL_UP_BOX); 
 	fl_accessible_name(this, _("Panel"));
+	/* before the applets load, so it runs before the start menu opens */
+	edelib::foreign_callback_add(this, "ede-start-menu", menu_request_cb, this);
 	read_config();
+	end();
+}
+
+Panel::~Panel() {
+	Fl::remove_timeout(autohide_cb, this);
+	edelib::foreign_callback_remove(menu_request_cb);
 }
 
 void Panel::read_config(void) {
@@ -211,27 +165,42 @@ void Panel::read_config(void) {
 	else if(tmp < 10) tmp = 10;
 	width_perc = (int)tmp;
 
-	/* small button on the right edge for panel sliding */
-	if(db.get_long("panel.hider", 1)) {
-		if(!hider) {
-			hider = new Hider();
-			add(hider);
-		}
+	autohide = db.get_long("panel.autohide", 0) != 0;
 
-		/* in case was hidden before */
-		hider->show();
-	} else {
-		if(hider) hider->hide();
+	/* small button on the right edge for panel sliding; first child, so rightmost */
+	if(!hider) {
+		Fl_Group::current(NULL);
+		hider = new Hider();
 	}
+	insert(*hider, 0);
+	if(!autohide && db.get_long("panel.hider", 1))
+		hider->show();
+	else
+		hider->hide();
 
 	std::string applets = db.get("panel.applets", "");
 	load_applets(applets.c_str());
 }
 
-void Panel::save_config(void) {
-	edelib::Db db;
-	if(!db.open_default(true) || !db.set("panel.position", std::to_string(vpos)))
-		E_WARNING(_("%s: Unable to save the panel position: %s\n"), E_STRLOC, db.error().c_str());
+/*
+ * The surface is made again: that is the one way to change its edge, and it also gives
+ * every applet, new or old, the hide and show events that start and stop its work.
+ */
+void Panel::apply_config(void) {
+	Fl::remove_timeout(autohide_cb, this);
+	concealed = keyboard_used = false;
+	if(hider && hider->panel_hidden())
+		hider->panel_show();
+	clicked = 0;
+
+	bool was_shown = shown();
+	if(was_shown)
+		PanelWindow::hide();
+
+	read_config();
+
+	if(was_shown)
+		show();
 }
 
 void Panel::do_layout(void) {
@@ -239,10 +208,10 @@ void Panel::do_layout(void) {
 
 	Fl_Widget     *o;
 	unsigned long  opts;
-	[[maybe_unused]] unsigned int lsz; /* only checked by E_ASSERT */
-	int            X, W, free_w;
+	int            X, resizable_n = 0, fixed_w = 0;
 
-	WidgetList left, right, center, unmanaged, resizable_h;
+	WidgetList left, right, center, unmanaged;
+	std::vector<Fl_Widget*> stretch;
 
 	for(int i = 0; i < children(); i++) {
 		o = child(i);
@@ -264,7 +233,7 @@ void Panel::do_layout(void) {
 		}
 
 		if(opts & EDE_PANEL_APPLET_OPTION_RESIZABLE_H)
-			resizable_h.push_back(o);
+			stretch.push_back(o);
 
 		if(opts & EDE_PANEL_APPLET_OPTION_ALIGN_LEFT) {
 			/* first item will be most leftest */
@@ -282,57 +251,61 @@ void Panel::do_layout(void) {
 		center.push_back(o);
 	}
 
-	/* make sure we at the end have all widgets, so we can overwrite group array */
-	lsz = left.size() + center.size() + right.size() + unmanaged.size();
-	E_ASSERT(lsz == (unsigned int)children() && "Size of layout lists size not equal to group size");
-
-	X = INITIAL_SPACING;
+	left.splice(left.end(), center);
+	left.splice(left.end(), unmanaged);
 
 	/* 
-	 * Call add() on each element, processing lists in order. add() will remove element
-	 * in group array and put it at the end of array. At the end, we should have array ordered by
-	 * layout flags.
+	 * add() moves each widget to the end of the group, so the array ends up ordered
+	 * by side. The right side is placed first: what it leaves is for the left one.
 	 */
-	add_from_list(left, this, X, true);
-	add_from_list(center, this, X, true);
-	add_from_list(unmanaged, this, X, true);
+	std::vector<Fl_Widget*> left_order(left.begin(), left.end());
 
-	free_w = X;
-
-	/* elements right will be put from starting from the right panel border */
 	X = w() - INITIAL_SPACING;
 	add_from_list(right, this, X, false);
+	const int free_end = X;
 
-	/* 
-	 * Code for horizontal streching. 
-	 *
-	 * FIXME: This code pretty sucks and need better rewrite in the future.
-	 * To work properly, applets that will be streched must be successive or everything will be
-	 * messed up. Also, applets that are placed right2left does not work with it; they will be resized to right.
-	 */
-	if(resizable_h.empty())
-		return;
+	auto stretched = [&stretch](Fl_Widget *w) {
+		for(Fl_Widget *s : stretch)
+			if(s == w) return true;
+		return false;
+	};
 
-	/* calculate free space for horizontal alignement, per item in resizable_h list */
-	free_w = (X - free_w) / resizable_h.size();
-	if(!free_w) free_w = 0;
+	for(Fl_Widget *item : left_order) {
+		if(!item->visible())
+			continue;
+		if(stretched(item))
+			resizable_n++;
+		else if(item->w() > 0)
+			fixed_w += item->w() + DEFAULT_SPACING;
+	}
 
-	/* 
-	 * since add_from_list() will already reserve some space by current child width and default spacing,
-	 * those values will be used again or holes will be made
-	 */
-	WidgetListIt it = resizable_h.begin(), ite = resizable_h.end();
-	o = resizable_h.front();
-	X = o->x();
+	/* what stretches shares what the others leave, wherever it is in the order */
+	int share = 0;
+	if(resizable_n) {
+		share = (free_end - INITIAL_SPACING - fixed_w) / resizable_n - DEFAULT_SPACING;
+		if(share < 0) share = 0;
+	}
 
-	while(it != ite) {
-		o = *it;
+	X = INITIAL_SPACING;
+	for(Fl_Widget *item : left_order) {
+		bool grows = item->visible() && stretched(item);
+		if(grows)
+			item->resize(X, item->y(), share, item->h());
+		else
+			item->position(X, item->y());
+		add(item);
 
-		W = o->w() + free_w;
-		o->resize(X, o->y(), W, o->h());
-		X += W + DEFAULT_SPACING;
+		if(item->visible() && (grows || item->w() > 0))
+			X += item->w() + DEFAULT_SPACING;
+	}
 
-		it = resizable_h.erase(it);
+	/* keep the drawing and keyboard order: the left side first */
+	for(Fl_Widget *item : std::vector<Fl_Widget*>(array(), array() + children())) {
+		bool is_left = false;
+		for(Fl_Widget *l : left_order)
+			if(l == item) is_left = true;
+		if(!is_left)
+			add(item);
 	}
 }
 
@@ -377,8 +350,8 @@ void Panel::hide(void) {
 
 	/* clear whatever was left out, but was not part of applet manager */
 	clear();
+	hider = NULL;
 
-	save_config();
 	Fl_Window::hide();
 }
 
@@ -420,20 +393,131 @@ void Panel::update_size_and_pos(bool create) {
 	int zone = 0;
 	if(width_perc >= 100) {
 		anchor |= FL_WL_ANCHOR_LEFT | FL_WL_ANCHOR_RIGHT;
-		zone = DEFAULT_PANEL_H;
+		/* a panel that hides leaves the whole screen to the windows */
+		if(!autohide)
+			zone = DEFAULT_PANEL_H;
 	}
 	fl_wl_layer_window(this, FL_WL_LAYER_TOP, anchor, zone, FL_WL_KEYBOARD_ON_DEMAND, "ede-panel");
+	/* a surface made again starts on the screen */
+	fl_wl_layer_set_margin(this, 0, 0, 0, 0);
+	concealed = false;
 	Fl_Window::show();
+
+	Fl::remove_timeout(autohide_cb, this);
+	idle_ticks = 0;
+	if(autohide)
+		Fl::add_timeout(AUTOHIDE_TICK, autohide_cb, this);
+}
+
+/* the pointer, a popup, a drag or the keyboard is on the panel */
+bool Panel::in_use(void) const {
+	Fl_Widget *below = Fl::belowmouse();
+	if(below && (below == this || below->window() == this))
+		return true;
+	if(Fl::grab() || Fl::pushed())
+		return true;
+	/* another window of the panel: a menu, a popup or a tooltip */
+	for(Fl_Window *win = Fl::first_window(); win; win = Fl::next_window(win))
+		if(win != this)
+			return true;
+	Fl_Widget *focus = Fl::focus();
+	return keyboard_used && focus && (focus == this || focus->window() == this);
+}
+
+void Panel::set_concealed(bool c) {
+	concealed = c;
+	const int off = c ? -(DEFAULT_PANEL_H - HIDDEN_EDGE) : 0;
+	const bool top = (vpos == PANEL_POSITION_TOP);
+	fl_wl_layer_set_margin(this, top ? off : 0, 0, top ? 0 : off, 0);
+}
+
+void Panel::reveal(void) {
+	if(!autohide || !shown())
+		return;
+	idle_ticks = -AUTOHIDE_TICKS; /* what asked for it may take a moment to show */
+	if(concealed) {
+		set_concealed(false);
+		Fl::add_timeout(AUTOHIDE_TICK, autohide_cb, this);
+	}
+}
+
+void Panel::autohide_cb(void *data) {
+	Panel *p = (Panel*)data;
+	if(!p->autohide || !p->shown() || p->concealed)
+		return;
+
+	if(p->in_use()) {
+		if(p->idle_ticks > 0) p->idle_ticks = 0;
+	} else if(++p->idle_ticks >= AUTOHIDE_TICKS) {
+		p->keyboard_used = false;
+		p->set_concealed(true);
+		return;
+	}
+	Fl::repeat_timeout(AUTOHIDE_TICK, autohide_cb, data);
+}
+
+/* a right click shows the panel's menu, unless an applet has a use for it there */
+bool Panel::menu_wanted(void) {
+	/* the applet is the panel's direct child that holds what was clicked */
+	Fl_Widget *applet = clicked;
+	while(applet && applet != this && applet->parent() != this)
+		applet = applet->parent();
+	if(!applet || applet == this || applet == hider)
+		return true;
+
+	unsigned long opts = 0;
+	if(!mgr.get_applet_options(applet, opts) || !(opts & EDE_PANEL_APPLET_OPTION_RIGHT_CLICK))
+		return true;
+
+	Fl_Group *g = applet->as_group();
+	if(!g)
+		return false;
+	for(int i = 0; i < g->children(); i++)
+		if(g->child(i)->visible() && Fl::event_inside(g->child(i)))
+			return false;
+	return true;
+}
+
+void Panel::show_menu(int X) {
+	Fl_Menu_Item items[] = {
+		{ _("Panel settings...") },
+		{ 0 }
+	};
+
+	/*
+	 * A client is not told where its windows are, so FLTK can not turn the menu upwards
+	 * by itself: its height is computed here.
+	 */
+	fl_font(FL_HELVETICA, FL_NORMAL_SIZE);
+	const int menu_h = fl_height() + Fl::menu_linespacing() + 6;
+	const Fl_Menu_Item *picked = items->popup(X, vpos == PANEL_POSITION_TOP ? h() : -menu_h);
+	if(picked)
+		edelib::run_async("ede-panel-conf");
 }
 
 int Panel::handle(int e) {
 	switch(e) {
+		case FL_ENTER:
+		case FL_MOVE:
+			reveal();
+			break;
+
+		case FL_FOCUS:
+			/* Ctrl+Alt+Tab: the keyboard arrives while the pointer is elsewhere */
+			if(!Fl::belowmouse() || (Fl::belowmouse() != this && Fl::belowmouse()->window() != this)) {
+				keyboard_used = true;
+				reveal();
+			}
+			break;
+
 		case EDE_PANEL_EVENT_RELAYOUT:
 			do_layout();
 			redraw();
 			return 1;
 
 		case FL_PUSH:
+			keyboard_used = false;
+			reveal();
 			clicked = Fl::belowmouse();
 
 			/*
@@ -451,12 +535,14 @@ int Panel::handle(int e) {
 				}
 			}
 
+			if(Fl::event_button() == FL_RIGHT_MOUSE && menu_wanted()) {
+				clicked = 0;
+				show_menu(Fl::event_x());
+				return 1;
+			}
+
 			if(clicked && clicked->takesevents())
 				clicked->handle(e);
-
-			/* record push position for possible child drag */
-			sx = Fl::event_x();
-			sy = Fl::event_y();
 			return 1;
 
 		case FL_RELEASE:
@@ -468,6 +554,12 @@ int Panel::handle(int e) {
 			return 1;
 
 		case FL_KEYBOARD:
+			keyboard_used = true;
+			if(Fl::event_key() == FL_Menu) {
+				show_menu(INITIAL_SPACING);
+				return 1;
+			}
+			[[fallthrough]];
 		case FL_SHORTCUT:
 			/*
 			 * do not quit on Esc key; FLTK sends an unused Esc as FL_SHORTCUT and then closes the
@@ -482,14 +574,18 @@ int Panel::handle(int e) {
 }
 
 void Panel::load_applets(const char *applets) {
-	mgr.clear(this);
-
 	std::string dir = Resource::find_data("panel-applets");
 	E_RETURN_IF_FAIL(!dir.empty());
 	
 	E_RETURN_IF_FAIL(applets != NULL);
 
+#ifdef EDE_PANEL_LOCAL_APPLETS
+	/* only for testing, so path separator is hardcoded */
+	dir = "./applets/" + dir;
+#endif
+
 	/* comma separated names, with any blanks around them */
+	std::vector<std::string> names;
 	std::string_view rest(applets);
 	while(!rest.empty()) {
 		std::size_t comma = rest.find(',');
@@ -500,18 +596,10 @@ void Panel::load_applets(const char *applets) {
 		if(first == std::string_view::npos)
 			continue;
 		tok = tok.substr(first, tok.find_last_not_of(" \t\r\n") - first + 1);
-
-#ifndef EDE_PANEL_LOCAL_APPLETS
-		std::string path = dir + "/";
-#else
-		/* only for testing, so path separator is hardcoded */
-		std::string path = "./applets/" + dir + "/";
-#endif
-		path.append(tok).append(APPLET_EXTENSION);
-		mgr.load(path.c_str());
+		names.emplace_back(tok);
 	}
 
-	mgr.fill_group(this);
+	mgr.set(this, dir, names);
 }
 
 void Panel::collapse(bool c, int keep_w) {
@@ -522,5 +610,5 @@ void Panel::collapse(bool c, int keep_w) {
 	int margin = c ? screen_w - keep_w : 0;
 	if(margin < 0) margin = 0;
 	fl_wl_layer_set_margin(this, 0, 0, 0, margin);
-	fl_wl_layer_set_exclusive_zone(this, (c || width_perc < 100) ? 0 : DEFAULT_PANEL_H);
+	fl_wl_layer_set_exclusive_zone(this, (c || width_perc < 100 || autohide) ? 0 : DEFAULT_PANEL_H);
 }

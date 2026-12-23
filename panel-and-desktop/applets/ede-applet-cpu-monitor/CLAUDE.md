@@ -38,3 +38,4 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Code comments and commit messages in English.
 - Wayland only: no X11. Platform: Debian sid.
 - If anything in this file (state, pending) changes, update it in the same commit.
+- Off by default since 2026-12-23: it is switched on in `ede-panel-conf`.

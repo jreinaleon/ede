@@ -25,6 +25,7 @@
 #include <edelib/Debug.h>
 #include <edelib/Nls.h>
 #include <algorithm>
+#include <FL/Fl_Group.H>
 
 #include "AppletManager.h"
 #include "Panel.h"
@@ -33,6 +34,7 @@ using std::string;
 using std::list;
 
 struct AppletData {
+	std::string            name;
 	void                  *dl;
 	Fl_Widget             *awidget; /* widget from the applet */
 	AppletInfo            *ainfo;   /* applet informations */
@@ -43,6 +45,19 @@ struct AppletData {
 	applet_destroy_info_t destroy_info_func;
 };
 
+/*
+ * The widget goes, the library stays loaded until the panel quits: unloading one while
+ * something it started (a library thread, a registered type) is still alive would crash,
+ * and the applet may be switched on again.
+ */
+static void destroy_widget(Panel *p, AppletData *a) {
+	if(!a->awidget)
+		return;
+	p->remove(a->awidget);
+	(a->destroy_func)(a->awidget);
+	a->awidget = NULL;
+}
+
 static void clear_applet(AppletData *a) {
 	E_RETURN_IF_FAIL(a != NULL);
 
@@ -51,9 +66,6 @@ static void clear_applet(AppletData *a) {
 		E_DEBUG(E_STRLOC ": Cleaning class %s\n", a->ainfo->klass_name);
 		(a->destroy_info_func)(a->ainfo);
 	}
-
-	/* clear applet specific suff */
-	(a->destroy_func)(a->awidget);
 
 	dlclose(a->dl);
 }
@@ -80,7 +92,9 @@ static void bind_applet_domain(const char *path) {
 	bind_textdomain_codeset(name.c_str(), "UTF-8");
 }
 
-bool AppletManager::load(const char *path) {
+bool AppletManager::load(const std::string &dir, const std::string &name) {
+	const std::string file = dir + "/" + name + ".so";
+	const char *path = file.c_str();
 	dlerror();
 	const char *dl_err = NULL;
 
@@ -137,6 +151,7 @@ bool AppletManager::load(const char *path) {
 	}
 
 	auto data = std::make_unique<AppletData>();
+	data->name = name;
 	data->dl = handle.release();
 	data->awidget = NULL;
 
@@ -154,39 +169,48 @@ bool AppletManager::load(const char *path) {
 	return true;
 }
 
+void AppletManager::set(Panel *p, const std::string &dir, const std::vector<std::string> &names) {
+	/* the wanted ones move to the front, in order; what is left behind them is switched off */
+	AListIter next = applet_list.begin();
+	for(const std::string &name : names) {
+		auto named = [&name](const std::unique_ptr<AppletData> &a) { return a->name == name; };
+		if(std::any_of(applet_list.begin(), next, named))
+			continue; /* listed twice */
+
+		AListIter it = std::find_if(next, applet_list.end(), named);
+		if(it == applet_list.end()) {
+			if(!load(dir, name))
+				continue;
+			it = std::prev(applet_list.end());
+		}
+
+		if(it == next)
+			++next;
+		else
+			applet_list.splice(next, applet_list, it);
+	}
+
+	for(AListIter it = next; it != applet_list.end(); ++it)
+		destroy_widget(p, it->get());
+
+	for(AListIter it = applet_list.begin(); it != next; ++it) {
+		AppletData *a = it->get();
+		if(!a->awidget) {
+			/* applets count on having their parent while they are created (the window list) */
+			Fl_Group::current(p);
+			a->awidget = a->create_func();
+			Fl_Group::current(NULL);
+		}
+		p->add(a->awidget);
+	}
+}
+
 void AppletManager::clear(Panel *p) {
-	E_RETURN_IF_FAIL(applet_list.size() > 0);
-
-	AListIter it = applet_list.begin(), ite = applet_list.end();
-	while(it != ite) {
-		p->remove((*it)->awidget);	
-		clear_applet(it->get());
-		it = applet_list.erase(it);
+	for(const auto &a : applet_list) {
+		destroy_widget(p, a.get());
+		clear_applet(a.get());
 	}
-}
-
-/*
- * Must be called so widget can actually be added to FLTK parent. Widgets will be created and
- * added to the group.
- */
-void AppletManager::fill_group(Panel *p) {
-	AListIter it = applet_list.begin(), ite = applet_list.end();
-	AppletData *applet;
-
-	for(; it != ite; ++it) {
-		applet = it->get();
-
-		/* allocate memory for widget and append it to the group */
-		applet->awidget = applet->create_func();
-		p->add(applet->awidget);
-	}
-}
-
-void AppletManager::unfill_group(Panel *p) {
-	AListIter it = applet_list.begin(), ite = applet_list.end();
-
-	for(; it != ite; ++it)
-		p->remove((*it)->awidget);
+	applet_list.clear();
 }
 
 bool AppletManager::get_applet_options(Fl_Widget *o, unsigned long &opts) {

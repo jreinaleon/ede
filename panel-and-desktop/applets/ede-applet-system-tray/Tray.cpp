@@ -54,7 +54,7 @@ void Tray::remove_from_tray(Fl_Widget *win) {
 
 EDE_PANEL_APPLET_EXPORT (
  Tray,
- EDE_PANEL_APPLET_OPTION_ALIGN_RIGHT,
+ EDE_PANEL_APPLET_OPTION_ALIGN_RIGHT | EDE_PANEL_APPLET_OPTION_RIGHT_CLICK,
  "System Tray",
  "0.1",
  "empty",

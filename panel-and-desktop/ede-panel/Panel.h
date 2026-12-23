@@ -38,31 +38,48 @@ enum {
 
 class Hider;
 
+/* id of the foreign callback ede-panel-conf sends after it saves the settings */
+#define EDE_PANEL_CONFIG_CHANGED "ede-panel-config"
+
 class Panel : public PanelWindow {
 private:
 	Fl_Widget *clicked;
 	Hider     *hider;
 
 	int        vpos;
-	int        sx, sy;
 	int        screen_x, screen_y, screen_w, screen_h;
 	int        width_perc; /* user specified panel width */
-	bool       can_move_widgets;
+
+	/* automatic hiding: the panel slides off the screen edge when nobody uses it */
+	bool       autohide;
+	bool       concealed;
+	bool       keyboard_used; /* a key reached the panel: stay while it has the keyboard */
+	int        idle_ticks;
 
 	AppletManager mgr;
 
 	void read_config(void);
-	void save_config(void);
 	void do_layout(void);
+	bool menu_wanted(void);
+	void show_menu(int X);
+	bool in_use(void) const;
+	void set_concealed(bool c);
+	static void autohide_cb(void *data);
 public:
 	Panel();
+	~Panel();
+
+	/* reads the settings again and applies them to the running panel */
+	void apply_config(void);
+	/* show a concealed panel; it hides again when left alone */
+	void reveal(void);
 
 	void show(void);
 	void hide(void);
 	void update_size_and_pos(bool create);
 	int  handle(int e);
 	void resize(int X, int Y, int W, int H);
-	void load_applets(const char *applets = 0);
+	void load_applets(const char *applets);
 
 	int panel_w(void) { return w(); }
 	int panel_h(void) { return h(); }

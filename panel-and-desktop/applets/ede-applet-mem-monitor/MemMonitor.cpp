@@ -38,6 +38,8 @@
 #define UPDATE_INTERVAL 2.0f
 #define STR_CMP(first, second, n) (strncmp(first, second, n) == 0)
 
+static void mem_timeout_cb(void *d);
+
 class MemMonitor : public Fl_Box {
 private:
 	int mem_usedp, swap_usedp;
@@ -46,6 +48,8 @@ public:
 		box(FL_THIN_DOWN_BOX);
 		update_status();
 	}
+
+	~MemMonitor() override { Fl::remove_timeout(mem_timeout_cb, this); }
 
 	void update_status(void);
 	void draw(void);

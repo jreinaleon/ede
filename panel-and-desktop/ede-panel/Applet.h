@@ -48,7 +48,9 @@ enum {
 	EDE_PANEL_APPLET_OPTION_RESIZABLE_H = (1 << 1),
 	EDE_PANEL_APPLET_OPTION_RESIZABLE_V = (1 << 2),
 	EDE_PANEL_APPLET_OPTION_ALIGN_LEFT  = (1 << 3),
-	EDE_PANEL_APPLET_OPTION_ALIGN_RIGHT = (1 << 4)
+	EDE_PANEL_APPLET_OPTION_ALIGN_RIGHT = (1 << 4),
+	/* the applet's child widgets use the right button: the panel's own menu does not cover them */
+	EDE_PANEL_APPLET_OPTION_RIGHT_CLICK = (1 << 5)
 };
 
 struct AppletInfo {

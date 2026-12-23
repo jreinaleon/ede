@@ -84,6 +84,28 @@ static void layer_closed_cb(Fl_Widget *, void *) {
 	}
 }
 
+static void apply_cb(void *);
+
+/* ede-panel-conf saved new settings */
+static void config_changed_cb(Fl_Window *, void *) {
+	if(!Fl::has_timeout(apply_cb))
+		Fl::add_timeout(0, apply_cb);
+}
+
+static void apply_cb(void *) {
+	if(quitting) return;
+	/* a menu of an applet is open: its widget must not go away under it */
+	if(Fl::grab()) {
+		Fl::repeat_timeout(0.5, apply_cb);
+		return;
+	}
+	panel->apply_config();
+	if(!panel->shown() && !reopen_pending) {
+		reopen_pending = true;
+		Fl::add_timeout(1.0, reopen_cb);
+	}
+}
+
 int main(int argc, char **argv) {
 	/* asks the running panel to open its start menu (the Super key of the compositor) */
 	if(argc == 2 && strcmp(argv[1], "--start-menu") == 0) {
@@ -101,6 +123,7 @@ int main(int argc, char **argv) {
 	
 	panel = new Panel();
 	panel->callback(layer_closed_cb);
+	edelib::foreign_callback_add(panel, EDE_PANEL_CONFIG_CHANGED, config_changed_cb);
 	panel->show();
 	if(!panel->shown()) { /* started with no output: wait for one */
 		reopen_pending = true;
