@@ -29,6 +29,8 @@ libspa-0.2-bluetooth
 network-manager
 # ede-docview: printing (lp); a printer is set up with CUPS
 cups-client
+# ede-printers: the print server
+cups
 # ede-screenshot
 grim
 slurp

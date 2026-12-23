@@ -1,0 +1,405 @@
+# Spanish translation of ede-printers.
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-printers\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ede-printers.cpp:44
+msgid "No printing server (CUPS)."
+msgstr "No hay servidor de impresión (CUPS)."
+
+#: ede-printers.cpp:45
+msgid "The printing server refused:"
+msgstr "El servidor de impresión lo ha rechazado:"
+
+#: ede-printers.cpp:95
+msgid "Paused"
+msgstr "En pausa"
+
+#: ede-printers.cpp:96 ede-printers.cpp:125
+msgid "Printing"
+msgstr "Imprimiendo"
+
+#: ede-printers.cpp:97
+msgid "Ready"
+msgstr "Lista"
+
+#: ede-printers.cpp:98
+msgid "not accepting jobs"
+msgstr "no admite trabajos"
+
+#: ede-printers.cpp:108
+msgid "Out of paper"
+msgstr "Sin papel"
+
+#: ede-printers.cpp:109
+msgid "Little paper left"
+msgstr "Queda poco papel"
+
+#: ede-printers.cpp:110
+msgid "Paper jam"
+msgstr "Atasco de papel"
+
+#: ede-printers.cpp:111
+msgid "Little ink or toner left"
+msgstr "Queda poca tinta o tóner"
+
+#: ede-printers.cpp:112
+msgid "No ink or toner"
+msgstr "Sin tinta o tóner"
+
+#: ede-printers.cpp:113
+msgid "A cover is open"
+msgstr "Hay una tapa abierta"
+
+#: ede-printers.cpp:114
+msgid "The printer is off or cannot be reached"
+msgstr "La impresora está apagada o no responde"
+
+#: ede-printers.cpp:115
+msgid "Connecting to the printer"
+msgstr "Conectando con la impresora"
+
+#: ede-printers.cpp:116
+msgid "The driver is not complete"
+msgstr "El controlador está incompleto"
+
+#: ede-printers.cpp:123
+msgid "Waiting"
+msgstr "En espera"
+
+#: ede-printers.cpp:124
+msgid "Held"
+msgstr "Retenido"
+
+#: ede-printers.cpp:126
+msgid "Stopped"
+msgstr "Detenido"
+
+#: ede-printers.cpp:127
+msgid "Cancelled"
+msgstr "Cancelado"
+
+#: ede-printers.cpp:128
+msgid "Failed"
+msgstr "Fallido"
+
+#: ede-printers.cpp:129
+msgid "Printed"
+msgstr "Impreso"
+
+#: ede-printers.cpp:145
+msgid "Resume"
+msgstr "Reanudar"
+
+#: ede-printers.cpp:145 ede-printers.cpp:390
+msgid "Pause"
+msgstr "Pausar"
+
+#: ede-printers.cpp:146 ede-printers.cpp:391
+msgid "Reject jobs"
+msgstr "Rechazar trabajos"
+
+#: ede-printers.cpp:146
+msgid "Accept jobs"
+msgstr "Admitir trabajos"
+
+#: ede-printers.cpp:162
+msgid "State:"
+msgstr "Estado:"
+
+#: ede-printers.cpp:163
+msgid "Notice:"
+msgstr "Aviso:"
+
+#: ede-printers.cpp:164
+msgid "Message:"
+msgstr "Mensaje:"
+
+#: ede-printers.cpp:165 add-dialog.cpp:208
+msgid "Location:"
+msgstr "Ubicación:"
+
+#: ede-printers.cpp:166
+msgid "Model:"
+msgstr "Modelo:"
+
+#: ede-printers.cpp:167 add-dialog.cpp:205
+msgid "Address:"
+msgstr "Dirección:"
+
+#: ede-printers.cpp:168
+msgid "Jobs waiting:"
+msgstr "Trabajos en espera:"
+
+#: ede-printers.cpp:170
+msgid "unknown"
+msgstr "desconocido"
+
+#: ede-printers.cpp:172 ede-printers.cpp:189
+msgid "default"
+msgstr "predeterminada"
+
+#: ede-printers.cpp:208
+msgid "Job"
+msgstr "Núm."
+
+#: ede-printers.cpp:208
+msgid "Owner"
+msgstr "Propietario"
+
+#: ede-printers.cpp:208
+msgid "State"
+msgstr "Estado"
+
+#: ede-printers.cpp:208
+msgid "Size"
+msgstr "Tamaño"
+
+#: ede-printers.cpp:208
+msgid "Title"
+msgstr "Título"
+
+#: ede-printers.cpp:254
+msgid "No printing server (CUPS). Waiting for it..."
+msgstr "No hay servidor de impresión (CUPS). Esperando..."
+
+#: ede-printers.cpp:268
+msgid "Working..."
+msgstr "Un momento..."
+
+#: ede-printers.cpp:310 ede-printers.cpp:393
+msgid "Test page"
+msgstr "Página de prueba"
+
+#: ede-printers.cpp:311
+msgid "Test page sent."
+msgstr "Página de prueba enviada."
+
+#: ede-printers.cpp:316
+msgid "Remove the printer \"%s\" and its waiting jobs?"
+msgstr "¿Eliminar la impresora «%s» y sus trabajos pendientes?"
+
+#: ede-printers.cpp:327
+msgid "This printer has no options to choose."
+msgstr "Esta impresora no tiene opciones que elegir."
+
+#: ede-printers.cpp:341
+msgid "Printer added."
+msgstr "Impresora añadida."
+
+#: ede-printers.cpp:365
+msgid "Printers"
+msgstr "Impresoras"
+
+#: ede-printers.cpp:372
+msgid "Add a printer..."
+msgstr "Añadir impresora..."
+
+#: ede-printers.cpp:380
+msgid "Printer"
+msgstr "Impresora"
+
+#: ede-printers.cpp:387
+msgid "There are no printers."
+msgstr "No hay impresoras."
+
+#: ede-printers.cpp:389
+msgid "Make default"
+msgstr "Predeterminada"
+
+#: ede-printers.cpp:394
+msgid "Options..."
+msgstr "Opciones..."
+
+#: ede-printers.cpp:395
+msgid "Remove..."
+msgstr "Eliminar..."
+
+#: ede-printers.cpp:399
+msgid "Jobs"
+msgstr "Trabajos"
+
+#: ede-printers.cpp:405
+msgid "Show finished jobs"
+msgstr "Ver trabajos terminados"
+
+#: ede-printers.cpp:407
+msgid "Cancel job"
+msgstr "Cancelar"
+
+#: ede-printers.cpp:408
+msgid "Hold"
+msgstr "Retener"
+
+#: ede-printers.cpp:409
+msgid "Release"
+msgstr "Liberar"
+
+#: ede-printers.cpp:430
+msgid "Usage: ede-printers\n\nThe printers and their jobs.\n"
+msgstr "Uso: ede-printers\n\nLas impresoras y sus trabajos.\n"
+
+#: add-dialog.cpp:86
+msgid "Reading the list of drivers..."
+msgstr "Leyendo la lista de controladores..."
+
+#: add-dialog.cpp:120
+msgid "Looking for printers..."
+msgstr "Buscando impresoras..."
+
+#: add-dialog.cpp:135
+msgid "No printer found. Type its address."
+msgstr "No se ha encontrado ninguna impresora. Escriba su dirección."
+
+#: add-dialog.cpp:161
+msgid "Choose a printer or type its address, such as ipp://printer.local/ipp/print."
+msgstr "Elija una impresora o escriba su dirección, como ipp://impresora.local/ipp/print."
+
+#: add-dialog.cpp:165
+msgid "The name cannot be empty nor have spaces, /, \\, ?, # or quotes."
+msgstr "El nombre no puede estar vacío ni tener espacios, /, \\, ?, # o comillas."
+
+#: add-dialog.cpp:169
+msgid "There is a printer with that name."
+msgstr "Ya hay una impresora con ese nombre."
+
+#: add-dialog.cpp:175
+msgid "Choose a driver."
+msgstr "Elija un controlador."
+
+#: add-dialog.cpp:181
+msgid "Adding the printer..."
+msgstr "Añadiendo la impresora..."
+
+#: add-dialog.cpp:196
+msgid "Add a printer"
+msgstr "Añadir impresora"
+
+#: add-dialog.cpp:197
+msgid "Printers found:"
+msgstr "Impresoras encontradas:"
+
+#: add-dialog.cpp:199
+msgid "Search again"
+msgstr "Buscar otra vez"
+
+#: add-dialog.cpp:206
+msgid "Name:"
+msgstr "Nombre:"
+
+#: add-dialog.cpp:207
+msgid "Description:"
+msgstr "Descripción:"
+
+#: add-dialog.cpp:209
+msgid "Without a driver (IPP Everywhere)"
+msgstr "Sin controlador (IPP Everywhere)"
+
+#: add-dialog.cpp:211
+msgid "Driver:"
+msgstr "Controlador:"
+
+#: add-dialog.cpp:214
+msgid "Type words of the model to shorten the list"
+msgstr "Escriba palabras del modelo para acortar la lista"
+
+#: add-dialog.cpp:220 options-dialog.cpp:88 worker.cpp:64
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: add-dialog.cpp:222
+msgid "Add"
+msgstr "Añadir"
+
+#: options-dialog.cpp:30
+msgid "Paper:"
+msgstr "Papel:"
+
+#: options-dialog.cpp:31
+msgid "Sides:"
+msgstr "Caras:"
+
+#: options-dialog.cpp:32
+msgid "Colour:"
+msgstr "Color:"
+
+#: options-dialog.cpp:33
+msgid "Quality:"
+msgstr "Calidad:"
+
+#: options-dialog.cpp:38
+msgid "One side"
+msgstr "Una cara"
+
+#: options-dialog.cpp:39
+msgid "Both sides, long edge"
+msgstr "Dos caras, borde largo"
+
+#: options-dialog.cpp:40
+msgid "Both sides, short edge"
+msgstr "Dos caras, borde corto"
+
+#: options-dialog.cpp:41
+msgid "Colour"
+msgstr "Color"
+
+#: options-dialog.cpp:42
+msgid "Black and white"
+msgstr "Blanco y negro"
+
+#: options-dialog.cpp:43
+msgid "Automatic"
+msgstr "Automático"
+
+#: options-dialog.cpp:44
+msgid "Automatic (black and white)"
+msgstr "Automático (blanco y negro)"
+
+#: options-dialog.cpp:45
+msgid "Black and white, no greys"
+msgstr "Blanco y negro, sin grises"
+
+#: options-dialog.cpp:47
+msgid "Draft"
+msgstr "Borrador"
+
+#: options-dialog.cpp:48
+msgid "Normal"
+msgstr "Normal"
+
+#: options-dialog.cpp:49
+msgid "Best"
+msgstr "Máxima"
+
+#: options-dialog.cpp:77
+msgid "Options"
+msgstr "Opciones"
+
+#: options-dialog.cpp:90
+msgid "Save"
+msgstr "Guardar"
+
+#: worker.cpp:58
+msgid "Password required"
+msgstr "Se necesita contraseña"
+
+#: worker.cpp:59
+msgid "The printing server asks for the password of a user who may manage printers."
+msgstr "El servidor de impresión pide la contraseña de un usuario que pueda administrar impresoras."
+
+#: worker.cpp:61
+msgid "User:"
+msgstr "Usuario:"
+
+#: worker.cpp:63
+msgid "Password:"
+msgstr "Contraseña:"
+
+#: worker.cpp:65
+msgid "OK"
+msgstr "Aceptar"

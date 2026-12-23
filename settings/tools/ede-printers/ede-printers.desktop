@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-printers
+Icon=printer
+Categories=X-EDE;Settings;X-EDE-Settings;
+Name=Printers
+Name[es]=Impresoras
+Comment=Printers and print jobs
+Comment[es]=Impresoras y trabajos de impresión

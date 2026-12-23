@@ -33,6 +33,8 @@ libwayland-bin
 libxkbcommon-dev
 # ede-docview
 libpoppler-glib-dev
+# ede-printers
+libcups2-dev
 # ede-editor-core (optional: without it highlighting uses std::regex)
 libpcre2-dev
 # ede-office-core

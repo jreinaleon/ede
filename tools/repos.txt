@@ -41,6 +41,7 @@ ede-notify-daemon
 ede-paint
 ede-player
 ede-preferred-applications
+ede-printers
 ede-screen-lock
 ede-screenshot
 ede-screensaver-conf

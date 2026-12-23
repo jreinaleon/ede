@@ -105,6 +105,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **5.13 ede-screensaver-conf** [Jose]: save and it applies (lock and screen off after the chosen time).
 - [ ] **5.18 ede-mixer** [Jose] (checked headless against a test server with silent devices; needs `pulseaudio-utils`): with music playing, the program appears under Playback and its slider and Mute change what is heard; output slider, port (speakers or headphones) and Default; the microphone under Inputs; a change made with the panel applet shows in the mixer; "Mixer..." in the applet opens it.
 - [ ] **5.19 ede-display-conf** [Jose] ("Screens" in Settings; headless only so far, with screens that have no list of resolutions): the list shows the resolutions of the monitor; change one and keep it; change it again and wait 15 seconds, the old one comes back; scale 150 %; after logging in again the kept setting is there. With a second screen in VirtualBox: drag it to each side and unplug it.
+- [ ] **5.20 ede-printers** [Jose] (checked headless against a test server with a simulated printer; needs `cups` and `libcups2-dev`; be in the group `lpadmin`): "Printers" in Settings; a real printer appears under "Add a printer", add it and print the test page; options (paper, both sides, colour) and a print from the document viewer use them; pause, send a job, cancel it, resume; switch the printer off and see the notice; remove it. Say if a password is asked for and whether it is accepted.
 
 ## 6. Applications
 
