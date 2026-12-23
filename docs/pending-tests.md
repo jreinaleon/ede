@@ -183,6 +183,14 @@ Install `network-manager`, rebuild `ede-core` (the panel's default list has the 
 - [ ] **11.3 Wi-Fi** [Jose, on a machine with a card]: new protected network, wrong password, forget, hidden network.
 - [ ] **11.4 VPN** [Jose, if there is one]: import the file, connect and disconnect.
 
+## 12. Bluetooth (applet and devices dialog, 2026-12-23)
+
+Install `bluez` and `libspa-0.2-bluetooth`, rebuild `ede-core` (the panel's default list has the new applet), `ede-bluetooth-core`, `ede-bluetooth-conf` and `ede-applet-bluetooth`, and log in again. If `panel.applets` was saved by hand, add `bluetooth` to it. All of it needs a computer with a Bluetooth adapter (or a USB one passed to the VM).
+
+- [ ] **12.1 Radio** [Jose]: the icon; switch Bluetooth off and on from the menu and from "Bluetooth" in Settings.
+- [ ] **12.2 Pairing** [Jose]: a phone (confirm the passkey), a keyboard (type it) and a headset; then a phone starting it, with "Visible to other devices".
+- [ ] **12.3 Use** [Jose]: connect and disconnect the headset from the menu, hear sound through it, see its battery; "Forget".
+
 ## What Claude can check without Jose
 
 - The CI of `ede` on GitHub after each merge.

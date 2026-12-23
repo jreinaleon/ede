@@ -1,0 +1,9 @@
+# ede-bluetooth-core: find_package(ede-bluetooth-core REQUIRED) gives ede::bluez, the
+# BlueZ client of the Bluetooth applet and the devices dialog.
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(ede-core)
+
+include("${CMAKE_CURRENT_LIST_DIR}/ede-bluetooth-core-targets.cmake")
+check_required_components(ede-bluetooth-core)

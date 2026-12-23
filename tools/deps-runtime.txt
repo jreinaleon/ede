@@ -23,6 +23,9 @@ udisks2
 mpv
 mpd
 # ede-applet-network and ede-network-conf; network-manager-openvpn is optional (OpenVPN files)
+# ede-applet-bluetooth and ede-bluetooth-conf; the second is what PipeWire needs for headsets
+bluez
+libspa-0.2-bluetooth
 network-manager
 # ede-docview: printing (lp); a printer is set up with CUPS
 cups-client

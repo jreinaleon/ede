@@ -12,6 +12,7 @@ Settings tools of EDE. Each one is a separate program that `ede-conf` shows as a
 | [`ede-input-conf`](ede-input-conf/) | Mouse, touchpad and cursor of the EDE compositor (what labwc-tweaks did under labwc) |
 | [`ede-display-conf`](ede-display-conf/) | Resolution, position and scale of the screens |
 | [`ede-network-conf`](ede-network-conf/) | Wi-Fi, wired and VPN connections (NetworkManager) |
+| [`ede-bluetooth-conf`](ede-bluetooth-conf/) | Bluetooth devices: pairing, connecting and forgetting (BlueZ) |
 | [`ede-mixer`](ede-mixer/) | Audio mixer: outputs, inputs and the volume of each program (pactl) |
 | [`ede-keyboard-conf`](ede-keyboard-conf/) | Keyboard layout. It saves keyboard.layout in the database and sends it to the EDE compositor (edelib::compositor_setting_set) |
 | [`ede-shortcuts-conf`](ede-shortcuts-conf/) | Keyboard shortcuts of the EDE compositor (what the keybinds of rc.xml and labwc-tweaks were under labwc) |

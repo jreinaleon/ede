@@ -30,6 +30,10 @@ on:
         description: Also build and install ede-network-core (the NetworkManager client)
         type: boolean
         default: false
+      bluetooth-core:
+        description: Also build and install ede-bluetooth-core (the BlueZ client)
+        type: boolean
+        default: false
       reuse-strict:
         description: Fail the workflow when `reuse lint` finds a file without copyright or licence
         type: boolean
@@ -104,6 +108,15 @@ jobs:
             -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_PREFIX_PATH="$PREFIX" -DBUILD_TESTING=OFF
           cmake --build build/ede-network-core
           cmake --install build/ede-network-core
+
+      - name: ede-bluetooth-core
+        if: inputs.bluetooth-core
+        run: |
+          git clone --depth 1 https://github.com/${{ github.repository_owner }}/ede-bluetooth-core.git ede-bluetooth-core
+          cmake -S ede-bluetooth-core -B build/ede-bluetooth-core -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_PREFIX_PATH="$PREFIX" -DBUILD_TESTING=OFF
+          cmake --build build/ede-bluetooth-core
+          cmake --install build/ede-bluetooth-core
 
       - name: Build the component
         run: |

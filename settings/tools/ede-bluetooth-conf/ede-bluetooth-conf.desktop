@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Encoding=UTF-8
+Exec=ede-bluetooth-conf
+Icon=bluetooth
+Categories=X-EDE;Settings;X-EDE-Settings;
+Name=Bluetooth
+Name[es]=Bluetooth
+Comment=Pair and connect Bluetooth devices
+Comment[es]=Emparejar y conectar dispositivos Bluetooth
