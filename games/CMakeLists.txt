@@ -26,7 +26,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(EDE_GAMES_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 option(EDE_GAMES_SANITIZERS "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
-find_package(FLTK CONFIG REQUIRED)
+find_package(FLTK 1.4 CONFIG REQUIRED)
 
 include(GNUInstallDirs)
 enable_testing()

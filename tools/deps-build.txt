@@ -5,8 +5,6 @@ cmake
 ninja-build
 pkg-config
 git
-# FLTK is built with AccessKit (Rust); cargo downloads its crates
-cargo
 dpkg-dev
 dbus-daemon
 libdbus-1-dev

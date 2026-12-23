@@ -71,7 +71,7 @@ Nothing has been tested on a real screen or with Orca.
 
 **Decided by Jose** (2026-12-21 and 22): AT-SPI support goes inside FLTK using AccessKit (through `accesskit-c`); Newton was dropped because it is stalled. Orca is used with the EDE look: an accessibility tab in the EDE settings with an "Advanced" button that opens the Orca window; an own full window comes after AccessKit. None of the settings part is written.
 
-**Prototype (2026-12-22):** branch `claude/accesskit-prototype` of `jreinaleon/fltk`, on FLTK 1.5, option `FLTK_OPTION_ACCESSKIT` (off by default). It publishes windows, groups, buttons, box labels and the keyboard focus. Its C bridge is a temporary one in Rust (`accesskit_unix`), because `accesskit-c` could not be obtained. Seen headless through AT-SPI; not tried with Orca nor on 1.4.3. Details in `accessibility/README.md` of that branch.
+**Prototype (2026-12-22):** branch `claude/accesskit-prototype` of `jreinaleon/fltk`, on FLTK 1.5 (since 2026-12-23 the same code is also on 1.4.3 with EDE's patches, branch `claude/accesskit-1.4.3`, compiled only), option `FLTK_OPTION_ACCESSKIT` (off by default). It publishes windows, groups, buttons, box labels and the keyboard focus. Its C bridge is a temporary one in Rust (`accesskit_unix`), because `accesskit-c` could not be obtained. Seen headless through AT-SPI; not tried with Orca nor run on 1.4.3. Details in `accessibility/README.md` of that branch.
 
 The points below were written before that decision.
 

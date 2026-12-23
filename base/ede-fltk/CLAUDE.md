@@ -1,13 +1,11 @@
 # ede-fltk
 
-The script that builds the FLTK of EDE: branch `claude/accesskit-prototype` of the fork
-https://github.com/jreinaleon/fltk (FLTK `master`, 1.5, with EDE's Wayland changes and the
-AccessKit prototype), Wayland only. Decided by Jose on 2026-12-22: the whole desktop is built
-with that branch until all the branches of the fork are merged.
+FLTK 1.4.3, Wayland only, with the EDE patches (layer-shell, closing of layer menus, tooltips without input, seat without wl_seat, click coordinates, screens that are removed) and the script that builds it.
 
-Component of EDE Desktop 3.0 (native Wayland on the own compositor, C++23).
+Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
 The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
-repository, folder `docs/`.
+repository, folder `docs/`. To work on this component this file and the code of this repo are
+enough; read `docs/` only if the task crosses components.
 
 ## Build
 
@@ -15,40 +13,24 @@ repository, folder `docs/`.
 ./build-fltk.sh BUILD_DIR PREFIX && cmake --install BUILD_DIR/fltk
 ```
 
-It needs `cargo` (Debian package `cargo`), which downloads the AccessKit crates.
-`FLTK_REPO` and `FLTK_BRANCH` point it somewhere else.
+## Specification
 
-## Keeping the branch in step (rule)
-
-At the start of a session that builds EDE or touches FLTK, in a clone of the fork:
-
-1. Bring `master` to upstream `master` (fast-forward only; `master` stays a clean copy) and push it.
-2. Merge `master` into `claude/accesskit-prototype` (no rebase, no forced push).
-3. Build the whole desktop with `tools/build-all.sh`, then push the branch.
-
-A change EDE needs in FLTK is a commit on that branch (and on the branch proposed upstream for
-it, when there is one). Do not add new files to `patches/`.
-
-## What the branch carries
-
-- Layer-shell windows and their menus, button coordinates (branch `wayland-layer-shell`), tooltips
-  without pointer input (`wayland-tooltip-input`), seat without `wl_seat` (`wayland-seat-init`).
-- Screens that are removed and Up in a menu with nothing selected (ports of patches 0006 and 0007).
-- Modal windows with xdg-dialog and cursor-shape are in FLTK `master` itself (patches 0008, 0009).
-- AccessKit (`FLTK_OPTION_ACCESSKIT=ON`): see `accessibility/README.md` in the fork.
-- Not in it: `claude/layer-shell-single-file` (the same layer-shell code moved to its own file).
-
-`patches/` is no longer applied: it is the record of the changes against FLTK 1.4.3, which the
-table and the draft of `README.md` and `upstream/` refer to.
+- build-fltk.sh BUILD_DIR PREFIX: clones release-$FLTK_TAG, applies patches/*.patch with git am and builds (Wayland, no X11 or OpenGL, shared libraries).
+- The patches are 0001 to 0009 (layer-shell windows; closing the menus of layer surfaces; tooltips without pointer input; seat without wl_seat; button coordinates; windows kept when a screen is removed; Up in a menu with nothing selected; modal windows declared with xdg-dialog; standard cursors drawn by the compositor with cursor-shape). Their meaning and their status upstream, and the branches of the fork jreinaleon/fltk, are in README.md ("Upstream status").
+- 0006 (the compositor removes an output, for example on a console switch with wlroots 0.19 or later) is needed by the own compositor: without it every FLTK program exits when its screen goes away.
+- A fault in a patch is fixed here and in the fork branch with new commits, without rewriting wayland-layer-shell (sent to FLTK).
 
 ## Pending
 
-- AccessKit is a prototype: not tried with Orca on the real screen, and it walks the widgets each
-  time FLTK goes idle (watch the CPU use of the panel, the games and the players).
-- Nothing built with this branch has been seen on the real screen. The test cases of the patches
-  (`docs/04-fltk-patch-verification.md`) have not been repeated with it.
-- Propose the tooltip and seat fixes upstream; layer-shell waits for review (no PR until they ask);
-  the screen-removal request is drafted in `upstream/`.
+- Propose 0003 (tooltips) and 0004 (seat without wl_seat) to FLTK; 0001/0002 wait for review (do not open a PR until they ask); 0006 is drafted in `upstream/output-removal-branch-1.4.md`, to send after the real-screen test.
+- Raise FLTK_TAG to 1.4.5 and check whether it brings the protection of wl_keyboard_modifiers without a keymap (master has it).
+- Possible fl_wl_layer_set_anchor() to fold the panel without depending on the output width.
+- 1 px lost with a non-integer FLTK zoom (ceil); it could be cropped with wp_viewporter.
+
+## How to test
+
+- Program `test/wayland_layer_shell` of the `wayland-layer-shell` branch of the fork: tested in the VM on 2026-12-11; its test 8 (a background menu that opened at its old position after being closed with a click outside) led to 0005. Pending: repeat it in the VM with 0005.
+- Full verification of 2026-12-10 in `docs/04-fltk-patch-verification.md` of the ede repository (scaling, ASan, layer cycles, weston, closed, menus).
 
 ## Rules
 
