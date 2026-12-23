@@ -64,7 +64,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 35 | Notes | KNotes | (Notes) | `ede-notes` | Native | S |
 | 36 | Clocks, alarms and timers | KClock | Clocks | **`ede-alarms`** (done, 2026-12-23): alarms and timers, opened from the clock popup | Native | S |
 | 37 | Scanner | Skanlite | Document Scanner | **`ede-scan`** (done, 2026-12-23): flatbed and feeder, PDF, PNG, JPEG | Front end to **scanimage** (SANE) | S |
-| 38 | Remote desktop | KRDC | Connections | `ede-remote` | Front end to **xfreerdp** / **wlvncc** | S |
+| 38 | Remote desktop | KRDC | Connections | **`ede-remote`** (done, 2026-12-23): RDP and VNC, saved connections | RDP through **FreeRDP** (`sdl-freerdp3`); VNC native over **libvncclient** (wlvncc is not in Debian) | S |
 | 39 | File comparison | Kompare | Meld (external) | `ede-diff` | Front end to `diff -u` | S |
 | 40 | Weather | KWeather | Weather | applet | Front end to a web service (e.g. wttr.in with `curl`) | S |
 | 41 | Webcam | Kamoso | Camera (Snapshot) | `ede-camera` | Front end to **ffmpeg** / v4l2 | M |

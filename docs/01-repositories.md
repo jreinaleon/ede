@@ -69,6 +69,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-notes` | notes: short texts saved as they are written (new 2026-12-23) |
 | `ede-fonts` | font viewer (fontconfig, FreeType, Pango; new 2026-12-23) |
 | `ede-scan` | scanner: a front end of scanimage (SANE), saves PDF, PNG and JPEG (new 2026-12-23) |
+| `ede-remote` | remote desktop: RDP through FreeRDP, VNC in its own window over libvncclient (new 2026-12-23) |
 | `ede-menu-edit` | menu editor: hide, edit, move and add programs of the menu (new 2026-12-23); ede-menu-core |
 | `ede-logs` | log viewer: a front end of journalctl with filters, search and a live view (new 2026-12-23) |
 | `ede-preferred-applications` | preferred applications |

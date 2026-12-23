@@ -23,6 +23,7 @@ libharfbuzz-dev
 libpango1.0-dev
 libcairo2-dev
 libjpeg-dev
+libvncserver-dev
 libpng-dev
 zlib1g-dev
 # ede-fltk: screen reader support (accesskit-c, Rust)

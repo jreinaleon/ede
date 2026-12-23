@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-remote %u
+Icon=preferences-desktop-remote-desktop
+Categories=Network;RemoteAccess;
+MimeType=x-scheme-handler/vnc;x-scheme-handler/rdp;
+Keywords=remote;desktop;vnc;rdp;
+Keywords[es]=remoto;escritorio;vnc;rdp;
+Name=Remote Desktop
+Name[es]=Escritorio remoto
+Comment=Connect to another computer
+Comment[es]=Conectarse a otro equipo

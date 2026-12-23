@@ -66,6 +66,8 @@ slurp
 # ede-scan: scanimage, and network (eSCL, WSD) scanners
 sane-utils
 sane-airscan
+# ede-remote: the RDP client (VNC is built in)
+freerdp3-sdl
 # ede-screenshot (video)
 wf-recorder
 # ede-screenshot (copy) and ede-applet-clipboard

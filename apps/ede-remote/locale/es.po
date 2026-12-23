@@ -1,0 +1,134 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-remote\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "There is already a connection with this name."
+msgstr "Ya hay una conexión con este nombre."
+
+msgid "Replace the saved connection with the same name?"
+msgstr "¿Sustituir la conexión guardada con el mismo nombre?"
+
+msgid "The connection could not be saved."
+msgstr "No se ha podido guardar la conexión."
+
+msgid "Saved."
+msgstr "Guardada."
+
+msgid "Delete this saved connection?"
+msgstr "¿Borrar esta conexión guardada?"
+
+msgid "The connection could not be deleted."
+msgstr "No se ha podido borrar la conexión."
+
+msgid "Write the address of the other computer, for example 192.168.1.20 or office:5900."
+msgstr "Escribe la dirección del otro equipo, por ejemplo 192.168.1.20 u oficina:5900."
+
+msgid "The other computer did not accept the user or the password."
+msgstr "El otro equipo no ha aceptado el usuario o la contraseña."
+
+msgid "The other computer can't be reached."
+msgstr "No se puede llegar al otro equipo."
+
+msgid "The certificate of the other computer has changed, so the connection was refused. If this is expected, remove its file from ~/.config/freerdp/server."
+msgstr "El certificado del otro equipo ha cambiado, así que se ha rechazado la conexión. Si es lo esperado, borra su archivo de ~/.config/freerdp/server."
+
+msgid "The connection failed."
+msgstr "La conexión ha fallado."
+
+msgid "The FreeRDP client is not installed (package freerdp3-sdl)."
+msgstr "El cliente FreeRDP no está instalado (paquete freerdp3-sdl)."
+
+msgid "Password for"
+msgstr "Contraseña de"
+
+msgid "The password has characters that can't be used."
+msgstr "La contraseña tiene caracteres que no se pueden usar."
+
+msgid "The connection could not be started."
+msgstr "No se ha podido iniciar la conexión."
+
+msgid "Connecting to"
+msgstr "Conectando con"
+
+msgid "Remote Desktop"
+msgstr "Escritorio remoto"
+
+msgid "New"
+msgstr "Nueva"
+
+msgid "Delete"
+msgstr "Borrar"
+
+msgid "Name:"
+msgstr "Nombre:"
+
+msgid "Protocol:"
+msgstr "Protocolo:"
+
+msgid "Address:"
+msgstr "Dirección:"
+
+msgid "Name or IP address, with :port if it is not the usual one"
+msgstr "Nombre o dirección IP, con :puerto si no es el habitual"
+
+msgid "User:"
+msgstr "Usuario:"
+
+msgid "Domain:"
+msgstr "Dominio:"
+
+msgid "Full screen"
+msgstr "Pantalla completa"
+
+msgid "Share the clipboard"
+msgstr "Compartir el portapapeles"
+
+msgid "Hear its sound"
+msgstr "Oír su sonido"
+
+msgid "Let it use my home folder"
+msgstr "Dejarle usar mi carpeta personal"
+
+msgid "Only watch"
+msgstr "Solo mirar"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Connect"
+msgstr "Conectar"
+
+msgid "Usage: ede-remote [vnc://host[:port] | rdp://[user@]host[:port]]"
+msgstr "Uso: ede-remote [vnc://equipo[:puerto] | rdp://[usuario@]equipo[:puerto]]"
+
+msgid "The connection was closed."
+msgstr "La conexión se ha cerrado."
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "Password:"
+msgstr "Contraseña:"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Connecting..."
+msgstr "Conectando..."
+
+msgid "The connection could not be made."
+msgstr "No se ha podido establecer la conexión."
+
+msgid "Fit to window"
+msgstr "Ajustar a la ventana"
+
+msgid "Full screen (F8)"
+msgstr "Completa (F8)"
+
+msgid "Close"
+msgstr "Cerrar"

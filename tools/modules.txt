@@ -31,6 +31,7 @@ ede-colorpicker: ede-core |
 ede-notes: ede-core | 
 ede-fonts: ede-core | 
 ede-scan: ede-core | 
+ede-remote: ede-core | 
 ede-calendar: ede-core | 
 ede-files: ede-core | 
 ede-conf: ede-core | 

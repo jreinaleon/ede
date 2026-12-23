@@ -36,6 +36,7 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-alarms`](ede-alarms/) | Alarms at a time of day and countdown timers |
 | [`ede-notes`](ede-notes/) | Notes: a list of short texts, searched and saved as they are written |
 | [`ede-scan`](ede-scan/) | Scanner: pages from a scanner saved as PDF, PNG or JPEG |
+| [`ede-remote`](ede-remote/) | Remote desktop: connects to other computers by RDP or VNC |
 | [`ede-fonts`](ede-fonts/) | Font viewer: see fonts and font files, install and remove your own |
 
 `ede-files` is ported but its file operations are not tested yet; see its `CLAUDE.md`.
