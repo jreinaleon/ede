@@ -40,7 +40,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Tests
 
-- ⬜ Real screen and real service: test 6.42 of `docs/pending-tests.md`.
+- ⬜ Real screen and real service: test 6.43 of `docs/pending-tests.md`.
 
 ## Keyboard and screen readers
 

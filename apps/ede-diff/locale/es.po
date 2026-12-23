@@ -1,0 +1,138 @@
+# Spanish translation of ede-diff.
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-diff\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Difference %d of %d."
+msgstr "Diferencia %d de %d."
+
+msgid "First file"
+msgstr "Primer archivo"
+
+msgid "Second file"
+msgstr "Segundo archivo"
+
+msgid "\"%s\" does not exist."
+msgstr "«%s» no existe."
+
+msgid "\"%s\" is not a file."
+msgstr "«%s» no es un archivo."
+
+msgid "\"%s\" is too large to be compared here."
+msgstr "«%s» es demasiado grande para compararlo aquí."
+
+msgid "\"%s\" can't be read."
+msgstr "«%s» no se puede leer."
+
+msgid "The files could not be compared."
+msgstr "No se han podido comparar los archivos."
+
+msgid "diff said: %s"
+msgstr "diff ha dicho: %s"
+
+msgid "The files are too different to be shown here."
+msgstr "Los archivos son demasiado distintos para mostrarlos aquí."
+
+msgid "The files changed while they were being compared. Press F5 to compare them again."
+msgstr "Los archivos han cambiado mientras se comparaban. Pulsa F5 para compararlos otra vez."
+
+msgid "The files are identical."
+msgstr "Los archivos son idénticos."
+
+msgid "The files differ only in what is being ignored."
+msgstr "Los archivos solo se diferencian en lo que se está ignorando."
+
+msgid "Choose two text files to compare, or drop them here."
+msgstr "Elige dos archivos de texto para compararlos, o suéltalos aquí."
+
+msgid "The files are identical. They are not text files, so their lines can't be shown."
+msgstr "Los archivos son idénticos. No son archivos de texto, así que no se pueden mostrar sus líneas."
+
+msgid "The files are different. They are not text files, so their lines can't be shown."
+msgstr "Los archivos son distintos. No son archivos de texto, así que no se pueden mostrar sus líneas."
+
+msgid "The line endings differ (Windows and Unix)."
+msgstr "Los finales de línea son distintos (Windows y Unix)."
+
+msgid "Only one of them ends with a line break."
+msgstr "Solo uno de los dos termina con un salto de línea."
+
+msgid "The files can't be compared: diff is not installed."
+msgstr "No se pueden comparar los archivos: diff no está instalado."
+
+msgid "Comparing..."
+msgstr "Comparando..."
+
+msgid "Open the first file"
+msgstr "Abrir el primer archivo"
+
+msgid "Open the second file"
+msgstr "Abrir el segundo archivo"
+
+msgid "The patch could not be saved"
+msgstr "No se ha podido guardar el parche"
+
+msgid "The files are identical: there is no patch to save."
+msgstr "Los archivos son idénticos: no hay parche que guardar."
+
+msgid "Save the differences as a patch"
+msgstr "Guardar las diferencias como parche"
+
+msgid "Compare Files"
+msgstr "Comparar archivos"
+
+msgid "&Open..."
+msgstr "&Abrir..."
+
+msgid "O&pen..."
+msgstr "A&brir..."
+
+msgid "Open the first file (Ctrl+O)"
+msgstr "Abrir el primer archivo (Ctrl+O)"
+
+msgid "Open the second file (Ctrl+Shift+O)"
+msgstr "Abrir el segundo archivo (Ctrl+Mayús+O)"
+
+msgid "@8->  Pre&vious"
+msgstr "@8->  Ante&rior"
+
+msgid "Previous difference (F7)"
+msgstr "Diferencia anterior (F7)"
+
+msgid "@2->  &Next"
+msgstr "@2->  &Siguiente"
+
+msgid "Next difference (F8)"
+msgstr "Diferencia siguiente (F8)"
+
+msgid "S&wap"
+msgstr "&Intercambiar"
+
+msgid "Change the sides"
+msgstr "Cambiar los lados"
+
+msgid "&Reload"
+msgstr "&Volver a leer"
+
+msgid "Read the files again (F5)"
+msgstr "Leer los archivos otra vez (F5)"
+
+msgid "Ignore &spaces"
+msgstr "Ignorar &espacios"
+
+msgid "Ignore &case"
+msgstr "Ignorar &mayúsculas"
+
+msgid "Save pa&tch..."
+msgstr "&Guardar parche..."
+
+msgid "Save the differences for the program patch (Ctrl+S)"
+msgstr "Guardar las diferencias para el programa patch (Ctrl+S)"
+
+msgid "Usage: ede-diff [FILE [FILE]]\n\nTwo text files side by side with their differences.\n"
+msgstr "Uso: ede-diff [ARCHIVO [ARCHIVO]]\n\nDos archivos de texto uno al lado del otro con sus diferencias.\n"

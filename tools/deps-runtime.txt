@@ -72,5 +72,7 @@ wf-recorder
 wl-clipboard
 # ede-applet-clipboard: keeps the history
 cliphist
+# ede-diff
+diffutils
 # ede-applet-weather and ede-weather: ask the weather service
 curl

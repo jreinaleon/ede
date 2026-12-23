@@ -31,6 +31,7 @@
 #include <FL/fl_ask.H>
 #include <FL/fl_draw.H>
 
+#include <edelib/LocalPath.h>
 #include <edelib/Ede.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
@@ -326,34 +327,6 @@ void open_cb(Fl_Widget *, void *) {
 	open_file(fc.filename());
 }
 
-// The path of a dropped or given address: a plain path, or a local file:// URI
-std::string local_path(std::string text) {
-	while (!text.empty() && (text.back() == '\n' || text.back() == '\r')) text.pop_back();
-	const size_t line = text.find_first_of("\r\n");
-	if (line != std::string::npos) text.erase(line);
-	if (text.rfind("file://", 0) != 0) return text;
-	text.erase(0, 7);
-	const size_t slash = text.find('/');
-	if (slash == std::string::npos) return {};
-	text.erase(0, slash);
-	auto hex = [](char c) {
-		if (c >= '0' && c <= '9') return c - '0';
-		if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-		if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-		return -1;
-	};
-	std::string ret;
-	for (size_t i = 0; i < text.size(); i++) {
-		if (text[i] == '%' && i + 2 < text.size() && hex(text[i + 1]) >= 0 && hex(text[i + 2]) >= 0) {
-			ret += static_cast<char>(hex(text[i + 1]) * 16 + hex(text[i + 2]));
-			i += 2;
-		} else {
-			ret += text[i];
-		}
-	}
-	return ret;
-}
-
 // ---- links and clipboard ----
 
 void follow(const docv::Link &link) {
@@ -585,7 +558,7 @@ int MainWindow::handle(int event) {
 	case FL_DND_RELEASE:
 		return 1;
 	case FL_PASTE: {
-		const std::string path = local_path(std::string(Fl::event_text(), Fl::event_length()));
+		const std::string path = edelib::local_path(std::string(Fl::event_text(), Fl::event_length()));
 		if (!path.empty()) open_file(path);
 		return 1;
 	}
@@ -698,7 +671,7 @@ int main(int argc, char **argv) {
 			std::printf("%s", _("Usage: ede-docview [FILE]\n\nShows a PDF document.\n"));
 			return 0;
 		}
-		if (path.empty()) path = local_path(argv[i]);
+		if (path.empty()) path = edelib::local_path(argv[i]);
 	}
 
 	make_window();
