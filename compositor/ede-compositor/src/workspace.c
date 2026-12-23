@@ -95,10 +95,10 @@ static int notice_timeout(void *data)
 	return 0;
 }
 
-void workspace_notice(struct server *server)
+void notice_show(struct server *server, const char *text, int ms)
 {
 	notice_hide(server);
-	if (server->notice_layer == nullptr || server->workspace_notice_ms <= 0 ||
+	if (server->notice_layer == nullptr || ms <= 0 ||
 	    server->lock_state != LOCK_NONE) {
 		return;
 	}
@@ -106,7 +106,6 @@ void workspace_notice(struct server *server)
 	if (server->notice == nullptr) {
 		return;
 	}
-	const char *name = server->workspace_names[server->workspace];
 	struct output *output;
 	wl_list_for_each(output, &server->outputs, link) {
 		struct wlr_box box;
@@ -116,7 +115,7 @@ void workspace_notice(struct server *server)
 		}
 		float scale = output->wlr_output->scale >= 1.0f ? output->wlr_output->scale : 1.0f;
 		int width, height;
-		struct wlr_buffer *buffer = decor_label(server, name, scale, &width, &height);
+		struct wlr_buffer *buffer = decor_label(server, text, scale, &width, &height);
 		if (buffer == nullptr) {
 			continue; // no font: nothing to show, the switch itself is not affected
 		}
@@ -129,7 +128,12 @@ void workspace_notice(struct server *server)
 		wlr_scene_node_set_position(&label->node, box.x + (box.width - width) / 2,
 			box.y + (box.height - height) / 2);
 	}
-	wl_event_source_timer_update(server->notice_timer, server->workspace_notice_ms);
+	wl_event_source_timer_update(server->notice_timer, ms);
+}
+
+void workspace_notice(struct server *server)
+{
+	notice_show(server, server->workspace_names[server->workspace], server->workspace_notice_ms);
 }
 
 const char *workspace_set(struct server *server, const char *key, const char *value)

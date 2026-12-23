@@ -53,6 +53,14 @@ Socket `$XDG_RUNTIME_DIR/ede-compositor-$WAYLAND_DISPLAY.sock`, mode 0600, same 
 
 `tinywl` (wlroots 0.20.2, CC0) is the base. `dwl` (GPL-3) is only read for behaviour, never copied. From dwl: a consumed key does not forward its release, compositor shortcuts do not repeat (a held console-switch key brought the screen back), and focus passes on when a window unmaps.
 
+## Accessibility (2026-12-23; headless only)
+
+- Keys (`src/a11y.c`, settings `keyboard.*`): `sticky_keys` (0|1: a modifier tapped alone applies to the next key, tapped twice stays until a third tap; Super tapped twice runs its own binding), `slow_keys_ms` and `bounce_keys_ms` (0-5000, 0 off; modifiers are never delayed or dropped), `mouse_keys` (0|1) with `mouse_keys_speed` (100-3000 px/s): with Num Lock off the number pad moves the pointer, 5 clicks, + double clicks, 0 holds, . releases, / * - choose the button; `toggle_notice` (0|1): a notice when Caps or Num Lock changes.
+- Magnifier (`src/magnifier.c`): `set magnifier.factor` (1-16) and `magnifier.step` (1.1-4). The output under the pointer is composed into a buffer of its own and the part around the pointer is drawn enlarged; software cursors while zoomed.
+- Actions without argument: `toggle-sticky-keys`, `toggle-slow-keys`, `toggle-bounce-keys`, `toggle-mouse-keys`, `zoom-in`, `zoom-out`, `zoom-reset`, `cycle-panels` (the keyboard goes to the next panel or desktop layer, and after the last one back to the window).
+- Screen readers (`src/a11y_bus.c`, sd-bus): `org.freedesktop.a11y.Manager` on the session bus with `KeyboardMonitor` and `PointerLocator`, as mutter defines them. Only the owner of `org.gnome.Orca.KeyboardMonitor` is answered, nothing is sent while locked, and its grabs go when it leaves. Without a session bus it is silently absent. Checked headless with Orca 51 (grabs, key events, Insert+Space opening its preferences).
+- Test: `a11y` (`tests/a11y.sh` with `tests/a11y_client.py`, a minimal screen reader; needs python3-gi and dbus-run-session).
+
 ## Build
 
 Needs Debian sid (wlroots 0.20): `gcc cmake ninja-build pkgconf libwlroots-0.20-dev libwayland-dev libfcft-dev libpixman-1-dev` (plus `libasan8 libubsan1` for the sanitizers and `clang-tidy`).

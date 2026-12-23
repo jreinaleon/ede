@@ -123,6 +123,31 @@ static const char *parse_workspace(const char *text, int *number)
 	return nullptr;
 }
 
+// The actions for accessibility, which take no argument.
+static bool a11y_action(const char *name, enum action *action)
+{
+	static const struct {
+		const char *name;
+		enum action action;
+	} actions[] = {
+		{"toggle-sticky-keys", ACTION_TOGGLE_STICKY_KEYS},
+		{"toggle-slow-keys", ACTION_TOGGLE_SLOW_KEYS},
+		{"toggle-bounce-keys", ACTION_TOGGLE_BOUNCE_KEYS},
+		{"toggle-mouse-keys", ACTION_TOGGLE_MOUSE_KEYS},
+		{"zoom-in", ACTION_ZOOM_IN},
+		{"zoom-out", ACTION_ZOOM_OUT},
+		{"zoom-reset", ACTION_ZOOM_RESET},
+		{"cycle-panels", ACTION_CYCLE_PANELS},
+	};
+	for (size_t i = 0; i < sizeof(actions) / sizeof(actions[0]); i++) {
+		if (strcmp(name, actions[i].name) == 0) {
+			*action = actions[i].action;
+			return true;
+		}
+	}
+	return false;
+}
+
 static const char *do_bind(struct server *server, const struct ipc_command *command)
 {
 	struct binding binding = {.used = true};
@@ -180,6 +205,10 @@ static const char *do_bind(struct server *server, const struct ipc_command *comm
 	           strcmp(action, "cycle-window") == 0) {
 		binding.action = action[0] == 'n' ? ACTION_NEXT_WORKSPACE :
 			action[0] == 'p' ? ACTION_PREV_WORKSPACE : ACTION_CYCLE_WINDOW;
+		if (arg[0] != '\0') {
+			return "this action takes no argument";
+		}
+	} else if (a11y_action(action, &binding.action)) {
 		if (arg[0] != '\0') {
 			return "this action takes no argument";
 		}
@@ -445,6 +474,9 @@ static const char *do_set(struct server *server, const struct ipc_command *comma
 	}
 	if (strncmp(key, "workspace.", strlen("workspace.")) == 0) {
 		return workspace_set(server, key, value);
+	}
+	if (a11y_is_key(key)) {
+		return a11y_set(server, key, value);
 	}
 	if (strncmp(key, "pointer.", strlen("pointer.")) == 0 ||
 	    strncmp(key, "touchpad.", strlen("touchpad.")) == 0 ||

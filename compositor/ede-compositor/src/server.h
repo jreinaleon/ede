@@ -25,6 +25,7 @@
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/util/box.h>
 
+#include "a11y.h"
 #include "config.h"
 
 // What a scene node with data stands for: the first field of the structure it points to.
@@ -202,6 +203,8 @@ struct server {
 	// the binding of the key alone.
 	uint32_t tap_keycode;
 
+	struct a11y a11y; // accessibility (a11y.c, magnifier.c, a11y_bus.c)
+
 	// Virtual keyboard and pointer: only with --test-protocols (any client could
 	// inject input through them).
 	struct wl_listener new_virtual_keyboard;
@@ -246,6 +249,10 @@ struct output {
 	struct wl_list layers[LAYER_COUNT]; // struct layer.link
 	struct wlr_box usable; // what the layer surfaces leave free, in layout coordinates
 	bool dying;
+	// magnifier.c: what the scene is drawn into while this output is magnified
+	struct wlr_swapchain *zoom_swapchain;
+	struct wlr_buffer *zoom_source;
+	bool zoom_locked; // magnified: software cursor
 	struct wl_listener frame;
 	struct wl_listener request_state;
 	struct wl_listener destroy;
@@ -328,6 +335,7 @@ void layer_arrange(struct output *output); // places the layer surfaces, updates
 void layer_output_gone(struct output *output); // the output is being destroyed
 // Gives the keyboard to the surface with this namespace until the menu it opens is closed.
 void layer_menu_keyboard(struct server *server, const char *name);
+void layer_cycle_keyboard(struct server *server);
 bool layer_click_focus(struct layer *layer); // gives the keyboard to a clicked layer surface
 
 // decor.c
@@ -372,6 +380,7 @@ void workspace_output_removed(struct server *server, struct wlr_output *output);
 // workspace.N.name and workspace.notice_ms. Returns a reason or nullptr.
 const char *workspace_set(struct server *server, const char *key, const char *value);
 void workspace_notice(struct server *server); // shows the name of the workspace for a moment
+void notice_show(struct server *server, const char *text, int ms); // the same box, any text
 
 // view.c
 void view_rescue_offscreen(struct server *server); // windows that lost their output come back
@@ -429,6 +438,12 @@ void startup_ready(struct server *server);
 bool input_init(struct server *server);
 void input_finish(struct server *server);
 void input_reset_cursor_mode(struct server *server);
+// A key that passed the filters of a11y.c: bindings and the focused client.
+void input_process_key(struct keyboard *keyboard, uint32_t time, uint32_t keycode, bool pressed);
+// Mouse keys: the pointer moves and clicks as with a mouse.
+void input_move_pointer(struct server *server, double dx, double dy);
+void input_button(struct server *server, uint32_t time, uint32_t button, bool pressed);
+uint32_t input_now_ms(void);
 
 // pointer.c: libinput settings of mice and touchpads, cursor theme and size
 void pointer_config_init(struct server *server);

@@ -31,6 +31,7 @@ pkg_check_modules(XKBCOMMON REQUIRED IMPORTED_TARGET xkbcommon)
 pkg_check_modules(PIXMAN REQUIRED IMPORTED_TARGET pixman-1)
 pkg_check_modules(FCFT REQUIRED IMPORTED_TARGET fcft)
 pkg_check_modules(LIBINPUT REQUIRED IMPORTED_TARGET libinput)
+pkg_check_modules(SYSTEMD REQUIRED IMPORTED_TARGET libsystemd) # sd-bus, for a11y_bus.c
 
 # wlroots does not ship the header of wlr-layer-shell: it is made from the protocol XML
 # (wlr-protocols, MIT; copied in protocols/).
@@ -113,7 +114,10 @@ add_executable(ede-compositor
   src/idle.c
   src/pointer.c
   src/lock.c
-  src/input.c)
+  src/input.c
+  src/a11y.c
+  src/a11y_bus.c
+  src/magnifier.c)
 add_dependencies(ede-compositor ede_protocols)
 target_include_directories(ede-compositor SYSTEM PRIVATE ${ede_proto_dir})
 target_compile_definitions(ede-compositor PRIVATE WLR_USE_UNSTABLE _GNU_SOURCE
@@ -122,7 +126,7 @@ target_compile_options(ede-compositor PRIVATE
   ${ede_warnings} ${ede_hardening} ${ede_fortify} ${ede_sanitize} ${ede_analyzer})
 target_link_options(ede-compositor PRIVATE ${ede_link} ${ede_sanitize})
 target_link_libraries(ede-compositor PRIVATE PkgConfig::WLROOTS PkgConfig::WAYLAND_SERVER
-  PkgConfig::XKBCOMMON PkgConfig::PIXMAN PkgConfig::FCFT PkgConfig::LIBINPUT)
+  PkgConfig::XKBCOMMON PkgConfig::PIXMAN PkgConfig::FCFT PkgConfig::LIBINPUT PkgConfig::SYSTEMD)
 
 install(TARGETS ede-compositor RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -236,6 +240,10 @@ if(WAYLAND_CLIENT_FOUND AND ede_wayland_protocols)
   add_test(NAME workspaces COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/workspaces.sh $<TARGET_FILE:ede-compositor>
     $<TARGET_FILE:window-client> $<TARGET_FILE:shell-client> ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py)
   set_tests_properties(workspaces PROPERTIES TIMEOUT 180 SKIP_RETURN_CODE 77)
+  add_test(NAME a11y COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/a11y.sh $<TARGET_FILE:ede-compositor>
+    $<TARGET_FILE:window-client> ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/a11y_client.py)
+  set_tests_properties(a11y PROPERTIES TIMEOUT 180 SKIP_RETURN_CODE 77)
   # Test client for the daily-session protocols (8.1.6) and the session test.
   add_executable(session-client tests/session_client.c ${ede_client_gen})
   target_include_directories(session-client PRIVATE ${ede_proto_dir})

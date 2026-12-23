@@ -8,6 +8,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include <linux/input-event-codes.h>
 #include <wlr/types/wlr_data_device.h>
@@ -46,6 +47,7 @@ static void update_capabilities(struct server *server)
 static void keyboard_modifiers(struct wl_listener *listener, void *)
 {
 	struct keyboard *keyboard = wl_container_of(listener, keyboard, modifiers);
+	a11y_modifiers(keyboard);
 	wlr_seat_set_keyboard(keyboard->server->seat, keyboard->wlr_keyboard);
 	wlr_seat_keyboard_notify_modifiers(keyboard->server->seat, &keyboard->wlr_keyboard->modifiers);
 }
@@ -122,6 +124,9 @@ static void run_key_binding(struct server *server, const struct binding *binding
 		}
 		break;
 	}
+	case ACTION_CYCLE_PANELS:
+		layer_cycle_keyboard(server);
+		break;
 	case ACTION_CLOSE_WINDOW:
 	case ACTION_MAXIMIZE_WINDOW:
 	case ACTION_MINIMIZE_WINDOW: {
@@ -160,6 +165,27 @@ static void run_key_binding(struct server *server, const struct binding *binding
 	case ACTION_CYCLE_WINDOW:
 		view_cycle(server);
 		break;
+	case ACTION_TOGGLE_STICKY_KEYS:
+		a11y_toggle(server, A11Y_STICKY);
+		break;
+	case ACTION_TOGGLE_SLOW_KEYS:
+		a11y_toggle(server, A11Y_SLOW);
+		break;
+	case ACTION_TOGGLE_BOUNCE_KEYS:
+		a11y_toggle(server, A11Y_BOUNCE);
+		break;
+	case ACTION_TOGGLE_MOUSE_KEYS:
+		a11y_toggle(server, A11Y_MOUSE);
+		break;
+	case ACTION_ZOOM_IN:
+		magnifier_set(server, server->a11y.zoom * server->a11y.zoom_step);
+		break;
+	case ACTION_ZOOM_OUT:
+		magnifier_set(server, server->a11y.zoom / server->a11y.zoom_step);
+		break;
+	case ACTION_ZOOM_RESET:
+		magnifier_set(server, 1.0f);
+		break;
 	default:
 		break;
 	}
@@ -175,18 +201,23 @@ static bool is_super(const xkb_keysym_t *syms, int nsyms)
 static void keyboard_key(struct wl_listener *listener, void *data)
 {
 	struct keyboard *keyboard = wl_container_of(listener, keyboard, key);
+	const struct wlr_keyboard_key_event *event = data;
+	idle_activity(keyboard->server);
+	a11y_key(keyboard, event->time_msec, event->keycode,
+		event->state == WL_KEYBOARD_KEY_STATE_PRESSED);
+}
+
+void input_process_key(struct keyboard *keyboard, uint32_t time, uint32_t keycode, bool pressed)
+{
 	struct server *server = keyboard->server;
-	struct wlr_keyboard_key_event *event = data;
 	struct wlr_seat *seat = server->seat;
-	bool pressed = event->state == WL_KEYBOARD_KEY_STATE_PRESSED;
 	// The keycode may come from a virtual keyboard: never index out of range.
-	bool tracked = event->keycode < sizeof(server->consumed) / sizeof(server->consumed[0]);
-	idle_activity(server);
+	bool tracked = keycode < sizeof(server->consumed) / sizeof(server->consumed[0]);
 
 	const xkb_keysym_t *syms;
 	int nsyms = xkb_state_key_get_syms(keyboard->wlr_keyboard->xkb_state,
-		event->keycode + 8, &syms);
-	bool tapped = !pressed && server->tap_keycode != 0 && server->tap_keycode == event->keycode;
+		keycode + 8, &syms);
+	bool tapped = !pressed && server->tap_keycode != 0 && server->tap_keycode == keycode;
 	if (pressed || tapped) {
 		server->tap_keycode = 0;
 	}
@@ -194,13 +225,13 @@ static void keyboard_key(struct wl_listener *listener, void *data)
 	if (pressed) {
 		// A stale flag (a console switch can eat the release) must not hide this press.
 		if (tracked) {
-			server->consumed[event->keycode] = false;
+			server->consumed[keycode] = false;
 		}
 		uint32_t modifiers = wlr_keyboard_get_modifiers(keyboard->wlr_keyboard);
 		for (int i = 0; i < nsyms; i++) {
 			if (safeguard_key(server, syms[i], modifiers)) {
 				if (tracked) {
-					server->consumed[event->keycode] = true;
+					server->consumed[keycode] = true;
 				}
 				return;
 			}
@@ -209,34 +240,34 @@ static void keyboard_key(struct wl_listener *listener, void *data)
 			// The client gets the press; whether it was a tap is known at the release.
 			constexpr uint32_t others = WLR_MODIFIER_CTRL | WLR_MODIFIER_ALT | WLR_MODIFIER_SHIFT;
 			if ((modifiers & others) == 0) {
-				server->tap_keycode = event->keycode;
+				server->tap_keycode = keycode;
 			}
 		} else if (server->input_enabled && !lock_active(server)) {
 			const struct binding *binding = config_find_key(server, syms, nsyms, modifiers);
 			if (binding != nullptr) {
 				run_key_binding(server, binding);
 				if (tracked) {
-					server->consumed[event->keycode] = true;
+					server->consumed[keycode] = true;
 				}
 				return;
 			}
 		} else if (!server->input_enabled) {
 			// Before `ready` nothing reaches the clients; the release is dropped too.
 			if (tracked) {
-				server->consumed[event->keycode] = true;
+				server->consumed[keycode] = true;
 			}
 			return;
 		}
-	} else if (tracked && server->consumed[event->keycode]) {
-		server->consumed[event->keycode] = false;
+	} else if (tracked && server->consumed[keycode]) {
+		server->consumed[keycode] = false;
 		return;
 	}
 
 	wlr_seat_set_keyboard(seat, keyboard->wlr_keyboard);
-	wlr_seat_keyboard_notify_key(seat, event->time_msec, event->keycode, event->state);
+	wlr_seat_keyboard_notify_key(seat, time, keycode, pressed ? WL_KEYBOARD_KEY_STATE_PRESSED : WL_KEYBOARD_KEY_STATE_RELEASED);
 
 	// After the release has reached the client.
-	if (tapped && !lock_active(server)) {
+	if (tapped && !lock_active(server) && !server->a11y.super_tapped) {
 		const struct binding *binding = config_find_key(server, syms, nsyms, 0);
 		if (binding != nullptr) {
 			run_key_binding(server, binding);
@@ -248,6 +279,7 @@ static void keyboard_destroy(struct wl_listener *listener, void *)
 {
 	struct keyboard *keyboard = wl_container_of(listener, keyboard, destroy);
 	struct server *server = keyboard->server;
+	a11y_keyboard_gone(keyboard);
 	wl_list_remove(&keyboard->modifiers.link);
 	wl_list_remove(&keyboard->key.link);
 	wl_list_remove(&keyboard->destroy.link);
@@ -440,6 +472,8 @@ static void process_cursor_resize(struct server *server)
 
 static void process_cursor_motion(struct server *server, uint32_t time)
 {
+	magnifier_moved(server);
+	a11y_bus_pointer_moved(server);
 	if (server->cursor_mode == CURSOR_MOVE) {
 		process_cursor_move(server);
 		return;
@@ -564,13 +598,8 @@ static bool begin_mouse_binding(struct server *server, uint32_t button)
 	return true;
 }
 
-static void server_cursor_button(struct wl_listener *listener, void *data)
+static void handle_button(struct server *server, const struct wlr_pointer_button_event *event)
 {
-	struct server *server = wl_container_of(listener, server, cursor_button);
-	if (!server->input_enabled) {
-		return; // before `ready` the pointer does nothing
-	}
-	const struct wlr_pointer_button_event *event = data;
 	idle_activity(server);
 	server->tap_keycode = 0;
 
@@ -613,6 +642,48 @@ static void server_cursor_button(struct wl_listener *listener, void *data)
 	if (layer == nullptr || !layer_click_focus(layer)) {
 		view_focus(toplevel);
 	}
+}
+
+static void server_cursor_button(struct wl_listener *listener, void *data)
+{
+	struct server *server = wl_container_of(listener, server, cursor_button);
+	if (!server->input_enabled) {
+		return; // before `ready` the pointer does nothing
+	}
+	const struct wlr_pointer_button_event *event = data;
+	handle_button(server, event);
+	if (event->state == WL_POINTER_BUTTON_STATE_RELEASED) {
+		a11y_button_released(server);
+	}
+}
+
+void input_button(struct server *server, uint32_t time, uint32_t button, bool pressed)
+{
+	struct wlr_pointer_button_event event = {
+		.time_msec = time,
+		.button = button,
+		.state = pressed ? WL_POINTER_BUTTON_STATE_PRESSED : WL_POINTER_BUTTON_STATE_RELEASED,
+	};
+	handle_button(server, &event);
+	wlr_seat_pointer_notify_frame(server->seat);
+	if (!pressed) {
+		a11y_button_released(server);
+	}
+}
+
+void input_move_pointer(struct server *server, double dx, double dy)
+{
+	idle_activity(server);
+	wlr_cursor_move(server->cursor, nullptr, dx, dy);
+	process_cursor_motion(server, input_now_ms());
+	wlr_seat_pointer_notify_frame(server->seat);
+}
+
+uint32_t input_now_ms(void)
+{
+	struct timespec now = {};
+	clock_gettime(CLOCK_MONOTONIC, &now);
+	return (uint32_t)(now.tv_sec * 1000 + now.tv_nsec / 1000000);
 }
 
 static void server_cursor_axis(struct wl_listener *listener, void *data)

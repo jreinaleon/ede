@@ -171,6 +171,8 @@ static void server_finish(struct server *server)
 	lock_finish(server);
 	idle_finish(server);
 	protocols_finish(server);
+	a11y_bus_finish(server);
+	a11y_finish(server);
 	input_finish(server);
 	workspace_finish(server);
 	foreign_finish(server);
@@ -262,6 +264,7 @@ static bool server_init(struct server *server)
 	}
 
 	config_init(server);
+	a11y_init(server);
 	return output_init(server) && layer_init(server) && view_init(server) &&
 		foreign_init(server) && workspace_init(server) && input_init(server) &&
 		protocols_init(server) && idle_init(server) && lock_init(server);
@@ -324,6 +327,7 @@ int main(int argc, char **argv)
 			}
 		}
 		server.desktop_command = options.command;
+		a11y_bus_init(&server);
 		// Without the IPC socket or an applier there is nothing to wait for.
 		bool have_ipc = ipc_init(&server, socket);
 		if (!have_ipc) {

@@ -30,6 +30,14 @@ enum action {
 	ACTION_PREV_WORKSPACE,    // key
 	ACTION_MOVE_TO_WORKSPACE, // key; arg: workspace number: the window with the keyboard goes there
 	ACTION_CYCLE_WINDOW,      // key: the window least recently used comes to the front
+	ACTION_TOGGLE_STICKY_KEYS, // key
+	ACTION_TOGGLE_SLOW_KEYS,   // key
+	ACTION_TOGGLE_BOUNCE_KEYS, // key
+	ACTION_TOGGLE_MOUSE_KEYS,  // key
+	ACTION_ZOOM_IN,            // key: the magnifier
+	ACTION_ZOOM_OUT,           // key
+	ACTION_ZOOM_RESET,         // key
+	ACTION_CYCLE_PANELS,         // key
 	ACTION_MOVE_WINDOW,   // mouse button
 	ACTION_RESIZE_WINDOW, // mouse button
 };

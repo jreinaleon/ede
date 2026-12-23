@@ -23,7 +23,9 @@ static void output_frame(struct wl_listener *listener, void *)
 	if (scene_output == nullptr) {
 		return;
 	}
-	wlr_scene_output_commit(scene_output, nullptr);
+	if (!magnifier_frame(output)) {
+		wlr_scene_output_commit(scene_output, nullptr);
+	}
 
 	struct timespec now;
 	if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) {
@@ -48,6 +50,7 @@ static void output_request_state(struct wl_listener *listener, void *data)
 static void output_destroy(struct wl_listener *listener, void *)
 {
 	struct output *output = wl_container_of(listener, output, destroy);
+	magnifier_output_finish(output);
 	layer_output_gone(output);
 	workspace_output_removed(output->server, output->wlr_output);
 	wl_list_remove(&output->frame.link);

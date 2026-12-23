@@ -126,6 +126,48 @@ void layer_menu_keyboard(struct server *server, const char *name)
 	}
 }
 
+// Gives the keyboard to the next panel or desktop that takes it, and after the last one back to
+// the window, so that they can be used with no pointer (the cycle-panels action).
+void layer_cycle_keyboard(struct server *server)
+{
+	if (server->exclusive_layer != nullptr || lock_active(server)) {
+		return;
+	}
+	struct wlr_surface *focused = server->seat->keyboard_state.focused_surface;
+	struct layer *first = nullptr;
+	struct layer *current = nullptr;
+	struct output *output;
+	wl_list_for_each(output, &server->outputs, link) {
+		for (int i = LAYER_COUNT - 1; i >= 0; i--) { // panels before the desktop
+			struct layer *layer;
+			wl_list_for_each(layer, &output->layers[i], link) {
+				if (!layer->mapped || !layer_has_keyboard(layer)) {
+					continue;
+				}
+				if (current != nullptr) {
+					layer_give_keyboard(layer);
+					return;
+				}
+				if (first == nullptr) {
+					first = layer;
+				}
+				if (layer->layer_surface->surface == focused) {
+					current = layer;
+				}
+			}
+		}
+	}
+	if (current != nullptr) {
+		layer_release_keyboard(current);
+		// with no window to go back to, round again
+		if (first != current && server->seat->keyboard_state.focused_surface == nullptr) {
+			layer_give_keyboard(first);
+		}
+	} else if (first != nullptr) {
+		layer_give_keyboard(first);
+	}
+}
+
 // ---- arrangement ----
 
 static bool layer_is_exclusive_zone(const struct layer *layer)

@@ -9,6 +9,16 @@ INSERT INTO settings (key, value) VALUES
     -- value the locale (LC_TIME) decides (edelib/ClockFormat.h)
     ('keyboard.repeat_rate',  '25'),
     ('keyboard.repeat_delay', '600'),
+    -- accessibility keys (the compositor does them): sticky, slow (ms, 0: off) and bounce
+    -- keys (ms, 0: off), the number pad as a mouse (with its speed in pixels per second), a
+    -- notice when Caps Lock or Num Lock changes, and the step of the screen magnifier
+    ('keyboard.sticky_keys',      '0'),
+    ('keyboard.slow_keys_ms',     '0'),
+    ('keyboard.bounce_keys_ms',   '0'),
+    ('keyboard.mouse_keys',       '0'),
+    ('keyboard.mouse_keys_speed', '800'),
+    ('keyboard.toggle_notice',    '0'),
+    ('magnifier.step',            '1.5'),
     -- mice, touchpads and the cursor (a setting that is not here is left to libinput)
     ('pointer.natural_scroll',  '0'),
     ('pointer.accel_profile',   'adaptive'),
@@ -94,5 +104,13 @@ INSERT INTO bindings (combo, action, arg) VALUES
     ('Super+Alt+2', 'move-to-workspace', '2'),
     ('Super+Alt+3', 'move-to-workspace', '3'),
     ('Super+Alt+4', 'move-to-workspace', '4'),
+    ('Ctrl+Alt+Tab',     'cycle-panels', ''),
+    ('Super+plus',  'zoom-in',    ''),
+    ('Super+equal', 'zoom-in',    ''),
+    ('Super+minus', 'zoom-out',   ''),
+    ('Super+KP_Add',      'zoom-in',  ''),
+    ('Super+KP_Subtract', 'zoom-out', ''),
+    ('Super+0',     'zoom-reset', ''),
+    ('Super+Alt+S', 'exec',       'ede-accessibility-conf --screen-reader toggle'),
     ('Alt+Button1', 'move-window', ''),
     ('Alt+Button3', 'resize-window', '');
