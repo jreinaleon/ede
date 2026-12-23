@@ -18,7 +18,30 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 **2026-12-21 (graphical login, merged):** `session/ede-greeter` (greetd greeter, its settings tool and root helper) and `session/ede-polkit-agent` (the password dialog of polkit) are in `main`. On `ede-sid` greetd is enabled and replaces the automatic login; the greeter runs from `/opt/ede`. Passed on the real screen: login, log out, saving the settings with the password. Left: tests 10.3 to 10.6 of [`pending-tests.md`](pending-tests.md) (merged before them by Jose's decision). What to go over later is in [`cleanup.md`](cleanup.md), the databases in [`databases.md`](databases.md).
 
-## RESTART POINT (2026-12-22)
+## RESTART POINT (2026-12-23)
+
+`main` has all the finished work; no work is half done. The entries above say what changed on each day.
+
+**1. Real-screen tests (Jose), the main thing open.** On `ede-sid`: pull `main`, install the new packages (`sudo apt install cargo libsystemd-dev at-spi2-core orca libcmark-dev libgmime-3.0-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev libwpewebkit-2.0-dev mpv mpd`; `gnuplot-nox` and `libpcre2-dev` are optional), rebuild everything into `~/ede-work-v2/install` (FLTK and ede-core included: new FLTK patches and new defaults in the database), and into `/opt/ede` for the login screen, then log in again. Then [`pending-tests.md`](pending-tests.md) from 5.7 on: 6.14 to 6.18 (calendar, music, video, mail, browser), 9.3 to 9.8 (accessibility), 10.3 to 10.6 (login). Some numbers of section 6 are used twice.
+
+**2. Work queue without the screen** (cloud sessions):
+
+1. Writer window: the editor base plus a Markdown preview (point 3 of the queue of 2026-12-22, below). Read the pending items of `base/ede-office-core/CLAUDE.md` first.
+2. CI of `ede` is red: the job "Scripts and lists" fails because `ede-pruebas-pendientes.md`, a Spanish file at the root, does not pass `tools/check/english.sh`. It was red before today's work. The CI compiles no component.
+3. What [`cleanup.md`](cleanup.md) lists, and points 1, 2, 7, 34 and 38 of [`06-vm-problems.md`](06-vm-problems.md).
+
+**3. Waiting for Jose** (nothing else is blocked by these):
+
+- Register the OAuth client IDs for Google and Microsoft (`apps/ede-mail/CLAUDE.md`).
+- Show the EDE 1 `epad` code, the model for the look of `epad`.
+- Review the layer-shell-in-one-file branch of `jreinaleon/fltk` and decide whether to send it upstream.
+- Updating the local copies on his laptop: on hold until he asks.
+
+**Not tried anywhere:** nothing of 2026-12-21 to 23 marked "headless only" above has been seen on the real screen; sound has not been heard (music, video, Orca); Orca at the login screen needs speech for the `_greetd` user; `ede-web`, the office and editor bases and the accessibility work have not been built on Debian sid (the desktop with FLTK 1.4.3 was, before the accessibility patches). Accessibility limits are in [`accessibility.md`](accessibility.md).
+
+**Repositories:** the components added since 2026-12-20 have no GitHub repository or CI of their own where their entry above says so; `ede-accessibility-conf` has none either. Old `claude/*` branches remain in `ede`; whether all their content is in `main` was not checked, and deleting them is Jose's.
+
+## Previous restart point (2026-12-22)
 
 **Two lines of work are open.** Merged on 2026-12-22: `base/ede-office-core` (point 2 of the queue) and `base/ede-editor-core` with `apps/epad` (point 1).
 
