@@ -111,6 +111,7 @@ bool save_setting(const char *key, const std::string &value) {
 
 class BrowserWindow;
 void later(std::function<void()> work);
+bool zoom_in_key();
 
 // A button of the tab bar: click shows the tab, middle click closes it
 class TabButton : public Fl_Button {
@@ -618,13 +619,16 @@ void BrowserWindow::next_tab(int step) {
 }
 
 void BrowserWindow::show_current() {
+	// asked before hiding: FLTK moves the focus when the focused page is hidden
+	const bool typing = Fl::focus() == address;
 	for (std::size_t i = 0; i < tabs.size(); i++) {
 		if (i == active) tabs[i].page->show();
 		else tabs[i].page->hide();
 	}
 	if (!current()) return;
+	if (typing) address->take_focus();
+	else current()->take_focus();
 	changed(*current());
-	if (Fl::focus() != address) current()->take_focus();
 }
 
 void BrowserWindow::changed(web::Page &p) {
@@ -708,6 +712,7 @@ void BrowserWindow::close_find() {
 	find_bar->hide();
 	for (Tab &t : tabs) t.page->find("", true);
 	layout();
+	if (current()) current()->take_focus();
 }
 
 void BrowserWindow::find_next(bool forward) {
@@ -740,11 +745,20 @@ void BrowserWindow::bookmark_current() {
 	say(!ok ? _("The bookmarks could not be saved.") : had ? _("Removed from the bookmarks") : _("Added to the bookmarks"));
 }
 
+// Ctrl and = or the + of the keypad zoom in too, like Ctrl and +
+bool zoom_in_key() {
+	return Fl::event_state(FL_CTRL) && (Fl::event_key() == '=' || Fl::event_key() == FL_KP + '+');
+}
+
 int BrowserWindow::handle(int event) {
 	if (event == FL_KEYBOARD || event == FL_SHORTCUT) {
 		const bool ctrl = Fl::event_state(FL_CTRL) != 0;
 		if (ctrl && (Fl::event_key() == FL_Tab || Fl::event_key() == 0xfe20 /* Shift+Tab */)) {
 			next_tab(Fl::event_shift() ? -1 : 1);
+			return 1;
+		}
+		if (zoom_in_key()) {
+			set_zoom(zoom_now() * 1.1);
 			return 1;
 		}
 		if (Fl::event_key() == FL_Escape) {
@@ -766,6 +780,7 @@ int BrowserWindow::handle(int event) {
 bool BrowserWindow::reserved_key() {
 	if (Fl::event_key() == FL_Escape) return full || find_bar->visible() || (current() && current()->loading());
 	if (Fl::event_state(FL_CTRL) && (Fl::event_key() == FL_Tab || Fl::event_key() == 0xfe20)) return true;
+	if (zoom_in_key()) return true;
 	return bar->menu()->test_shortcut() != nullptr;
 }
 

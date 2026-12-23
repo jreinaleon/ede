@@ -183,8 +183,9 @@ public:
 	        WebKitSettings *settings, WebKitWebView *related)
 	    : Page(x, y, w, h), host_(host) {
 		if (related)
-			web_ = WEBKIT_WEB_VIEW(g_object_new(WEBKIT_TYPE_WEB_VIEW, "related-view", related, "display",
-			                                    display, "settings", settings, nullptr));
+			// the display comes with the related view
+			web_ = WEBKIT_WEB_VIEW(g_object_new(WEBKIT_TYPE_WEB_VIEW, "related-view", related, "settings", settings,
+			                                    nullptr));
 		else
 			web_ = WEBKIT_WEB_VIEW(g_object_new(WEBKIT_TYPE_WEB_VIEW, "display", display, "network-session",
 			                                    session, "settings", settings, nullptr));
