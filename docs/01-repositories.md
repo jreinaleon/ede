@@ -64,6 +64,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-passwords` | saved passwords and keyrings: a front end of the Secret Service (libsecret) (new 2026-12-23) |
 | `ede-find` | file search: front end to plocate and find (new 2026-12-23) |
 | `ede-charmap` | character and emoji map (unicode-data, CLDR, fontconfig; new 2026-12-23) |
+| `ede-fonts` | font viewer (fontconfig, FreeType, Pango; new 2026-12-23) |
 | `ede-menu-edit` | menu editor: hide, edit, move and add programs of the menu (new 2026-12-23); ede-menu-core |
 | `ede-logs` | log viewer: a front end of journalctl with filters, search and a live view (new 2026-12-23) |
 | `ede-preferred-applications` | preferred applications |

@@ -1,0 +1,128 @@
+# Spanish translation of ede-fonts.
+# SPDX-FileCopyrightText: 2026 Jose Reina Leon
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-fonts\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "The quick brown fox jumps over the lazy dog. 0123456789"
+msgstr "El veloz murciélago hindú comía feliz cardillo y kiwi. La cigüeña tocaba el saxofón. 0123456789"
+
+msgid "%ld characters, %ld glyphs"
+msgstr "%ld caracteres, %ld glifos"
+
+msgid "fixed width"
+msgstr "ancho fijo"
+
+msgid "in color"
+msgstr "en color"
+
+msgid "Regular"
+msgstr "Normal"
+
+msgid "No fonts are installed."
+msgstr "No hay fuentes instaladas."
+
+msgid "This is not a TrueType or OpenType font file."
+msgstr "Este archivo no es una fuente TrueType u OpenType."
+
+msgid "Nothing found."
+msgstr "No se ha encontrado nada."
+
+msgid "Installed. Programs already open may have to be opened again to see it."
+msgstr "Instalada. Los programas que ya estaban abiertos quizá haya que abrirlos de nuevo para verla."
+
+msgid "\"%s\" is not a TrueType or OpenType font file."
+msgstr "«%s» no es una fuente TrueType u OpenType."
+
+msgid "There is already another font file named \"%s\". Remove it first."
+msgstr "Ya hay otro archivo de fuente llamado «%s». Quítalo primero."
+
+msgid "Cannot install \"%s\"."
+msgstr "No se puede instalar «%s»."
+
+msgid "Install a font"
+msgstr "Instalar una fuente"
+
+msgid "Fonts"
+msgstr "Fuentes"
+
+msgid "Delete the file \"%s\"? It cannot be undone."
+msgstr "¿Borrar el archivo «%s»? No se puede deshacer."
+
+msgid "It holds:"
+msgstr "Contiene:"
+
+msgid "Cannot delete the file."
+msgstr "No se puede borrar el archivo."
+
+msgid "Removed."
+msgstr "Quitada."
+
+msgid "About font"
+msgstr "Acerca de la fuente"
+
+msgid "&Delete"
+msgstr "&Borrar"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Designer:"
+msgstr "Diseño:"
+
+msgid "Maker:"
+msgstr "Fabricante:"
+
+msgid "Copyright:"
+msgstr "Derechos de autor:"
+
+msgid "License:"
+msgstr "Licencia:"
+
+msgid "The font says nothing about its author."
+msgstr "La fuente no dice nada sobre su autor."
+
+msgid "Copied: %s"
+msgstr "Copiado: %s"
+
+msgid "Usage: ede-fonts [FILE...]\n\nSee the installed fonts or font files, and install or remove your own.\n"
+msgstr "Uso: ede-fonts [ARCHIVO...]\n\nVer las fuentes instaladas o archivos de fuentes, e instalar o quitar las propias.\n"
+
+msgid "&Search:"
+msgstr "&Buscar:"
+
+msgid "Font families"
+msgstr "Familias de fuentes"
+
+msgid "St&yle:"
+msgstr "&Estilo:"
+
+msgid "&Text:"
+msgstr "Te&xto:"
+
+msgid "Your own words to try the font with"
+msgstr "Escribe tu propio texto para probar la fuente"
+
+msgid "C&lose"
+msgstr "&Cerrar"
+
+msgid "&Copy name"
+msgstr "Cop&iar nombre"
+
+msgid "&About font"
+msgstr "Ace&rca de"
+
+msgid "&Remove"
+msgstr "&Quitar"
+
+msgid "&Install..."
+msgstr "I&nstalar..."
+
+msgid "&Install"
+msgstr "I&nstalar"
