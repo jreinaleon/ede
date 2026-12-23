@@ -13,7 +13,7 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 
 ## Build
 
-`tools/build.sh ede-web` from the root of `ede`; tests with `--tests`. Ubuntu 24.04 has no WPE: it has to be built from the sources of wpewebkit.org (`-DPORT=WPE -DENABLE_WPE_LEGACY_API=OFF`; about two hours on four cores).
+`tools/build.sh ede-web` from the root of `ede`; tests with `--tests`. Ubuntu 24.04 has no WPE: it has to be built from the sources of wpewebkit.org (`-DPORT=WPE -DENABLE_WPE_LEGACY_API=OFF`; about two hours on four cores). Keep `ENABLE_VIDEO` on (2.54.5 does not compile without it) and `ENABLE_SPELLCHECK=OFF` unless Enchant is installed.
 
 ## Specification
 
@@ -30,11 +30,14 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 - No icons of the sites, no private window, no saved passwords, no printing, no ad blocking, no spell checking.
 - Input methods (ibus, fcitx) are not connected; dead keys and compose work through FLTK.
 - No manual in EDE's help. Its own GitHub repository and CI workflow are not created.
+- Not tried on Debian sid or on a real screen: only on Ubuntu 24.04 with WPE 2.54.5 built from source, on a headless sway.
 - Signing in to Google or Microsoft (ede-mail's OAuth) with this browser is not tried: providers may refuse browsers they do not know.
 
 ## Tests in the VM
 
-- ⬜ Nothing yet.
+Tried on a headless sway (2026-12-23), all passed: pages with accents, typing, dead keys and ñ (Spanish keymap), `<select>`, alert and confirm, file chooser, permission asked and denied, `window.open`, links and history back, context menu, download, tabs, search in the page, bookmarks, history window, zoom, full screen, preferences, an HTTPS site.
+
+- ⬜ On the own compositor with the real screen: cases 6.18 of `docs/pending-tests.md`.
 
 ## Rules
 
