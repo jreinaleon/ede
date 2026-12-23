@@ -36,13 +36,12 @@ struct DirWatchEntry {
 struct DirWatchImpl {
 	DirWatchCallback* callback;
 	void* callback_data;
-	int   inotify_fd;
+	UniqueFd inotify_fd;
 
-	std::string tmp_storage;
-	std::list<DirWatchEntry*> entries;
+	std::list<DirWatchEntry> entries;
 };
 
-typedef std::list<DirWatchEntry*>::iterator DirEntryIter;
+typedef std::list<DirWatchEntry>::iterator DirEntryIter;
 
 static void watch_callback(int fd, void* data) { 
 	char buff[BUFF_LEN];
@@ -75,7 +74,7 @@ again:
 
 		/* scan for directory descriptor */
 		for(it = impl->entries.begin(); it != it_end; ++it) {
-			if((*it)->dir_fd == event->wd) {
+			if(it->dir_fd == event->wd) {
 				/*
 				 * When file is moved (but not deleted) in/out watched directory, inotify
 				 * will not emit IN_CREATE/IN_DELETE but IN_MOVED_TO/IN_MOVED_FROM instead.
@@ -96,7 +95,7 @@ again:
 				}
 
 				/* call callback but do not quit since we can get continuous events */
-				cb((*it)->name.c_str(), event->name, report, impl->callback_data);
+				cb(it->name.c_str(), event->name, report, impl->callback_data);
 			}
 		}
 
@@ -104,38 +103,31 @@ again:
 	}
 }
 
-DirWatch::DirWatch() : impl(NULL), backend_notifier(DW_INOTIFY) { 
+DirWatch::DirWatch() : backend_notifier(DW_INOTIFY) { 
 }
 
 DirWatch::~DirWatch() {
-	if(!impl)
+	if(!impl || !impl->inotify_fd)
 		return;
 
-	DirEntryIter it = impl->entries.begin(), it_end = impl->entries.end();
-	for(; it != it_end; ++it) {
-		inotify_rm_watch(impl->inotify_fd, (*it)->dir_fd);
-		delete *it;
-	}
-
-	impl->entries.clear();
-	close(impl->inotify_fd);
-	delete impl;
+	/* FLTK must stop polling it before it is closed; closing also removes the watches */
+	Fl::remove_fd(impl->inotify_fd.get());
 }
 
 bool DirWatch::init_backend(void) {
-	impl = new DirWatchImpl;
+	impl = std::make_unique<DirWatchImpl>();
 	impl->callback = NULL;
 	impl->callback_data = NULL;
 
-	impl->inotify_fd = inotify_init();
-	if(impl->inotify_fd < 0)
+	impl->inotify_fd.reset(inotify_init1(IN_CLOEXEC));
+	if(!impl->inotify_fd)
 		return false;
 
 	/* 
 	 * Use FLTK descriptor watch code. In some time it would be nice
 	 * to replace it with local code so DirWatch code does not depends on FLTK
 	 */
-	Fl::add_fd(impl->inotify_fd, watch_callback, impl);
+	Fl::add_fd(impl->inotify_fd.get(), watch_callback, impl.get());
 
 	return true;
 }
@@ -150,7 +142,7 @@ bool DirWatch::add_entry(const char* dir, int flags) {
 	 */
 	DirEntryIter it = impl->entries.begin(), it_end = impl->entries.end();
 	for(; it != it_end; ++it) {
-		if((*it)->name == dir)
+		if(it->name == dir)
 			return true;
 	}
 
@@ -161,15 +153,11 @@ bool DirWatch::add_entry(const char* dir, int flags) {
 	if(flags & DW_ATTRIB) inotify_flags |= IN_ATTRIB;
 	/* ignore other flags */
 
-	int fd = inotify_add_watch(impl->inotify_fd, dir, inotify_flags);
+	int fd = inotify_add_watch(impl->inotify_fd.get(), dir, inotify_flags);
 	if(fd < 0)
 		return false;
 
-	DirWatchEntry* new_entry = new DirWatchEntry;
-	new_entry->name = dir;
-	new_entry->dir_fd = fd;
-
-	impl->entries.push_back(new_entry);
+	impl->entries.push_back({dir, fd});
 	return true;
 }
 
@@ -182,11 +170,10 @@ bool DirWatch::remove_entry(const char* dir) {
 
 	DirEntryIter it = impl->entries.begin(), it_end = impl->entries.end();
 	for(; it != it_end; ++it) {
-		if((*it)->name == dir) {
+		if(it->name == dir) {
 			/* TODO: return value checks */
-			inotify_rm_watch(impl->inotify_fd, (*it)->dir_fd);
+			inotify_rm_watch(impl->inotify_fd.get(), it->dir_fd);
 
-			delete *it;
 			impl->entries.erase(it);
 			return true;
 		}

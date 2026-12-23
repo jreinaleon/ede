@@ -49,14 +49,13 @@ extern int FL_NORMAL_SIZE;
 
 namespace edelib {
 
-static char* seen_theme = NULL;
+static std::string seen_theme;
 
 static bool icon_theme_load_once(const char* theme) {
-	if(seen_theme && strcmp(seen_theme, theme) == 0)
+	if(seen_theme == theme)
 		return false;
 
-	free(seen_theme);
-	seen_theme = strdup(theme);
+	seen_theme = theme;
 	E_DEBUG(E_STRLOC ": loading '%s' theme\n", theme);
 
 	if(IconLoader::inited())

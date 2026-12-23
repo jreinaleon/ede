@@ -2,7 +2,7 @@
 set(_hdr_core
   Config.h Db.h Debug.h DesktopFile.h
   ClockFormat.h Fold.h LocalPath.h Week.h CompositorSession.h IconTheme.h LabwcSession.h MimeType.h
-  Namespace.h Nls.h Resource.h Run.h Backlight.h
+  Namespace.h Nls.h Resource.h Run.h Backlight.h Handle.h
    StrUtil.h Util.h Xml.h for-each-macro.h edelib-global.h)
 
 set(_hdr_gui

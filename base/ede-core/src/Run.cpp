@@ -43,10 +43,12 @@
 #endif
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <edelib/Run.h>
 #include <edelib/Debug.h>
+#include <edelib/Handle.h>
 
 namespace edelib {
 
@@ -61,7 +63,7 @@ namespace edelib {
  * '...' keeps everything literally, "..." allows \" and \\ inside, and a backslash outside
  * quotes escapes the next character. There is no variable or glob expansion.
  */
-static char** cmd_split(const char* cmd, int* count) {
+static std::vector<std::string> cmd_split(const char* cmd) {
 	std::vector<std::string> words;
 	std::string cur;
 	bool in_word = false;
@@ -98,16 +100,7 @@ static char** cmd_split(const char* cmd, int* count) {
 
 	if(in_word) words.push_back(cur);
 
-	char** arr = (char**)malloc(sizeof(char*) * (words.size() + 1));
-	if(!arr) return NULL;
-
-	size_t i = 0;
-	for(; i < words.size(); i++)
-		arr[i] = strdup(words[i].c_str());
-	arr[i] = NULL;
-
-	*count = (int)words.size();
-	return arr;
+	return words;
 }
 
 static int convert_from_errno(int e, int fallback) {
@@ -121,18 +114,6 @@ static int convert_from_errno(int e, int fallback) {
 	}
 
 	return fallback;
-}
-
-static void close_and_invalidate(int* fd) {
-	/* 
-	 * not needed E_RETURN_IF_FAIL() or will receive 'Condition failed' each
-	 * time when program wasn't found
-	 */
-	if(*fd == -1)
-		return;
-
-	close(*fd);
-	*fd = -1;
 }
 
 static void write_int(int fd, int val) {
@@ -185,21 +166,15 @@ static bool read_ints(int fd, int* buf, int bufsz, int* int_read) {
 	return true;
 }
 
-static void exec_cmd_via_shell(char* program, char** args, int count) {
-	/* "/bin/sh", the program, its arguments and the final NULL */
-	char** new_args = (char**)malloc(sizeof(char*) * (count + 2));
+static void exec_cmd_via_shell(const char* program, const std::vector<char*>& args) {
+	/* "/bin/sh", the program, its arguments and the final NULL (args ends with one) */
+	std::vector<char*> new_args;
+	new_args.reserve(args.size() + 1);
+	new_args.push_back(const_cast<char*>("/bin/sh"));
+	new_args.push_back(const_cast<char*>(program));
+	new_args.insert(new_args.end(), args.begin() + 1, args.end());
 
-	new_args[0] = (char*)"/bin/sh";
-	new_args[1] = program;
-
-	int i, j;
-	for(i = 1, j = 2; args[i]; i++, j++)
-		new_args[j] = args[i];
-
-	new_args[j] = NULL;
-
-	execv(new_args[0], (char* const*)new_args); 
-	free(new_args);
+	execv(new_args[0], new_args.data());
 }
 
 static void exec_cmd(const char* cmd, int child_err_report_fd) {
@@ -207,78 +182,58 @@ static void exec_cmd(const char* cmd, int child_err_report_fd) {
 	if(child_err_report_fd != -1)
 		fcntl(child_err_report_fd, F_SETFD, FD_CLOEXEC); 
 
-	int errnosv, count = 0;
-	char** args = cmd_split(cmd, &count);
+	std::vector<std::string> words = cmd_split(cmd);
+	std::vector<char*> args;
+	args.reserve(words.size() + 1);
+	for(std::string& word : words)
+		args.push_back(word.data());
+	args.push_back(NULL);
 
-	if(!args) {
-		errnosv = ENOMEM;
-
-		if(child_err_report_fd != -1) {
-			/* report it to the pipe if it was used*/
-			write_int(child_err_report_fd, RUN_EXECVE_FAILED);
-			write_int(child_err_report_fd, errnosv);
-			_exit(1);
-		} else {
-			/* or directly if wasn't */
-			_exit(errnosv);
-		}
-	}
-
-	/* see if it has a path component in itself */
-	if(strchr(args[0], '/') != NULL) {
-		execv(args[0], args);
+	if(words.empty()) {
+		errno = ENOENT;
+	} else if(words[0].find('/') != std::string::npos) {
+		/* see if it has a path component in itself */
+		execv(args[0], args.data());
 
 		/* execute it then via shell if failed */
 		if(errno == ENOEXEC)
-			exec_cmd_via_shell(args[0], args, count);
+			exec_cmd_via_shell(args[0], args);
 	} else {
 		/*
 		 * search PATH then; here will not be used file_path() or similar checker
 		 * but execve() will be directly called on each path component and if failed,
 		 * it will go to the next available
 		 */
-		char name[PATH_MAX], *path, *path_copy;
-		
-		path = getenv("PATH");
-		if(!path) {
-			/* in glib was stated that '.' is put last for security so I'm using that here too */
-			path = (char*)"/bin:/usr/bin:.";
-		}
+		const char* env = getenv("PATH");
+		/* in glib was stated that '.' is put last for security so I'm using that here too */
+		std::string_view path = env ? env : "/bin:/usr/bin:.";
 
-		path_copy = strdup(path);
+		while(!path.empty()) {
+			const std::string_view::size_type colon = path.find(':');
+			const std::string_view dir = path.substr(0, colon);
+			path.remove_prefix(colon == std::string_view::npos ? path.size() : colon + 1);
+			if(dir.empty())
+				continue;
 
-		if(path_copy) {
-			for(char* t = strtok(path_copy, ":"); t; t = strtok(NULL, ":")) {
-				snprintf(name, sizeof(name), "%s/%s", t, args[0]);
+			const std::string name = std::string(dir) + "/" + words[0];
 
-				/* execute it */
-				execv(name, args);
+			/* execute it */
+			execv(name.c_str(), args.data());
 
-				/* or try with shell instead */
-				if(errno == ENOEXEC)
-					exec_cmd_via_shell(name, args, count);
+			/* or try with shell instead */
+			if(errno == ENOEXEC)
+				exec_cmd_via_shell(name.c_str(), args);
 
-				/* these indicates that current entry wasn't found; go to the next */
-				if(errno == EACCES || errno == ENOENT || errno == ENOTDIR)
-					continue;
-
-				/* if we got here, it means it is bad; break it and let errno be reported via pipe */
-				errnosv = errno;
+			/* these indicates that current entry wasn't found; go to the next */
+			if(errno != EACCES && errno != ENOENT && errno != ENOTDIR)
 				break;
-			}
-
-			free(path_copy);
 		}
 	}
 
 	/* quickly save it before any further stdlib calls */
-	errnosv = errno;
+	const int errnosv = errno;
 
 	/* got here; everything failed so report it then */
-	for(int i = 0; args[i]; i++)
-		free(args[i]);
-	free(args);
-
 	if(child_err_report_fd != -1) {
 		/* report for async code */
 		write_int(child_err_report_fd, RUN_EXECVE_FAILED);
@@ -290,22 +245,26 @@ static void exec_cmd(const char* cmd, int child_err_report_fd) {
 	}
 }
 
+static bool make_pipe(UniqueFd& read_end, UniqueFd& write_end) {
+	int fds[2];
+	if(pipe(fds) != 0)
+		return false;
+
+	read_end.reset(fds[0]);
+	write_end.reset(fds[1]);
+	return true;
+}
+
 static int fork_child_async(const char* cmd, int* child_pid) {
 	pid_t pid, grandchild_pid;
-	int child_pid_report_pipe[2] = {-1, -1};
-	int child_err_report_pipe[2] = {-1, -1};
+	UniqueFd pid_read, pid_write, err_read, err_write;
 	int null_dev;
 
 	/* by default is assumed how command wasn't found */
 	int ret = RUN_NOT_FOUND;
 
 	errno = 0;
-	if(pipe(child_pid_report_pipe) != 0) {
-		E_WARNING(_("%s: pipe() failed with '%s'\n"), E_STRLOC, strerror(errno));
-		return RUN_PIPE_FAILED;
-	}
-
-	if(pipe(child_err_report_pipe) != 0) {
+	if(!make_pipe(pid_read, pid_write) || !make_pipe(err_read, err_write)) {
 		E_WARNING(_("%s: pipe() failed with '%s'\n"), E_STRLOC, strerror(errno));
 		return RUN_PIPE_FAILED;
 	}
@@ -318,8 +277,8 @@ static int fork_child_async(const char* cmd, int* child_pid) {
 	} else if(pid == 0) {
 		signal(SIGPIPE, SIG_DFL);
 
-		close_and_invalidate(&child_pid_report_pipe[0]);
-		close_and_invalidate(&child_err_report_pipe[0]);
+		pid_read.reset();
+		err_read.reset();
 
 		/* TODO stdin, stdout, stderr */
 
@@ -327,8 +286,8 @@ static int fork_child_async(const char* cmd, int* child_pid) {
 
 		if(grandchild_pid < 0) {
 			/* report -1 as returned value */
-			write_int(child_pid_report_pipe[1], grandchild_pid);
-			write_int(child_err_report_pipe[1], RUN_FORK_FAILED);
+			write_int(pid_write.get(), grandchild_pid);
+			write_int(err_write.get(), RUN_FORK_FAILED);
 			_exit(1);
 		} else if(grandchild_pid == 0) {
 			/* 
@@ -338,13 +297,13 @@ static int fork_child_async(const char* cmd, int* child_pid) {
 			null_dev = open("/dev/null", O_RDWR);
 
 			if(null_dev == -1) {
-				write_int(child_pid_report_pipe[1], grandchild_pid);
-				write_int(child_err_report_pipe[1], errno);
+				write_int(pid_write.get(), grandchild_pid);
+				write_int(err_write.get(), errno);
 				_exit(1);
 			}
 
 			/* close on exec */
-			fcntl(child_err_report_pipe[1], F_SETFD, FD_CLOEXEC);
+			fcntl(err_write.get(), F_SETFD, FD_CLOEXEC);
 
 			/* just send stdin, stdout, stderr to null dev */
 			dup2(null_dev, 0);
@@ -353,19 +312,19 @@ static int fork_child_async(const char* cmd, int* child_pid) {
 
 			dup2(null_dev, 2);
 
-			exec_cmd(cmd, child_err_report_pipe[1]);
+			exec_cmd(cmd, err_write.get());
 		} else {
 			/* child (a grandchild parent) is here; report it's pid before normal exit */
-			write_int(child_pid_report_pipe[1], grandchild_pid);
-			close_and_invalidate(&child_err_report_pipe[1]);
+			write_int(pid_write.get(), grandchild_pid);
+			err_write.reset();
 			_exit(0);
 		}
 	} else {
 		/* parent */
 		int status, buf[2], n_ints = 0;
 
-		close_and_invalidate(&child_pid_report_pipe[1]);
-		close_and_invalidate(&child_err_report_pipe[1]);
+		pid_write.reset();
+		err_write.reset();
 
 		/* reap intermediate child */
 		while(waitpid(pid, &status, 0) < 0) {
@@ -374,7 +333,7 @@ static int fork_child_async(const char* cmd, int* child_pid) {
 			break;
 		}
 
-		if(!read_ints(child_err_report_pipe[0], buf, 2, &n_ints))
+		if(!read_ints(err_read.get(), buf, 2, &n_ints))
 			goto fail;
 
 		/* child signaled some error; inspect it and bail out */
@@ -385,7 +344,7 @@ static int fork_child_async(const char* cmd, int* child_pid) {
 
 		/* get pid from grandchild pid, this is the pid of actual forked program */
 		n_ints = 0;
-		if(!read_ints(child_pid_report_pipe[0], buf, 1, &n_ints)) {
+		if(!read_ints(pid_read.get(), buf, 1, &n_ints)) {
 			ret = RUN_PIPE_FAILED;
 			goto fail;
 		}
@@ -398,8 +357,6 @@ static int fork_child_async(const char* cmd, int* child_pid) {
 		if(child_pid)
 			*child_pid = buf[0];
 
-		close_and_invalidate(&child_err_report_pipe[0]);
-		close_and_invalidate(&child_pid_report_pipe[0]);
 		/* everything went fine */
 		return 0;
 	}
@@ -412,11 +369,6 @@ fail:
 				break;
 		}
 	}
-
-	close_and_invalidate(&child_pid_report_pipe[0]);
-	close_and_invalidate(&child_pid_report_pipe[1]);
-	close_and_invalidate(&child_err_report_pipe[0]);
-	close_and_invalidate(&child_err_report_pipe[1]);
 
 	return ret;
 }

@@ -27,6 +27,7 @@
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Pixmap.H>
+#include <memory>
 
 #define MSGBOX_MAX_BUTTONS 4 // Max buttons in dialog
 
@@ -106,7 +107,7 @@ private:
 	Fl_Box* txt;
 	Fl_Input* inpt;
 	Fl_Group* gr;
-	Fl_Pixmap* pix;
+	std::unique_ptr<Fl_Pixmap> pix;
 
 	MessageBoxType mbt;
 

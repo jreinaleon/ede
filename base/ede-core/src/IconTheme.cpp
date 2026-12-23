@@ -241,10 +241,9 @@ void IconTheme::load_theme(const char* name) {
 	int theme_index = (int)priv->loaded_themes.size();
 	priv->loaded_themes.push_back(name);
 
-	char *saved, *dirs = NULL;
-	unsigned int dirs_len;
+	std::string dirs;
 
-	if(!c.get_allocated("Icon Theme", "Directories", &dirs, dirs_len)) {
+	if(!c.get("Icon Theme", "Directories", dirs)) {
 		E_WARNING(_("%s: bad: %s\n"), E_STRLOC, c.strerror());
 		return;
 	}
@@ -283,9 +282,12 @@ void IconTheme::load_theme(const char* name) {
 	IconContext context;
 	std::string      theme_subdir_path;
 
-	for(char *dl = strtok_r(dirs, ",", &saved); dl; dl = strtok_r(NULL, ",", &saved)) {
+	std::list<std::string> subdirs;
+	stringtok(subdirs, dirs, ",");
+
+	for(std::string &subdir : subdirs) {
 		/* remove spaces */
-		str_trim(dl);
+		const char* dl = str_trim(subdir).c_str();
 
 		c.get(dl, "Size", size, 0);
 		if(size <= 0) continue;
@@ -338,8 +340,6 @@ void IconTheme::load_theme(const char* name) {
 		}
 	}
 
-	delete []dirs;
-	
 	/*
 	 * Now try to read Inherits key which represent parents; if not found, default should be 'hicolor';
 	 * this key can have multiple values, like:
@@ -355,16 +355,16 @@ void IconTheme::load_theme(const char* name) {
 }
 
 void IconTheme::read_inherits(const char* buf) {
-	char *ptr, *parents = strndup(buf, 256);
-	E_RETURN_IF_FAIL(parents != NULL);
+	std::list<std::string> parents;
+	stringtok(parents, std::string(buf), ",");
 
-	for(char *p = strtok_r(parents, ",", &ptr); p; p = strtok_r(NULL, ",", &ptr)) {
-		str_trim(p);
-		load_theme(p);
-	}
-
-	free(parents);
+	for(std::string &parent : parents)
+		load_theme(str_trim(parent).c_str());
 }
+
+IconTheme::IconTheme() = default;
+
+IconTheme::~IconTheme() = default;
 
 void IconTheme::load(const char* name) {
 	E_ASSERT(name != NULL);
@@ -372,7 +372,7 @@ void IconTheme::load(const char* name) {
 	if(priv)
 		clear();
 
-	priv = new IconThemePrivate;
+	priv = std::make_unique<IconThemePrivate>();
 	priv->info_loaded = false;
 	priv->curr_theme = name;
 
@@ -388,10 +388,7 @@ void IconTheme::load(const char* name) {
 }
 
 void IconTheme::clear(void) {
-	if(!priv) return;
-
-	delete priv;
-	priv = NULL;
+	priv.reset();
 }
 
 std::string IconTheme::find_icon(const char* icon, IconSizes sz, IconContext ctx) {

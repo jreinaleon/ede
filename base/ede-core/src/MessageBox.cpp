@@ -57,16 +57,14 @@ static char input_icon[BUF_LEN]  = {0};
 static char passwd_icon[BUF_LEN] = {0};
 
 MessageBox::MessageBox(MessageBoxType t) : Fl_Window(WIN_W, WIN_H),
-	img(0), txt(0), inpt(0), pix(0), mbt(t), nbuttons(0) {
+	img(0), txt(0), inpt(0), mbt(t), nbuttons(0) {
 	begin();
 		gr = new Fl_Group(0, 0, w(), h());
 		init();
 	end();
 }
 
-MessageBox::~MessageBox() { 
-	delete pix;
-}
+MessageBox::~MessageBox() = default;
 
 void MessageBox::init(void) {
 	gr->begin();
@@ -237,10 +235,9 @@ bool MessageBox::set_theme_icon(const char* name) {
 }
 
 void MessageBox::set_xpm_icon(const char* const* arr) {
-	delete pix;
-
-	pix = new Fl_Pixmap(arr);
-	img->image(pix);
+	auto next = std::make_unique<Fl_Pixmap>(arr);
+	img->image(next.get());
+	pix = std::move(next);
 }
 
 
@@ -338,10 +335,10 @@ private:
 	Fl_Boxtype old_box_;
 	Fl_Align old_align_;
 	Fl_Shared_Image* shared_;
-	Fl_Pixmap* pix_;
+	std::unique_ptr<Fl_Pixmap> pix_;
 
 public:
-	FltkDialogIcon(MessageBoxIconType t) : box_(fl_message_icon()), old_box_(box_->box()), old_align_(box_->align()), shared_(0), pix_(0) {
+	FltkDialogIcon(MessageBoxIconType t) : box_(fl_message_icon()), old_box_(box_->box()), old_align_(box_->align()), shared_(0) {
 		const char* name = themed_name(t);
 
 		if(name[0] != 0 && IconLoader::inited()) {
@@ -353,8 +350,8 @@ public:
 		if(shared_)
 			box_->image(shared_);
 		else {
-			pix_ = new Fl_Pixmap(builtin_xpm(t));
-			box_->image(pix_);
+			pix_ = std::make_unique<Fl_Pixmap>(builtin_xpm(t));
+			box_->image(pix_.get());
 		}
 
 		/*
@@ -374,7 +371,6 @@ public:
 		box_->align(old_align_);
 
 		if(shared_) shared_->release();
-		delete pix_;
 	}
 };
 

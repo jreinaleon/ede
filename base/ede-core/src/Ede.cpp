@@ -17,6 +17,8 @@
  * along with this library. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <fstream>
+#include <string>
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
 #include <edelib/Ede.h>
@@ -63,17 +65,10 @@ static void syslog_logger(int t, const char *domain, const char *msg) {
 
 /* true if the first argument after the program name is exactly 'what' (read from /proc: the macro has no argv) */
 static bool first_argument_is(const char *what) {
-	FILE *f = fopen("/proc/self/cmdline", "r");
-	if(!f)
-		return false;
-
-	char buf[4096];
-	size_t n = fread(buf, 1, sizeof(buf) - 1, f);
-	fclose(f);
-	buf[n] = '\0';
-
-	size_t first = strlen(buf) + 1; /* skip argv[0] */
-	return first < n && strcmp(buf + first, what) == 0;
+	/* NUL separated arguments; skip argv[0] */
+	std::ifstream f("/proc/self/cmdline");
+	std::string arg;
+	return std::getline(f, arg, '\0') && std::getline(f, arg, '\0') && arg == what;
 }
 
 ApplicationBootstrap::ApplicationBootstrap(const char *name, const char *path) : flags(0) {

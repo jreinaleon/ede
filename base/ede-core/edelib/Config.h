@@ -24,6 +24,7 @@
 #include "edelib-global.h"
 #include "Debug.h"
 #include <list>
+#include <string>
 
 namespace edelib {
 
@@ -201,17 +202,15 @@ public:
 	bool get_localized(const char* section, const char* key, char* ret, unsigned int size);
 
 	/**
-	 * This function is the same as get() with char*, except returned data is allocated.
-	 * Use <b>must</b> call delete[] on returned data. If this function returns false,
-	 * returned data will not be allocated and <em>retsize</em> will be 0.
+	 * This function is the same as get() with char*, for a value of any length. If it returns
+	 * false, <em>ret</em> is not changed.
 	 *
 	 * \return true if value exists
 	 * \param section name of target section
 	 * \param key name of target key
-	 * \param ret is allocated by this function ad returned value will be copied in it
-	 * \param retsize size of buffer
+	 * \param ret receives the value
 	 */
-	bool get_allocated(const char* section, const char* key, char** ret, unsigned int& retsize);
+	bool get(const char* section, const char* key, std::string& ret);
 
 	/**
 	 * Get bool value from named section.
@@ -419,11 +418,6 @@ public:
 	 */
 	const char* strerror(int code);
 };
-
-#ifndef SKIP_DOCS
-/* This function is for unit test only and should not be used in application code */
-EDELIB_API int config_getline(char** buff, int* len, FILE* f);
-#endif
 
 }
 #endif

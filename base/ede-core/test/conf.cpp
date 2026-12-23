@@ -220,79 +220,23 @@ UT_FUNC(ConfigTestLocaleSave, "Test Config locale save")
 }
 
 
-UT_FUNC(ConfigGetlineTest, "Test config_getline")
+UT_FUNC(ConfigLongLines, "Test long lines and a last line with no newline")
 {
-	FILE* f = fopen("test_configlongline.txt", "r");
-	if(!f) {
-		UT_FAIL("No test_configlongline.txt, but expected to be");
-		return;
+	const std::string long_value(5000, 'x');
+	{
+		std::ofstream out("long.conf");
+		out << "[Sect]\n" << std::string(300, 'k') << " = " << long_value << "\nlast=no newline";
 	}
 
-	char* buff = NULL;
-	int len = 0;
+	Config c;
+	std::string value;
+	UT_VERIFY( c.load("long.conf") );
+	UT_VERIFY( c.get("Sect", std::string(300, 'k').c_str(), value) == true );
+	UT_VERIFY( value == long_value );
+	UT_VERIFY( c.get("Sect", "last", value) == true );
+	UT_VERIFY( value == "no newline" );
 
-	// expect only 7 lines
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key1 = value1\n") );
-
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key2 = value2 value2 value2 value2 value2 value2 value2\n") );
-
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key3 = value3 value3 value3 value3\n") );
-
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key4 = value4 value4 value4 value4 value4 value4 value4 value4 value4 value4 value4 value4 value4 value4 value4\n") );
-
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key5 = value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5  value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5\n") );
-
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key6 = value 6\n") );
-
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key7 =\n") );
-
-	fclose(f);
-	delete [] buff;
-}
-
-UT_FUNC(ConfigGetlineTest2, "Test allocated config_getline")
-{
-	FILE* f = fopen("test_configlongline.txt", "r");
-	if(!f) {
-		UT_FAIL("No test_configlongline.txt, but expected to be");
-		return;
-	}
-
-	// pre-allocate
-	int len = 1024;
-	char* buff = new char[len];
-
-	// expect only 7 lines
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key1 = value1\n") );
-
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key2 = value2 value2 value2 value2 value2 value2 value2\n") );
-
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key3 = value3 value3 value3 value3\n") );
-
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key4 = value4 value4 value4 value4 value4 value4 value4 value4 value4 value4 value4 value4 value4 value4 value4\n") );
-
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key5 = value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5  value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5 value5\n") );
-
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key6 = value 6\n") );
-
-	UT_VERIFY( config_getline(&buff, &len, f) != -1 );
-	UT_VERIFY( STR_EQUAL(buff, "key7 =\n") );
-
-	fclose(f);
-	delete [] buff;
+	std::filesystem::remove("long.conf");
 }
 
 UT_FUNC(ConfigTestKeepValues, "Test Config keeps values and keys exact")
@@ -327,12 +271,9 @@ UT_FUNC(ConfigTestKeepValues, "Test Config keeps values and keys exact")
 	UT_VERIFY( c.get("Sect", "Name", buf, sizeof(buf)) == true );
 	UT_VERIFY( STR_EQUAL(buf, "longer value") );
 
-	unsigned int sz;
-	char* alloc = NULL;
-	UT_VERIFY( c.get_allocated("Sect", "Name2", &alloc, sz) == true );
-	UT_VERIFY( sz == 5 );
-	UT_VERIFY( STR_EQUAL(alloc, "other") );
-	delete [] alloc;
+	std::string value;
+	UT_VERIFY( c.get("Sect", "Name2", value) == true );
+	UT_VERIFY( value == "other" );
 
 	UT_VERIFY( c.num_sections() == 1 );
 	c.clear();

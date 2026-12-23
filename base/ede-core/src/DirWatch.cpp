@@ -30,6 +30,7 @@
 #include <edelib/Util.h>
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
+#include <edelib/Handle.h>
 #include <list>
 
 /*
@@ -49,9 +50,7 @@ bool DirWatch::init(void) {
 }
 
 void DirWatch::shutdown(void) {
-	if(DirWatch::pinstance == NULL)
-		return;
-
+	/* not a static owner: nothing of FLTK may be touched from an exit handler */
 	delete DirWatch::pinstance;
 	DirWatch::pinstance = NULL;
 }

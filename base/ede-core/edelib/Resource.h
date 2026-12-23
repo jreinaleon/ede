@@ -237,19 +237,15 @@ public:
 			ResourceType rt = RES_USER_FIRST);
 
 	/**
-	 * This function is the same as get() with char*, except returned data is allocated.
-	 * Use <b>must</b> call delete[] on returned data. If this function returns false,
-	 * returned data will not be allocated and <em>retsize</em> will be 0.
+	 * This function is the same as get() with char*, for a value of any length.
 	 *
 	 * \return true if value exists
 	 * \param section name of target section
 	 * \param key name of target key
-	 * \param ret is allocated by this function ad returned value will be copied in it
-	 * \param retsize size of buffer
+	 * \param ret receives the value
 	 * \param rt is ResourceType variable
 	 */
-	bool get_allocated(const char* section, const char* key, char** ret, unsigned int& retsize, 
-			ResourceType rt = RES_USER_FIRST);
+	bool get(const char* section, const char* key, std::string& ret, ResourceType rt = RES_USER_FIRST);
 
 	/**
 	 * Get int value from named section.

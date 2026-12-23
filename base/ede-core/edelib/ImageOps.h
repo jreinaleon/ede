@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <memory>
 #include <new>
 
 namespace edelib {
@@ -32,18 +33,19 @@ inline Fl_RGB_Image *make(const Fl_RGB_Image *src, int w, int h, Map map) {
   if (d < 1 || d > 4) return nullptr;
   const std::size_t sld = src->ld() ? static_cast<std::size_t>(src->ld())
                                     : static_cast<std::size_t>(src->data_w()) * d;
-  uchar *out = new (std::nothrow) uchar[static_cast<std::size_t>(w) * h * d];
+  std::unique_ptr<uchar[]> out(new (std::nothrow) uchar[static_cast<std::size_t>(w) * h * d]);
   if (!out) return nullptr;
   for (int y = 0; y < h; y++) {
     for (int x = 0; x < w; x++) {
       int sx = 0, sy = 0;
       map(x, y, sx, sy);
       const uchar *from = src->array + sy * sld + static_cast<std::size_t>(sx) * d;
-      std::copy(from, from + d, out + (static_cast<std::size_t>(y) * w + x) * d);
+      std::copy(from, from + d, out.get() + (static_cast<std::size_t>(y) * w + x) * d);
     }
   }
-  Fl_RGB_Image *img = new (std::nothrow) Fl_RGB_Image(out, w, h, d);
-  if (!img) { delete[] out; return nullptr; }
+  Fl_RGB_Image *img = new (std::nothrow) Fl_RGB_Image(out.get(), w, h, d);
+  if (!img) return nullptr;
+  out.release();
   img->alloc_array = 1;  // the image frees the array
   return img;
 }

@@ -20,6 +20,8 @@
 #ifndef __EDELIB_DIRWATCH_H__
 #define __EDELIB_DIRWATCH_H__
 
+#include <memory>
+
 #include "edelib-global.h"
 
 namespace edelib {
@@ -179,7 +181,7 @@ class EDELIB_API DirWatch {
 private:
 	static DirWatch* pinstance;
 
-	DirWatchImpl*    impl;
+	std::unique_ptr<DirWatchImpl> impl;
 	DirWatchNotifier backend_notifier;
 
 	bool init_backend(void);

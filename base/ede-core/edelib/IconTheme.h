@@ -26,6 +26,7 @@
 #include "edelib-global.h"
 #include "Debug.h"
 #include <list>
+#include <memory>
 
 namespace edelib {
 
@@ -82,7 +83,7 @@ struct IconThemePrivate;
  */
 class EDELIB_API IconTheme {
 private:
-	IconThemePrivate* priv;
+	std::unique_ptr<IconThemePrivate> priv;
 
 	void load_theme(const char* name);
 	void read_inherits(const char* buf);
@@ -92,12 +93,12 @@ public:
 	/**
 	 * Empty constructor
 	 */
-	IconTheme() : priv(NULL) { }
+	IconTheme();
 
 	/**
 	 * Destructor, calls clear()
 	 */
-	~IconTheme() { clear(); }
+	~IconTheme();
 
 	/**
 	 * Load theme. Must be called before icons search. Calling load() again with

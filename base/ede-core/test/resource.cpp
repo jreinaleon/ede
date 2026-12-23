@@ -1,3 +1,4 @@
+#include <string>
 #include <edelib/Resource.h>
 #include "TestIo.h"
 #include <stdlib.h>
@@ -117,15 +118,10 @@ long_str_value = aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaa aaaaaaaa
 	UT_VERIFY( r.get("global", "str_value", buff, 128, RES_SYS_ONLY) == true );
 	UT_VERIFY( STR_EQUAL(buff, "this is sample string value") == true );
 
-	char* alloc_buff;
-	unsigned int retsz;
-	UT_VERIFY( r.get_allocated("global", "long_str_value", &alloc_buff, retsz) == true );
-	UT_VERIFY( STR_EQUAL(alloc_buff, "aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaa aaaaaaaaaaaaa") == true );
-	delete [] alloc_buff;
-
-	// if fails, returned size must be set to 0
-	UT_VERIFY( r.get_allocated("global", "not-exists", &alloc_buff, retsz) == false );
-	UT_VERIFY( retsz == 0 );
+	std::string value;
+	UT_VERIFY( r.get("global", "long_str_value", value) == true );
+	UT_VERIFY( value == "aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaaaaaaa aaaaaaaaaaaaaa aaaaaaaaaaaaa" );
+	UT_VERIFY( r.get("global", "not-exists", value) == false );
 
 	// restore env vars and delete files
 	restore_env(CONFIG_HOME_ENV, config_home_saved);

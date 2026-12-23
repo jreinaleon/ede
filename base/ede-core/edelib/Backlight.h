@@ -11,45 +11,49 @@
 #ifndef __EDELIB_BACKLIGHT_H__
 #define __EDELIB_BACKLIGHT_H__
 
+#include <charconv>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <string>
+#include <string_view>
+
+#include <edelib/Handle.h>
 
 namespace edelib {
 
 namespace backlight_detail {
 
 /* percentage from a "brightnessctl -m info" line (name,class,value,45%,max), -1 if invalid */
-inline int parse(const char *line) {
-  const char *p = line;
+inline int parse(std::string_view line) {
   for (int i = 0; i < 3; i++) {
-    p = std::strchr(p, ',');
-    if (!p) return -1;
-    p++;
+    const auto comma = line.find(',');
+    if (comma == std::string_view::npos) return -1;
+    line.remove_prefix(comma + 1);
   }
-  char *end = nullptr;
-  const long v = std::strtol(p, &end, 10);
-  if (end == p || *end != '%' || v < 0 || v > 100) return -1;
-  return static_cast<int>(v);
+  int v = -1;
+  const auto [end, error] = std::from_chars(line.data(), line.data() + line.size(), v);
+  if (error != std::errc() || end == line.data() + line.size() || *end != '%' || v < 0 || v > 100)
+    return -1;
+  return v;
 }
 
-inline bool set(const char *value) {
-  char cmd[128];
+inline bool set(const std::string &value) {
   /* --min-value: never fully dark, the user could not see how to undo it */
-  std::snprintf(cmd, sizeof(cmd),
-                "brightnessctl -q --class=backlight --min-value=1 set %s >/dev/null 2>&1", value);
-  return std::system(cmd) == 0;
+  const std::string cmd =
+      "brightnessctl -q --class=backlight --min-value=1 set " + value + " >/dev/null 2>&1";
+  return std::system(cmd.c_str()) == 0;
 }
 
 } // namespace backlight_detail
 
 /* current brightness in percent; false if there is nothing to control */
 inline bool backlight_read(int &percent) {
-  FILE *f = popen("brightnessctl --class=backlight -m info 2>/dev/null", "r");
+  PipeHandle f(popen("brightnessctl --class=backlight -m info 2>/dev/null", "r"));
   if (!f) return false;
   char line[256];
-  const bool got = std::fgets(line, sizeof(line), f) != nullptr;
-  const bool ok = pclose(f) == 0 && got;
+  const bool got = std::fgets(line, sizeof(line), f.get()) != nullptr;
+  const bool ok = pclose(f.release()) == 0 && got;
   if (!ok) return false;
   const int v = backlight_detail::parse(line);
   if (v < 0) return false;
@@ -61,9 +65,7 @@ inline bool backlight_read(int &percent) {
 inline bool backlight_set(int percent) {
   if (percent < 1) percent = 1;
   if (percent > 100) percent = 100;
-  char value[8];
-  std::snprintf(value, sizeof(value), "%d%%", percent);
-  return backlight_detail::set(value);
+  return backlight_detail::set(std::to_string(percent) + "%");
 }
 
 /*

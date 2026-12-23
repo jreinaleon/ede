@@ -23,26 +23,21 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <charconv>
+#include <fstream>
 #include <string>
-#include <vector>
 
 #include <edelib/Config.h>
 #include <edelib/Debug.h>
-#include <edelib/StrUtil.h>
+#include <edelib/Handle.h>
 #include <functional>
 #include <string_view>
 #include <edelib/Nls.h>
-
-#define ESECT_MAX         128 /* max section len */
-#define EKEY_MAX          128 /* max key len */
-#define ELINE_SIZE_START 1024 /* starting size for line/value, can grow */
 
 #define COMMENT    '#'
 #define SECT_OPEN  '['
 #define SECT_CLOSE ']'
 #define KV_DELIM   '='
-
-#define EAT_SPACES(ptr) while(*ptr && isspace(*ptr)) ptr++
 
 namespace edelib {
 
@@ -85,115 +80,10 @@ public:
 	ConfigSection& operator=(const ConfigSection&) = delete;
 };
 
-/*
- * Similar to fgets, but will expand buffer as needed. Actually
- * this is the same as getline(), but it is not used since is glibc 
- * extension and is very non-portable.
- * Return number of read characters or -1 if error/EOF occured.
- *
- * Notice that given buffer can be NULL; in that case it will
- * allocate needed memory size (see man getline). Also, contrary
- * to the glibc getline(), allocated data must be cleared with delete[],
- * not free().
- */
-int config_getline(char** buf, int* len, FILE* f) {
-	if(!buf || !len)
-		return -1;
-
-	if(!*buf) *len = 0;
-
-	int i = 0;
-	int c;
-
-	while(1) {
-		c = fgetc(f);
-		if(i >= *len) {
-			// do not multiply since *len can be 0
-			int tmp = *len + 100;
-
-			char* new_buf = new char[tmp];
-			if(*buf) strncpy(new_buf, *buf, *len);
-
-			if(*buf) delete [] *buf;
-			*buf = new_buf;
-			*len = tmp;
-		}
-
-		if(c == EOF) {
-			(*buf)[i] = '\0';
-			return -1;
-		}
-
-		(*buf)[i] = c;
-		/*
-		 * counter is increased here so getline() is fully emulated;
-		 * if this is done in for loop, '\n' chars would not be recorded
-		 * in returned buffer
-		 */
-		i++;
-
-		if(c == '\n')
-			break;
-	}
-
-	(*buf)[i] = '\0';
-	return i;
-}
-
-/*
- * scan section in [section]
- * returned value is terminated with '\0'
- */
-static bool scan_section(char* line, char* buf, int bufsz) {
-	char* bufp = buf;
-	bool status = false;
-
-	str_trimleft(line);
-
-	for(; *line && bufsz > 0; line++) {
-		if(*line == SECT_CLOSE) {
-			status = true;
-			break;
-		}
-
-		*bufp++ = *line;
-		bufsz--;
-	}
-
-	*bufp = '\0';
-	str_trimright(buf);
-	return status;
-}
-
-/*
- * scans key = value part
- * returned values are terminated with '\0'
- */
-static bool scan_keyvalues(char* line, char* key, char* val, int linesz, int keysz, int valsz) {
-	char* linep = line;
-
-	char* pos = strchr(line, KV_DELIM);
-	if (!pos)
-		return false;
-
-	int i;
-	for (i = 0; (*linep != *pos) && (i < keysz); linep++, i++)
-		key[i] = *linep;
-	key[i] = '\0';
-
-	// skip KV_DELIM
-	if (*linep == KV_DELIM)
-		linep++;
-
-	for (i = 0; *linep && (*linep != '\n') && (i < valsz) && (i < linesz); linep++, i++)
-		val[i] = *linep;
-	val[i] = '\0';
-
-	// trim spaces
-	str_trim(key);
-	str_trim(val);
-
-	return true;
+static std::string_view trim(std::string_view s) {
+	while(!s.empty() && isspace((unsigned char)s.front())) s.remove_prefix(1);
+	while(!s.empty() && isspace((unsigned char)s.back())) s.remove_suffix(1);
+	return s;
 }
 
 /*
@@ -259,7 +149,7 @@ bool Config::load(const char* fname) {
 
 	clear();
 
-	FILE *f = fopen(fname, "r");
+	std::ifstream f(fname);
 	if (!f) {
 		errcode = CONF_ERR_FILE;
 		return false;
@@ -267,81 +157,49 @@ bool Config::load(const char* fname) {
 
 	// set default return values
 	errcode = CONF_SUCCESS;
-	bool status = true;
 
-	// we must have at least one section
-	bool sect_found = false;
-
-	// use fixed sizes for sections and keys
-	char section[ESECT_MAX];
-	char keybuf[EKEY_MAX];
-
-	// line and value can grow
-	int buflen = ELINE_SIZE_START;
-	char* buf = new char[buflen];
-
-	// use the same size as for line
-	std::vector<char> valbuf(buflen);
-
-	char *bufp;
 	ConfigSection* tsect = NULL;
+	std::string line;
 
-	while(config_getline(&buf, &buflen, f) != -1) {
+	while(std::getline(f, line)) {
 		++linenum;
 
-		bufp = buf;
-		EAT_SPACES(bufp);
+		std::string_view text = trim(line);
 
 		// comment or empty line
-		if (*bufp == COMMENT || *bufp == '\0')
+		if (text.empty() || text.front() == COMMENT)
 			continue;
 
 		// we found an section
-		if (*bufp == SECT_OPEN) {
-			sect_found = true;
-			bufp++;
-			if (!scan_section(bufp, section, sizeof(section))) {
+		if (text.front() == SECT_OPEN) {
+			const std::string_view::size_type close = text.find(SECT_CLOSE);
+			if (close == std::string_view::npos) {
 				errcode = CONF_ERR_BAD;
-				status = false;
-				break;
-			} else {
-				// first check if section exists, or create if not
-				tsect = add_section(section);
+				return false;
 			}
+
+			// first check if section exists, or create if not
+			tsect = add_section(std::string(trim(text.substr(1, close - 1))).c_str());
+			continue;
 		}
-		// data part
-		else {
-			// file without sections
-			if (!sect_found) {
-				errcode = CONF_ERR_SECTION;
-				status = false;
-				break;
-			}
 
-			/*
-			 * check if size of valbuf is less than buflen;
-			 * in that case make it size as buflen (better would be to use 
-			 * buflen - EKEY_MAX - '=' - <spaces>, but that would complicate thing,
-			 * also more size does not hurts :P)
-			 */
-			if((int)valbuf.size() < buflen)
-				valbuf.resize(buflen);
-
-			if (!scan_keyvalues(bufp, keybuf, valbuf.data(), buflen, EKEY_MAX, (int)valbuf.size())) {
-				errcode = CONF_ERR_BAD;
-				status = false;
-				break;
-			}
-
-			E_ASSERT(tsect != NULL && _("Entry without a section ?!"));
-			tsect->add_entry(keybuf, valbuf.data());
+		// file without sections
+		if (!tsect) {
+			errcode = CONF_ERR_SECTION;
+			return false;
 		}
+
+		const std::string_view::size_type delim = text.find(KV_DELIM);
+		if (delim == std::string_view::npos) {
+			errcode = CONF_ERR_BAD;
+			return false;
+		}
+
+		tsect->add_entry(std::string(trim(text.substr(0, delim))).c_str(),
+		                 std::string(trim(text.substr(delim + 1))).c_str());
 	}
 
-	fclose(f);
-	delete [] buf;
-
-	return status;
+	return true;
 }
 
 bool Config::save(const char* fname) {
@@ -349,41 +207,39 @@ bool Config::save(const char* fname) {
 
 	/* the temporary file is next to the target so rename() stays on one file system */
 	std::string tmp_name = std::string(fname) + ".etmp.XXXXXX";
-	int tfd = mkstemp(&tmp_name[0]);
-	FILE *f = (tfd == -1) ? NULL : fdopen(tfd, "w");
+	UniqueFd tfd(mkstemp(tmp_name.data()));
+	FileHandle f(tfd ? fdopen(tfd.get(), "w") : nullptr);
 	if(!f) {
-		if(tfd != -1) {
-			close(tfd);
+		if(tfd)
 			unlink(tmp_name.c_str());
-		}
 		errcode = CONF_ERR_FILE;
 		return false;
 	}
+	tfd.release(); /* the stream owns it now */
 
-	SectionListIter sit = section_list.begin(), sit_end = section_list.end();
 	unsigned int sz = section_list.size();
-	EntryListIter eit;
 
-	for (; sit != sit_end; ++sit, --sz) {
-		fprintf(f, "[%s]\n", sit->sname.c_str());
+	for (const ConfigSection& section : section_list) {
+		fprintf(f.get(), "[%s]\n", section.sname.c_str());
 
-		for (eit = sit->entry_list.begin(); eit != sit->entry_list.end(); ++eit)
-			fprintf(f, "%s=%s\n", eit->key.c_str(), eit->value.c_str());
+		for (const ConfigEntry& entry : section.entry_list)
+			fprintf(f.get(), "%s=%s\n", entry.key.c_str(), entry.value.c_str());
 
 		/* prevent unneeded newline at the end of file */
-		if(sz != 1)
-			fprintf(f, "\n");
+		if(--sz != 0)
+			fprintf(f.get(), "\n");
 	}
 
-	/* explicitly flush */
-	fflush(f);
-	fclose(f);
+	/* a full disk must not replace the old file with a cut one */
+	const bool failed = ferror(f.get()) != 0;
+	const bool closed = fclose(f.release()) == 0;
 
-	if(rename(tmp_name.c_str(), fname) != 0) {
+	if(failed || !closed || rename(tmp_name.c_str(), fname) != 0) {
 		E_WARNING(_("Unable to save to '%s'\n"), fname);
 		unlink(tmp_name.c_str());
+		errcode = CONF_ERR_FILE;
 		return false;
-	} 
+	}
 
 	chmod(fname, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH);
 	return true;
@@ -485,6 +341,14 @@ int Config::error(void) {
 	return errcode;
 }
 
+/* like atoi()/atof(): 0 for text that is not a number, but never depending on the locale */
+template <class T> static T to_number(std::string_view s) {
+	if(!s.empty() && s.front() == '+') s.remove_prefix(1);
+	T ret{};
+	std::from_chars(s.data(), s.data() + s.size(), ret);
+	return ret;
+}
+
 #define GET_VALUE(sect, key, ret, dflt) \
 ConfigSection* cs = find_section(section); \
 if(!cs) {\
@@ -502,7 +366,7 @@ const char* value = ce->value.c_str()
 
 bool Config::get(const char* section, const char* key, int& ret, int deflt) {
 	GET_VALUE(section, key, ret, deflt);
-	ret = atoi(value);
+	ret = to_number<int>(value);
 	return true;
 }
 
@@ -525,23 +389,19 @@ bool Config::get(const char* section, const char* key, bool& ret, bool deflt) {
 
 bool Config::get(const char* section, const char* key, double& ret, double deflt) {
 	GET_VALUE(section, key, ret, deflt);
-	char* locale = nls_locale_to_c();
-	ret = atof(value);
-	nls_locale_from_c(locale);
+	ret = to_number<double>(value);
 	return true;
 }
 
 bool Config::get(const char* section, const char* key, long& ret, long deflt) {
 	GET_VALUE(section, key, ret, deflt);
-	ret = atol(value);
+	ret = to_number<long>(value);
 	return true;
 }
 
 bool Config::get(const char* section, const char* key, float& ret, float deflt) {
 	GET_VALUE(section, key, ret, deflt);
-	char* locale = nls_locale_to_c();
-	ret = atof(value);
-	nls_locale_from_c(locale);
+	ret = to_number<float>(value);
 	return true;
 }
 
@@ -562,11 +422,7 @@ bool Config::get(const char* section, const char* key, char* ret, unsigned int s
 		errcode = CONF_ERR_KEY;
 		return false;
 	}
-	strncpy(ret, ce->value.c_str(), size);
-
-	// again, strncpy does not terminate string if size is less that actual
-	if(ce->value.size() >= size)
-		ret[size-1] = '\0';
+	if(size) ret[ce->value.copy(ret, size - 1)] = '\0';
 
 	return true;
 }
@@ -631,8 +487,7 @@ bool Config::get_localized(const char* section, const char* key, char* ret, unsi
 	}
 
 	if (found) {
-		strncpy(ret, ce->value.c_str(), size);
-		ret[size-1] = '\0';
+		if(size) ret[ce->value.copy(ret, size - 1)] = '\0';
 		return true;
 	}
 
@@ -644,9 +499,7 @@ bool Config::get_localized(const char* section, const char* key, char* ret, unsi
 	return get(section, key, ret, size);
 }
 
-bool Config::get_allocated(const char* section, const char* key, char** ret, unsigned int& retsize) {
-	retsize = 0;
-
+bool Config::get(const char* section, const char* key, std::string& ret) {
 	ConfigSection* cs = find_section(section);
 	if (!cs) {
 		errcode = CONF_ERR_SECTION;
@@ -659,11 +512,7 @@ bool Config::get_allocated(const char* section, const char* key, char** ret, uns
 		return false;
 	}
 
-	retsize = ce->value.size();
-
-	*ret = new char[retsize + 1];
-	memcpy(*ret, ce->value.c_str(), retsize + 1);
-
+	ret = ce->value;
 	return true;
 }
 

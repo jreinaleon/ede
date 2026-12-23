@@ -21,7 +21,7 @@ namespace edelib {
 
 struct DirWatchImpl { };
 
-DirWatch::DirWatch() : impl(NULL), backend_notifier(DW_NONE) { 
+DirWatch::DirWatch() : backend_notifier(DW_NONE) { 
 }
 
 DirWatch::~DirWatch() {

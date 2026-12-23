@@ -229,9 +229,15 @@ bool Resource::get_localized(const char* section, const char* key, char* ret, un
 	FETCH_STR_RESOURCE(section, key, ret, size, rt, get_localized);
 }
 
-bool Resource::get_allocated(const char* section, const char* key, char** ret, unsigned int& retsize, ResourceType rt) {
-	retsize = 0;
-	FETCH_STR_RESOURCE(section, key, ret, retsize, rt, get_allocated);
+bool Resource::get(const char* section, const char* key, std::string& ret, ResourceType rt) {
+	const bool sys_first = rt == RES_SYS_FIRST;
+	Config* first = sys_first ? sys_conf.get() : user_conf.get();
+	Config* second = sys_first ? user_conf.get() : sys_conf.get();
+	if(rt == RES_SYS_ONLY)
+		return sys_conf && sys_conf->get(section, key, ret);
+	if(rt == RES_USER_ONLY)
+		return user_conf && user_conf->get(section, key, ret);
+	return (first && first->get(section, key, ret)) || (second && second->get(section, key, ret));
 }
 
 #define FETCH_RESOURCE(section, key, ret, dfl, rt)                  \
