@@ -31,6 +31,7 @@
 #include <edelib/Ede.h>
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -40,6 +41,13 @@
 #include <vector>
 
 namespace {
+
+// mpd always writes a dot, whatever the locale; 0 for text that is not a number
+double seconds(const std::string &text) {
+	double value = 0;
+	std::from_chars(text.data(), text.data() + text.size(), value);
+	return value;
+}
 
 using mpd::Pairs;
 
@@ -149,7 +157,7 @@ void refresh_library() {
 			library_rows.push_back({Row::Folder, r.front().second});
 		} else if (r.front().first == "file") {
 			std::string text = song_text(r);
-			const double d = std::atof(mpd::value(r, "duration").c_str());
+			const double d = seconds(mpd::value(r, "duration"));
 			if (d > 0) text += "   " + clock_text(d);
 			add_line(library, text);
 			library_rows.push_back({Row::Song, r.front().second});
@@ -167,7 +175,7 @@ void refresh_queue() {
 		const int pos = std::atoi(mpd::value(r, "Pos").c_str()), id = std::atoi(mpd::value(r, "Id").c_str());
 		const bool current = mpd::value(r, "Id") == song_id;
 		std::string text = (current ? "> " : "   ") + song_text(r);
-		const double d = std::atof(mpd::value(r, "duration").c_str());
+		const double d = seconds(mpd::value(r, "duration"));
 		if (d > 0) text += "   " + clock_text(d);
 		add_line(queue, text);
 		queue_rows.push_back({Row::Song, mpd::value(r, "file"), pos, id});
@@ -295,8 +303,8 @@ void refresh_status() {
 	Pairs song;
 	if (song_changed || std::string(now_playing->label()).empty() || now_playing->label() == std::string(_("Nothing is playing")))
 		if (client.command("currentsong", &song)) now_playing->copy_label(literal(song_text(song)).c_str());
-	const double elapsed = std::atof(mpd::value(st, "elapsed").c_str());
-	duration = std::atof(mpd::value(st, "duration").c_str());
+	const double elapsed = seconds(mpd::value(st, "elapsed"));
+	duration = seconds(mpd::value(st, "duration"));
 	seek->range(0, duration > 0 ? duration : 1);
 	if (Fl::pushed() != seek) seek->value(elapsed);
 	time_label->copy_label((clock_text(elapsed) + " / " + clock_text(duration)).c_str());
