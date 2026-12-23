@@ -10,6 +10,7 @@
 #include "Applet.h"
 #include "AppletHover.h"
 
+#include <memory>
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Double_Window.H>
@@ -103,7 +104,7 @@ private:
 	char tips[2][64];
 	int  tip_idx;
 	bool icon_set;
-	BrightnessPopup *popup;
+	std::unique_ptr<BrightnessPopup> popup;
 
 	void update_view(void);
 	void show_popup(void);
@@ -111,8 +112,7 @@ public:
 	Brightness();
 	~Brightness() {
 		Fl::remove_timeout(brightness_refresh, this);
-		if(popup) Fl::remove_timeout(popup_reopen_allowed, popup);
-		delete popup;
+		if(popup) Fl::remove_timeout(popup_reopen_allowed, popup.get());
 	}
 
 	void refresh(void) {
@@ -188,7 +188,7 @@ static void brightness_refresh(void *o) {
 	Fl::repeat_timeout(UPDATE_INTERVAL, brightness_refresh, o);
 }
 
-Brightness::Brightness() : Fl_Box(0, 0, 30, 25), level(0), tip_idx(0), icon_set(false), popup(NULL) {
+Brightness::Brightness() : Fl_Box(0, 0, 30, 25), level(0), tip_idx(0), icon_set(false) {
 	box(FL_FLAT_BOX);
 	tips[0][0] = tips[1][0] = '\0';
 
@@ -241,7 +241,7 @@ void Brightness::show_popup(void) {
 	if(!popup) {
 		Fl_Group *cur = Fl_Group::current();
 		Fl_Group::current(NULL);
-		popup = new BrightnessPopup(this);
+		popup = std::make_unique<BrightnessPopup>(this);
 		Fl_Group::current(cur);
 	}
 

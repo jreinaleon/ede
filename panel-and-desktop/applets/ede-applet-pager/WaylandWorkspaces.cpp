@@ -31,6 +31,7 @@
 
 #include <string.h>
 #include <list>
+#include <memory>
 
 #include <FL/Fl.H>
 #include <wayland-client.h>
@@ -48,7 +49,7 @@ static struct {
 	wl_display  *display;
 	wl_registry *registry;
 	ext_workspace_manager_v1 *manager;
-	std::list<Workspace*> workspaces;
+	std::list<std::unique_ptr<Workspace>> workspaces;
 	std::list<ext_workspace_group_handle_v1*> groups;
 	void (*changed)(void*);
 	void *data;
@@ -75,10 +76,8 @@ static void ws_state(void *data, ext_workspace_handle_v1 *, uint32_t state) {
 static void ws_capabilities(void *, ext_workspace_handle_v1 *, uint32_t) { }
 
 static void ws_removed(void *data, ext_workspace_handle_v1 *h) {
-	Workspace *w = (Workspace*)data;
-	ws.workspaces.remove(w);
 	ext_workspace_handle_v1_destroy(h);
-	delete w;
+	ws.workspaces.remove_if([data](const std::unique_ptr<Workspace> &w) { return w.get() == data; });
 }
 
 static const ext_workspace_handle_v1_listener workspace_listener = {
@@ -120,11 +119,8 @@ static void manager_workspace_group(void *, ext_workspace_manager_v1 *, ext_work
 }
 
 static void manager_workspace(void *, ext_workspace_manager_v1 *, ext_workspace_handle_v1 *h) {
-	Workspace *w = new Workspace;
-	w->handle = h;
-	w->state = 0;
-	ext_workspace_handle_v1_add_listener(h, &workspace_listener, w);
-	ws.workspaces.push_back(w);
+	ws.workspaces.push_back(std::make_unique<Workspace>(Workspace{h, std::string(), 0}));
+	ext_workspace_handle_v1_add_listener(h, &workspace_listener, ws.workspaces.back().get());
 }
 
 /* a batch of changes is complete */
@@ -201,10 +197,8 @@ void wl_workspaces_stop(void) {
 
 	Fl::remove_fd(wl_display_get_fd(ws.display));
 
-	for(Workspace *w : ws.workspaces) {
+	for(const auto &w : ws.workspaces)
 		ext_workspace_handle_v1_destroy(w->handle);
-		delete w;
-	}
 	ws.workspaces.clear();
 
 	for(ext_workspace_group_handle_v1 *g : ws.groups)
@@ -229,7 +223,7 @@ void wl_workspaces_stop(void) {
 
 std::vector<WlWorkspace> wl_workspaces_list(void) {
 	std::vector<WlWorkspace> ret;
-	for(Workspace *w : ws.workspaces) {
+	for(const auto &w : ws.workspaces) {
 		if(w->state & EXT_WORKSPACE_HANDLE_V1_STATE_HIDDEN) continue;
 		ret.push_back({ w->name, (w->state & EXT_WORKSPACE_HANDLE_V1_STATE_ACTIVE) != 0 });
 	}
@@ -240,7 +234,7 @@ void wl_workspaces_activate(int n) {
 	if(!ws.manager) return;
 
 	int i = 0;
-	for(Workspace *w : ws.workspaces) {
+	for(const auto &w : ws.workspaces) {
 		if(w->state & EXT_WORKSPACE_HANDLE_V1_STATE_HIDDEN) continue;
 		if(i++ == n) {
 			ext_workspace_handle_v1_activate(w->handle);

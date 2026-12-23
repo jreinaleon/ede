@@ -2,16 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
 #include <FL/fl_draw.H>
-#include <edelib/Debug.h>
 #include "PagerButton.h"
-
-PagerButton::~PagerButton() {
-	if(ttip)
-		free(ttip);
-}
 
 void PagerButton::set_workspace_label(int l) {
 	wlabel = l;
@@ -19,16 +11,6 @@ void PagerButton::set_workspace_label(int l) {
 	char buf[6];
 	snprintf(buf, sizeof(buf), "%i", l);
 	copy_label(buf);
-}
-
-void PagerButton::copy_tooltip(const char *t) {
-	E_RETURN_IF_FAIL(t != NULL);
-
-	if(ttip) 
-		free(ttip);
-
-	ttip = strdup(t);
-	tooltip(ttip);
 }
 
 /* the number must be readable with any colour scheme, also one that changes while running */

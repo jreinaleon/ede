@@ -26,6 +26,7 @@
 #include <FL/Fl_Box.H>
 #include <edelib/edelib-global.h>
 #include <string.h>
+#include <memory>
 #include <string>
 
 enum {
@@ -39,12 +40,12 @@ class Fl_Image;
 class Wallpaper : public Fl_Box { 
 private:
 	int       state;
-	Fl_Image* stretched_alloc; /* FLTK issue */
+	std::unique_ptr<Fl_Image> scaled; /* the stretched or tiled copy being shown, if any */
 	std::string wpath;
 
 public:
 	Wallpaper(int X, int Y, int W, int H) : Fl_Box(X, Y, W, H),
-		state(WALLPAPER_CENTER), stretched_alloc(NULL) { }
+		state(WALLPAPER_CENTER) { }
 	~Wallpaper();
 
 	bool load(const char *path, int s);

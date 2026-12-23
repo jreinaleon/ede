@@ -41,6 +41,7 @@
 #include <algorithm>
 #include <FL/fl_draw.H>
 #include <FL/platform.H>
+#include <edelib/Handle.h>
 #include <edelib/Debug.h>
 #include <edelib/Resource.h>
 #include <edelib/WindowUtils.h>
@@ -375,14 +376,14 @@ void Desktop::read_desktop_folder(const char *dpath) {
 	E_RETURN_IF_FAIL(dpath != NULL);
 	std::string path;
 
-	DIR *dir = opendir(dpath);
+	edelib::DirHandle dir(opendir(dpath));
 	E_RETURN_IF_FAIL(dir != NULL);
 	
 	DesktopConfig pos;
 	pos.open_default();
 
 	dirent *d;
-	while((d = readdir(dir)) != NULL) {
+	while((d = readdir(dir.get())) != NULL) {
 		if(DOT_OR_DOTDOT(d->d_name))
 			continue;
 
@@ -411,8 +412,6 @@ void Desktop::read_desktop_folder(const char *dpath) {
 		DesktopIcon *o = read_desktop_file(path.c_str(), (const char*)d->d_name, &pos);
 		if(o) add(o);
 	}
-
-	closedir(dir);
 }
 
 DesktopIcon *Desktop::read_desktop_file(const char *path, const char *base, DesktopConfig *pos) {

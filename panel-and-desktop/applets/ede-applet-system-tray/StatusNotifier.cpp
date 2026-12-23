@@ -102,7 +102,7 @@ struct SniState {
 	std::list<SniItem*> items;
 };
 
-static SniState *state = NULL;
+static std::unique_ptr<SniState> state;
 
 static void item_menu(SniItem *item);
 static void queue_refresh(const std::string &id);
@@ -194,7 +194,7 @@ static Fl_Image *image_from_pixmaps(const PixmapList &list) {
 	if(bytes.size() != (size_t)w * h * 4)
 		return NULL;
 
-	unsigned char *rgba = new unsigned char[bytes.size()];
+	std::unique_ptr<uchar[]> rgba(new uchar[bytes.size()]);
 	for(size_t i = 0; i < bytes.size(); i += 4) {
 		rgba[i]     = bytes[i + 1];
 		rgba[i + 1] = bytes[i + 2];
@@ -202,15 +202,14 @@ static Fl_Image *image_from_pixmaps(const PixmapList &list) {
 		rgba[i + 3] = bytes[i];
 	}
 
-	Fl_RGB_Image *img = new Fl_RGB_Image(rgba, w, h, 4);
-	img->alloc_array = 1;
+	auto img = std::make_unique<Fl_RGB_Image>(rgba.get(), w, h, 4);
+	img->alloc_array = 1; /* the image frees the pixels from here on */
+	rgba.release();
 
 	if(w == ICON_SIZE && h == ICON_SIZE)
-		return img;
+		return img.release();
 
-	Fl_Image *scaled = img->copy(ICON_SIZE, ICON_SIZE);
-	delete img;
-	return scaled;
+	return img->copy(ICON_SIZE, ICON_SIZE);
 }
 
 /* the value of a property when it has the wanted type */
@@ -324,7 +323,8 @@ static void host_add_item(const std::string &id) {
 	split_service(id.c_str(), NULL, bus, path);
 	if(bus.empty()) return;
 
-	SniItem *item = new SniItem(id, bus, path);
+	auto owned = std::make_unique<SniItem>(id, bus, path); /* until the tray takes it */
+	SniItem *item = owned.get();
 	state->items.push_back(item);
 	item->owner = bus;
 
@@ -347,12 +347,11 @@ static void host_add_item(const std::string &id) {
 		/* the application is gone or never existed: no button for it */
 		E_DEBUG(E_STRLOC ": item %s not usable: %s\n", id.c_str(), e.getMessage().c_str());
 		state->items.remove(item);
-		delete item;
 		return;
 	}
 
 	item_refresh(item);
-	state->tray->add_to_tray(item);
+	state->tray->add_to_tray(owned.release());
 }
 
 static void host_remove_item(const std::string &id) {
@@ -664,7 +663,7 @@ static void use_external_watcher(void) {
 bool status_notifier_start(Tray *tray) {
 	if(state) return true;
 
-	state = new SniState;
+	state = std::make_unique<SniState>();
 	state->tray = tray;
 	state->own_watcher = false;
 
@@ -673,8 +672,7 @@ bool status_notifier_start(Tray *tray) {
 		state->bus = sdbus::createProxy(*state->conn, sdbus::ServiceName{BUS_NAME}, sdbus::ObjectPath{BUS_PATH});
 		state->bus->uponSignal("NameOwnerChanged").onInterface(BUS_NAME).call(name_owner_changed);
 	} catch(const sdbus::Error &) {
-		delete state;
-		state = NULL;
+		state.reset();
 		return false;
 	}
 
@@ -707,7 +705,6 @@ void status_notifier_stop(void) {
 		(*it)->proxy.reset();
 	state->items.clear();
 
-	SniState *s = state;
-	state = NULL;
-	delete s;
+	/* 'state' is already empty while the old one is torn down */
+	std::unique_ptr<SniState> last = std::move(state);
 }

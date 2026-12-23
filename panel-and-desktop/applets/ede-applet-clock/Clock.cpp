@@ -5,6 +5,7 @@
 #include "AppletHover.h"
 #include "CalendarPopup.h"
 
+#include <memory>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Group.H>
 #include <FL/Fl.H>
@@ -31,11 +32,11 @@ private:
 	time_t     curr_time;
 	struct tm *curr_tm;
 
-	CalendarPopup *popup;
+	std::unique_ptr<CalendarPopup> popup;
 
 	void toggle_popup(void);
 public:
-	Clock() : Fl_Box(450, 0, 80, 25, NULL), hour(-1), h24(true), width_dirty(true), popup(NULL) {
+	Clock() : Fl_Box(450, 0, 80, 25, NULL), hour(-1), h24(true), width_dirty(true) {
 		box(FL_FLAT_BOX);
 		read_format();
 		foreign_callback_add(window(), EDELIB_CLOCK_FORMAT_CHANGED, format_changed_cb, this);
@@ -44,7 +45,6 @@ public:
 	~Clock() {
 		Fl::remove_timeout(clock_refresh, this);
 		foreign_callback_remove(format_changed_cb);
-		delete popup;
 	}
 
 	int handle(int e);
@@ -133,7 +133,7 @@ void Clock::toggle_popup(void) {
 	if(!popup) {
 		Fl_Group *cur = Fl_Group::current();
 		Fl_Group::current(NULL);
-		popup = new CalendarPopup(this);
+		popup = std::make_unique<CalendarPopup>(this);
 		Fl_Group::current(cur);
 	}
 

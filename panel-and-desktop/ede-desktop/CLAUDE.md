@@ -24,6 +24,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Specification
 
+- A tiled wallpaper is built by `create_tile()` (`Wallpaper.cpp`); the copy being shown (tiled or stretched) is owned by `Wallpaper::scaled`. Before 2026-12-23 the tiling read past the source pixels and leaked the tile.
 - Configuration in `edelib::Db` (no `.conf`, migrated 2026-12-16): keys `desktop.*` (`color`, `wallpaper_use`, `wallpaper`, `wallpaper_mode`) and `icons.*` (`label_*`, `one_click_exec`); the default values, with a wallpaper that exists, are in `ede-core/data/defaults.sql` (a wallpaper with no directory is one of those installed in `wallpapers/`). The icon positions go to the user database as `icons.pos.NAME.x` / `.y`. The whole database is read again when the notice from `ede-desktop-conf` arrives. Tested headless on `ede-compositor` (default value and user value); pending: drag an icon and see that it is saved.
 - If the compositor closes the layer (its output disappears) it creates it again on another output, retrying every second.
 - SIGTERM: the handler only writes to a self-pipe; the shutdown is done in the main loop.

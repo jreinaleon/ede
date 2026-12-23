@@ -12,6 +12,7 @@
 #include "AppletHover.h"
 #include "Forecast.h"
 
+#include <memory>
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Button.H>
@@ -149,7 +150,7 @@ private:
 	bool        failed;       /* the last request */
 	Child       request;
 	std::string tip;
-	WeatherPopup *popup;
+	std::unique_ptr<WeatherPopup> popup;
 
 	void read_settings(void) {
 		edelib::Db db;
@@ -210,7 +211,6 @@ public:
 	~Weather() {
 		Fl::remove_timeout(tick, this);
 		foreign_callback_remove(settings_changed_cb);
-		delete popup;
 	}
 
 	void fetch(void) {
@@ -298,7 +298,7 @@ WeatherPopup::WeatherPopup(Weather *a) : Fl_Double_Window(POPUP_W, POPUP_H), app
 	set_flag(POPUP);
 }
 
-Weather::Weather() : Fl_Box(0, 0, 30, 25), fetched(0), next_fetch(0), failed(false), popup(NULL) {
+Weather::Weather() : Fl_Box(0, 0, 30, 25), fetched(0), next_fetch(0), failed(false) {
 	box(FL_FLAT_BOX);
 	align(FL_ALIGN_CENTER | FL_ALIGN_IMAGE_NEXT_TO_TEXT);
 
@@ -424,7 +424,7 @@ void Weather::toggle_popup(void) {
 	if(!popup) {
 		Fl_Group *cur = Fl_Group::current();
 		Fl_Group::current(NULL);
-		popup = new WeatherPopup(this);
+		popup = std::make_unique<WeatherPopup>(this);
 		Fl_Group::current(cur);
 	}
 

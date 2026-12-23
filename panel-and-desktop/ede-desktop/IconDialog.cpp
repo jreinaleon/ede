@@ -20,6 +20,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+#include <memory>
 #include <ctype.h>
 #include <limits.h>
 
@@ -229,16 +230,15 @@ void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
 
 	/* titles as the menu entries that open the dialog */
 	const char  *lbl = d ? _("Edit launcher") : _("Create launcher");
-	DesktopFile *df  = NULL;
-	char        *buf = NULL;
+	std::unique_ptr<DesktopFile> df;
+	char         buf[BUFSIZE];
 	old_desktop_path = "";
 	curr_icon        = d;
 	
 	if(d) {
-		df = new DesktopFile();
+		df = std::make_unique<DesktopFile>();
 		if(!df->load(d->get_path())) {
-			delete df;
-			df = NULL;
+			df.reset();
 
 			int ret = ask(_("Unable to load .desktop file for this icon. Would you like to create a new icon instead?"));
 			if(!ret) return;
@@ -247,7 +247,6 @@ void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
 			d = NULL;
 		}
 		
-		buf = new char[BUFSIZE];
 		if(d) old_desktop_path = d->get_path();
 	}
 
@@ -340,9 +339,6 @@ void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
 	 */
 	win->set_non_modal();
 	
-	delete df;
-	delete [] buf;
-
 	Fl::focus(name);
 	win->show();
 }

@@ -24,6 +24,7 @@
 # include <config.h>
 #endif
 
+#include <string_view>
 #include <edelib/Nls.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -487,23 +488,29 @@ void Panel::load_applets(const char *applets) {
 	E_RETURN_IF_FAIL(!dir.empty());
 	
 	E_RETURN_IF_FAIL(applets != NULL);
-	char *dup = strdup(applets);
-	E_RETURN_IF_FAIL(dup != NULL);
 
-	char path[PATH_MAX];
-	for(char *tok = strtok(dup, ","); tok; tok = strtok(NULL, ",")) {
-		tok = str_trim(tok);
+	/* comma separated names, with any blanks around them */
+	std::string_view rest(applets);
+	while(!rest.empty()) {
+		std::size_t comma = rest.find(',');
+		std::string_view tok = rest.substr(0, comma);
+		rest.remove_prefix(comma == std::string_view::npos ? rest.size() : comma + 1);
+
+		std::size_t first = tok.find_first_not_of(" \t\r\n");
+		if(first == std::string_view::npos)
+			continue;
+		tok = tok.substr(first, tok.find_last_not_of(" \t\r\n") - first + 1);
 
 #ifndef EDE_PANEL_LOCAL_APPLETS
-		snprintf(path, sizeof(path), "%s" "/" "%s" APPLET_EXTENSION, dir.c_str(), tok);
+		std::string path = dir + "/";
 #else
 		/* only for testing, so path separator is hardcoded */
-		snprintf(path, sizeof(path), "./applets/%s/%s" APPLET_EXTENSION, dir.c_str(), tok);
+		std::string path = "./applets/" + dir + "/";
 #endif
-		mgr.load(path);
+		path.append(tok).append(APPLET_EXTENSION);
+		mgr.load(path.c_str());
 	}
 
-	free(dup);
 	mgr.fill_group(this);
 }
 

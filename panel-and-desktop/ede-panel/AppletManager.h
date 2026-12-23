@@ -26,6 +26,7 @@
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
 #include <list>
+#include <memory>
 #include <edelib/edelib-global.h>
 #include <string.h>
 #include <string>
@@ -35,13 +36,16 @@ class  Panel;
 class  Fl_Widget;
 struct AppletData;
 
-typedef std::list<AppletData*> AList;
-typedef std::list<AppletData*>::iterator AListIter;
+typedef std::list<std::unique_ptr<AppletData>> AList;
+typedef AList::iterator AListIter;
 
 class AppletManager {
 private:
 	AList applet_list;
 public:
+	AppletManager();
+	~AppletManager();
+
 	bool load(const char *path);
 	void clear(Panel *p);
 	void fill_group(Panel *p);

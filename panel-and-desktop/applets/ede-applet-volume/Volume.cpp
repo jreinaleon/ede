@@ -32,6 +32,7 @@
 #include "Applet.h"
 #include "AppletHover.h"
 
+#include <memory>
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Button.H>
@@ -46,6 +47,7 @@
 #include <math.h>
 
 #include <edelib/IconLoader.h>
+#include <edelib/Handle.h>
 #include <edelib/Nls.h>
 #include <edelib/Run.h>
 
@@ -72,12 +74,10 @@ static bool have_program(const char *name) {
 
 /* run a fixed command and return the first line of its output */
 static bool read_command(const char *cmd, char *buf, size_t sz) {
-	FILE *f = popen(cmd, "r");
+	edelib::PipeHandle f(popen(cmd, "re"));
 	if(!f) return false;
 
-	bool ok = fgets(buf, (int)sz, f) != NULL;
-	pclose(f);
-	return ok;
+	return fgets(buf, (int)sz, f.get()) != NULL;
 }
 
 /* EDE's mixer, else pavucontrol */
@@ -160,7 +160,7 @@ private:
 	char tips[2][64];
 	int  tip_idx;
 	char *tip;
-	VolumePopup *popup;
+	std::unique_ptr<VolumePopup> popup;
 
 
 	void query(void);
@@ -169,7 +169,10 @@ private:
 	void show_popup(void);
 public:
 	Volume();
-	~Volume() { Fl::remove_timeout(volume_refresh, this); delete popup; }
+	~Volume() {
+		Fl::remove_timeout(volume_refresh, this);
+		if(popup) Fl::remove_timeout(popup_reopen_allowed, popup.get());
+	}
 
 	void refresh(void) { query(); update_view(); }
 	void set_level(int percent);
@@ -251,7 +254,7 @@ static void volume_refresh(void *o) {
 	Fl::repeat_timeout(UPDATE_INTERVAL, volume_refresh, o);
 }
 
-Volume::Volume() : Fl_Box(0, 0, 30, 25), backend(BACKEND_NONE), level(-1), muted(false), icon_name(NULL), tip_idx(0), popup(NULL) {
+Volume::Volume() : Fl_Box(0, 0, 30, 25), backend(BACKEND_NONE), level(-1), muted(false), icon_name(NULL), tip_idx(0) {
 	box(FL_FLAT_BOX);
 	tips[0][0] = tips[1][0] = '\0';
 	tip = tips[0];
@@ -440,7 +443,7 @@ void Volume::show_popup(void) {
 	if(!popup) {
 		Fl_Group *cur = Fl_Group::current();
 		Fl_Group::current(NULL);
-		popup = new VolumePopup(this);
+		popup = std::make_unique<VolumePopup>(this);
 		Fl_Group::current(cur);
 		if(!find_mixer())
 			popup->mixer->deactivate();

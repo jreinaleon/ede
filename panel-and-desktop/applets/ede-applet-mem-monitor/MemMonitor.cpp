@@ -32,6 +32,7 @@
 #include <math.h>
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
+#include <edelib/Handle.h>
 #include <edelib/Util.h>
 
 #define UPDATE_INTERVAL 2.0f
@@ -62,20 +63,19 @@ static void mem_timeout_cb(void *d) {
 
 /* kB of memory the kernel says is available to programs (free plus reclaimable cache), or -1 */
 static long mem_available_kb(void) {
-	FILE *f = fopen("/proc/meminfo", "r");
+	edelib::FileHandle f(fopen("/proc/meminfo", "re"));
 	if(!f) return -1;
 
 	char line[128];
 	long val = -1;
 
-	while(fgets(line, sizeof(line), f)) {
+	while(fgets(line, sizeof(line), f.get())) {
 		if(STR_CMP(line, "MemAvailable:", 13)) {
 			val = strtol(line + 13, NULL, 10);
 			break;
 		}
 	}
 
-	fclose(f);
 	return val;
 }
 

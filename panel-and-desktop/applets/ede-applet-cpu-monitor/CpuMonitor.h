@@ -4,6 +4,9 @@
 #ifndef __CPUMONITOR_H__
 #define __CPUMONITOR_H__
 
+#include <array>
+#include <vector>
+
 #include <FL/Fl_Box.H>
 #include "Applet.h"
 
@@ -28,15 +31,13 @@ private:
     int  m_old_samples;
     int  m_samples;
 
-    int **cpu;
+    std::vector<std::array<int, IWM_STATES>> cpu; /* one sample per pixel column */
     long last_cpu[IWM_STATES];
     Fl_Color colors[IWM_STATES];
 
 public:
     CPUMonitor();
-    ~CPUMonitor() { clear(); }
-
-    void clear();
+    ~CPUMonitor();
 
     void update_status();
     void get_cpu_info();

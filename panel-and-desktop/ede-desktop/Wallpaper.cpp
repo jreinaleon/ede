@@ -20,8 +20,8 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
-#include <string.h>
-#include <stdlib.h>
+#include <algorithm>
+#include <cstddef>
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_RGB_Image.H>
@@ -30,82 +30,40 @@
 
 #include "Wallpaper.h"
 
-#define PIXEL_POS(x, y, w, d) ((((y) * (w)) + (x)) * (d))
-
-static void create_tile(Fl_Image* orig, Fl_RGB_Image** copied, int X, int Y, int W, int H) {
+/*
+ * 'orig' repeated until it covers the area, or nullptr when it is already large enough (or is
+ * not a plain pixel image) and can be shown as it is.
+ */
+static std::unique_ptr<Fl_Image> create_tile(const Fl_Image *orig, int X, int Y, int W, int H) {
 	/* don't tile large image */
-	if(orig->w() >= W && orig->h() >= H) {
-		*copied = (Fl_RGB_Image*) orig;
-		return;
+	if(orig->w() >= W && orig->h() >= H)
+		return nullptr;
+
+	const int iw = orig->w(), ih = orig->h(), depth = orig->d();
+	if(iw <= 0 || ih <= 0 || depth <= 0 || orig->count() != 1)
+		return nullptr;
+
+	const int tw = W + X - (X % iw);
+	const int th = H + Y - (Y % ih);
+	const uchar *src = reinterpret_cast<const uchar*>(orig->data()[0]);
+	const std::size_t src_line = orig->ld() ? orig->ld() : iw * depth;
+
+	std::unique_ptr<uchar[]> dest(new uchar[static_cast<std::size_t>(tw) * th * depth]);
+	uchar *out = dest.get();
+
+	for(int j = 0; j < th; j++) {
+		const uchar *line = src + (j % ih) * src_line;
+		for(int i = 0; i < tw; i++)
+			out = std::copy_n(line + (i % iw) * depth, depth, out);
 	}
 
-	int iw = orig->w();
-	int ih = orig->h();
-	int idepth = orig->d();
-	int tx = X - (X % iw);
-	int ty = Y - (Y % ih);
-	int tw = W + tx;
-	int th = H + ty;
-
-	unsigned char* dest = new unsigned char[tw * th * orig->d()];
-	unsigned char* destptr = dest;
-	unsigned char* src = (unsigned char*)orig->data()[0];
-	int ppos = 0;
-	/* for bounds checks */
-	int imax = iw * ih * idepth;
-
-	if(idepth == 3 || idepth == 4) {
-		for(int j = 0, cj = 0; j < th; j++, cj++) {
-			if(cj > ih) cj = 0;
-
-			for(int i = 0, ci = 0; i < tw; i++, ci++) {
-				if(ci > iw) ci = 0;
-				ppos = PIXEL_POS(ci, cj, iw, idepth);
-				if(ppos > imax) ppos = imax;
-
-				*destptr++ = src[ppos];
-				*destptr++ = src[ppos + 1];
-				*destptr++ = src[ppos + 2];
-
-				if(idepth == 4)
-					*destptr++ = src[ppos + 3];
-			}
-		}
-	} else if(idepth == 2) {
-		for(int j = 0, cj = 0; j < th; j++, cj++) {
-			if(cj > ih) cj = 0;
-
-			for(int i = 0, ci = 0; i < tw; i++, ci++) {
-				if(ci > iw) ci = 0;
-				ppos = PIXEL_POS(ci, cj, iw, idepth);
-				if(ppos > imax) ppos = imax;
-
-				*destptr++ = src[ppos];
-				*destptr++ = src[ppos + 1];
-			}
-		}
-	} else {
-		for(int j = 0, cj = 0; j < th; j++, cj++) {
-			if(cj > ih) cj = 0;
-
-			for(int i = 0, ci = 0; i < tw; i++, ci++) {
-				if(ci > iw) ci = 0;
-				ppos = PIXEL_POS(ci, cj, iw, idepth);
-				if(ppos > imax) ppos = imax;
-
-				*destptr++ = src[ppos];
-			}
-		}
-	}
-
-	Fl_RGB_Image* c = new Fl_RGB_Image(dest, tw, th, idepth, orig->ld());
-	c->alloc_array = 1;
-	*copied = c;
+	auto tiled = std::make_unique<Fl_RGB_Image>(dest.get(), tw, th, depth);
+	tiled->alloc_array = 1; /* the image frees the pixels from here on */
+	dest.release();
+	return tiled;
 }
 
-Wallpaper::~Wallpaper() {
-	delete stretched_alloc;
-}
+Wallpaper::~Wallpaper() = default;
 
 bool Wallpaper::load(const char *path, int s) {
 	E_ASSERT(path != NULL);
@@ -121,31 +79,24 @@ bool Wallpaper::load(const char *path, int s) {
 		s = WALLPAPER_CENTER;
 	
 	if(s == WALLPAPER_TILE) {
-		Fl_RGB_Image *tiled;
+		std::unique_ptr<Fl_Image> tiled = create_tile(img->image(), x(), y(), w(), h());
 
-		create_tile((Fl_Image*)img, &tiled, x(), y(), w(), h());
-		image(tiled);
-	} else if(s == WALLPAPER_STRETCH) {
-		Fl_Image *stretched = NULL;
+		image(tiled ? tiled.get() : img);
+		scaled = std::move(tiled);
+	} else if(s == WALLPAPER_STRETCH && (img->w() != w() || img->h() != h())) {
+		/*
+		 * Copy the underlying image: in FLTK 1.4 Fl_Shared_Image::copy(W, H) returns
+		 * another shared image that must be released, not deleted, and deleting it
+		 * broke the image cache (the wallpaper vanished when it was stretched again).
+		 */
+		std::unique_ptr<Fl_Image> stretched(img->image()->copy(w(), h()));
+		img->release();
 
-		if(img->w() == w() && img->h() == h())
-			stretched = img;
-		else {
-			delete stretched_alloc;
-
-			/*
-			 * Copy the underlying image: in FLTK 1.4 Fl_Shared_Image::copy(W, H) returns
-			 * another shared image that must be released, not deleted, and deleting it
-			 * broke the image cache (the wallpaper vanished when it was stretched again).
-			 */
-			stretched = img->image()->copy(w(), h());
-			img->release();
-			stretched_alloc = stretched;
-		}
-
-		image(stretched);
+		image(stretched.get());
+		scaled = std::move(stretched);
 	} else {
 		image(img);
+		scaled.reset();
 	}
 
 	/* set root pixmap for pseudo transparency */

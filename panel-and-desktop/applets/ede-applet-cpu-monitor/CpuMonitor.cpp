@@ -24,6 +24,7 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Group.H>
 #include <FL/fl_draw.H>
+#include <edelib/Handle.h>
 #include <edelib/Nls.h>
 
 #if defined(linux)
@@ -139,7 +140,6 @@ CPUMonitor::CPUMonitor() : Fl_Box(0, 0, 45, 25)
 
 	m_draw_label = true;
 	m_samples = m_old_samples = -1;
-	cpu = 0;
 
 	colors[IWM_USER] = FL_RED;
 	colors[IWM_NICE] = FL_GREEN;
@@ -149,24 +149,15 @@ CPUMonitor::CPUMonitor() : Fl_Box(0, 0, 45, 25)
 	layout();
 }
 
-void CPUMonitor::clear()
-{
-	if(!cpu) return;
-
-	for (int i = 0; i < samples(); i++)
-		delete [] cpu[i]; 
-
-	delete [] cpu;
-	cpu = 0;
-
-	m_old_samples = -1;
+CPUMonitor::~CPUMonitor() {
+	Fl::remove_timeout(cpu_timeout_cb, this);
 }
 
 void CPUMonitor::draw()
 {
 	draw_box();
 
-	if(!cpu && label()) {
+	if(cpu.empty() && label()) {
 		draw_label();
 		return;
 	}
@@ -235,15 +226,9 @@ void CPUMonitor::draw()
 void CPUMonitor::layout() {
 	m_samples = w() - Fl::box_dw(box());
 
-	if(!cpu || m_old_samples != m_samples) {
-		clear();
-
-		cpu = new int*[m_samples];
-		for(int i=0; i < m_samples; i++) {
-			cpu[i] = new int[IWM_STATES];
-			cpu[i][IWM_USER] = cpu[i][IWM_NICE] = cpu[i][IWM_SYS] = 0;
-			cpu[i][IWM_IDLE] = 1;
-		}
+	if(cpu.empty() || m_old_samples != m_samples) {
+		/* no usage yet: all idle */
+		cpu.assign(m_samples > 0 ? m_samples : 0, {0, 0, 0, 1});
 		last_cpu[IWM_USER] = last_cpu[IWM_NICE] = last_cpu[IWM_SYS] = last_cpu[IWM_IDLE] = 0;
 
 		update_status();
@@ -268,7 +253,7 @@ int CPUMonitor::handle(int e) {
 }
 
 void CPUMonitor::update_status() {
-	if(!cpu) return;
+	if(cpu.empty()) return;
 
 	for (int i=1; i < samples(); i++) {
 		cpu[i - 1][IWM_USER] = cpu[i][IWM_USER];
@@ -283,7 +268,7 @@ void CPUMonitor::update_status() {
 	 * The samples are /proc/stat jiffies since the last update, summed over all CPUs; turn them
 	 * into shares of the total (they were multiplied by 2, so idle reached 196% on several CPUs)
 	 */
-	int *last = cpu[samples()-1];
+	const auto &last = cpu.back();
 	long total = (long)last[IWM_USER] + last[IWM_NICE] + last[IWM_SYS] + last[IWM_IDLE];
 	int pct[IWM_STATES];
 	for(int i = 0; i < IWM_STATES; i++)
@@ -311,25 +296,23 @@ void CPUMonitor::update_status() {
 }
 
 void CPUMonitor::get_cpu_info() {
-	if(!cpu) return;
+	if(cpu.empty()) return;
 
 #ifdef linux
 	char *p, buf[128];
 	long cur[IWM_STATES];
-	int len, fd = open("/proc/stat", O_RDONLY);
+	edelib::UniqueFd fd(open("/proc/stat", O_RDONLY | O_CLOEXEC));
 
 	cpu[samples()-1][IWM_USER] = 0;
 	cpu[samples()-1][IWM_NICE] = 0;
 	cpu[samples()-1][IWM_SYS] = 0;
 	cpu[samples()-1][IWM_IDLE] = 0;
 
-	if (fd == -1)
+	if (!fd)
 		return;
-	len = read(fd, buf, sizeof(buf) - 1);
-	if (len != sizeof(buf) - 1) {
-		close(fd);
+	ssize_t len = read(fd.get(), buf, sizeof(buf) - 1);
+	if (len != (ssize_t)sizeof(buf) - 1)
 		return;
-	}
 	buf[len] = 0;
 
 	p = buf;
@@ -341,7 +324,6 @@ void CPUMonitor::get_cpu_info() {
 		cpu[samples()-1][i] = cur[i] - last_cpu[i];
 		last_cpu[i] = cur[i];
 	}
-	close(fd);
 #if 0
 	fprintf(stderr, "cpu: %d %d %d %d\n",
 			cpu[samples()-1][IWM_USER], cpu[samples()-1][IWM_NICE],

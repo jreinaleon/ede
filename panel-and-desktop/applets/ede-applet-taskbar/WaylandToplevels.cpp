@@ -34,6 +34,7 @@
 #include <ctype.h>
 #include <string>
 #include <list>
+#include <memory>
 
 #include <FL/Fl.H>
 #include <wayland-client.h>
@@ -57,7 +58,7 @@ static struct {
 	wl_registry *registry;
 	wl_seat     *seat;
 	zwlr_foreign_toplevel_manager_v1 *manager;
-	std::list<Toplevel*> toplevels;
+	std::list<std::unique_ptr<Toplevel>> toplevels;
 } wl;
 
 static void flush(void) {
@@ -77,8 +78,8 @@ static bool is_ede_window(const std::string &app_id) {
 }
 
 static Toplevel *find(zwlr_foreign_toplevel_handle_v1 *h) {
-	for(std::list<Toplevel*>::iterator it = wl.toplevels.begin(); it != wl.toplevels.end(); ++it)
-		if((*it)->handle == h) return *it;
+	for(const auto &t : wl.toplevels)
+		if(t->handle == h) return t.get();
 	return NULL;
 }
 
@@ -136,9 +137,8 @@ static void handle_closed(void *data, zwlr_foreign_toplevel_handle_v1 *h) {
 	if(t->button)
 		wl.taskbar->remove_toplevel_button(t->button);
 
-	wl.toplevels.remove(t);
 	zwlr_foreign_toplevel_handle_v1_destroy(h);
-	delete t;
+	wl.toplevels.remove_if([t](const std::unique_ptr<Toplevel> &p) { return p.get() == t; });
 }
 
 static void handle_parent(void *, zwlr_foreign_toplevel_handle_v1 *, zwlr_foreign_toplevel_handle_v1 *) { }
@@ -157,12 +157,13 @@ static const zwlr_foreign_toplevel_handle_v1_listener handle_listener = {
 /* ---------------------------------------------------------------- manager and registry */
 
 static void manager_toplevel(void *, zwlr_foreign_toplevel_manager_v1 *, zwlr_foreign_toplevel_handle_v1 *h) {
-	Toplevel *t = new Toplevel;
+	auto owned = std::make_unique<Toplevel>();
+	Toplevel *t = owned.get();
 	t->handle = h;
 	t->button = NULL;
 	t->activated = t->minimized = t->maximized = false;
 
-	wl.toplevels.push_back(t);
+	wl.toplevels.push_back(std::move(owned));
 	zwlr_foreign_toplevel_handle_v1_add_listener(h, &handle_listener, t);
 }
 
@@ -243,10 +244,8 @@ void wl_toplevels_stop(void) {
 
 	Fl::remove_fd(wl_display_get_fd(wl.display));
 
-	for(std::list<Toplevel*>::iterator it = wl.toplevels.begin(); it != wl.toplevels.end(); ++it) {
-		zwlr_foreign_toplevel_handle_v1_destroy((*it)->handle);
-		delete *it;
-	}
+	for(const auto &t : wl.toplevels)
+		zwlr_foreign_toplevel_handle_v1_destroy(t->handle);
 	wl.toplevels.clear();
 
 	if(wl.manager) zwlr_foreign_toplevel_manager_v1_destroy(wl.manager);

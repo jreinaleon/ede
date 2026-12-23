@@ -56,8 +56,14 @@ static void clear_applet(AppletData *a) {
 	(a->destroy_func)(a->awidget);
 
 	dlclose(a->dl);
-	delete a;
 }
+
+struct DlCloser {
+	void operator()(void *h) const { dlclose(h); }
+};
+
+AppletManager::AppletManager() = default;
+AppletManager::~AppletManager() = default;
 
 /*
  * Each applet has a gettext domain of its own ("/x/start_menu.so" -> "ede-applet-start-menu"),
@@ -79,7 +85,9 @@ bool AppletManager::load(const char *path) {
 	const char *dl_err = NULL;
 
 	bind_applet_domain(path);
-	void *a = dlopen(path, RTLD_LAZY);
+	/* closed again when the plugin turns out to be unusable */
+	std::unique_ptr<void, DlCloser> handle(dlopen(path, RTLD_LAZY));
+	void *a = handle.get();
 	if(!a) {
 		dl_err = dlerror();
 		E_WARNING(_("%s: Unable to load '%s': '%s'\n"), E_STRLOC, path, dl_err);
@@ -128,8 +136,8 @@ bool AppletManager::load(const char *path) {
 		return false;
 	}
 
-	AppletData *data = new AppletData;
-	data->dl = a;
+	auto data = std::make_unique<AppletData>();
+	data->dl = handle.release();
 	data->awidget = NULL;
 
 	data->create_func       = (applet_create_t)ac;
@@ -142,7 +150,7 @@ bool AppletManager::load(const char *path) {
 	data->ainfo = (get_info_func)();
 	E_DEBUG(E_STRLOC ": Loading class %s\n", data->ainfo->klass_name);
 
-	applet_list.push_back(data);
+	applet_list.push_back(std::move(data));
 	return true;
 }
 
@@ -152,7 +160,7 @@ void AppletManager::clear(Panel *p) {
 	AListIter it = applet_list.begin(), ite = applet_list.end();
 	while(it != ite) {
 		p->remove((*it)->awidget);	
-		clear_applet(*it);
+		clear_applet(it->get());
 		it = applet_list.erase(it);
 	}
 }
@@ -166,7 +174,7 @@ void AppletManager::fill_group(Panel *p) {
 	AppletData *applet;
 
 	for(; it != ite; ++it) {
-		applet = *it;
+		applet = it->get();
 
 		/* allocate memory for widget and append it to the group */
 		applet->awidget = applet->create_func();
