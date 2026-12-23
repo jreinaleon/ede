@@ -55,7 +55,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-mail` | mail, IMAP and SMTP (new 2026-12-22); ede-editor-core, ede-office-core, GMime, libcurl, OpenSSL, libsecret optional |
 | `ede-music` | music player, front end of mpd (new 2026-12-22) |
 | `ede-player` | video player, front end of mpv (new 2026-12-22) |
-| `ede-screenshot` | screenshots, front end of grim and slurp (new 2026-12-23) |
+| `ede-screenshot` | screenshots and screen recording, front end of grim, slurp and wf-recorder (new 2026-12-23) |
 | `ede-sysmon` | system monitor: processes, processor, memory, network and disks, read from /proc (new 2026-12-23) |
 | `ede-docview` | PDF viewer on poppler-glib (new 2026-12-23) |
 | `ede-archive` | archive manager, front end of bsdtar and 7z (new 2026-12-23) |
@@ -65,6 +65,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-find` | file search: front end to plocate and find (new 2026-12-23) |
 | `ede-charmap` | character and emoji map (unicode-data, CLDR, fontconfig; new 2026-12-23) |
 | `ede-colorpicker` | colour picker: grim and slurp (new 2026-12-23) |
+| `ede-fonts` | font viewer (fontconfig, FreeType, Pango; new 2026-12-23) |
 | `ede-menu-edit` | menu editor: hide, edit, move and add programs of the menu (new 2026-12-23); ede-menu-core |
 | `ede-logs` | log viewer: a front end of journalctl with filters, search and a live view (new 2026-12-23) |
 | `ede-preferred-applications` | preferred applications |

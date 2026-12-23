@@ -13,7 +13,7 @@ add_compile_options(-Wall -Wextra -Wno-missing-field-initializers)
 add_compile_definitions(_GNU_SOURCE)
 
 # what is done with no window (tested by itself)
-add_library(ede-screenshot-core STATIC core/capture.cpp)
+add_library(ede-screenshot-core STATIC core/capture.cpp core/record.cpp)
 target_include_directories(ede-screenshot-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
 
 ede_program(ede-screenshot SOURCES ede-screenshot.cpp LIBS ede-screenshot-core)

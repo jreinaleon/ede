@@ -107,7 +107,12 @@ public:
   const std::string &output() const { return out_; }  // standard output
   const std::string &errors() const { return err_; }  // standard error
 
-  void stop() {
+  // SIGINT: asks a program such as wf-recorder to finish its file and end
+  void interrupt() {
+    if (pid_ > 0) kill(pid_, SIGINT);
+  }
+
+  void stop() {  // kills it
     if (pid_ > 0) {
       kill(pid_, SIGKILL);
       while (waitpid(pid_, nullptr, 0) < 0 && errno == EINTR) {}
@@ -140,7 +145,9 @@ private:
     while (fd >= 0) {
       const ssize_t n = read(fd, buf, sizeof(buf));
       if (n > 0) {
-        if (into.size() < MAX_OUTPUT) into.append(buf, std::size_t(n));
+        into.append(buf, std::size_t(n));
+        // the end is what matters: a failing program says why last
+        if (into.size() > MAX_OUTPUT) into.erase(0, into.size() - MAX_OUTPUT);
       } else if (n < 0 && errno == EINTR) {
         continue;
       } else {

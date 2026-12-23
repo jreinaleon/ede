@@ -118,6 +118,7 @@ INSERT INTO bindings (combo, action, arg) VALUES
     ('Print',       'exec',       'ede-screenshot --screen'),
     ('Shift+Print', 'exec',       'ede-screenshot --region'),
     ('Ctrl+Print',  'exec',       'ede-screenshot --window'),
+    ('Ctrl+Shift+Print', 'exec',  'ede-screenshot --record'),
     ('XF86MonBrightnessUp',   'exec', 'brightnessctl --quiet --class=backlight set 5%+'),
     ('XF86MonBrightnessDown', 'exec', 'brightnessctl --quiet --class=backlight --min-value=1 set 5%-'),
     ('Ctrl+Shift+Escape', 'exec', 'ede-sysmon'),

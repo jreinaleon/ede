@@ -61,6 +61,8 @@ fonts-noto-color-emoji
 grim
 slurp
 # ede-screenshot and ede-colorpicker also use grim and slurp
+# ede-screenshot (video)
+wf-recorder
 # ede-screenshot (copy) and ede-applet-clipboard
 wl-clipboard
 # ede-applet-clipboard: keeps the history

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-fonts %F
+Icon=preferences-desktop-font
+Categories=X-EDE;Utility;
+MimeType=font/ttf;font/otf;font/collection;application/x-font-ttf;application/x-font-otf;
+Keywords=font;typeface;typography;
+Keywords[es]=fuente;tipografía;tipo de letra;
+Name=Fonts
+Name[es]=Fuentes
+Comment=See, install and remove fonts
+Comment[es]=Ver, instalar y quitar fuentes
