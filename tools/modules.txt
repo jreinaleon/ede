@@ -20,6 +20,7 @@ ede-menu-core: ede-core |
 ede-data: ede-core | 
 ede-session: ede-core | ede-polkit-agent ede-desktop ede-panel ede-notify-daemon ede-autostart
 ede-about: ede-core | 
+ede-alarms: ede-core | 
 ede-appearance: ede-core | ede-data
 ede-archive: ede-core | 
 ede-autostart: ede-core | 
@@ -27,6 +28,7 @@ ede-bug-tools: ede-core | ede-launch
 ede-calc: ede-core | 
 ede-charmap: ede-core | 
 ede-colorpicker: ede-core | 
+ede-notes: ede-core | 
 ede-fonts: ede-core | 
 ede-scan: ede-core | 
 ede-calendar: ede-core | 
@@ -78,7 +80,7 @@ ede-panel: ede-core | ede-data
 ede-removable-media: ede-panel | ede-launch ede-notify-daemon
 ede-updates: ede-panel | ede-notify-daemon ede-polkit-agent
 ede-applet-battery-monitor: ede-panel | 
-ede-applet-clock: ede-panel | ede-timedate ede-calendar
+ede-applet-clock: ede-panel | ede-timedate ede-calendar ede-alarms
 ede-applet-cpu-monitor: ede-panel | 
 ede-applet-keyboard-layout: ede-panel | 
 ede-applet-mem-monitor: ede-panel | 

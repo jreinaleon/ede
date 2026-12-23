@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-notes
+Icon=accessories-text-editor
+Categories=Utility;
+Keywords=note;memo;
+Keywords[es]=nota;apunte;
+Name=Notes
+Name[es]=Notas
+Comment=Write and keep short notes
+Comment[es]=Escribir y guardar notas breves

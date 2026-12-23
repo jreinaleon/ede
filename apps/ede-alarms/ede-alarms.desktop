@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-alarms
+Icon=appointment-soon
+Categories=Utility;Clock;
+Keywords=alarm;timer;countdown;wake;
+Keywords[es]=alarma;temporizador;cuenta atrás;despertador;
+Name=Alarms and Timers
+Name[es]=Alarmas y temporizadores
+Comment=Alarms at a time of day and countdown timers
+Comment[es]=Alarmas a una hora y temporizadores de cuenta atrás

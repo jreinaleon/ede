@@ -31,6 +31,7 @@ namespace ch = std::chrono;
 #define POPUP_H (BUTTONS_Y + ROW_H + MARGIN)
 
 #define CALENDAR_PROGRAM "ede-calendar"
+#define ALARMS_PROGRAM   "ede-alarms"
 
 /*
  * Background of the popup. It takes the pointer where no other widget is: FLTK treats a
@@ -112,6 +113,11 @@ static void calendar_cb(Fl_Widget *, void *o) {
 	run_async(CALENDAR_PROGRAM);
 }
 
+static void alarms_cb(Fl_Widget *, void *o) {
+	((CalendarPopup*)o)->hide();
+	run_async(ALARMS_PROGRAM);
+}
+
 static void settings_cb(Fl_Widget *, void *o) {
 	((CalendarPopup*)o)->hide();
 	run_async("ede-timedate");
@@ -127,8 +133,10 @@ CalendarPopup::CalendarPopup(Fl_Widget *applet) : Fl_Double_Window(POPUP_W, POPU
 	today = local_today();
 	month = today.year() / today.month();
 
+	bool have_alarms = false;
+	CalendarBackground *background = NULL;
 	begin();
-		new CalendarBackground(POPUP_W, POPUP_H);
+		background = new CalendarBackground(POPUP_W, POPUP_H);
 
 		date_box = new Fl_Box(MARGIN, MARGIN, POPUP_W - 2 * MARGIN, DATE_H);
 		date_box->labelfont(FL_HELVETICA_BOLD);
@@ -173,7 +181,20 @@ CalendarPopup::CalendarPopup(Fl_Widget *applet) : Fl_Double_Window(POPUP_W, POPU
 		Fl_Button *settings = new Fl_Button(have_calendar ? POPUP_W - MARGIN - bw : MARGIN, BUTTONS_Y,
 											have_calendar ? bw : POPUP_W - 2 * MARGIN, ROW_H, _("Date and time"));
 		settings->callback(settings_cb, this);
+
+		have_alarms = !file_path(ALARMS_PROGRAM).empty();
+		if(have_alarms) {
+			Fl_Button *alarms = new Fl_Button(MARGIN, BUTTONS_Y + ROW_H + 4, POPUP_W - 2 * MARGIN, ROW_H,
+											  _("Alarms and timers"));
+			alarms->callback(alarms_cb, this);
+		}
 	end();
+
+	/* room for the second row of buttons */
+	if(have_alarms) {
+		background->size(POPUP_W, POPUP_H + ROW_H + 4);
+		size(POPUP_W, POPUP_H + ROW_H + 4);
+	}
 
 	clear_border();
 	/*

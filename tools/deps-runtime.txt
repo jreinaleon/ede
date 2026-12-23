@@ -15,6 +15,8 @@ pipewire-audio
 # ede-mixer and the volume applet
 pulseaudio-utils
 pavucontrol
+# ede-alarms (the sound of an alarm; played with paplay or pw-play)
+sound-theme-freedesktop
 # ede-sysinfo (names of the PCI and USB devices)
 pciutils
 usbutils

@@ -62,7 +62,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 33 | Screen recorder | Spectacle (video) | (built in) | **In `ede-screenshot`** (done, 2026-12-23) | Front end to **wf-recorder** | S |
 | 34 | Color picker | KColorChooser | (extensions) | `ede-colorpicker` | grim + reading the pixel | S |
 | 35 | Notes | KNotes | (Notes) | `ede-notes` | Native | S |
-| 36 | Clocks, alarms and timers | KClock | Clocks | Functions of the clock applet | Native + notifications | S |
+| 36 | Clocks, alarms and timers | KClock | Clocks | **`ede-alarms`** (done, 2026-12-23): alarms and timers, opened from the clock popup | Native | S |
 | 37 | Scanner | Skanlite | Document Scanner | **`ede-scan`** (done, 2026-12-23): flatbed and feeder, PDF, PNG, JPEG | Front end to **scanimage** (SANE) | S |
 | 38 | Remote desktop | KRDC | Connections | `ede-remote` | Front end to **xfreerdp** / **wlvncc** | S |
 | 39 | File comparison | Kompare | Meld (external) | `ede-diff` | Front end to `diff -u` | S |

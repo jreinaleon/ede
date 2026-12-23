@@ -11,7 +11,7 @@ enough; read `docs/` only if the task crosses components.
 
 - ede-core (edelib and CMake rules: find_package(ede-core))
 - ede-panel installed, for its SDK (find_package(ede-panel-sdk))
-- ede-timedate, ede-calendar (both only started from the popup; without ede-calendar its button is not shown)
+- ede-timedate, ede-calendar, ede-alarms (only started from the popup; without ede-calendar or ede-alarms its button is not shown)
 
 ## Build
 
@@ -31,7 +31,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 - `CalendarPopup.{h,cpp}`: today's full date, a month of six weeks (the first day of the week of the locale, `edelib/Week.h`), today highlighted, the days of the other months in grey. `MonthGrid.h` has the date arithmetic (`tests/month_grid_test.cpp`).
 - `<`, `>` and the wheel change the month; a grey day shows its month; the month's title goes back to today. Keys: Left/Right or Page Up/Down (month), Up/Down (year), Home (today), Escape.
-- "Calendar" starts `ede-calendar`, "Date and time" starts `ede-timedate`. A click outside or on the clock closes it.
+- "Calendar" starts `ede-calendar`, "Date and time" starts `ede-timedate`, "Alarms and timers" (a row of its own) starts `ede-alarms`. A click outside or on the clock closes it.
 - A tooltip-kind xdg popup of the panel, as the brightness popup.
 - Not done: the days with events are not marked (the iCalendar reader is inside `apps/ede-calendar`).
 
