@@ -68,7 +68,7 @@ int main() {
   check("self in a range", value("=SUM(A1:D1)"), ERR_CYCLE);
   check("unknown function", value("=MAX(A1)"), ERR_NAME);
   check("overflow", value("=1e308*10"), ERR_NUM);
-  for (const char *bad : {"=", "=1+", "=(1", "=1)", "=SUM()", "=SUM(A1", "=1,5", "=$A$1", "=2^3"})
+  for (const char *bad : {"=", "=1+", "=(1", "=1)", "=SUM()", "=SUM(A1", "=1,5", "=$1", "=$SUM(A1)", "=2^3"})
     check(std::string("syntax ") + bad, value(bad), ERR_SYNTAX);
   check("deep parentheses", value("=" + std::string(500, '(') + "1" + std::string(500, ')')), ERR_SYNTAX);
   check("deep minus", value("=" + std::string(4000, '-') + "1"), ERR_SYNTAX);
@@ -87,6 +87,27 @@ int main() {
   for (int r = 0; r < rows; r++)
     total[r] = {r + 1 < rows ? "=A" + std::to_string(r + 2) + "+1" : "1"};
   check("long chain", sheet_evaluate(total)[0][0], std::to_string(rows));
+
+  // '$' and rewritten formulas
+  check("fixed refs", value("=$A$1+$B1+A$1"), "24");
+  check("fixed range", value("=SUM($A$1:B$2)"), "16.5");
+  check("lost ref", value("=#REF!+1"), ERR_REF);
+  check("lost in sum", value("=SUM(A1,#REF!)"), ERR_REF);
+  check("column names", column_name(0) + column_name(25) + column_name(26) + column_name(701), "AZAAZZ");
+  check("shift", formula_shift("=A1+$B2+C$3+$D$4", 2, 1), "=B3+$B4+D$3+$D$4");
+  check("shift range", formula_shift("=SUM( a1 : B2 )*2", 1, 0), "=SUM( A2:B3 )*2");
+  check("shift off", formula_shift("=A1+B2", -1, 0), "=#REF!+B1");
+  check("shift range off", formula_shift("=SUM(A1:B2)", 0, -1), "=SUM(#REF!)");
+  check("not a ref", formula_shift("=1e5+.5E3+SUM(A1)", 1, 0), "=1e5+.5E3+SUM(A2)");
+  check("not a formula", formula_shift("A1", 1, 1), "A1");
+  check("insert rows", formula_adjust("=A1+A2+$A$3", true, 1, 2), "=A1+A4+$A$5");
+  check("insert cols", formula_adjust("=SUM(A1:C1)", false, 1, 1), "=SUM(A1:D1)");
+  check("delete row", formula_adjust("=A1+A2+A3", true, 1, -1), "=A1+#REF!+A2");
+  check("delete inside range", formula_adjust("=SUM(A1:A5)", true, 1, -2), "=SUM(A1:A3)");
+  check("delete end of range", formula_adjust("=SUM(A1:A5)", true, 3, -4), "=SUM(A1:A3)");
+  check("delete start of range", formula_adjust("=SUM(A3:A5)", true, 0, -3), "=SUM(A1:A2)");
+  check("delete reversed range", formula_adjust("=SUM(A5:A1)", true, 0, -1), "=SUM(A4:A1)");
+  check("delete whole range", formula_adjust("=SUM(B1:C1)", false, 1, -2), "=SUM(#REF!)");
 
   // the decimal point does not depend on the locale
   try {

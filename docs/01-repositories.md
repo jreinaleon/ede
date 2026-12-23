@@ -13,7 +13,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-themes` | the 17 window-manager themes of EDE 1.x (20×20 XPM and a frame colour); **parked** (2026-12-17); it has a `CLAUDE.md`, a README and a CI that only checks the structure of the data; commented out in `tools/repos.txt` | — |
 | `ede-fltk` | Wayland-only FLTK 1.4.3 + patches 0001–0006 + `build-fltk.sh` | — |
 | `ede-core` | the shared edelib (core, GUI, D-Bus) and the `ede-core` CMake package with the common rules (`ede_program`, `ede_manual`, `ede_wayland_protocol`…) | ede-fltk |
-| `ede-office-core` | libraries of the office tools (used by `ede-writer` and the spreadsheet): CSV and formulas, Markdown to HTML with CSV tables and charts; `edesheet-eval` | ede-core (CMake rules), cmark |
+| `ede-office-core` | libraries of the office tools (used by `ede-writer` and `ede-sheet`): CSV and formulas, Markdown to HTML with CSV tables and charts; `edesheet-eval` | ede-core (CMake rules), cmark |
 | `ede-editor-core` | base of the text editors (`ede-ide`, `epad`, Writer): document, editor widget, find bar, highlighting; static library `ede::editor` | ede-core |
 | `ede-network-core` | NetworkManager client on D-Bus (static library `ede::nmclient`, new 2026-12-23) | ede-core |
 | `ede-menu-core` | reader of the XDG menu (static library `ede::menu`, new 2026-12-23) | ede-core |
@@ -38,6 +38,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-ide` | code editor with build commands, inspired by Glimmer (formerly `ede-glimmer`; FLTK, edelib optional) |
 | `epad` | plain text editor (FLTK, `ede-editor-core`) |
 | `ede-writer` | Writer: documents in Markdown with a preview (new 2026-12-23); ede-editor-core, ede-office-core, gnuplot optional |
+| `ede-sheet` | spreadsheet: tables and formulas in CSV files (new 2026-12-23); ede-editor-core, ede-office-core |
 | `ede-image-view` | image viewer |
 | `ede-accessibility-conf` | screen reader (Orca), accessibility keys and magnifier |
 | `ede-mixer` | audio mixer: outputs, inputs, per-program volume (pactl) (new 2026-12-23) |

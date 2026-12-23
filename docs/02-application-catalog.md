@@ -69,6 +69,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 40 | Weather | KWeather | Weather | **`ede-applet-weather`** (done, 2026-12-23): current conditions and four days, place chosen in `ede-weather` | Open-Meteo with `curl` | S |
 | 41 | Webcam | Kamoso | Camera (Snapshot) | **`ede-camera`** (done, 2026-12-23): photos with self-timer, videos with sound | V4L2 for the picture, **ffmpeg** for video | M |
 | 50 | Word processor | (Calligra Words) | (Writer) | **`ede-writer`** (done, 2026-12-23): documents in Markdown with a preview, CSV tables and charts | Native: `ede-editor-core`, `ede-office-core` (**cmark**, **gnuplot** optional) | M |
+| 51 | Spreadsheet | (Calligra Sheets) | (Calc) | **`ede-sheet`** (done, 2026-12-23): tables and formulas in CSV files | Native: `ede-office-core` (`edesheet`) | M |
 | 49 | Desktop themes | (global themes) | (themes) | — (scattered: icons in `ede-data`, colors in `ede-settings.conf`, window frames in `decoration.*` of the database) | **PARKED** (Jose, 2026-12-17). `ede-themes` (decision of 2026-12-11) holds the 17 EDE 1.x themes, which are window-manager themes (20×20 XPM buttons and a frame colour), not widget themes; they cannot be applied to FLTK. With the own compositor drawing the decorations, the plan to convert them into labwc themes no longer applies; it is to be redefined when the compositor is in daily use | Data | S–M |
 
 ## P4: Optional or niche

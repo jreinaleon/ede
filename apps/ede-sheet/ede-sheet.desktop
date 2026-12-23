@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-sheet %f
+Icon=x-office-spreadsheet
+MimeType=text/csv;
+Categories=Office;Spreadsheet;
+Name=Spreadsheet
+Name[es]=Hoja de cálculo
+Comment=Tables and formulas in CSV files
+Comment[es]=Tablas y fórmulas en archivos CSV
+Keywords=calc;csv;table;formula;
+Keywords[es]=calc;csv;tabla;fórmula;hoja;

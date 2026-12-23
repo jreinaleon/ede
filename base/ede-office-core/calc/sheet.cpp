@@ -98,10 +98,12 @@ private:
   bool cell(size_t &row, size_t &col) {
     skip();
     size_t p = pos_, c = 0, r = 0, letters = 0, digits = 0;
+    if (p < s_.size() && s_[p] == '$') p++;
     while (p < s_.size() && is_alpha(s_[p]) && letters < 4) {
       c = c * 26 + (std::toupper((unsigned char)s_[p]) - 'A' + 1);
       p++, letters++;
     }
+    if (p < s_.size() && s_[p] == '$') p++;
     while (p < s_.size() && is_digit(s_[p]) && digits < 8) {
       r = r * 10 + (s_[p] - '0');
       p++, digits++;
@@ -129,11 +131,19 @@ private:
     }
     skip();
     if (pos_ >= s_.size()) return fail(ERR_SYNTAX);
+    // what a copy or a deletion leaves in place of a lost reference
+    if (s_.compare(pos_, 5, ERR_REF) == 0) {
+      pos_ += 5;
+      ExprPtr e(new Expr(Expr::ERROR));
+      e->error = ERR_REF;
+      return e;
+    }
     if (is_digit(s_[pos_]) || s_[pos_] == '.') return number();
-    if (!is_alpha(s_[pos_])) return fail(ERR_SYNTAX);
+    if (!is_alpha(s_[pos_]) && s_[pos_] != '$') return fail(ERR_SYNTAX);
 
     ExprPtr ref(new Expr(Expr::REF));
     if (cell(ref->row, ref->col)) return ref;
+    if (!is_alpha(s_[pos_])) return fail(ERR_SYNTAX); // a '$' with no cell
 
     std::string name;
     while (pos_ < s_.size() && is_alpha(s_[pos_]))
@@ -363,7 +373,129 @@ private:
   }
 };
 
+// ------------------------------------------------------------ rewriting formulas
+
+const long MAX_ROW = 9999999; // the longest reference the parser reads
+const long MAX_COL = 26 + 26 * 26 + 26 * 26 * 26 - 1; // ZZZ
+
+struct Ref {
+  size_t begin = 0, end = 0; // in the text
+  long row = 0, col = 0;
+  bool fixed_row = false, fixed_col = false;
+};
+
+bool is_letter(char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); }
+bool is_number(char c) { return c >= '0' && c <= '9'; }
+
+bool ref_at(const std::string &s, size_t p, Ref &ref) {
+  ref = Ref();
+  ref.begin = p;
+  long col = 0, row = 0;
+  int letters = 0, digits = 0;
+  if (p < s.size() && s[p] == '$') ref.fixed_col = true, p++;
+  while (p < s.size() && is_letter(s[p]) && letters < 4)
+    col = col * 26 + (std::toupper((unsigned char)s[p++]) - 'A' + 1), letters++;
+  if (p < s.size() && s[p] == '$') ref.fixed_row = true, p++;
+  while (p < s.size() && is_number(s[p]) && digits < 8) row = row * 10 + (s[p++] - '0'), digits++;
+  if (!letters || letters > 3 || !digits || digits > 7 || !row) return false;
+  if (p < s.size() && (is_letter(s[p]) || is_number(s[p]))) return false;
+  ref.row = row - 1;
+  ref.col = col - 1;
+  ref.end = p;
+  return true;
+}
+
+std::string ref_text(const Ref &r) {
+  if (r.row < 0 || r.col < 0 || r.row > MAX_ROW - 1 || r.col > MAX_COL) return ERR_REF;
+  return (r.fixed_col ? "$" : "") + column_name((size_t)r.col) + (r.fixed_row ? "$" : "") +
+         std::to_string(r.row + 1);
+}
+
+// Calls change() with every reference, or pair of the ends of a range, and puts
+// what it returns in its place.
+template <typename Change> std::string rewrite(const std::string &s, Change change) {
+  if (s.empty() || s[0] != '=') return s;
+  std::string out = "=";
+  size_t i = 1;
+  while (i < s.size()) {
+    char c = s[i];
+    if (!is_letter(c) && !is_number(c) && c != '$' && c != '.') {
+      out += c;
+      i++;
+      continue;
+    }
+    Ref a, b;
+    if (ref_at(s, i, a)) {
+      size_t p = a.end;
+      while (p < s.size() && (s[p] == ' ' || s[p] == '\t')) p++;
+      if (p < s.size() && s[p] == ':') {
+        p++;
+        while (p < s.size() && (s[p] == ' ' || s[p] == '\t')) p++;
+        if (ref_at(s, p, b)) {
+          out += change(a, &b);
+          i = b.end;
+          continue;
+        }
+      }
+      out += change(a, nullptr);
+      i = a.end;
+      continue;
+    }
+    // a whole word or number, so that the "e5" of "1e5" is not taken for a cell
+    while (i < s.size() && (is_letter(s[i]) || is_number(s[i]) || s[i] == '$' || s[i] == '.'))
+      out += s[i++];
+  }
+  return out;
+}
+
 } // namespace
+
+std::string column_name(size_t col) {
+  std::string name;
+  for (size_t n = col + 1; n; n = (n - 1) / 26) name.insert(name.begin(), (char)('A' + (n - 1) % 26));
+  return name;
+}
+
+std::string formula_shift(const std::string &text, long drows, long dcols) {
+  auto move = [&](Ref r) {
+    if (!r.fixed_row) r.row += drows;
+    if (!r.fixed_col) r.col += dcols;
+    return ref_text(r);
+  };
+  return rewrite(text, [&](const Ref &a, const Ref *b) {
+    if (!b) return move(a);
+    std::string first = move(a), second = move(*b);
+    if (first == ERR_REF || second == ERR_REF) return std::string(ERR_REF);
+    return first + ":" + second;
+  });
+}
+
+std::string formula_adjust(const std::string &text, bool rows, size_t at, long count) {
+  const long from = (long)at, gone = count < 0 ? -count : 0;
+  return rewrite(text, [&](const Ref &a, const Ref *b) {
+    Ref r1 = a, r2 = b ? *b : a;
+    long &v1 = rows ? r1.row : r1.col;
+    long &v2 = rows ? r2.row : r2.col;
+    if (!gone) {
+      if (v1 >= from) v1 += count;
+      if (v2 >= from) v2 += count;
+    } else {
+      // the ends in order, whichever way the range was written
+      long &low = v1 <= v2 ? v1 : v2;
+      long &high = v1 <= v2 ? v2 : v1;
+      if (low >= from && high < from + gone) return std::string(ERR_REF);
+      const long new_low = low < from ? low : low >= from + gone ? low - gone : from;
+      const long new_high = high < from ? high : high >= from + gone ? high - gone : from - 1;
+      low = new_low;
+      high = new_high;
+    }
+    std::string first = ref_text(r1);
+    if (!b) return first;
+    std::string second = ref_text(r2);
+    if (first == ERR_REF || second == ERR_REF) return std::string(ERR_REF);
+    return first + ":" + second;
+  });
+}
 
 Table sheet_evaluate(const Table &cells) {
   Evaluator evaluator(cells);

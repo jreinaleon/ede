@@ -1,0 +1,156 @@
+# Spanish translation of ede-sheet.
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-sheet\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Untitled"
+msgstr "Sin título"
+
+msgid "Spreadsheet"
+msgstr "Hoja de cálculo"
+
+msgid "The formula is not written correctly."
+msgstr "La fórmula no está bien escrita."
+
+msgid "The formula names a function that does not exist."
+msgstr "La fórmula nombra una función que no existe."
+
+msgid "The formula refers to a cell that is not there."
+msgstr "La fórmula se refiere a una celda que no está."
+
+msgid "The formula calculates with a text."
+msgstr "La fórmula calcula con un texto."
+
+msgid "The formula divides by zero."
+msgstr "La fórmula divide por cero."
+
+msgid "The formula depends on its own result."
+msgstr "La fórmula depende de su propio resultado."
+
+msgid "The result is not a number that can be written."
+msgstr "El resultado no es un número que se pueda escribir."
+
+msgid "Sum: %s    Average: %s    Numbers: %ld"
+msgstr "Suma: %s    Media: %s    Números: %ld"
+
+msgid "That does not fit: the sheet would be too large."
+msgstr "No cabe: la hoja sería demasiado grande."
+
+msgid "The file could not be saved."
+msgstr "No se ha podido guardar el archivo."
+
+msgid "Save the sheet"
+msgstr "Guardar la hoja"
+
+msgid "CSV files"
+msgstr "Archivos CSV"
+
+msgid "sheet.csv"
+msgstr "hoja.csv"
+
+msgid "\"%s\" already exists. Replace it?"
+msgstr "\"%s\" ya existe. ¿Sustituirlo?"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Replace"
+msgstr "Sustituir"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "The changes have not been saved."
+msgstr "Los cambios no se han guardado."
+
+msgid "\"%s\" is not a file."
+msgstr "\"%s\" no es un archivo."
+
+msgid "\"%s\" is too large to be opened here."
+msgstr "\"%s\" es demasiado grande para abrirlo aquí."
+
+msgid "\"%s\" is not a CSV file."
+msgstr "\"%s\" no es un archivo CSV."
+
+msgid "The file could not be opened."
+msgstr "No se ha podido abrir el archivo."
+
+msgid "Open a sheet"
+msgstr "Abrir una hoja"
+
+msgid "&Undo"
+msgstr "&Deshacer"
+
+msgid "&Redo"
+msgstr "&Rehacer"
+
+msgid "Cu&t"
+msgstr "Cor&tar"
+
+msgid "&Copy"
+msgstr "&Copiar"
+
+msgid "&Paste"
+msgstr "&Pegar"
+
+msgid "C&lear"
+msgstr "&Vaciar"
+
+msgid "Select &All"
+msgstr "Seleccionar t&odo"
+
+msgid "Fill &Down"
+msgstr "Rellenar hacia a&bajo"
+
+msgid "Fill R&ight"
+msgstr "Rellenar a la derec&ha"
+
+msgid "Insert Ro&ws"
+msgstr "Insertar &filas"
+
+msgid "Insert Colu&mns"
+msgstr "Insertar co&lumnas"
+
+msgid "Delete Row&s"
+msgstr "Borrar fila&s"
+
+msgid "Delete Colum&ns"
+msgstr "Borrar colu&mnas"
+
+msgid "&File"
+msgstr "&Archivo"
+
+msgid "&Edit"
+msgstr "&Editar"
+
+msgid "&New"
+msgstr "&Nueva"
+
+msgid "&Open..."
+msgstr "&Abrir..."
+
+msgid "&Save"
+msgstr "&Guardar"
+
+msgid "Save &As..."
+msgstr "Guardar &como..."
+
+msgid "&Quit"
+msgstr "&Salir"
+
+msgid "The selected cell. Write another and press Enter to go there."
+msgstr "La celda seleccionada. Escribe otra y pulsa Intro para ir a ella."
+
+msgid "What the cell holds. A formula starts with =, as in =SUM(A1:A5)."
+msgstr "Lo que contiene la celda. Una fórmula empieza por =, como =SUMA(A1:A5)."
+
+msgid "Usage: ede-sheet [FILE]\n\nTables and formulas in CSV files.\n"
+msgstr "Uso: ede-sheet [ARCHIVO]\n\nTablas y fórmulas en archivos CSV.\n"

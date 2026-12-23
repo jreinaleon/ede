@@ -17,6 +17,7 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-ide`](ede-ide/) | Code editor with build commands, inspired by Glimmer (formerly ede-glimmer) |
 | [`epad`](epad/) | Plain text editor |
 | [`ede-writer`](ede-writer/) | Writer: documents in Markdown with a preview, CSV tables and charts |
+| [`ede-sheet`](ede-sheet/) | Spreadsheet: tables and formulas in CSV files |
 | [`ede-calendar`](ede-calendar/) | Calendar (iCalendar file) |
 | [`ede-mail`](ede-mail/) | Mail: IMAP and SMTP accounts (password or OAuth), plain text |
 | [`ede-music`](ede-music/) | Music player, front end of mpd |

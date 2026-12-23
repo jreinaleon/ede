@@ -3,7 +3,8 @@
 //
 // A sheet of text cells; a cell that starts with '=' is a formula.
 //
-// Formulas: numbers, + - * /, unary minus, parentheses, references (A1),
+// Formulas: numbers, + - * /, unary minus, parentheses, references (A1; a '$'
+// before the column or the row keeps it when the formula is copied),
 // SUM() and AVG() (also SUMA() and MEDIA()) of values and ranges (A1:B3),
 // with ',' or ';' between arguments. Names are not case sensitive.
 #ifndef EDE_SHEET_H
@@ -26,6 +27,20 @@ extern const char *const ERR_NUM;    // #NUM!
 // An empty or missing cell counts as 0. SUM and AVG skip text cells inside
 // ranges and references; text in an arithmetic operation is #VALUE!.
 Table sheet_evaluate(const Table &cells);
+
+// The letters of a column: 0 is "A", 26 is "AA".
+std::string column_name(size_t col);
+
+// A formula copied drows down and dcols to the right: references without '$'
+// move with it, one that leaves the sheet becomes #REF!. Text that is not a
+// formula is returned as it is.
+std::string formula_shift(const std::string &text, long drows, long dcols);
+
+// A formula after rows (or columns) were inserted (count > 0) before the one
+// numbered at, from 0, or deleted (count < 0) starting there. References follow
+// their cells, '$' or not; one to a deleted cell becomes #REF! and a range
+// shrinks.
+std::string formula_adjust(const std::string &text, bool rows, size_t at, long count);
 
 } // namespace ede
 
