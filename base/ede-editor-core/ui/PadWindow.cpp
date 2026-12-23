@@ -80,6 +80,7 @@ void PadWindow::build() {
     add_command(_("&File/&Save"), FL_CTRL + 's', [this] { save(); });
     add_command(_("&File/Save &As..."), FL_CTRL + FL_SHIFT + 's', [this] { save_as(); },
             FL_MENU_DIVIDER);
+    add_file_menus();
     add_command(_("&File/&Quit"), FL_CTRL + 'q', [this] { cmd_quit(); });
     add_command(_("&Edit/&Undo"), FL_CTRL + 'z', [this] { editor_key(Fl_Text_Editor::kf_undo); });
     add_command(_("&Edit/&Redo"), FL_CTRL + FL_SHIFT + 'z',

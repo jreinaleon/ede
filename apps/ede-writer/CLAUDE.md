@@ -10,7 +10,8 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 - ede-core (find_package(ede-core))
 - ede-editor-core: the window (`PadWindow`: files, editing, search) and the editor
 - ede-office-core: `ede::edemark`, Markdown to HTML with CSV tables and charts
-- at run time: `gnuplot-nox`, optional (without it a chart is shown as a table)
+- pango and cairo (`libpango1.0-dev`), for the PDF
+- at run time: `gnuplot-nox`, optional (without it a chart is shown as a table); `lp` (`cups-client`), optional, to print
 
 ## Build
 
@@ -20,9 +21,11 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 
 - `ede-writer [FILE]`; `--help`, `--version`. A file that does not exist yet is a new document with that name. Save As adds `.md` to a name without extension.
 - File, Edit, Search and View are those of `epad`. Word wrap is on.
+- File also has Export as PDF, Export as HTML and Print (Ctrl+P). `core/export.{h,cpp}` draws the HTML of the preview with cairo and pango on the paper of the locale (no window, tested by `tests/test_export.cpp`); the HTML file has its pictures inside. Print asks first and sends the PDF to the default printer with `lp`.
 - View: Preview (F9) shows or hides it; Refresh Preview (F5) reads the CSV files and pictures again. The bar between text and preview can be dragged.
 - Insert: a table, bar chart or line chart from a CSV file, or a picture. The file must be in the folder of the document (a document without a name is saved first); it goes in as a paragraph of its own.
-- Format: bold (Ctrl+B), italic (Ctrl+I), headings 1 to 3 (Ctrl+1 to Ctrl+3), bulleted list; each takes itself away when it is there.
+- Format: bold (Ctrl+B), italic (Ctrl+I), headings 1 to 3 (Ctrl+1 to Ctrl+3), bulleted and numbered lists, quote, code; each takes itself away when it is there.
+- Insert also has a link (Ctrl+K). A picture wider than the preview is shown smaller.
 - The preview is made 0.4 s after the last key, in a thread of its own (`preview.{h,cpp}`: a chart waits for gnuplot). Its files are in a private folder under `XDG_RUNTIME_DIR`, removed at exit. It keeps its position; while writing at the end of the text it follows the end.
 - Links of the document are shown as underlined text and are not followed (`ede-office-core`).
 - `core/format.{h,cpp}`: what the menus do to the text, with no window, tested by `tests/test_format.cpp`.
@@ -30,9 +33,10 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 
 ## Pending
 
-- No printing and no export (HTML, PDF).
+- No toolbar yet: it uses `edelib/ToolBar.h`, being written.
+- Printing has no choice of printer, pages or copies.
+- Export and Print wait for gnuplot.
 - The preview does not scroll with the text, except at the end.
-- A picture wider than the preview is not scaled down; the preview scrolls sideways.
 - Changes made to a CSV file by another program are seen on F5, on saving or on the next key.
 - Closing while a chart is being drawn waits for gnuplot (at most 10 s for each chart).
 - Word wrap, the preview and the window size are not remembered.
@@ -40,7 +44,7 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 
 ## Tests
 
-- `ctest`: `format`.
+- `ctest`: `format`, `export`.
 - ⬜ On the real screen: test 6.46 of `docs/pending-tests.md`.
 
 ## Rules

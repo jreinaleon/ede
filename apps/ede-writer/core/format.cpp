@@ -81,6 +81,68 @@ std::string toggle_list(const std::string &lines) {
   });
 }
 
+std::string toggle_numbered(const std::string &lines) {
+  // length of "12. " at the start of a line
+  auto number = [](const std::string &line) -> size_t {
+    size_t n = line.find_first_not_of("0123456789");
+    return n != std::string::npos && n > 0 && line.compare(n, 2, ". ") == 0 ? n + 2 : 0;
+  };
+  bool all = !lines.empty();
+  for (const std::string &line : split(lines))
+    if (!line.empty() && !number(line)) all = false;
+  int next = 1;
+  return each_line(lines, [&](const std::string &line) {
+    std::string rest = line.substr(is_item(line) ? 2 : number(line));
+    return all ? rest : std::to_string(next++) + ". " + rest;
+  });
+}
+
+std::string toggle_quote(const std::string &lines) {
+  bool all = !lines.empty();
+  for (const std::string &line : split(lines))
+    if (!line.empty() && line[0] != '>') all = false;
+  // an empty line would end the quote, so it gets the mark too
+  std::string out;
+  std::vector<std::string> parts = split(lines);
+  for (size_t i = 0; i < parts.size(); i++) {
+    if (i) out += '\n';
+    if (all) out += parts[i].substr(parts[i].empty() ? 0 : parts[i].rfind("> ", 0) == 0 ? 2 : 1);
+    else out += parts[i].empty() && parts.size() > 1 ? ">" : "> " + parts[i];
+  }
+  return out;
+}
+
+std::string toggle_code(const std::string &text) {
+  const bool newline = !text.empty() && text.back() == '\n';
+  const std::string body = newline ? text.substr(0, text.size() - 1) : text;
+  if (body.find('\n') != std::string::npos) {
+    std::string out = body.rfind("```\n", 0) == 0 && body.size() >= 8 &&
+                              body.compare(body.size() - 4, 4, "\n```") == 0
+                          ? body.substr(4, body.size() - 8)
+                          : "```\n" + body + "\n```";
+    return newline ? out + "\n" : out;
+  }
+  if (body.size() >= 2 && body.front() == '`' && body.back() == '`')
+    return body.substr(1, body.size() - 2) + (newline ? "\n" : "");
+  return "`" + body + "`" + (newline ? "\n" : "");
+}
+
+std::string web_link(const std::string &text, const std::string &address) {
+  std::string title;
+  for (char c : text.empty() ? address : text) {
+    if (c == '[' || c == ']' || c == '\\') title += '\\';
+    title += c == '\n' ? ' ' : c;
+  }
+  std::string to;
+  for (char c : address) {
+    if (c == ' ') to += "%20";
+    else if (c == '(') to += "%28";
+    else if (c == ')') to += "%29";
+    else if (c != '\n') to += c;
+  }
+  return "[" + title + "](" + to + ")";
+}
+
 std::string file_link(const std::string &file, const std::string &mode, bool picture) {
   std::string title;
   for (char c : file.substr(0, file.rfind('.'))) {
