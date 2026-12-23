@@ -198,7 +198,7 @@ bool DesktopEntry::in_category(const char *cat) {
  * comparator, "id < && age <", was not a strict weak ordering: equal ids did not end up next
  * to each other and a .desktop file found in two directories showed twice in the menu.
  */
-static bool id_age_sorter(DesktopEntry* const& u1, DesktopEntry* const& u2) {
+static bool id_age_sorter(const std::unique_ptr<DesktopEntry> &u1, const std::unique_ptr<DesktopEntry> &u2) {
 	int c = strcmp(u1->get_id(), u2->get_id());
 	if(c != 0)
 		return c < 0;
@@ -210,42 +210,17 @@ static bool name_sorter(DesktopEntry* const& u1, DesktopEntry* const& u2) {
 	return (strcmp(u1->get_name(), u2->get_name()) < 0);
 }
 
-void desktop_entry_list_remove_duplicates(DesktopEntryList &lst) {
-	if(lst.empty())
-		return;
-
+void desktop_entry_list_remove_duplicates(DesktopEntryOwners &lst) {
 	/* sort them respecting name and age */
 	lst.sort(id_age_sorter);
 
-	DesktopEntryListIt it = lst.begin(), it_end = lst.end();
-	DesktopEntryListIt next = it;
-
-	/* do consecutive unique */
-	while(++next != it_end) {
-		if(strcmp((*it)->get_id(), (*next)->get_id()) == 0) {
-			delete *next;
-			lst.erase(next);
-		} else {
-			it = next;
-		}
-
-		next = it;
-	}
+	lst.unique([](const std::unique_ptr<DesktopEntry> &a, const std::unique_ptr<DesktopEntry> &b) {
+		return strcmp(a->get_id(), b->get_id()) == 0;
+	});
 }
 
-void desktop_entry_list_load_all(DesktopEntryList &lst, bool keep_hidden) {
-	if(lst.empty())
-		return;
-
-	DesktopEntryListIt it = lst.begin(), it_end = lst.end();
-	while(it != it_end) {
-		if(!(*it)->load(keep_hidden)) {
-			delete *it;
-			it = lst.erase(it);
-		} else {
-			++it;
-		}
-	}
+void desktop_entry_list_load_all(DesktopEntryOwners &lst, bool keep_hidden) {
+	lst.remove_if([keep_hidden](const std::unique_ptr<DesktopEntry> &e) { return !e->load(keep_hidden); });
 }
 
 void desktop_entry_list_sort(DesktopEntryList &lst) {

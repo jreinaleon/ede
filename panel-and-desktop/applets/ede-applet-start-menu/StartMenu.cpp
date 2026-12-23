@@ -21,6 +21,7 @@
  */
 
 #include <filesystem>
+#include <memory>
 #include <string_view>
 #include "Applet.h"
 
@@ -56,7 +57,10 @@
 /* some of this code was ripped from Fl_Menu_Button.cxx */
 class StartMenu : public Fl_Menu_Button {
 private:
-	XdgMenuContent *mcontent, *mcontent_pending;
+	struct MenuDeleter {
+		void operator()(XdgMenuContent *m) const { xdg_menu_delete(m); }
+	};
+	std::unique_ptr<XdgMenuContent, MenuDeleter> mcontent, mcontent_pending;
 
 	bool     menu_opened;
 	/* under the EDE compositor the Super key arrives as a request, with any window focused */
@@ -107,7 +111,7 @@ static void open_request_cb(Fl_Window *, void *data) {
 	Fl::add_timeout(0, open_menu_cb, data);
 }
 
-StartMenu::StartMenu() : Fl_Menu_Button(0, 0, 80, 25, "EDE"), mcontent(NULL), mcontent_pending(NULL), menu_opened(false), compositor(edelib::compositor_session()) {
+StartMenu::StartMenu() : Fl_Menu_Button(0, 0, 80, 25, "EDE"), menu_opened(false), compositor(edelib::compositor_session()) {
 	edelib::foreign_callback_add(window(), "ede-start-menu", open_request_cb, this);
 
 	down_box(FL_NO_BOX);
@@ -118,8 +122,8 @@ StartMenu::StartMenu() : Fl_Menu_Button(0, 0, 80, 25, "EDE"), mcontent(NULL), mc
 	tooltip(_("Click here to choose and start common programs"));
 
 	/* load menu */
-	mcontent = xdg_menu_load();
-	setup_menu(mcontent);
+	mcontent.reset(xdg_menu_load());
+	setup_menu(mcontent.get());
 
 #ifdef EDE_PANEL_MENU_AUTOUPDATE	
 	/*
@@ -151,9 +155,6 @@ StartMenu::~StartMenu() {
 #ifdef EDE_PANEL_MENU_AUTOUPDATE
 	Fl::remove_timeout(menu_update_cb, this);
 #endif
-
-	if(mcontent)         xdg_menu_delete(mcontent);
-	if(mcontent_pending) xdg_menu_delete(mcontent_pending);
 
 #ifdef EDE_PANEL_MENU_AUTOUPDATE
 	DirWatch::shutdown();
@@ -238,14 +239,10 @@ void StartMenu::popup(void) {
 #ifdef EDE_PANEL_MENU_AUTOUPDATE
 	/* if we have menu that wants to be updated, swap them as soon as menu window was closed */
 	if(mcontent_pending) {
-		XdgMenuContent *tmp = mcontent;
-
-		mcontent = mcontent_pending;
-		setup_menu(mcontent);
-
-		mcontent_pending = tmp;
-		xdg_menu_delete(mcontent_pending);
-		mcontent_pending = NULL;
+		/* the old one goes only after the button shows the new one */
+		mcontent.swap(mcontent_pending);
+		setup_menu(mcontent.get());
+		mcontent_pending.reset();
 	}
 #endif
 }
@@ -331,12 +328,11 @@ int StartMenu::handle(int e) {
 void StartMenu::reload_menu(void) {
 #ifdef EDE_PANEL_MENU_AUTOUPDATE
 	if(menu_opened) {
-		mcontent_pending = xdg_menu_load();
+		mcontent_pending.reset(xdg_menu_load());
 	} else {
-		xdg_menu_delete(mcontent);
-
-		mcontent = xdg_menu_load();
-		setup_menu(mcontent);
+		mcontent.reset();
+		mcontent.reset(xdg_menu_load());
+		setup_menu(mcontent.get());
 	}
 #endif
 }

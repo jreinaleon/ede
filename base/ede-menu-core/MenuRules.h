@@ -26,6 +26,7 @@
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
 #include <list>
+#include <memory>
 #include <edelib/edelib-global.h>
 #include <string.h>
 #include <string>
@@ -36,8 +37,8 @@ using std::string;
 struct MenuRules;
 class DesktopEntry;
 
-typedef std::list<MenuRules*> MenuRulesList;
-typedef std::list<MenuRules*>::iterator MenuRulesListIt;
+typedef std::list<std::unique_ptr<MenuRules>> MenuRulesList;
+typedef MenuRulesList::iterator MenuRulesListIt;
 
 enum {
 	MENU_RULES_OPERATOR_NONE,
@@ -56,10 +57,8 @@ struct MenuRules {
 	MenuRulesList subrules;
 };
 
-MenuRules *menu_rules_new(void);
-
+/* the new rule is owned by 'rules' */
 MenuRules *menu_rules_append_rule(MenuRulesList &rules, short rule, const char *data);
-void       menu_rules_delete(MenuRules *m);
 
 bool       menu_rules_eval(MenuRules *m, DesktopEntry *en);
 

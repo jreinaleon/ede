@@ -34,6 +34,7 @@
 #include <FL/Fl_Shared_Image.H>
 #include <edelib/Xml.h>
 #include <edelib/Debug.h>
+#include <edelib/Handle.h>
 #include <edelib/StrUtil.h>
 #include <edelib/Util.h>
 #include <edelib/DesktopFile.h>
@@ -77,11 +78,11 @@ extern int FL_NORMAL_SIZE;
 struct MenuParseContext;
 struct MenuContext;
 
-typedef std::list<MenuParseContext*> MenuParseList;
-typedef std::list<MenuParseContext*>::iterator MenuParseListIt;
+typedef std::list<std::unique_ptr<MenuParseContext>> MenuParseList;
+typedef MenuParseList::iterator MenuParseListIt;
 
-typedef std::list<MenuContext*> MenuContextList;
-typedef std::list<MenuContext*>::iterator MenuContextListIt;
+typedef std::list<std::unique_ptr<MenuContext>> MenuContextList;
+typedef MenuContextList::iterator MenuContextListIt;
 
 struct MenuParseContext {
 	/* for <Deleted> <NotDeled> tags */
@@ -100,7 +101,7 @@ struct MenuParseContext {
 	StrList dir_dirs;
 
 	/* a list of .desktop files */
-	DesktopEntryList desk_files;
+	DesktopEntryOwners desk_files;
 
 	/* see collect_categories() */
 	StrList categories;
@@ -139,7 +140,7 @@ struct MenuContext {
 };
 
 /* TODO: bug in edelib */
-static bool menu_context_sorter(MenuContext* const& c1, MenuContext* const& c2) {
+static bool menu_context_sorter(const std::unique_ptr<MenuContext> &c1, const std::unique_ptr<MenuContext> &c2) {
 	return *(c1->name) < *(c2->name);
 }
 
@@ -153,44 +154,11 @@ static void collect_categories(pugi::xml_node elem, StrList &ret) {
 	}
 }
 
-static MenuParseContext *menu_parse_context_new(void) {
-	MenuParseContext *m = new MenuParseContext;
+static std::unique_ptr<MenuParseContext> menu_parse_context_new(void) {
+	auto m = std::make_unique<MenuParseContext>();
 	m->deleted = false;
 	m->only_unallocated = false;
 	return m;
-}
-
-static void menu_parse_context_delete(MenuParseContext *m) {
-	E_RETURN_IF_FAIL(m != NULL);
-
-	/* delete rules */
-	if(!m->include_rules.empty()) {
-		MenuRulesListIt it = m->include_rules.begin(), it_end = m->include_rules.end();
-		while(it != it_end) {
-			menu_rules_delete(*it);
-			it = m->include_rules.erase(it);
-		}
-	}
-
-	if(!m->exclude_rules.empty()) {
-		MenuRulesListIt it = m->exclude_rules.begin(), it_end = m->exclude_rules.end();
-		while(it != it_end) {
-			menu_rules_delete(*it);
-			it = m->exclude_rules.erase(it);
-		}
-	}
-
-	/* recurse for nested menus */
-	if(!m->submenus.empty()) {
-		MenuParseListIt it = m->submenus.begin(), it_end = m->submenus.end();
-
-		while(it != it_end) {
-			menu_parse_context_delete(*it);
-			it = m->submenus.erase(it);
-		}
-	}
-
-	delete m;
 }
 
 static void menu_parse_context_append_default_dir_dirs(MenuParseContext *ctx) {
@@ -207,41 +175,31 @@ static void menu_parse_context_append_default_dir_dirs(MenuParseContext *ctx) {
 }
 
 static void menu_parse_context_append_desktop_files(MenuParseContext *ctx, const char *dir, const char *basedir) {
-	DIR *ds = opendir(dir);
+	edelib::DirHandle ds(opendir(dir));
 	if(!ds)
 		return;
 
-	dirent       *dp;
-	DesktopEntry *entry;
+	dirent *dp;
 	std::error_code ec;
 
-	while((dp = readdir(ds)) != NULL) {
+	while((dp = readdir(ds.get())) != NULL) {
 		/* skip dots and (possibly) hidden files */
 		if(dp->d_name[0] == '.' || DOT_OR_DOTDOT(dp->d_name))
 			continue;
 
-		entry = new DesktopEntry;
+		auto entry = std::make_unique<DesktopEntry>();
 		entry->assign_path(dir, dp->d_name, basedir);
 
 		if(std::filesystem::is_directory(entry->get_path(), ec)) {
 			/* recurse if needed; the spec said we must */
 			menu_parse_context_append_desktop_files(ctx, entry->get_path(), basedir);
-
-			/* delete it */
-			delete entry;
 			continue;
 		}
 
 		/* files must ends with this extension */
-		if(std::string_view(entry->get_path()).ends_with(".desktop")) {
-			ctx->desk_files.push_back(entry);
-		} else {
-			/* clear non .desktop items */
-			delete entry;
-		}
+		if(std::string_view(entry->get_path()).ends_with(".desktop"))
+			ctx->desk_files.push_back(std::move(entry));
 	}
-
-	closedir(ds);
 }
 
 static void menu_parse_context_append_desktop_files_from_xdg_data_dirs(MenuParseContext *ctx) {
@@ -314,7 +272,7 @@ static void scan_menu_tag(pugi::xml_node menu, MenuParseList &parse_list) {
 	const char *txt;
 	bool got_default_app_dirs = false, got_default_dir_dirs = false;
 
-	MenuParseContext *ctx = menu_parse_context_new();
+	std::unique_ptr<MenuParseContext> ctx = menu_parse_context_new();
 
 	for(pugi::xml_node elem : menu.children()) {
 		if(elem.type() != pugi::node_element) continue;
@@ -345,7 +303,7 @@ static void scan_menu_tag(pugi::xml_node menu, MenuParseList &parse_list) {
 		if(ELEMENT_IS(elem, "AppDir")) {
 			txt = ELEMENT_GET_TEXT(elem);
 			if(txt)
-				menu_parse_context_append_desktop_files(ctx, txt, NULL);
+				menu_parse_context_append_desktop_files(ctx.get(), txt, NULL);
 
 			continue;
 		} 
@@ -363,7 +321,7 @@ static void scan_menu_tag(pugi::xml_node menu, MenuParseList &parse_list) {
 		/* spec: '<DefaultAppDirs>' expands to $XDG_DATA_DIRS/applications */
 		if(ELEMENT_IS(elem, "DefaultAppDirs")) {
 			if(!got_default_app_dirs) {
-				menu_parse_context_append_desktop_files_from_xdg_data_dirs(ctx);
+				menu_parse_context_append_desktop_files_from_xdg_data_dirs(ctx.get());
 				/* scan it only once */
 				got_default_app_dirs = true;
 			}
@@ -373,7 +331,7 @@ static void scan_menu_tag(pugi::xml_node menu, MenuParseList &parse_list) {
 
 		if(ELEMENT_IS(elem, "DefaultDirectoryDirs")) {
 			if(!got_default_dir_dirs) {
-				menu_parse_context_append_default_dir_dirs(ctx);
+				menu_parse_context_append_default_dir_dirs(ctx.get());
 				got_default_dir_dirs = true;
 			}
 
@@ -412,7 +370,7 @@ static void scan_menu_tag(pugi::xml_node menu, MenuParseList &parse_list) {
 		}
 	}
 
-	parse_list.push_back(ctx);
+	parse_list.push_back(std::move(ctx));
 }
 
 static bool menu_context_construct_name_and_get_icon(MenuParseContext *m, 
@@ -508,21 +466,26 @@ static bool menu_context_construct_name_and_get_icon(MenuParseContext *m,
 	return true;
 }
 
-static void apply_include_rules(MenuContext *ctx, DesktopEntryList &items, MenuRulesList &rules) {
+static DesktopEntry *entry_of(DesktopEntry *e) { return e; }
+static DesktopEntry *entry_of(const std::unique_ptr<DesktopEntry> &e) { return e.get(); }
+
+/* 'items' owns the entries or only points to them */
+template <class Entries>
+static void apply_include_rules(MenuContext *ctx, Entries &items, MenuRulesList &rules) {
 	if(items.empty() || rules.empty())
 		return;
 
 	MenuRulesListIt     rit, rit_end = rules.end();
-	DesktopEntryListIt  it = items.begin(), it_end = items.end();
+	auto it = items.begin(), it_end = items.end();
 
 	DesktopEntry *entry;
 	bool         eval_true;
 
 	for(; it != it_end; ++it) {
 		for(rit = rules.begin(); rit != rit_end; ++rit) {
-			entry = *it;
+			entry = entry_of(*it);
 
-			eval_true = menu_rules_eval(*rit, entry);
+			eval_true = menu_rules_eval(rit->get(), entry);
 
 			/* append entry if matches to the rule, and mark it as allocated */
 			if(eval_true) {
@@ -548,7 +511,7 @@ static void apply_exclude_rules(DesktopEntryList& items, MenuRulesList &rules) {
 		eval_true = false;
 
 		for(rit = rules.begin(); rit != rit_end; ++rit) {
-			eval_true = menu_rules_eval(*rit, *it);
+			eval_true = menu_rules_eval(rit->get(), *it);
 
 			if(eval_true) {
 				/* pop entry if matches */
@@ -562,20 +525,15 @@ static void apply_exclude_rules(DesktopEntryList& items, MenuRulesList &rules) {
 	}
 }
 
-#if NO_EMPTY_MENUS
-/* forward decl */
-static void menu_context_delete(MenuContext *c);
-#endif
-
-static MenuContext *menu_parse_context_to_menu_context(MenuParseContext *m, 
+static std::unique_ptr<MenuContext> menu_parse_context_to_menu_context(MenuParseContext *m, 
 													   MenuParseContext *top,
 													   DesktopEntryList *all_unallocated) 
 {
-	E_RETURN_VAL_IF_FAIL(m != NULL, NULL);
+	E_RETURN_VAL_IF_FAIL(m != NULL, nullptr);
 
 	/* make sure we are not processing only_unallocated node when not get all_unallocated */
 	if(m->only_unallocated && !all_unallocated)
-		return NULL;
+		return nullptr;
 
 	/* 
 	 * figure out the name first; if returns false, either menu should not be displayed, or something
@@ -585,7 +543,7 @@ static MenuContext *menu_parse_context_to_menu_context(MenuParseContext *m,
 	bool   should_be_displayed = false;
 
 	if(!menu_context_construct_name_and_get_icon(m, top, n, ic, &should_be_displayed))
-		return NULL;
+		return nullptr;
 
 	/* 
 	 * nodes marked as 'NoDisplay' (from .directory file) or '<Deleted>' (from applications.menu) must
@@ -596,9 +554,9 @@ static MenuContext *menu_parse_context_to_menu_context(MenuParseContext *m,
 		should_be_displayed = false;
 
 	/* assure we got name here; icon can be NULL */
-	E_RETURN_VAL_IF_FAIL(n != nullptr, NULL);
+	E_RETURN_VAL_IF_FAIL(n != nullptr, nullptr);
 
-	MenuContext *ctx = new MenuContext;
+	auto ctx = std::make_unique<MenuContext>();
 	ctx->name = std::move(n);
 	ctx->icon = std::move(ic);
 	ctx->display_it = should_be_displayed;
@@ -608,12 +566,12 @@ static MenuContext *menu_parse_context_to_menu_context(MenuParseContext *m,
 
 	/* fill MenuContext items, depending on what list was passed */
 	if(all_unallocated) {
-		apply_include_rules(ctx, *all_unallocated, m->include_rules);
+		apply_include_rules(ctx.get(), *all_unallocated, m->include_rules);
 	} else {
-		apply_include_rules(ctx, m->desk_files, m->include_rules);
+		apply_include_rules(ctx.get(), m->desk_files, m->include_rules);
 		/* check the rules for top list, but make sure we are not applying them on the same node again */
 		if(m != top)
-			apply_include_rules(ctx, top->desk_files, m->include_rules);
+			apply_include_rules(ctx.get(), top->desk_files, m->include_rules);
 	}
 
 	/* pop filled MenuContext items if match the rule */
@@ -627,13 +585,11 @@ static MenuContext *menu_parse_context_to_menu_context(MenuParseContext *m,
 	/* process submenus */
 	if(!m->submenus.empty()) {
 		MenuParseListIt mit = m->submenus.begin(), mit_end = m->submenus.end();
-		MenuContext *sub_ctx;
-
 		for(; mit != mit_end; ++mit) {
-			sub_ctx = menu_parse_context_to_menu_context(*mit, top, all_unallocated);
+			auto sub_ctx = menu_parse_context_to_menu_context(mit->get(), top, all_unallocated);
 
 			if(sub_ctx)
-				ctx->submenus.push_back(sub_ctx);
+				ctx->submenus.push_back(std::move(sub_ctx));
 		}
 	}
 
@@ -642,25 +598,11 @@ static MenuContext *menu_parse_context_to_menu_context(MenuParseContext *m,
 	/* the second pass only adds the <OnlyUnallocated> menus, also when empty ones are kept */
 	bool keep = load_everything && (!all_unallocated || m->only_unallocated);
 	if(!keep && ctx->items.empty() && ctx->submenus.empty() && !(all_unallocated && m == top)) {
-		menu_context_delete(ctx);
-		ctx = NULL;
+		ctx.reset();
 	}
 #endif
 
 	return ctx;
-}
-
-static void menu_context_delete(MenuContext *c) {
-	E_RETURN_IF_FAIL(c != NULL);
-
-	if(!c->submenus.empty()) {
-		MenuContextListIt it = c->submenus.begin(), it_end = c->submenus.end();
-		for(; it != it_end; ++it)
-			menu_context_delete(*it);
-	}
-
-	c->items.clear();
-	delete c;
 }
 
 static void menu_parse_context_list_get_all_unallocated_desk_files(MenuParseList &parse_list, DesktopEntryList &ret) {
@@ -668,18 +610,18 @@ static void menu_parse_context_list_get_all_unallocated_desk_files(MenuParseList
 		return;
 
 	MenuParseListIt     it = parse_list.begin(), it_end = parse_list.end();
-	DesktopEntryListIt  dit, dit_end;
+	DesktopEntryOwners::iterator dit, dit_end;
 	MenuParseContext    *parse_ctx;
 
 	for(; it != it_end; ++it) {
-		parse_ctx = *it;
+		parse_ctx = it->get();
 
 		dit = parse_ctx->desk_files.begin();
 		dit_end = parse_ctx->desk_files.end();
 
 		for(; dit != dit_end; ++dit) {
 			if((*dit)->is_allocated() == false)
-				ret.push_back(*dit);
+				ret.push_back(dit->get());
 		}
 
 		/* recurse */
@@ -703,10 +645,9 @@ static void menu_parse_context_list_to_menu_context_list(MenuParseList &parse_li
 {
 	MenuParseListIt it = parse_list.begin(), it_end = parse_list.end();
 	MenuParseContext *parse_ctx;
-	MenuContext      *ctx;
 
 	for(; it != it_end; ++it) {
-		parse_ctx = *it;
+		parse_ctx = it->get();
 
 		/* remove duplicate id's */
 		desktop_entry_list_remove_duplicates(parse_ctx->desk_files);
@@ -715,10 +656,10 @@ static void menu_parse_context_list_to_menu_context_list(MenuParseList &parse_li
 		desktop_entry_list_load_all(parse_ctx->desk_files, load_everything);
 
 		/* now convert it to usable menu node */
-		ctx = menu_parse_context_to_menu_context(parse_ctx, parse_ctx, NULL);
+		auto ctx = menu_parse_context_to_menu_context(parse_ctx, parse_ctx, NULL);
 
 		if(ctx)
-			ret.push_back(ctx);
+			ret.push_back(std::move(ctx));
 	}
 
 	/* now, pickup all unallocated items */
@@ -732,13 +673,13 @@ static void menu_parse_context_list_to_menu_context_list(MenuParseList &parse_li
 	MenuContextList unallocated_list;
 
 	for(it = parse_list.begin(); it != it_end; ++it) {
-		parse_ctx = *it;
+		parse_ctx = it->get();
 
 		/* now convert it to usable menu node */
-		ctx = menu_parse_context_to_menu_context(parse_ctx, parse_ctx, &all_unallocated);
+		auto ctx = menu_parse_context_to_menu_context(parse_ctx, parse_ctx, &all_unallocated);
 
 		if(ctx)
-			unallocated_list.push_back(ctx);
+			unallocated_list.push_back(std::move(ctx));
 	}
 
 	/* 
@@ -748,15 +689,7 @@ static void menu_parse_context_list_to_menu_context_list(MenuParseList &parse_li
 	E_RETURN_IF_FAIL(ret.size() == 1);
 	E_RETURN_IF_FAIL(unallocated_list.size() == 1);
 
-	MenuContext *head = ret.front(), *unallocated_head = unallocated_list.front();
-	MenuContextListIt uit = unallocated_head->submenus.begin(), uit_end = unallocated_head->submenus.end();
-
-	for(; uit != uit_end; ++uit)
-		head->submenus.push_back(*uit);
-
-	/* the submenus belong to 'head' now: free only the root of the second pass */
-	unallocated_head->submenus.clear();
-	menu_context_delete(unallocated_head);
+	ret.front()->submenus.splice(ret.front()->submenus.end(), unallocated_list.front()->submenus);
 
 	/* sort everthing at the end */
 	menu_context_list_sort(ret);
@@ -776,7 +709,7 @@ static unsigned int menu_context_list_count(MenuContextList &lst) {
 	MenuContext *cc;
 
 	for(; it != it_end; ++it) {
-		cc = *it;
+		cc = it->get();
 		ret += cc->items.size();
 
 		ret += menu_context_list_count(cc->submenus);
@@ -789,35 +722,6 @@ static unsigned int menu_context_list_count(MenuContextList &lst) {
 	}
 
 	return ret;
-}
-
-static void menu_all_parse_lists_clear(MenuParseList &parse_list, MenuContextList &ctx_list) {
-	MenuContextListIt cit = ctx_list.begin(), cit_end = ctx_list.end();
-	MenuParseListIt   pit = parse_list.begin(), pit_end = parse_list.end();
-
-	MenuParseContext *cc;
-
-	while(cit != cit_end) {
-		menu_context_delete(*cit);
-		cit = ctx_list.erase(cit);
-	}
-
-	while(pit != pit_end) {
-		cc = *pit;
-		/* 
-		 * Desktop entries are shared among MenuContext and MenuParseContext, so they
-		 * must be explicitly deleted. This sharing depends on 'Include' rules, so some MenuParseContext
-		 * entries are on MenuContext list and all MenuContext entries are in MenuParseContext.
-		 */
-		DesktopEntryListIt it = cc->desk_files.begin(), it_end = cc->desk_files.end();
-		while(it != it_end) {
-			delete *it;
-			it = cc->desk_files.erase(it);
-		}
-
-		menu_parse_context_delete(cc);
-		pit = parse_list.erase(pit);
-	}
 }
 
 static pugi::xml_node load_menu_file(pugi::xml_document &doc) {
@@ -897,9 +801,6 @@ void xdg_menu_dump_for_test_suite(void) {
 	menu_all_parse_lists_load(pl, cl);
 
 	menu_context_list_dump(cl);
-
-	/* clear everything */
-	menu_all_parse_lists_clear(pl, cl);
 }
 
 static XdgMenuNode to_node(MenuContext *c) {
@@ -920,9 +821,9 @@ static XdgMenuNode to_node(MenuContext *c) {
 		node.items.push_back(std::move(item));
 	}
 
-	for(MenuContext *sub : c->submenus)
+	for(const auto &sub : c->submenus)
 		if(sub->display_it)
-			node.submenus.push_back(to_node(sub));
+			node.submenus.push_back(to_node(sub.get()));
 
 	return node;
 }
@@ -937,9 +838,8 @@ bool xdg_menu_tree(XdgMenuNode &root) {
 
 	bool found = !cl.empty();
 	if(found)
-		root = to_node(cl.front());
+		root = to_node(cl.front().get());
 
-	menu_all_parse_lists_clear(pl, cl);
 	return found;
 }
 
@@ -997,7 +897,7 @@ static unsigned int construct_fltk_menu(MenuContextList &lst, Fl_Menu_Item *mi, 
 	unsigned long initial_pos = pos;
 
 	for(; it != it_end; ++it) {
-		cc = *it;
+		cc = it->get();
 
 		if(!cc->display_it)
 			continue;
@@ -1154,8 +1054,8 @@ XdgMenuContent *xdg_menu_load(void) {
 void xdg_menu_delete(XdgMenuContent *m) {
 	E_RETURN_IF_FAIL(m != NULL);
 
+	/* the menu points into the lists, which own everything else */
 	m->fltk_menu.reset();
-	menu_all_parse_lists_clear(m->parse_list, m->context_list);
 	delete m;
 }
 

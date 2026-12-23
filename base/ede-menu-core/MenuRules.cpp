@@ -21,35 +21,16 @@ static char *rules_str[] = {
 };
 #endif
 
-MenuRules *menu_rules_new(void) {
-	MenuRules *r = new MenuRules;
-	r->rule_operator = MENU_RULES_OPERATOR_NONE;
-	return r;
-}
-
 MenuRules *menu_rules_append_rule(MenuRulesList &rules, short rule, const char *data) {
-	MenuRules *r = menu_rules_new();
+	auto r = std::make_unique<MenuRules>();
 	r->rule_operator = rule;
 
 	if(data)
 		r->data = data;
 
 	/* NOTE: things are evaluated recursively, so we push deepest rule at the top */
-	rules.push_front(r);
-	return r;
-}
-
-void menu_rules_delete(MenuRules *r) {
-	if(!r->subrules.empty()) {
-		MenuRulesListIt it = r->subrules.begin(), it_end = r->subrules.end();
-
-		while(it != it_end) {
-			menu_rules_delete(*it);
-			it = r->subrules.erase(it);
-		}
-	}
-
-	delete r;
+	rules.push_front(std::move(r));
+	return rules.front().get();
 }
 
 /* 
@@ -76,7 +57,7 @@ static void eval_with_stack(MenuRules *m, DesktopEntry *en, Stack &result_stack)
 
 		/* go to the deepest node */
 		for(; it != it_end; ++it)
-			eval_with_stack(*it, en, result_stack);
+			eval_with_stack(it->get(), en, result_stack);
 	}
 
 	/* this will always evaluate to true so all items can be included */

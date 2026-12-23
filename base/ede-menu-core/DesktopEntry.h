@@ -20,6 +20,8 @@ class DesktopEntry;
 
 typedef std::list<DesktopEntry*> DesktopEntryList;
 typedef std::list<DesktopEntry*>::iterator DesktopEntryListIt;
+/* the list that owns its entries; a DesktopEntryList only points into one of these */
+typedef std::list<std::unique_ptr<DesktopEntry>> DesktopEntryOwners;
 
 typedef std::list<std::string> StrList;
 typedef std::list<std::string>::iterator StrListIt;
@@ -106,10 +108,10 @@ public:
 };
 
 /* remove duplicate items in the list, by looking at DesktopEntry id */
-void desktop_entry_list_remove_duplicates(DesktopEntryList &lst);
+void desktop_entry_list_remove_duplicates(DesktopEntryOwners &lst);
 
 /* call 'load()' on each member; if 'load()' fails, that member will be removed */
-void desktop_entry_list_load_all(DesktopEntryList &lst, bool keep_hidden = false);
+void desktop_entry_list_load_all(DesktopEntryOwners &lst, bool keep_hidden = false);
 
 /* sort a list of entries */
 void desktop_entry_list_sort(DesktopEntryList &lst);
