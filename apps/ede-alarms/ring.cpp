@@ -3,6 +3,8 @@
 
 // The window of an alarm or a timer that is due, with its sound
 
+#include <edelib/Window.h>
+#include <edelib/ToolBar.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -119,7 +121,7 @@ int run_ring(bool timer, unsigned id, std::time_t when, bool missed) {
 		std::snprintf(line, sizeof(line), "%s", clock_time(when).c_str());
 
 	fl_open_display();
-	win = new Fl_Double_Window(360, 170, timer ? _("Timer") : _("Alarm"));
+	win = new edelib::Window(360, 170, timer ? _("Timer") : _("Alarm"));
 	auto *title = new Fl_Box(10, 12, 340, 32);
 	title->copy_label(label.empty() ? kind.c_str() : label.c_str());
 	title->labelfont(FL_HELVETICA_BOLD);
@@ -144,6 +146,7 @@ int run_ring(bool timer, unsigned id, std::time_t when, bool missed) {
 	again_button->copy_label(again.c_str());
 	again_button->callback(again_cb);
 	auto *stop = new Fl_Button(185, 120, 155, 34, _("Stop"));
+	edelib::button_icon(stop, "process-stop");
 	stop->callback(close_cb);
 	win->end();
 	win->callback(close_cb);  // Escape too

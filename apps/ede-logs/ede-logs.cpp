@@ -3,6 +3,7 @@
 
 // ede-logs: the messages of the system and of the session, a front end of journalctl.
 
+#include <edelib/ToolBar.h>
 #include <edelib/ClockFormat.h>
 #include <edelib/Db.h>
 #include <edelib/MessageBox.h>
@@ -582,11 +583,14 @@ void make_window() {
 
 	auto *buttons = new Fl_Group(0, buttons_y, WIN_W, BUTTON_H);
 	program_button = new Fl_Button(GAP, buttons_y, 190, BUTTON_H, _("Only this &program"));
+	edelib::button_icon(program_button, "view-filter");
 	program_button->callback(program_cb);
 	auto *space = new Fl_Box(GAP + 190, buttons_y, WIN_W - 190 - 2 * 130 - 3 * GAP, BUTTON_H);
 	copy_button = new Fl_Button(WIN_W - 2 * 130 - 2 * GAP, buttons_y, 130, BUTTON_H, _("&Copy"));
+	edelib::button_icon(copy_button, "edit-copy");
 	copy_button->callback(copy_cb);
 	save_button = new Fl_Button(WIN_W - 130 - GAP, buttons_y, 130, BUTTON_H, _("&Save..."));
+	edelib::button_icon(save_button, "document-save");
 	save_button->callback(save_cb);
 	buttons->resizable(space);
 	buttons->end();

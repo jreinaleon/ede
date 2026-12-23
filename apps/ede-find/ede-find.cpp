@@ -4,6 +4,7 @@
 // ede-find: search for files by name, content and date, over the index of plocate or with
 // find on the disk. It only reads: a result is opened with its preferred program.
 
+#include <edelib/ToolBar.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
 #include <edelib/Run.h>
@@ -473,12 +474,14 @@ void make_window() {
 	int y = GAP;
 	name_input = new Field(x, y, w, LINE, _("&Name:"));
 	search_button = new Fl_Button(bx, y, BUTTON_W, LINE, _("&Search"));
+	edelib::button_icon(search_button, "edit-find");
 	search_button->callback(search_cb);
 	y += LINE + 4;
 	text_input = new Field(x, y, w, LINE, _("Con&taining text:"));
 	y += LINE + 4;
 	folder_input = new Field(x, y, w, LINE, _("&Folder:"));
 	auto *choose = new Fl_Button(bx, y, BUTTON_W, LINE, _("&Choose..."));
+	edelib::button_icon(choose, "folder-open");
 	choose->callback(choose_cb);
 	y += LINE + 4;
 	for (Field *f : {name_input, text_input}) {

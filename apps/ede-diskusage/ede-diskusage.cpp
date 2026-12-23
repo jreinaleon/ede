@@ -5,6 +5,7 @@
 // size and as rings (the folder in the middle, each ring one level further inside).
 // Nothing is changed on the disk: a folder is opened in the file manager.
 
+#include <edelib/ToolBar.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
 #include <edelib/Run.h>
@@ -668,11 +669,13 @@ void make_window() {
 		x += w + GAP;
 		return b;
 	};
-	button(120, _("&Home folder"), home_cb);
-	button(110, _("Whole &disk"), disk_cb);
-	button(150, _("&Choose folder..."), choose_cb);
+	edelib::button_icon(button(120, _("&Home folder"), home_cb), "go-home");
+	edelib::button_icon(button(110, _("Whole &disk"), disk_cb), "drive-harddisk");
+	edelib::button_icon(button(150, _("&Choose folder..."), choose_cb), "folder-open");
 	up_button = button(70, _("&Up"), up_cb);
+	edelib::button_icon(up_button, "go-up");
 	again_button = button(130, _("Scan &again"), again_cb);
+	edelib::button_icon(again_button, "view-refresh");
 	auto *space = new Fl_Box(x, GAP, WIN_W - x, BUTTON_H);
 	bar->resizable(space);
 	bar->end();

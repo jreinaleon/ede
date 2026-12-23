@@ -5,6 +5,8 @@
 // HSV. A front end: grim takes the screen, slurp lets the user choose the point and the pixels
 // around it are read from that picture.
 
+#include <edelib/Window.h>
+#include <edelib/ToolBar.h>
 #include <edelib/Child.h>
 #include <edelib/Nls.h>
 #include <config.h>
@@ -367,6 +369,7 @@ void close_cb(Fl_Widget *, void *) {
 
 Fl_Button *copy_button(int x, int y, const char *tip, void *field) {
 	auto *b = new Fl_Button(x, y, 70, 26, _("Copy"));
+	edelib::button_icon(b, "edit-copy");
 	b->tooltip(tip);
 	b->callback(copy_cb, field);
 	return b;
@@ -374,7 +377,7 @@ Fl_Button *copy_button(int x, int y, const char *tip, void *field) {
 
 void make_window() {
 	constexpr int W = 520, H = 340;
-	win = new Fl_Double_Window(W, H, _("Colour picker"));
+	win = new edelib::Window(W, H, _("Colour picker"));
 	magnifier = new Magnifier(8, 8, _("Pixels around the point (arrows choose one)"));
 
 	constexpr int LX = 200, FX = 242, FW = W - FX - 86, BX = W - 78;
@@ -406,8 +409,10 @@ void make_window() {
 
 	const int BY = H - 36;
 	pick_button = new Fl_Button(8, BY, 140, 28, _("&Pick a colour"));
+	edelib::button_icon(pick_button, "color-picker");
 	pick_button->callback(pick_cb);
 	auto *adjust = new Fl_Button(154, BY, 110, 28, _("&Adjust..."));
+	edelib::button_icon(adjust, "color-management");
 	adjust->callback(adjust_cb);
 	auto *close_button = new Fl_Button(W - 96, BY, 88, 28, _("Close"));
 	close_button->callback(close_cb);

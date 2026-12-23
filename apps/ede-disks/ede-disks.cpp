@@ -3,6 +3,7 @@
 
 // ede-disks: disks and partitions, a front end of udisks2 on the system bus.
 
+#include <edelib/ToolBar.h>
 #include <edelib/Debug.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
@@ -840,8 +841,11 @@ void make_window() {
 	auto *disk_row = new Fl_Group(RIGHT_X, y, RIGHT_W, BUTTON_H);
 	table_button = button(column(0), y, quarter, _("New partition &table..."), table_cb);
 	health_button = button(column(1), y, quarter, _("&Health..."), health_cb);
+	edelib::button_icon(health_button, "help-about");
 	eject_button = button(column(2), y, quarter, _("E&ject"), eject_cb);
+	edelib::button_icon(eject_button, "media-eject");
 	power_button = button(column(3), y, quarter, _("Power o&ff"), eject_cb, win);
+	edelib::button_icon(power_button, "system-shutdown");
 	disk_row->end();
 	y += BUTTON_H + GAP;
 
@@ -863,14 +867,19 @@ void make_window() {
 
 	auto *first = new Fl_Group(RIGHT_X, y, RIGHT_W, BUTTON_H);
 	use_button = button(column(0), y, quarter, _("&Mount"), use_cb);
+	edelib::button_icon(use_button, "drive-harddisk");
 	create_button = button(column(1), y, quarter, _("&New partition..."), create_cb);
+	edelib::button_icon(create_button, "list-add");
 	format_button = button(column(2), y, quarter, _("F&ormat..."), format_cb);
+	edelib::button_icon(format_button, "edit-clear");
 	delete_button = button(column(3), y, quarter, _("&Delete..."), delete_cb);
+	edelib::button_icon(delete_button, "edit-delete");
 	first->end();
 	y += BUTTON_H + GAP;
 	auto *second = new Fl_Group(RIGHT_X, y, RIGHT_W, BUTTON_H);
 	resize_button = button(column(0), y, quarter, _("Resi&ze..."), resize_cb);
 	label_button = button(column(1), y, quarter, _("Rena&me..."), label_cb);
+	edelib::button_icon(label_button, "document-edit");
 	check_button = button(column(2), y, quarter, _("Chec&k"), check_cb);
 	repair_button = button(column(3), y, quarter, _("Re&pair..."), repair_cb);
 	second->end();
@@ -885,6 +894,7 @@ void make_window() {
 	progress->selection_color(FL_SELECTION_COLOR);
 	progress->hide();
 	stop_button = new Fl_Button(WIN_W - 100 - GAP, bottom, 100, LINE, _("Stop"));
+	edelib::button_icon(stop_button, "process-stop");
 	stop_button->callback(stop_cb);
 	stop_button->hide();
 	status->resizable(status_line);

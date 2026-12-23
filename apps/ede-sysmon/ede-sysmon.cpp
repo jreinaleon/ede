@@ -4,6 +4,7 @@
 // ede-sysmon: the processes (end them, change their priority) and how busy the processor, the
 // memory, the network and the disks are, all read from /proc.
 
+#include <edelib/ToolBar.h>
 #include <edelib/Db.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
@@ -726,8 +727,10 @@ void make_processes(int y, int h) {
 		priority_button->add(_(p.label), 0, priority_cb, reinterpret_cast<void *>(fl_intptr_t(p.nice)));
 	auto *space = new Fl_Box(160, bottom, WIN_W - 450, BUTTON_H);
 	end_button = new Fl_Button(WIN_W - 2 * 130 - 2 * GAP, bottom, 130, BUTTON_H, _("&End"));
+	edelib::button_icon(end_button, "process-stop");
 	end_button->callback(end_cb);
 	kill_button = new Fl_Button(WIN_W - 130 - GAP, bottom, 130, BUTTON_H, _("&Force end"));
+	edelib::button_icon(kill_button, "window-close");
 	kill_button->callback(kill_cb);
 	buttons->resizable(space);
 	buttons->end();

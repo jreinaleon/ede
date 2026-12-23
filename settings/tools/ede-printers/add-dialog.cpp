@@ -3,6 +3,7 @@
 
 // The window that adds a printer: the ones the server finds, or an address typed by hand
 
+#include <edelib/ToolBar.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -199,6 +200,7 @@ void build() {
 	auto *head = new Fl_Box(10, 8, 380, 25, _("Printers found:"));
 	head->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT);
 	d.search = new Fl_Button(360, 8, 130, 25, _("Search again"));
+	edelib::button_icon(d.search, "view-refresh");
 	d.search->callback(search);
 	d.found = new Fl_Hold_Browser(10, 38, 480, 100);
 	d.found->format_char(0);
@@ -222,6 +224,7 @@ void build() {
 	d.cancel = new Fl_Button(280, 445, 100, 25, _("Cancel"));
 	d.cancel->callback(close_cb);
 	d.add = new Fl_Return_Button(390, 445, 100, 25, _("Add"));
+	edelib::button_icon(d.add, "list-add");
 	d.add->callback(add_cb);
 	d.window->callback(close_cb);
 	d.window->end();

@@ -6,6 +6,8 @@
 // the region or the screen and wl-copy puts the picture in the clipboard. The list of windows
 // comes from the EDE compositor.
 
+#include <edelib/Window.h>
+#include <edelib/ToolBar.h>
 #include <edelib/Child.h>
 #include <edelib/CompositorSession.h>
 #include <edelib/Nls.h>
@@ -499,7 +501,7 @@ void close_cb(Fl_Widget *, void *) {
 
 void make_window() {
 	constexpr int W = 460, H = 454;
-	win = new Fl_Double_Window(W, H, _("Screenshot"));
+	win = new edelib::Window(W, H, _("Screenshot"));
 	preview = new Fl_Box(FL_DOWN_BOX, 8, 8, W - 16, 240, nullptr);
 	preview->align(FL_ALIGN_INSIDE | FL_ALIGN_CENTER | FL_ALIGN_CLIP | FL_ALIGN_WRAP);
 
@@ -518,6 +520,7 @@ void make_window() {
 	status_line->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP | FL_ALIGN_CLIP);
 
 	record_button = new Fl_Button(8, H - 70, 140, 28, _("&Record video"));
+	edelib::button_icon(record_button, "media-record");
 	record_button->callback(record_cb);
 	sound_choice = new Fl_Choice(226, H - 70, W - 234, 28, _("Sound:"));
 	sound_choice->add(_("None"));
@@ -527,11 +530,14 @@ void make_window() {
 
 	const int BY = H - 36;
 	take_button = new Fl_Button(8, BY, 140, 28, _("&Take picture"));
+	edelib::button_icon(take_button, "camera-photo");
 	take_button->callback(take_cb);
 	save_button = new Fl_Button(154, BY, 96, 28, _("&Save..."));
+	edelib::button_icon(save_button, "document-save");
 	save_button->callback(save_cb);
 	save_button->shortcut(FL_CTRL + 's');
 	copy_button = new Fl_Button(256, BY, 96, 28, _("&Copy"));
+	edelib::button_icon(copy_button, "edit-copy");
 	copy_button->callback(copy_cb);
 	copy_button->shortcut(FL_CTRL + 'c');
 	auto *close_button = new Fl_Button(W - 96, BY, 88, 28, _("Close"));

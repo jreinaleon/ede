@@ -3,6 +3,8 @@
 
 // ede-scan: scans pages and saves them as PDF, PNG or JPEG. A front end of scanimage (SANE).
 
+#include <edelib/Window.h>
+#include <edelib/ToolBar.h>
 #include <edelib/Child.h>
 #include <edelib/IconLoader.h>
 #include <edelib/ImageOps.h>
@@ -562,12 +564,13 @@ Fl_Choice *make_choice(int y, const char *text) {
 
 void make_window() {
 	constexpr int W = 760, H = 540;
-	win = new Fl_Double_Window(W, H, _("Scanner"));
+	win = new edelib::Window(W, H, _("Scanner"));
 
 	auto *side = new Fl_Group(0, 0, 250, H);
 	device_choice = make_choice(28, _("Scanner"));
 	device_choice->callback(device_cb);
 	refresh_button = new Fl_Button(10, 60, 230, 26, _("Search &again"));
+	edelib::button_icon(refresh_button, "view-refresh");
 	refresh_button->callback(refresh_cb);
 	source_choice = make_choice(112, _("Source"));
 	source_choice->callback(source_cb);
@@ -575,6 +578,7 @@ void make_window() {
 	resolution_choice = make_choice(216, _("Resolution"));
 	size_choice = make_choice(268, _("Paper size"));
 	scan_button = new Fl_Button(10, 314, 230, 34, _("&Scan"));
+	edelib::button_icon(scan_button, "scanner");
 	scan_button->shortcut(FL_CTRL + FL_Enter);
 	scan_button->callback(scan_cb);
 	progress = new Fl_Progress(10, 354, 230, 16);
@@ -600,10 +604,13 @@ void make_window() {
 	next_button->callback(next_cb);
 	auto *space = new Fl_Box(432, H - 74, 8, 28);
 	left_button = new Fl_Button(440, H - 74, 100, 28, _("Turn &left"));
+	edelib::button_icon(left_button, "object-rotate-left");
 	left_button->callback(left_cb);
 	right_button = new Fl_Button(544, H - 74, 100, 28, _("Turn &right"));
+	edelib::button_icon(right_button, "object-rotate-right");
 	right_button->callback(right_cb);
 	remove_button = new Fl_Button(648, H - 74, W - 658, 28, _("&Delete"));
+	edelib::button_icon(remove_button, "edit-delete");
 	remove_button->shortcut(FL_Delete);
 	remove_button->callback(remove_cb);
 	pager->end();
@@ -611,6 +618,7 @@ void make_window() {
 	auto *bottom = new Fl_Group(250, H - 38, W - 260, 28);
 	auto *gap = new Fl_Box(250, H - 38, W - 250 - 232, 28);
 	save_button = new Fl_Button(W - 222, H - 38, 116, 28, _("Sa&ve..."));
+	edelib::button_icon(save_button, "document-save-as");
 	save_button->shortcut(FL_CTRL + 's');
 	save_button->callback(save_cb);
 	auto *close_button = new Fl_Button(W - 98, H - 38, 88, 28, _("Close"));

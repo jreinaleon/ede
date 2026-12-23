@@ -3,6 +3,7 @@
 
 // ede-passwords: the saved passwords, a front end of the Secret Service (gnome-keyring).
 
+#include <edelib/ToolBar.h>
 #include <edelib/Debug.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
@@ -573,7 +574,9 @@ void make_window() {
 	int y = ring_list->y() + ring_list->h() + 4;
 	auto *column = new Fl_Group(GAP, y, SIDE_W, side_buttons);
 	lock_button = button(GAP, y, SIDE_W, _("&Lock"), lock_cb);
+	edelib::button_icon(lock_button, "system-lock-screen");
 	new_ring_button = button(GAP, y += BUTTON_H + 4, SIDE_W, _("New &keyring..."), new_ring_cb);
+	edelib::button_icon(new_ring_button, "list-add");
 	password_button = button(GAP, y += BUTTON_H + 4, SIDE_W, _("Change &password..."), password_cb);
 	default_button = button(GAP, y += BUTTON_H + 4, SIDE_W, _("Make de&fault"), default_cb);
 	remove_ring_button = button(GAP, y += BUTTON_H + 4, SIDE_W, _("Delete keyrin&g..."), remove_ring_cb);
@@ -607,14 +610,19 @@ void make_window() {
 	auto *secrets = new Fl_Group(RIGHT_X, y, RIGHT_W, BUTTON_H);
 	show_button = button(RIGHT_X, y, third, _("&Show"), show_cb);
 	copy_button = button(RIGHT_X + third + GAP, y, third, _("&Copy password"), copy_cb);
+	edelib::button_icon(copy_button, "edit-copy");
 	user_button = button(RIGHT_X + 2 * (third + GAP), y, third, _("Copy &user name"), user_cb);
+	edelib::button_icon(user_button, "edit-copy");
 	secrets->end();
 	if (!keys::Clipboard::available()) copy_button->tooltip(_("Needs the program wl-copy (wl-clipboard)."));
 	y += BUTTON_H + GAP;
 	auto *changes = new Fl_Group(RIGHT_X, y, RIGHT_W, BUTTON_H);
 	new_button = button(RIGHT_X, y, third, _("&New password..."), new_cb);
+	edelib::button_icon(new_button, "list-add");
 	edit_button = button(RIGHT_X + third + GAP, y, third, _("&Edit..."), edit_cb);
+	edelib::button_icon(edit_button, "document-edit");
 	delete_button = button(RIGHT_X + 2 * (third + GAP), y, third, _("&Delete..."), delete_cb);
+	edelib::button_icon(delete_button, "edit-delete");
 	changes->end();
 	right->resizable(item_list);
 	right->end();

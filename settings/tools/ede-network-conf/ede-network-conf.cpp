@@ -38,6 +38,7 @@
 #include <unistd.h>
 #include <vector>
 
+#include <edelib/ToolBar.h>
 #include <edelib/Ede.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
@@ -675,8 +676,11 @@ static void make_window() {
 	wifi_list = new Fl_Hold_Browser(15, 65, 450, 232);
 	wifi_list->column_widths(wifi_columns);
 	connect_button = button(15, _("Connect"), connect_cb);
+	edelib::button_icon(connect_button, "network-connect");
 	forget_button = button(135, _("Forget"), forget_cb);
+	edelib::button_icon(forget_button, "edit-delete");
 	hidden_button = new Fl_Button(315, 305, 150, 25, _("Hidden network..."));
+	edelib::button_icon(hidden_button, "list-add");
 	hidden_button->callback([](Fl_Widget *, void *) { hidden_network(); });
 	wifi_tab->resizable(wifi_list);
 	wifi_tab->end();
@@ -685,9 +689,13 @@ static void make_window() {
 	saved_list = new Fl_Hold_Browser(15, 40, 450, 257);
 	saved_list->column_widths(saved_columns);
 	activate_button = button(15, _("Connect"), activate_cb);
+	edelib::button_icon(activate_button, "network-connect");
 	edit_button = button(135, _("Edit..."), edit_cb);
+	edelib::button_icon(edit_button, "document-edit");
 	delete_button = button(255, _("Delete"), delete_cb);
+	edelib::button_icon(delete_button, "edit-delete");
 	import_button = new Fl_Button(375, 305, 90, 25, _("Import VPN..."));
+	edelib::button_icon(import_button, "document-import");
 	import_button->callback([](Fl_Widget *, void *) { import_vpn(); });
 	saved_tab->resizable(saved_list);
 	saved_tab->end();

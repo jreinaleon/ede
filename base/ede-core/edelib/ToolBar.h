@@ -14,8 +14,8 @@ namespace edelib {
 /**
  * Give \p w the icon \p name of the current icon theme (freedesktop name, such as
  * "document-save"), \p size pixels wide, beside its label if it has one. The widget owns the
- * image. Returns false, and leaves the widget as it was, when no icon loader is running or the
- * theme lacks the icon.
+ * image. Loads the default icon theme if none is loaded. Returns false, and leaves the widget as
+ * it was, when the theme lacks the icon.
  */
 EDELIB_API bool button_icon(Fl_Widget *w, const char *name, int size = 16);
 

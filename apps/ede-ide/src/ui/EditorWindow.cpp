@@ -21,7 +21,6 @@
 #include "WindowPage.h"
 #include "ede-ide-config.h"
 
-#include <FL/Fl_Shared_Image.H>
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Button.H>
@@ -39,7 +38,6 @@
 #include <sstream>
 
 #if HAVE_EDELIB
-#include <edelib/IconLoader.h>
 #include <edelib/ToolBar.h>
 #endif
 
@@ -210,12 +208,6 @@ EditorWindow::~EditorWindow() {
 }
 
 void EditorWindow::build_toolbar() {
-#if HAVE_EDELIB
-    if (!edelib::IconLoader::inited()) {
-        fl_register_images();
-        edelib::IconLoader::init();
-    }
-#endif
     toolbar_ = new Fl_Group(0, kMenuH, w(), kToolbarH);
     toolbar_->box(FL_FLAT_BOX);
     int x = 4;

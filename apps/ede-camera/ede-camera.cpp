@@ -3,6 +3,8 @@
 
 // ede-camera: photos and videos with the computer's camera (Video4Linux2, ffmpeg).
 
+#include <edelib/Window.h>
+#include <edelib/ToolBar.h>
 #include <edelib/Child.h>
 #include <edelib/IconLoader.h>
 #include <edelib/MessageBox.h>
@@ -441,7 +443,7 @@ void close_cb(Fl_Widget *, void *) {
 
 void make_window() {
 	constexpr int W = 720, H = 560;
-	win = new Fl_Double_Window(W, H, _("Camera"));
+	win = new edelib::Window(W, H, _("Camera"));
 	view = new View(0, 0, W, H - 150);
 
 	auto *bottom = new Fl_Group(0, H - 150, W, 150);
@@ -467,12 +469,16 @@ void make_window() {
 	photo_button = new Fl_Button(10, H - 62, 170, 30, "");
 	photo_button->shortcut(' ');
 	photo_button->callback(photo_cb);
+	edelib::button_icon(photo_button, "camera-photo");
 	video_button = new Fl_Button(190, H - 62, 170, 30, "");
 	video_button->shortcut(FL_CTRL + 'r');
 	video_button->callback(video_cb);
+	edelib::button_icon(video_button, "media-record");
 	open_button = new Fl_Button(W - 300, H - 62, 140, 30, _("&Open last"));
+	edelib::button_icon(open_button, "document-open");
 	open_button->callback(open_cb);
 	folder_button = new Fl_Button(W - 150, H - 62, 140, 30, _("Open &folder"));
+	edelib::button_icon(folder_button, "folder-open");
 	folder_button->callback(folder_cb);
 	status_line = new Fl_Box(10, H - 30, W - 20, 30);
 	status_line->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP | FL_ALIGN_CLIP);

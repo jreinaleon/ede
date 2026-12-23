@@ -4,6 +4,8 @@
 // The window: the lists of alarms and timers. The file is the truth: it is read every second,
 // as the background program and the ringing windows change it too.
 
+#include <edelib/Window.h>
+#include <edelib/ToolBar.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -190,6 +192,7 @@ bool run_dialog(Fl_Double_Window &dialog) {
 	auto *cancel = new Fl_Button(dialog.w() - 2 * BUTTON_W - 20, dialog.h() - BUTTON_H - 10, BUTTON_W, BUTTON_H,
 	                             _("Cancel"));
 	auto *save = new Fl_Button(dialog.w() - BUTTON_W - 10, cancel->y(), BUTTON_W, BUTTON_H, _("Save"));
+	edelib::button_icon(save, "document-save");
 	save->shortcut(FL_Enter);
 	dialog.add(cancel);
 	dialog.add(save);
@@ -362,9 +365,10 @@ Fl_Group *button_column() {
 	return column;
 }
 
-Fl_Button *side_button(int row, const char *label, Fl_Callback *cb) {
+Fl_Button *side_button(int row, const char *label, const char *icon, Fl_Callback *cb) {
 	auto *b = new Fl_Button(W - BUTTON_W - 15, 40 + row * (BUTTON_H + 6), BUTTON_W, BUTTON_H, label);
 	b->callback(cb);
+	edelib::button_icon(b, icon);
 	return b;
 }
 
@@ -383,21 +387,21 @@ List *make_list(const int *widths, const char *name, Fl_Callback *cb) {
 
 void make_window() {
 	static const int alarm_widths[] = {70, 70, 160, 0}, timer_widths[] = {85, 90, 0};
-	win = new Fl_Double_Window(W, H, _("Alarms and timers"));
+	win = new edelib::Window(W, H, _("Alarms and timers"));
 	auto *tabs = new Fl_Tabs(5, 5, W - 10, H - 40);
 
 	auto *alarm_page = new Fl_Group(5, 30, W - 10, H - 65, _("Alarms"));
 	alarm_list = make_list(alarm_widths, _("Alarms"), alarm_list_cb);
 	Fl_Group *column = button_column();
-	side_button(0, _("Add..."), [](Fl_Widget *, void *) { alarm_dialog(0); });
-	edit_alarm = side_button(1, _("Edit..."), [](Fl_Widget *, void *) { alarm_dialog(alarm_list->selected()); });
-	toggle_alarm = side_button(2, _("Turn off"), [](Fl_Widget *, void *) {
+	side_button(0, _("Add..."), "list-add", [](Fl_Widget *, void *) { alarm_dialog(0); });
+	edit_alarm = side_button(1, _("Edit..."), "document-edit", [](Fl_Widget *, void *) { alarm_dialog(alarm_list->selected()); });
+	toggle_alarm = side_button(2, _("Turn off"), "process-stop", [](Fl_Widget *, void *) {
 		const unsigned id = alarm_list->selected();
 		change([id](Book &b) {
 			if (Alarm *a = b.alarm(id)) alarms::set_enabled(*a, !a->enabled, std::time(nullptr));
 		});
 	});
-	delete_alarm = side_button(3, _("Delete"), [](Fl_Widget *, void *) { remove_alarm(); });
+	delete_alarm = side_button(3, _("Delete"), "edit-delete", [](Fl_Widget *, void *) { remove_alarm(); });
 	column->end();
 	auto *snooze_row = new Fl_Group(10, H - 73, W - 20, 28);
 	auto *snooze_caption = new Fl_Box(10, H - 73, 150, 28, _("Snooze (minutes):"));
@@ -418,8 +422,8 @@ void make_window() {
 	auto *timer_page = new Fl_Group(5, 30, W - 10, H - 65, _("Timers"));
 	timer_list = make_list(timer_widths, _("Timers"), timer_list_cb);
 	column = button_column();
-	side_button(0, _("Add..."), [](Fl_Widget *, void *) { timer_dialog(0); });
-	run_timer = side_button(1, _("Start"), [](Fl_Widget *, void *) {
+	side_button(0, _("Add..."), "list-add", [](Fl_Widget *, void *) { timer_dialog(0); });
+	run_timer = side_button(1, _("Start"), "media-playback-start", [](Fl_Widget *, void *) {
 		const unsigned id = timer_list->selected();
 		change([id](Book &b) {
 			if (Timer *t = b.timer(id)) {
@@ -428,14 +432,14 @@ void make_window() {
 			}
 		});
 	});
-	reset_timer = side_button(2, _("Reset"), [](Fl_Widget *, void *) {
+	reset_timer = side_button(2, _("Reset"), "view-refresh", [](Fl_Widget *, void *) {
 		const unsigned id = timer_list->selected();
 		change([id](Book &b) {
 			if (Timer *t = b.timer(id)) t->reset();
 		});
 	});
-	edit_timer = side_button(3, _("Edit..."), [](Fl_Widget *, void *) { timer_dialog(timer_list->selected()); });
-	delete_timer = side_button(4, _("Delete"), [](Fl_Widget *, void *) { remove_timer(); });
+	edit_timer = side_button(3, _("Edit..."), "document-edit", [](Fl_Widget *, void *) { timer_dialog(timer_list->selected()); });
+	delete_timer = side_button(4, _("Delete"), "edit-delete", [](Fl_Widget *, void *) { remove_timer(); });
 	column->end();
 	timer_page->resizable(timer_list);
 	timer_page->end();

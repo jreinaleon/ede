@@ -3,6 +3,7 @@
 
 // ede-sysinfo: what this computer and its system are. It only reads.
 
+#include <edelib/ToolBar.h>
 #include <edelib/Nls.h>
 #include <edelib/SingleInstance.h>
 #include <edelib/SizeFormat.h>
@@ -307,8 +308,10 @@ void make_window() {
 	status_line = new Fl_Box(GAP, y, WIN_W - 3 * BUTTON_W - 5 * GAP, BUTTON_H);
 	status_line->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_CLIP);
 	auto *copy = new Fl_Button(WIN_W - 3 * BUTTON_W - 3 * GAP, y, BUTTON_W, BUTTON_H, _("&Copy all"));
+	edelib::button_icon(copy, "edit-copy");
 	copy->callback(copy_cb);
 	auto *refresh = new Fl_Button(WIN_W - 2 * BUTTON_W - 2 * GAP, y, BUTTON_W, BUTTON_H, _("&Refresh"));
+	edelib::button_icon(refresh, "view-refresh");
 	refresh->callback(refresh_cb);
 	auto *close = new Fl_Button(WIN_W - BUTTON_W - GAP, y, BUTTON_W, BUTTON_H, _("C&lose"));
 	close->callback(close_cb);

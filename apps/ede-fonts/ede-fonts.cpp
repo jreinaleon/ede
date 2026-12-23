@@ -3,6 +3,7 @@
 
 // ede-fonts: see the installed fonts and font files, and add or remove the user's own.
 
+#include <edelib/ToolBar.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
 #include <edelib/SingleInstance.h>
@@ -453,13 +454,17 @@ void make_window() {
 	auto *close = new Fl_Button(WIN_W - GAP - BUTTON_W, bottom_y, BUTTON_W, LINE, _("C&lose"));
 	close->callback(close_cb);
 	copy_button = new Fl_Button(close->x() - GAP - BUTTON_W, bottom_y, BUTTON_W, LINE, _("&Copy name"));
+	edelib::button_icon(copy_button, "edit-copy");
 	copy_button->callback(copy_cb);
 	about_button = new Fl_Button(copy_button->x() - GAP - BUTTON_W, bottom_y, BUTTON_W, LINE, _("&About font"));
+	edelib::button_icon(about_button, "help-about");
 	about_button->callback(about_cb);
 	remove_button = new Fl_Button(GAP + BUTTON_W + GAP, bottom_y, BUTTON_W, LINE, _("&Remove"));
+	edelib::button_icon(remove_button, "list-remove");
 	remove_button->callback(remove_cb);
 	install_button = new Fl_Button(GAP, bottom_y, BUTTON_W, LINE,
 	                               files.empty() ? _("&Install...") : _("&Install"));
+	edelib::button_icon(install_button, "list-add");
 	install_button->callback(install_cb);
 	note = new Fl_Box(GAP, bottom_y + LINE + GAP, WIN_W - 2 * GAP, LINE);
 	note->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_CLIP);

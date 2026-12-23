@@ -88,8 +88,13 @@ Fl_Image *load(const std::string &path, Fl_Color foreground) {
 } // namespace
 
 bool button_icon(Fl_Widget *w, const char *name, int size) {
-	if(!w || !name || !IconLoader::inited())
+	if(!w || !name)
 		return false;
+	// a program whose windows are plain FLTK ones has not loaded the theme yet
+	if(!IconLoader::inited()) {
+		fl_register_images();
+		IconLoader::init();
+	}
 	// only the theme: a file of that name in the current directory must not be picked up
 	const std::string path = IconLoader::get_path(name, size <= 16 ? ICON_SIZE_TINY : ICON_SIZE_SMALL);
 	if(path.empty())

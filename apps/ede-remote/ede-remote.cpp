@@ -4,6 +4,8 @@
 // ede-remote: connects to other computers. RDP is done by FreeRDP's client, VNC by a window
 // of our own (ede-remote --vnc-view) over libvncclient.
 
+#include <edelib/Window.h>
+#include <edelib/ToolBar.h>
 #include <edelib/Child.h>
 #include <edelib/IconLoader.h>
 #include <edelib/MessageBox.h>
@@ -318,12 +320,14 @@ void list_cb(Fl_Widget *, void *) {
 }
 
 void build_window() {
-	win = new Fl_Double_Window(620, 410, _("Remote Desktop"));
+	win = new edelib::Window(620, 410, _("Remote Desktop"));
 	list = new Fl_Hold_Browser(10, 10, 190, 355);
 	list->callback(list_cb);
 	list->when(FL_WHEN_RELEASE_ALWAYS);
 	new_button = new Fl_Button(10, 372, 92, 28, _("New"));
+	edelib::button_icon(new_button, "list-add");
 	delete_button = new Fl_Button(108, 372, 92, 28, _("Delete"));
+	edelib::button_icon(delete_button, "edit-delete");
 
 	const int x = 320, w = 290;
 	name_input = new Fl_Input(x, 10, w, 26, _("Name:"));
@@ -342,7 +346,9 @@ void build_window() {
 	status_line = new Fl_Box(210, 305, 400, 60);
 	status_line->align(Fl_Align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP));
 	save_button = new Fl_Button(390, 372, 100, 28, _("Save"));
+	edelib::button_icon(save_button, "document-save");
 	connect_button = new Fl_Return_Button(500, 372, 110, 28, _("Connect"));
+	edelib::button_icon(connect_button, "network-connect");
 	win->end();
 
 	save_button->callback(save_cb);

@@ -27,6 +27,7 @@
 #include <string>
 #include <vector>
 
+#include <edelib/ToolBar.h>
 #include <edelib/Ede.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
@@ -380,8 +381,10 @@ static void make_window() {
 	list->when(FL_WHEN_CHANGED | FL_WHEN_RELEASE_ALWAYS);
 
 	action_button = new Fl_Button(10, 312, 120, 25, _("Pair"));
+	edelib::button_icon(action_button, "network-connect");
 	action_button->callback(action_cb);
 	forget_button = new Fl_Button(140, 312, 120, 25, _("Forget"));
+	edelib::button_icon(forget_button, "edit-delete");
 	forget_button->callback(forget_cb);
 
 	message_box = new Fl_Box(10, 340, 460, 25);
