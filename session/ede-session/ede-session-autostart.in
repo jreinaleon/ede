@@ -58,6 +58,11 @@ if command -v ede-updates >/dev/null 2>&1; then
     ede-updates --watch >"$logdir/ede-updates.log" 2>&1 &
 fi
 
+# alarms and timers: rings them when they are due
+if command -v ede-alarms >/dev/null 2>&1; then
+    ede-alarms --watch >"$logdir/ede-alarms.log" 2>&1 &
+fi
+
 # removable devices: mounted and announced when they are plugged in
 if command -v ede-removable-media >/dev/null 2>&1; then
     ede-removable-media >"$logdir/ede-removable-media.log" 2>&1 &

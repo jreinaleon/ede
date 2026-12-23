@@ -1,0 +1,166 @@
+# Spanish translation of ede-alarms.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-alarms\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Usage: ede-alarms [--watch]"
+msgstr "Uso: ede-alarms [--watch]"
+
+msgid "Alarms and timers. With --watch it stays in the background and rings them;"
+msgstr "Alarmas y temporizadores. Con --watch se queda en segundo plano y los hace sonar;"
+
+msgid "the session starts it."
+msgstr "la sesión lo arranca."
+
+msgid "No Wayland session\n"
+msgstr "No hay sesión Wayland\n"
+
+msgid "Unable to watch the alarms: %s\n"
+msgstr "No se pueden vigilar las alarmas: %s\n"
+
+msgid "Unable to ring an alarm\n"
+msgstr "No se puede hacer sonar una alarma\n"
+
+msgid "Unable to save the alarms\n"
+msgstr "No se pueden guardar las alarmas\n"
+
+msgid "The sound could not be played."
+msgstr "No se ha podido reproducir el sonido."
+
+msgid "Unable to save the alarms."
+msgstr "No se pueden guardar las alarmas."
+
+msgid "Timer finished"
+msgstr "Tiempo cumplido"
+
+msgid "Alarm"
+msgstr "Alarma"
+
+msgid "Missed: it was due at %s."
+msgstr "Se perdió: debía sonar a las %s."
+
+msgid "Timer"
+msgstr "Temporizador"
+
+msgid "Start again"
+msgstr "Empezar de nuevo"
+
+msgid "Snooze %d min"
+msgstr "Posponer %d min"
+
+msgid "Stop"
+msgstr "Detener"
+
+msgid "Once"
+msgstr "Una vez"
+
+msgid "Every day"
+msgstr "Cada día"
+
+msgid "Turn on"
+msgstr "Activar"
+
+msgid "Turn off"
+msgstr "Desactivar"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Resume"
+msgstr "Seguir"
+
+msgid "Start"
+msgstr "Empezar"
+
+msgid "Snoozed"
+msgstr "Pospuesta"
+
+msgid "On"
+msgstr "Activa"
+
+msgid "Off"
+msgstr "Apagada"
+
+msgid "Running"
+msgstr "En marcha"
+
+msgid "Paused"
+msgstr "En pausa"
+
+msgid "Alarms ring while you are logged in and the computer is awake."
+msgstr "Las alarmas suenan con la sesión abierta y el equipo encendido."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Edit alarm"
+msgstr "Editar alarma"
+
+msgid "New alarm"
+msgstr "Alarma nueva"
+
+msgid "Hour"
+msgstr "Hora"
+
+msgid "Minute"
+msgstr "Minuto"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Repeat on (none: only once)"
+msgstr "Repetir (ninguno: una sola vez)"
+
+msgid "Edit timer"
+msgstr "Editar temporizador"
+
+msgid "New timer"
+msgstr "Temporizador nuevo"
+
+msgid "Hours"
+msgstr "Horas"
+
+msgid "Minutes"
+msgstr "Minutos"
+
+msgid "Seconds"
+msgstr "Segundos"
+
+msgid "Delete this alarm?"
+msgstr "¿Borrar esta alarma?"
+
+msgid "Delete this timer?"
+msgstr "¿Borrar este temporizador?"
+
+msgid "Alarms and timers"
+msgstr "Alarmas y temporizadores"
+
+msgid "Alarms"
+msgstr "Alarmas"
+
+msgid "Add..."
+msgstr "Añadir..."
+
+msgid "Edit..."
+msgstr "Editar..."
+
+msgid "Delete"
+msgstr "Borrar"
+
+msgid "Snooze (minutes):"
+msgstr "Posponer (minutos):"
+
+msgid "Timers"
+msgstr "Temporizadores"
+
+msgid "Reset"
+msgstr "Reiniciar"

@@ -11,6 +11,7 @@ ede-office-core
 ede-data
 ede-session
 ede-about
+ede-alarms
 ede-appearance
 ede-archive
 ede-autostart

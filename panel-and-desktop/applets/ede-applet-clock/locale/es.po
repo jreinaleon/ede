@@ -33,3 +33,7 @@ msgstr "Fecha y hora"
 #, c-format
 msgid "%A, %d %B %Y"
 msgstr "%A, %-d de %B de %Y"
+
+#: CalendarPopup.cpp
+msgid "Alarms and timers"
+msgstr "Alarmas y temporizadores"
