@@ -8,6 +8,7 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 
 | Need | Header (class or functions) | Entry points | Used by | Notes |
 |---|---|---|---|---|
+| Owners for `FILE`, `popen()`, `DIR`, `malloc`ed memory and file descriptors | `Handle.h` | `FileHandle`, `PipeHandle`, `DirHandle`, `MallocPtr<T>`, `UniqueFd` | all | Header-only. Do not keep a raw handle that has to be closed by hand. |
 | Program start-up, `--version`, NLS | `Ede.h`, `Nls.h` | `EDE_APPLICATION(name)`, `EDE_CONSOLE_APPLICATION(name)`, `ede_program()` in CMake, `nls_support_init`, `nls_locale_to_c`/`nls_locale_from_c` | 20 and 16 | Every program uses the macro: it initialises gettext, sets `LC_TIME` from the environment (dates in the user's language) and answers `--version`. Do not write your own `main` prologue. |
 | Settings of the desktop (SQLite) | `Db.h` | `Db::open_default`, `get`, `get_long`, `set`, `unset`, `bind`/`unbind`/`bindings`, `exec_script`, `package_path`, `user_path` | 4 | The only place for configurable values (package database read-only, user database holds changes only). New settings go here, not in `.conf` files. Every database is listed in `databases.md`. |
 | Settings in `.conf` files (old) | `Config.h`, `Resource.h` | `Config::get/set/load/save`, `Resource::load/save/get/set`, `Resource::find_config/find_data/find_in_config_dir` | 1 and 12 | Being replaced by `Db`; `Resource::find_data` is still the way to find files under `share/ede`. `DesktopFile` derives from `Config`. |
