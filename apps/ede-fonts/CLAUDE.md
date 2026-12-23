@@ -41,7 +41,7 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 
 ## Tests in the VM
 
-- ⬜ Test 6.36 of `ede/docs/pending-tests.md`.
+- ⬜ Test 6.37 of `ede/docs/pending-tests.md`.
 
 ## Rules
 

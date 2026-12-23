@@ -1,20 +1,23 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// ede-screenshot: pictures of the screen, of a window or of a region. A front end: grim takes
-// the picture, slurp lets the user choose the window or the region and wl-copy puts it in the
-// clipboard. The list of windows comes from the EDE compositor.
+// ede-screenshot: pictures and videos of the screen, of a window or of a region. A front end:
+// grim takes the picture, wf-recorder records the video, slurp lets the user choose the window,
+// the region or the screen and wl-copy puts the picture in the clipboard. The list of windows
+// comes from the EDE compositor.
 
 #include <edelib/CompositorSession.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
 #include "capture.h"
+#include "record.h"
 
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Check_Button.H>
+#include <FL/Fl_Choice.H>
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Native_File_Chooser.H>
@@ -26,6 +29,7 @@
 #include <edelib/Ede.h>
 
 #include <algorithm>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -45,6 +49,13 @@ enum class Mode { SCREEN, WINDOW, REGION };
 constexpr double HIDE_TIME = 0.35;
 constexpr double POLL_TIME = 0.03;
 constexpr int MAX_DELAY = 60;
+constexpr double WATCH_TIME = 0.1;
+// Safeguard: a recorder that has not finished its file by then is killed
+constexpr int STOP_WAIT = 30;
+
+// PREPARING: choosing what to record and waiting; STOPPING: the video is being finished
+enum class Rec { OFF, PREPARING, RECORDING, STOPPING };
+enum Sound { NO_SOUND, COMPUTER_SOUND, MICROPHONE };
 
 Fl_Double_Window *win;
 Fl_Radio_Round_Button *screen_radio, *window_radio, *region_radio;
@@ -52,6 +63,17 @@ Fl_Spinner *delay_spinner;
 Fl_Check_Button *pointer_check;
 Fl_Button *take_button, *save_button, *copy_button;
 Fl_Box *preview, *status_line;
+Fl_Group *mode_group;
+Fl_Button *record_button;
+Fl_Choice *sound_choice;
+
+shot::Child recorder, sound_probe;
+Rec rec = Rec::OFF;
+std::string video_file, sound_source;
+std::time_t recording_since = 0, stopping_since = 0;
+long shown_seconds = -1;
+int lock_fd = -1;
+volatile std::sig_atomic_t stop_asked = 0, quit_asked = 0;
 
 shot::Child selector, grabber, copier;
 std::unique_ptr<Fl_PNG_Image> picture;
@@ -78,8 +100,21 @@ void say(const std::string &text) {
 
 std::string first_line(const std::string &text) { return text.substr(0, text.find('\n')); }
 
+void set_active(Fl_Widget *widget, bool active) {
+	if (active) widget->activate();
+	else widget->deactivate();
+}
+
 void update_buttons() {
-	if (picture_file.empty()) {
+	const bool idle = rec == Rec::OFF;
+	set_active(mode_group, idle);
+	set_active(delay_spinner, idle);
+	set_active(pointer_check, idle);
+	set_active(sound_choice, idle);
+	set_active(take_button, idle && shot::have_program("grim"));
+	set_active(record_button, (idle && shot::have_program("wf-recorder")) || rec == Rec::RECORDING);
+	record_button->label(rec == Rec::RECORDING ? _("S&top recording") : _("&Record video"));
+	if (!idle || picture_file.empty()) {
 		save_button->deactivate();
 		copy_button->deactivate();
 	} else {
@@ -168,9 +203,159 @@ void grab(void *) {
 	Fl::add_timeout(POLL_TIME, grab_poll);
 }
 
+void select(void *);
+void select_poll(void *);
+void prepare_sound(void *);
+void sound_poll(void *);
+void start_recorder(void *);
+void minimize(void *);
+
+std::string runtime_dir() {
+	const char *run = std::getenv("XDG_RUNTIME_DIR");
+	return run && *run ? run : "/tmp";
+}
+
+std::string lock_path() { return runtime_dir() + "/ede-screenshot-record.lock"; }
+
+// Back to the window as it was before recording, saying what happened
+void end_recording(const std::string &text) {
+	rec = Rec::OFF;
+	if (lock_fd >= 0) close(lock_fd);
+	lock_fd = -1;
+	win->copy_label(_("Screenshot"));
+	// a window the compositor minimized is only brought back by showing it anew
+	win->hide();
+	show_window();
+	say(text);
+}
+
+void record_finished() {
+	std::error_code ec;
+	const std::uintmax_t size = fs::file_size(video_file, ec);
+	const bool written = !ec && size > 0;
+	if (written && recorder.succeeded()) {
+		end_recording(std::string(_("Saved: ")) + video_file);
+	} else {
+		// what was written is kept: it may still be of use
+		if (!written) fs::remove(video_file, ec);
+		end_recording(std::string(_("The recording failed: ")) + shot::last_line(recorder.errors()));
+	}
+	if (quit_asked) quitting = true;
+}
+
+// Stops what is being done for a video, at whatever step it is
+void stop_recording() {
+	if (rec == Rec::PREPARING) {
+		Fl::remove_timeout(select);
+		Fl::remove_timeout(select_poll);
+		Fl::remove_timeout(prepare_sound);
+		Fl::remove_timeout(sound_poll);
+		Fl::remove_timeout(minimize);
+		Fl::remove_timeout(start_recorder);
+		selector.stop();
+		sound_probe.stop();
+		end_recording(_("Recording cancelled."));
+		if (quit_asked) quitting = true;
+	} else if (rec == Rec::RECORDING) {
+		rec = Rec::STOPPING;
+		stopping_since = std::time(nullptr);
+		update_buttons();
+		recorder.interrupt();
+	}
+}
+
+void watch(void *) {
+	if (quit_asked || stop_asked) {
+		stop_asked = 0;
+		stop_recording();
+		if (rec == Rec::OFF && quit_asked) quitting = true;
+	}
+	if (rec == Rec::RECORDING || rec == Rec::STOPPING) {
+		if (recorder.poll()) {
+			record_finished();
+		} else if (rec == Rec::RECORDING) {
+			const long seconds = long(std::time(nullptr) - recording_since);
+			if (seconds != shown_seconds) {
+				shown_seconds = seconds;
+				say(std::string(_("Recording: ")) + shot::elapsed(seconds));
+			}
+		} else if (std::time(nullptr) - stopping_since > STOP_WAIT) {
+			recorder.stop();
+			record_finished();
+		}
+	}
+	Fl::repeat_timeout(WATCH_TIME, watch);
+}
+
+void start_recorder(void *) {
+	const char *home = std::getenv("HOME");
+	const char *config = std::getenv("XDG_CONFIG_HOME");
+	video_file = shot::video_path(shot::videos_dir(home ? home : "", config ? config : ""), std::time(nullptr));
+	const bool sound = sound_choice->value() != NO_SOUND;
+	if (!recorder.start(shot::recorder_command(video_file, geometry, sound, sound_source))) {
+		end_recording(_("Can't run wf-recorder."));
+		return;
+	}
+	rec = Rec::RECORDING;
+	recording_since = std::time(nullptr);
+	shown_seconds = -1;
+	update_buttons();
+}
+
+// Only a window already on the screen is minimized by the compositor
+void minimize(void *) {
+	win->iconize();
+	Fl::add_timeout(HIDE_TIME, start_recorder);
+}
+
+// The window goes to the panel, out of the video, and then the recording begins
+void minimize_and_record() {
+	win->copy_label(_("Recording the screen"));
+	say(_("Recording is about to start."));
+	update_buttons();
+	win->show();
+	Fl::add_timeout(HIDE_TIME, minimize);
+}
+
+void sound_poll(void *) {
+	if (!sound_probe.poll()) {
+		Fl::repeat_timeout(POLL_TIME, sound_poll);
+		return;
+	}
+	const std::string sink = sound_probe.output().substr(0, sound_probe.output().find('\n'));
+	if (!sound_probe.succeeded() || sink.empty()) {
+		end_recording(_("Can't find the sound of the computer."));
+		return;
+	}
+	sound_source = sink + ".monitor";
+	minimize_and_record();
+}
+
+// The last step before wf-recorder: the sound of the computer is the monitor of its output
+void prepare_sound(void *) {
+	sound_source.clear();
+	if (sound_choice->value() != COMPUTER_SOUND) {
+		minimize_and_record();
+		return;
+	}
+	if (!sound_probe.start({"pactl", "get-default-sink"})) {
+		end_recording(_("Recording the sound of the computer needs the program pactl."));
+		return;
+	}
+	Fl::add_timeout(POLL_TIME, sound_poll);
+}
+
 void wait_and_grab() {
 	// after slurp its own frame has to go; the delay asked for is never shorter than that
-	Fl::add_timeout(std::max(HIDE_TIME, delay_spinner->value()), grab);
+	const double wait = std::max(HIDE_TIME, delay_spinner->value());
+	if (rec == Rec::PREPARING) Fl::add_timeout(wait, prepare_sound);
+	else Fl::add_timeout(wait, grab);
+}
+
+// A choice that can't be made ends what was being done
+void abandon(const std::string &text) {
+	if (rec == Rec::PREPARING) end_recording(text);
+	else fail(text);
 }
 
 void select_poll(void *) {
@@ -179,8 +364,11 @@ void select_poll(void *) {
 		return;
 	}
 	geometry = first_line(selector.output());
+	if (rec == Rec::PREPARING) geometry = shot::even_geometry(geometry);
 	if (!selector.succeeded() || !shot::valid_geometry(geometry)) {
-		show_window();  // cancelled with Escape
+		// cancelled with Escape
+		if (rec == Rec::PREPARING) end_recording(_("Recording cancelled."));
+		else show_window();
 		return;
 	}
 	wait_and_grab();
@@ -188,24 +376,27 @@ void select_poll(void *) {
 
 void select(void *) {
 	std::vector<std::string> argv = {"slurp"};
+	argv.reserve(4);  // also keeps GCC 13 from a false -Warray-bounds
 	std::string boxes;
 	if (mode == Mode::WINDOW) {
 		std::string reply;
 		std::vector<std::string> windows;
 		edelib::compositor_command("windows", &reply);
 		if (!shot::parse_windows(reply, windows)) {
-			fail(_("The compositor did not give the list of windows."));
+			abandon(_("The compositor did not give the list of windows."));
 			return;
 		}
 		if (windows.empty()) {
-			fail(_("There are no windows."));
+			abandon(_("There are no windows."));
 			return;
 		}
 		for (const std::string &w : windows) boxes += w + "\n";
 		argv.push_back("-r");  // only the rectangles given can be chosen
+	} else if (mode == Mode::SCREEN) {
+		argv.push_back("-o");  // one of the screens
 	}
 	if (!selector.start(argv, boxes)) {
-		fail(_("Can't run slurp."));
+		abandon(_("Can't run slurp."));
 		return;
 	}
 	Fl::add_timeout(POLL_TIME, select_poll);
@@ -224,6 +415,35 @@ void take() {
 }
 
 void take_cb(Fl_Widget *, void *) { take(); }
+
+// Takes the lock and goes through the steps of a picture, ending in wf-recorder
+void record(bool window_shown) {
+	if (rec != Rec::OFF || busy) return;
+	lock_fd = shot::lock_recording(lock_path());
+	if (lock_fd < 0) {
+		show_window();
+		say(_("Another recording is going on."));
+		return;
+	}
+	rec = Rec::PREPARING;
+	stop_asked = 0;
+	geometry.clear();
+	mode = window_radio->value() ? Mode::WINDOW : region_radio->value() ? Mode::REGION : Mode::SCREEN;
+	if (window_shown) win->hide();
+	// a video is of one screen: with several, the user says which
+	const bool choose = mode != Mode::SCREEN || Fl::screen_count() > 1;
+	if (choose && !shot::have_program("slurp")) {
+		end_recording(_("Needs the program slurp."));
+		return;
+	}
+	if (choose) Fl::add_timeout(window_shown ? HIDE_TIME : 0, select);
+	else wait_and_grab();
+}
+
+void record_cb(Fl_Widget *, void *) {
+	if (rec == Rec::OFF) record(true);
+	else stop_recording();
+}
 
 void save_cb(Fl_Widget *, void *) {
 	const char *home = std::getenv("HOME");
@@ -267,29 +487,42 @@ void copy_cb(Fl_Widget *, void *) {
 }
 
 void close_cb(Fl_Widget *, void *) {
+	// closing ends the recording first, so the video is whole
+	if (rec != Rec::OFF) {
+		quit_asked = 1;
+		return;
+	}
 	quitting = true;
 	win->hide();
 }
 
 void make_window() {
-	constexpr int W = 460, H = 420;
+	constexpr int W = 460, H = 454;
 	win = new Fl_Double_Window(W, H, _("Screenshot"));
 	preview = new Fl_Box(FL_DOWN_BOX, 8, 8, W - 16, 240, nullptr);
 	preview->align(FL_ALIGN_INSIDE | FL_ALIGN_CENTER | FL_ALIGN_CLIP | FL_ALIGN_WRAP);
 
-	auto *modes = new Fl_Group(8, 254, 260, 72);
+	mode_group = new Fl_Group(8, 254, 260, 72);
 	screen_radio = new Fl_Radio_Round_Button(8, 254, 260, 24, _("&Whole screen"));
 	window_radio = new Fl_Radio_Round_Button(8, 278, 260, 24, _("A w&indow"));
 	region_radio = new Fl_Radio_Round_Button(8, 302, 260, 24, _("A &region"));
-	modes->end();
+	mode_group->end();
 	delay_spinner = new Fl_Spinner(W - 68, 254, 60, 24, _("Delay in seconds:"));
 	delay_spinner->range(0, MAX_DELAY);
 	delay_spinner->step(1);
 	delay_spinner->value(0);
 	pointer_check = new Fl_Check_Button(280, 282, W - 288, 24, _("Include the &pointer"));
 
-	status_line = new Fl_Box(8, 330, W - 16, 44);
+	status_line = new Fl_Box(8, 330, W - 16, 48);
 	status_line->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP | FL_ALIGN_CLIP);
+
+	record_button = new Fl_Button(8, H - 70, 140, 28, _("&Record video"));
+	record_button->callback(record_cb);
+	sound_choice = new Fl_Choice(226, H - 70, W - 234, 28, _("Sound:"));
+	sound_choice->add(_("None"));
+	sound_choice->add(_("Of the computer"));
+	sound_choice->add(_("Microphone"));
+	sound_choice->value(NO_SOUND);
 
 	const int BY = H - 36;
 	take_button = new Fl_Button(8, BY, 140, 28, _("&Take picture"));
@@ -314,6 +547,7 @@ void check_programs() {
 		take_button->deactivate();
 		say(_("Pictures need the program grim, which is not installed."));
 	}
+	if (!shot::have_program("wf-recorder")) record_button->tooltip(_("Needs the program wf-recorder."));
 	const bool slurp = shot::have_program("slurp");
 	if (!slurp) region_radio->deactivate();
 	if (!slurp || !edelib::compositor_session()) window_radio->deactivate();
@@ -324,9 +558,10 @@ void check_programs() {
 }
 
 void usage() {
-	std::printf("%s", _("Usage: ede-screenshot [--screen | --window | --region] [--delay SECONDS]\n\n"
-	                    "Takes a picture of the screen. With --screen, --window or --region it is\n"
-	                    "taken at once.\n"));
+	std::printf("%s", _("Usage: ede-screenshot [--screen | --window | --region] [--record] [--delay SECONDS]\n\n"
+	                    "Takes a picture of the screen or records it. With --screen, --window or\n"
+	                    "--region the picture is taken at once. With --record a video is started at\n"
+	                    "once, or the one being recorded is stopped.\n"));
 }
 
 }  // namespace
@@ -336,6 +571,7 @@ int main(int argc, char **argv) {
 
 	enum { NOTHING, SCREEN, WINDOW, REGION } at_once = NOTHING;
 	long delay = 0;
+	bool video = false;
 	for (int i = 1; i < argc; i++) {
 		if (std::strcmp(argv[i], "--help") == 0) {
 			usage();
@@ -344,6 +580,7 @@ int main(int argc, char **argv) {
 		if (std::strcmp(argv[i], "--screen") == 0) at_once = SCREEN;
 		else if (std::strcmp(argv[i], "--window") == 0) at_once = WINDOW;
 		else if (std::strcmp(argv[i], "--region") == 0) at_once = REGION;
+		else if (std::strcmp(argv[i], "--record") == 0) video = true;
 		else if (std::strcmp(argv[i], "--delay") == 0 && i + 1 < argc) {
 			char *end = nullptr;
 			delay = std::strtol(argv[++i], &end, 10);
@@ -357,13 +594,29 @@ int main(int argc, char **argv) {
 		}
 	}
 
+	std::signal(SIGUSR1, [](int) { stop_asked = 1; });
+	for (int number : {SIGINT, SIGTERM, SIGHUP}) std::signal(number, [](int) { quit_asked = 1; });
+	// pressed again while recording: stop that one
+	if (video) {
+		const pid_t other = shot::recording_process(lock_path());
+		if (other > 0) return kill(other, SIGUSR1) == 0 ? 0 : 1;
+	}
+
 	fl_open_display();
 	make_window();
 	delay_spinner->value(double(delay));
 	check_programs();
 	update_buttons();
+	Fl::add_timeout(WATCH_TIME, watch);
 
-	if (at_once != NOTHING) {
+	if (video) {
+		Fl_Radio_Round_Button *chosen = at_once == WINDOW ? window_radio : at_once == REGION ? region_radio : screen_radio;
+		if (chosen->active() && record_button->active()) {
+			chosen->setonly();
+			record(false);
+		} else
+			win->show();
+	} else if (at_once != NOTHING) {
 		Fl_Radio_Round_Button *chosen = at_once == WINDOW ? window_radio : at_once == REGION ? region_radio : screen_radio;
 		if (chosen->active() && take_button->active()) {
 			chosen->setonly();
@@ -378,8 +631,15 @@ int main(int argc, char **argv) {
 		win->show();
 
 	// not Fl::run(): the window is hidden while the picture is taken
-	while (!quitting && (busy || win->shown())) Fl::wait(1.0);
+	while (!quitting && (busy || rec != Rec::OFF || win->shown())) Fl::wait(1.0);
 
+	// left the loop while recording (the display is gone): the video is still finished
+	if (recorder.running()) {
+		recorder.interrupt();
+		for (int i = 0; i < STOP_WAIT * 100 && !recorder.poll(); i++) usleep(10000);
+	}
+	recorder.stop();
+	sound_probe.stop();
 	selector.stop();
 	grabber.stop();
 	std::error_code ec;

@@ -90,5 +90,53 @@ msgstr "Solo en el compositor de EDE."
 msgid "Needs the program wl-copy (wl-clipboard)."
 msgstr "Necesita el programa wl-copy (wl-clipboard)."
 
-msgid "Usage: ede-screenshot [--screen | --window | --region] [--delay SECONDS]\n\nTakes a picture of the screen. With --screen, --window or --region it is\ntaken at once.\n"
-msgstr "Uso: ede-screenshot [--screen | --window | --region] [--delay SEGUNDOS]\n\nCaptura la pantalla. Con --screen, --window o --region la captura\nse hace al momento.\n"
+msgid "S&top recording"
+msgstr "&Detener grabación"
+
+msgid "&Record video"
+msgstr "&Grabar vídeo"
+
+msgid "Recording cancelled."
+msgstr "Grabación cancelada."
+
+msgid "The recording failed: "
+msgstr "La grabación ha fallado: "
+
+msgid "Recording: "
+msgstr "Grabando: "
+
+msgid "Can't run wf-recorder."
+msgstr "No se puede ejecutar wf-recorder."
+
+msgid "Recording the screen"
+msgstr "Grabando la pantalla"
+
+msgid "Recording is about to start."
+msgstr "La grabación está a punto de empezar."
+
+msgid "Can't find the sound of the computer."
+msgstr "No se encuentra el sonido del equipo."
+
+msgid "Recording the sound of the computer needs the program pactl."
+msgstr "Para grabar el sonido del equipo hace falta el programa pactl."
+
+msgid "Another recording is going on."
+msgstr "Ya hay otra grabación en marcha."
+
+msgid "Sound:"
+msgstr "Sonido:"
+
+msgid "None"
+msgstr "Ninguno"
+
+msgid "Of the computer"
+msgstr "Del equipo"
+
+msgid "Microphone"
+msgstr "Micrófono"
+
+msgid "Needs the program wf-recorder."
+msgstr "Necesita el programa wf-recorder."
+
+msgid "Usage: ede-screenshot [--screen | --window | --region] [--record] [--delay SECONDS]\n\nTakes a picture of the screen or records it. With --screen, --window or\n--region the picture is taken at once. With --record a video is started at\nonce, or the one being recorded is stopped.\n"
+msgstr "Uso: ede-screenshot [--screen | --window | --region] [--record] [--delay SEGUNDOS]\n\nCaptura o graba la pantalla. Con --screen, --window o --region la captura\nse hace al momento. Con --record se empieza a grabar un vídeo al momento,\no se detiene el que se está grabando.\n"
