@@ -2,6 +2,8 @@
 
 Updated at the end of each session. There is **one** restart point, the next section; what each component does is in its own `CLAUDE.md`. Everything here is in English (see `00-guidelines.md`, section 3).
 
+**2026-12-23 (spreadsheet, merged):** new component `apps/ede-sheet` (catalogue no. 51, number 2 of the queue, the "Calc" window): tables and formulas in CSV files, undo, clipboard, fill, rows and columns; in Spanish. `edesheet` gained `$` references and the rewriting of formulas, so **rebuild `ede-office-core` too**. Unit tests (also ASan/UBSan) and headless sway on Ubuntu 24.04: **not on Debian sid nor the real screen, dead keys not tried** (test 6.47 of [`pending-tests.md`](pending-tests.md)). Its GitHub repository and CI are not created.
+
 **2026-12-23 (Writer, merged):** new component `apps/ede-writer` (catalogue no. 50, number 1 of the queue): documents in Markdown with a preview beside the text, tables and charts from CSV files, pictures, a Format menu; in Spanish. The window of `epad` is now `PadWindow` in `ede-editor-core`, and the function keys (F3, F9...) now reach the menus with the focus in the text (they did not in `epad` and `ede-ide`), so **rebuild `ede-editor-core`, `ede-office-core`, `epad`, `ede-ide`, `ede-mail` and `ede-writer`**; `gnuplot-nox` is optional. Unit tests (also ASan/UBSan) and headless sway on Ubuntu 24.04: **not on Debian sid nor the real screen** (test 6.46 of [`pending-tests.md`](pending-tests.md)). No printing or export. Its GitHub repository and CI are not created.
 
 **2026-12-23 (camera, merged):** new component `apps/ede-camera` (catalogue no. 41, number 35 of the queue): photos with a self-timer and videos with sound from the webcam, read with V4L2 and recorded with `ffmpeg`; in Spanish. `user_media_dir()` is now `edelib/UserDirs.h`, so **rebuild `ede-core` and `ede-screenshot` too**; install `ffmpeg`. Unit test (also ASan/UBSan) and headless sway on Ubuntu 24.04 with a made-up camera: **no real camera, not on Debian sid nor the real screen** (test 6.45 of [`pending-tests.md`](pending-tests.md)). Cameras that only work through libcamera are not seen. Its GitHub repository and CI are not created.
@@ -93,7 +95,7 @@ Updated at the end of each session. There is **one** restart point, the next sec
 
 **2. Work queue without the screen** (cloud sessions):
 
-1. ~~Writer window~~ done (above).
+1. ~~Writer window~~ and the spreadsheet window: done (above).
 2. CI of `ede` is red: the job "Scripts and lists" fails because `ede-pruebas-pendientes.md`, a Spanish file at the root, does not pass `tools/check/english.sh`. It was red before today's work. The CI compiles no component.
 3. What [`cleanup.md`](cleanup.md) lists, and points 1, 2, 7, 34 and 38 of [`06-vm-problems.md`](06-vm-problems.md).
 
