@@ -50,6 +50,7 @@ ede-paint
 ede-player
 ede-preferred-applications
 ede-printers
+ede-users
 ede-screen-lock
 ede-screenshot
 ede-screensaver-conf

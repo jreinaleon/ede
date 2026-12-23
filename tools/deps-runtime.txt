@@ -43,6 +43,8 @@ network-manager
 cups-client
 # ede-printers: the print server
 cups
+# ede-users: the accounts service
+accountsservice
 # ede-find: the index of file names, and opening what is found
 plocate
 xdg-utils

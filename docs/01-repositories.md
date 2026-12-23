@@ -42,6 +42,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-mixer` | audio mixer: outputs, inputs, per-program volume (pactl) (new 2026-12-23) |
 | `ede-sysinfo` | system information: computer, storage, devices, network (lspci, lsusb; new 2026-12-23) |
 | `ede-printers` | printers, print jobs and adding a printer (CUPS; new 2026-12-23) |
+| `ede-users` | user accounts: a front end of accountsservice (new 2026-12-23) |
 | `ede-input-conf` | mouse, touchpad and cursor of the EDE compositor (new in 8.1.7) |
 | `ede-display-conf` | resolution, position and scale of the screens (`wlr-output-management`) |
 | `ede-network-conf` | network connections: Wi-Fi, wired, VPN (NetworkManager; new 2026-12-23); ede-network-core |
