@@ -42,7 +42,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - ✅ Real screen: change the format in ede-timedate and see the panel follow.
 
 - ✅ Headless sway, cloud, Ubuntu 24.04 (2026-12-23), es_ES and en_US: open, change month (buttons, wheel, Left), grey day, back to today, Escape, click outside, both buttons.
-- ⬜ Real screen (`ede-compositor`): test 6.31 of `docs/pending-tests.md`.
+- ⬜ Real screen (`ede-compositor`): test 6.32 of `docs/pending-tests.md`.
 
 ## Rules
 

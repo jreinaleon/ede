@@ -47,6 +47,7 @@ ede-mail: ede-core ede-editor-core ede-office-core |
 ede-menu-edit: ede-menu-core | 
 ede-logs: ede-core | 
 ede-mixer: ede-core | 
+ede-sysinfo: ede-core | 
 ede-music: ede-core | 
 ede-network-conf: ede-network-core | 
 ede-bluetooth-conf: ede-bluetooth-core | 

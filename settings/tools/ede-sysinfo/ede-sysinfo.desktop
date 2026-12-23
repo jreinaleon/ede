@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-sysinfo
+Icon=computer
+Categories=X-EDE;Settings;X-EDE-Settings;
+Name=System information
+Name[es]=Información del sistema
+Comment=What this computer and its system are
+Comment[es]=Cómo son este equipo y su sistema

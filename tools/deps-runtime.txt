@@ -15,6 +15,9 @@ pipewire-audio
 # ede-mixer and the volume applet
 pulseaudio-utils
 pavucontrol
+# ede-sysinfo (names of the PCI and USB devices)
+pciutils
+usbutils
 # ede-applet-brightness, ede-screensaver-conf and the brightness keys
 brightnessctl
 # ede-updates: updates and software
