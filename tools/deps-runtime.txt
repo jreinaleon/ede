@@ -20,3 +20,5 @@ udisks2
 # ede-player and ede-music
 mpv
 mpd
+# ede-applet-network and ede-network-conf; network-manager-openvpn is optional (OpenVPN files)
+network-manager

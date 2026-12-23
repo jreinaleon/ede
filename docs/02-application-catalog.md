@@ -22,7 +22,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 3 | Mounting removable devices | (Dolphin + Solid) | (Files + gvfs) | **`ede-removable-media`** (done, 2026-12-23) | Service + applet to notify and eject | D-Bus front end to **udisks2** | M |
 | 4 | Text editor | Kate / KWrite | Text Editor | — | `ede-edit` with Fl_Text_Editor: tabs, find/replace, basic highlighting | Native | M |
 | 5 | Terminal | Konsole | Console / Ptyxis | external xterm/uxterm | Use **foot** (Wayland) as the default preferred terminal; an own terminal only if decided later | External | S |
-| 6 | Network (Wi-Fi, wired, VPN) | Plasma NM | Settings → Network | — (the SNI tray accepts `nm-applet --indicator`) | Network applet + connections dialog | D-Bus front end to **NetworkManager** (`nmcli` as fallback) | M |
+| 6 | Network (Wi-Fi, wired, VPN) | Plasma NM | Settings → Network | — (the SNI tray accepts `nm-applet --indicator`) | **`ede-applet-network` and `ede-network-conf`** (done, 2026-12-23) | D-Bus front end to **NetworkManager** (`nmcli` as fallback) | M |
 | 7 | Audio mixer | Plasma PA | Settings → Sound | **`ede-mixer`** (2026-12-23) and the volume applet | `ede-mixer`: outputs/inputs, per-application volume | Front end to `pactl` (later the PipeWire API) | M |
 | 8 | Displays (resolution, position, scale) | KScreen | Settings → Displays | — | `ede-display-conf` | Needs the `wlr-output-management` protocol in the compositor (08 §7: it waits for this program); until then the compositor uses each output's preferred mode and `output.NAME.scale` through the IPC | M |
 | 9 | Screenshots | Spectacle | Screenshot (built in) | — | `ede-screenshot`: screen, window, region, delay, copy/save | Front end to **grim + slurp** (+ `wl-copy`) | S |

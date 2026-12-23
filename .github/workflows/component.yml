@@ -26,6 +26,10 @@ on:
         description: Also build and install ede-panel, for its applet SDK
         type: boolean
         default: false
+      network-core:
+        description: Also build and install ede-network-core (the NetworkManager client)
+        type: boolean
+        default: false
       reuse-strict:
         description: Fail the workflow when `reuse lint` finds a file without copyright or licence
         type: boolean
@@ -91,6 +95,15 @@ jobs:
             -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_PREFIX_PATH="$PREFIX"
           cmake --build build/ede-panel
           cmake --install build/ede-panel
+
+      - name: ede-network-core
+        if: inputs.network-core
+        run: |
+          git clone --depth 1 https://github.com/${{ github.repository_owner }}/ede-network-core.git ede-network-core
+          cmake -S ede-network-core -B build/ede-network-core -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_PREFIX_PATH="$PREFIX" -DBUILD_TESTING=OFF
+          cmake --build build/ede-network-core
+          cmake --install build/ede-network-core
 
       - name: Build the component
         run: |

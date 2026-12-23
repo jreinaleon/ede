@@ -14,6 +14,7 @@ ede-games: ede-fltk |
 ede-core: ede-fltk | 
 ede-office-core: ede-core | 
 ede-editor-core: ede-core | 
+ede-network-core: ede-core | 
 ede-data: ede-core | 
 ede-session: ede-core | ede-polkit-agent ede-desktop ede-panel ede-notify-daemon ede-autostart
 ede-about: ede-core | 
@@ -38,6 +39,7 @@ ede-image-view: ede-core |
 ede-mail: ede-core ede-editor-core ede-office-core | 
 ede-mixer: ede-core | 
 ede-music: ede-core | 
+ede-network-conf: ede-network-core | 
 ede-keyboard-conf: ede-core | ede-session
 ede-launch: ede-core | ede-bug-tools
 ede-notify-daemon: ede-core | 
@@ -58,6 +60,7 @@ ede-applet-clock: ede-panel | ede-timedate
 ede-applet-cpu-monitor: ede-panel | 
 ede-applet-keyboard-layout: ede-panel | 
 ede-applet-mem-monitor: ede-panel | 
+ede-applet-network: ede-panel ede-network-core | ede-network-conf
 ede-applet-pager: ede-panel | 
 ede-applet-quick-launch: ede-panel | ede-launch
 ede-applet-start-menu: ede-panel | 

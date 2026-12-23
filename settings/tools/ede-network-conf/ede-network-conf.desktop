@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Encoding=UTF-8
+Exec=ede-network-conf
+Icon=preferences-system-network
+Categories=X-EDE;Settings;X-EDE-Settings;
+Name=Network
+Name[es]=Red
+Comment=Connect to Wi-Fi, wired and VPN networks
+Comment[es]=Conectar a redes Wi-Fi, cableadas y VPN

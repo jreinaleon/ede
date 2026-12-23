@@ -11,6 +11,7 @@ Applets of the panel. An applet is built against the `ede-panel` SDK (`find_pack
 | [`ede-applet-cpu-monitor`](ede-applet-cpu-monitor/) | CPU usage from /proc/stat |
 | [`ede-applet-keyboard-layout`](ede-applet-keyboard-layout/) | Keyboard layout of the session with a flag (kbflags icons) |
 | [`ede-applet-mem-monitor`](ede-applet-mem-monitor/) | Memory (MemAvailable) and swap, with the percentage as text |
+| [`ede-applet-network`](ede-applet-network/) | Network state and a menu of Wi-Fi, wired and VPN connections (NetworkManager) |
 | [`ede-applet-pager`](ede-applet-pager/) | Virtual desktops with ext-workspace-v1 (served by ede-compositor) |
 | [`ede-applet-quick-launch`](ede-applet-quick-launch/) | Quick-run field of the panel |
 | [`ede-applet-start-menu`](ede-applet-start-menu/) | XDG start menu (and the ede-applications.menu menu with its .directory files and the xterm entry) |
