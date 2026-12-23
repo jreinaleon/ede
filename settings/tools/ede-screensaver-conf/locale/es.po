@@ -48,3 +48,11 @@ msgstr "&Aceptar"
 #: settings/tools/ede-screensaver-conf/ede-screensaver-conf.cpp:100
 msgid "&Cancel"
 msgstr "&Cancelar"
+
+#: ede-screensaver-conf.cpp
+msgid "Unable to change the screen brightness"
+msgstr "No se puede cambiar el brillo de la pantalla"
+
+#: ede-screensaver-conf.cpp
+msgid "Brightness:"
+msgstr "Brillo:"

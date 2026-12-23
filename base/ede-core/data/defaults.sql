@@ -70,7 +70,7 @@ INSERT INTO settings (key, value) VALUES
     ('panel.position',        '1'),
     ('panel.width',           '100'),
     ('panel.hider',           '1'),
-    ('panel.applets',         'start_menu,quick_launch,pager,clock,taskbar,keyboard_layout,network,volume,removable_media,battery_monitor,cpu_monitor,mem_monitor,system_tray');
+    ('panel.applets',         'start_menu,quick_launch,pager,clock,taskbar,keyboard_layout,network,volume,brightness,removable_media,battery_monitor,cpu_monitor,mem_monitor,system_tray');
 
 INSERT INTO bindings (combo, action, arg) VALUES
     ('Ctrl+Alt+F1',  'switch-vt', '1'),
@@ -116,5 +116,7 @@ INSERT INTO bindings (combo, action, arg) VALUES
     ('Print',       'exec',       'ede-screenshot --screen'),
     ('Shift+Print', 'exec',       'ede-screenshot --region'),
     ('Ctrl+Print',  'exec',       'ede-screenshot --window'),
+    ('XF86MonBrightnessUp',   'exec', 'brightnessctl --quiet --class=backlight set 5%+'),
+    ('XF86MonBrightnessDown', 'exec', 'brightnessctl --quiet --class=backlight --min-value=1 set 5%-'),
     ('Alt+Button1', 'move-window', ''),
     ('Alt+Button3', 'resize-window', '');

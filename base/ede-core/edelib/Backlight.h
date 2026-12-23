@@ -1,0 +1,83 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: LGPL-2.0-or-later
+
+/*
+ * Screen brightness of the first backlight device, through brightnessctl (which asks logind
+ * to write it, so no privileges are needed in the session). Every call runs a short, fixed
+ * command: no user text reaches the shell. Without the tool or without a backlight
+ * (desktops, virtual machines) read() returns false and the caller hides its controls.
+ */
+
+#ifndef __EDELIB_BACKLIGHT_H__
+#define __EDELIB_BACKLIGHT_H__
+
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+
+namespace edelib {
+
+namespace backlight_detail {
+
+/* percentage from a "brightnessctl -m info" line (name,class,value,45%,max), -1 if invalid */
+inline int parse(const char *line) {
+  const char *p = line;
+  for (int i = 0; i < 3; i++) {
+    p = std::strchr(p, ',');
+    if (!p) return -1;
+    p++;
+  }
+  char *end = nullptr;
+  const long v = std::strtol(p, &end, 10);
+  if (end == p || *end != '%' || v < 0 || v > 100) return -1;
+  return static_cast<int>(v);
+}
+
+inline bool set(const char *value) {
+  char cmd[128];
+  /* --min-value: never fully dark, the user could not see how to undo it */
+  std::snprintf(cmd, sizeof(cmd),
+                "brightnessctl -q --class=backlight --min-value=1 set %s >/dev/null 2>&1", value);
+  return std::system(cmd) == 0;
+}
+
+} // namespace backlight_detail
+
+/* current brightness in percent; false if there is nothing to control */
+inline bool backlight_read(int &percent) {
+  FILE *f = popen("brightnessctl --class=backlight -m info 2>/dev/null", "r");
+  if (!f) return false;
+  char line[256];
+  const bool got = std::fgets(line, sizeof(line), f) != nullptr;
+  const bool ok = pclose(f) == 0 && got;
+  if (!ok) return false;
+  const int v = backlight_detail::parse(line);
+  if (v < 0) return false;
+  percent = v;
+  return true;
+}
+
+/* set the brightness, 1 to 100 percent */
+inline bool backlight_set(int percent) {
+  if (percent < 1) percent = 1;
+  if (percent > 100) percent = 100;
+  char value[8];
+  std::snprintf(value, sizeof(value), "%d%%", percent);
+  return backlight_detail::set(value);
+}
+
+/*
+ * Raise (delta > 0) or lower the brightness by delta percent. On devices with few levels a
+ * percentage step can round to the same level: then move by one level.
+ */
+inline bool backlight_change(int delta) {
+  int before = 0, after = 0;
+  if (delta == 0 || !backlight_read(before) || !backlight_set(before + delta)) return false;
+  if (backlight_read(after) && after == before && !(delta < 0 ? before <= 1 : before >= 100))
+    return backlight_detail::set(delta > 0 ? "1+" : "1-");
+  return true;
+}
+
+} // namespace edelib
+
+#endif

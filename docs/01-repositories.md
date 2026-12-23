@@ -80,6 +80,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-applet-system-tray` | StatusNotifierItem tray |
 | `ede-applet-taskbar` | taskbar (wlr-foreign-toplevel) |
 | `ede-applet-volume` | volume (wpctl/pactl) |
+| `ede-applet-brightness` | screen brightness (brightnessctl); hidden with no backlight (new 2026-12-23) |
 
 ## Games
 

@@ -60,5 +60,6 @@ ede-applet-start-menu
 ede-applet-system-tray
 ede-applet-taskbar
 ede-applet-volume
+ede-applet-brightness
 # Not built yet: ede-themes holds data only and is parked.
 # ede-themes
