@@ -16,6 +16,7 @@ ede-office-core: ede-core |
 ede-editor-core: ede-core | 
 ede-network-core: ede-core | 
 ede-bluetooth-core: ede-core | 
+ede-menu-core: ede-core | 
 ede-data: ede-core | 
 ede-session: ede-core | ede-polkit-agent ede-desktop ede-panel ede-notify-daemon ede-autostart
 ede-about: ede-core | 
@@ -42,6 +43,7 @@ ede-input-conf: ede-core |
 ede-display-conf: ede-core | ede-compositor
 ede-image-view: ede-core | 
 ede-mail: ede-core ede-editor-core ede-office-core | 
+ede-menu-edit: ede-menu-core | 
 ede-mixer: ede-core | 
 ede-music: ede-core | 
 ede-network-conf: ede-network-core | 
@@ -73,7 +75,7 @@ ede-applet-network: ede-panel ede-network-core | ede-network-conf
 ede-applet-bluetooth: ede-panel ede-bluetooth-core | ede-bluetooth-conf
 ede-applet-pager: ede-panel | 
 ede-applet-quick-launch: ede-panel | ede-launch
-ede-applet-start-menu: ede-panel | 
+ede-applet-start-menu: ede-panel ede-menu-core | 
 ede-applet-system-tray: ede-panel | 
 ede-applet-taskbar: ede-panel | 
 ede-applet-volume: ede-panel | 

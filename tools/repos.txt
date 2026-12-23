@@ -6,6 +6,7 @@ ede-core
 ede-editor-core
 ede-network-core
 ede-bluetooth-core
+ede-menu-core
 ede-office-core
 ede-data
 ede-session
@@ -35,6 +36,7 @@ ede-image-view
 ede-keyboard-conf
 ede-launch
 ede-mail
+ede-menu-edit
 ede-mixer
 ede-music
 ede-network-conf

@@ -11,6 +11,7 @@ enough; read `docs/` only if the task crosses components.
 
 - ede-core (edelib and CMake rules: find_package(ede-core))
 - ede-panel installed, for its SDK (find_package(ede-panel-sdk))
+- ede-menu-core: the reader of the menu (find_package(ede-menu-core))
 
 ## Build
 
@@ -26,7 +27,9 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Reads $XDG_CONFIG_DIRS/menus/${XDG_MENU_PREFIX}applications.menu; respects NoDisplay, Hidden, OnlyShowIn/NotShowIn, TryExec.
 - Super opens the menu (FL_SHORTCUT, with any panel focus; Super with any focus is still to do in the compositor, see `ede/docs/08-compositor.md`). It closes on a click outside (FLTK patch 0002). Since 8.1.7 its popup stays inside the free area and does not cover the panel.
 - Without XDG_MENU_PREFIX=ede- the menu is empty.
-- A .desktop file with the same id in several application directories shows once: the one from the first directory of $XDG_DATA_DIRS wins (`desktop_entry_list_remove_duplicates`, sorted by id and then by scan order).
+- A .desktop file with the same id in several application directories shows once: the one of the user directory wins, then the first directory of $XDG_DATA_DIRS (`desktop_entry_list_remove_duplicates`, sorted by id and then by scan order).
+- A `Terminal=true` entry is started as `ede-launch <file>`, which opens a terminal.
+- The menu is read again 5 seconds (`MENU_UPDATE_TIMEOUT`) after the last change of a `.desktop` file in an application directory.
 
 ## Pending
 
@@ -37,7 +40,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## How to test
 
-- xdg_menu_dump_for_test_suite dumps the menu with no interface.
+- The reader and its tests are in `base/ede-menu-core`.
 
 ## Tests in the VM
 

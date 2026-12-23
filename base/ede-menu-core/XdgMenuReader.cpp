@@ -38,12 +38,12 @@
 #include <edelib/Util.h>
 #include <edelib/DesktopFile.h>
 #include <edelib/IconLoader.h>
-#include <edelib/Nls.h>
 #include <edelib/Run.h>
 
 #include "DesktopEntry.h"
 #include "MenuRules.h"
 #include "XdgMenuReader.h"
+#include "Tr.h"
 
 EDELIB_NS_USING(DesktopFile)
 EDELIB_NS_USING(IconLoader)
@@ -52,6 +52,7 @@ EDELIB_NS_USING(system_data_dirs)
 EDELIB_NS_USING(user_data_dir)
 EDELIB_NS_USING(build_filename)
 EDELIB_NS_USING(run_async)
+EDELIB_NS_USING(shell_quote)
 EDELIB_NS_USING(xml_load_file)
 EDELIB_NS_USING(DESK_FILE_TYPE_DIRECTORY)
 EDELIB_NS_USING(ICON_SIZE_SMALL)
@@ -66,6 +67,9 @@ EDELIB_NS_USING(ICON_SIZE_SMALL)
 
 /* do not allow empty menus to be shown */
 #define NO_EMPTY_MENUS 1
+
+/* set while loading for xdg_menu_tree(): hidden entries and empty menus are wanted too */
+static bool load_everything = false;
 
 /* in FLTK, a default size */
 extern int FL_NORMAL_SIZE;
@@ -98,6 +102,9 @@ struct MenuParseContext {
 	/* a list of .desktop files */
 	DesktopEntryList desk_files;
 
+	/* see collect_categories() */
+	StrList categories;
+
 	/* include rules */
 	MenuRulesList include_rules;
 
@@ -118,6 +125,12 @@ struct MenuContext {
 	/* menu icon */
 	std::unique_ptr<std::string> icon;
 
+	/* <OnlyUnallocated> */
+	bool only_unallocated;
+
+	/* the categories that put an entry in this menu, in the order of the menu file */
+	StrList categories;
+
 	/* a list of .desktop files; at the same time also items in menu list */
 	DesktopEntryList items;
 
@@ -128,6 +141,16 @@ struct MenuContext {
 /* TODO: bug in edelib */
 static bool menu_context_sorter(MenuContext* const& c1, MenuContext* const& c2) {
 	return *(c1->name) < *(c2->name);
+}
+
+/* <Category> rules, alone or inside <Or>: what an entry can be given to appear in the menu */
+static void collect_categories(pugi::xml_node elem, StrList &ret) {
+	for(pugi::xml_node child : elem.children()) {
+		if(ELEMENT_IS(child, "Category") && *child.text().get())
+			ret.push_back(child.text().get());
+		else if(ELEMENT_IS(child, "Or"))
+			collect_categories(child, ret);
+	}
 }
 
 static MenuParseContext *menu_parse_context_new(void) {
@@ -359,6 +382,7 @@ static void scan_menu_tag(pugi::xml_node menu, MenuParseList &parse_list) {
 
 		if(ELEMENT_IS(elem, "Include")) {
 			scan_include_exclude_tag(elem, ctx->include_rules);
+			collect_categories(elem, ctx->categories);
 			continue;
 		}
 
@@ -578,6 +602,8 @@ static MenuContext *menu_parse_context_to_menu_context(MenuParseContext *m,
 	ctx->name = std::move(n);
 	ctx->icon = std::move(ic);
 	ctx->display_it = should_be_displayed;
+	ctx->only_unallocated = m->only_unallocated;
+	ctx->categories = m->categories;
 	//E_DEBUG("+ Menu: %s %i\n", ctx->name->c_str(), m->include_rules.size());
 
 	/* fill MenuContext items, depending on what list was passed */
@@ -613,7 +639,9 @@ static MenuContext *menu_parse_context_to_menu_context(MenuParseContext *m,
 
 #if NO_EMPTY_MENUS
 	/* do not allow empty menus, except the root node during the unallocated second pass */
-	if(ctx->items.empty() && ctx->submenus.empty() && !(all_unallocated && m == top)) {
+	/* the second pass only adds the <OnlyUnallocated> menus, also when empty ones are kept */
+	bool keep = load_everything && (!all_unallocated || m->only_unallocated);
+	if(!keep && ctx->items.empty() && ctx->submenus.empty() && !(all_unallocated && m == top)) {
 		menu_context_delete(ctx);
 		ctx = NULL;
 	}
@@ -684,7 +712,7 @@ static void menu_parse_context_list_to_menu_context_list(MenuParseList &parse_li
 		desktop_entry_list_remove_duplicates(parse_ctx->desk_files);
 
 		/* read all .desktop files from disk */
-		desktop_entry_list_load_all(parse_ctx->desk_files);
+		desktop_entry_list_load_all(parse_ctx->desk_files, load_everything);
 
 		/* now convert it to usable menu node */
 		ctx = menu_parse_context_to_menu_context(parse_ctx, parse_ctx, NULL);
@@ -874,6 +902,47 @@ void xdg_menu_dump_for_test_suite(void) {
 	menu_all_parse_lists_clear(pl, cl);
 }
 
+static XdgMenuNode to_node(MenuContext *c) {
+	XdgMenuNode node;
+	node.name = *c->name;
+	if(c->icon) node.icon = *c->icon;
+	node.only_unallocated = c->only_unallocated;
+	node.categories.assign(c->categories.begin(), c->categories.end());
+
+	for(DesktopEntry *e : c->items) {
+		XdgMenuItem item;
+		item.id = e->get_id();
+		item.path = e->get_path();
+		item.name = e->get_name();
+		if(e->get_icon()) item.icon = e->get_icon();
+		if(e->get_comment()) item.comment = e->get_comment();
+		item.hidden = e->is_hidden();
+		node.items.push_back(std::move(item));
+	}
+
+	for(MenuContext *sub : c->submenus)
+		if(sub->display_it)
+			node.submenus.push_back(to_node(sub));
+
+	return node;
+}
+
+bool xdg_menu_tree(XdgMenuNode &root) {
+	MenuParseList   pl;
+	MenuContextList cl;
+
+	load_everything = true;
+	menu_all_parse_lists_load(pl, cl);
+	load_everything = false;
+
+	bool found = !cl.empty();
+	if(found)
+		root = to_node(cl.front());
+
+	menu_all_parse_lists_clear(pl, cl);
+	return found;
+}
+
 /* public API */
 
 struct XdgMenuContent {
@@ -892,9 +961,12 @@ struct XdgMenuContent {
 
 static void item_cb(Fl_Widget*, void *en) {
 	DesktopEntry *entry = (DesktopEntry*)en;
-	run_async("ede-launch %s", entry->get_exec());
 
-	E_DEBUG(E_STRLOC ": ede-launch %s\n", entry->get_exec());
+	/* a terminal program: ede-launch reads the file and opens the terminal */
+	const std::string what = entry->in_terminal() ? shell_quote(entry->get_path()) : entry->get_exec();
+
+	E_DEBUG(E_STRLOC ": ede-launch %s\n", what.c_str());
+	run_async("ede-launch %s", what.c_str());
 }
 
 static void logout_cb(Fl_Widget*, void*) {
@@ -1044,12 +1116,13 @@ void xdg_menu_applications_location(StrList &lst) {
 	for(; it != it_end; ++it)
 		*it = build_filename(it->c_str(), "applications");
 
-	/* 
-	 * Add user directory too; the spec is unclear about this, but official menu spec tests
-	 * requires it. Also, users will be able to add menu items without superuser permissions.
+	/*
+	 * The directory of the user goes first: between two files with the same id the first one
+	 * wins, and the specification says that the user's replaces the system one. It is also
+	 * where ede-menu-edit writes.
 	 */
 	std::string user_dir = user_data_dir();
-	lst.push_back(build_filename(user_dir.c_str(), "applications"));
+	lst.push_front(build_filename(user_dir.c_str(), "applications"));
 }
 
 XdgMenuContent *xdg_menu_load(void) {

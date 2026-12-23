@@ -1,0 +1,9 @@
+# ede-menu-core: find_package(ede-menu-core REQUIRED) gives ede::menu, the reader of the XDG
+# menu of the start menu applet and the menu editor.
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(ede-core)
+
+include("${CMAKE_CURRENT_LIST_DIR}/ede-menu-core-targets.cmake")
+check_required_components(ede-menu-core)

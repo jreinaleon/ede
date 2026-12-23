@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-menu-edit
+Icon=preferences-desktop
+Categories=Settings;DesktopSettings;
+Name=Menu Editor
+Name[es]=Editor de menús
+Comment=Change the programs of the menu
+Comment[es]=Cambiar los programas del menú

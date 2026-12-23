@@ -40,7 +40,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 16 | Clipboard with history | Klipper | (extension) | — | Clipboard applet | Needs `data-control` in the compositor (08 §7: it waits for this program); then front end to **wl-clipboard + cliphist** | S |
 | 17 | Bluetooth | Bluedevil | Settings → Bluetooth | — | **`ede-applet-bluetooth` and `ede-bluetooth-conf`** (done, 2026-12-23) | D-Bus front end to **BlueZ** (`base/ede-bluetooth-core`); no `bluetoothctl` fallback | M |
 | 18 | Printers | Printer Manager | Settings → Printers | **`ede-printers`** (2026-12-23) | `ede-printers` | Front end to **CUPS** (the libcups API) | M |
-| 19 | Menu editor | KMenuEdit | Alacarte / Menu Main | — | `ede-menu-edit` | Native on XdgMenuReader and DesktopFile (edelib) | S |
+| 19 | Menu editor | KMenuEdit | Alacarte / Menu Main | — | `ede-menu-edit` | Native on XdgMenuReader (`ede-menu-core`) and DesktopFile (edelib); done 2026-12-23 | S |
 | 20 | Updates and software | Discover | Software | — | `ede-updates`: notify and apply updates; install packages | Front end to **PackageKit** (D-Bus/`pkcon`) or `apt` | M |
 | 21 | Disk usage | Filelight | Disk Usage Analyzer | — | `ede-diskusage` | Native (own traversal) or `du` | S |
 | 22 | File search | KFind | (Files / Tracker) | — | `ede-find` | Front end to **plocate** and `find` | S |

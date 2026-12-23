@@ -16,10 +16,10 @@
         <Directory>ede-accessories.directory</Directory>
         <Include>
             <Or>
+                <Category>Utility</Category>
                 <Category>Accessibility</Category>
                 <Category>Core</Category>
                 <Category>Legacy</Category>
-                <Category>Utility</Category>
             </Or>
         </Include>
     </Menu>
@@ -60,9 +60,9 @@
         <Name>Multimedia</Name>
         <Directory>ede-multimedia.directory</Directory>
         <Include>
+            <Category>AudioVideo</Category>
             <Category>Audio</Category>
             <Category>Video</Category>
-            <Category>AudioVideo</Category>
         </Include>
     </Menu>
     

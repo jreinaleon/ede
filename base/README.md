@@ -12,6 +12,7 @@ What the rest of EDE is built on. Build these first; the order for everything is
 | [`ede-office-core`](ede-office-core/) | CSV, spreadsheet formulas and Markdown to HTML for the office tools (libedesheet, libedemark); no windows |
 | [`ede-editor-core`](ede-editor-core/) | The base of the text editors: document, editor widget, find and replace, highlighting (libede_editor, static) |
 | [`ede-network-core`](ede-network-core/) | NetworkManager over D-Bus for the network applet and the connections dialog (libede_nmclient, static) |
+| [`ede-menu-core`](ede-menu-core/) | The reader of the XDG menu for the start menu and the menu editor (libede_menu, static) |
 | [`ede-bluetooth-core`](ede-bluetooth-core/) | BlueZ over D-Bus for the Bluetooth applet and the devices dialog (libede_bluez, static) |
 
 `ede-fltk` carries EDE's patches on FLTK 1.4.3 (see its `CLAUDE.md` for the list). `ede-core` provides the CMake rules (`ede_program`, `ede_manual`) that most components use.

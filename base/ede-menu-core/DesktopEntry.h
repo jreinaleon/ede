@@ -33,6 +33,12 @@ private:
 	/* used for <OnlyUnallocated> and <NotOnlyUnallocated> */
 	bool allocated;
 
+	/* NoDisplay or Hidden; only kept when the list is loaded with 'keep_hidden' */
+	bool hidden;
+
+	/* Terminal=true */
+	bool terminal;
+
 	/* absolute path to .desktop file */
 	std::unique_ptr<std::string> path;
 
@@ -62,7 +68,7 @@ private:
 
 	E_DISABLE_CLASS_COPY(DesktopEntry)
 public:
-	DesktopEntry() : age(0), allocated(false) { }
+	DesktopEntry() : age(0), allocated(false), hidden(false), terminal(false) { }
 
 
 	/*
@@ -78,7 +84,10 @@ public:
 	void assign_path(const char *dir, const char *p , const char *basedir);
 
 	/* loads actual .desktop file and reads it */
-	bool load(void);
+	bool load(bool keep_hidden = false);
+
+	bool is_hidden(void) const { return hidden; }
+	bool in_terminal(void) const { return terminal; }
 
 	/* check if Categories key contains given category */
 	bool in_category(const char *cat);
@@ -100,7 +109,7 @@ public:
 void desktop_entry_list_remove_duplicates(DesktopEntryList &lst);
 
 /* call 'load()' on each member; if 'load()' fails, that member will be removed */
-void desktop_entry_list_load_all(DesktopEntryList &lst);
+void desktop_entry_list_load_all(DesktopEntryList &lst, bool keep_hidden = false);
 
 /* sort a list of entries */
 void desktop_entry_list_sort(DesktopEntryList &lst);

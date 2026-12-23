@@ -1,0 +1,97 @@
+# Spanish translation of ede-menu-edit.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-menu-edit\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Top of the menu"
+msgstr "Raíz del menú"
+
+msgid "&Show"
+msgstr "Mo&strar"
+
+msgid "&Hide"
+msgstr "&Ocultar"
+
+msgid "&Delete"
+msgstr "E&liminar"
+
+msgid "&Restore"
+msgstr "&Restaurar"
+
+msgid "(hidden)"
+msgstr "(oculto)"
+
+msgid "Name:"
+msgstr "Nombre:"
+
+msgid "Description:"
+msgstr "Descripción:"
+
+msgid "Command:"
+msgstr "Orden:"
+
+msgid "Browse..."
+msgstr "Examinar..."
+
+msgid "Icon:"
+msgstr "Icono:"
+
+msgid "Menu:"
+msgstr "Menú:"
+
+msgid "Run in a terminal"
+msgstr "Ejecutar en un terminal"
+
+msgid "&OK"
+msgstr "&Aceptar"
+
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+msgid "Choose a program"
+msgstr "Elegir un programa"
+
+msgid "Choose an icon"
+msgstr "Elegir un icono"
+
+msgid "The entry needs a name."
+msgstr "La entrada necesita un nombre."
+
+msgid "The program of the command was not found."
+msgstr "No se encuentra el programa de la orden."
+
+msgid "The change could not be saved."
+msgstr "No se ha podido guardar el cambio."
+
+msgid "New entry"
+msgstr "Nueva entrada"
+
+msgid "Edit entry"
+msgstr "Editar entrada"
+
+msgid "Delete this entry?"
+msgstr "¿Eliminar esta entrada?"
+
+msgid "Undo your changes to this entry?"
+msgstr "¿Deshacer sus cambios en esta entrada?"
+
+msgid "Menu Editor"
+msgstr "Editor de menús"
+
+msgid "Show hidden entries"
+msgstr "Mostrar ocultas"
+
+msgid "&New..."
+msgstr "&Nueva..."
+
+msgid "&Edit..."
+msgstr "&Editar..."
+
+msgid "The menu could not be read."
+msgstr "No se ha podido leer el menú."

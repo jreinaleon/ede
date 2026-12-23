@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <edelib/Nls.h>
 #include <algorithm>
 #include <edelib/StrUtil.h>
 #include <string.h>
@@ -11,6 +10,7 @@
 #include <edelib/DesktopFile.h>
 
 #include "DesktopEntry.h"
+#include "Tr.h"
 
 EDELIB_NS_USING(DesktopFile)
 EDELIB_NS_USING(build_filename)
@@ -105,7 +105,7 @@ void DesktopEntry::assign_path(const char *dir, const char *p, const char *based
 	age  = age_counter++;
 }
 
-bool DesktopEntry::load(void) {
+bool DesktopEntry::load(bool keep_hidden) {
 	E_RETURN_VAL_IF_FAIL(path != nullptr, false);
 
 	DesktopFile df;
@@ -115,8 +115,11 @@ bool DesktopEntry::load(void) {
 	}
 
 	/* check if we are 'Hidden = true' or 'NoDisplay = true'; these must not be loaded */
-	if(df.hidden() || df.no_display())
+	hidden = df.hidden() || df.no_display();
+	if(hidden && !keep_hidden)
 		return false;
+
+	terminal = df.terminal();
 
 	char buf[128];
 
@@ -230,13 +233,13 @@ void desktop_entry_list_remove_duplicates(DesktopEntryList &lst) {
 	}
 }
 
-void desktop_entry_list_load_all(DesktopEntryList &lst) {
+void desktop_entry_list_load_all(DesktopEntryList &lst, bool keep_hidden) {
 	if(lst.empty())
 		return;
 
 	DesktopEntryListIt it = lst.begin(), it_end = lst.end();
 	while(it != it_end) {
-		if(!(*it)->load()) {
+		if(!(*it)->load(keep_hidden)) {
 			delete *it;
 			it = lst.erase(it);
 		} else {

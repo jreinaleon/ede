@@ -16,6 +16,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-office-core` | libraries of the office tools (Calc and Writer, to be written): CSV and formulas, Markdown to HTML with CSV tables and charts; `edesheet-eval` | ede-core (CMake rules), cmark |
 | `ede-editor-core` | base of the text editors (`ede-ide`, `epad`, Writer): document, editor widget, find bar, highlighting; static library `ede::editor` | ede-core |
 | `ede-network-core` | NetworkManager client on D-Bus (static library `ede::nmclient`, new 2026-12-23) | ede-core |
+| `ede-menu-core` | reader of the XDG menu (static library `ede::menu`, new 2026-12-23) | ede-core |
 | `ede-bluetooth-core` | BlueZ client and pairing agent on D-Bus (static library `ede::bluez`, new 2026-12-23) | ede-core |
 | `ede-data` | edeneu icon themes, wallpapers, MIME types, `ede-settings.conf` | ede-core |
 | `ede-session` | sessions: `startede-compositor` (own compositor), `ede-session-autostart`, wayland-sessions entries; and, **frozen** (not maintained), for labwc `startede-labwc`, autostart, `rc.xml`, theme | ede-core (at run time: desktop, panel, notifications) |
@@ -57,6 +58,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-docview` | PDF viewer on poppler-glib (new 2026-12-23) |
 | `ede-archive` | archive manager, front end of bsdtar and 7z (new 2026-12-23) |
 | `ede-diskusage` | disk usage analyzer: what takes the space of a folder or disk (new 2026-12-23) |
+| `ede-menu-edit` | menu editor: hide, edit, move and add programs of the menu (new 2026-12-23); ede-menu-core |
 | `ede-preferred-applications` | preferred applications |
 | `ede-screen-lock` | locking and idle (swaylock, swayidle, `ede-output-power`) |
 | `ede-screensaver-conf` | idle settings |
@@ -84,7 +86,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-applet-bluetooth` | Bluetooth switch and paired devices (BlueZ); ede-bluetooth-core |
 | `ede-applet-pager` | workspaces (ext-workspace-v1) |
 | `ede-applet-quick-launch` | quick run |
-| `ede-applet-start-menu` | XDG start menu and its `ede-applications.menu` |
+| `ede-applet-start-menu` | XDG start menu and its `ede-applications.menu`; ede-menu-core |
 | `ede-applet-system-tray` | StatusNotifierItem tray |
 | `ede-applet-taskbar` | taskbar (wlr-foreign-toplevel) |
 | `ede-applet-volume` | volume (wpctl/pactl) |

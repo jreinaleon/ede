@@ -526,6 +526,17 @@ static bool start_desktop_file(const char *cmd) {
 		return false;
 	}
 
+	/* no files are given: drop the field codes (%f, %U...), "%%" is a percent sign */
+	std::string line;
+	for(const char *p = buf; *p; p++) {
+		if(*p != '%') line += *p;
+		else if(p[1]) {
+			if(*++p == '%') line += '%';
+		}
+	}
+	strncpy(buf, line.c_str(), sizeof(buf) - 1);
+	buf[sizeof(buf) - 1] = '\0';
+
 	if(d.terminal())
 		return start_child_in_term(buf);
 

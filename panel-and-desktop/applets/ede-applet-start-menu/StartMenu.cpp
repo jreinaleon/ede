@@ -20,6 +20,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 
+#include <filesystem>
 #include <string_view>
 #include "Applet.h"
 
@@ -46,13 +47,10 @@
  EDELIB_NS_USING_LIST(4, (DW_CREATE,
 						  DW_MODIFY,
 						  DW_DELETE,
-						  DW_REPORT_RENAME))
+						  DW_RENAME))
 
  /* when menu needs to be update, after how long to do real update */
 # define MENU_UPDATE_TIMEOUT 5.0
-
- /* elapsed seconds between changes reports from DirWatch; to prevent event throttling */
-# define MENU_UPDATE_DIFF 5
 #endif
 
 /* some of this code was ripped from Fl_Menu_Button.cxx */
@@ -60,7 +58,6 @@ class StartMenu : public Fl_Menu_Button {
 private:
 	XdgMenuContent *mcontent, *mcontent_pending;
 
-	time_t   last_reload;
 	bool     menu_opened;
 	/* under the EDE compositor the Super key arrives as a request, with any window focused */
 	bool     compositor;
@@ -76,7 +73,6 @@ public:
 	int  handle(int e);
 
 	void reload_menu(void);
-	bool can_reload(void);
 };
 
 #ifdef EDE_PANEL_MENU_AUTOUPDATE
@@ -89,14 +85,13 @@ static void menu_update_cb(void *data) {
 static void folder_changed_cb(const char *dir, const char *w, int flags, void *data) {
 	StartMenu *m = (StartMenu*)data;
 
-	/* skip file renaming */
-	if(flags == DW_REPORT_RENAME) return;
-
 	if(w == NULL) w = "<none>";
 
 	/* add timeout for update so all filesystem changes gets applied */
-	if(std::string_view(w).ends_with(".desktop") && m->can_reload()) {
+	if(std::string_view(w).ends_with(".desktop")) {
 		E_DEBUG(E_STRLOC ": Scheduled menu update due changes inside inside '%s' folder ('%s':%i) in %i secs.\n", dir, w, flags, MENU_UPDATE_TIMEOUT);
+		/* one reload, when the changes stop */
+		Fl::remove_timeout(menu_update_cb, m);
 		Fl::add_timeout(MENU_UPDATE_TIMEOUT, menu_update_cb, m);
 	}
 }
@@ -112,7 +107,7 @@ static void open_request_cb(Fl_Window *, void *data) {
 	Fl::add_timeout(0, open_menu_cb, data);
 }
 
-StartMenu::StartMenu() : Fl_Menu_Button(0, 0, 80, 25, "EDE"), mcontent(NULL), mcontent_pending(NULL), last_reload(0), menu_opened(false), compositor(edelib::compositor_session()) {
+StartMenu::StartMenu() : Fl_Menu_Button(0, 0, 80, 25, "EDE"), mcontent(NULL), mcontent_pending(NULL), menu_opened(false), compositor(edelib::compositor_session()) {
 	edelib::foreign_callback_add(window(), "ede-start-menu", open_request_cb, this);
 
 	down_box(FL_NO_BOX);
@@ -137,8 +132,14 @@ StartMenu::StartMenu() : Fl_Menu_Button(0, 0, 80, 25, "EDE"), mcontent(NULL), mc
 	DirWatch::init();
 
 	StrListIt it = lst.begin(), ite = lst.end();
+	/* the directory of the user must be there to be watched: the menu editor writes in it */
+	std::error_code ec;
+	if(!lst.empty())
+		std::filesystem::create_directories(lst.front(), ec);
+
+	/* DW_RENAME: a file is saved by renaming a temporary one over it */
 	for(; it != ite; ++it)
-		DirWatch::add(it->c_str(), DW_CREATE | DW_MODIFY | DW_DELETE);
+		DirWatch::add(it->c_str(), DW_CREATE | DW_MODIFY | DW_DELETE | DW_RENAME);
 
 	DirWatch::callback(folder_changed_cb, this);
 #endif
@@ -147,6 +148,9 @@ StartMenu::StartMenu() : Fl_Menu_Button(0, 0, 80, 25, "EDE"), mcontent(NULL), mc
 StartMenu::~StartMenu() {
 	edelib::foreign_callback_remove(open_request_cb);
 	Fl::remove_timeout(open_menu_cb, this);
+#ifdef EDE_PANEL_MENU_AUTOUPDATE
+	Fl::remove_timeout(menu_update_cb, this);
+#endif
 
 	if(mcontent)         xdg_menu_delete(mcontent);
 	if(mcontent_pending) xdg_menu_delete(mcontent_pending);
@@ -322,21 +326,6 @@ int StartMenu::handle(int e) {
 
 	/* not reached */
 	return 0;
-}
-
-/* to prevent throttling of dirwatch events */
-bool StartMenu::can_reload(void) {
-#ifdef EDE_PANEL_MENU_AUTOUPDATE
-	time_t c, diff;
-
-	c = time(NULL);
-	diff = (time_t)difftime(c, last_reload);
-	last_reload = c;
-
-	if(diff >= MENU_UPDATE_DIFF) return true;
-#endif
-
-	return false;
 }
 
 void StartMenu::reload_menu(void) {

@@ -6,7 +6,11 @@ if(NOT COMMAND ede_panel_applet)
   find_package(ede-panel-sdk REQUIRED)
 endif()
 
-ede_panel_applet(start_menu SOURCES StartMenu.cpp XdgMenuReader.cpp DesktopEntry.cpp MenuRules.cpp)
+if(NOT TARGET ede::menu)
+  find_package(ede-menu-core REQUIRED)
+endif()
+
+ede_panel_applet(start_menu SOURCES StartMenu.cpp LIBS ede::menu)
 
 install(FILES menu/ede-applications.menu DESTINATION ${EDE_MENU_DIR})
 file(GLOB _apps CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/menu/applications/*.desktop)

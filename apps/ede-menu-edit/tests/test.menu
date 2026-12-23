@@ -1,0 +1,18 @@
+<Menu>
+    <Name>Test</Name>
+    <DefaultAppDirs/>
+    <Include><Category>X-EDE-Toplevel</Category></Include>
+    <Menu>
+        <Name>Accessories</Name>
+        <Include><Or><Category>Utility</Category><Category>Core</Category></Or></Include>
+    </Menu>
+    <Menu>
+        <Name>Games</Name>
+        <Include><Category>Game</Category></Include>
+    </Menu>
+    <Menu>
+        <Name>Other</Name>
+        <OnlyUnallocated/>
+        <Include><All/></Include>
+    </Menu>
+</Menu>

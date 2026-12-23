@@ -31,6 +31,7 @@
 #include <string.h>
 #include <string>
 #include <memory>
+#include <vector>
 
 using std::string;
 using std::list;
@@ -41,6 +42,26 @@ typedef std::list<std::string>::iterator StrListIt;
 void xdg_menu_dump_for_test_suite(void);
 /* all locations where menu files are stored */
 void xdg_menu_applications_location(StrList &lst);
+
+/* the menu as data, for ede-menu-edit */
+struct XdgMenuItem {
+	std::string id, path, name, icon, comment;
+	bool hidden = false;  /* NoDisplay or Hidden: not in the menu */
+};
+
+struct XdgMenuNode {
+	std::string name, icon;
+	std::vector<std::string> categories;  /* the ones that put an entry here */
+	bool only_unallocated = false;        /* takes what no other menu took */
+	std::vector<XdgMenuItem> items;
+	std::vector<XdgMenuNode> submenus;
+};
+
+/*
+ * Every menu (empty ones too) with every entry, also the hidden ones. False if there is no
+ * menu file.
+ */
+bool xdg_menu_tree(XdgMenuNode &root);
 
 struct XdgMenuContent;
 

@@ -89,6 +89,7 @@ These are generic, but they are not in edelib. If a second program needs one, mo
 | `base/ede-network-core` (`ede::nmclient`) | `ednet::spawn` (a program with its arguments, no shell, not waited for), `ednet::printable` (text from outside made safe UTF-8) | Starting a program with a name that comes from outside; `run_async` of `Run.h` takes a format string. |
 | `apps/ede-sysmon/core/proc.h` | `read_file` (a file of `/proc`, with a limit), `parse_mounts` | Reading the mounted filesystems. |
 | `apps/ede-diskusage/core/scan.h` | `diskusage::scan` (size of a folder tree as `du` counts it, without following links or leaving the filesystem, cancellable), `printable` | Folder sizes (properties of a folder in the file manager). |
+| `base/ede-menu-core` (`ede::menu`) | `xdg_menu_tree` (the XDG menu as data: menus, entries, hidden ones too) | Anything that lists the installed programs as the start menu does. |
 
 ## 5. Keeping it true
 

@@ -9,25 +9,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: panel-and-desktop/applets/ede-applet-start-menu/DesktopEntry.cpp:113
-#, c-format
-msgid "%s: Unable to load %s\n"
-msgstr "%s: no se puede cargar %s\n"
-
 #: panel-and-desktop/applets/ede-applet-start-menu/StartMenu.cpp:123
 msgid "Click here to choose and start common programs"
 msgstr "Pulse aquí para elegir y arrancar programas habituales"
-
-#: panel-and-desktop/applets/ede-applet-start-menu/XdgMenuReader.cpp:243
-#, c-format
-msgid "%s: Nesting <Include> and <Exclude> tags are not supported\n"
-msgstr "%s: no se admiten etiquetas <Include> y <Exclude> anidadas\n"
-
-#: panel-and-desktop/applets/ede-applet-start-menu/XdgMenuReader.cpp:998
-msgid "Logout"
-msgstr "Cerrar sesión"
-
-#: panel-and-desktop/applets/ede-applet-start-menu/XdgMenuReader.cpp:1064
-#, c-format
-msgid "%s: Menu is empty (%u items counted)\n"
-msgstr "%s: el menú está vacío (%u elementos contados)\n"
