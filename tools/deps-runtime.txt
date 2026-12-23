@@ -31,6 +31,8 @@ ntfs-3g
 btrfs-progs
 xfsprogs
 cryptsetup-bin
+# ede-passwords: the service that keeps the passwords (with its PAM module, opened at login)
+gnome-keyring
 # ede-player and ede-music
 mpv
 mpd

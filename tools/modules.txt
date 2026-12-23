@@ -32,6 +32,7 @@ ede-desktop: ede-core | ede-data
 ede-desktop-conf: ede-core | ede-desktop
 ede-diskusage: ede-core | ede-launch
 ede-disks: ede-core | 
+ede-passwords: ede-core | 
 ede-find: ede-core | ede-launch
 ede-dialog: ede-core | 
 ede-docview: ede-core | ede-launch

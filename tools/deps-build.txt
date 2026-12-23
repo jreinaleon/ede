@@ -47,6 +47,8 @@ libgmime-3.0-dev
 libcurl4-openssl-dev
 libssl-dev
 libsecret-1-dev
+# ede-passwords: libsecret-1-dev above (required); gnome-keyring for its test
+gnome-keyring
 # ede-web (WPE WebKit 2.54 or later)
 libwpewebkit-2.0-dev
 # ede-compositor

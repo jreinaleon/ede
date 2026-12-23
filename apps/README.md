@@ -30,5 +30,6 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-menu-edit`](ede-menu-edit/) | Menu editor: hide, edit, move and add the programs of the menu |
 | [`ede-logs`](ede-logs/) | Log viewer: the journal with filters, search and a live view |
 | [`ede-disks`](ede-disks/) | Disks and partitions: format, resize, check, health (front end of udisks2) |
+| [`ede-passwords`](ede-passwords/) | Passwords and keyrings: show, copy, add, change, lock (front end of the Secret Service) |
 
 `ede-files` is ported but its file operations are not tested yet; see its `CLAUDE.md`.

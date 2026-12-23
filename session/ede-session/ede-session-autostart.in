@@ -28,6 +28,11 @@ prepend "$prefix/etc/xdg" XDG_CONFIG_DIRS
 
 logdir="${XDG_RUNTIME_DIR:-/tmp}"
 
+# services that D-Bus starts (the password window of gnome-keyring among them) need the display
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+    dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP >/dev/null 2>&1
+fi
+
 # EDE's own agent, or else the one of the system.
 # polkit agent: ede-timedate, shutdown and the like ask logind and polkit for permission,
 # which needs an agent in the session. Only if the system has one and none is running.

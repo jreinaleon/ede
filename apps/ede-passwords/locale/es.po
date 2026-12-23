@@ -1,0 +1,236 @@
+# Spanish translation of ede-passwords.
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-passwords\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Temporary (until you log out)"
+msgstr "Temporal (hasta cerrar la sesión)"
+
+msgid "(no name)"
+msgstr "(sin nombre)"
+
+msgid "No password service is available: install gnome-keyring."
+msgstr "No hay servicio de contraseñas: instale gnome-keyring."
+
+msgid "The password service can't do this."
+msgstr "El servicio de contraseñas no puede hacer esto."
+
+#, c-format
+msgid "It did not work: %s"
+msgstr "No ha funcionado: %s"
+
+msgid "The password was removed from the clipboard."
+msgstr "La contraseña se ha quitado del portapapeles."
+
+msgid "Nothing was changed: the password window was closed or could not be shown."
+msgstr "No se ha cambiado nada: la ventana de la contraseña se cerró o no pudo abrirse."
+
+msgid "This is not a text: it can't be shown or copied."
+msgstr "No es un texto: no se puede ver ni copiar."
+
+msgid "The password could not be copied."
+msgstr "No se ha podido copiar la contraseña."
+
+#, c-format
+msgid "Copied. It leaves the clipboard in %d seconds or when this window closes."
+msgstr "Copiada. Saldrá del portapapeles en %d segundos o al cerrar esta ventana."
+
+msgid "Copied. The clipboard history may keep it: wl-clipboard is too old."
+msgstr "Copiada. El historial puede guardarla: wl-clipboard es demasiado antiguo."
+
+msgid "User name copied."
+msgstr "Usuario copiado."
+
+msgid "New password"
+msgstr "Nueva contraseña"
+
+msgid "Saved."
+msgstr "Guardado."
+
+msgid "New keyring"
+msgstr "Nuevo depósito"
+
+msgid "Name of the keyring:"
+msgstr "Nombre del depósito:"
+
+msgid "Keyring created."
+msgstr "Depósito creado."
+
+msgid "There is no keyring to keep passwords in yet. Create one?"
+msgstr "Aún no hay ningún depósito donde guardar contraseñas. ¿Crear uno?"
+
+msgid "Create"
+msgstr "Crear"
+
+msgid "Change password"
+msgstr "Cambiar contraseña"
+
+#, c-format
+msgid "Delete the password \"%s\"?"
+msgstr "¿Borrar la contraseña «%s»?"
+
+msgid "The program that saved it will ask for it again."
+msgstr "El programa que la guardó la volverá a pedir."
+
+msgid "Delete"
+msgstr "Borrar"
+
+msgid "Deleted."
+msgstr "Borrada."
+
+msgid "Unlocked."
+msgstr "Desbloqueado."
+
+msgid "Locked."
+msgstr "Bloqueado."
+
+msgid "The password of the keyring was changed."
+msgstr "Se ha cambiado la contraseña del depósito."
+
+msgid "Programs save new passwords there now."
+msgstr "Los programas guardarán ahora ahí las contraseñas nuevas."
+
+#, c-format
+msgid "Delete the keyring \"%s\" and every password in it?"
+msgstr "¿Borrar el depósito «%s» y todas sus contraseñas?"
+
+msgid "This can't be undone."
+msgstr "No se puede deshacer."
+
+msgid "Keyring deleted."
+msgstr "Depósito borrado."
+
+msgid "All passwords"
+msgstr "Todas las contraseñas"
+
+msgid "locked"
+msgstr "bloqueado"
+
+msgid "default"
+msgstr "predeterminado"
+
+#, c-format
+msgid "User name: %s"
+msgstr "Usuario: %s"
+
+#, c-format
+msgid "Address: %s"
+msgstr "Dirección: %s"
+
+#, c-format
+msgid "Keyring: %s"
+msgstr "Depósito: %s"
+
+#, c-format
+msgid "Changed: %s"
+msgstr "Modificada: %s"
+
+msgid "This keyring is locked. Unlock it to use its passwords."
+msgstr "Este depósito está bloqueado. Desbloquéelo para usar sus contraseñas."
+
+msgid "No password matches."
+msgstr "Ninguna contraseña coincide."
+
+msgid "No saved passwords."
+msgstr "No hay contraseñas guardadas."
+
+msgid "Password:"
+msgstr "Contraseña:"
+
+msgid "&Show"
+msgstr "&Ver"
+
+msgid "&Hide"
+msgstr "&Ocultar"
+
+msgid "&Unlock..."
+msgstr "&Desbloquear..."
+
+msgid "&Lock"
+msgstr "&Bloquear"
+
+msgid "Waiting for the password service..."
+msgstr "Esperando al servicio de contraseñas..."
+
+msgid "Reading..."
+msgstr "Leyendo..."
+
+msgid "Passwords"
+msgstr "Contraseñas"
+
+msgid "New &keyring..."
+msgstr "Nuevo d&epósito..."
+
+msgid "Change &password..."
+msgstr "Cambiar &contraseña..."
+
+msgid "Make de&fault"
+msgstr "Hacer &predeterminado"
+
+msgid "Delete keyrin&g..."
+msgstr "Borrar depósi&to..."
+
+msgid "Search:"
+msgstr "Buscar:"
+
+msgid "&Copy password"
+msgstr "Co&piar contraseña"
+
+msgid "Copy &user name"
+msgstr "Copiar &usuario"
+
+msgid "Needs the program wl-copy (wl-clipboard)."
+msgstr "Necesita el programa wl-copy (wl-clipboard)."
+
+msgid "&New password..."
+msgstr "&Nueva contraseña..."
+
+msgid "&Edit..."
+msgstr "E&ditar..."
+
+msgid "&Delete..."
+msgstr "B&orrar..."
+
+msgid "Usage: ede-passwords\n\nThe passwords saved in the keyrings.\n"
+msgstr "Uso: ede-passwords\n\nLas contraseñas guardadas en los depósitos de claves.\n"
+
+msgid "Please confirm"
+msgstr "Confirme"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Name:"
+msgstr "Nombre:"
+
+msgid "User name:"
+msgstr "Usuario:"
+
+msgid "Address:"
+msgstr "Dirección:"
+
+msgid "&Generate"
+msgstr "&Generar"
+
+msgid "Sho&w the password"
+msgstr "&Ver la contraseña"
+
+msgid "Leave the password empty to keep the one it has."
+msgstr "Deje la contraseña vacía para conservar la actual."
+
+msgid "&Save"
+msgstr "&Guardar"
+
+msgid "Give it a name."
+msgstr "Póngale un nombre."
+
+msgid "Write the password, or generate one."
+msgstr "Escriba la contraseña o genere una."
+
+msgid "C&reate"
+msgstr "C&rear"
