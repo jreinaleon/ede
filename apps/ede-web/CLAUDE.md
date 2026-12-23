@@ -35,7 +35,7 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 
 ## Tests in the VM
 
-Tried on a headless sway (2026-12-23), all passed: pages with accents, typing, dead keys and ñ (Spanish keymap), `<select>`, alert and confirm, file chooser, permission asked and denied, `window.open`, links and history back, context menu, download, tabs, search in the page, bookmarks, history window, zoom, full screen, preferences, an HTTPS site.
+Tried on a headless sway (2026-12-23), all passed: pages with accents, typing, dead keys and the n with tilde (Spanish keymap), `<select>`, alert and confirm, file chooser, permission asked and denied, `window.open`, links and history back, context menu, download, tabs, search in the page, bookmarks, history window, zoom, full screen, preferences, an HTTPS site.
 
 - ⬜ On the own compositor with the real screen: cases 6.18 of `docs/pending-tests.md`.
 

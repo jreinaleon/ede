@@ -126,7 +126,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **6.15 ede-music** [Jose] (checked headless without sound): with songs in the music folder it starts its own mpd and lists them; play, pause, seek, volume; search; save and load a playlist; the music goes on after closing the window.
 - [ ] **6.16 ede-player** [Jose] (checked headless without sound): the control window and the video window together; sound; full screen; subtitles; drag a file onto the window; close the video window and open another file.
 - [ ] **6.17 ede-mail** [Jose] (checked headless against a local test server, unencrypted): account settings with a real account; password (and keyring if there is one); read, attachments in both directions, reply, forward, delete; a second account and the "From" choice; OAuth with a Google and a Microsoft account (needs a client ID, see `apps/ede-mail/CLAUDE.md`, and a browser).
-- [ ] **6.18 ede-web** [Jose] (checked headless on a test machine): needs `libwpewebkit-2.0-dev`; "Web browser" in the menu; real sites (text, pictures, video with sound); typing with accents and ñ; tabs, back, bookmarks, history, a download; copy and paste with another program; resize the window; preferences (search address); speed of scrolling.
+- [ ] **6.18 ede-web** [Jose] (checked headless on a test machine): needs `libwpewebkit-2.0-dev`; "Web browser" in the menu; real sites (text, pictures, video with sound); typing with accents and the Spanish n with tilde; tabs, back, bookmarks, history, a download; copy and paste with another program; resize the window; preferences (search address); speed of scrolling.
 
 ## 7. Games
 
