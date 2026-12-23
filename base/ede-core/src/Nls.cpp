@@ -27,23 +27,6 @@
 
 namespace edelib {
 
-char* nls_locale_to_c(void) {
-	char* old = NULL;
-#ifdef USE_NLS
-	char* loc = setlocale(LC_ALL, "");
-	old = loc ? strdup(loc) : strdup("C");
-	setlocale(LC_ALL, "C");
-#endif
-	return old;
-}
-
-void nls_locale_from_c(char* old) {
-#ifdef USE_NLS
-	setlocale(LC_ALL, old);
-	free(old);
-#endif
-}
-
 void nls_support_init(const char* appname, const char* dir) {
 #ifdef USE_NLS
 	setlocale(LC_MESSAGES, "");

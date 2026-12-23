@@ -53,7 +53,13 @@
 const char* supported[] = {"bm","bmp","gif","jpg","pbm","pgm","png","ppm","xbm","xpm",0};
 
 // Global variables used everywhere
-char filename[FL_PATH_MAX], directory[FL_PATH_MAX];
+std::string filename, directory;
+
+// an environment variable, empty when it is not set
+static const char *env(const char *name) {
+	const char *value = getenv(name);
+	return value ? value : "";
+}
 Fl_Double_Window* w;
 float zoomfactor;
 bool autozoom=false;
@@ -106,11 +112,10 @@ void open_cb(Fl_Widget*,void*) {
 		snprintf(filter + n, FL_PATH_MAX - n, "})");
 
 	if (!discard_edits()) return;
-	const char* f = fl_file_chooser(_("Choose image or directory"),filter,directory);
+	const char* f = fl_file_chooser(_("Choose image or directory"),filter,directory.c_str());
 	if (!f) return;
 
-	strncpy(filename,f,FL_PATH_MAX-1);
-	filename[FL_PATH_MAX-1] = '\0';
+	filename = f;
 	newdir();
 	loadimage();
 }
@@ -293,12 +298,9 @@ public:
 
 // Directory changed, get new directory from filename
 void newdir() {
-	int p=0;
-	for (uint i=0; i<strlen(filename); i++) 
-		if (filename[i] == '/') p=i;
 	// There must be at least one '/'
-	strncpy(directory, filename, p);
-	directory[p]='\0';
+	const std::size_t slash = filename.rfind('/');
+	directory = slash == std::string::npos ? "" : filename.substr(0, slash);
 	// make prevnext() reread directory
 	nfiles=0;
 }
@@ -310,9 +312,9 @@ static void set_title() {
 	if (!pic) return;
 	const char *star = modified ? "*" : "";
 	if (zoomfactor==1)
-		snprintf(tmp,FL_PATH_MAX, "%s%s (%dx%d) - %s", star, fl_filename_name(filename),pic->w(),pic->h(), _("View picture")); // splitted for easier localization
+		snprintf(tmp,FL_PATH_MAX, "%s%s (%dx%d) - %s", star, fl_filename_name(filename.c_str()),pic->w(),pic->h(), _("View picture")); // splitted for easier localization
 	else
-		snprintf(tmp,FL_PATH_MAX, "%s%s (%dx%d) - %s %1.1fx - %s", star, fl_filename_name(filename),pic->w(),pic->h(),_("zoom"),zoomfactor, _("View picture"));
+		snprintf(tmp,FL_PATH_MAX, "%s%s (%dx%d) - %s %1.1fx - %s", star, fl_filename_name(filename.c_str()),pic->w(),pic->h(),_("zoom"),zoomfactor, _("View picture"));
 	w->copy_label(tmp);
 }
 
@@ -361,7 +363,7 @@ void loadimage() {
 	char tmp[FL_PATH_MAX]; // the string buffer
 
 	drop_picture();
-	Fl_Shared_Image *im = Fl_Shared_Image::get(filename); // image type is autodetected now
+	Fl_Shared_Image *im = Fl_Shared_Image::get(filename.c_str()); // image type is autodetected now
 	if (im) {
 		pic.reset(edelib::image_to_rgb(im));
 		im->release();
@@ -369,7 +371,7 @@ void loadimage() {
 
 	if (!pic) {
 		if (DEBUG) fprintf(stderr, _("Fl_Shared_Image::get() failed!\n"));
-		snprintf(tmp, FL_PATH_MAX, _("Can't load image %s\n"),filename);
+		snprintf(tmp, FL_PATH_MAX, _("Can't load image %s\n"),filename.c_str());
 		s->copy_label(tmp);
 		s->redraw();
 		return;
@@ -438,9 +440,9 @@ bool saveas() {
 	fc.type(Fl_Native_File_Chooser::BROWSE_SAVE_FILE);
 	fc.options(Fl_Native_File_Chooser::SAVEAS_CONFIRM);
 	fc.filter("PNG\t*.png\n");
-	if (directory[0]) fc.directory(directory);
-	if (filename[0]) {
-		std::string suggestion = fl_filename_name(filename);
+	if (!directory.empty()) fc.directory(directory.c_str());
+	if (!filename.empty()) {
+		std::string suggestion = fl_filename_name(filename.c_str());
 		size_t dot = suggestion.rfind('.');
 		if (dot != std::string::npos) suggestion.erase(dot);
 		fc.preset_file((suggestion + ".png").c_str());
@@ -449,7 +451,7 @@ bool saveas() {
 	std::string path = fc.filename();
 	if (!has_png_name(path.c_str())) path += ".png";
 	if (!save_png(path.c_str())) return false;
-	snprintf(filename, FL_PATH_MAX, "%s", path.c_str());
+	filename = path;
 	newdir();
 	modified = false;
 	undo_stack.clear();
@@ -460,8 +462,8 @@ bool saveas() {
 bool save() {
 	if (!pic) return false;
 	// only a PNG is written in place: another format is saved as a new PNG file
-	if (!filename[0] || !has_png_name(filename)) return saveas();
-	if (!save_png(filename)) return false;
+	if (filename.empty() || !has_png_name(filename.c_str())) return saveas();
+	if (!save_png(filename.c_str())) return false;
 	modified = false;
 	undo_stack.clear();
 	set_title();
@@ -487,13 +489,13 @@ void prevnext(int direction) {
 	char tmp[FL_PATH_MAX]; // the string buffer
 
 	if (nfiles == 0) { // read directory
-		nfiles = fl_filename_list(directory,&files);
+		nfiles = fl_filename_list(directory.c_str(),&files);
 	}
 
 	// Select next picture after current
 	bool found=false;
-	if (filename[0]) {
-		const char* justname = fl_filename_name(filename);
+	if (!filename.empty()) {
+		const char* justname = fl_filename_name(filename.c_str());
 
 		// this basically means: if direction is 1 go from first to last, else from last to first
 		for (int i=(direction?0:nfiles-1); (direction?i<nfiles:i>=0); i+=(direction?1:-1)) {
@@ -505,7 +507,7 @@ void prevnext(int direction) {
 				for (int j=0; supported[j]; j++) {
 					snprintf(tmp,FL_PATH_MAX,"*.%s",supported[j]);
 					if (fl_filename_match(files[i]->d_name,tmp)) {
-						snprintf(filename,FL_PATH_MAX,"%s/%s",directory,files[i]->d_name);
+						filename = directory + "/" + files[i]->d_name;
 						loadimage();
 						return;
 					}
@@ -516,7 +518,7 @@ void prevnext(int direction) {
 
 	if (found) { //this means that the current picture is the last/first in directory
 		drop_picture();
-		filename[0]=0;
+		filename.clear();
 
 		if (direction)
 			s->label(_("This was the last picture.\nPress 'Next' again for first one."));
@@ -531,7 +533,7 @@ void prevnext(int direction) {
 			for (int j=0; supported[j]; j++) {
 				snprintf(tmp,FL_PATH_MAX,"*.%s",supported[j]);
 				if (fl_filename_match(files[i]->d_name,tmp)) {
-					snprintf(filename,FL_PATH_MAX,"%s/%s",directory,files[i]->d_name);
+					filename = directory + "/" + files[i]->d_name;
 					loadimage();
 					return;
 				}
@@ -543,13 +545,13 @@ void prevnext(int direction) {
 	if (DEBUG) fprintf(stderr, _("Nextpic() - nothing found\n"));
 
 	drop_picture();
-	filename[0]=0;
-	snprintf(tmp,FL_PATH_MAX, _("No pictures in directory %s"),directory);
+	filename.clear();
+	snprintf(tmp,FL_PATH_MAX, _("No pictures in directory %s"),directory.c_str());
 	s->copy_label(tmp);
 	s->redraw();
 
 	// Window title
-	snprintf(tmp,FL_PATH_MAX, _("View picture - nothing found in %s"),directory);
+	snprintf(tmp,FL_PATH_MAX, _("View picture - nothing found in %s"),directory.c_str());
 	w->copy_label(tmp);
 }
 
@@ -562,9 +564,9 @@ int main (int argc, char **argv) {
 	// Parse command line - this must come first
 	int unknown=0;
 	Fl::args(argc,argv,unknown);
-	filename[0]='\0'; directory[0]='\0';
+	filename.clear(); directory.clear();
 	if (unknown==argc)
-		snprintf(directory, FL_PATH_MAX, "%s", getenv("HOME"));
+		directory = env("HOME");
 	else {
 		if (strcmp(argv[unknown],"--help")==0) {
 			printf(_("ede-image-view - EDE Image Viewer\nPart of Equinox Desktop Environment (EDE).\nCopyright (c) 2000-2007 EDE Authors.\n\nThis program is licenced under terms of the\nGNU General Public Licence version 2 or newer.\nSee COPYING for details.\n\n"));
@@ -574,18 +576,18 @@ int main (int argc, char **argv) {
 		}
 
 		if (fl_filename_isdir(argv[unknown])) { // Param is directory
-			snprintf(directory, FL_PATH_MAX, "%s", argv[unknown]);
+			directory = argv[unknown];
 			if (directory[0] == '~' && directory[1] == '/') // expand home dir
-				snprintf (directory, FL_PATH_MAX, "%s%s", getenv("HOME"), argv[unknown]+1);
+				directory = std::string(env("HOME")) + (argv[unknown]+1);
 			else if (directory[0] != '/') // relative path
-				snprintf (directory, FL_PATH_MAX, "%s/%s", getenv("PWD"), argv[unknown]);
+				directory = std::string(env("PWD")) + "/" + argv[unknown];
 
 		} else {
-			snprintf (filename, FL_PATH_MAX, "%s", argv[unknown]);
+			filename = argv[unknown];
 			if (filename[0] == '~' && filename[1] == '/') // expand home dir
-				snprintf (filename, FL_PATH_MAX, "%s%s", getenv("HOME"), argv[unknown]+1);
+				filename = std::string(env("HOME")) + (argv[unknown]+1);
 			else if (filename[0] != '/') // relative filename
-				snprintf (filename, FL_PATH_MAX, "%s/%s", getenv("PWD"), argv[unknown]);
+				filename = std::string(env("PWD")) + "/" + argv[unknown];
 
 			newdir(); // rebuild char[] directory from filename
 		}
@@ -614,15 +616,15 @@ int main (int argc, char **argv) {
 	// Check that file exists and open
 	struct stat mstat;
 	char tmp[FL_PATH_MAX];
-	if (!filename[0]) { // Load directory
-		if (stat(directory, &mstat)!=0) {
-			snprintf(tmp,FL_PATH_MAX, _("Directory not found:\n%s"),directory);
+	if (filename.empty()) { // Load directory
+		if (stat(directory.c_str(), &mstat)!=0) {
+			snprintf(tmp,FL_PATH_MAX, _("Directory not found:\n%s"),directory.c_str());
 			s->label(tmp);
 		} else
 			nextpic();
 	} else {
-		if (stat(filename, &mstat)!=0) {
-			snprintf(tmp,FL_PATH_MAX, _("File not found:\n%s"),filename);
+		if (stat(filename.c_str(), &mstat)!=0) {
+			snprintf(tmp,FL_PATH_MAX, _("File not found:\n%s"),filename.c_str());
 			s->label(tmp);
 		} else
 			loadimage();

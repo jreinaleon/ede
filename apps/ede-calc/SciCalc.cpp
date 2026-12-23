@@ -943,9 +943,16 @@ void SciCalc::change_base(int newbase) {
 	if ((oldbase == 16) || (base == 16)) setnormlabels();
 }
 
+// 'val' with 'decimals' digits after the point, however large it is
+static std::string fixed(double val, int decimals) {
+	std::string text(snprintf(nullptr, 0, "%.*f", decimals, val) + 1, '\0');
+	snprintf(text.data(), text.size(), "%.*f", decimals, val);
+	text.pop_back(); // the terminator
+	return text;
+}
+
 void SciCalc::set_display(double val,mode behind) {
-  int i;
-char dispstr[40], expstr[10], str2[10];
+std::string dispstr;
 
 	/* number or operator handled to get here so reset inv stuff */
 /*
@@ -960,9 +967,7 @@ char dispstr[40], expstr[10], str2[10];
 		if (base == 10) 
 		{
 			emode = 0;
-			strcpy(str2,"%.1f");
-			str2[2] = behind + '0';
-			sprintf(dispstr,str2,val);
+			dispstr = fixed(val, behind);
 		}
 		else /* non base 10 display */
 			cvttobase(val, base, behind, dispstr);
@@ -973,8 +978,8 @@ char dispstr[40], expstr[10], str2[10];
 		if (base == 10) 
 		{
 			emode = 0;
-			sprintf(dispstr,"%.1f",val);
-			dispstr[strlen(dispstr)-1] = 0;
+			dispstr = fixed(val, 1);
+			dispstr.pop_back();
 		}
 		else
 			cvttobase(val, base, behind, dispstr);
@@ -984,23 +989,23 @@ char dispstr[40], expstr[10], str2[10];
 		if (base == 10) 
 		{
 			emode = 0;
-			sprintf(dispstr,"%.9g",val);
+			char text[32];
+			snprintf(text, sizeof(text), "%.9g", val);
+			dispstr = text;
 		}
 		else /* non base 10 display */
 			cvttobase(val, base, behind, dispstr);
 	}
 	else 
 	{ /* exponent entering display */
-		sprintf(dispstr,"%.8f",val);
-		for (i = strlen(dispstr); dispstr[i-1] == '0'; i--);
-		dispstr[i] =0;
-		strcat(dispstr, "e");
-		sprintf(expstr,"%d",exponent);
-		strcat(dispstr, expstr);
+		dispstr = fixed(val, 8);
+		while (dispstr.ends_with('0')) dispstr.pop_back();
+		dispstr += 'e';
+		dispstr += std::to_string(exponent);
 	}
-	strcat(dispstr," ");
-	dispstr[17] = 0;
-	leddisplay->copy_label(dispstr);
+	dispstr += ' ';
+	if (dispstr.size() > 17) dispstr.resize(17); // the width of the display
+	leddisplay->copy_label(dispstr.c_str());
 	leddisplay->redraw();
 }
 
@@ -1030,7 +1035,7 @@ void SciCalc::set_brktdisp() {
 
 	if (currentbrkt > 0)
 	{
-		sprintf(dispstr, "%d [ max %d", currentbrkt, MaxNumBrkts);
+		snprintf(dispstr, sizeof(dispstr), "%d [ max %d", currentbrkt, MaxNumBrkts);
 		box_bracket->copy_label(dispstr);
 	}
 	else
@@ -1150,25 +1155,22 @@ void SciCalc::init_value(int lev) {
 	}
 }
 
-void SciCalc::cvttobase(double num,int base,mode behind,char *str) {
+void SciCalc::cvttobase(double num,int base,mode behind,std::string &str) {
   double sign, div;
-int place, digit, i;
+int place, digit;
 char digstr[2];
 
 	sign = copysign(1.0, num);
 	num *= sign;
-	if (sign == -1.0)
-		sprintf(str, "-");
-	else
-		str[0] = 0;
+	str = sign == -1.0 ? "-" : "";
 
 	if (num == 0.0) 
 	{
-		sprintf(str, "0");
+		str = "0";
 		if (behind > 0) 
 		{
-			strcat(str, ".");
-			for(i = 0; i < behind; i++) strcat(str, "0");
+			str += '.';
+			str.append(behind, '0');
 		}
 		return;
 	}
@@ -1179,22 +1181,22 @@ char digstr[2];
 		div = pow((double)base, (double)place);
 		digit = (int)(num/div);
 		num -= (double)digit*div;
-		if (place == -1) strcat(str, ".");
+		if (place == -1) str += '.';
 		place--;
-		sprintf(digstr, "%x", digit);
-		strcat(str, digstr);
-		if (strlen(str) > 18) 
+		snprintf(digstr, sizeof(digstr), "%x", digit);
+		str += digstr;
+		if (str.size() > 18) 
 		{
-			snprintf(str, 18, "%s", _("can't display"));
+			str = _("can't display");
 			return;
 		}
 	} while ((place >= 0) || ((place >= -9) && (num != 0.0)));
 
 	if ((place == -1) && ((behind == DOT) || (behind > 0)))
-		strcat(str, ".");
+		str += '.';
 	while ((behind > 0) && (behind >= -place)) 
 	{
-		strcat(str, "0");
+		str += '0';
 		place--;
 	}
 }

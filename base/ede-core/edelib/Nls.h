@@ -68,32 +68,6 @@ template <class Item, unsigned long N> static inline void ede_translate_menu(Ite
 namespace edelib {
 
 /**
- * Forces current locale to be set to "C".
- *
- * The main intent for this function is to provide uniform data representation for some 
- * functions across locales. For example, <i>strtod</i> or <i>printf</i> family depends on current locale and 
- * if you want predictable behaviour or reading/writing across locales, the best way is to set "C" locale, call 
- * this functions and restore previous locale.
- *
- * nls_locale_to_c() will return information of current locale, which is allocated c-string. You should not
- * free it, use nls_locale_from_c(ret_value) instead, like:
- * \code
- *   char* loc = nls_locale_to_c();
- *   strtod(...)
- *   nls_locale_from_c(loc);
- * \endcode
- *
- * \return old locale. It can return NULL if NLS is disabled; nls_locale_from_c() will handle that too.
- */
-EDELIB_API char* nls_locale_to_c(void);
-
-/**
- * Restore locale set with nls_locale_to_c().
- * \param old is previous locale retrieved with nls_locale_to_c()
- */
-EDELIB_API void nls_locale_from_c(char* old);
-
-/**
  * A shorthand for textdomain() and bindtextdomain()
  *
  * This function can be called before application starts, like:

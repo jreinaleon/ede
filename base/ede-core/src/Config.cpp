@@ -582,26 +582,20 @@ void Config::set(const char* section, const char* key, long value) {
 	sc->add_entry(key, tmp);
 }
 
-void Config::set(const char* section, const char* key, float value) {
-	ConfigSection* sc = add_section(section);
-	char* locale = nls_locale_to_c();
-
+/* as "%g" in the C locale, whatever the locale of the program */
+template <class T> static std::string general_format(T value) {
 	char tmp[32];
-	snprintf(tmp, sizeof(tmp)-1, "%g", value);
+	const auto end = std::to_chars(tmp, tmp + sizeof(tmp), value, std::chars_format::general, 6).ptr;
+	return std::string(tmp, end);
+}
 
-	nls_locale_from_c(locale);
-	sc->add_entry(key, tmp);
+void Config::set(const char* section, const char* key, float value) {
+	add_section(section)->add_entry(key, general_format(value).c_str());
 }
 
 void Config::set(const char* section, const char* key, double value) {
-	ConfigSection* sc = add_section(section);
-	char* locale = nls_locale_to_c();
-
-	char tmp[32];
-	snprintf(tmp, sizeof(tmp)-1, "%g", value);
-
-	nls_locale_from_c(locale);
-	sc->add_entry(key, tmp);
+	add_section(section)->add_entry(key, general_format(value).c_str());
 }
+
 
 }

@@ -2,6 +2,7 @@
 
 #ifndef SciCalc_h
 #define SciCalc_h
+#include <string>
 #include <FL/Fl.H>
 #include <FL/Fl_Double_Window.H>
 #include <FL/Fl_Box.H>
@@ -205,7 +206,7 @@ public:
   void calc(int i);
 private:
   void init_value(int lev);
-  void cvttobase(double num,int base,mode behind,char *str);
+  void cvttobase(double num,int base,mode behind,std::string &str);
   void setnormlabels();
   void setinvlabels();
   void mem_exchange();
