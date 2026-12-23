@@ -36,7 +36,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Pending
 
-- Automatic hiding with screens one above another: the hidden part of the panel may show on the other screen. Not tried on `ede-compositor`, only on sway.
+- Automatic hiding with screens one above another: the hidden part of the panel may show on the other screen. Tried headless on sway and `ede-compositor`.
 - Folding with the Hider and then changing the resolution can leave a margin larger than the output.
 - After the Hider the surface gets no "enter" until the mouse moves.
 - Tooltips per menu item (FLTK does not support them).

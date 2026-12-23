@@ -21,6 +21,7 @@ cmake --build build && ctest --test-dir build && cmake --install build
 ## Specification
 
 - "Applets" tab: left and right side of the panel as two lists from left to right, a tick per applet, "Move up"/"Move down". An applet stays on its side (it is compiled into it). The list comes from `PREFIX/share/ede/panel-applets`; names configured but not installed are kept (`PanelApplets.h`, `ctest`).
+- "Virtual desktops" (1 to 4, same tab): `workspace.count`, saved and sent to the compositor (`compositor_setting_set`) only when changed; greyed out without the EDE compositor.
 - "Position" tab: `panel.position`, `panel.width`, `panel.autohide`, `panel.hider` (greyed out with automatic hiding).
 - Apply saves in the database only what differs from the package (the rest is unset) and sends the foreign callback `ede-panel-config`: the panel reads it all again.
 - Titles of the applets are a table in `ede-panel-conf.cpp`: add the new ones there; others show their file name.

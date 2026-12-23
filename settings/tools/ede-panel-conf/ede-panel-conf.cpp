@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 /*
- * ede-panel-conf: which applets the panel shows and in which order, its edge, its width and
- * how it hides. The settings are saved in the EDE database and the running panel is told to
+ * ede-panel-conf: which applets the panel shows and in which order, how many virtual desktops
+ * there are, the edge of the panel, its width and how it hides. The settings are saved in the EDE database and the running panel is told to
  * read them again.
  */
 
@@ -28,6 +28,7 @@
 #include <FL/Fl_Hor_Value_Slider.H>
 #include <FL/Fl_Tabs.H>
 
+#include <edelib/CompositorSession.h>
 #include <edelib/Db.h>
 #include <edelib/Ede.h>
 #include <edelib/ForeignCallback.h>
@@ -44,6 +45,8 @@
 EDELIB_NS_USING_AS(Window, AppWindow)
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(button_icon)
+EDELIB_NS_USING(compositor_session)
+EDELIB_NS_USING(compositor_setting_set)
 EDELIB_NS_USING(foreign_callback_call)
 EDELIB_NS_USING(window_center_on_screen)
 
@@ -120,7 +123,8 @@ protected:
 
 static AppWindow *win;
 static AppletList *lists[2]; /* left, right */
-static Fl_Choice *position;
+static Fl_Choice *position, *desktops;
+static int desktops_in_force; /* what the compositor has, to send only a change */
 static Fl_Hor_Value_Slider *width;
 static Fl_Check_Button *autohide, *hider;
 
@@ -209,6 +213,11 @@ static void load(bool defaults) {
 	fill_list(0, 0);
 	fill_list(1, 0);
 
+	long n = db.get_long("workspace.count", 4);
+	desktops->value(n < 1 || n > 4 ? 3 : (int)n - 1);
+	if(!defaults)
+		desktops_in_force = desktops->value();
+
 	position->value(db.get_long("panel.position", 1) == 0 ? 0 : 1);
 	long w = db.get_long("panel.width", 100);
 	width->value(w < 10 ? 10 : w > 100 ? 100 : w);
@@ -243,6 +252,15 @@ static bool apply(void) {
 	if(!ok) {
 		alert(_("The settings could not be saved"));
 		return false;
+	}
+
+	/* the compositor owns the desktops: saved and sent to it; the pager follows by itself */
+	if(desktops->active() && desktops->value() != desktops_in_force) {
+		if(!compositor_setting_set("workspace.count", std::to_string(desktops->value() + 1))) {
+			alert(_("The number of virtual desktops could not be changed"));
+			return false;
+		}
+		desktops_in_force = desktops->value();
 	}
 
 	foreign_callback_call(PANEL_CONFIG_CHANGED);
@@ -280,19 +298,26 @@ int main(int argc, char **argv) {
 
 	installed = find_applets();
 
-	win = new AppWindow(500, 430, _("Panel"));
+	win = new AppWindow(500, 465, _("Panel"));
 	win->begin();
-		Fl_Tabs *tabs = new Fl_Tabs(5, 5, 490, 375);
+		Fl_Tabs *tabs = new Fl_Tabs(5, 5, 490, 410);
 		tabs->begin();
-			Fl_Group *shown = new Fl_Group(10, 35, 480, 340, _("Applets"));
+			Fl_Group *shown = new Fl_Group(10, 35, 480, 375, _("Applets"));
 				applet_side(0, 20, _("Left side"));
 				applet_side(1, 255, _("Right side"));
 				Fl_Box *note = new Fl_Box(20, 340, 460, 30,
 				                          _("Ticked applets are shown. The top of each list is leftmost."));
 				note->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP);
+				desktops = new Fl_Choice(180, 377, 70, 28, _("Virtual desktops:"));
+				desktops->add("1|2|3|4");
+				desktops->tooltip(_("With one desktop the panel shows no switcher."));
+				if(!compositor_session()) {
+					desktops->deactivate();
+					desktops->tooltip(_("Only with the EDE compositor."));
+				}
 			shown->end();
 
-			Fl_Group *look = new Fl_Group(10, 35, 480, 340, _("Position"));
+			Fl_Group *look = new Fl_Group(10, 35, 480, 375, _("Position"));
 				position = new Fl_Choice(150, 55, 160, 28, _("Screen edge:"));
 				position->add(_("Top"));
 				position->add(_("Bottom"));
@@ -309,15 +334,15 @@ int main(int argc, char **argv) {
 			look->end();
 		tabs->end();
 
-		Fl_Button *defaults = new Fl_Button(10, 390, 110, 30, _("Defaults"));
+		Fl_Button *defaults = new Fl_Button(10, 425, 110, 30, _("Defaults"));
 		defaults->callback(defaults_cb);
-		Fl_Button *ok = new Fl_Button(195, 390, 95, 30, _("&OK"));
+		Fl_Button *ok = new Fl_Button(195, 425, 95, 30, _("&OK"));
 		button_icon(ok, "dialog-ok");
 		ok->callback(ok_cb);
-		Fl_Button *cancel = new Fl_Button(295, 390, 95, 30, _("&Cancel"));
+		Fl_Button *cancel = new Fl_Button(295, 425, 95, 30, _("&Cancel"));
 		button_icon(cancel, "dialog-cancel");
 		cancel->callback(cancel_cb);
-		Fl_Button *apply_button = new Fl_Button(395, 390, 95, 30, _("&Apply"));
+		Fl_Button *apply_button = new Fl_Button(395, 425, 95, 30, _("&Apply"));
 		button_icon(apply_button, "dialog-ok-apply");
 		apply_button->callback(apply_cb);
 	win->end();

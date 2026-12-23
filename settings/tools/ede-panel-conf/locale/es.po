@@ -125,3 +125,15 @@ msgstr "&Cancelar"
 
 msgid "&Apply"
 msgstr "A&plicar"
+
+msgid "Virtual desktops:"
+msgstr "Escritorios virtuales:"
+
+msgid "With one desktop the panel shows no switcher."
+msgstr "Con un solo escritorio el panel no muestra el selector."
+
+msgid "Only with the EDE compositor."
+msgstr "Solo con el compositor de EDE."
+
+msgid "The number of virtual desktops could not be changed"
+msgstr "No se ha podido cambiar el número de escritorios virtuales"

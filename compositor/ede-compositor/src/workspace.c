@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // ext-workspace-v1: the workspaces for the pager. There is one group (all the outputs show
-// the same workspace) and WORKSPACE_COUNT workspaces; the pager may ask to activate one.
-// Nothing can be created, removed or reassigned: the number is fixed. When the workspace
+// the same workspace) and `workspace.count` workspaces (1 to WORKSPACE_COUNT); the pager may
+// ask to activate one, not to create, remove or reassign them. When the workspace
 // changes, its name is shown for a moment in the middle of every output (the notice).
 
 #include <stdio.h>
@@ -24,7 +24,7 @@ static void workspace_commit(struct wl_listener *listener, void *data)
 		    request->activate.workspace == nullptr) {
 			continue; // deactivating is meaningless: one workspace is always shown
 		}
-		for (int i = 0; i < WORKSPACE_COUNT; i++) {
+		for (int i = 0; i < server->workspace_count; i++) {
 			if (server->workspace_handles[i] == request->activate.workspace) {
 				view_switch_workspace(server, i);
 			}
@@ -37,7 +37,10 @@ void workspace_update(struct server *server)
 	if (server->workspace_manager == nullptr) {
 		return;
 	}
-	for (int i = 0; i < WORKSPACE_COUNT; i++) {
+	for (int i = 0; i < server->workspace_count; i++) {
+		if (server->workspace_handles[i] == nullptr) {
+			continue;
+		}
 		wlr_ext_workspace_handle_v1_set_active(server->workspace_handles[i], i == server->workspace);
 	}
 }
@@ -136,6 +139,47 @@ void workspace_notice(struct server *server)
 	notice_show(server, server->workspace_names[server->workspace], server->workspace_notice_ms);
 }
 
+static bool workspace_create(struct server *server, int i)
+{
+	char id[16];
+	snprintf(id, sizeof(id), "%d", i + 1);
+	struct wlr_ext_workspace_handle_v1 *handle = wlr_ext_workspace_handle_v1_create(
+		server->workspace_manager, id,
+		EXT_WORKSPACE_HANDLE_V1_WORKSPACE_CAPABILITIES_ACTIVATE);
+	if (handle == nullptr) {
+		wlr_log(WLR_ERROR, "cannot create workspace %d", i + 1);
+		return false;
+	}
+	const uint32_t coordinate = (uint32_t)i;
+	wlr_ext_workspace_handle_v1_set_name(handle, server->workspace_names[i]);
+	wlr_ext_workspace_handle_v1_set_coordinates(handle, &coordinate, 1);
+	wlr_ext_workspace_handle_v1_set_group(handle, server->workspace_group);
+	server->workspace_handles[i] = handle;
+	return true;
+}
+
+// Creates or destroys the last workspaces until there are `count`.
+static const char *workspace_set_count(struct server *server, int count)
+{
+	if (server->workspace_manager == nullptr) {
+		return "no workspaces";
+	}
+	for (int i = 0; i < count; i++) {
+		if (server->workspace_handles[i] == nullptr && !workspace_create(server, i)) {
+			return "cannot create the workspace";
+		}
+	}
+	view_set_workspace_count(server, count);
+	for (int i = count; i < WORKSPACE_COUNT; i++) {
+		if (server->workspace_handles[i] != nullptr) {
+			wlr_ext_workspace_handle_v1_destroy(server->workspace_handles[i]);
+			server->workspace_handles[i] = nullptr;
+		}
+	}
+	workspace_update(server);
+	return nullptr;
+}
+
 const char *workspace_set(struct server *server, const char *key, const char *value)
 {
 	if (strcmp(key, "workspace.notice_ms") == 0) {
@@ -149,6 +193,12 @@ const char *workspace_set(struct server *server, const char *key, const char *va
 			notice_hide(server);
 		}
 		return nullptr;
+	}
+	if (strcmp(key, "workspace.count") == 0) {
+		if (value[0] < '1' || value[0] > '0' + WORKSPACE_COUNT || value[1] != '\0') {
+			return "bad value, use 1 to 4";
+		}
+		return workspace_set_count(server, value[0] - '0');
 	}
 	int n = 0;
 	char rest[8] = "";
@@ -205,23 +255,13 @@ bool workspace_init(struct server *server)
 		return false;
 	}
 	server->workspace_notice_ms = 1000; // safeguard; workspace.notice_ms changes it
+	server->workspace_count = WORKSPACE_COUNT; // safeguard; workspace.count changes it
 	for (int i = 0; i < WORKSPACE_COUNT; i++) {
-		char id[16];
-		snprintf(id, sizeof(id), "%d", i + 1);
 		char *name = server->workspace_names[i];
-		memcpy(name, id, strlen(id) + 1); // safeguard; workspace.N.name changes it
-		struct wlr_ext_workspace_handle_v1 *handle = wlr_ext_workspace_handle_v1_create(
-			server->workspace_manager, id,
-			EXT_WORKSPACE_HANDLE_V1_WORKSPACE_CAPABILITIES_ACTIVATE);
-		if (handle == nullptr) {
-			wlr_log(WLR_ERROR, "cannot create workspace %d", i + 1);
+		snprintf(name, sizeof(server->workspace_names[i]), "%d", i + 1); // safeguard; workspace.N.name
+		if (!workspace_create(server, i)) {
 			return false;
 		}
-		const uint32_t coordinate = (uint32_t)i;
-		wlr_ext_workspace_handle_v1_set_name(handle, name);
-		wlr_ext_workspace_handle_v1_set_coordinates(handle, &coordinate, 1);
-		wlr_ext_workspace_handle_v1_set_group(handle, server->workspace_group);
-		server->workspace_handles[i] = handle;
 	}
 	server->workspace_commit.notify = workspace_commit;
 	wl_signal_add(&server->workspace_manager->events.commit, &server->workspace_commit);

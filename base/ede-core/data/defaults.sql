@@ -40,6 +40,7 @@ INSERT INTO settings (key, value) VALUES
     ('window.taskbar_all_workspaces', '0'),
     -- workspaces: their names (the pager and the notice on a switch show them) and how long
     -- the notice stays, in ms (0: no notice)
+    ('workspace.count',       '4'),
     ('workspace.1.name',      'Workspace 1'),
     ('workspace.2.name',      'Workspace 2'),
     ('workspace.3.name',      'Workspace 3'),

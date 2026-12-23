@@ -1,6 +1,6 @@
 # ede-applet-pager
 
-Virtual desktops with ext-workspace-v1 (served by ede-compositor); hidden without the protocol.
+Virtual desktops with ext-workspace-v1 (served by ede-compositor); hidden without the protocol and with a single workspace (`workspace.count`), so the window list gets the room.
 
 Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
 The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`

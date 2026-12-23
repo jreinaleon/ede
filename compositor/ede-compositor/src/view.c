@@ -436,7 +436,7 @@ void view_restore_minimized(struct server *server)
 
 void view_switch_workspace(struct server *server, int workspace)
 {
-	if (workspace < 0 || workspace >= WORKSPACE_COUNT || workspace == server->workspace) {
+	if (workspace < 0 || workspace >= server->workspace_count || workspace == server->workspace) {
 		return;
 	}
 	if (server->cursor_mode != CURSOR_PASSTHROUGH) {
@@ -471,7 +471,7 @@ void view_switch_workspace(struct server *server, int workspace)
 
 void view_move_to_workspace(struct toplevel *toplevel, int workspace)
 {
-	if (workspace < 0 || workspace >= WORKSPACE_COUNT || toplevel->workspace == workspace) {
+	if (workspace < 0 || workspace >= toplevel->server->workspace_count || toplevel->workspace == workspace) {
 		return;
 	}
 	bool was_visible = view_visible(toplevel);
@@ -479,6 +479,32 @@ void view_move_to_workspace(struct toplevel *toplevel, int workspace)
 	update_visibility(toplevel);
 	if (was_visible && !view_visible(toplevel)) {
 		hide_handoff(toplevel);
+	}
+}
+
+// The windows of a workspace that goes away move to the last one that stays.
+void view_set_workspace_count(struct server *server, int count)
+{
+	server->workspace_count = count;
+	struct toplevel *toplevel;
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		if (toplevel->workspace >= count) {
+			toplevel->workspace = count - 1;
+		}
+	}
+	if (server->workspace >= count) {
+		view_switch_workspace(server, count - 1);
+		return;
+	}
+	// The one shown may have received windows.
+	wl_list_for_each(toplevel, &server->toplevels, link) {
+		update_visibility(toplevel);
+	}
+	if (server->focused == nullptr) {
+		struct toplevel *next = next_focusable(server, nullptr);
+		if (next != nullptr) {
+			view_focus(next);
+		}
 	}
 }
 

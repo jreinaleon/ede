@@ -14,7 +14,7 @@ struct server;
 
 constexpr int MAX_BINDINGS = 128;
 constexpr int MAX_VT = 12;
-constexpr int WORKSPACE_COUNT = 4;
+constexpr int WORKSPACE_COUNT = 4; // the most there can be; workspace.count says how many
 
 enum action {
 	ACTION_SWITCH_VT,     // key; arg: console number

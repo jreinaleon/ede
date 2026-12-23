@@ -68,8 +68,11 @@ void Pager::init_workspace_boxes(void) {
 	for(int i = 0; i < nworkspaces; i++)
 		if(wlws[i].active) curr_workspace = i;
 
-	/* without workspaces (no ext-workspace-v1) show nothing instead of an empty box */
-	if(nworkspaces <= 0) {
+	/*
+	 * With one workspace there is nothing to switch, and without ext-workspace-v1 nothing
+	 * to show: the applet takes no room and the window list gets it.
+	 */
+	if(nworkspaces <= 1) {
 		size(0, h());
 		hide();
 		return;

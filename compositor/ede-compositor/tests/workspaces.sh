@@ -244,6 +244,37 @@ ipc "set workspace.notice_ms 0"
 key F1
 notice_shown && fail "a notice with workspace.notice_ms 0"
 
+# ---- workspace.count: the last workspaces go and come back, their windows are not lost ----
+# A and B are on workspace 1; take them to workspace 2 and leave them there
+key F1
+key F4 # the window with the keyboard goes to workspace 2
+key F2
+seen "^workspace Web active" || fail "workspace 2 is not shown"
+ipc "bind F9 move-to-workspace 4"
+key F9 # it goes to workspace 4
+expect_pixel 100 100 "0 0 0" "nothing left on workspace 2"
+mark
+ipc "set workspace.count 2"
+expect "activated" "the window of the removed workspace is on the last one, shown"
+ipc "bind F9 workspace 4"
+mark
+key F9
+refuse "^workspace" "a binding above the count does nothing"
+key F6
+refuse "^workspace" "next workspace on the new last one does nothing"
+mark
+ipc "set workspace.count 1"
+expect "^workspace 1 active" "with one workspace, the first is shown"
+expect_pixel 380 300 "0 170 0" "A is back on the only workspace"
+mark
+ipc "set workspace.count 4"
+for name in Web 3 4; do
+	expect "^workspace $name " "workspace $name comes back"
+done
+for bad in "set workspace.count 0" "set workspace.count 5" "set workspace.count x" "set workspace.count 2x"; do
+	python3 -I "$ipc" "$dir/ede-compositor-wayland-0.sock" send "$bad" >/dev/null 2>&1 && fail "'$bad' should be refused"
+done
+
 # ---- the Super key alone runs its binding at the release, not when something came in between ----
 send() { printf "%s\n" "$1" > "$dir/vinput.fifo"; sleep 0.3; }
 ipc "bind Super_L exec touch $dir/tap"

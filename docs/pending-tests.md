@@ -70,8 +70,9 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [x] **3.12 Keyboard flag** [Jose]: with no layout chosen it shows the system one (Spanish) and follows a change in `ede-keyboard-conf`.
 - [ ] **3.13 Panel settings** [Jose] (checked headless on sway): `tools/build.sh ede-core ede-panel ede-panel-conf` and every applet (`ede-removable-media` and `ede-updates` too), log out and in. Right click on an empty part of the panel, "Panel settings...". Tick and untick applets, move them up and down, "Apply": the panel changes at once, open windows stay in the window list and tray icons stay. "Defaults" gives 14 applets.
 - [ ] **3.14 Panel position and width** [Jose]: top and bottom, 60 % and 100 %; the start menu, the calendar and the volume popup open towards the screen.
-- [ ] **3.15 Automatic hiding** [Jose] (never tried on `ede-compositor`): windows use the whole screen; the pointer at the edge brings the panel back; it stays while a menu or popup is open; Super opens the start menu with the panel shown; Ctrl+Alt+Tab shows it; at scale 1.5.
+- [ ] **3.15 Automatic hiding** [Jose] (tried headless only): windows use the whole screen; the pointer at the edge brings the panel back; it stays while a menu or popup is open; Super opens the start menu with the panel shown; Ctrl+Alt+Tab shows it; at scale 1.5.
 - [ ] **3.16 Right click** [Jose]: on a window button, its own menu; on a tray icon, what it did before; elsewhere, "Panel settings...".
+- [ ] **3.17 Virtual desktops** [Jose] (checked headless on `ede-compositor`): rebuild `ede-core`, `ede-compositor`, `ede-applet-pager`, `ede-panel-conf`, log out and in. In the panel settings choose 1, 2, 3 and 4 desktops and "Apply": the switcher follows, with 1 it is gone and the window list takes its room; windows of a removed desktop appear on the last one; the choice survives logging in again.
 
 ## 4. Desktop
 

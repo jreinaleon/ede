@@ -158,7 +158,8 @@ struct server {
 	bool view_ready;
 
 	// workspaces (view.c, workspace.c): one is shown at a time; the others' windows are hidden
-	int workspace; // the one shown, 0 .. WORKSPACE_COUNT - 1
+	int workspace; // the one shown, 0 .. workspace_count - 1
+	int workspace_count; // workspace.count, 1 .. WORKSPACE_COUNT
 	struct wlr_ext_workspace_manager_v1 *workspace_manager; // nullptr until workspace_init
 	struct wlr_ext_workspace_group_handle_v1 *workspace_group;
 	struct wlr_ext_workspace_handle_v1 *workspace_handles[WORKSPACE_COUNT];
@@ -393,7 +394,7 @@ void workspace_finish(struct server *server);
 void workspace_update(struct server *server);          // the workspace shown changed
 void workspace_output_added(struct server *server, struct wlr_output *output);
 void workspace_output_removed(struct server *server, struct wlr_output *output);
-// workspace.N.name and workspace.notice_ms. Returns a reason or nullptr.
+// workspace.count, workspace.N.name and workspace.notice_ms. Returns a reason or nullptr.
 const char *workspace_set(struct server *server, const char *key, const char *value);
 void workspace_notice(struct server *server); // shows the name of the workspace for a moment
 void notice_show(struct server *server, const char *text, int ms); // the same box, any text
@@ -422,6 +423,7 @@ bool view_visible(const struct toplevel *toplevel);            // mapped, not mi
 void view_activate(struct toplevel *toplevel);                 // bring it to the user: workspace, minimized, focus
 void view_switch_workspace(struct server *server, int workspace);
 void view_move_to_workspace(struct toplevel *toplevel, int workspace);
+void view_set_workspace_count(struct server *server, int count); // the last ones go or come
 void view_cycle(struct server *server);                        // the window least recently used comes to the front
 // A press on a window frame (always consumed: the client never sees it) and the release that
 // finishes a click on a frame button.
