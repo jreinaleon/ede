@@ -46,3 +46,11 @@ Noted while working on other things, to be reviewed across the whole project (Jo
 - The CI of `ede` fails since before 2026-12-22 on `tools/check/english.sh`: `ede-pruebas-pendientes.md` (Jose's Spanish copy, at the root of the repository) and two quoted Spanish lines in `accessibility.md`.
 - `01-repositories.md` still says there is one repository per component; `ede` is now the only one.
 - `~/ede-work-v2/build/ede-core` still points to a removed worktree (`wt-tz`); ede-core was built in `build/ede-core-tree` instead (2026-12-21).
+
+## Seen while moving to RAII and the standard library (2026-12-23), not changed
+
+- **Data loss risk:** `ede-files` deleting a folder that holds a symbolic link to a folder deletes what is inside the link's target.
+- `ede-files`: the mailcap files are read only when none of them exists (misplaced brace in `mailcap.cpp`).
+- `ede-files`: Properties shows the size of a directory entry where the file size is meant; sorting by the date column does nothing.
+- `edelib`: `DesktopFile::create_new` has no `break` for the `Directory` type; `fork_child_sync` in `Run` tests `WIFEXITED` the wrong way round.
+- Raw pointers left on purpose: the windows deleted at the end of `main`, FLTK's copied widgets (`Fl_Icon_Browser.cxx`, `Flu_Wrap_Group.cpp`), `ede-web`'s `engine_wpe.cpp` (not built in the cloud), the password handed to libvncclient.

@@ -327,10 +327,8 @@ void draw_picture(Pages &pages, const std::string &path, const std::string &alt,
 }
 
 std::string escaped(const std::string &s) {
-  char *e = g_markup_escape_text(s.c_str(), (gssize)s.size());
-  std::string out = e;
-  g_free(e);
-  return out;
+  const std::unique_ptr<char, void (*)(gpointer)> e(g_markup_escape_text(s.c_str(), (gssize)s.size()), g_free);
+  return e.get();
 }
 
 // Gathers the text of each block and draws it when the block ends.

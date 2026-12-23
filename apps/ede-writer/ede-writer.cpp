@@ -220,9 +220,8 @@ private:
     if (mkdtemp(charts.data())) options.chart_dir = charts;
     fl_cursor(FL_CURSOR_WAIT);
     Fl::check();
-    char *text = document().buffer()->text();
-    const bool ok = use(ede::markdown_to_html(text, options));
-    std::free(text);
+    const edelib::MallocPtr<char> text(document().buffer()->text());
+    const bool ok = use(ede::markdown_to_html(text.get(), options));
     std::error_code ec;
     if (!options.chart_dir.empty()) fs::remove_all(options.chart_dir, ec);
     fl_cursor(FL_CURSOR_DEFAULT);

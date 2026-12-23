@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Jose Reina Leon
 // SPDX-License-Identifier: LGPL-2.0-or-later
 
+#include <memory>
 #include <edelib/IconLoader.h>
 #include <edelib/ToolBar.h>
 
@@ -71,10 +72,9 @@ Fl_Image *load(const std::string &path, Fl_Color foreground) {
 		std::ifstream in(path, std::ios::binary);
 		std::string svg{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
 		paint(svg, foreground);
-		auto *image = new Fl_SVG_Image(nullptr, svg.c_str());
+		auto image = std::make_unique<Fl_SVG_Image>(nullptr, svg.c_str());
 		if(!image->fail())
-			return image;
-		delete image;
+			return image.release();
 		return nullptr;
 	}
 	Fl_Shared_Image *shared = Fl_Shared_Image::get(path.c_str());
