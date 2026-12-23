@@ -169,6 +169,15 @@ greetd shows it on VT 7 at boot. Way out if it fails: Ctrl+Alt+F2, log in, `sudo
 - [ ] **10.4 Choices** [Jose]: another session, another keyboard layout, "Other..." user.
 - [ ] **10.5 Login screen settings** [VM, window only]: "Login screen" in Settings asks for the password on Save; colour, picture, autologin and switching the graphical login off work after a reboot. Saving with the password passed on 2026-12-21; automatic login too; seeing the colour, the picture and switching it off applied is left.
 
+## 11. Network (applet and connections dialog, 2026-12-23)
+
+Install `network-manager`, rebuild `ede-core` (the panel's default list has the new applet), `ede-network-core`, `ede-network-conf` and `ede-applet-network`, and log in again. If `panel.applets` was saved by hand, add `network` to it.
+
+- [ ] **11.1 Wired** [Jose]: the icon and its tooltip; disconnect and connect from the menu.
+- [ ] **11.2 Connections** [Jose]: "Network connections..." opens the dialog; set a manual address on the wired connection, then back to automatic (watch for the password dialog of polkit).
+- [ ] **11.3 Wi-Fi** [Jose, on a machine with a card]: new protected network, wrong password, forget, hidden network.
+- [ ] **11.4 VPN** [Jose, if there is one]: import the file, connect and disconnect.
+
 ## What Claude can check without Jose
 
 - The CI of `ede` on GitHub after each merge.

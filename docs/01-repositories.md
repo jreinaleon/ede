@@ -15,6 +15,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-core` | the shared edelib (core, GUI, D-Bus) and the `ede-core` CMake package with the common rules (`ede_program`, `ede_manual`, `ede_wayland_protocol`…) | ede-fltk |
 | `ede-office-core` | libraries of the office tools (Calc and Writer, to be written): CSV and formulas, Markdown to HTML with CSV tables and charts; `edesheet-eval` | ede-core (CMake rules), cmark |
 | `ede-editor-core` | base of the text editors (`ede-ide`, `epad`, Writer): document, editor widget, find bar, highlighting; static library `ede::editor` | ede-core |
+| `ede-network-core` | NetworkManager client on D-Bus (static library `ede::nmclient`, new 2026-12-23) | ede-core |
 | `ede-data` | edeneu icon themes, wallpapers, MIME types, `ede-settings.conf` | ede-core |
 | `ede-session` | sessions: `startede-compositor` (own compositor), `ede-session-autostart`, wayland-sessions entries; and, **frozen** (not maintained), for labwc `startede-labwc`, autostart, `rc.xml`, theme | ede-core (at run time: desktop, panel, notifications) |
 
@@ -39,6 +40,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-mixer` | audio mixer: outputs, inputs, per-program volume (pactl) (new 2026-12-23) |
 | `ede-input-conf` | mouse, touchpad and cursor of the EDE compositor (new in 8.1.7) |
 | `ede-display-conf` | resolution, position and scale of the screens (`wlr-output-management`) |
+| `ede-network-conf` | network connections: Wi-Fi, wired, VPN (NetworkManager; new 2026-12-23); ede-network-core |
 | `ede-keyboard-conf` | keyboard layout (compositor settings, or the labwc environment) |
 | `ede-launch` | launcher and D-Bus launch service |
 | `ede-notify-daemon` | notifications (layers) |
@@ -70,6 +72,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-applet-cpu-monitor` | CPU |
 | `ede-applet-keyboard-layout` | keyboard layout (kbflags flags) |
 | `ede-applet-mem-monitor` | memory |
+| `ede-applet-network` | network state and menu (NetworkManager); ede-network-core |
 | `ede-applet-pager` | workspaces (ext-workspace-v1) |
 | `ede-applet-quick-launch` | quick run |
 | `ede-applet-start-menu` | XDG start menu and its `ede-applications.menu` |

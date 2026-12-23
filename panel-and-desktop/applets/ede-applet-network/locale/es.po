@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Jose Reina Leon
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Spanish translation of ede-applet-network.
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-applet-network\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Not connected"
+msgstr "Sin conexión"
+
+msgid "Wired connection"
+msgstr "Conexión por cable"
+
+#, c-format
+msgid "Connecting to %s..."
+msgstr "Conectando a %s..."
+
+#, c-format
+msgid "Wi-Fi: %s (%i%%)"
+msgstr "Wi-Fi: %s (%i%%)"
+
+#, c-format
+msgid "VPN: %s"
+msgstr "VPN: %s"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Network connections..."
+msgstr "Conexiones de red..."
