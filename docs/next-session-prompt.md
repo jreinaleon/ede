@@ -6,7 +6,7 @@ Paste this into a new chat. Talk to Jose in Spanish; everything that goes to Git
 
 Hi. Continue the EDE project (own compositor, Wayland, FLTK 1.4.3 with our patches, C++23).
 
-The FLTK rule (mine, 2026-12-23): the desktop is built with FLTK 1.4.3 and the patches of `base/ede-fltk/patches/`. AccessKit is a separate branch of the fork (`claude/accesskit-1.4.3`, also from 1.4.3), not used by the desktop build until I say so.
+The FLTK rule (mine, 2026-12-23): the desktop is built with FLTK 1.4.3 and the patches of `base/ede-fltk/patches/`; no FLTK 1.5. Screen reader support is patch 0010, developed on the branch `ede-1.4.3` of the fork. It needs `cargo` to build; my real-screen test of it is 9.3.
 
 Everything is in one repository, `jreinaleon/ede` (the components are folders). Read its `CLAUDE.md`, `docs/rules/README.md`, the restart point of `docs/STATUS.md`, `docs/pending-tests.md` and the `CLAUDE.md` of the component you work in. Do not read `docs/for-jose/`. Merge into `main` without asking, once the work is done (standing permission).
 
@@ -18,7 +18,7 @@ For OAuth in the mail program I have to register a client ID with Google and Mic
 
 Two lines of work are open:
 
-1. Tests on the real screen (mine). First, on `ede-sid`: pull `main`, `sudo apt install cargo libcmark-dev libgmime-3.0-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev libwpewebkit-2.0-dev mpv mpd` (without the `-dev` packages the build fails, without `mpv` and `mpd` video and music do not play; optional: `gnuplot-nox` for the charts, `libpcre2-dev` for the highlighting of the editor), rebuild into `~/ede-work-v2/install`, and into `/opt/ede` for the login screen. There is no record that the translation was installed there: look for wrong wording and cut texts, above all in the panel and its applets. Then `docs/pending-tests.md` from 5.7 on (6.14 to 6.18 are the calendar, music, video, mail and web browser; plus 5.17, 2.9, 2.10, 3.5, 3.9, 3.10, and 6.13, `epad`, with 6.1 to check that `ede-ide` still behaves) and the login tests 10.3 to 10.6 (10.6, suspend, needs real hardware; on the VM it never woke).
+1. Tests on the real screen (mine). First, on `ede-sid`: pull `main`, `sudo apt install cargo orca at-spi2-core libcmark-dev libgmime-3.0-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev libwpewebkit-2.0-dev mpv mpd` (without the `-dev` packages the build fails, without `mpv` and `mpd` video and music do not play; optional: `gnuplot-nox` for the charts, `libpcre2-dev` for the highlighting of the editor), rebuild into `~/ede-work-v2/install`, and into `/opt/ede` for the login screen. There is no record that the translation was installed there: look for wrong wording and cut texts, above all in the panel and its applets. Then `docs/pending-tests.md` from 5.7 on (6.14 to 6.18 are the calendar, music, video, mail and web browser; plus 5.17, 2.9, 2.10, 3.5, 3.9, 3.10, and 6.13, `epad`, with 6.1 to check that `ede-ide` still behaves) and the login tests 10.3 to 10.6 (10.6, suspend, needs real hardware; on the VM it never woke).
 
 2. Work that needs no screen (cloud session), in this order:
    a. done: the editor base and `epad` (I will show the EDE 1 `epad` code later as the model for its look);
@@ -27,7 +27,7 @@ Two lines of work are open:
 
 Guideline for the office tools: spartan, "less is more"; each program does one thing, few dependencies, plain text only.
 
-Also open: points 1, 2, 7, 34 and 38 of `docs/06-vm-problems.md`; what `docs/cleanup.md` lists (add to it what you notice and do not do); two branches in `jreinaleon/fltk` waiting for my review (layer-shell in one file, AccessKit prototype).
+Also open: points 1, 2, 7, 34 and 38 of `docs/06-vm-problems.md`; what `docs/cleanup.md` lists (add to it what you notice and do not do); in `jreinaleon/fltk`, the layer-shell-in-one-file branch waiting for my review.
 
 Pending, and on hold until I ask: updating the local copies on my laptop.
 
