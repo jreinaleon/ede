@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-diff %F
+Icon=text-x-generic
+Categories=Utility;TextTools;
+Name=Compare Files
+Name[es]=Comparar archivos
+Comment=See the differences between two text files
+Comment[es]=Ver las diferencias entre dos archivos de texto
+Keywords=diff;compare;merge;patch;
+Keywords[es]=diferencias;comparar;parche;
