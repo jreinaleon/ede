@@ -40,7 +40,6 @@
 
 #include "EDE_FileView.h"
 #include "Util.h"
-#include "filesystem.h" // is_on_same_fs()
 #include "fsops.h"
 
 
@@ -460,7 +459,7 @@ static void paste_files(const std::string& to) {
 	// Count files in directories
 	// A move on the same filesystem is a rename: what has nothing to merge with goes in one
 	// piece. Listing what is inside would find it "already there" once its folder had moved.
-	const bool rename_only = operation == CUT && is_on_same_fs(to.c_str(), from[0].c_str());
+	const bool rename_only = operation == CUT && same_filesystem(to, from[0]);
 	const auto dest_of = [&](const std::string& src) {
 		return to + src.substr(std::min(srcdir.size(), src.size()));
 	};

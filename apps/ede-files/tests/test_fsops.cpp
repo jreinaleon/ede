@@ -74,6 +74,9 @@ int main() {
 	CHECK(!fs::is_symlink(root + "shortcut"));
 	CHECK(fs::exists(keep + "precious"));
 
+	CHECK(same_filesystem(root, keep));
+	CHECK(!same_filesystem("/proc/", keep));
+
 	fs::remove_all(root);
 	return 0;
 }

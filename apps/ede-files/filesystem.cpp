@@ -60,17 +60,6 @@ const char* find_fs_for(const char* file) {
 }
 
 
-// Tests if two files are on the same filesystem
-// This can't use statfs cause there is no way to compare 
-// two "struct statfs" values
-bool is_on_same_fs(const char* file1, const char* file2) {
-	const char* fs1 = find_fs_for(file1);
-	const char* fs2 = find_fs_for(file2);
-	// See if file2 matches the same filesystem
-	return fs1 && fs2 && std::string_view(fs1)==fs2;
-}
-
-
 // Find filesystem total size and free space (in bytes)
 // dir is any directory on the filesystem
 bool fs_usage(const char* dir, double &total, double &free) {

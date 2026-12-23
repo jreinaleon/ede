@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <filesystem>
+#include <sys/stat.h>
 #include <unistd.h>
 
 namespace fs = std::filesystem;
@@ -47,4 +48,11 @@ void remove_listed(const std::vector<std::string>& list,
 	for (auto path = list.rbegin(); path != list.rend(); ++path)
 		if (path->ends_with('/') && rmdir(path->c_str()) != 0)
 			failed(*path, true, errno);
+}
+
+bool same_filesystem(const std::string& dir, const std::string& path) {
+	std::string bare = path;
+	while (bare.size() > 1 && bare.ends_with('/')) bare.pop_back();
+	struct stat to, from;
+	return stat(dir.c_str(), &to) == 0 && lstat(bare.c_str(), &from) == 0 && to.st_dev == from.st_dev;
 }

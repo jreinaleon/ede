@@ -25,9 +25,6 @@ std::vector<MountEntry> read_mounts();
 // Get mount point of filesystem for given file
 const char* find_fs_for(const char* file);
 
-// Tests if two files are on the same filesystem
-bool is_on_same_fs(const char* file1, const char* file2);
-
 // Find filesystem total size and free space (in bytes)
 // dir is any directory on the filesystem
 bool fs_usage(const char* dir, double &total, double &free);

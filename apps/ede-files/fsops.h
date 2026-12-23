@@ -27,4 +27,7 @@ bool list_tree(const std::string& path, const Walk& walk, std::vector<std::strin
 void remove_listed(const std::vector<std::string>& list,
                    const std::function<void(const std::string& path, bool directory, int error)>& failed);
 
+// True if path (the link itself, if it is one) can be renamed into the directory dir
+bool same_filesystem(const std::string& dir, const std::string& path);
+
 #endif
