@@ -52,6 +52,10 @@ void Child::stop() {
 		}
 }
 
+void Child::interrupt() {
+	if (pid_ > 0) kill(pid_, SIGINT);
+}
+
 bool Child::start(const std::vector<std::string> &argv, const std::string &input,
                   const std::string &input_file, bool capture) {
 	stop();
@@ -107,7 +111,9 @@ void Child::drain(int &fd, std::string &into) {
 	while (fd >= 0) {
 		const ssize_t n = read(fd, buf, sizeof(buf));
 		if (n > 0) {
-			if (into.size() < MAX_OUTPUT) into.append(buf, std::size_t(n));
+			into.append(buf, std::size_t(n));
+			// the end is what matters: a failing program says why last
+			if (into.size() > MAX_OUTPUT) into.erase(0, into.size() - MAX_OUTPUT);
 		} else if (n < 0 && errno == EINTR) {
 			continue;
 		} else {
@@ -177,12 +183,15 @@ std::string file_name(std::time_t when) {
 	return text;
 }
 
-std::string pictures_dir(const std::string &home, const std::string &config_home) {
+namespace {
+
+std::string user_dir(const std::string &variable, const std::string &name, const std::string &home,
+                     const std::string &config_home) {
 	namespace fs = std::filesystem;
 	std::error_code ec;
 	std::ifstream dirs((config_home.empty() ? home + "/.config" : config_home) + "/user-dirs.dirs");
 	for (std::string line; std::getline(dirs, line);) {
-		const std::string key = "XDG_PICTURES_DIR=\"";
+		const std::string key = variable + "=\"";
 		if (line.rfind(key, 0) != 0) continue;
 		const std::size_t end = line.find('"', key.size());
 		if (end == std::string::npos) continue;
@@ -190,8 +199,26 @@ std::string pictures_dir(const std::string &home, const std::string &config_home
 		if (dir.rfind("$HOME", 0) == 0) dir = home + dir.substr(5);
 		if (!dir.empty() && dir[0] == '/' && fs::is_directory(dir, ec)) return dir;
 	}
-	if (fs::is_directory(home + "/Pictures", ec)) return home + "/Pictures";
+	if (fs::is_directory(home + "/" + name, ec)) return home + "/" + name;
 	return home;
+}
+
+}  // namespace
+
+std::string pictures_dir(const std::string &home, const std::string &config_home) {
+	return user_dir("XDG_PICTURES_DIR", "Pictures", home, config_home);
+}
+
+std::string videos_dir(const std::string &home, const std::string &config_home) {
+	return user_dir("XDG_VIDEOS_DIR", "Videos", home, config_home);
+}
+
+std::string last_line(const std::string &text) {
+	const std::size_t end = text.find_last_not_of(" \r\n\t");
+	if (end == std::string::npos) return {};
+	const std::size_t start = text.rfind('\n', end);
+	const std::size_t from = start == std::string::npos ? 0 : start + 1;
+	return text.substr(from, end + 1 - from);
 }
 
 }  // namespace shot

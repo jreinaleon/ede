@@ -31,7 +31,9 @@ public:
 	bool succeeded() const { return ok_; }
 	const std::string &output() const { return out_; }  // standard output
 	const std::string &errors() const { return err_; }  // standard error
-	void stop();
+	// SIGINT: asks a program such as wf-recorder to finish its file and end
+	void interrupt();
+	void stop();  // kills it
 
 private:
 	void drain(int &fd, std::string &into);
@@ -58,5 +60,11 @@ std::string file_name(std::time_t when);
 // The user's folder for pictures (XDG_PICTURES_DIR of user-dirs.dirs), else ~/Pictures if it
 // exists, else the home folder
 std::string pictures_dir(const std::string &home, const std::string &config_home);
+
+// The same for videos (XDG_VIDEOS_DIR, ~/Videos)
+std::string videos_dir(const std::string &home, const std::string &config_home);
+
+// The last line of a text that says something
+std::string last_line(const std::string &text);
 
 }  // namespace shot
