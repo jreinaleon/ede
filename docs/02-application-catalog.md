@@ -28,7 +28,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | 9 | Screenshots | Spectacle | Screenshot (built in) | — | **`ede-screenshot`** (done, 2026-12-23): screen, window, region, delay, copy/save | Front end to **grim + slurp** (+ `wl-copy`) | S |
 | 10 | Power, idle and brightness | PowerDevil | Settings → Power | **ede-screensaver-conf** (idle and brightness) and **`ede-applet-brightness`** (done, 2026-12-23) | Done: brightness in the dialog, the panel and the brightness keys | Front end to **swayidle/swaylock** and **brightnessctl** | S |
 | 11 | System monitor | System Monitor | System Monitor | CPU and memory applets | **`ede-sysmon`** (done, 2026-12-23): processes (kill, priority), CPU, memory, network, disks | Native on `/proc` | M |
-| 12 | PDF and document viewer | Okular | Papers / Document Viewer | — | `ede-docview` | Native on **libmupdf** or **poppler-cpp** (to be decided) | M |
+| 12 | PDF and document viewer | Okular | Papers / Document Viewer | — | **`ede-docview`** (done, 2026-12-23): PDF only | Native on **poppler-glib** (MuPDF is AGPL) | M |
 
 ## P2: Highly recommended
 

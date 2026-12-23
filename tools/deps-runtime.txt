@@ -24,6 +24,8 @@ mpv
 mpd
 # ede-applet-network and ede-network-conf; network-manager-openvpn is optional (OpenVPN files)
 network-manager
+# ede-docview: printing (lp); a printer is set up with CUPS
+cups-client
 # ede-screenshot
 grim
 slurp

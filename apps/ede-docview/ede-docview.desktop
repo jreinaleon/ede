@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-docview %f
+Icon=x-office-document
+Categories=Office;Viewer;
+MimeType=application/pdf;application/x-pdf;
+Name=Document Viewer
+Name[es]=Visor de documentos
+Comment=Read PDF documents
+Comment[es]=Leer documentos PDF

@@ -28,6 +28,7 @@ ede-conf: ede-core |
 ede-desktop: ede-core | ede-data
 ede-desktop-conf: ede-core | ede-desktop
 ede-dialog: ede-core | 
+ede-docview: ede-core | ede-launch
 ede-greeter: ede-core | ede-compositor
 ede-polkit-agent: ede-core | 
 ede-help: ede-core | ede-launch

@@ -21,6 +21,7 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-music`](ede-music/) | Music player, front end of mpd |
 | [`ede-player`](ede-player/) | Video player, control window of mpv |
 | [`ede-screenshot`](ede-screenshot/) | Screenshots of the screen, a window or a region (grim, slurp) |
+| [`ede-docview`](ede-docview/) | Document viewer (PDF, poppler) |
 | [`ede-web`](ede-web/) | Web browser (WPE WebKit) |
 | [`ede-sysmon`](ede-sysmon/) | System monitor: processes, processor, memory, network, disks |
 

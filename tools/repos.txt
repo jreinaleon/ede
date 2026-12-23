@@ -19,6 +19,7 @@ ede-conf
 ede-desktop
 ede-desktop-conf
 ede-dialog
+ede-docview
 epad
 ede-greeter
 ede-polkit-agent
