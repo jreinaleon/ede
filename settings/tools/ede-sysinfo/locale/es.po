@@ -1,0 +1,196 @@
+# Spanish translation of ede-sysinfo.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-sysinfo\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, c-format
+msgid "%u days, %u h %u min"
+msgstr "%u días, %u h %u min"
+
+#, c-format
+msgid "%u h %u min"
+msgstr "%u h %u min"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Operating system"
+msgstr "Sistema operativo"
+
+msgid "Kernel"
+msgstr "Núcleo"
+
+msgid "Desktop"
+msgstr "Escritorio"
+
+msgid "Computer name"
+msgstr "Nombre del equipo"
+
+msgid "Running for"
+msgstr "Encendido desde hace"
+
+msgid "Computer"
+msgstr "Equipo"
+
+msgid "Manufacturer"
+msgstr "Fabricante"
+
+msgid "Model"
+msgstr "Modelo"
+
+msgid "Mainboard"
+msgstr "Placa base"
+
+msgid "Firmware"
+msgstr "Firmware"
+
+msgid "Firmware type"
+msgstr "Tipo de firmware"
+
+msgid "Virtual machine"
+msgstr "Máquina virtual"
+
+msgid "Yes"
+msgstr "Sí"
+
+msgid "Processor"
+msgstr "Procesador"
+
+msgid "Architecture"
+msgstr "Arquitectura"
+
+msgid "Cores"
+msgstr "Núcleos"
+
+msgid "Threads"
+msgstr "Hilos"
+
+msgid "Highest frequency"
+msgstr "Frecuencia máxima"
+
+msgid "Memory"
+msgstr "Memoria"
+
+msgid "Installed, usable"
+msgstr "Instalada y utilizable"
+
+msgid "Available"
+msgstr "Disponible"
+
+msgid "Swap"
+msgstr "Intercambio"
+
+msgid "None"
+msgstr "Ninguno"
+
+msgid "Graphics"
+msgstr "Gráficos"
+
+msgid "Card"
+msgstr "Tarjeta"
+
+msgid "Driver"
+msgstr "Controlador"
+
+msgid "Unknown: lspci is not installed (pciutils)"
+msgstr "Desconocida: lspci no está instalado (pciutils)"
+
+msgid "No graphics card found on the PCI bus"
+msgstr "No hay ninguna tarjeta gráfica en el bus PCI"
+
+msgid "Disks"
+msgstr "Discos"
+
+msgid "removable"
+msgstr "extraíble"
+
+msgid "hard disk"
+msgstr "disco duro"
+
+msgid "solid state"
+msgstr "estado sólido"
+
+msgid "None found"
+msgstr "No se ha encontrado ninguno"
+
+msgid "Filesystems"
+msgstr "Sistemas de archivos"
+
+#, c-format
+msgid "%s used of %s (%s on %s)"
+msgstr "%s usados de %s (%s en %s)"
+
+msgid "PCI devices"
+msgstr "Dispositivos PCI"
+
+msgid "Unknown"
+msgstr "Desconocidos"
+
+msgid "lspci is not installed (pciutils)"
+msgstr "lspci no está instalado (pciutils)"
+
+msgid "lspci could not read the devices"
+msgstr "lspci no ha podido leer los dispositivos"
+
+msgid "USB devices"
+msgstr "Dispositivos USB"
+
+msgid "Unnamed device"
+msgstr "Dispositivo sin nombre"
+
+msgid "lsusb is not installed (usbutils)"
+msgstr "lsusb no está instalado (usbutils)"
+
+msgid "lsusb could not read the devices"
+msgstr "lsusb no ha podido leer los dispositivos"
+
+msgid "Network interfaces"
+msgstr "Interfaces de red"
+
+msgid "Connected"
+msgstr "Conectada"
+
+msgid "Not connected"
+msgstr "Sin conexión"
+
+msgid "Address"
+msgstr "Dirección"
+
+msgid "Line copied."
+msgstr "Línea copiada."
+
+msgid "Copied, without computer name or addresses."
+msgstr "Copiado, sin nombre ni direcciones."
+
+msgid "System information"
+msgstr "Información del sistema"
+
+msgid "Overview"
+msgstr "Resumen"
+
+msgid "Storage"
+msgstr "Almacenamiento"
+
+msgid "Devices"
+msgstr "Dispositivos"
+
+msgid "Network"
+msgstr "Red"
+
+msgid "&Copy all"
+msgstr "&Copiar todo"
+
+msgid "&Refresh"
+msgstr "Act&ualizar"
+
+msgid "C&lose"
+msgstr "Ce&rrar"
+
+msgid "Usage: ede-sysinfo\n\nWhat this computer and its system are.\n"
+msgstr "Uso: ede-sysinfo\n\nCómo son este equipo y su sistema.\n"
