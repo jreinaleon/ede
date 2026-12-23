@@ -3,6 +3,7 @@
 
 #include "save.h"
 
+#include <memory>
 #include <algorithm>
 #include <cerrno>
 #include <csetjmp>
@@ -198,18 +199,19 @@ bool save_png(const std::string &path, const Image &image) {
 	return out.commit();
 }
 
+// libjpeg's memory output is malloc'ed
+using Encoded = std::unique_ptr<unsigned char, void (*)(void *)>;
+
 bool save_jpeg(const std::string &path, const Image &image) {
 	if (!image.valid()) return false;
 	const Image flat = opaque(image);
 	unsigned char *buffer = nullptr;
 	unsigned long size = 0;
-	bool ok = encode_jpeg(flat, buffer, size);
-	if (ok) {
-		Output out(path);
-		ok = out.file && std::fwrite(buffer, 1, size, out.file) == size && out.commit();
-	}
-	std::free(buffer);
-	return ok;
+	const bool ok = encode_jpeg(flat, buffer, size);
+	const Encoded owned(buffer, std::free);
+	if (!ok) return false;
+	Output out(path);
+	return out.file && std::fwrite(buffer, 1, size, out.file) == size && out.commit();
 }
 
 bool save_pdf(const std::string &path, std::size_t pages, const std::function<Image(std::size_t)> &load) {
@@ -261,12 +263,10 @@ bool save_pdf(const std::string &path, std::size_t pages, const std::function<Im
 			unsigned char *buffer = nullptr;
 			unsigned long size = 0;
 			const bool ok = encode_jpeg(image, buffer, size);
-			if (ok) {
-				std::fprintf(f, "/BitsPerComponent 8 /Filter /DCTDecode /Length %lu >>\nstream\n", size);
-				std::fwrite(buffer, 1, size, f);
-			}
-			std::free(buffer);
+			const Encoded owned(buffer, std::free);
 			if (!ok) return false;
+			std::fprintf(f, "/BitsPerComponent 8 /Filter /DCTDecode /Length %lu >>\nstream\n", size);
+			std::fwrite(buffer, 1, size, f);
 		}
 		std::fputs("\nendstream\nendobj\n", f);
 		if (std::ferror(f)) return false;

@@ -512,7 +512,8 @@ void SciCalc::cb_check_inv(Fl_Button* o, void* v) {
 
 void SciCalc::cb_but_quit_i(Fl_Button*, void*) {
   win->hide();
-delete win;
+  // this runs from a button of the window: it can only go once the callback is over
+  Fl::delete_widget(win);
 }
 void SciCalc::cb_but_quit(Fl_Button* o, void* v) {
   ((SciCalc*)(o->parent()->user_data()))->cb_but_quit_i(o,v);

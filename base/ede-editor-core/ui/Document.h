@@ -28,8 +28,8 @@ public:
     Document(const Document &) = delete;
     Document &operator=(const Document &) = delete;
 
-    Fl_Text_Buffer *buffer() const { return text_; }
-    Fl_Text_Buffer *style_buffer() const { return style_; }
+    Fl_Text_Buffer *buffer() const { return text_.get(); }
+    Fl_Text_Buffer *style_buffer() const { return style_.get(); }
     Highlighter &highlighter() { return *hl_; }
 
     // File name, empty for a new document.
@@ -93,8 +93,8 @@ public:
     void schedule_highlight();
 
 private:
-    Fl_Text_Buffer *text_;
-    Fl_Text_Buffer *style_;
+    std::unique_ptr<Fl_Text_Buffer> text_;
+    std::unique_ptr<Fl_Text_Buffer> style_;
     std::unique_ptr<Highlighter> hl_;
     std::string path_;
     std::string title_;

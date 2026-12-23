@@ -22,6 +22,10 @@ using PageRef = std::unique_ptr<PopplerPage, Unref>;
 
 constexpr int MAX_OUTLINE_DEPTH = 32;
 
+// what cairo hands out
+using Surface = std::unique_ptr<cairo_surface_t, void (*)(cairo_surface_t *)>;
+using Cairo = std::unique_ptr<cairo_t, void (*)(cairo_t *)>;
+
 std::string take(char *text) {
 	std::string ret = printable(text);
 	g_free(text);
@@ -83,9 +87,8 @@ PopplerRectangle span(Point from, Point to) {
 
 std::string printable(const char *text) {
 	if (!text) return {};
-	char *valid = g_utf8_make_valid(text, -1);
-	std::string ret = valid;
-	g_free(valid);
+	const std::unique_ptr<char, void (*)(void *)> valid(g_utf8_make_valid(text, -1), g_free);
+	std::string ret = valid.get();
 	for (char &c : ret)
 		if (static_cast<unsigned char>(c) < 0x20 || c == 0x7f) c = ' ';
 	return ret;
@@ -175,12 +178,10 @@ Picture Document::render(int page, double scale, int rotation) const {
 	const int w = std::clamp(static_cast<int>(std::lround(pw * scale)), 1, 32000);
 	const int h = std::clamp(static_cast<int>(std::lround(ph * scale)), 1, 32000);
 
-	cairo_surface_t *surface = cairo_image_surface_create(CAIRO_FORMAT_RGB24, w, h);
-	if (cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
-		cairo_surface_destroy(surface);
-		return pic;
-	}
-	cairo_t *cr = cairo_create(surface);
+	const Surface surface(cairo_image_surface_create(CAIRO_FORMAT_RGB24, w, h), cairo_surface_destroy);
+	if (cairo_surface_status(surface.get()) != CAIRO_STATUS_SUCCESS) return pic;
+	Cairo context(cairo_create(surface.get()), cairo_destroy);
+	cairo_t *cr = context.get();
 	cairo_set_source_rgb(cr, 1, 1, 1);
 	cairo_paint(cr);
 	cairo_scale(cr, scale, scale);
@@ -189,15 +190,15 @@ Picture Document::render(int page, double scale, int rotation) const {
 	if (rotation == 3) cairo_translate(cr, 0, s.w);
 	cairo_rotate(cr, rotation * std::acos(-1.0) / 2);
 	poppler_page_render(p.get(), cr);
-	cairo_destroy(cr);
-	cairo_surface_flush(surface);
+	context.reset();
+	cairo_surface_flush(surface.get());
 
 	pic.w = w;
 	pic.h = h;
 	pic.scale = scale;
 	pic.rgb.resize(static_cast<size_t>(w) * h * 3);
-	const unsigned char *data = cairo_image_surface_get_data(surface);
-	const int stride = cairo_image_surface_get_stride(surface);
+	const unsigned char *data = cairo_image_surface_get_data(surface.get());
+	const int stride = cairo_image_surface_get_stride(surface.get());
 	unsigned char *to = pic.rgb.data();
 	for (int y = 0; y < h; y++) {
 		const auto *row = reinterpret_cast<const uint32_t *>(data + static_cast<size_t>(y) * stride);
@@ -207,7 +208,6 @@ Picture Document::render(int page, double scale, int rotation) const {
 			*to++ = static_cast<unsigned char>(row[x]);
 		}
 	}
-	cairo_surface_destroy(surface);
 	return pic;
 }
 

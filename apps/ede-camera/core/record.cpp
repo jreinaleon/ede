@@ -3,6 +3,7 @@
 
 #include "record.h"
 
+#include <memory>
 #include <cerrno>
 #include <csignal>
 #include <cstdio>
@@ -57,7 +58,8 @@ bool save_jpeg(const std::string &path, const Frame &frame) {
 	const mode_t mask = umask(0);
 	umask(mask);
 	fchmod(fd, 0666 & ~mask);
-	std::FILE *file = fdopen(fd, "wb");
+	std::unique_ptr<std::FILE, int (*)(std::FILE *)> handle(fdopen(fd, "wb"), std::fclose);
+	std::FILE *file = handle.get();
 	if (!file) {
 		close(fd);
 		unlink(aside.c_str());
@@ -84,7 +86,7 @@ bool save_jpeg(const std::string &path, const Frame &frame) {
 	jpeg_finish_compress(&jpeg);
 	jpeg_destroy_compress(&jpeg);
 	bool ok = std::fflush(file) == 0 && !std::ferror(file) && fsync(fd) == 0;
-	ok = std::fclose(file) == 0 && ok;
+	ok = std::fclose(handle.release()) == 0 && ok;
 	// link() does not replace; rename() where the file system has no links
 	if (ok && link(aside.c_str(), path.c_str()) != 0)
 		ok = errno != EEXIST && std::rename(aside.c_str(), path.c_str()) == 0;

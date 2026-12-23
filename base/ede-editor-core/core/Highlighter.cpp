@@ -3,6 +3,7 @@
 
 #include "Highlighter.h"
 
+#include <memory>
 #include <FL/Fl_Text_Buffer.H>
 
 #include <algorithm>
@@ -25,9 +26,8 @@ int count_newlines(const char *s, int len) {
 }
 
 std::string buffer_range(Fl_Text_Buffer *buf, int start, int end) {
-    char *t = buf->text_range(start, end);
-    std::string s = t ? t : "";
-    std::free(t);
+    const std::unique_ptr<char, void (*)(void *)> t(buf->text_range(start, end), std::free);
+    std::string s = t ? t.get() : "";
     return s;
 }
 

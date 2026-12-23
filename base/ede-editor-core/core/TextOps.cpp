@@ -5,6 +5,7 @@
 
 #include "Highlighter.h"
 
+#include <memory>
 #include <FL/Fl_Text_Buffer.H>
 
 #include <cctype>
@@ -16,9 +17,8 @@ namespace glimmer {
 std::string buffer_text(Fl_Text_Buffer *buf, int start, int end) {
     if (end <= start)
         return {};
-    char *t = buf->text_range(start, end);
-    std::string s = t ? t : "";
-    std::free(t);
+    const std::unique_ptr<char, void (*)(void *)> t(buf->text_range(start, end), std::free);
+    std::string s = t ? t.get() : "";
     return s;
 }
 

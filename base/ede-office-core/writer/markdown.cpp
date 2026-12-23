@@ -5,6 +5,7 @@
 #include "Tr.h"
 #include "sheet.h"
 
+#include <memory>
 #include <cmark.h>
 
 #include <cerrno>
@@ -376,9 +377,8 @@ std::string markdown_to_html(const std::string &markdown, const MarkdownOptions 
   tame_links(doc, options);
 
   // safe mode: raw HTML of the document is dropped
-  char *out = cmark_render_html(doc, CMARK_OPT_DEFAULT);
-  std::string html = out;
-  free(out);
+  const std::unique_ptr<char, void (*)(void *)> out(cmark_render_html(doc, CMARK_OPT_DEFAULT), free);
+  std::string html = out.get();
   cmark_node_free(doc);
   return html;
 }

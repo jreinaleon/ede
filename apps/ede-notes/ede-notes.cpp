@@ -4,6 +4,7 @@
 // ede-notes: the list of notes and the text of the chosen one. A note is saved by itself, a
 // moment after it is written and before anything else is done with it.
 
+#include <edelib/Handle.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -59,7 +60,7 @@ edelib::Window *win;
 Fl_Input *search;
 Fl_Hold_Browser *list;
 Fl_Text_Editor *editor;
-Fl_Text_Buffer *buffer;
+std::unique_ptr<Fl_Text_Buffer> buffer;
 Fl_Box *status_line;
 int signal_pipe[2] = {-1, -1};
 
@@ -89,10 +90,8 @@ std::string date_text(std::time_t when) {
 }
 
 std::string current_text() {
-	char *raw = buffer->text();
-	std::string s = raw ? raw : "";
-	std::free(raw);
-	return s;
+	const edelib::MallocPtr<char> raw(buffer->text());
+	return raw ? raw.get() : "";
 }
 
 Note *find(const std::string &id) {
@@ -169,14 +168,13 @@ void text_changed(int, int inserted, int removed, int, const char *, void *) {
 
 // A new buffer, so that undo never brings back the text of another note
 void set_text(const std::string &text) {
-	auto *next = new Fl_Text_Buffer;
+	auto next = std::make_unique<Fl_Text_Buffer>();
 	next->text(text.c_str());
 	next->canUndo(0);
 	next->canUndo(1);
 	next->add_modify_callback(text_changed, nullptr);
-	editor->buffer(next);
-	delete buffer;
-	buffer = next;
+	editor->buffer(next.get());
+	buffer = std::move(next); /* the old one goes once the editor shows the new one */
 	editor->insert_position(0);
 	editor->show_insert_position();
 	editor->redraw();
@@ -498,8 +496,8 @@ int main(int argc, char **argv) {
 
 	fl_open_display();
 	make_window();
-	buffer = new Fl_Text_Buffer;
-	editor->buffer(buffer);
+	buffer = std::make_unique<Fl_Text_Buffer>();
+	editor->buffer(buffer.get());
 
 	std::size_t skipped = 0;
 	all = store->load(&skipped);
@@ -516,6 +514,6 @@ int main(int argc, char **argv) {
 	const int status = Fl::run();
 	editor->buffer(static_cast<Fl_Text_Buffer *>(nullptr));
 	delete win;
-	delete buffer;
+	buffer.reset();
 	return status;
 }

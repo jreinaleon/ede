@@ -13,6 +13,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Handle.h>
 #include <string>
 #include <edelib/Nls.h>
 #include <config.h>
@@ -111,20 +112,17 @@ void close_cb(Fl_Widget*, void*) {
 	win->hide();
 }
 
-char* prepare_style(char* txt, int len) {
+std::string prepare_style(const char* txt, int len) {
 	// paint all with 'A' style at startup
-	char* style = new char[len + 1];
-	memset(style, 'A', len);
-	style[len] = '\0';
+	std::string style(len, 'A');
 
 	// find bold keywords and paint them
-	char* p = 0;
+	const char* p = 0;
 	for(int i = 0; i < BOLD_KEYWORDS_LEN; i++) {
 		p = strstr(txt, _(bold_keywords[i]));
 		if(!p)
 			continue;
-		unsigned int len = strlen(_(bold_keywords[i]));
-		memset(&style[p - txt], 'B', len);
+		style.replace(p - txt, strlen(_(bold_keywords[i])), strlen(_(bold_keywords[i])), 'B');
 	}
 
 	return style;
@@ -182,12 +180,8 @@ int main(int argc, char **argv) {
 		// load style buff
 		stylebuff = new Fl_Text_Buffer(buff->length());
 		// text() returns a malloc'ed copy
-		char* text = buff->text();
-		char* style = prepare_style(text, buff->length());
-		free(text);
-
-		stylebuff->text(style);
-		delete [] style;
+		const edelib::MallocPtr<char> text(buff->text());
+		stylebuff->text(prepare_style(text.get(), buff->length()).c_str());
 
 		txt_display->buffer(buff);
 		txt_display->highlight_data(stylebuff, style_table, 

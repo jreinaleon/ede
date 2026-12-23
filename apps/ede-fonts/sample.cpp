@@ -98,14 +98,17 @@ int Sample::render(int width, float factor, bool keep) {
 	if (!font || !font->map || !font->desc || width <= 2 * MARGIN) return 0;
 	const int pw = std::max(1, static_cast<int>(std::lround(width * factor)));
 
-	struct Block { PangoLayout *layout; int y, label; };
-	PangoContext *context = pango_font_map_create_context(font->map);
+	using Context = std::unique_ptr<PangoContext, void (*)(gpointer)>;
+	using Layout = std::unique_ptr<PangoLayout, void (*)(gpointer)>;
+	struct Block { Layout layout; int y, label; };
+	const Context context(pango_font_map_create_context(font->map), g_object_unref);
 	std::vector<Block> blocks;
 	int y = MARGIN;
 	// `own` is false for a title the face has no letters for: the desktop's font then
-	PangoContext *plain = pango_font_map_create_context(pango_cairo_font_map_get_default());
+	const Context plain(pango_font_map_create_context(pango_cairo_font_map_get_default()), g_object_unref);
 	auto add = [&](const std::string &s, int size, int label, bool own = true) {
-		PangoLayout *layout = pango_layout_new(own ? context : plain);
+		Layout owned(pango_layout_new(own ? context.get() : plain.get()), g_object_unref);
+		PangoLayout *layout = owned.get();
 		PangoFontDescription *d = own ? pango_font_description_copy(font->desc)
 		                              : pango_font_description_from_string("Sans");
 		pango_font_description_set_absolute_size(d, size * factor * PANGO_SCALE);
@@ -124,11 +127,8 @@ int Sample::render(int width, float factor, bool keep) {
 		int h = 0;
 		pango_layout_get_pixel_size(layout, nullptr, &h);
 		const int logical = static_cast<int>(std::ceil(h / factor));
-		if (y + logical > MAX_HEIGHT) {
-			g_object_unref(layout);
-			return;
-		}
-		blocks.push_back({layout, y, label});
+		if (y + logical > MAX_HEIGHT) return;
+		blocks.push_back({std::move(owned), y, label});
 		y += logical + SPACING;
 	};
 	add(title, TEXT_SIZE + 8, 0, title_covered);
@@ -153,7 +153,8 @@ int Sample::render(int width, float factor, bool keep) {
 			const int x = MARGIN + (b.label ? 30 : 0);
 			if (b.label) {
 				// the size, in the desktop's font, level with the first line
-				PangoLayout *number = pango_cairo_create_layout(cr);
+				const Layout owned(pango_cairo_create_layout(cr), g_object_unref);
+				PangoLayout *number = owned.get();
 				PangoFontDescription *d = pango_font_description_from_string("Sans");
 				pango_font_description_set_absolute_size(d, 11 * factor * PANGO_SCALE);
 				pango_layout_set_font_description(number, d);
@@ -161,20 +162,19 @@ int Sample::render(int width, float factor, bool keep) {
 				const std::string n = std::to_string(b.label);
 				pango_layout_set_text(number, n.c_str(), -1);
 				cairo_move_to(cr, MARGIN * factor,
-				              b.y * factor + (pango_layout_get_baseline(b.layout) - pango_layout_get_baseline(number)) / PANGO_SCALE);
+				              b.y * factor + (pango_layout_get_baseline(b.layout.get()) - pango_layout_get_baseline(number)) / PANGO_SCALE);
 				pango_cairo_show_layout(cr, number);
-				g_object_unref(number);
 			}
 			cairo_move_to(cr, x * factor, b.y * factor);
-			pango_cairo_update_layout(cr, b.layout);
-			pango_cairo_show_layout(cr, b.layout);
+			pango_cairo_update_layout(cr, b.layout.get());
+			pango_cairo_show_layout(cr, b.layout.get());
 		}
 		cairo_destroy(cr);
 		cairo_surface_flush(surface);
 		const int stride = cairo_image_surface_get_stride(surface);
 		const unsigned char *data = cairo_image_surface_get_data(surface);
-		auto *rgb = new uchar[static_cast<std::size_t>(pw) * ph * 3];
-		uchar *out = rgb;
+		std::unique_ptr<uchar[]> rgb(new uchar[static_cast<std::size_t>(pw) * ph * 3]);
+		uchar *out = rgb.get();
 		for (int row = 0; row < ph; row++) {
 			const auto *in = reinterpret_cast<const uint32_t *>(data + static_cast<std::size_t>(row) * stride);
 			for (int col = 0; col < pw; col++) {
@@ -183,14 +183,12 @@ int Sample::render(int width, float factor, bool keep) {
 				*out++ = static_cast<uchar>(in[col]);
 			}
 		}
-		image = std::make_unique<Fl_RGB_Image>(rgb, pw, ph, 3);
-		image->alloc_array = 1;
+		image = std::make_unique<Fl_RGB_Image>(rgb.get(), pw, ph, 3);
+		image->alloc_array = 1; // the image frees the pixels from here on
+		rgb.release();
 		image->scale(width, height, 0, 1);
 	}
 	if (surface) cairo_surface_destroy(surface);
-	for (const Block &b : blocks) g_object_unref(b.layout);
-	g_object_unref(context);
-	g_object_unref(plain);
 	return height;
 }
 

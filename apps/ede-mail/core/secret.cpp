@@ -3,6 +3,8 @@
 
 #include "secret.h"
 
+#include <memory>
+
 #ifdef EDE_MAIL_WITH_SECRET
 #include <libsecret/secret.h>
 #endif
@@ -24,27 +26,22 @@ const SecretSchema *schema() {
 bool keyring_built_in() { return true; }
 
 bool load_password(const std::string &user, const std::string &host, std::string &password) {
-	GError *error = nullptr;
-	gchar *p = secret_password_lookup_sync(schema(), nullptr, &error, "user", user.c_str(), "server", host.c_str(), nullptr);
-	if (error) g_error_free(error);
+	// a failure is just "no password": the error is not wanted
+	const std::unique_ptr<gchar, void (*)(gchar *)> p(
+	    secret_password_lookup_sync(schema(), nullptr, nullptr, "user", user.c_str(), "server", host.c_str(), nullptr),
+	    secret_password_free);
 	if (!p) return false;
-	password = p;
-	secret_password_free(p);
+	password = p.get();
 	return true;
 }
 
 bool store_password(const std::string &user, const std::string &host, const std::string &password) {
-	GError *error = nullptr;
-	const gboolean ok = secret_password_store_sync(schema(), SECRET_COLLECTION_DEFAULT, "EDE Mail", password.c_str(), nullptr,
-	                                              &error, "user", user.c_str(), "server", host.c_str(), nullptr);
-	if (error) g_error_free(error);
-	return ok;
+	return secret_password_store_sync(schema(), SECRET_COLLECTION_DEFAULT, "EDE Mail", password.c_str(), nullptr,
+	                                  nullptr, "user", user.c_str(), "server", host.c_str(), nullptr);
 }
 
 void forget_password(const std::string &user, const std::string &host) {
-	GError *error = nullptr;
-	secret_password_clear_sync(schema(), nullptr, &error, "user", user.c_str(), "server", host.c_str(), nullptr);
-	if (error) g_error_free(error);
+	secret_password_clear_sync(schema(), nullptr, nullptr, "user", user.c_str(), "server", host.c_str(), nullptr);
 }
 #else
 bool keyring_built_in() { return false; }

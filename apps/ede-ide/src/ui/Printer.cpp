@@ -8,6 +8,7 @@
 #include "Settings.h"
 #include "Theme.h"
 
+#include <memory>
 #include <FL/Fl_Printer.H>
 #include <FL/Fl_Text_Buffer.H>
 #include <FL/fl_draw.H>
@@ -48,10 +49,8 @@ bool print_document(Document &doc, const Settings &s, std::string &error) {
     char *msg = nullptr;
     int rc = printer.begin_job(0, nullptr, nullptr, &msg);
     if (rc != 0) {
-        if (msg) {
-            error = msg;
-            delete[] msg;
-        }
+        const std::unique_ptr<char[]> owned(msg);
+        if (msg) error = msg;
         return false;  // 1 = cancelled by the user
     }
 
@@ -149,9 +148,8 @@ bool print_document(Document &doc, const Settings &s, std::string &error) {
                         run.append(size_t(n), ' ');
                         col += n;
                     } else {
-                        char *raw = text->text_range(q, nq);
-                        run += raw;
-                        std::free(raw);
+                        const std::unique_ptr<char, void (*)(void *)> raw(text->text_range(q, nq), std::free);
+                        run += raw.get();
                         col++;
                     }
                     q = nq;

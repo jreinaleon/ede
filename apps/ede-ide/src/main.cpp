@@ -3,6 +3,7 @@
 
 // ede-ide: code editor for EDE, inspired by Glimmer.
 
+#include <unistd.h>
 #include <clocale>
 #include "Tr.h"
 #include "App.h"
@@ -49,10 +50,8 @@ struct FileArg {
 FileArg parse_file_arg(const std::string &arg) {
     FileArg f;
     f.path = arg;
-    if (FILE *probe = std::fopen(arg.c_str(), "r")) {
-        std::fclose(probe);
+    if (::access(arg.c_str(), R_OK) == 0)
         return f;
-    }
     size_t c1 = arg.rfind(':');
     if (c1 == std::string::npos || c1 == 0)
         return f;

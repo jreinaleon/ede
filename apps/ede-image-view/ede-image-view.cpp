@@ -380,19 +380,19 @@ void loadimage() {
 // ---- Editing: every change keeps the previous state for Undo ----
 
 // Replace the picture by the result of an edit (null: the edit did nothing)
-static void apply_edit(Fl_RGB_Image *result) {
-	if (!result || !pic) { delete result; return; }
+static void apply_edit(std::unique_ptr<Fl_RGB_Image> result) {
+	if (!result || !pic) return;
 	undo_stack.push_back(std::move(pic));
-	pic.reset(result);
+	pic = std::move(result);
 	modified = true;
 	showimage();
 }
 
-void rotate_left_cb(Fl_Widget*,void*) { if (pic) apply_edit(edelib::image_rotate90(pic.get(), false)); }
-void rotate_right_cb(Fl_Widget*,void*) { if (pic) apply_edit(edelib::image_rotate90(pic.get(), true)); }
-void rotate_180_cb(Fl_Widget*,void*) { if (pic) apply_edit(edelib::image_rotate180(pic.get())); }
-void flip_h_cb(Fl_Widget*,void*) { if (pic) apply_edit(edelib::image_flip(pic.get(), true)); }
-void flip_v_cb(Fl_Widget*,void*) { if (pic) apply_edit(edelib::image_flip(pic.get(), false)); }
+void rotate_left_cb(Fl_Widget*,void*) { if (pic) apply_edit(std::unique_ptr<Fl_RGB_Image>(edelib::image_rotate90(pic.get(), false))); }
+void rotate_right_cb(Fl_Widget*,void*) { if (pic) apply_edit(std::unique_ptr<Fl_RGB_Image>(edelib::image_rotate90(pic.get(), true))); }
+void rotate_180_cb(Fl_Widget*,void*) { if (pic) apply_edit(std::unique_ptr<Fl_RGB_Image>(edelib::image_rotate180(pic.get()))); }
+void flip_h_cb(Fl_Widget*,void*) { if (pic) apply_edit(std::unique_ptr<Fl_RGB_Image>(edelib::image_flip(pic.get(), true))); }
+void flip_v_cb(Fl_Widget*,void*) { if (pic) apply_edit(std::unique_ptr<Fl_RGB_Image>(edelib::image_flip(pic.get(), false))); }
 
 void undo_cb(Fl_Widget*,void*) {
 	if (undo_stack.empty()) return;
@@ -413,7 +413,7 @@ void crop_cb(Fl_Widget*,void*) {
 		return;
 	}
 	clear_selection();
-	apply_edit(edelib::image_crop(pic.get(), x, y, W, H));
+	apply_edit(std::unique_ptr<Fl_RGB_Image>(edelib::image_crop(pic.get(), x, y, W, H)));
 }
 
 // Write the picture as PNG (the only format FLTK writes)

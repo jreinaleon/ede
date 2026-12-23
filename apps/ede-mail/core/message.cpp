@@ -21,9 +21,8 @@ struct Unref {
 template <class T> using Ref = std::unique_ptr<T, Unref>;
 
 std::string take(char *s) {
-	std::string out = s ? s : "";
-	g_free(s);
-	return out;
+	const std::unique_ptr<char, void (*)(void *)> owned(s, g_free);
+	return owned ? owned.get() : "";
 }
 
 std::string str(const char *s) { return s ? s : ""; }
@@ -88,10 +87,9 @@ std::string one_line(std::string s) {
 
 void add_addresses(GMimeMessage *m, GMimeAddressType type, const std::string &list) {
 	if (list.empty()) return;
-	InternetAddressList *parsed = internet_address_list_parse(nullptr, one_line(list).c_str());
+	const Ref<InternetAddressList> parsed(internet_address_list_parse(nullptr, one_line(list).c_str()));
 	if (!parsed) return;
-	internet_address_list_append(g_mime_message_get_addresses(m, type), parsed);
-	g_object_unref(parsed);
+	internet_address_list_append(g_mime_message_get_addresses(m, type), parsed.get());
 }
 
 }  // namespace
@@ -127,14 +125,11 @@ std::string compose_message(const Draft &d) {
 	add_addresses(m.get(), GMIME_ADDRESS_TYPE_TO, d.to);
 	add_addresses(m.get(), GMIME_ADDRESS_TYPE_CC, d.cc);
 	g_mime_message_set_subject(m.get(), one_line(d.subject).c_str(), "utf-8");
-	GDateTime *now = g_date_time_new_now_local();
-	g_mime_message_set_date(m.get(), now);
-	g_date_time_unref(now);
+	const std::unique_ptr<GDateTime, void (*)(GDateTime *)> now(g_date_time_new_now_local(), g_date_time_unref);
+	g_mime_message_set_date(m.get(), now.get());
 	const std::size_t at = d.from_address.find('@');
 	const std::string domain = at == std::string::npos ? "localhost" : one_line(d.from_address.substr(at + 1));
-	char *id = g_mime_utils_generate_message_id(domain.c_str());
-	g_mime_message_set_message_id(m.get(), id);
-	g_free(id);
+	g_mime_message_set_message_id(m.get(), take(g_mime_utils_generate_message_id(domain.c_str())).c_str());
 	if (!d.in_reply_to.empty()) {
 		const std::string ref = "<" + one_line(d.in_reply_to) + ">";
 		g_mime_object_set_header(GMIME_OBJECT(m.get()), "In-Reply-To", ref.c_str(), nullptr);
@@ -164,11 +159,10 @@ std::string compose_message(const Draft &d) {
 		}
 		g_mime_message_set_mime_part(m.get(), GMIME_OBJECT(multi.get()));
 	}
-	GMimeFormatOptions *options = g_mime_format_options_new();
-	g_mime_format_options_set_newline_format(options, GMIME_NEWLINE_FORMAT_DOS);
-	std::string out = take(g_mime_object_to_string(GMIME_OBJECT(m.get()), options));
-	g_mime_format_options_free(options);
-	return out;
+	const std::unique_ptr<GMimeFormatOptions, void (*)(GMimeFormatOptions *)> options(g_mime_format_options_new(),
+	                                                                                 g_mime_format_options_free);
+	g_mime_format_options_set_newline_format(options.get(), GMIME_NEWLINE_FORMAT_DOS);
+	return take(g_mime_object_to_string(GMIME_OBJECT(m.get()), options.get()));
 }
 
 namespace {
@@ -187,10 +181,9 @@ void add_mailboxes(InternetAddressList *list, std::vector<std::string> &out, int
 
 std::vector<std::string> addresses(const std::string &list) {
 	std::vector<std::string> out;
-	InternetAddressList *parsed = internet_address_list_parse(nullptr, one_line(list).c_str());
+	const Ref<InternetAddressList> parsed(internet_address_list_parse(nullptr, one_line(list).c_str()));
 	if (!parsed) return out;
-	add_mailboxes(parsed, out, 0);
-	g_object_unref(parsed);
+	add_mailboxes(parsed.get(), out, 0);
 	return out;
 }
 

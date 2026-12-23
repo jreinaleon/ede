@@ -5,6 +5,7 @@
 // each with a password or an OAuth 2.0 sign-in.
 // Everything that uses the network runs in a second thread, so the window never stops.
 
+#include <edelib/Handle.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -1034,9 +1035,8 @@ public:
 		draft.cc = cc->value();
 		draft.bcc = bcc->value();
 		draft.subject = subject->value();
-		char *text = document->buffer()->text();
-		draft.text = text;
-		std::free(text);
+		const edelib::MallocPtr<char> text(document->buffer()->text());
+		draft.text = text.get();
 		std::vector<std::string> recipients;
 		for (const std::string *field : {&draft.to, &draft.cc, &draft.bcc})
 			for (const std::string &a : mail::addresses(*field)) recipients.push_back(a);

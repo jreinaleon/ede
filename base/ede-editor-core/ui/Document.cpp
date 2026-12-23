@@ -30,11 +30,11 @@ int count_newlines(const char *s, int n) {
 }  // namespace
 
 Document::Document() {
-    text_ = new Fl_Text_Buffer();
-    style_ = new Fl_Text_Buffer();
+    text_ = std::make_unique<Fl_Text_Buffer>();
+    style_ = std::make_unique<Fl_Text_Buffer>();
     // Keep the transcoding warning of FLTK quiet: files are decoded here.
     text_->transcoding_warning_action = nullptr;
-    hl_ = std::make_unique<Highlighter>(text_, style_);
+    hl_ = std::make_unique<Highlighter>(text_.get(), style_.get());
     hl_->line_overlay = [this](int line) {
         if (bookmarks_.count(line))
             return Overlay::Bookmark;
@@ -52,9 +52,7 @@ Document::Document() {
 Document::~Document() {
     Fl::remove_timeout(highlight_timeout, this);
     text_->remove_modify_callback(modify_cb, this);
-    hl_.reset();
-    delete style_;
-    delete text_;
+    hl_.reset(); // before the buffers it works on
 }
 
 void Document::set_title(const std::string &t) {
@@ -87,9 +85,8 @@ void Document::modify_cb(int pos, int inserted, int deleted, int, const char *de
     // Fl_Text_Buffer::tab_distance() reports the whole text as replaced by
     // itself; that is not an edit.
     if (inserted == deleted && deleted_text && pos == 0 && inserted == d->text_->length()) {
-        char *now = d->text_->text_range(0, inserted);
-        bool same = std::memcmp(now, deleted_text, size_t(inserted)) == 0;
-        std::free(now);
+        const std::unique_ptr<char, void (*)(void *)> now(d->text_->text_range(0, inserted), std::free);
+        bool same = std::memcmp(now.get(), deleted_text, size_t(inserted)) == 0;
         if (same)
             return;  // styles, bookmarks and the modified flag stay valid
     }
@@ -99,9 +96,8 @@ void Document::modify_cb(int pos, int inserted, int deleted, int, const char *de
         int removed = deleted_text ? count_newlines(deleted_text, deleted) : 0;
         int added = 0;
         if (inserted > 0) {
-            char *t = d->text_->text_range(pos, pos + inserted);
-            added = count_newlines(t, inserted);
-            std::free(t);
+            const std::unique_ptr<char, void (*)(void *)> t(d->text_->text_range(pos, pos + inserted), std::free);
+            added = count_newlines(t.get(), inserted);
         }
         d->shift_bookmarks(line, added, removed);
     }
@@ -233,9 +229,8 @@ bool Document::save(const std::string &path, std::string &error, int &lost) {
         error = _("no file name");
         return false;
     }
-    char *t = text_->text();
-    info_.text = t;
-    std::free(t);
+    const std::unique_ptr<char, void (*)(void *)> t(text_->text(), std::free);
+    info_.text = t.get();
     std::string bytes = encode_file(info_, lost);
     info_.text.clear();
     if (!write_file(target, bytes, error))

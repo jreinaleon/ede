@@ -12,6 +12,7 @@
  * See COPYING for the details.
  */
 
+#include <edelib/Handle.h>
 #include <arpa/inet.h>
 #include <stdint.h>
 #include <ctype.h>
@@ -24,28 +25,25 @@
 #include "Fortune.h"
 
 struct FortuneFile {
-	FILE* str_file;
-	FILE* dat_file;
+	edelib::FileHandle str_file;
+	edelib::FileHandle dat_file;
 	StrFile data;
 };
 
 FortuneFile* fortune_open(const char* str_path, const char* dat_path) {
-	FILE* sp = fopen(str_path, "r");
+	edelib::FileHandle sp(fopen(str_path, "re"));
 	if(!sp)
 		return NULL;
 
-	FILE* dp = fopen(dat_path, "r");
-	if(!dp) {
-		fclose(sp);
+	edelib::FileHandle dp(fopen(dat_path, "re"));
+	if(!dp)
 		return NULL;
-	}
 
-	FortuneFile* f = new FortuneFile;
-	f->str_file = sp;
-	f->dat_file = dp;
+	auto f = std::make_unique<FortuneFile>();
+	f->str_file = std::move(sp);
+	f->dat_file = std::move(dp);
 
-	if(fread((char*)&f->data, sizeof(StrFile), 1, f->dat_file) != 1) {
-		fortune_close(f);
+	if(fread((char*)&f->data, sizeof(StrFile), 1, f->dat_file.get()) != 1) {
 		return NULL;
 	}
 
@@ -55,14 +53,11 @@ FortuneFile* fortune_open(const char* str_path, const char* dat_path) {
 	f->data.str_shortlen = ntohl(f->data.str_shortlen);
 	f->data.str_flags = ntohl(f->data.str_flags);
 
-	return f;
+	return f.release(); /* until fortune_close() */
 }
 
 void fortune_close(FortuneFile* f) {
-	fclose(f->str_file);
-	fclose(f->dat_file);
-
-	delete f;
+	const std::unique_ptr<FortuneFile> owned(f);
 }
 
 unsigned int fortune_num_items(FortuneFile* f) {
@@ -79,15 +74,15 @@ bool fortune_get(FortuneFile* f, unsigned int num, std::string& ret) {
 	 */
 	uint32_t seek_pts[2];
 
-	fseek(f->dat_file, (long)(sizeof(StrFile) + num * sizeof(seek_pts[0])), 0);
-	if(fread(seek_pts, sizeof(seek_pts), 1, f->dat_file) != 1)
+	fseek(f->dat_file.get(), (long)(sizeof(StrFile) + num * sizeof(seek_pts[0])), 0);
+	if(fread(seek_pts, sizeof(seek_pts), 1, f->dat_file.get()) != 1)
 		return false;
 
 	seek_pts[0] = ntohl(seek_pts[0]);
 	seek_pts[1] = ntohl(seek_pts[1]);
 
 	// now jump to that position in string file
-	fseek(f->str_file, (long)seek_pts[0], 0);
+	fseek(f->str_file.get(), (long)seek_pts[0], 0);
 
 	char buff[1024];
 	char* p;
@@ -95,7 +90,7 @@ bool fortune_get(FortuneFile* f, unsigned int num, std::string& ret) {
 
 	ret.clear();
 
-	while(fgets((char*)buff, sizeof(buff), f->str_file) != NULL && !STR_ENDSTRING(buff, f->data)) {
+	while(fgets((char*)buff, sizeof(buff), f->str_file.get()) != NULL && !STR_ENDSTRING(buff, f->data)) {
 		if(f->data.str_flags & STR_ROTATED) {
 			for(p = buff; (ch = *p); p++) {
 				if(isupper(ch))

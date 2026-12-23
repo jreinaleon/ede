@@ -4,6 +4,7 @@
 // Writer: documents in Markdown with a preview. The window of ede-editor-core, the preview
 // beside it (ede::edemark of ede-office-core) and the menus to write Markdown.
 
+#include <edelib/Handle.h>
 #include <edelib/Nls.h>
 #include <config.h>
 
@@ -145,15 +146,15 @@ private:
     Fl::remove_timeout(render_cb, this);
     if (!show_preview_) return;
     Fl_Text_Buffer *b = document().buffer();
-    char *text = b->text();
+    const edelib::MallocPtr<char> owned(b->text());
+    const char *text = owned.get();
     // at the end of the text the preview goes on with the writing
     int pos = editor().insert_position();
     bool follow = !new_document_ && b->length() > 0 && b->count_lines(pos, b->length()) < 2;
     chart_width_ = preview_->chart_width();
     preview_->show_markdown(text, folder(), follow, new_document_);
     new_document_ = false;
-    std::free(text);
-  }
+      }
 
   // Puts text in place of [start, end) and leaves [from, to) of it selected.
   void replace(int start, int end, const std::string &text, int from, int to) {
@@ -168,10 +169,8 @@ private:
   }
 
   std::string range(int start, int end) {
-    char *t = document().buffer()->text_range(start, end);
-    std::string out = t;
-    std::free(t);
-    return out;
+    const edelib::MallocPtr<char> t(document().buffer()->text_range(start, end));
+    return t.get();
   }
 
   void emphasis(const std::string &mark) {

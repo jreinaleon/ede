@@ -5,6 +5,7 @@
 
 #include "Document.h"
 
+#include <memory>
 #include <FL/Fl.H>
 #include <FL/Fl_Text_Buffer.H>
 #include <FL/fl_ask.H>
@@ -350,13 +351,12 @@ int EditorWidget::handle(int event) {
             }
             if (all_files && !files.empty() && on_files_dropped) {
                 // Opening may show dialogs: do it after the DND finished.
-                auto *copy = new std::pair<EditorWidget *, std::vector<std::string>>(this, files);
+                using Dropped = std::pair<EditorWidget *, std::vector<std::string>>;
                 Fl::add_timeout(0.0, [](void *d) {
-                    auto *p = static_cast<std::pair<EditorWidget *, std::vector<std::string>> *>(d);
+                    const std::unique_ptr<Dropped> p(static_cast<Dropped *>(d));
                     if (p->first->on_files_dropped)
                         p->first->on_files_dropped(p->second);
-                    delete p;
-                }, copy);
+                }, std::make_unique<Dropped>(this, files).release());
                 return 1;
             }
         }

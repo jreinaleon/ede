@@ -6,6 +6,7 @@
 
 #include "TextOps.h"
 
+#include <memory>
 #include <cerrno>
 #include <cstdint>
 #include <cstdio>
@@ -197,6 +198,21 @@ bool read_file(const std::string &path, std::string &bytes, std::string &error) 
     return true;
 }
 
+using File = std::unique_ptr<std::FILE, int (*)(std::FILE *)>;
+
+bool write_in_place(const std::string &path, const std::string &bytes, std::string &error) {
+    File file(std::fopen(path.c_str(), "wb"), std::fclose);
+    if (!file) {
+        error = std::strerror(errno);
+        return false;
+    }
+    bool ok = std::fwrite(bytes.data(), 1, bytes.size(), file.get()) == bytes.size();
+    ok = (std::fclose(file.release()) == 0) && ok;
+    if (!ok)
+        error = std::strerror(errno);
+    return ok;
+}
+
 bool write_file(const std::string &path, const std::string &bytes, std::string &error) {
     struct stat st {};
     bool exists = ::stat(path.c_str(), &st) == 0;
@@ -204,38 +220,19 @@ bool write_file(const std::string &path, const std::string &bytes, std::string &
     struct stat lst {};
     bool is_link = ::lstat(path.c_str(), &lst) == 0 && S_ISLNK(lst.st_mode);
 
-    if (is_link) {
-        std::FILE *f = std::fopen(path.c_str(), "wb");
-        if (!f) {
-            error = std::strerror(errno);
-            return false;
-        }
-        bool ok = std::fwrite(bytes.data(), 1, bytes.size(), f) == bytes.size();
-        ok = (std::fclose(f) == 0) && ok;
-        if (!ok)
-            error = std::strerror(errno);
-        return ok;
-    }
+    if (is_link)
+        return write_in_place(path, bytes, error);
 
     std::string tmp = path + ".ede-ide-tmp";
-    std::FILE *f = std::fopen(tmp.c_str(), "wb");
-    if (!f) {
-        // The directory may not be writable while the file is: write in place.
-        f = std::fopen(path.c_str(), "wb");
-        if (!f) {
-            error = std::strerror(errno);
-            return false;
-        }
-        bool ok = std::fwrite(bytes.data(), 1, bytes.size(), f) == bytes.size();
-        ok = (std::fclose(f) == 0) && ok;
-        if (!ok)
-            error = std::strerror(errno);
-        return ok;
-    }
+    File file(std::fopen(tmp.c_str(), "wb"), std::fclose);
+    // The directory may not be writable while the file is: write in place.
+    if (!file)
+        return write_in_place(path, bytes, error);
+    std::FILE *f = file.get();
     bool ok = std::fwrite(bytes.data(), 1, bytes.size(), f) == bytes.size();
     ok = (std::fflush(f) == 0) && ok;
     ok = (::fsync(fileno(f)) == 0) && ok;
-    ok = (std::fclose(f) == 0) && ok;
+    ok = (std::fclose(file.release()) == 0) && ok;
     if (!ok) {
         error = std::strerror(errno);
         std::remove(tmp.c_str());

@@ -8,6 +8,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Handle.h>
 #include <config.h>
 #endif
 
@@ -702,7 +703,8 @@ void update_options() {
 // ---- files ----
 
 bool write_bmp(const char *path, const Canvas &c) {
-	FILE *f = fopen(path, "wb");
+	edelib::FileHandle file(fopen(path, "wb"));
+	FILE *f = file.get();
 	if (!f) return false;
 	const std::size_t row = (std::size_t(c.iw) * 3 + 3) & ~std::size_t(3);
 	const std::size_t data = row * c.ih;
@@ -720,7 +722,7 @@ bool write_bmp(const char *path, const Canvas &c) {
 		}
 		ok = fwrite(line.data(), 1, row, f) == row;
 	}
-	return fclose(f) == 0 && ok;
+	return fclose(file.release()) == 0 && ok;
 }
 
 bool has_ext(const std::string &name, const char *ext) {
