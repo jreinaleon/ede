@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-find
+Icon=system-search
+Categories=Utility;
+Name=Find files
+Name[es]=Buscar archivos
+Comment=Search for files by name, content or date
+Comment[es]=Buscar archivos por nombre, contenido o fecha
