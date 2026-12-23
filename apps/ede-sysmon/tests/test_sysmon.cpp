@@ -54,9 +54,6 @@ static void parsers() {
 	CHECK(process_percent(100, 0, 1, 100, 2) == 0);
 	CHECK(rate(100, 300, 2) == 100);
 	CHECK(rate(300, 100, 2) == 0);
-	CHECK(format_size(512) == "512 B");
-	CHECK(format_size(1536) == "1.5 KiB");
-	CHECK(format_size(3.0 * 1024 * 1024 * 1024) == "3.0 GiB");
 }
 
 // on a child of the test

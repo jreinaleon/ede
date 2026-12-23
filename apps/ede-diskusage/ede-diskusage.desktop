@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-diskusage
+Icon=drive-harddisk
+Categories=System;Filesystem;
+Name=Disk usage
+Name[es]=Uso del disco
+Comment=See what takes the space of the disk
+Comment[es]=Ver qué ocupa el espacio del disco

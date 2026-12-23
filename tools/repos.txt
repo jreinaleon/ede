@@ -20,6 +20,7 @@ ede-files
 ede-conf
 ede-desktop
 ede-desktop-conf
+ede-diskusage
 ede-dialog
 ede-docview
 epad

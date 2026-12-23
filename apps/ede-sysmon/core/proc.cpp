@@ -235,16 +235,4 @@ double rate(std::uint64_t before, std::uint64_t now, double seconds) {
 	return static_cast<double>(now - before) / seconds;
 }
 
-std::string format_size(double bytes) {
-	static constexpr const char *UNIT[] = {"B", "KiB", "MiB", "GiB", "TiB", "PiB"};
-	int unit = 0;
-	while (bytes >= 1024 && unit < 5) {
-		bytes /= 1024;
-		unit++;
-	}
-	char text[32];
-	std::snprintf(text, sizeof(text), unit == 0 ? "%.0f %s" : "%.1f %s", bytes, UNIT[unit]);
-	return text;
-}
-
 }  // namespace sysmon

@@ -29,6 +29,7 @@ Jose's request (2026-12-19): everything in edelib that has **no direct replaceme
 | 12 or 24 hour clock | `ClockFormat.h` | `clock_24_hours(db)`, `clock_locale_24_hours`, `clock_time_format(h24, seconds)`, `EDELIB_CLOCK_FORMAT_KEY`, `EDELIB_CLOCK_FORMAT_CHANGED` | 2 (ede-timedate, ede-applet-clock) | Header-only. Any program that shows the time of day must use it. |
 | Screen brightness of the backlight | `Backlight.h` | `backlight_read(percent)`, `backlight_set(percent)`, `backlight_change(delta)` | 2 (ede-applet-brightness, ede-screensaver-conf) | Header-only, runs `brightnessctl`; false without it or without a backlight. |
 | Any image as RGB; rotate, flip and crop | `ImageOps.h` | `image_to_rgb(img)`, `image_rotate90(img, clockwise)`, `image_rotate180`, `image_flip(img, horizontal)`, `image_crop(img, x, y, w, h)` | 1 (ede-image-view) | Header-only, on `Fl_RGB_Image`; each returns a new image (caller owns it). |
+| A size in bytes as text | `SizeFormat.h` | `format_size(bytes)` ("1.5 KiB") | 2 (ede-sysmon, ede-diskusage) | Header-only. `ede-archive` and `ede-removable-media` still have private copies. |
 | Font by name | `FontFind.h` | `font_find("face size", font, size)` | 2 | Header-only. Parses the `label_fontname` setting. |
 | D-Bus in the FLTK loop | `SdbusFltk.h` | `edelib::SdbusFltk` (sdbus-c++ connection driven by `Fl::add_fd`/`Fl::add_timeout`) | 3 | Use it for every D-Bus connection; never a thread or a second loop. |
 | Logging and checks | `Debug.h` | `E_DEBUG`, `E_WARNING`, `E_FATAL`, `E_ASSERT`, `E_RETURN_IF_FAIL`, `E_RETURN_VAL_IF_FAIL` | 20 | |
@@ -86,7 +87,8 @@ These are generic, but they are not in edelib. If a second program needs one, mo
 | `base/ede-bluetooth-core` (`ede::bluez`) | `edblue::spawn` and `edblue::printable`, copies of those of `ede-network-core` | Candidates to move to edelib |
 | `apps/ede-archive/core/job.h` | `Job` (a program with no shell and no terminal, input, output and errors read from the window's loop, cancel), `conflicts`/`merge` (move a tree into another without overwriting or following links) | Running a long command from a window; copying a tree safely. |
 | `base/ede-network-core` (`ede::nmclient`) | `ednet::spawn` (a program with its arguments, no shell, not waited for), `ednet::printable` (text from outside made safe UTF-8) | Starting a program with a name that comes from outside; `run_async` of `Run.h` takes a format string. |
-| `apps/ede-sysmon/core/proc.h` | `read_file` (a file of `/proc`, with a limit), `format_size` (bytes as KiB, MiB...), `parse_mounts` | Showing sizes; reading the mounted filesystems. |
+| `apps/ede-sysmon/core/proc.h` | `read_file` (a file of `/proc`, with a limit), `parse_mounts` | Reading the mounted filesystems. |
+| `apps/ede-diskusage/core/scan.h` | `diskusage::scan` (size of a folder tree as `du` counts it, without following links or leaving the filesystem, cancellable), `printable` | Folder sizes (properties of a folder in the file manager). |
 
 ## 5. Keeping it true
 

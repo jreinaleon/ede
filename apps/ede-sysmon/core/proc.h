@@ -71,8 +71,6 @@ double process_percent(std::uint64_t ticks_before, std::uint64_t ticks_now, doub
 // Bytes per second; 0 if the counter went back (device plugged again)
 double rate(std::uint64_t before, std::uint64_t now, double seconds);
 
-std::string format_size(double bytes);
-
 }  // namespace sysmon
 
 #endif
