@@ -3,7 +3,7 @@
 
 #include "Theme.h"
 
-#include <dirent.h>
+#include <filesystem>
 #include <stdio.h>
 #include <string.h>
 
@@ -73,26 +73,24 @@ std::vector<Theme> theme_find(const std::vector<std::string> &theme_dirs) {
 	std::set<std::string> seen;
 
 	for(const std::string &dir : theme_dirs) {
-		DIR *dp = opendir(dir.c_str());
-		if(!dp) continue;
+		std::error_code ec; /* a missing or unreadable directory has no themes */
+		for(const auto &entry : std::filesystem::directory_iterator(dir, ec)) {
+			const std::string name = entry.path().filename().string();
+			if(name[0] == '.' || seen.count(name)) continue;
 
-		while(struct dirent *e = readdir(dp)) {
-			if(e->d_name[0] == '.' || seen.count(e->d_name)) continue;
-
-			std::ifstream f(dir + "/" + e->d_name + "/theme.conf");
+			std::ifstream f(dir + "/" + name + "/theme.conf");
 			if(!f) continue;
 
 			std::stringstream ss;
 			ss << f.rdbuf();
 
 			Theme t;
-			t.id = t.name = e->d_name;
+			t.id = t.name = name;
 			if(!theme_parse(ss.str(), t)) continue;
 
 			seen.insert(t.id);
 			found.push_back(std::move(t));
 		}
-		closedir(dp);
 	}
 
 	std::sort(found.begin(), found.end(), [](const Theme &a, const Theme &b) { return a.name < b.name; });

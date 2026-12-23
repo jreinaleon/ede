@@ -27,6 +27,7 @@
 
 #include <edelib/Nls.h>
 
+#include <string>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -372,21 +373,18 @@ void EDE_Calendar::update_calendar() {
 	
 		// Append those strings using snprintf
 		if (weeks) {
-			char* tmp = strdup(tooltip_str);
-			snprintf(tooltip_str, 1023, _("%s\n%ld weeks and %d days"), tmp, weeks, wdays);
-			free(tmp);
+			const std::string tmp = tooltip_str;
+			snprintf(tooltip_str, 1023, _("%s\n%ld weeks and %d days"), tmp.c_str(), weeks, wdays);
 		}
 		
 		if (months) {
-			char* tmp = strdup(tooltip_str);
-			snprintf(tooltip_str, 1023, _("%s\n%d months and %d days"), tmp, months, mdays);
-			free(tmp);
+			const std::string tmp = tooltip_str;
+			snprintf(tooltip_str, 1023, _("%s\n%d months and %d days"), tmp.c_str(), months, mdays);
 		}
 		
 		if (years) {
-			char* tmp = strdup(tooltip_str);
-			snprintf(tooltip_str, 1023, _("%s\n%d years, %d months and %d days"), tmp, years, ymonths, mdays);
-			free(tmp);
+			const std::string tmp = tooltip_str;
+			snprintf(tooltip_str, 1023, _("%s\n%d years, %d months and %d days"), tmp.c_str(), years, ymonths, mdays);
 		}
 	}
 	

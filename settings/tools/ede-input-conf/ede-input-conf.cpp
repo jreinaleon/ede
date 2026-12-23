@@ -38,6 +38,7 @@
 #include <FL/Fl_Hor_Value_Slider.H>
 #include <FL/Fl_Tabs.H>
 
+#include <edelib/Handle.h>
 #include <edelib/CompositorSession.h>
 #include <edelib/Ede.h>
 #include <edelib/MessageBox.h>
@@ -147,17 +148,14 @@ static std::vector<std::string> find_cursor_themes(void) {
 	}
 
 	for(const std::string &d : dirs) {
-		DIR *dir = opendir(d.c_str());
+		edelib::DirHandle dir(opendir(d.c_str()));
 		if(!dir) continue;
-		while(struct dirent *e = readdir(dir)) {
+		while(struct dirent *e = readdir(dir.get())) {
 			if(e->d_name[0] == '.') continue;
 			std::string cursors = d + "/" + e->d_name + "/cursors";
-			if(DIR *c = opendir(cursors.c_str())) {
+			if(edelib::DirHandle(opendir(cursors.c_str())))
 				names.insert(e->d_name);
-				closedir(c);
-			}
 		}
-		closedir(dir);
 	}
 	return std::vector<std::string>(names.begin(), names.end());
 }

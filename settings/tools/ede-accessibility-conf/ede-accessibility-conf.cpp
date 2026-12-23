@@ -34,6 +34,7 @@
 #include <FL/Fl_Hor_Value_Slider.H>
 #include <FL/Fl_Tabs.H>
 
+#include <edelib/Handle.h>
 #include <edelib/CompositorSession.h>
 #include <edelib/Db.h>
 #include <edelib/Ede.h>
@@ -85,24 +86,22 @@ static bool in_path(const char *name) {
 /* the screen reader processes of this user */
 static std::vector<pid_t> screen_readers(void) {
 	std::vector<pid_t> pids;
-	DIR *proc = opendir("/proc");
+	edelib::DirHandle proc(opendir("/proc"));
 	if(!proc) return pids;
-	while(struct dirent *e = readdir(proc)) {
+	while(struct dirent *e = readdir(proc.get())) {
 		pid_t pid = atoi(e->d_name);
 		if(pid <= 0) continue;
 		std::string dir = std::string("/proc/") + e->d_name;
 		struct stat st;
 		if(stat(dir.c_str(), &st) != 0 || st.st_uid != getuid()) continue;
 		/* "PID (NAME) STATE ...": a process that ended and waits to be reaped (Z) is gone */
-		FILE *f = fopen((dir + "/stat").c_str(), "r");
+		edelib::FileHandle f(fopen((dir + "/stat").c_str(), "re"));
 		if(!f) continue;
 		char line[128] = "";
-		const char *p = fgets(line, sizeof(line), f) ? strstr(line, " (orca) ") : nullptr;
+		const char *p = fgets(line, sizeof(line), f.get()) ? strstr(line, " (orca) ") : nullptr;
 		if(p && p[8] != 'Z')
 			pids.push_back(pid);
-		fclose(f);
 	}
-	closedir(proc);
 	return pids;
 }
 

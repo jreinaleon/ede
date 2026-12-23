@@ -13,6 +13,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <edelib/Handle.h>
 #include <edelib/Nls.h>
 #include <algorithm>
 #include <string>
@@ -87,7 +88,6 @@ const char* zonetab_dir = 0;
 const char* get_current_timezone() {
 	static char current_tz[100] = "";
 	char tmp[100];
-	FILE *f;
 
 	ssize_t len = readlink("/etc/localtime", tmp, sizeof(tmp)-1);
 	if(len > 0) {
@@ -101,8 +101,9 @@ const char* get_current_timezone() {
 	} else {
 		// some distros just copy the file instead of symlinking
 		// But /etc/sysconfig/clock should contain ZONE=Continent/City
-		if((f = fopen("/etc/sysconfig/clock", "r")) != NULL) {
-			while (fgets(tmp,99,f) != NULL) {
+		edelib::FileHandle f(fopen("/etc/sysconfig/clock", "re"));
+		if(f) {
+			while (fgets(tmp,99,f.get()) != NULL) {
 				// last char is newline, let's strip that:
 				if (tmp[strlen(tmp)-1] == '\n')
 					tmp[strlen(tmp)-1] = '\0';
@@ -140,7 +141,7 @@ void fill_timezones(const char* current) {
 		return;
 	}
 
-	FILE *f = fopen(zonetab, "r");
+	edelib::FileHandle f(fopen(zonetab, "re"));
 	if(!f) {
 		timeZonesList->add(_("Zone information not found."));
 		return;
@@ -149,7 +150,7 @@ void fill_timezones(const char* current) {
 	// format: country code, coordinates, zone and comment, separated by tabs
 	std::vector<std::string> zones;
 	char line[512];
-	while(fgets(line, sizeof(line), f) != NULL) {
+	while(fgets(line, sizeof(line), f.get()) != NULL) {
 		if(line[0] == '#')
 			continue;
 		char* col = strchr(line, '\t');
@@ -164,8 +165,6 @@ void fill_timezones(const char* current) {
 		if(*col)
 			zones.push_back(col);
 	}
-	fclose(f);
-
 	std::sort(zones.begin(), zones.end());
 
 	timeZonesList->clear();

@@ -408,14 +408,14 @@ int main(int argc, char **argv) {
 	try {
 		bus = sdbus::createSystemBusConnection();
 		client = std::make_unique<edblue::Client>(*bus);
+		using Asked = std::pair<edblue::Question, edblue::Answer>;
 		agent = std::make_unique<edblue::Agent>(*bus,
 			[](const edblue::Question &q, edblue::Answer a) {
 				/* we are inside a D-Bus handler: the window is made afterwards */
 				Fl::add_timeout(0, [](void *p) {
-					auto *asked = static_cast<std::pair<edblue::Question, edblue::Answer> *>(p);
+					const std::unique_ptr<Asked> asked(static_cast<Asked *>(p));
 					ask(asked->first, std::move(asked->second));
-					delete asked;
-				}, new std::pair<edblue::Question, edblue::Answer>(q, std::move(a)));
+				}, std::make_unique<Asked>(q, std::move(a)).release());
 			},
 			[]() { Fl::add_timeout(0, [](void *) { close_prompt(); }); });
 	} catch(const sdbus::Error &e) {

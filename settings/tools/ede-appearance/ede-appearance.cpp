@@ -22,6 +22,7 @@
 # include <config.h>
 #endif
 
+#include <edelib/Handle.h>
 #include <filesystem>
 #include <stdlib.h>
 #include <string.h>
@@ -158,17 +159,16 @@ static void find_icon_themes(void) {
 	std::set<std::string> found;
 	for(const std::string &d : dirs) {
 		std::string icons = d + "/icons";
-		DIR *dp = opendir(icons.c_str());
+		edelib::DirHandle dp(opendir(icons.c_str()));
 		if(!dp) continue;
 
-		while(struct dirent *e = readdir(dp)) {
+		while(struct dirent *e = readdir(dp.get())) {
 			if(e->d_name[0] == '.' || strcmp(e->d_name, "default") == 0) continue;
 
 			std::string index = icons + "/" + e->d_name + "/index.theme";
 			if(access(index.c_str(), R_OK) == 0)
 				found.insert(e->d_name);
 		}
-		closedir(dp);
 	}
 
 	icon_themes.assign(found.begin(), found.end());

@@ -13,6 +13,7 @@
  */
 
 #ifdef HAVE_CONFIG_H
+#include <memory>
 #include <edelib/Nls.h>
 #include <config.h>
 #endif
@@ -326,7 +327,7 @@ static void show_font(void) {
 static bool choose_font(int &font, int &size) {
 	static int count = Fl::set_fonts("-*");
 
-	Fl_Double_Window *win = new Fl_Double_Window(340, 380, _("Choose font"));
+	const auto win = std::make_unique<Fl_Double_Window>(340, 380, _("Choose font"));
 	Fl_Hold_Browser *list = new Fl_Hold_Browser(10, 10, 320, 280);
 	Fl_Spinner *sz = new Fl_Spinner(80, 300, 70, 25, _("Size:"));
 	Fl_Return_Button *ok = new Fl_Return_Button(160, 340, 80, 28, fl_ok);
@@ -370,7 +371,6 @@ static bool choose_font(int &font, int &size) {
 	}
 
 	win->hide();
-	delete win;
 	return accepted;
 }
 

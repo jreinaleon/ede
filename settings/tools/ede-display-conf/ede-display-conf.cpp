@@ -649,7 +649,7 @@ static void position_cb(Fl_Widget *, void *) {
 /* ---- keeping or undoing a change ---- */
 
 struct Confirm {
-	Fl_Window *window;
+	std::unique_ptr<Fl_Window> window;
 	Fl_Box *text;
 	int left;
 	bool keep;
@@ -685,7 +685,7 @@ static void revert_cb(Fl_Widget *, void *data) {
 /* True if the person keeps the change. Undoing is what happens if nobody can see the screen. */
 static bool confirm(void) {
 	Confirm c = {nullptr, nullptr, REVERT_SECONDS, false};
-	c.window = new Fl_Window(380, 140, _("Screens"));
+	c.window = std::make_unique<Fl_Window>(380, 140, _("Screens"));
 	c.window->begin();
 		c.text = new Fl_Box(15, 10, 350, 80);
 		c.text->align(FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
@@ -697,13 +697,12 @@ static bool confirm(void) {
 	c.window->callback(revert_cb, &c); /* Escape and the close button */
 	c.window->set_modal();
 	countdown_text(&c);
-	window_center_on_screen(c.window);
+	window_center_on_screen(c.window.get());
 	c.window->show();
 	revert->take_focus();
 	Fl::add_timeout(1.0, tick_cb, &c);
 	while(c.window->shown()) Fl::wait();
 	Fl::remove_timeout(tick_cb, &c);
-	delete c.window;
 	return c.keep;
 }
 

@@ -108,10 +108,9 @@ public:
 	const char* value() { return Fl_Input::value(); }
 
 	int handle(int e) {
-		char* oldvalue = strdup(Fl_Input::value());
+		const std::string oldvalue = Fl_Input::value();
 		int ret = Fl_Input::handle(e);
-		if (!parse_time(Fl_Input::value())) Fl_Input::value(oldvalue);
-		free(oldvalue);
+		if (!parse_time(Fl_Input::value())) Fl_Input::value(oldvalue.c_str());
 		return ret;
 	}
 
