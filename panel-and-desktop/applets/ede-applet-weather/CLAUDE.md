@@ -40,7 +40,8 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Tests
 
-- ⬜ Real screen and real service: test 6.43 of `docs/pending-tests.md`.
+- ✅ Cloud, 2026-12-23: unit test, headless sway with a fake `curl`, and the place search against the real service. The real forecast answered 429 (daily limit of the shared address).
+- ⬜ Real screen and real forecast: test 6.43 of `docs/pending-tests.md`.
 
 ## Keyboard and screen readers
 
