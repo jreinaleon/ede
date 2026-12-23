@@ -27,6 +27,7 @@
 #include <FL/Fl_Secret_Input.H>
 #include <FL/fl_ask.H>
 
+#include <edelib/LocalPath.h>
 #include <edelib/Ede.h>
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
@@ -560,7 +561,7 @@ public:
 			while (start < text.size()) {
 				size_t end = text.find('\n', start);
 				if (end == std::string::npos) end = text.size();
-				add_source(local_path(text.substr(start, end - start)));
+				add_source(edelib::local_path(text.substr(start, end - start)));
 				start = end + 1;
 			}
 			return 1;
@@ -568,8 +569,6 @@ public:
 		default: return edelib::Window::handle(event);
 		}
 	}
-
-	static std::string local_path(std::string text);
 
 private:
 	void choose(bool directory) {
@@ -614,32 +613,6 @@ private:
 		hide();
 	}
 };
-
-// A plain path, or a local file:// URI
-std::string NewDialog::local_path(std::string text) {
-	while (!text.empty() && (text.back() == '\n' || text.back() == '\r')) text.pop_back();
-	if (text.rfind("file://", 0) != 0) return text;
-	text.erase(0, 7);
-	const size_t slash = text.find('/');
-	if (slash == std::string::npos) return {};
-	text.erase(0, slash);
-	auto hex = [](char c) {
-		if (c >= '0' && c <= '9') return c - '0';
-		if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-		if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-		return -1;
-	};
-	std::string ret;
-	for (size_t i = 0; i < text.size(); i++) {
-		if (text[i] == '%' && i + 2 < text.size() && hex(text[i + 1]) >= 0 && hex(text[i + 2]) >= 0) {
-			ret += static_cast<char>(hex(text[i + 1]) * 16 + hex(text[i + 2]));
-			i += 2;
-		} else {
-			ret += text[i];
-		}
-	}
-	return ret;
-}
 
 void new_archive(const std::vector<std::string> &initial) {
 	if (job.running() || arc::writable_formats(tools).empty()) return;
@@ -786,7 +759,7 @@ public:
 			std::string text(Fl::event_text(), Fl::event_length());
 			const size_t line = text.find('\n');
 			if (line != std::string::npos) text.erase(line);
-			const std::string path = NewDialog::local_path(text);
+			const std::string path = edelib::local_path(text);
 			if (!path.empty()) open_archive(path);
 			return 1;
 		}
@@ -871,7 +844,7 @@ int main(int argc, char **argv) {
 			return 0;
 		}
 		if (std::strcmp(argv[i], "--add") == 0 && !add && paths.empty()) add = true;
-		else paths.push_back(NewDialog::local_path(argv[i]));
+		else paths.push_back(edelib::local_path(argv[i]));
 	}
 
 	tools = arc::find_tools(std::getenv("PATH"));

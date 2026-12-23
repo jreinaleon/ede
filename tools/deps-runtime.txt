@@ -74,3 +74,5 @@ wf-recorder
 wl-clipboard
 # ede-applet-clipboard: keeps the history
 cliphist
+# ede-diff
+diffutils

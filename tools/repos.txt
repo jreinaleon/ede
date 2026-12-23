@@ -23,6 +23,7 @@ ede-notes
 ede-fonts
 ede-scan
 ede-remote
+ede-diff
 ede-calendar
 ede-files
 ede-conf

@@ -28,6 +28,7 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-diskusage`](ede-diskusage/) | Disk usage analyzer: list by size and rings |
 | [`ede-find`](ede-find/) | File search by name, content and date (plocate or find) |
 | [`ede-menu-edit`](ede-menu-edit/) | Menu editor: hide, edit, move and add the programs of the menu |
+| [`ede-diff`](ede-diff/) | File comparison: two text files side by side with their differences |
 | [`ede-logs`](ede-logs/) | Log viewer: the journal with filters, search and a live view |
 | [`ede-disks`](ede-disks/) | Disks and partitions: format, resize, check, health (front end of udisks2) |
 | [`ede-passwords`](ede-passwords/) | Passwords and keyrings: show, copy, add, change, lock (front end of the Secret Service) |

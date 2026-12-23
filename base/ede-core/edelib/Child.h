@@ -42,6 +42,8 @@ public:
     out_.clear();
     err_.clear();
     ok_ = false;
+    truncated_ = false;
+    code_ = -1;
     if (argv.empty()) return false;
 
     const int in = input_file.empty() ? memory_file(input) : open(input_file.c_str(), O_RDONLY | O_CLOEXEC);
@@ -86,6 +88,9 @@ public:
     return true;
   }
 
+  // How much of its output and errors is kept (the last bytes)
+  void set_output_limit(std::size_t bytes) { limit_ = bytes; }
+
   // True once it has ended
   bool poll() {
     if (pid_ <= 0) return true;
@@ -94,7 +99,8 @@ public:
     int status = 0;
     const pid_t got = waitpid(pid_, &status, WNOHANG);
     if (got == 0) return false;
-    ok_ = got == pid_ && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+    code_ = got == pid_ && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+    ok_ = code_ == 0;
     drain(out_fd_, out_);
     drain(err_fd_, err_);
     pid_ = -1;
@@ -104,6 +110,8 @@ public:
 
   bool running() const { return pid_ > 0; }
   bool succeeded() const { return ok_; }
+  int exit_code() const { return code_; }        // -1: killed, or not ended yet
+  bool truncated() const { return truncated_; }  // some output was dropped
   const std::string &output() const { return out_; }  // standard output
   const std::string &errors() const { return err_; }  // standard error
 
@@ -126,7 +134,7 @@ public:
   }
 
 private:
-  // Safeguard: no program run here says more than this
+  // Safeguard: unless the caller says so, no program run here says more than this
   static constexpr std::size_t MAX_OUTPUT = 64 * 1024;
 
   // The input as a file in memory: nothing blocks, whatever its size and the child's reading
@@ -140,14 +148,17 @@ private:
     return fd;
   }
 
-  static void drain(int &fd, std::string &into) {
+  void drain(int &fd, std::string &into) {
     char buf[4096];
     while (fd >= 0) {
       const ssize_t n = read(fd, buf, sizeof(buf));
       if (n > 0) {
         into.append(buf, std::size_t(n));
         // the end is what matters: a failing program says why last
-        if (into.size() > MAX_OUTPUT) into.erase(0, into.size() - MAX_OUTPUT);
+        if (into.size() > limit_) {
+          into.erase(0, into.size() - limit_);
+          truncated_ = true;
+        }
       } else if (n < 0 && errno == EINTR) {
         continue;
       } else {
@@ -164,6 +175,9 @@ private:
   int out_fd_ = -1, err_fd_ = -1;
   std::string out_, err_;
   bool ok_ = false;
+  bool truncated_ = false;
+  int code_ = -1;
+  std::size_t limit_ = MAX_OUTPUT;
 };
 
 // True if the program is in PATH
