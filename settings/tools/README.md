@@ -8,6 +8,7 @@ Settings tools of EDE. Each one is a separate program that `ede-conf` shows as a
 |---|---|
 | [`ede-appearance`](ede-appearance/) | Colours, FLTK style, font size and icon theme in ~/.config/ede/ede-settings.conf, and (with the EDE compositor) the window frames |
 | [`ede-desktop-conf`](ede-desktop-conf/) | Background and Icons |
+| [`ede-panel-conf`](ede-panel-conf/) | Applets of the panel, their order, screen edge, width and automatic hiding |
 | [`ede-accessibility-conf`](ede-accessibility-conf/) | Screen reader, accessibility keys, magnifier and focus frame |
 | [`ede-input-conf`](ede-input-conf/) | Mouse, touchpad and cursor of the EDE compositor (what labwc-tweaks did under labwc) |
 | [`ede-display-conf`](ede-display-conf/) | Resolution, position and scale of the screens |

@@ -41,6 +41,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-sheet` | spreadsheet: tables and formulas in CSV files (new 2026-12-23); ede-editor-core, ede-office-core |
 | `ede-image-view` | image viewer |
 | `ede-accessibility-conf` | screen reader (Orca), accessibility keys and magnifier |
+| `ede-panel-conf` | panel settings: applets, order, edge, width, automatic hiding (new 2026-12-23) |
 | `ede-mixer` | audio mixer: outputs, inputs, per-program volume (pactl) (new 2026-12-23) |
 | `ede-sysinfo` | system information: computer, storage, devices, network (lspci, lsusb; new 2026-12-23) |
 | `ede-printers` | printers, print jobs and adding a printer (CUPS; new 2026-12-23) |

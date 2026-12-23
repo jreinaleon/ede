@@ -73,6 +73,7 @@ ede-timedate
 ede-tip
 ede-web
 ede-panel
+ede-panel-conf
 ede-removable-media
 ede-updates
 ede-applet-battery-monitor

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Encoding=UTF-8
+Exec=ede-panel-conf
+Icon=preferences-system
+Categories=X-EDE;Settings;X-EDE-Settings;
+Name=Panel
+Name[es]=Panel
+Comment=Applets of the panel, their order, position and automatic hiding
+Comment[es]=Applets del panel, su orden, posición y ocultación automática

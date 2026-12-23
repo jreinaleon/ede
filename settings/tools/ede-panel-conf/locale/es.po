@@ -1,0 +1,127 @@
+# Spanish translation of ede-panel-conf.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-panel-conf\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Start menu"
+msgstr "Menú de inicio"
+
+msgid "Quick launch"
+msgstr "Lanzador rápido"
+
+msgid "Virtual desktops"
+msgstr "Escritorios virtuales"
+
+msgid "Window list"
+msgstr "Lista de ventanas"
+
+msgid "Clock and calendar"
+msgstr "Reloj y calendario"
+
+msgid "Keyboard layout"
+msgstr "Distribución del teclado"
+
+msgid "Weather"
+msgstr "Tiempo"
+
+msgid "Clipboard history"
+msgstr "Historial del portapapeles"
+
+msgid "Network"
+msgstr "Red"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "Volume"
+msgstr "Volumen"
+
+msgid "Screen brightness"
+msgstr "Brillo de la pantalla"
+
+msgid "Removable devices"
+msgstr "Dispositivos extraíbles"
+
+msgid "Software updates"
+msgstr "Actualizaciones"
+
+msgid "Battery"
+msgstr "Batería"
+
+msgid "Processor use"
+msgstr "Uso del procesador"
+
+msgid "Memory use"
+msgstr "Uso de memoria"
+
+msgid "System tray"
+msgstr "Bandeja del sistema"
+
+msgid "The settings could not be read"
+msgstr "No se han podido leer los ajustes"
+
+msgid "The settings could not be saved"
+msgstr "No se han podido guardar los ajustes"
+
+msgid "Move up"
+msgstr "Subir"
+
+msgid "Move down"
+msgstr "Bajar"
+
+msgid "Panel"
+msgstr "Panel"
+
+msgid "Applets"
+msgstr "Applets"
+
+msgid "Left side"
+msgstr "Lado izquierdo"
+
+msgid "Right side"
+msgstr "Lado derecho"
+
+msgid "Ticked applets are shown. The top of each list is leftmost."
+msgstr "Se muestran los applets marcados. El primero de cada lista queda más a la izquierda."
+
+msgid "Position"
+msgstr "Posición"
+
+msgid "Screen edge:"
+msgstr "Borde de la pantalla:"
+
+msgid "Top"
+msgstr "Arriba"
+
+msgid "Bottom"
+msgstr "Abajo"
+
+msgid "Width (% of the screen)"
+msgstr "Anchura (% de la pantalla)"
+
+msgid "A narrower panel is centred and windows can cover its edge of the screen."
+msgstr "Un panel más estrecho se centra y las ventanas pueden tapar su borde de la pantalla."
+
+msgid "Hide the panel automatically"
+msgstr "Ocultar el panel automáticamente"
+
+msgid "Button to fold the panel by hand"
+msgstr "Botón para plegar el panel a mano"
+
+msgid "Defaults"
+msgstr "Predeterminados"
+
+msgid "&OK"
+msgstr "&Aceptar"
+
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+msgid "&Apply"
+msgstr "A&plicar"

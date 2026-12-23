@@ -1,0 +1,37 @@
+// SPDX-FileCopyrightText: 2026 Jose Reina Leon
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include <stdio.h>
+#include "PanelApplets.h"
+
+static int failures = 0;
+
+#define CHECK(cond) \
+	do { if(!(cond)) { fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #cond); failures++; } } while(0)
+
+int main() {
+	const std::vector<Applet> installed = {
+		{"clock", true, false}, {"menu", false, false}, {"pager", false, false},
+		{"tray", true, false}, {"volume", true, false}
+	};
+
+	CHECK(split_applets(" a, b ,,a,c\n") == (std::vector<std::string>{"a", "b", "c"}));
+	CHECK(split_applets("").empty());
+
+	PanelApplets p = arrange_applets("menu,clock,gone,tray", installed);
+	CHECK(p.left.size() == 2 && p.left[0].name == "menu" && p.left[0].shown);
+	CHECK(p.left[1].name == "pager" && !p.left[1].shown);
+	/* right side from left to right: the switched off one, then tray, then the clock at the edge */
+	CHECK(p.right.size() == 3 && p.right[0].name == "volume" && !p.right[0].shown);
+	CHECK(p.right[1].name == "tray" && p.right[2].name == "clock");
+	CHECK(p.missing == std::vector<std::string>{"gone"});
+	CHECK(join_applets(p) == "menu,clock,tray,gone");
+
+	p.right[0].shown = true;
+	CHECK(join_applets(p) == "menu,clock,tray,volume,gone");
+
+	/* what is saved reads back as the same value */
+	CHECK(join_applets(arrange_applets(join_applets(p), installed)) == join_applets(p));
+
+	return failures ? 1 : 0;
+}
