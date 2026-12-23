@@ -40,6 +40,18 @@ int main() {
   check("list mixed", toggle_list("- a\nb"), "- a\n- b");
   check("list start", toggle_list(""), "- ");
 
+  check("numbered", toggle_numbered("a\nb"), "1. a\n2. b");
+  check("numbered off", toggle_numbered("1. a\n12. b"), "a\nb");
+  check("bullets to numbers", toggle_numbered("- a\n- b"), "1. a\n2. b");
+  check("quote", toggle_quote("a\n\nb"), "> a\n>\n> b");
+  check("quote off", toggle_quote("> a\n>\n> b"), "a\n\nb");
+  check("code", toggle_code("a"), "`a`");
+  check("code off", toggle_code("`a`"), "a");
+  check("code block", toggle_code("a\nb\n"), "```\na\nb\n```\n");
+  check("code block off", toggle_code("```\na\nb\n```"), "a\nb");
+  check("web link", web_link("here", "http://a.org/(x y)"), "[here](http://a.org/%28x%20y%29)");
+  check("bare link", web_link("", "http://a.org"), "[http://a.org](http://a.org)");
+
   check("link", file_link("sales.csv", "", false), "[sales](sales.csv)");
   check("chart", file_link("sales.csv", "bar", false), "[sales](sales.csv \"bar\")");
   check("picture", file_link("my photo.png", "", true), "![my photo](<my photo.png>)");

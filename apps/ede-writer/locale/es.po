@@ -106,3 +106,87 @@ msgstr "Writer de EDE: documentos en Markdown con vista previa."
 #, c-format
 msgid "ede-writer: unexpected argument %s\n"
 msgstr "ede-writer: argumento inesperado %s\n"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "&File/Export as P&DF..."
+msgstr "&Archivo/Exportar como P&DF..."
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "&File/Export as &HTML..."
+msgstr "&Archivo/Exportar como &HTML..."
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "&File/&Print..."
+msgstr "&Archivo/&Imprimir..."
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "F&ormat/N&umbered List"
+msgstr "F&ormato/Lista n&umerada"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "F&ormat/&Quote"
+msgstr "F&ormato/C&ita"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "F&ormat/Code"
+msgstr "F&ormato/Código"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "&Insert/Li&nk..."
+msgstr "&Insertar/&Enlace..."
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Export as PDF"
+msgstr "Exportar como PDF"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Export as HTML"
+msgstr "Exportar como HTML"
+
+#: apps/ede-writer/ede-writer.cpp
+#, c-format
+msgid "\"%s\" already exists.\nOverwrite it?"
+msgstr "\"%s\" ya existe.\n¿Sobrescribirlo?"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Overwrite"
+msgstr "Sobrescribir"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "That is the document itself: choose another name."
+msgstr "Ese es el propio documento: elija otro nombre."
+
+#: apps/ede-writer/ede-writer.cpp
+#, c-format
+msgid "Could not save \"%s\":\n%s"
+msgstr "No se pudo guardar \"%s\":\n%s"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Printing needs the program lp (cups-client), which is not installed."
+msgstr "Para imprimir hace falta el programa lp (cups-client), que no está instalado."
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Can't print. Check that a printer is set up."
+msgstr "No se puede imprimir. Compruebe que hay una impresora configurada."
+
+#: apps/ede-writer/ede-writer.cpp
+#, c-format
+msgid "Print \"%s\" on the default printer?\nPages: %d"
+msgstr "¿Imprimir \"%s\" en la impresora predeterminada?\nPáginas: %d"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Print"
+msgstr "Imprimir"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "The document was sent to the printer."
+msgstr "El documento se envió a la impresora."
+
+#: apps/ede-writer/ede-writer.cpp
+#, c-format
+msgid "Can't print. Check that a printer is set up.\n%s"
+msgstr "No se puede imprimir. Compruebe que hay una impresora configurada.\n%s"
+
+#: apps/ede-writer/ede-writer.cpp
+msgid "Address of the link:"
+msgstr "Dirección del enlace:"

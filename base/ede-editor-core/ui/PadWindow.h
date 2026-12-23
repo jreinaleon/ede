@@ -48,6 +48,8 @@ public:
     int handle(int event) override;
 
 protected:
+    // Commands of the File menu, before Quit.
+    virtual void add_file_menus() {}
     // Extra menus, between View and Help.
     virtual void add_menus() {}
     // Where the text goes: the editor alone, unless the program shows more.

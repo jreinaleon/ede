@@ -8,6 +8,8 @@
 #include <config.h>
 
 #include "Ask.h"
+#include "export.h"
+#include "markdown.h"
 #include "PadWindow.h"
 #include "format.h"
 #include "preview.h"
@@ -17,6 +19,8 @@
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_Text_Buffer.H>
 #include <FL/Fl_Tile.H>
+#include <FL/fl_draw.H>
+#include <edelib/Child.h>
 #include <edelib/Ede.h>
 
 #include <algorithm>
@@ -25,6 +29,7 @@
 #include <cstring>
 #include <filesystem>
 #include <string>
+#include <unistd.h>
 
 namespace fs = std::filesystem;
 
@@ -69,9 +74,19 @@ public:
     size_range(2 * kMinPane, 240);
   }
 
-  ~WriterWindow() override { Fl::remove_timeout(render_cb, this); }
+  ~WriterWindow() override {
+    Fl::remove_timeout(render_cb, this);
+    Fl::remove_timeout(print_cb, this);
+    remove_print_file();
+  }
 
 protected:
+  void add_file_menus() override {
+    add_command(_("&File/Export as P&DF..."), 0, [this] { export_document(true); });
+    add_command(_("&File/Export as &HTML..."), 0, [this] { export_document(false); });
+    add_command(_("&File/&Print..."), FL_CTRL + 'p', [this] { print(); }, FL_MENU_DIVIDER);
+  }
+
   void add_menus() override {
     add_command(_("&View/&Preview"), FL_F + 9, [this] {
       show_preview_ = toggle_state();
@@ -93,6 +108,14 @@ protected:
                 FL_MENU_DIVIDER);
     add_command(_("F&ormat/Bulleted &List"), 0,
                 [this] { change_lines([](const std::string &s) { return writer::toggle_list(s); }); });
+    add_command(_("F&ormat/N&umbered List"), 0, [this] {
+      change_lines([](const std::string &s) { return writer::toggle_numbered(s); });
+    });
+    add_command(_("F&ormat/&Quote"), 0, [this] {
+      change_lines([](const std::string &s) { return writer::toggle_quote(s); });
+    });
+    add_command(_("F&ormat/Code"), 0, [this] { code(); });
+    add_command(_("&Insert/Li&nk..."), FL_CTRL + 'k', [this] { insert_link(); });
   }
 
   void place_content(int x, int y, int w, int h) override {
@@ -155,6 +178,130 @@ private:
     std::free(text);
   }
 
+  edelib::Child print_job_;
+  std::string print_file_;
+
+  // The document as HTML for a file or the printer, with its charts in a folder of their own.
+  // Waits for gnuplot.
+  template <typename F>
+  bool with_html(F use) {
+    const char *tmp = std::getenv("XDG_RUNTIME_DIR");
+    std::string charts = std::string(tmp && *tmp ? tmp : "/tmp") + "/ede-writer-XXXXXX";
+    ede::MarkdownOptions options;
+    options.document_dir = folder().empty() ? "/dev/null" : folder();
+    if (mkdtemp(charts.data())) options.chart_dir = charts;
+    fl_cursor(FL_CURSOR_WAIT);
+    Fl::check();
+    char *text = document().buffer()->text();
+    const bool ok = use(ede::markdown_to_html(text, options));
+    std::free(text);
+    std::error_code ec;
+    if (!options.chart_dir.empty()) fs::remove_all(options.chart_dir, ec);
+    fl_cursor(FL_CURSOR_DEFAULT);
+    return ok;
+  }
+
+  std::string name_without_extension() {
+    return fs::path(document().display_name()).stem().string();
+  }
+
+  void export_document(bool pdf) {
+    const std::string extension = pdf ? ".pdf" : ".html";
+    Fl_Native_File_Chooser fc;
+    fc.title(pdf ? _("Export as PDF") : _("Export as HTML"));
+    fc.type(Fl_Native_File_Chooser::BROWSE_SAVE_FILE);
+    fc.options(Fl_Native_File_Chooser::SAVEAS_CONFIRM | Fl_Native_File_Chooser::NEW_FOLDER);
+    fc.filter(pdf ? "PDF\t*.pdf" : "HTML\t*.{html,htm}");
+    const std::string dir = folder().empty() ? "." : folder();
+    fc.directory(dir.c_str());
+    const std::string name = name_without_extension() + extension;
+    fc.preset_file(name.c_str());
+    if (fc.show() != 0) return;
+    std::string path = fc.filename();
+    std::error_code ec;
+    if (fs::path(path).extension().empty()) {
+      path += extension;
+      // the chooser asked about the name without the extension
+      if (fs::exists(path, ec) &&
+          glimmer::ask_choice(_("\"%s\" already exists.\nOverwrite it?"), _("Cancel"),
+                              _("Overwrite"), nullptr,
+                              fs::path(path).filename().c_str()) != 1)
+        return;
+    }
+    if (fs::equivalent(path, document().path(), ec)) {
+      glimmer::ask_alert(_("That is the document itself: choose another name."));
+      return;
+    }
+    std::string error;
+    const bool ok = with_html([&](const std::string &html) {
+      if (pdf) {
+        int pages;
+        return writer::write_pdf(html, folder(), path, name_without_extension(),
+                                 writer::locale_paper(), pages, error);
+      }
+      return glimmer::write_file(path,
+                                 writer::standalone_html(html, folder(), name_without_extension()),
+                                 error);
+    });
+    if (!ok) glimmer::ask_alert(_("Could not save \"%s\":\n%s"), path.c_str(), error.c_str());
+  }
+
+  // A PDF sent to the default printer with lp.
+  void print() {
+    if (print_job_.running()) return;
+    if (!edelib::have_program("lp")) {
+      glimmer::ask_alert(_("Printing needs the program lp (cups-client), which is not installed."));
+      return;
+    }
+    const char *tmp = std::getenv("XDG_RUNTIME_DIR");
+    std::string file = std::string(tmp && *tmp ? tmp : "/tmp") + "/ede-writer-print-XXXXXX";
+    const int fd = mkstemp(file.data());
+    if (fd < 0) {
+      glimmer::ask_alert(_("Can't print. Check that a printer is set up."));
+      return;
+    }
+    close(fd);
+    print_file_ = file;
+    std::string error;
+    int pages = 0;
+    const std::string title = name_without_extension();
+    const bool ok = with_html([&](const std::string &html) {
+      return writer::write_pdf(html, folder(), file, title, writer::locale_paper(), pages, error);
+    });
+    if (!ok) {
+      glimmer::ask_alert(_("Could not save \"%s\":\n%s"), file.c_str(), error.c_str());
+      remove_print_file();
+      return;
+    }
+    if (glimmer::ask_choice(_("Print \"%s\" on the default printer?\nPages: %d"), _("Cancel"),
+                            _("Print"), nullptr, title.c_str(), pages) != 1 ||
+        !print_job_.start({"lp", "-t", title, "--", file})) {
+      remove_print_file();
+      return;
+    }
+    Fl::add_timeout(0.2, print_cb, this);
+  }
+
+  static void print_cb(void *self) {
+    WriterWindow *w = static_cast<WriterWindow *>(self);
+    if (!w->print_job_.poll()) {
+      Fl::repeat_timeout(0.2, print_cb, self);
+      return;
+    }
+    w->remove_print_file();
+    if (w->print_job_.succeeded())
+      glimmer::ask_message(_("The document was sent to the printer."));
+    else
+      glimmer::ask_alert(_("Can't print. Check that a printer is set up.\n%s"),
+                         w->print_job_.errors().c_str());
+  }
+
+  void remove_print_file() {
+    if (print_file_.empty()) return;
+    unlink(print_file_.c_str());
+    print_file_.clear();
+  }
+
   // Puts text in place of [start, end) and leaves [from, to) of it selected.
   void replace(int start, int end, const std::string &text, int from, int to) {
     Fl_Text_Buffer *b = document().buffer();
@@ -182,6 +329,28 @@ private:
     int size = (int)out.size();
     if (start == end) replace(start, end, out, size / 2, size / 2);
     else replace(start, end, out, 0, size);
+  }
+
+  // Code inside a line, or a block of code for whole lines.
+  void code() {
+    int start, end;
+    Fl_Text_Buffer *b = document().buffer();
+    if (!b->selection_position(&start, &end)) start = end = editor().insert_position();
+    const std::string out = writer::toggle_code(range(start, end));
+    const int size = (int)out.size();
+    if (start == end) replace(start, end, out, size / 2, size / 2);
+    else replace(start, end, out, 0, size);
+  }
+
+  void insert_link() {
+    Fl_Text_Buffer *b = document().buffer();
+    int start, end;
+    if (!b->selection_position(&start, &end)) start = end = editor().insert_position();
+    const std::string selected = range(start, end);
+    const char *typed = glimmer::ask_input("%s", "https://", _("Address of the link:"));
+    if (!typed || !*typed) return;
+    const std::string out = writer::web_link(selected, typed);
+    replace(start, end, out, (int)out.size(), (int)out.size());
   }
 
   template <typename F>
