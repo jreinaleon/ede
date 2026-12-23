@@ -33,6 +33,7 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-passwords`](ede-passwords/) | Passwords and keyrings: show, copy, add, change, lock (front end of the Secret Service) |
 | [`ede-charmap`](ede-charmap/) | Character and emoji map: search, view and copy |
 | [`ede-colorpicker`](ede-colorpicker/) | Colour picker: the colour of a point of the screen as HEX, RGB, HSL and HSV |
+| [`ede-scan`](ede-scan/) | Scanner: pages from a scanner saved as PDF, PNG or JPEG |
 | [`ede-fonts`](ede-fonts/) | Font viewer: see fonts and font files, install and remove your own |
 
 `ede-files` is ported but its file operations are not tested yet; see its `CLAUDE.md`.

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-scan
+Icon=scanner
+Categories=Graphics;Scanning;
+Keywords=scan;scanner;pdf;
+Keywords[es]=escanear;escáner;digitalizar;
+Name=Scanner
+Name[es]=Escáner
+Comment=Scan documents and photos
+Comment[es]=Escanear documentos y fotos

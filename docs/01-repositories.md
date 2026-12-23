@@ -66,6 +66,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-charmap` | character and emoji map (unicode-data, CLDR, fontconfig; new 2026-12-23) |
 | `ede-colorpicker` | colour picker: grim and slurp (new 2026-12-23) |
 | `ede-fonts` | font viewer (fontconfig, FreeType, Pango; new 2026-12-23) |
+| `ede-scan` | scanner: a front end of scanimage (SANE), saves PDF, PNG and JPEG (new 2026-12-23) |
 | `ede-menu-edit` | menu editor: hide, edit, move and add programs of the menu (new 2026-12-23); ede-menu-core |
 | `ede-logs` | log viewer: a front end of journalctl with filters, search and a live view (new 2026-12-23) |
 | `ede-preferred-applications` | preferred applications |

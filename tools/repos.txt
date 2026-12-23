@@ -19,6 +19,7 @@ ede-calc
 ede-charmap
 ede-colorpicker
 ede-fonts
+ede-scan
 ede-calendar
 ede-files
 ede-conf

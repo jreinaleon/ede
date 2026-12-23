@@ -1,0 +1,176 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-scan\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A4"
+msgstr "A4"
+
+msgid "Letter"
+msgstr "Carta"
+
+msgid "A5"
+msgstr "A5"
+
+msgid "Photo 10 x 15 cm"
+msgstr "Foto 10 x 15 cm"
+
+msgid "Color"
+msgstr "Color"
+
+msgid "Gray"
+msgstr "Gris"
+
+msgid "Lineart"
+msgstr "Blanco y negro"
+
+msgid "Halftone"
+msgstr "Semitonos"
+
+msgid "Flatbed"
+msgstr "Cristal"
+
+msgid "Automatic Document Feeder"
+msgstr "Alimentador automático"
+
+msgid "ADF"
+msgstr "Alimentador"
+
+msgid "ADF Duplex"
+msgstr "Alimentador a dos caras"
+
+msgid "This page can't be shown."
+msgstr "Esta página no se puede mostrar."
+
+msgid "What you scan is shown here."
+msgstr "Aquí se muestra lo que escanee."
+
+msgid "Page %zu of %zu"
+msgstr "Página %zu de %zu"
+
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+msgid "&Scan"
+msgstr "&Escanear"
+
+msgid "Can't run scanimage."
+msgstr "No se puede ejecutar scanimage."
+
+msgid "%d dpi"
+msgstr "%d ppp"
+
+msgid "The whole glass"
+msgstr "Todo el cristal"
+
+msgid "Asking the scanner what it can do..."
+msgstr "Preguntando al escáner qué puede hacer..."
+
+msgid "Looking for scanners..."
+msgstr "Buscando escáneres..."
+
+msgid "Scanning cancelled."
+msgstr "Escaneo cancelado."
+
+msgid "The scan failed."
+msgstr "El escaneo ha fallado."
+
+msgid "No scanner found. Connect it, turn it on and press \"Search again\"."
+msgstr "No se ha encontrado ningún escáner. Conéctelo, enciéndalo y pulse \"Buscar otra vez\"."
+
+msgid "The scanner does not answer."
+msgstr "El escáner no responde."
+
+msgid "Can't create a temporary folder."
+msgstr "No se puede crear una carpeta temporal."
+
+msgid "Scanning..."
+msgstr "Escaneando..."
+
+msgid "This file exists already:"
+msgstr "Este archivo ya existe:"
+
+msgid "&Replace"
+msgstr "&Reemplazar"
+
+msgid "Save the scanned pages"
+msgstr "Guardar las páginas escaneadas"
+
+msgid "PDF document, all pages"
+msgstr "Documento PDF, todas las páginas"
+
+msgid "PNG images, one per page"
+msgstr "Imágenes PNG, una por página"
+
+msgid "JPEG images, one per page"
+msgstr "Imágenes JPEG, una por página"
+
+msgid "scan.pdf"
+msgstr "escaneado.pdf"
+
+msgid "Saving..."
+msgstr "Guardando..."
+
+msgid "Saved: "
+msgstr "Guardado: "
+
+msgid "Can't save: "
+msgstr "No se puede guardar: "
+
+msgid "Cancelling..."
+msgstr "Cancelando..."
+
+msgid "There are pages not saved. Close and lose them?"
+msgstr "Hay páginas sin guardar. ¿Cerrar y perderlas?"
+
+msgid "Close &without saving"
+msgstr "Cerrar &sin guardar"
+
+msgid "Scanner"
+msgstr "Escáner"
+
+msgid "Search &again"
+msgstr "Buscar &otra vez"
+
+msgid "Source"
+msgstr "Origen"
+
+msgid "Colour"
+msgstr "Color"
+
+msgid "Resolution"
+msgstr "Resolución"
+
+msgid "Paper size"
+msgstr "Tamaño del papel"
+
+msgid "Previous page"
+msgstr "Página anterior"
+
+msgid "Next page"
+msgstr "Página siguiente"
+
+msgid "Turn &left"
+msgstr "Girar &izq."
+
+msgid "Turn &right"
+msgstr "Girar &der."
+
+msgid "&Delete"
+msgstr "&Quitar"
+
+msgid "Sa&ve..."
+msgstr "&Guardar..."
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Usage: ede-scan\n\nScans pages and saves them as PDF, PNG or JPEG. It uses scanimage (SANE).\n"
+msgstr "Uso: ede-scan\n\nEscanea páginas y las guarda como PDF, PNG o JPEG. Usa scanimage (SANE).\n"
+
+msgid "Scanning needs the program scanimage (package sane-utils), which is not installed."
+msgstr "Para escanear hace falta el programa scanimage (paquete sane-utils), que no está instalado."

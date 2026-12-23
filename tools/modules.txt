@@ -28,6 +28,7 @@ ede-calc: ede-core |
 ede-charmap: ede-core | 
 ede-colorpicker: ede-core | 
 ede-fonts: ede-core | 
+ede-scan: ede-core | 
 ede-calendar: ede-core | 
 ede-files: ede-core | 
 ede-conf: ede-core | 
