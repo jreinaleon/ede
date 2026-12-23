@@ -67,12 +67,16 @@ INSERT INTO settings (key, value) VALUES
     ('icons.show_home',       '1'),
     ('icons.show_trash',      '1'),
     ('media.automount',       '1'),
+    -- weather applet: the place is chosen in ede-weather; nothing is sent until then
+    ('weather.forecast_url',  'https://api.open-meteo.com/v1/forecast'),
+    ('weather.search_url',    'https://geocoding-api.open-meteo.com/v1/search'),
+    ('weather.refresh_minutes', '30'),
     -- ede-updates --watch: hours between checks for updates (0: never)
     ('updates.check_hours',   '24'),
     ('panel.position',        '1'),
     ('panel.width',           '100'),
     ('panel.hider',           '1'),
-    ('panel.applets',         'start_menu,quick_launch,pager,clock,taskbar,keyboard_layout,clipboard,network,bluetooth,volume,brightness,removable_media,updates,battery_monitor,cpu_monitor,mem_monitor,system_tray');
+    ('panel.applets',         'start_menu,quick_launch,pager,clock,taskbar,keyboard_layout,weather,clipboard,network,bluetooth,volume,brightness,removable_media,updates,battery_monitor,cpu_monitor,mem_monitor,system_tray');
 
 INSERT INTO bindings (combo, action, arg) VALUES
     ('Ctrl+Alt+F1',  'switch-vt', '1'),

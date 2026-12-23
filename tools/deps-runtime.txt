@@ -76,3 +76,5 @@ wl-clipboard
 cliphist
 # ede-diff
 diffutils
+# ede-applet-weather and ede-weather: ask the weather service
+curl

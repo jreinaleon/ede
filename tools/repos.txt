@@ -87,5 +87,6 @@ ede-applet-taskbar
 ede-applet-volume
 ede-applet-brightness
 ede-applet-clipboard
+ede-applet-weather
 # Not built yet: ede-themes holds data only and is parked.
 # ede-themes

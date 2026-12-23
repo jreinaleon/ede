@@ -21,3 +21,4 @@ Applets of the panel. An applet is built against the `ede-panel` SDK (`find_pack
 | [`ede-applet-volume`](ede-applet-volume/) | Volume with wpctl or pactl |
 | [`ede-applet-brightness`](ede-applet-brightness/) | Screen brightness (brightnessctl) |
 | [`ede-applet-clipboard`](ede-applet-clipboard/) | Clipboard history (wl-clipboard, cliphist) |
+| [`ede-applet-weather`](ede-applet-weather/) | Weather of one place (Open-Meteo, curl) and its dialog |

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-weather
+Icon=weather-few-clouds
+Categories=X-EDE;Settings;X-EDE-Settings;
+Name=Weather
+Name[es]=El tiempo
+Comment=Place and units of the weather in the panel
+Comment[es]=Lugar y unidades del tiempo en el panel
