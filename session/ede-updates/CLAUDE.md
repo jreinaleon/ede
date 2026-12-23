@@ -55,7 +55,7 @@ cmake --build build && cmake --install build
 
 ## Tests in the VM
 
-- None yet (`docs/pending-tests.md` 6.25).
+- None yet (`docs/pending-tests.md` 6.26).
 
 ## Rules
 

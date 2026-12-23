@@ -8,6 +8,7 @@
 #include <edelib/MessageBox.h>
 #include <edelib/Nls.h>
 #include <edelib/SingleInstance.h>
+#include <edelib/SizeFormat.h>
 #include <edelib/Window.h>
 #include <edelib/WindowUtils.h>
 #include <config.h>
@@ -80,8 +81,8 @@ void set_label(Fl_Widget *w, const std::string &text) {
 	if (w->parent()) w->parent()->redraw();
 }
 
-std::string size_text(double bytes) { return sysmon::format_size(bytes); }
-std::string rate_text(double bytes) { return sysmon::format_size(bytes) + "/s"; }
+std::string size_text(double bytes) { return edelib::format_size(bytes); }
+std::string rate_text(double bytes) { return edelib::format_size(bytes) + "/s"; }
 
 // ------------------------------------------------------------------ graph
 

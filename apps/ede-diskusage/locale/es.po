@@ -1,0 +1,94 @@
+# Spanish translation of ede-diskusage.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-diskusage\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, c-format
+msgid "%llu smaller files"
+msgstr "%llu archivos más pequeños"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Size"
+msgstr "Tamaño"
+
+msgid "Share"
+msgstr "Proporción"
+
+msgid "Files"
+msgstr "Archivos"
+
+msgid "another disk"
+msgstr "otro disco"
+
+msgid "cannot be read"
+msgstr "no se puede leer"
+
+#, c-format
+msgid "%s (files: %llu)"
+msgstr "%s (archivos: %llu)"
+
+#, c-format
+msgid "%s free of %s on this disk"
+msgstr "%s libres de %s en este disco"
+
+#, c-format
+msgid "folders that cannot be read: %llu"
+msgstr "carpetas que no se pueden leer: %llu"
+
+msgid "&Stop"
+msgstr "&Detener"
+
+msgid "Scan &again"
+msgstr "&Volver a leer"
+
+#, c-format
+msgid "Reading… %llu items, %s"
+msgstr "Leyendo… %llu elementos, %s"
+
+#, c-format
+msgid ""
+"The folder cannot be read:\n"
+"%s\n"
+"%s"
+msgstr "No se puede leer la carpeta:\n%s\n%s"
+
+msgid "Stopped."
+msgstr "Detenido."
+
+msgid "Choose a folder"
+msgstr "Elegir una carpeta"
+
+msgid "Disk usage"
+msgstr "Uso del disco"
+
+msgid "&Home folder"
+msgstr "Carpeta &personal"
+
+msgid "Whole &disk"
+msgstr "&Todo el disco"
+
+msgid "&Choose folder..."
+msgstr "&Elegir carpeta..."
+
+msgid "&Up"
+msgstr "&Subir"
+
+msgid "Open folder"
+msgstr "Abrir la carpeta"
+
+msgid "Copy path"
+msgstr "Copiar la ruta"
+
+msgid ""
+"Usage: ede-diskusage [FOLDER]\n"
+"\n"
+"What takes the space of a folder (the home folder by default).\n"
+msgstr "Uso: ede-diskusage [CARPETA]\n\nQué ocupa el espacio de una carpeta (la personal si no se indica otra).\n"
