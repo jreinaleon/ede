@@ -84,6 +84,7 @@ These are generic, but they are not in edelib. If a second program needs one, mo
 | `base/ede-office-core` (libraries `ede::edesheet` and `ede::edemark`, used with `find_package`) | `csv_parse`, `csv_write`, `parse_number`, `format_number` (never depend on the locale), `sheet_evaluate`, `markdown_to_html` | CSV files, formulas, a Markdown preview. |
 | `base/ede-office-core/writer/markdown.cpp` | `run_gnuplot`: runs a program with no shell and kills it after a time limit (private) | A command that may hang; `run_sync` of `Run.h` has no time limit. |
 | `base/ede-bluetooth-core` (`ede::bluez`) | `edblue::spawn` and `edblue::printable`, copies of those of `ede-network-core` | Candidates to move to edelib |
+| `apps/ede-archive/core/job.h` | `Job` (a program with no shell and no terminal, input, output and errors read from the window's loop, cancel), `conflicts`/`merge` (move a tree into another without overwriting or following links) | Running a long command from a window; copying a tree safely. |
 | `base/ede-network-core` (`ede::nmclient`) | `ednet::spawn` (a program with its arguments, no shell, not waited for), `ednet::printable` (text from outside made safe UTF-8) | Starting a program with a name that comes from outside; `run_async` of `Run.h` takes a format string. |
 | `apps/ede-sysmon/core/proc.h` | `read_file` (a file of `/proc`, with a limit), `format_size` (bytes as KiB, MiB...), `parse_mounts` | Showing sizes; reading the mounted filesystems. |
 

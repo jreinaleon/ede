@@ -11,6 +11,7 @@ ede-data
 ede-session
 ede-about
 ede-appearance
+ede-archive
 ede-autostart
 ede-bug-tools
 ede-calc

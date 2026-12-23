@@ -31,6 +31,9 @@ network-manager
 cups-client
 # ede-printers: the print server
 cups
+# ede-archive: bsdtar, and 7z (passwords, encrypted archives)
+libarchive-tools
+7zip
 # ede-screenshot
 grim
 slurp
