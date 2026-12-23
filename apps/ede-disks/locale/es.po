@@ -1,0 +1,490 @@
+# Spanish translation of ede-disks.
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-disks\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, c-format
+msgid "%s (no medium)"
+msgstr "%s (sin medio)"
+
+msgid "Free space"
+msgstr "Espacio libre"
+
+msgid "Extended partition"
+msgstr "Partición extendida"
+
+msgid "Unknown or empty"
+msgstr "Desconocido o vacío"
+
+msgid "unlocked"
+msgstr "desbloqueado"
+
+msgid "locked"
+msgstr "bloqueado"
+
+msgid "in use as swap"
+msgstr "en uso como intercambio"
+
+msgid "none"
+msgstr "ninguna"
+
+msgid "The file system has errors, so it was not resized. Repair it first."
+msgstr "El sistema de archivos tiene errores, así que no se ha redimensionado. Repáralo antes."
+
+msgid "You are not allowed to do this."
+msgstr "No tienes permiso para hacer esto."
+
+msgid "The device is in use. Close the programs that use it and try again."
+msgstr "El dispositivo está en uso. Cierra los programas que lo usan y vuelve a intentarlo."
+
+msgid "The disk service (udisks2) is not available."
+msgstr "El servicio de discos (udisks2) no está disponible."
+
+#, c-format
+msgid "It did not work: %s"
+msgstr "No ha funcionado: %s"
+
+msgid "The disk changed in the meantime, so nothing was done."
+msgstr "El disco ha cambiado mientras tanto, así que no se ha hecho nada."
+
+#, c-format
+msgid "%s, %s on %s"
+msgstr "%s, %s de %s"
+
+msgid "It is used when the computer starts (fstab): it may not start properly."
+msgstr "Se usa al arrancar el equipo (fstab): puede que no arranque bien."
+
+msgid "Unmounting..."
+msgstr "Desmontando..."
+
+msgid "Unmounted: it is safe to use the space."
+msgstr "Desmontado."
+
+msgid "Mounting..."
+msgstr "Montando..."
+
+msgid "Mounted."
+msgstr "Montado."
+
+msgid "Password of the encrypted volume:"
+msgstr "Contraseña del volumen cifrado:"
+
+msgid "Unlocking..."
+msgstr "Desbloqueando..."
+
+msgid "Unlocked."
+msgstr "Desbloqueado."
+
+msgid "Locking..."
+msgstr "Bloqueando..."
+
+msgid "Locked."
+msgstr "Bloqueado."
+
+msgid "Stopping swap..."
+msgstr "Desactivando el intercambio..."
+
+msgid "Swap stopped."
+msgstr "Intercambio desactivado."
+
+msgid "Starting swap..."
+msgstr "Activando el intercambio..."
+
+msgid "Swap started."
+msgstr "Intercambio activado."
+
+msgid "Format"
+msgstr "Formatear"
+
+#, c-format
+msgid "Format %s as %s?"
+msgstr "¿Formatear %s como %s?"
+
+msgid "Everything on it will be lost. This can't be undone."
+msgstr "Se perderá todo lo que contiene. No se puede deshacer."
+
+msgid "Formatting..."
+msgstr "Formateando..."
+
+msgid "Formatted."
+msgstr "Formateado."
+
+msgid "New partition"
+msgstr "Nueva partición"
+
+msgid "Creating the partition..."
+msgstr "Creando la partición..."
+
+msgid "Partition created."
+msgstr "Partición creada."
+
+#, c-format
+msgid "Delete the partition %s?"
+msgstr "¿Borrar la partición %s?"
+
+msgid "Delete"
+msgstr "Borrar"
+
+msgid "Deleting..."
+msgstr "Borrando..."
+
+msgid "Partition deleted."
+msgstr "Partición borrada."
+
+msgid "Resize"
+msgstr "Redimensionar"
+
+#, c-format
+msgid "Change the size of %s to %llu MiB?"
+msgstr "¿Cambiar el tamaño de %s a %llu MiB?"
+
+msgid "Have a copy of your files: a power cut in the middle can destroy them."
+msgstr "Ten una copia de tus archivos: un corte de luz a la mitad puede destruirlos."
+
+msgid "Resizing..."
+msgstr "Redimensionando..."
+
+msgid "Resized."
+msgstr "Redimensionado."
+
+msgid "Name of the volume:"
+msgstr "Nombre del volumen:"
+
+msgid "Renaming..."
+msgstr "Cambiando el nombre..."
+
+msgid "Renamed."
+msgstr "Nombre cambiado."
+
+msgid "Checking..."
+msgstr "Comprobando..."
+
+msgid "The file system has no errors."
+msgstr "El sistema de archivos no tiene errores."
+
+msgid "The file system has errors: use Repair."
+msgstr "El sistema de archivos tiene errores: usa Reparar."
+
+#, c-format
+msgid "Repair %s?"
+msgstr "¿Reparar %s?"
+
+msgid "A repair changes the disk; with much damage some files may be lost."
+msgstr "La reparación modifica el disco; si el daño es grande se pueden perder archivos."
+
+msgid "Repair"
+msgstr "Reparar"
+
+msgid "Repairing..."
+msgstr "Reparando..."
+
+msgid "The file system was repaired."
+msgstr "El sistema de archivos se ha reparado."
+
+msgid "The file system could not be repaired."
+msgstr "No se ha podido reparar el sistema de archivos."
+
+#, c-format
+msgid "Make a new partition table on %s (%s)?"
+msgstr "¿Crear una tabla de particiones nueva en %s (%s)?"
+
+msgid "ALL partitions and files on the whole disk will be lost. This can't be undone."
+msgstr "Se perderán TODAS las particiones y archivos del disco entero. No se puede deshacer."
+
+msgid "Erase the disk"
+msgstr "Borrar el disco"
+
+msgid "Making the partition table..."
+msgstr "Creando la tabla de particiones..."
+
+msgid "The disk is empty now."
+msgstr "El disco ha quedado vacío."
+
+msgid "The drive can be taken out."
+msgstr "Ya puedes retirar la unidad."
+
+msgid "Taking the drive out..."
+msgstr "Expulsando la unidad..."
+
+msgid "Free"
+msgstr "Libre"
+
+#, c-format
+msgid "Device: %s   Partition table: %s"
+msgstr "Dispositivo: %s   Tabla de particiones: %s"
+
+#, c-format
+msgid "Serial number: %s"
+msgstr "Número de serie: %s"
+
+#, c-format
+msgid "Disk image: %s"
+msgstr "Imagen de disco: %s"
+
+msgid "Read only."
+msgstr "Solo lectura."
+
+msgid "Health: THE DRIVE IS FAILING."
+msgstr "Estado: LA UNIDAD ESTÁ FALLANDO."
+
+msgid "Health: no failure reported."
+msgstr "Estado: no notifica fallos."
+
+#, c-format
+msgid "Temperature: %.0f °C."
+msgstr "Temperatura: %.0f °C."
+
+#, c-format
+msgid "%s not used by any partition."
+msgstr "%s que no usa ninguna partición."
+
+#, c-format
+msgid "Name: %s"
+msgstr "Nombre: %s"
+
+#, c-format
+msgid "Partition name: %s"
+msgstr "Nombre de la partición: %s"
+
+#, c-format
+msgid "Used: %s. Free: %s. Total: %s."
+msgstr "Usado: %s. Libre: %s. Total: %s."
+
+msgid "Part of the running system: it can't be changed."
+msgstr "Forma parte del sistema en marcha: no se puede cambiar."
+
+msgid "Unmount it to format, resize or delete it."
+msgstr "Desmóntalo para formatearlo, redimensionarlo o borrarlo."
+
+msgid "Stop the swap to change it."
+msgstr "Desactiva el intercambio para cambiarlo."
+
+msgid "In use (unlocked, or part of a set of disks): it can't be changed."
+msgstr "En uso (desbloqueado o parte de un conjunto de discos): no se puede cambiar."
+
+msgid "The disks are busy..."
+msgstr "Los discos están ocupados..."
+
+msgid "No disks found."
+msgstr "No se han encontrado discos."
+
+msgid "No medium in the drive."
+msgstr "No hay ningún medio en la unidad."
+
+msgid "Un&mount"
+msgstr "Des&montar"
+
+msgid "&Mount"
+msgstr "&Montar"
+
+msgid "&Unlock..."
+msgstr "&Desbloquear..."
+
+msgid "&Lock"
+msgstr "&Bloquear"
+
+msgid "Stop s&wap"
+msgstr "Desactivar s&wap"
+
+msgid "Start s&wap"
+msgstr "Activar s&wap"
+
+#, c-format
+msgid "Unable to reach the disk service: %s\n"
+msgstr "No se puede contactar con el servicio de discos: %s\n"
+
+msgid "An operation is still running. The current step goes on without the window. Close it?"
+msgstr "Hay una operación en marcha. El paso actual continuará sin la ventana. ¿Cerrarla?"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Disks"
+msgstr "Discos y particiones"
+
+msgid "New partition &table..."
+msgstr "Nueva &tabla..."
+
+msgid "&Health..."
+msgstr "&Estado..."
+
+msgid "E&ject"
+msgstr "E&xpulsar"
+
+msgid "Power o&ff"
+msgstr "A&pagar"
+
+msgid "&New partition..."
+msgstr "&Nueva partición..."
+
+msgid "F&ormat..."
+msgstr "&Formatear..."
+
+msgid "&Delete..."
+msgstr "B&orrar..."
+
+msgid "Resi&ze..."
+msgstr "Redimen&sionar..."
+
+msgid "Rena&me..."
+msgstr "Cambiar no&mbre..."
+
+msgid "Chec&k"
+msgstr "&Comprobar"
+
+msgid "Re&pair..."
+msgstr "&Reparar..."
+
+msgid "Stop"
+msgstr "Parar"
+
+msgid "Usage: ede-disks\n\nThe disks and partitions of the computer.\n"
+msgstr "Uso: ede-disks\n\nLos discos y particiones del equipo.\n"
+
+msgid "Swap"
+msgstr "Intercambio (swap)"
+
+msgid "Encrypted (LUKS)"
+msgstr "Cifrado (LUKS)"
+
+msgid "LVM volume"
+msgstr "Volumen LVM"
+
+msgid "RAID member"
+msgstr "Miembro de RAID"
+
+msgid "Please confirm"
+msgstr "Confirmación"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "No file system can be made: the tools for it are not installed."
+msgstr "No se puede crear ningún sistema de archivos: faltan las herramientas."
+
+msgid "Size (MiB):"
+msgstr "Tamaño (MiB):"
+
+msgid "File system:"
+msgstr "Sistema de archivos:"
+
+msgid "None"
+msgstr "Ninguno"
+
+msgid "Name:"
+msgstr "Nombre:"
+
+msgid "Protect with a password"
+msgstr "Proteger con contraseña"
+
+msgid "Password:"
+msgstr "Contraseña:"
+
+msgid "Repeat password:"
+msgstr "Repetir contraseña:"
+
+msgid "Overwrite old data (slow)"
+msgstr "Sobrescribir datos (lento)"
+
+msgid "A lost password can't be recovered."
+msgstr "Una contraseña perdida no se puede recuperar."
+
+msgid "&Continue"
+msgstr "&Continuar"
+
+msgid "The two passwords are empty or not the same."
+msgstr "Las dos contraseñas están vacías o no coinciden."
+
+#, c-format
+msgid "Now: %llu MiB. Possible: from %llu to %llu MiB."
+msgstr "Ahora: %llu MiB. Posible: de %llu a %llu MiB."
+
+msgid "New size (MiB):"
+msgstr "Tamaño nuevo (MiB):"
+
+msgid "New partition table"
+msgstr "Nueva tabla de particiones"
+
+msgid "Type:"
+msgstr "Tipo:"
+
+msgid "GPT (recommended)"
+msgstr "GPT (recomendada)"
+
+msgid "MBR (old computers)"
+msgstr "MBR (equipos antiguos)"
+
+#, c-format
+msgid "Self test running: %d%% left."
+msgstr "Autocomprobación en marcha: falta el %d%%."
+
+msgid "Self test running."
+msgstr "Autocomprobación en marcha."
+
+msgid "The last self test passed."
+msgstr "La última autocomprobación fue correcta."
+
+msgid "The last self test was stopped."
+msgstr "La última autocomprobación se interrumpió."
+
+msgid "The last self test FAILED."
+msgstr "La última autocomprobación FALLÓ."
+
+msgid "The drive is gone."
+msgstr "La unidad ya no está."
+
+msgid "The drive has not been read yet."
+msgstr "La unidad todavía no se ha leído."
+
+msgid "THE DRIVE IS FAILING: copy your files elsewhere now."
+msgstr "LA UNIDAD ESTÁ FALLANDO: copia tus archivos a otro sitio ya."
+
+msgid "The drive reports no failure."
+msgstr "La unidad no notifica fallos."
+
+#, c-format
+msgid "Powered on for %llu hours."
+msgstr "Encendida durante %llu horas."
+
+#, c-format
+msgid "Bad sectors: %lld."
+msgstr "Sectores defectuosos: %lld."
+
+msgid "Attribute"
+msgstr "Atributo"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "Worst"
+msgstr "Peor"
+
+msgid "Limit"
+msgstr "Límite"
+
+msgid "Raw"
+msgstr "Bruto"
+
+msgid "Reading the drive..."
+msgstr "Leyendo la unidad..."
+
+msgid "Health"
+msgstr "Estado"
+
+msgid "&Short test"
+msgstr "Prueba &corta"
+
+msgid "&Full test"
+msgstr "Prueba c&ompleta"
+
+msgid "S&top test"
+msgstr "&Parar prueba"
+
+msgid "&Close"
+msgstr "C&errar"

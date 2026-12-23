@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Exec=ede-disks
+Icon=drive-harddisk
+Categories=System;
+Name=Disks
+Name[es]=Discos y particiones
+Comment=Format, partition and check disks
+Comment[es]=Formatear, particionar y comprobar discos

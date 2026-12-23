@@ -54,7 +54,7 @@ Planned on 2026-12-08 (updated 2026-12-17, audit). Goal: a **complete** desktop 
 | # | Function | KDE | GNOME | EDE proposal | Type / backend | Eff. |
 |---|---|---|---|---|---|---|
 | 27 | System information | Info Center | Settings → About | **`ede-sysinfo`** (done, 2026-12-23) | Overview, storage, PCI and USB devices, network | Reads `/proc` and `/sys`, plus `lspci` and `lsusb` | S |
-| 28 | Disks and partitions | Partition Manager | Disks | `ede-disks`: SMART, format, mount | D-Bus front end to **udisks2** | L |
+| 28 | Disks and partitions | Partition Manager | Disks | **`ede-disks`** (done, 2026-12-23): partitions, format, resize, check, SMART | D-Bus front end to **udisks2** | L |
 | 29 | Password manager and keyring | KWalletManager | Passwords and Keys (Seahorse) | Use **gnome-keyring** as Secret Service; simple viewer | External / Secret Service front end | S |
 | 30 | Users | Settings → Users | Settings → Users | `ede-users` | D-Bus front end to **accountsservice** | M |
 | 31 | Character and emoji map | KCharSelect | Characters | `ede-charmap` | Native (FLTK + fontconfig) | S |

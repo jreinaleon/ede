@@ -41,6 +41,7 @@ ede-menu-edit
 ede-logs
 ede-mixer
 ede-sysinfo
+ede-disks
 ede-music
 ede-network-conf
 ede-bluetooth-conf

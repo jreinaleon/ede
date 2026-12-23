@@ -22,8 +22,15 @@ usbutils
 brightnessctl
 # ede-updates: updates and software
 packagekit
-# ede-removable-media: removable devices
+# ede-removable-media: removable devices; ede-disks: disks and partitions
 udisks2
+# ede-disks: the tools of the file systems it offers, and encryption
+dosfstools
+exfatprogs
+ntfs-3g
+btrfs-progs
+xfsprogs
+cryptsetup-bin
 # ede-player and ede-music
 mpv
 mpd
