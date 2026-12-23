@@ -27,6 +27,7 @@
 #include <FL/platform.H>
 
 #include <edelib/ClockFormat.h>
+#include <edelib/Week.h>
 #include <edelib/Db.h>
 #include <edelib/Ede.h>
 
@@ -35,7 +36,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
-#include <langinfo.h>
 #include <memory>
 #include <string>
 #include <sys/stat.h>
@@ -98,14 +98,7 @@ Day local_today() {
 
 // The first day of the week of the locale, 0 = Monday
 int locale_first_weekday() {
-#ifdef __GLIBC__
-	const long origin = reinterpret_cast<long>(nl_langinfo(_NL_TIME_WEEK_1STDAY));
-	const int first = *nl_langinfo(_NL_TIME_FIRST_WEEKDAY);  // 1 = the day of the origin
-	const int sunday_based = ((origin == 19971201 ? 1 : 0) + first - 1) % 7;
-	return (sunday_based + 6) % 7;
-#else
-	return 0;
-#endif
+	return (edelib::first_weekday() + 6) % 7;
 }
 
 // ---- the file ----

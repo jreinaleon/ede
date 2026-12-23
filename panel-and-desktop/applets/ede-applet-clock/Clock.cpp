@@ -3,6 +3,7 @@
 
 #include "Applet.h"
 #include "AppletHover.h"
+#include "CalendarPopup.h"
 
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Group.H>
@@ -14,9 +15,7 @@
 #include <edelib/Db.h>
 #include <edelib/Debug.h>
 #include <edelib/ForeignCallback.h>
-#include <edelib/Run.h>
 
-EDELIB_NS_USING(run_async)
 EDELIB_NS_USING(foreign_callback_add)
 EDELIB_NS_USING(foreign_callback_remove)
 
@@ -31,16 +30,21 @@ private:
 
 	time_t     curr_time;
 	struct tm *curr_tm;
+
+	CalendarPopup *popup;
+
+	void toggle_popup(void);
 public:
-	Clock() : Fl_Box(450, 0, 80, 25, NULL), hour(-1), h24(true), width_dirty(true) {
+	Clock() : Fl_Box(450, 0, 80, 25, NULL), hour(-1), h24(true), width_dirty(true), popup(NULL) {
 		box(FL_FLAT_BOX);
 		read_format();
 		foreign_callback_add(window(), EDELIB_CLOCK_FORMAT_CHANGED, format_changed_cb, this);
 	}
 
 	~Clock() {
-		Fl::remove_timeout(clock_refresh);
+		Fl::remove_timeout(clock_refresh, this);
 		foreign_callback_remove(format_changed_cb);
+		delete popup;
 	}
 
 	int handle(int e);
@@ -86,6 +90,10 @@ void Clock::update_time(void) {
 	if(strftime(buf, sizeof(buf), edelib::clock_time_format(h24, true), curr_tm) == 0)
 		buf[0] = '\0';
 	label(buf);
+	redraw();
+
+	if(popup && popup->shown())
+		popup->refresh_today();
 
 	/* update tooltip if needed */
 	if(curr_tm->tm_hour != hour) {
@@ -121,7 +129,39 @@ void Clock::fit_width(void) {
 	EDE_PANEL_APPLET_RELAYOUT(this);
 }
 
+void Clock::toggle_popup(void) {
+	if(!popup) {
+		Fl_Group *cur = Fl_Group::current();
+		Fl_Group::current(NULL);
+		popup = new CalendarPopup(this);
+		Fl_Group::current(cur);
+	}
+
+	if(popup->shown()) {
+		popup->hide();
+		return;
+	}
+
+	if(popup->reopen_blocked)
+		return;
+
+	/*
+	 * Position relative to the panel window: above the applet and inside its right edge. The
+	 * compositor moves the popup into the screen (below the applet when the panel is at the top).
+	 */
+	int px = x() + w() / 2 - popup->w() / 2;
+	if(px + popup->w() > window()->w()) px = window()->w() - popup->w();
+	if(px < 0) px = 0;
+
+	popup->position(px, y() - popup->h());
+	popup->show_today();
+	popup->show();
+}
+
 int Clock::handle(int e) {
+	/* the applet stays shaded while its popup is open */
+	if(e == FL_LEAVE && popup && popup->shown())
+		return 1;
 	if(applet_hover_handle(this, e))
 		return 1;
 
@@ -132,9 +172,13 @@ int Clock::handle(int e) {
 			return ret;
 		}
 
+		case FL_PUSH:
+			return 1;
+
 		case FL_RELEASE:
-			run_async("ede-timedate");
-			break;
+			if(Fl::event_button() == FL_LEFT_MOUSE)
+				toggle_popup();
+			return 1;
 
 		/* reachable with Tab, as any button */
 		case FL_FOCUS:
@@ -143,14 +187,17 @@ int Clock::handle(int e) {
 			redraw();
 			return 1;
 		case FL_KEYBOARD:
+			/* the panel keeps the keyboard while the popup is open: its keys come here */
+			if(popup && popup->shown() && popup->key())
+				return 1;
 			if(Fl::event_key() == ' ' || Fl::event_key() == FL_Enter || Fl::event_key() == FL_KP_Enter) {
-				run_async("ede-timedate");
+				toggle_popup();
 				return 1;
 			}
 			break;
 
 		case FL_HIDE:
-			Fl::remove_timeout(clock_refresh);
+			Fl::remove_timeout(clock_refresh, this);
 			/* fallthrough */
 	}
 

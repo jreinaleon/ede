@@ -13,9 +13,9 @@
 
 #include <chrono>
 #include <string>
-#include <langinfo.h>
-#include <stdint.h>
 #include <time.h>
+
+#include <edelib/Week.h>
 
 class Date {
 public:
@@ -82,28 +82,8 @@ public:
 		return (int)ch::weekday{days}.c_encoding() + 1;
 	}
 
-	/*
-	 * first day of the week in the current LC_TIME, 0 = Sunday ... 6 = Saturday (Monday in es_ES,
-	 * Sunday in en_US and in the C locale). glibc gives it as a day counted from a reference week
-	 * (week-1stday, a Sunday or a Monday) plus first_weekday (1 = that reference day).
-	 */
-	static int first_weekday(void) {
-#ifdef __GLIBC__
-		const char *first = nl_langinfo(_NL_TIME_FIRST_WEEKDAY);
-		/* the reference day is stored as a number (yyyymmdd), not as text */
-		long origin = (long)(intptr_t)nl_langinfo(_NL_TIME_WEEK_1STDAY);
-		if(!first || first[0] < 1 || first[0] > 7) return 0;
-
-		int ref;
-		if(origin == 19971130)      ref = 0; /* a Sunday */
-		else if(origin == 19971201) ref = 1; /* a Monday */
-		else return 0;
-
-		return (ref + first[0] - 1) % 7;
-#else
-		return 0;
-#endif
-	}
+	/* first day of the week in the current LC_TIME, 0 = Sunday ... 6 = Saturday */
+	static int first_weekday(void) { return edelib::first_weekday(); }
 
 	/* full names of the current locale; the pointer is valid until the next call on this date */
 	const char *day_name(void) { return format("%A"); }

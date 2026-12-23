@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Jose Reina Leon
+# SPDX-License-Identifier: GPL-2.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-applet-clock\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: CalendarPopup.cpp
+msgid "Previous month"
+msgstr "Mes anterior"
+
+#: CalendarPopup.cpp
+msgid "Go to today"
+msgstr "Ir a hoy"
+
+#: CalendarPopup.cpp
+msgid "Next month"
+msgstr "Mes siguiente"
+
+#: CalendarPopup.cpp
+msgid "Calendar"
+msgstr "Calendario"
+
+#: CalendarPopup.cpp
+msgid "Date and time"
+msgstr "Fecha y hora"
+
+#: CalendarPopup.cpp
+#, c-format
+msgid "%A, %d %B %Y"
+msgstr "%A, %-d de %B de %Y"
