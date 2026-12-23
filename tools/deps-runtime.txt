@@ -4,6 +4,8 @@ polkitd
 # pkexec: ede-login-conf saves the login settings through it (a package of its own in Debian)
 pkexec
 xkb-data
+# screen readers (Orca) read the desktop through it
+at-spi2-core
 foot
 swaylock
 swayidle

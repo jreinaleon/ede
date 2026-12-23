@@ -1,32 +1,21 @@
 # Accessibility
 
-Status (2026-12-22): the visual part is done and merged. A prototype of a screen-reader
-interface for FLTK exists in the fork (see "AT-SPI prototype" below); the rest is a plan.
-Nothing has been tested on a real screen or with Orca.
+Status (2026-12-23): the visual part is done, and FLTK 1.4.3 with EDE's patches now publishes
+its widgets to screen readers (patch 0010 of `base/ede-fltk`, built into the desktop). Nothing
+has been tested on a real screen.
 
-## AT-SPI prototype (2026-12-22)
+## Screen reader support in FLTK (2026-12-23)
 
-- Branch `claude/accesskit-prototype` of `jreinaleon/fltk` (on FLTK master, not 1.4.3).
-  CMake option `FLTK_OPTION_ACCESSKIT` (off by default, needs `cargo`). It publishes the
-  shown windows to AT-SPI through the Rust crates `accesskit` and `accesskit_unix`, with a
-  small C bridge in `accessibility/` that stands in for accesskit-c (not available when it
-  was written). The FLTK side (`src/Fl_Accessibility.cxx`) only uses the public API and is
-  started from `Fl_Window::show()`; the only change to existing code is that call.
-- What it publishes: windows, groups, buttons (check and radio state), `Fl_Box` labels and the
-  keyboard focus. Missing: actions from the reader, text fields, menus, tooltips, lists,
-  sliders, tabs, tables, window positions, incremental updates. Its README lists them.
-- Checked on 2026-12-22 (headless `ede-compositor`, private session bus, at-spi2-core 2.62):
-  the demo program shows up as an application with its frame, label, buttons and check box,
-  and the focused button is marked. The build needs `cargo`, `orca` and `python3-pyatspi`
-  (installed on `ede-sid`).
-- Orca (checked 2026-12-22, headless `ede-compositor`, private session bus, Orca's debug log
-  and `vinput` Tab presses): Orca sees the program, activates its window and speaks the
-  window title and each focused widget in turn: "Rename botón", "Cancel botón", "Remember
-  casilla de verificación no marcada", "Inside botón". The speech went to speech-dispatcher; what
-  was checked is Orca's log of what it speaks, not the sound.
-- Not checked: Orca's keyboard commands on this compositor (A.3), sound on the real screen,
-  text fields and menus (not published yet), the cost of keeping the tree up to date in a big
-  program, FLTK 1.4.3 (the prototype is on master).
+- Developed on the branch `ede-1.4.3` of `jreinaleon/fltk`; how it works, what it publishes,
+  its API (`FL/fl_accessibility.H`) and its limits are in `accessibility/README.md` there.
+- Built on AccessKit through `accesskit-c` 0.24.0. `FLTK_ACCESSIBILITY=0` turns it off for a
+  program. Until a screen reader is running no tree is built.
+- Checked headless (Ubuntu 24.04, sway, at-spi2-core 2.52): its test drives a program with
+  most widgets through AT-SPI (also with ASan and UBSan), and Orca 46 spoke the focused
+  controls, menus, lists, trees and the editor (its debug log; the sound was not heard).
+- Open: Orca on the real screen with `ede-compositor`; names for what EDE draws itself (panel,
+  applets, desktop icons); Orca's own keyboard commands (A.3, the compositor's part); an
+  accessibility tab in the EDE settings.
 
 ## Done: visual
 
@@ -67,45 +56,13 @@ Nothing has been tested on a real screen or with Orca.
   scene graph of wlroots does not do by itself and means a custom render step.
 - Catalogue no. 47 (`02-application-catalog.md`) is the same item.
 
-## Plan: screen reader
+## Screen reader: decisions
 
-**Decided by Jose** (2026-12-21 and 22): AT-SPI support goes inside FLTK using AccessKit (through `accesskit-c`); Newton was dropped because it is stalled. Orca is used with the EDE look: an accessibility tab in the EDE settings with an "Advanced" button that opens the Orca window; an own full window comes after AccessKit. None of the settings part is written.
-
-**Prototype (2026-12-22):** branch `claude/accesskit-prototype` of `jreinaleon/fltk`, on FLTK 1.5 (since 2026-12-23 the same code is also on 1.4.3 with EDE's patches, branch `claude/accesskit-1.4.3`, compiled only), option `FLTK_OPTION_ACCESSKIT` (off by default). It publishes windows, groups, buttons, box labels and the keyboard focus. Its C bridge is a temporary one in Rust (`accesskit_unix`), because `accesskit-c` could not be obtained. Seen headless through AT-SPI; not tried with Orca nor run on 1.4.3. Details in `accessibility/README.md` of that branch.
-
-The points below were written before that decision.
-
-- Orca speaks to applications through AT-SPI. FLTK 1.4.3 does not implement it (no
-  accessible objects in its headers), so Orca cannot read EDE programs or any FLTK program.
-  GTK and Qt programs do implement it. Not checked: whether Orca works at all on this
-  compositor (on Wayland it needs the compositor to cooperate with its keyboard handling).
-- Cheap test for Jose, before anything is written: run Orca with a GTK program on the own
-  compositor and see whether it reads.
-- Alternative for the EDE programs only: self-voicing in edelib, speaking the label of the
-  widget that gets the focus and the title of a window through speech-dispatcher
-  (`libspeechd-dev`, `speech-dispatcher` and `espeak-ng` are in Debian). It is small (about
-  150 lines in edelib) but it has no tree and no text navigation, and it adds a dependency,
-  which is a decision for Jose.
-
-## What AT-SPI support in FLTK would mean
-
-Checked: FLTK 1.4.3 has no AT-SPI code (no `atspi` or `at-spi` anywhere in its source), so
-a screen reader sees nothing of an FLTK program. Not measured: the real size of the work.
-
-- AT-SPI is a D-Bus service (`at-spi2-core`). A program publishes a tree of objects, each
-  with a role (button), a name, a state (focused, checked) and sometimes actions or text.
-  The screen reader asks that tree; it does not look at the screen.
-- In FLTK it means: a layer that maps every widget class to a role (about 50 classes, and
-  the EDE widgets), keeping the tree up to date (focus, value and label changes), talking
-  D-Bus to the AT-SPI registry (a new dependency for FLTK), exposing the cursor and the
-  selection of text fields (the hardest part), and covering popup menus and dialogs.
-- Two ways: a patch to `ede-fltk` (every FLTK program benefits; one more patch to carry on
-  each FLTK version) or a layer in edelib only (less code; only EDE programs).
-- Probably weeks of work, with Orca as the continuous test. Not verified.
-- A blocker to check first: on Wayland, Orca needs the compositor to let it listen to the
-  keyboard. How the own compositor would do it is not known.
-- What FLTK has now: keyboard navigation (Tab, arrows), a visible focus indicator
-  (`Fl::visible_focus()`) and, with the Wayland patches, fractional scale.
+Decided by Jose (2026-12-21 and 22): AT-SPI support goes inside FLTK using AccessKit (through
+`accesskit-c`); Newton was dropped because it is stalled. Orca is used with the EDE look: an
+accessibility tab in the EDE settings with an "Advanced" button that opens the Orca window; an
+own full window comes later. The settings part is not written. On 2026-12-23: all of it on
+FLTK 1.4.3, none on 1.5.
 
 ## Pending
 
@@ -116,7 +73,8 @@ Legend: **I** = to investigate, **D** = to implement.
 | A.1 | Test Orca with a GTK program on the own compositor | I | pending (Jose) | Jose's test on screen |
 | A.2 | Search whether an AT-SPI patch for FLTK exists outside this tree | I | pending | none |
 | A.3 | How the compositor would let Orca listen to the keyboard on Wayland | I | pending | A.1 |
-| A.4 | AT-SPI for FLTK with AccessKit, inside FLTK | D | prototype only (2026-12-22); not in `ede-fltk` | A.1, A.3, a decision by Jose |
+| A.4 | AT-SPI for FLTK with AccessKit, inside FLTK | D | done, headless only (2026-12-23, `ede-fltk` patch 0010) | test 9.3 |
+| A.6 | Accessible names for what EDE draws itself (panel, applets, desktop icons) | D | pending | test 9.3 |
 | A.5 | Self-voicing in edelib with speech-dispatcher (focused widget, window title) | D | set aside: AccessKit was chosen | a decision by Jose on the dependency |
 | B.1 | Read how wlroots 0.20 exposes latched modifiers | I | pending | none |
 | B.2 | Sticky, slow and bounce keys in the compositor (`keyboard_key()`) | D | pending | B.1, go-ahead |
@@ -137,4 +95,4 @@ Legend: **I** = to investigate, **D** = to implement.
 | Sticky, slow and bounce keys | medium | compositor work and test | go-ahead |
 | Screen zoom in `ede-appearance` | small | output names | check |
 | Magnifier | medium to large | prototype | go-ahead |
-| Screen reader | unknown | Orca test first (A.1) | Jose's test |
+| Screen reader | done in FLTK | test on screen | Jose |

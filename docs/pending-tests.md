@@ -148,6 +148,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 
 - [ ] **9.1 Orca with a GTK program** [Jose]: a first test before any screen-reader work (`sudo apt install orca`); only to learn whether it works on the own compositor (`accessibility.md`, A.1).
 - [ ] **9.2 High-contrast themes and cursor size**: see 5.4 (`accessibility.md`, D.1).
+- [ ] **9.3 Orca with the EDE programs** [Jose]: after rebuilding FLTK and everything (`sudo apt install cargo orca at-spi2-core`), start Orca and move with Tab and the arrows through `epad`, a settings tool, its menus and a message box: each control is spoken. Then the panel and the desktop, where silent items are expected to be noted (`base/ede-fltk/CLAUDE.md`, Pending).
 
 ## 10. Graphical login (branch `claude/graphical-login`)
 

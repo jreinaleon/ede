@@ -14,6 +14,7 @@ EDE does not build with an unpatched FLTK.
 | `0005-Wayland-give-a-button-event-the-coordinates-of-the-p.patch` | A click after a menu of a layer surface was closed by the compositor (labwc 0.8 closes it with `popup_done` on a click outside and does not send that click) got the coordinates of the click that had opened the menu, so the menu opened again in its old place. Button events now take the pointer's current coordinates. Fixes the 0002 case. |
 | `0004-Wayland-initialize-the-seat-s-pointer_outputs-list-w.patch` | Every FLTK program crashed at startup on a compositor that announces `wl_data_device_manager` but no `wl_seat` (weston with its headless backend): the seat was allocated without initializing its `pointer_outputs` list. Needed to test EDE on a compositor without layer-shell. |
 | `0006-Wayland-keep-the-windows-of-a-screen-that-is-removed.patch` | FLTK deleted every window that was on a screen when the compositor removed it, so an application exited when its only screen went away. wlroots 0.19 and later remove the outputs while the user is on another console, so every FLTK application disappeared after a console switch. The windows now stay and forget the screen (also freed from their lists: see the table below). Same idea as FLTK master's 6b9fb46b, plus the list clean-up it lacks. |
+| `0010-Accessibility-publish-the-widgets-to-screen-readers.patch` | FLTK published nothing to screen readers. With `FLTK_OPTION_ACCESSKIT` every FLTK program is read and driven through AT-SPI (AccessKit, `accesskit-c`): see `accessibility/README.md` of the patched tree. |
 
 ## Upstream status
 
@@ -32,3 +33,4 @@ Keep this table up to date: a patch leaves `patches/` once FLTK ships it.
 | 0007 Up in a menu with nothing selected | bug fix (1.4 and 1.5) | none yet (the patch is against 1.4.3) | Not proposed yet. Open any menu with no item under the pointer and press Up: nothing happens, while Down selects the first item. |
 | 0008 modal windows with xdg-dialog | feature (1.5) | none yet (the patch is against 1.4.3) | Not proposed yet. Optional at build time: needs wayland-protocols 1.36. |
 | 0009 standard cursors with cursor-shape | feature (1.5) | none yet (the patch is against 1.4.3) | Not proposed yet; check first what `master` does. Optional at build time. |
+| 0010 screen reader support | feature (1.5) | `ede-1.4.3` (on 1.4.3, not on `master`) | Not proposed. |

@@ -22,6 +22,8 @@ libcairo2-dev
 libjpeg-dev
 libpng-dev
 zlib1g-dev
+# ede-fltk: screen reader support (accesskit-c, Rust)
+cargo
 wayland-protocols
 libwayland-dev
 libwayland-bin
