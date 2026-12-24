@@ -4,7 +4,7 @@
 //   configured OUTPUT WxH | popup OUTPUT X Y WxH | submenu OUTPUT X Y WxH | closed OUTPUT | removed OUTPUT
 // usage: layer-client [--layer background|bottom|top|overlay] [--exclusive N] [--height H]
 //                     [--anchor top|bottom|full] [--color RRGGBB] [--popup]
-//                     [--submenu]
+//                     [--submenu] [--keyboard]   (keyboard: exclusive, like a launcher)
 #define _GNU_SOURCE
 #include <errno.h>
 #include <stdint.h>
@@ -47,6 +47,7 @@ static struct panel *panels;
 
 static uint32_t opt_layer = ZWLR_LAYER_SHELL_V1_LAYER_TOP;
 static int opt_exclusive = 30;
+static bool opt_keyboard;
 static int opt_height = 30;
 static uint32_t opt_anchor = ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT |
 	ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT;
@@ -262,6 +263,10 @@ static void output_done(void *data, struct wl_output *)
 	zwlr_layer_surface_v1_set_anchor(panel->layer_surface, opt_anchor);
 	zwlr_layer_surface_v1_set_size(panel->layer_surface, 0, (uint32_t)opt_height);
 	zwlr_layer_surface_v1_set_exclusive_zone(panel->layer_surface, opt_exclusive);
+	if (opt_keyboard) {
+		zwlr_layer_surface_v1_set_keyboard_interactivity(panel->layer_surface,
+			ZWLR_LAYER_SURFACE_V1_KEYBOARD_INTERACTIVITY_EXCLUSIVE);
+	}
 	wl_surface_commit(panel->surface);
 }
 
@@ -343,6 +348,8 @@ int main(int argc, char **argv)
 		} else if (strcmp(arg, "--color") == 0) {
 			opt_color = 0xff000000u | (uint32_t)strtoul(value, nullptr, 16);
 			i++;
+		} else if (strcmp(arg, "--keyboard") == 0) {
+			opt_keyboard = true;
 		} else if (strcmp(arg, "--popup") == 0) {
 			opt_popup = true;
 		} else if (strcmp(arg, "--submenu") == 0) {
@@ -352,7 +359,7 @@ int main(int argc, char **argv)
 			opt_popup = true;
 			opt_popup_all = true;
 		} else {
-			fprintf(stderr, "usage: layer-client [--layer L] [--exclusive N] [--height H] [--anchor A] [--color RRGGBB] [--popup] [--submenu]\n");
+			fprintf(stderr, "usage: layer-client [--layer L] [--exclusive N] [--height H] [--anchor A] [--color RRGGBB] [--popup] [--submenu] [--keyboard]\n");
 			return 2;
 		}
 	}

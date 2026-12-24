@@ -251,7 +251,8 @@ if(WAYLAND_CLIENT_FOUND AND ede_wayland_protocols)
   target_link_options(session-client PRIVATE ${ede_sanitize})
   target_link_libraries(session-client PRIVATE PkgConfig::WAYLAND_CLIENT)
   add_test(NAME session COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/tests/session.sh $<TARGET_FILE:ede-compositor>
-    $<TARGET_FILE:session-client> ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py)
+    $<TARGET_FILE:session-client> ${CMAKE_CURRENT_SOURCE_DIR}/tests/ipc_client.py
+    $<TARGET_FILE:layer-client>)
   set_tests_properties(session PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
 else()
   message(STATUS "layer-client and the layers test need wayland-client and wayland-protocols: skipped")

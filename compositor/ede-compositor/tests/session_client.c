@@ -33,7 +33,7 @@
 #include "xdg-shell-client-protocol.h"
 
 enum job { JOB_NONE, JOB_COPY, JOB_PASTE, JOB_PRIMARY_COPY, JOB_PRIMARY_PASTE, JOB_LOCK, JOB_IDLE,
-	JOB_INHIBIT, JOB_POWER, JOB_SCALE };
+	JOB_INHIBIT, JOB_POWER, JOB_SCALE, JOB_MENU };
 
 static struct wl_compositor *compositor;
 static struct wl_shm *shm;
@@ -206,6 +206,8 @@ static const struct zwp_primary_selection_source_v1_listener psource_listener = 
 
 // ---- keyboard: the enter serial is what a selection request needs ----
 
+static void open_menu(void);
+
 static void do_job(void)
 {
 	if (did_job || enter_serial == 0) {
@@ -224,6 +226,8 @@ static void do_job(void)
 		zwp_primary_selection_source_v1_offer(primary_source, MIME);
 		zwp_primary_selection_device_v1_set_selection(primary_device, primary_source, enter_serial);
 		printf("copied\n");
+	} else if (job == JOB_MENU) {
+		open_menu();
 	}
 }
 
@@ -234,7 +238,18 @@ static void kb_enter(void *, struct wl_keyboard *, uint32_t serial, struct wl_su
 	do_job();
 }
 static void kb_leave(void *, struct wl_keyboard *, uint32_t, struct wl_surface *) {}
-static void kb_key(void *, struct wl_keyboard *, uint32_t, uint32_t, uint32_t, uint32_t) {}
+static void kb_key(void *, struct wl_keyboard *, uint32_t, uint32_t, uint32_t, uint32_t state)
+{
+	// the locker of "--lock type" unlocks at the first key that reaches it
+	if (job == JOB_LOCK && strcmp(job_arg, "type") == 0 && state == WL_KEYBOARD_KEY_STATE_PRESSED &&
+	    !done) {
+		printf("key\n");
+		ext_session_lock_v1_unlock_and_destroy(session_lock);
+		wl_display_roundtrip(display);
+		printf("unlocked\n");
+		done = true;
+	}
+}
 static void kb_modifiers(void *, struct wl_keyboard *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {}
 static void kb_repeat(void *, struct wl_keyboard *, int32_t, int32_t) {}
 static const struct wl_keyboard_listener keyboard_listener = {kb_keymap, kb_enter, kb_leave, kb_key,
@@ -293,6 +308,37 @@ static void top_close(void *, struct xdg_toplevel *) { done = true; }
 static void top_bounds(void *, struct xdg_toplevel *, int32_t, int32_t) {}
 static void top_caps(void *, struct xdg_toplevel *, struct wl_array *) {}
 static const struct xdg_toplevel_listener toplevel_listener = {top_configure, top_close, top_bounds, top_caps};
+
+// ---- a menu: a popup of the window that grabs the seat ----
+
+static struct xdg_surface *window_xdg;
+
+static void menu_surface_configure(void *data, struct xdg_surface *xdg_surface, uint32_t serial)
+{
+	xdg_surface_ack_configure(xdg_surface, serial);
+	attach_buffer(data, 100, 80, 0xff20c060);
+	printf("menu\n");
+}
+static const struct xdg_surface_listener menu_surface_listener = {menu_surface_configure};
+static void menu_configure(void *, struct xdg_popup *, int32_t, int32_t, int32_t, int32_t) {}
+static void menu_done(void *, struct xdg_popup *) { printf("menu-done\n"); }
+static void menu_repositioned(void *, struct xdg_popup *, uint32_t) {}
+static const struct xdg_popup_listener menu_listener = {menu_configure, menu_done, menu_repositioned};
+
+static void open_menu(void)
+{
+	struct wl_surface *menu_wl = wl_compositor_create_surface(compositor);
+	struct xdg_surface *menu_xdg = xdg_wm_base_get_xdg_surface(wm_base, menu_wl);
+	xdg_surface_add_listener(menu_xdg, &menu_surface_listener, menu_wl);
+	struct xdg_positioner *positioner = xdg_wm_base_create_positioner(wm_base);
+	xdg_positioner_set_size(positioner, 100, 80);
+	xdg_positioner_set_anchor_rect(positioner, 0, 0, 1, 1);
+	struct xdg_popup *menu = xdg_surface_get_popup(menu_xdg, window_xdg, positioner);
+	xdg_positioner_destroy(positioner);
+	xdg_popup_add_listener(menu, &menu_listener, nullptr);
+	xdg_popup_grab(menu, seat, enter_serial);
+	wl_surface_commit(menu_wl);
+}
 
 // ---- lock ----
 
@@ -410,11 +456,13 @@ int main(int argc, char **argv)
 	} else if (argc == 3 && strcmp(argv[1], "--power") == 0) {
 		job = JOB_POWER;
 		job_arg = argv[2];
+	} else if (argc == 2 && strcmp(argv[1], "--menu") == 0) {
+		job = JOB_MENU;
 	} else if (argc == 2 && strcmp(argv[1], "--scale") == 0) {
 		job = JOB_SCALE;
 	} else {
 		fprintf(stderr, "usage: session-client globals | --copy TEXT | --paste | --primary-copy TEXT |"
-			" --primary-paste | --lock unlock|die|hold | --idle MS | --inhibit | --power off|on | --scale\n");
+			" --primary-paste | --lock unlock|die|hold|type | --idle MS | --inhibit | --power off|on | --menu | --scale\n");
 		return 2;
 	}
 	display = wl_display_connect(nullptr);
@@ -438,6 +486,7 @@ int main(int argc, char **argv)
 			fprintf(stderr, "session-client: no session lock or no output\n");
 			return 1;
 		}
+		wl_seat_add_listener(seat, &seat_listener, nullptr);
 		session_lock = ext_session_lock_manager_v1_lock(lock_manager);
 		ext_session_lock_v1_add_listener(session_lock, &lock_listener, nullptr);
 		struct wl_surface *lock_surface_wl = wl_compositor_create_surface(compositor);
@@ -488,6 +537,7 @@ int main(int argc, char **argv)
 	surface = wl_compositor_create_surface(compositor);
 	struct xdg_surface *xdg_surface = xdg_wm_base_get_xdg_surface(wm_base, surface);
 	xdg_surface_add_listener(xdg_surface, &xdg_surface_listener, nullptr);
+	window_xdg = xdg_surface;
 	struct xdg_toplevel *toplevel = xdg_surface_get_toplevel(xdg_surface);
 	xdg_toplevel_add_listener(toplevel, &toplevel_listener, nullptr);
 	xdg_toplevel_set_title(toplevel, "session-client");

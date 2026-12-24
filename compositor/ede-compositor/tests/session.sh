@@ -3,11 +3,12 @@
 # Protocols of the daily session (8.1.6), headless: the globals are offered, the clipboard and
 # the primary selection pass text from one client to another. Needs `vinput` (EDE_VINPUT or
 # ~/ede-work/test/vinput): a window only gets the keyboard if the seat has one. Exit 77 if missing.
-# usage: session.sh PATH-TO-ede-compositor PATH-TO-session-client PATH-TO-ipc_client.py
+# usage: session.sh PATH-TO-ede-compositor PATH-TO-session-client PATH-TO-ipc_client.py PATH-TO-layer-client
 set -eu
 bin=$1
 client=$2
 ipc_client=$3
+layer_client=$4
 vinput=${EDE_VINPUT:-$HOME/ede-work/test/vinput}
 [ -x "$vinput" ] || { echo "skipped: vinput not found (EDE_VINPUT)"; exit 77; }
 
@@ -196,6 +197,27 @@ sleep 0.5
 has_color 32 96 192 || fail "the window did not come back after the unlock"
 key F9
 [ -e "$dir/f9" ] || fail "bindings do not run after the unlock"
+
+# 6b. locking while a menu is open (idle lock): the menu's grab must not keep the keyboard
+run menu --menu
+wait_for "$dir/menu.out" "^menu$" 50 || fail "the menu did not open"
+run lock4 --lock type
+wait_for "$dir/lock4.out" "^locked" 50 || fail "no locked event with a menu open"
+key a
+wait_for "$dir/lock4.out" "^unlocked" 30 || fail "the locker got no key with a menu open"
+wait_for "$dir/menu.out" "^menu-done" 30 || fail "the menu was not closed by the lock"
+
+# 6c. a launcher that asks for the keyboard while the session is locked does not get it
+run lock5 --lock type
+wait_for "$dir/lock5.out" "^locked" 50 || fail "no locked event"
+"$layer_client" --layer overlay --keyboard >"$dir/launcher.out" 2>&1 &
+launcher_pid=$!
+pids="$pids $launcher_pid"
+wait_for "$dir/launcher.out" "^configured" 50 || fail "the launcher did not start"
+sleep 0.5
+key a
+wait_for "$dir/lock5.out" "^unlocked" 30 || fail "a layer surface took the keyboard from the locker"
+kill "$launcher_pid"
 
 # 7. fractional scale: clients are told, frames are drawn at the real pixel size
 run scale1 --scale
