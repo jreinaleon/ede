@@ -15,6 +15,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-core` | the shared edelib (core, GUI, D-Bus) and the `ede-core` CMake package with the common rules (`ede_program`, `ede_manual`, `ede_wayland_protocol`…) | ede-fltk |
 | `ede-office-core` | libraries of the office tools (used by `ede-writer` and `ede-sheet`): CSV and formulas, Markdown to HTML with CSV tables and charts; `edesheet-eval` | ede-core (CMake rules), cmark |
 | `ede-editor-core` | base of the text editors (`ede-ide`, `epad`, Writer): document, editor widget, find bar, highlighting; static library `ede::editor` | ede-core |
+| `ede-term-core` | the terminal widget (`ede-terminal`, the IDE); static library `ede::term` | ede-core, libvterm |
 | `ede-network-core` | NetworkManager client on D-Bus (static library `ede::nmclient`, new 2026-12-23) | ede-core |
 | `ede-menu-core` | reader of the XDG menu (static library `ede::menu`, new 2026-12-23) | ede-core |
 | `ede-bluetooth-core` | BlueZ client and pairing agent on D-Bus (static library `ede::bluez`, new 2026-12-23) | ede-core |
@@ -76,6 +77,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-remote` | remote desktop: RDP through FreeRDP, VNC in its own window over libvncclient (new 2026-12-23) |
 | `ede-menu-edit` | menu editor: hide, edit, move and add programs of the menu (new 2026-12-23); ede-menu-core |
 | `ede-diff` | file comparison: two text files side by side, a front end of diff (new 2026-12-23) |
+| `ede-terminal` | terminal with tabs (new 2026-12-24); ede-term-core |
 | `ede-logs` | log viewer: a front end of journalctl with filters, search and a live view (new 2026-12-23) |
 | `ede-preferred-applications` | preferred applications |
 | `ede-screen-lock` | locking and idle (swaylock, swayidle, `ede-output-power`) |

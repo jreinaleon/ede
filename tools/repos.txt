@@ -4,6 +4,7 @@ ede-fltk
 ede-games
 ede-core
 ede-editor-core
+ede-term-core
 ede-network-core
 ede-bluetooth-core
 ede-menu-core
@@ -69,6 +70,7 @@ ede-screensaver-conf
 ede-shortcuts-conf
 ede-shutdown
 ede-sysmon
+ede-terminal
 ede-timedate
 ede-tip
 ede-web

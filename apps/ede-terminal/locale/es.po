@@ -1,0 +1,111 @@
+# Spanish translation of ede-terminal.
+msgid ""
+msgstr ""
+"Project-Id-Version: ede-terminal\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "(ended)"
+msgstr "(terminado)"
+
+msgid "%s is still running. Close the tab?"
+msgstr "%s sigue en ejecución. ¿Cerrar la pestaña?"
+
+msgid "The program ended with status"
+msgstr "El programa terminó con estado"
+
+msgid "Can't open a new window."
+msgstr "No se puede abrir otra ventana."
+
+msgid "Programs are still running in the terminal. Close it?"
+msgstr "Aún hay programas en ejecución en la terminal. ¿Cerrarla?"
+
+msgid "Terminal preferences"
+msgstr "Preferencias de la terminal"
+
+msgid "Font:"
+msgstr "Tipo de letra:"
+
+msgid "Size:"
+msgstr "Tamaño:"
+
+msgid "Colours:"
+msgstr "Colores:"
+
+msgid "Lines kept:"
+msgstr "Líneas guardadas:"
+
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+msgid "&OK"
+msgstr "&Aceptar"
+
+msgid "The preferences are not saved: %s"
+msgstr "No se guardan las preferencias: %s"
+
+msgid "&Terminal"
+msgstr "&Terminal"
+
+msgid "&New tab"
+msgstr "&Nueva pestaña"
+
+msgid "New &window"
+msgstr "Nueva &ventana"
+
+msgid "&Close tab"
+msgstr "&Cerrar pestaña"
+
+msgid "&Quit"
+msgstr "&Salir"
+
+msgid "&Edit"
+msgstr "&Editar"
+
+msgid "&Copy"
+msgstr "&Copiar"
+
+msgid "&Paste"
+msgstr "&Pegar"
+
+msgid "Select &all"
+msgstr "Seleccionar &todo"
+
+msgid "Clear the &scrollback"
+msgstr "&Borrar el historial"
+
+msgid "P&references..."
+msgstr "P&referencias..."
+
+msgid "&View"
+msgstr "&Ver"
+
+msgid "&Bigger letters"
+msgstr "Letra más &grande"
+
+msgid "&Smaller letters"
+msgstr "Letra más &pequeña"
+
+msgid "&Normal letters"
+msgstr "Letra &normal"
+
+msgid "&Previous tab"
+msgstr "Pestaña &anterior"
+
+msgid "Ne&xt tab"
+msgstr "Pestaña &siguiente"
+
+msgid "Move tab &left"
+msgstr "Mover pestaña a la &izquierda"
+
+msgid "Move tab &right"
+msgstr "Mover pestaña a la &derecha"
+
+msgid "Usage: ede-terminal [options] [-e command [arguments...]]\n\n  -e command ...              run this instead of the shell (the last option)\n  -w, --working-directory DIR start in this directory\n  -T, --title TITLE           the title of the tab\n  --hold                      keep the tab when the program ends\n"
+msgstr "Uso: ede-terminal [opciones] [-e orden [argumentos...]]\n\n  -e orden ...                ejecuta esto en vez del intérprete (última opción)\n  -w, --working-directory DIR empieza en esta carpeta\n  -T, --title TÍTULO          el título de la pestaña\n  --hold                      conserva la pestaña al terminar el programa\n"

@@ -81,7 +81,11 @@ INSERT INTO settings (key, value) VALUES
     ('theme.icons',           'Papirus'),
     -- preferred applications (ede-preferred-applications, ede-launch); the x-* commands
     -- are the Debian alternatives
-    ('preferred.terminal',    'x-terminal-emulator'),
+    ('terminal.font',         'monospace'),
+    ('terminal.font_size',    '13'),
+    ('terminal.scheme',       'ede-dark'),
+    ('terminal.scrollback',   '10000'),
+    ('preferred.terminal',    'ede-terminal'),
     ('preferred.browser',     'x-www-browser'),
     ('preferred.file_manager','ede-files'),
     -- ede-idle: minutes before the lock and before the screen goes off (0: never)

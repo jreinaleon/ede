@@ -42,5 +42,6 @@ Applications and data of EDE that are neither session services nor settings tool
 | [`ede-camera`](ede-camera/) | Camera: photos and videos with the webcam |
 | [`ede-remote`](ede-remote/) | Remote desktop: connects to other computers by RDP or VNC |
 | [`ede-fonts`](ede-fonts/) | Font viewer: see fonts and font files, install and remove your own |
+| [`ede-terminal`](ede-terminal/) | Terminal: one program per tab, draggable tabs, fonts and colour schemes |
 
 `ede-files` is ported but its file operations are not tested yet; see its `CLAUDE.md`.

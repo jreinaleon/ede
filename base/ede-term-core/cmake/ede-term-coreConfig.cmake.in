@@ -1,0 +1,11 @@
+# ede-term-core: find_package(ede-term-core REQUIRED) gives ede::term, the terminal widget
+# (edeterm::Terminal, header Terminal.h).
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(ede-core)
+find_dependency(PkgConfig)
+pkg_check_modules(VTERM REQUIRED IMPORTED_TARGET vterm>=0.3)
+
+include("${CMAKE_CURRENT_LIST_DIR}/ede-term-core-targets.cmake")
+check_required_components(ede-term-core)

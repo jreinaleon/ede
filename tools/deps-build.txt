@@ -16,6 +16,8 @@ libpugixml-dev
 # msgfmt, for the translations of the games (without it they are skipped with a warning)
 gettext
 libsqlite3-dev
+# ede-term-core: the terminal
+libvterm-dev
 # the HTML manual (without it ede-help has nothing to show)
 asciidoc-base
 libfontconfig1-dev
