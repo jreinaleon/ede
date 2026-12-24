@@ -14,7 +14,7 @@ Updated at the end of each session (2026-12-24). This file holds **one** restart
 
 ### What is missing
 
-**1. Real-screen tests (Jose), the main thing.** The list is [`pending-tests.md`](pending-tests.md), from 5.7 on; start with 6.49 (`ede-files`) and 3.13 to 3.19 (panel). On `ede-sid`, first pull `main` in `~/ede-work-v2/ede`, then:
+**1. Real-screen tests (Jose), the main thing.** The list is [`pending-tests.md`](pending-tests.md), from 5.7 on; start with 6.49 (`ede-files`) and 3.13 to 3.19 (panel); 6.53 tries the toolbars of `ede-files` and `ede-image-view`. On `ede-sid`, first pull `main` in `~/ede-work-v2/ede`, then:
 
 1. `tools/build-all.sh --deps --prefix ~/ede-work-v2/install` (every component in `tools/repos.txt`, FLTK included, and the new packages);
 2. `tools/build.sh --prefix ~/ede-work-v2/install ede-compositor` (the compositor is in another list);
@@ -24,7 +24,6 @@ A user database with its own list of panel applets does not get the new ones: ti
 
 **2. Known gaps in the code**
 
-- `ede-files` and `ede-image-view` have no toolbar or button icons yet.
 - `ede-web` was not built after the toolbar and RAII changes (no WPE in the cloud), and has never been built on Debian sid.
 - Nothing added since 2026-12-21 has been built on Debian sid, except the desktop with FLTK 1.4.3 before the accessibility patches.
 - No sound has been heard (music, video, alarms, Orca); several programs never met real hardware (printer, scanner, camera, Wi-Fi, Bluetooth, backlight).

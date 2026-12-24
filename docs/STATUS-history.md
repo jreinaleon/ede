@@ -2,6 +2,8 @@
 
 Day-by-day record that was in `STATUS.md` until 2026-12-24, newest first. It is a record: the "next", "pending" and "restart point" lines in it are those of their day. The current restart point is in [`STATUS.md`](STATUS.md).
 
+**2026-12-24 (toolbars of ede-files and ede-image-view, merged):** both have a toolbar and button icons; **rebuild `ede-files` and `ede-image-view`**. Fixed with it: Delete on the `..` entry of `ede-files` deleted the contents of the parent folder. Headless sway on Ubuntu 24.04, also ASan/UBSan: **not on Debian sid nor the real screen** (test 6.53 of [`pending-tests.md`](pending-tests.md)).
+
 **2026-12-23 (panel drop-down, merged):** optional drop-down for the right side's applets beyond three from the clock (`panel.dropdown`), start menu against the left edge, and the panel's menu no longer takes the right click from volume, network, Bluetooth, removable devices and updates (a bug of the panel settings change). **Rebuild `ede-core`, `ede-panel`, every applet and `ede-panel-conf`.** Tried headless on `ede-compositor` (also ASan/UBSan): **not on Debian sid nor the real screen** (tests 3.18 and 3.19).
 
 **2026-12-23 (virtual desktops 1 to 4, merged):** `workspace.count` in the compositor (the last workspaces go and come at once, their windows move to the last one left), chosen in "Panel" settings; with 1 the pager takes no room. **Rebuild `ede-core`, `ede-compositor`, `ede-applet-pager` and `ede-panel-conf`.** Compositor `workspaces` test passes (also ASan/UBSan) and tried headless with the panel on Ubuntu 24.04 with wlroots 0.20.2 built from source: **not on Debian sid nor the real screen** (test 3.17 of [`pending-tests.md`](pending-tests.md)). The panel settings and automatic hiding were also tried on `ede-compositor` then.
