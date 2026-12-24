@@ -103,6 +103,10 @@ Day-by-day record that was in `STATUS.md` until 2026-12-24, newest first. It is 
 
 **2026-12-21 (graphical login, merged):** `session/ede-greeter` (greetd greeter, its settings tool and root helper) and `session/ede-polkit-agent` (the password dialog of polkit) are in `main`. On `ede-sid` greetd is enabled and replaces the automatic login; the greeter runs from `/opt/ede`. Passed on the real screen: login, log out, saving the settings with the password. Left: tests 10.3 to 10.6 of [`pending-tests.md`](pending-tests.md) (merged before them by Jose's decision). What to go over later is in [`cleanup.md`](cleanup.md), the databases in [`databases.md`](databases.md).
 
+## CI green again (2026-12-24)
+
+The language check failed on `ede-pruebas-pendientes.md`, an old Spanish copy of `pending-tests.md` committed at the root by accident (removed), and on the non-ASCII letters of the printers test (now byte escapes). CI passes on `main` (5d47458).
+
 ## RESTART POINT (2026-12-23)
 
 `main` has all the finished work; no work is half done. The entries above say what changed on each day.

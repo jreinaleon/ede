@@ -20,7 +20,7 @@ static int failures;
 int main() {
 	using namespace printers;
 	CHECK(valid_name("HP_LaserJet-200.colour"));
-	CHECK(valid_name("Impresión"));
+	CHECK(valid_name("Impresi\xc3\xb3n"));
 	for (const char *bad : {"", "a b", "a/b", "a#b", "a?b", "a\\b", "a'b", "a\"b", "a\tb"}) CHECK(!valid_name(bad));
 	CHECK(!valid_name(std::string(128, 'a')));
 
@@ -29,7 +29,7 @@ int main() {
 	for (const std::string &from : {std::string(200, 'x'), std::string("a") + std::string(100, '/') + "b'#?"})
 		CHECK(valid_name(suggest_name(from)));
 	std::string accents;
-	for (int i = 0; i < 80; i++) accents += "ñ";
+	for (int i = 0; i < 80; i++) accents += "\xc3\xb1";
 	CHECK(valid_name(suggest_name(accents)));
 
 	CHECK(media_label("iso_a4_210x297mm") == "A4 (210 × 297 mm)");

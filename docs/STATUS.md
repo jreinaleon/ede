@@ -33,7 +33,6 @@ A user database with its own list of panel applets does not get the new ones: ti
 
 **3. Work that needs no screen** (cloud sessions)
 
-- The CI of `ede` is red: `tools/check/english.sh` rejects `ede-pruebas-pendientes.md` (a Spanish file at the root) and `settings/tools/ede-printers/tests/test_printers.cpp`. The CI compiles no component.
 - [`cleanup.md`](cleanup.md), which includes real faults noticed in `ede-files` and `edelib`.
 - Points 1, 2, 7, 34 and 38 of [`06-vm-problems.md`](06-vm-problems.md).
 - Catalogue ([`02-application-catalog.md`](02-application-catalog.md)): only the optional entries 42 to 46 are not started; the desktop themes (49) are parked.
