@@ -9,7 +9,7 @@
 
 namespace glimmer {
 
-// Preferred terminal of EDE ([Preferred] terminal in ede-launch.conf), or
+// Preferred terminal of EDE (the key preferred.terminal), or
 // an empty string without edelib or when it is not set.
 std::string ede_preferred_terminal();
 

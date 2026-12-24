@@ -33,7 +33,7 @@
 #include <edelib/MessageBox.h>
 #include <edelib/MimeType.h>
 #include <edelib/Nls.h>
-#include <edelib/Resource.h>
+#include <edelib/Db.h>
 #include <edelib/Run.h>
 #include <string>
 #include <edelib/StrUtil.h>
@@ -69,7 +69,6 @@ Fl_File_Input* location_input;
 Fl_Menu_Button* context_menu;
 OpenWith *ow;
 
-edelib::Resource app_config;
 edelib::MimeType mime_resolver;
 
 struct stat64 stat_buffer;
@@ -831,16 +830,19 @@ void load_preferences() {
 	bool icons_view=false;
 	int winw, winh;
 
-	app_config.load("ede/ede-files");
-	app_config.get("gui","show_hidden",showhidden,false); // Show hidden files
-	app_config.get("gui","dirs_first",dirsfirst,true); // Directories before ordinary files
-	app_config.get("gui","ignore_case",ignorecase,true); // Ignore case when sorting
-	app_config.get("gui","show_location",showlocation,true); // Show location bar
-	app_config.get("gui","show_tree",showtree,false); // Show directory tree
-	app_config.get("gui","icons_view",icons_view,false); // Show icons (if false, show details)
+	edelib::Db db;
+	db.open_default();
+	auto flag = [&](const char *key, bool dflt) { return db.get_long(key, dflt) != 0; };
 
-	app_config.get("gui","window_width",winw,600); // Window dimensions
-	app_config.get("gui","window_height",winh,400);
+	showhidden = flag("files.show_hidden", false); // Show hidden files
+	dirsfirst = flag("files.dirs_first", true); // Directories before ordinary files
+	ignorecase = flag("files.ignore_case", true); // Ignore case when sorting
+	showlocation = flag("files.show_location", true); // Show location bar
+	showtree = flag("files.show_tree", false); // Show directory tree
+	icons_view = flag("files.icons_view", false); // Show icons (if false, show details)
+
+	winw = (int)db.get_long("files.window_width", 600); // Window dimensions
+	winh = (int)db.get_long("files.window_height", 400);
 
 	// Apply settings
 	if (winw!=default_window_width || winh!=default_window_height)
@@ -865,17 +867,22 @@ void load_preferences() {
 
 
 void save_preferences() {
-	app_config.set("gui","show_hidden",showhidden); // Show hidden files
-	app_config.set("gui","dirs_first",dirsfirst); // Directories before ordinary files
-	app_config.set("gui","ignore_case",ignorecase); // Ignore case when sorting
-	app_config.set("gui","show_location",showlocation); // Show location bar
-	app_config.set("gui","show_tree",showtree); // Show directory tree
-	app_config.set("gui","icons_view",(view->type()==FILE_ICON_VIEW)); // Show icons (if false, show details)
+	edelib::Db db;
+	if (!db.open_default(true)) {
+		fprintf(stderr, "ede-files: %s\n", db.error().c_str());
+		return;
+	}
+	auto put = [&](const char *key, int value) { db.set(key, std::to_string(value)); };
 
-	app_config.set("gui","window_width",win->w()); // Window dimensions
-	app_config.set("gui","window_height",win->h());
+	put("files.show_hidden", showhidden ? 1 : 0); // Show hidden files
+	put("files.dirs_first", dirsfirst ? 1 : 0); // Directories before ordinary files
+	put("files.ignore_case", ignorecase ? 1 : 0); // Ignore case when sorting
+	put("files.show_location", showlocation ? 1 : 0); // Show location bar
+	put("files.show_tree", showtree ? 1 : 0); // Show directory tree
+	put("files.icons_view", view->type() == FILE_ICON_VIEW ? 1 : 0); // Show icons (if false, show details)
 
-	app_config.save("ede/ede-files");
+	put("files.window_width", win->w()); // Window dimensions
+	put("files.window_height", win->h());
 }
 
 

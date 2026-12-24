@@ -79,7 +79,8 @@ public:
 	 * at the first open. The schema version of both must be the one this library knows.
 	 */
 	bool open(const std::string& package, const std::string& user, bool writable = false);
-	bool open_default(bool writable = false) { return open(package_path(), user_path(), writable); }
+	/** open() with the two paths above; a package database that is not installed is left out. */
+	bool open_default(bool writable = false);
 	void close();
 	bool is_open() const;
 

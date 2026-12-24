@@ -47,7 +47,7 @@
 #include <FL/Fl_Pixmap.H>
 
 #include <edelib/Run.h>
-#include <edelib/Resource.h>
+#include <edelib/Db.h>
 #include <edelib/Window.h>
 #include <edelib/Debug.h>
 #include <edelib/MessageBox.h>
@@ -70,10 +70,6 @@
 #define RETURN_FROM_BOOL(v) (v != false)
 
 /* config name where all things are stored and read from */
-#define EDE_LAUNCH_CONFIG "ede-launch"
-
-/* default 'Preferred' key in config file */
-#define KEY_PREFERRED "Preferred"
 
 /* patterns for guessing user input */
 #define REGEX_PATTERN_MAIL "\\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,4}\\b"
@@ -141,9 +137,7 @@ static const char *browser_delegates[] = {
 
 EDELIB_NS_USING_AS(Window, LaunchWindow)
 using std::string;
-EDELIB_NS_USING_LIST(11, (Resource,
-						  DesktopFile,
-						  RES_USER_ONLY,
+EDELIB_NS_USING_LIST(9, (DesktopFile,
 						  DESK_FILE_TYPE_APPLICATION,
 						  run_sync,
 						  run_async,
@@ -156,7 +150,6 @@ EDELIB_NS_USING_LIST(11, (Resource,
 static Fl_Pixmap        image_run((const char**)run_xpm);
 static Fl_Input*        dialog_input;
 static Fl_Check_Button *in_term;
-static Resource         launcher_resource; /* lazy loaded */
 
 static void help(void) {
 	puts(_("Usage: ede-launch [OPTIONS] [PROGRAM]"));
@@ -188,14 +181,14 @@ static int re_match(const char *p, const char *str) {
 	}
 }
 
-static const char *resource_get(const char *g, const char *k) {
-	if(!launcher_resource)
-		launcher_resource.load(EDE_LAUNCH_CONFIG);
+/* the value of a key of the database, or NULL; valid until the next call */
+static const char *setting_get(const std::string &key) {
+	static std::string value;
+	edelib::Db db;
+	if(!db.open_default()) return NULL;
 
-	E_RETURN_VAL_IF_FAIL(launcher_resource != false, NULL);
-
-	static char buf[128];
-	return launcher_resource.get(g, k, buf, sizeof(buf)) ? (const char*)buf : NULL;
+	value = db.get(key, "");
+	return value.empty() ? NULL : value.c_str();
 }
 
 static char *get_basename(const char* path) {
@@ -248,7 +241,7 @@ static bool valid_term(const char *t, std::string &ret) {
 }
 
 static bool find_terminal(std::string &ret) {
-	const char *term = resource_get(KEY_PREFERRED, "terminal");
+	const char *term = setting_get("preferred.terminal");
 	if(term) {
 		ret = term;
 		return true;
@@ -297,7 +290,7 @@ static bool browser_delegates_back(const char *cmd) {
  * The default preference (x-www-browser) is missing on systems with no graphical browser.
  */
 static bool find_browser(std::string &ret) {
-	const char *pref = resource_get(KEY_PREFERRED, "browser");
+	const char *pref = setting_get("preferred.browser");
 	if(pref && !browser_delegates_back(pref) && program_installed(pref)) {
 		ret = pref;
 		return true;
@@ -526,7 +519,7 @@ static bool start_desktop_file(const char *cmd) {
 /* concat all arguments preparing it for start_child() */
 /* the preferred file manager if it is installed, otherwise the first known one that is */
 static bool find_file_manager(std::string &ret) {
-	const char *pref = resource_get(KEY_PREFERRED, "file_manager");
+	const char *pref = setting_get("preferred.file_manager");
 	if(pref && program_installed(pref)) {
 		ret = pref;
 		return true;
@@ -623,12 +616,9 @@ static void ok_cb(Fl_Widget*, void* w) {
 		if(cmd) 
 			dialog_input->insert_position(0, dialog_input->size());
 	} else {
-		Resource rc;
-
-		/* so could load previous content */
-		rc.load(EDE_LAUNCH_CONFIG);
-		rc.set("History", "open", cmd);
-		rc.save(EDE_LAUNCH_CONFIG);
+		edelib::Db db;
+		if(db.open_default(true))
+			db.set("launcher.last_command", cmd);
 	}
 }
 
@@ -643,7 +633,7 @@ static int start_dialog(int argc, char** argv) {
 
 		dialog_input = new Fl_Input(70, 90, 290, 25, _("Open:"));
 
-		const char *cmd = resource_get("History", "open");
+		const char *cmd = setting_get("launcher.last_command");
 		if(cmd) {
 			dialog_input->value(cmd);
 			/* make text appear selected */
@@ -771,7 +761,7 @@ int main(int argc, char** argv) {
 		return RETURN_FROM_BOOL(open_folders(ca, argc, argv));
 	} else if(launch_type) {
 		/* explicitly launch what user requested */
-		prog = resource_get(KEY_PREFERRED, launch_type);
+		prog = setting_get(std::string("preferred.") + launch_type);
 
 		if(!prog) {
 			E_WARNING(_("%s: Unable to find out launch type\n"), E_STRLOC);
@@ -787,7 +777,7 @@ int main(int argc, char** argv) {
 		 * Note however how this matching works on only one argument; other would be ignored
 		 */
 		if(re_match(REGEX_PATTERN_MAIL, argv[ca]) > 0) {
-			prog = resource_get(KEY_PREFERRED, "mail");
+			prog = setting_get("preferred.mail");
 			if(!prog) {
 				E_WARNING(_("%s: Unable to find mail agent\n"), E_STRLOC);
 				return 1;

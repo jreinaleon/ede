@@ -37,11 +37,6 @@ msgstr "Barra de título inactiva"
 msgid "Inactive title text"
 msgstr "Texto del título inactivo"
 
-#: settings/tools/ede-appearance/ede-appearance.cpp:348
-#, c-format
-msgid "Unable to save %s"
-msgstr "No se puede guardar %s"
-
 #: settings/tools/ede-appearance/ede-appearance.cpp:356
 msgid "The window frame settings could not be applied"
 msgstr "No se pudieron aplicar los ajustes de los marcos de ventana"
@@ -110,3 +105,7 @@ msgstr "&Aplicar"
 #: settings/tools/ede-appearance/ede-appearance.cpp:654
 msgid "&Cancel"
 msgstr "&Cancelar"
+
+#, c-format
+msgid "Unable to save the settings:\n%s"
+msgstr "No se pueden guardar los ajustes:\n%s"

@@ -6,7 +6,7 @@ Settings tools of EDE. Each one is a separate program that `ede-conf` shows as a
 
 | Component | What it is |
 |---|---|
-| [`ede-appearance`](ede-appearance/) | Colours, FLTK style, font size and icon theme in ~/.config/ede/ede-settings.conf, and (with the EDE compositor) the window frames |
+| [`ede-appearance`](ede-appearance/) | Colours, FLTK style, font size and icon theme in the `theme.*` keys of the database, and (with the EDE compositor) the window frames |
 | [`ede-desktop-conf`](ede-desktop-conf/) | Background and Icons |
 | [`ede-panel-conf`](ede-panel-conf/) | Applets of the panel, their order, screen edge, width and automatic hiding |
 | [`ede-accessibility-conf`](ede-accessibility-conf/) | Screen reader, accessibility keys, magnifier and focus frame |

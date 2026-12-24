@@ -41,7 +41,7 @@ enum WindowComponents {
  * \brief Window class
  *
  * This is the window class EDE programs use. It loads the icon theme, registers the image
- * formats and applies the desktop settings from <i>ede-settings.conf</i> (user configuration
+ * formats and applies the desktop settings from the <i>theme.*</i> keys of the database (user configuration
  * first, then the system one):
  *  - Fltk/Background - set FL_BACKGROUND color
  *  - Fltk/Background2 - set FL_BACKGROUND2 color
@@ -86,7 +86,7 @@ public:
 	int component(void) { return loaded_components; }
 
 	/**
-	 * Apply ede-settings.conf again (done automatically on foreign_callback_call("ede-settings"))
+	 * Apply the theme.* keys again (done automatically on foreign_callback_call("ede-settings"))
 	 */
 	void reload_settings(void);
 

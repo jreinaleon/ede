@@ -7,21 +7,23 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
-#include <fstream>
 #include <string>
 
 #include <FL/Fl.H>
 
+#include <edelib/Db.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/IconLoader.h>
 #include <edelib/Window.h>
 
 namespace fs = std::filesystem;
 
-static void settings(const fs::path &dir, int red) {
-	std::ofstream(dir / "ede-settings.conf")
-		<< "<ede-settings><setting name=\"Fltk/Background\" type=\"color\" red=\"" << red
-		<< "\" green=\"100\" blue=\"100\"/></ede-settings>";
+static void settings(int red) {
+	char color[8];
+	std::snprintf(color, sizeof(color), "#%02x6464", red);
+	edelib::Db db;
+	if(db.open_default(true))
+		db.set("theme.background", color);
 }
 
 static int red(void) {
@@ -45,10 +47,8 @@ int main(void) {
 
 	char pattern[] = "/tmp/edelib-window-XXXXXX";
 	const fs::path tmp = mkdtemp(pattern);
-	const fs::path conf = tmp / "ede";
-	fs::create_directories(conf);
 	setenv("XDG_CONFIG_HOME", tmp.c_str(), 1);
-	settings(conf, 110);
+	settings(110);
 
 	edelib::Window win(100, 100);
 	CHECK(red() == 110);
@@ -57,7 +57,7 @@ int main(void) {
 	}
 	CHECK(edelib::IconLoader::inited());
 
-	settings(conf, 120);
+	settings(120);
 	edelib::foreign_callback_call("ede-settings");
 	for(int i = 0; i < 100 && red() != 120; i++)
 		Fl::wait(0.05);

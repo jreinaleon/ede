@@ -617,3 +617,186 @@ msgstr "Nombre de un escritorio virtual"
 
 msgid "Time of the desktop change notice, in ms (0: none)"
 msgstr "Duración del aviso de cambio de escritorio, en ms (0: sin aviso)"
+
+msgid "Background of the windows"
+msgstr "Fondo de las ventanas"
+
+msgid "Background of text fields"
+msgstr "Fondo de los campos de texto"
+
+msgid "Text color of the windows"
+msgstr "Color del texto de las ventanas"
+
+msgid "Widget style (none: the plain one)"
+msgstr "Estilo de los controles (none: el sencillo)"
+
+msgid "Font size of the programs"
+msgstr "Tamaño de letra de los programas"
+
+msgid "Icon theme"
+msgstr "Tema de iconos"
+
+msgid "Preferred terminal"
+msgstr "Terminal preferida"
+
+msgid "Preferred web browser"
+msgstr "Navegador web preferido"
+
+msgid "Preferred mail reader"
+msgstr "Lector de correo preferido"
+
+msgid "Preferred file manager"
+msgstr "Gestor de archivos preferido"
+
+msgid "Last command of the Run dialog"
+msgstr "Última orden del diálogo Ejecutar"
+
+msgid "Minutes of inactivity before locking (0: never)"
+msgstr "Minutos de inactividad antes de bloquear (0: nunca)"
+
+msgid "Minutes of inactivity before turning the screen off (0: never)"
+msgstr "Minutos de inactividad antes de apagar la pantalla (0: nunca)"
+
+msgid "Lock the screen before suspending"
+msgstr "Bloquear la pantalla antes de suspender"
+
+msgid "Country flag of the keyboard layout in the panel"
+msgstr "Bandera de la distribución del teclado en el panel"
+
+msgid "File manager: hidden files"
+msgstr "Gestor de archivos: archivos ocultos"
+
+msgid "File manager: folders first"
+msgstr "Gestor de archivos: carpetas primero"
+
+msgid "File manager: sort ignoring case"
+msgstr "Gestor de archivos: ordenar sin distinguir mayúsculas"
+
+msgid "File manager: location bar"
+msgstr "Gestor de archivos: barra de ubicación"
+
+msgid "File manager: folder tree"
+msgstr "Gestor de archivos: árbol de carpetas"
+
+msgid "File manager: icons instead of details"
+msgstr "Gestor de archivos: iconos en vez de detalles"
+
+msgid "File manager: width of the window"
+msgstr "Gestor de archivos: anchura de la ventana"
+
+msgid "File manager: height of the window"
+msgstr "Gestor de archivos: altura de la ventana"
+
+msgid "IDE: your name"
+msgstr "IDE: tu nombre"
+
+msgid "IDE: your address"
+msgstr "IDE: tu dirección"
+
+msgid "IDE: terminal to run programs (empty: the preferred one)"
+msgstr "IDE: terminal para ejecutar programas (vacío: la preferida)"
+
+msgid "IDE: full path in the title"
+msgstr "IDE: ruta completa en el título"
+
+msgid "IDE: open the files of last time"
+msgstr "IDE: abrir los archivos de la última vez"
+
+msgid "IDE: position of the tabs"
+msgstr "IDE: posición de las pestañas"
+
+msgid "IDE: editor font"
+msgstr "IDE: letra del editor"
+
+msgid "IDE: editor font size"
+msgstr "IDE: tamaño de letra del editor"
+
+msgid "IDE: color scheme"
+msgstr "IDE: esquema de colores"
+
+msgid "IDE: width of a tab"
+msgstr "IDE: anchura del tabulador"
+
+msgid "IDE: insert spaces instead of tabs"
+msgstr "IDE: insertar espacios en vez de tabuladores"
+
+msgid "IDE: automatic indentation"
+msgstr "IDE: sangrado automático"
+
+msgid "IDE: highlight matching brackets"
+msgstr "IDE: resaltar paréntesis emparejados"
+
+msgid "IDE: smart Home and End"
+msgstr "IDE: Inicio y Fin inteligentes"
+
+msgid "IDE: right margin"
+msgstr "IDE: margen derecho"
+
+msgid "IDE: column of the right margin"
+msgstr "IDE: columna del margen derecho"
+
+msgid "IDE: line numbers"
+msgstr "IDE: números de línea"
+
+msgid "IDE: highlight the current line"
+msgstr "IDE: resaltar la línea actual"
+
+msgid "IDE: wrap long lines"
+msgstr "IDE: ajustar líneas largas"
+
+msgid "IDE: syntax highlighting"
+msgstr "IDE: resaltado de sintaxis"
+
+msgid "IDE: toolbar"
+msgstr "IDE: barra de herramientas"
+
+msgid "IDE: status bar"
+msgstr "IDE: barra de estado"
+
+msgid "IDE: output panel"
+msgstr "IDE: panel de salida"
+
+msgid "IDE: width of the window"
+msgstr "IDE: anchura de la ventana"
+
+msgid "IDE: height of the window"
+msgstr "IDE: altura de la ventana"
+
+msgid "IDE: window maximized"
+msgstr "IDE: ventana maximizada"
+
+msgid "IDE: height of the output panel"
+msgstr "IDE: altura del panel de salida"
+
+msgid "IDE: print font"
+msgstr "IDE: letra de impresión"
+
+msgid "IDE: print font size"
+msgstr "IDE: tamaño de letra de impresión"
+
+msgid "IDE: print line numbers"
+msgstr "IDE: imprimir números de línea"
+
+msgid "IDE: print a header"
+msgstr "IDE: imprimir cabecera"
+
+msgid "IDE: wrap lines when printing"
+msgstr "IDE: ajustar líneas al imprimir"
+
+msgid "IDE: search: match case"
+msgstr "IDE: buscar: distinguir mayúsculas"
+
+msgid "IDE: search: whole words"
+msgstr "IDE: buscar: palabras completas"
+
+msgid "IDE: search: regular expression"
+msgstr "IDE: buscar: expresión regular"
+
+msgid "IDE: compile command of a language"
+msgstr "IDE: orden de compilar de un lenguaje"
+
+msgid "IDE: debug command of a language"
+msgstr "IDE: orden de depurar de un lenguaje"
+
+msgid "IDE: run command of a language"
+msgstr "IDE: orden de ejecutar de un lenguaje"

@@ -2,8 +2,8 @@
 # Idle handling for the EDE Wayland session: lock the screen and turn it off after
 # some inactivity, and lock it before the system sleeps, through swayidle.
 #
-# Settings come from the [Idle] group of ede-idle.conf (user configuration first,
-# then the system one), written by ede-screensaver-conf:
+# Settings are the idle.* keys of the configuration database (read with ede-db),
+# written by ede-screensaver-conf:
 #   lock_after        minutes before locking (0: never)
 #   screen_off_after  minutes before turning the screen off (0: never; ede-output-power)
 #   lock_before_sleep 1 to lock before suspend/hibernate
@@ -51,20 +51,15 @@ if [ -r "$pidfile" ]; then
 	rm -f "$pidfile"
 fi
 
-# value of KEY in the [Idle] group of the first ede-idle.conf found, else DEFAULT
+# value of idle.KEY in the configuration database, else DEFAULT
+db_tool="$(dirname "$0")/ede-db"
+[ -x "$db_tool" ] || db_tool=ede-db
 conf_get() {
-	key=$1
-	default=$2
-	for dir in "${XDG_CONFIG_HOME:-$HOME/.config}" $(echo "${XDG_CONFIG_DIRS:-/etc/xdg}" | tr ':' ' '); do
-		file="$dir/ede/ede-idle.conf"
-		[ -r "$file" ] || continue
-		value=$(sed -n '/^\[Idle\]/,/^\[/{s/^[[:space:]]*'"$key"'[[:space:]]*=[[:space:]]*\([0-9]*\).*/\1/p}' "$file" | head -n 1)
-		if [ -n "$value" ]; then
-			echo "$value"
-			return
-		fi
-	done
-	echo "$default"
+	value=$("$db_tool" get "idle.$1" 2> /dev/null)
+	case $value in
+		'' | *[!0-9]*) echo "$2" ;;
+		*) echo "$value" ;;
+	esac
 }
 
 lock_after=$(conf_get lock_after 10)

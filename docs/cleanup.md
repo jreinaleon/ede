@@ -3,17 +3,6 @@
 Noted while working on other things, to be reviewed across the whole project (Jose,
 2026-12-21). Add here what is seen and not done; remove it when done.
 
-## Configuration still in text files (the rule is SQLite, see `databases.md`)
-
-| File (`~/.config/ede/`) | Used by |
-|---|---|
-| `ede-launch.conf` (also installed in `etc/xdg/ede`) | `ede-launch`, `ede-preferred-applications`, `ede-ide` |
-| `ede-idle.conf` | `ede-idle`, `ede-screensaver-conf` |
-| `ede-keyboard.conf` | `ede-keyboard-conf`, `ede-applet-keyboard-layout` |
-| `ede-settings.conf` | every `edelib::Window` (theme and font) |
-| `ede/ede-files.conf` (the `ede` folder is repeated) | `ede-files` |
-| `ede-ide.conf` | `ede-ide` |
-
 ## Translations
 
 - Every component has a Spanish `es.po` (2026-12-21), terminal messages included. ⬜ The wording is to be checked by Jose on the real screen.

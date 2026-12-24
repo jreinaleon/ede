@@ -68,7 +68,7 @@ CMake options:
 
 ## Files
 
-- `~/.config/ede/ede-ide.conf`: preferences and build commands.
+- The `ide.*` keys of the EDE configuration database (`ede-db list ide`): preferences and build commands. Without edelib: `~/.config/ede/ede-ide.conf`.
 - `~/.config/ede/ede-ide/`: recent files, last session, sessions.
 - `~/.local/share/ede-ide/languages/`: your own `.lang` files.
 - `~/.local/share/ede-ide/scripts/`: your own scripts.

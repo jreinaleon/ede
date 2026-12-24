@@ -74,6 +74,21 @@ INSERT INTO settings (key, value) VALUES
     ('weather.refresh_minutes', '30'),
     -- ede-updates --watch: hours between checks for updates (0: never)
     ('updates.check_hours',   '24'),
+    -- look of the EDE programs (ede-appearance); foreground, style and font size have no
+    -- default: FLTK's own are used
+    ('theme.background',      '#dcdee3'),
+    ('theme.background2',     '#efefef'),
+    ('theme.icons',           'Papirus'),
+    -- preferred applications (ede-preferred-applications, ede-launch); the x-* commands
+    -- are the Debian alternatives
+    ('preferred.terminal',    'x-terminal-emulator'),
+    ('preferred.browser',     'x-www-browser'),
+    ('preferred.file_manager','ede-files'),
+    -- ede-idle: minutes before the lock and before the screen goes off (0: never)
+    ('idle.lock_after',       '10'),
+    ('idle.screen_off_after', '15'),
+    ('idle.lock_before_sleep','1'),
+    ('panel.keyboard_flag',   '1'),
     ('panel.position',        '1'),
     ('panel.width',           '100'),
     ('panel.hider',           '1'),

@@ -8,7 +8,6 @@ path = [
   "CMakeLists.txt",
   "README.md",
   "ede-browser",
-  "ede-launch.conf",
   "ede-launch.desktop",
   "fl/ede-launch.fl",
   "icons/run.xpm",

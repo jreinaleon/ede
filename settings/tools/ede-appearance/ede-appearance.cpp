@@ -12,10 +12,9 @@
  */
 
 /*
- * The settings live in ede-settings.conf (the same XML file the session used to publish
- * through XSETTINGS). edelib::Window reads it when a window is created and again when the
- * "ede-settings" foreign callback is called, so saving here updates running programs.
- * Settings this tool does not know about are kept as they are.
+ * The settings are the theme.* keys of the database. edelib::Window reads them when a window
+ * is created and again when the "ede-settings" foreign callback is called, so saving here
+ * updates running programs.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -47,13 +46,12 @@
 #include <edelib/Ede.h>
 #include <edelib/Window.h>
 #include <edelib/WindowUtils.h>
-#include <edelib/Resource.h>
 #include <edelib/Util.h>
-#include <edelib/Xml.h>
 #include <edelib/IconTheme.h>
 #include <edelib/MessageBox.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/CompositorSession.h>
+#include <edelib/Db.h>
 
 #include "Theme.h"
 
@@ -61,31 +59,27 @@
 #define DEFAULT_FONT_SIZE 12   /* edelib's default, see Window.cpp */
 
 EDELIB_NS_USING_AS(Window, AppWindow)
-EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(compositor_session)
 EDELIB_NS_USING(compositor_setting)
 EDELIB_NS_USING(compositor_setting_set)
-EDELIB_NS_USING(user_config_dir)
 EDELIB_NS_USING(system_data_dirs)
 EDELIB_NS_USING(user_data_dir)
 EDELIB_NS_USING(foreign_callback_call)
 EDELIB_NS_USING(window_center_on_screen)
-EDELIB_NS_USING(xml_load_file)
-EDELIB_NS_USING(xml_save_file)
 EDELIB_NS_USING(IconTheme)
 
 struct ColorSetting {
-	const char *name;   /* setting name in ede-settings.conf */
+	const char *key;    /* key of the database */
 	const char *label;
 	unsigned char r, g, b;
 	Fl_Button *button;
 };
 
 static ColorSetting colors[] = {
-	{ "Fltk/Background",  N_("Background"),         220, 222, 227, 0 },
-	{ "Fltk/Background2", N_("Text background"),    239, 239, 239, 0 },
-	{ "Fltk/Foreground",  N_("Text"),               0,   0,   0,   0 },
+	{ "theme.background",  N_("Background"),         220, 222, 227, 0 },
+	{ "theme.background2", N_("Text background"),    239, 239, 239, 0 },
+	{ "theme.foreground",  N_("Text"),               0,   0,   0,   0 },
 };
 
 #define NCOLORS (int)(sizeof(colors) / sizeof(colors[0]))
@@ -147,7 +141,6 @@ static DownChoice  *scheme_choice, *icon_choice, *theme_choice;
 static Fl_Spinner  *font_size;
 static std::vector<std::string> icon_themes;
 static std::vector<Theme> themes;
-static pugi::xml_document doc;
 static bool saved;
 
 /* the icon themes installed in the XDG data directories (those with an index.theme) */
@@ -174,51 +167,20 @@ static void find_icon_themes(void) {
 	icon_themes.assign(found.begin(), found.end());
 }
 
-static pugi::xml_node find_setting(const char *name) {
-	return doc.child("ede-settings").find_child_by_attribute("setting", "name", name);
-}
-
-/* sets an attribute, creating it when missing */
-template <typename T>
-static void set_attr(pugi::xml_node e, const char *attr, T value) {
-	pugi::xml_attribute a = e.attribute(attr);
-	if(!a) a = e.append_attribute(attr);
-	a.set_value(value);
-}
-
-/* returns the element for 'name', creating it (with its type) when it is missing */
-static pugi::xml_node setting(const char *name, const char *type) {
-	pugi::xml_node e = find_setting(name);
-	if(e) return e;
-
-	pugi::xml_node root = doc.child("ede-settings");
-	if(!root) root = doc.append_child("ede-settings");
-
-	e = root.append_child("setting");
-	e.append_attribute("name").set_value(name);
-	e.append_attribute("type").set_value(type);
-	return e;
-}
-
-static const char *string_setting(const char *name, const char *dfl) {
-	pugi::xml_attribute a = find_setting(name).attribute("value");
-	return a ? a.value() : dfl;
+/* the value of a key, or dfl */
+static std::string string_setting(const char *key, const char *dfl) {
+	edelib::Db db;
+	return db.open_default() ? db.get(key, dfl) : std::string(dfl);
 }
 
 static void load_settings(void) {
-	std::string file = Resource::find_config(SETTINGS_NAME);
-	if(file.empty() || !xml_load_file(doc, file.c_str())) {
-		doc.reset();
-		doc.append_child("ede-settings");
-	}
-
 	for(int i = 0; i < NCOLORS; i++) {
-		pugi::xml_node e = find_setting(colors[i].name);
-		pugi::xml_attribute r = e.attribute("red"), g = e.attribute("green"), b = e.attribute("blue");
-		if(r && g && b) {
-			colors[i].r = (unsigned char)r.as_int();
-			colors[i].g = (unsigned char)g.as_int();
-			colors[i].b = (unsigned char)b.as_int();
+		std::string v = string_setting(colors[i].key, "");
+		unsigned int r, g, b;
+		if(v.size() == 7 && v[0] == '#' && sscanf(v.c_str() + 1, "%2x%2x%2x", &r, &g, &b) == 3) {
+			colors[i].r = (unsigned char)r;
+			colors[i].g = (unsigned char)g;
+			colors[i].b = (unsigned char)b;
 		}
 	}
 }
@@ -322,34 +284,30 @@ static bool save_frame_settings(void) {
 }
 
 static bool save_settings(void) {
+	edelib::Db db;
+	bool ok = db.open_default(true);
+
 	for(int i = 0; i < NCOLORS; i++) {
-		pugi::xml_node e = setting(colors[i].name, "color");
-		set_attr(e, "red", (int)colors[i].r);
-		set_attr(e, "green", (int)colors[i].g);
-		set_attr(e, "blue", (int)colors[i].b);
-		set_attr(e, "alpha", 0);
+		char hex[16];
+		snprintf(hex, sizeof(hex), "#%02x%02x%02x", colors[i].r, colors[i].g, colors[i].b);
+		ok = ok && db.set(colors[i].key, hex);
 	}
 
 	const std::string &sch = schemes[scheme_choice->value()];
-	set_attr(setting("Fltk/Scheme", "string"), "value", sch == "base" ? "none" : sch.c_str());
-	set_attr(setting("Fltk/FontSize", "int"), "value", (int)font_size->value());
+	ok = ok && db.set("theme.scheme", sch == "base" ? std::string("none") : sch);
+	ok = ok && db.set("theme.font_size", std::to_string((int)font_size->value()));
 
 	int ic = icon_choice->value();
 	if(ic >= 0 && ic < (int)icon_themes.size())
-		set_attr(setting("Net/IconThemeName", "string"), "value", icon_themes[ic].c_str());
+		ok = ok && db.set("theme.icons", icon_themes[ic]);
 
-	/* always written to the user file; the system one is only the default */
-	std::string dir = user_config_dir() + "/ede";
-	std::error_code ec;
-	std::filesystem::create_directories(dir, ec);
-
-	std::string path = dir + "/" SETTINGS_NAME ".conf";
-	if(!xml_save_file(doc, path.c_str())) {
-		alert(_("Unable to save %s"), path.c_str());
+	if(!ok) {
+		alert(_("Unable to save the settings:\n%s"), db.error().c_str());
 		return false;
 	}
+	db.close();
 
-	/* running EDE programs (this one included) reload the file */
+	/* running EDE programs (this one included) read the theme again */
 	foreign_callback_call(SETTINGS_NAME);
 
 	if(title_height && !save_frame_settings()) {
@@ -593,20 +551,21 @@ int main(int argc, char **argv) {
 		wg->align(FL_ALIGN_TOP_LEFT);
 		wg->begin();
 			scheme_choice = new DownChoice(120, 180 + TOP, 110, 25, _("Style:"));
-			const char *cur_scheme = string_setting("Fltk/Scheme", "none");
+			const std::string cur_scheme = string_setting("theme.scheme", "none");
 			for(size_t i = 0; i < schemes.size(); i++)
 				scheme_choice->add(menu_text(schemes[i]).c_str());
-			scheme_choice->value(scheme_index(cur_scheme));
+			scheme_choice->value(scheme_index(cur_scheme.c_str()));
 			scheme_choice->callback(changed_cb);
 
 			font_size = new Fl_Spinner(290, 180 + TOP, 50, 25, _("Font size:"));
 			font_size->range(8, 24);
-			int fs = find_setting("Fltk/FontSize").attribute("value").as_int(DEFAULT_FONT_SIZE);
+			int fs = atoi(string_setting("theme.font_size", "").c_str());
+			if(fs < 8 || fs > 24) fs = DEFAULT_FONT_SIZE;
 			font_size->value(fs);
 			font_size->callback(changed_cb);
 
 			icon_choice = new DownChoice(120, 215 + TOP, 220, 25, _("Icon theme:"));
-			const char *cur_icons = string_setting("Net/IconThemeName", IconTheme::default_theme_name());
+			const std::string cur_icons = string_setting("theme.icons", IconTheme::default_theme_name());
 			for(size_t i = 0; i < icon_themes.size(); i++) {
 				icon_choice->add(icon_themes[i].c_str());
 				if(icon_themes[i] == cur_icons) icon_choice->value((int)i);

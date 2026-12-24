@@ -34,6 +34,7 @@
 
 #include <stdlib.h>
 
+#include <edelib/Db.h>
 #include <edelib/Resource.h>
 #include <edelib/Debug.h>
 #include <edelib/edelib-global.h>
@@ -46,14 +47,13 @@
 
 /* they should match names in ede-keyboard-conf */
 #define PANEL_APPLET_ID "ede-keyboard"
-#define CONFIG_NAME     "ede-keyboard"
 
-EDELIB_NS_USING(Resource)
 using std::string;
 using std::list;
 EDELIB_NS_USING(run_async)
 EDELIB_NS_USING(foreign_callback_add)
 EDELIB_NS_USING(foreign_callback_remove)
+EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(RES_SYS_ONLY)
 EDELIB_NS_USING(session_keyboard_layout)
 
@@ -124,10 +124,9 @@ KeyLayout::~KeyLayout() {
 
 void KeyLayout::update_flag(bool read_config) {
 	if(read_config) {
-		Resource r;
-
-		if(r.load(CONFIG_NAME)) 
-			r.get("Keyboard", "show_country_flag", should_show_flag, true);
+		edelib::Db db;
+		if(db.open_default())
+			should_show_flag = db.get_long("panel.keyboard_flag", 1) != 0;
 	}
 
 	/* remove previous image if we aren't going to show it */

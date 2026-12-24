@@ -16,7 +16,6 @@ ede_translations(DOMAIN ede-launch DIR locale)
 install(PROGRAMS ede-browser DESTINATION ${EDE_BIN_DIR})
 
 # Default preferred applications, overridden by the user configuration
-install(FILES ede-launch.conf DESTINATION ${EDE_CONFIG_DIR})
 
 install(FILES ede-launch.desktop DESTINATION ${EDE_APPLICATIONS_DIR})
 

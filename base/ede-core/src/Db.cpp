@@ -288,6 +288,13 @@ bool Db::open(const std::string& package, const std::string& user, bool writable
 	return impl_->open(package, user, writable);
 }
 
+bool Db::open_default(bool writable) {
+	// a build tree or a test has no package database: only what the user set
+	std::string package = package_path();
+	if(!file_exists(package)) package.clear();
+	return impl_->open(package, user_path(), writable);
+}
+
 void Db::close() { impl_->shut(); }
 bool Db::is_open() const { return impl_->h != nullptr; }
 const std::string& Db::error() const { return impl_->err; }

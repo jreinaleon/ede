@@ -39,9 +39,9 @@
 #include <edelib/IconLoader.h>
 #include <edelib/IconTheme.h>
 #include <edelib/Debug.h>
-#include <edelib/Resource.h>
+#include <edelib/Db.h>
+#include <stdio.h>
 #include <edelib/ForeignCallback.h>
-#include <edelib/Xml.h>
 
 #define DEFAULT_FONT_SIZE  12
 
@@ -65,86 +65,69 @@ static bool icon_theme_load_once(const char* theme) {
 	return true;
 }
 
-static bool read_color(pugi::xml_node e, unsigned char &r, unsigned char &g, unsigned char &b) {
-	pugi::xml_attribute ar = e.attribute("red"), ag = e.attribute("green"), ab = e.attribute("blue");
-	if(!ar || !ag || !ab)
+static bool read_color(const std::string &v, unsigned char &r, unsigned char &g, unsigned char &b) {
+	unsigned int ur, ug, ub;
+	if(v.size() != 7 || v[0] != '#' || v.find_first_not_of("0123456789abcdefABCDEF", 1) != std::string::npos ||
+	   sscanf(v.c_str() + 1, "%2x%2x%2x", &ur, &ug, &ub) != 3)
 		return false;
 
-	r = (unsigned char)ar.as_int();
-	g = (unsigned char)ag.as_int();
-	b = (unsigned char)ab.as_int();
+	r = (unsigned char)ur;
+	g = (unsigned char)ug;
+	b = (unsigned char)ub;
 	return true;
 }
 
-/* applies one <setting> of ede-settings.conf; returns true if the window must be redrawn */
-static bool apply_setting(Window *win, pugi::xml_node e) {
-	const char *name = e.attribute("name").value();
-	const char *type = e.attribute("type").value();
-	if(!*name || !*type) return false;
-
+/* applies the theme.* keys of the database; returns true if the window must be redrawn */
+static bool apply_theme(Window *win, const Db &db) {
 	unsigned char r, g, b;
+	bool changed = false;
 
-	if(strcmp(type, "color") == 0) {
-		if(!read_color(e, r, g, b)) return false;
-
-		if(strcmp(name, "Fltk/Background") == 0)
-			Fl::background(r, g, b);
-		else if(strcmp(name, "Fltk/Background2") == 0)
-			Fl::background2(r, g, b);
-		else if(strcmp(name, "Fltk/Foreground") == 0)
-			Fl::foreground(r, g, b);
-		else
-			return false;
-		return true;
+	if(read_color(db.get("theme.background", ""), r, g, b)) {
+		Fl::background(r, g, b);
+		changed = true;
+	}
+	if(read_color(db.get("theme.background2", ""), r, g, b)) {
+		Fl::background2(r, g, b);
+		changed = true;
+	}
+	if(read_color(db.get("theme.foreground", ""), r, g, b)) {
+		Fl::foreground(r, g, b);
+		changed = true;
 	}
 
-	if(strcmp(type, "int") == 0 && strcmp(name, "Fltk/FontSize") == 0) {
-		int sz = e.attribute("value").as_int(DEFAULT_FONT_SIZE);
-		/*
-		 * The layouts are made for DEFAULT_FONT_SIZE, so a larger font would not fit in them:
-		 * the whole interface is scaled instead (text, widgets and windows alike), which also
-		 * reaches windows that are already open.
-		 */
-		if(sz < 8 || sz > 24) return false;
+	const std::string scheme = db.get("theme.scheme", "");
+	if(!scheme.empty()) {
+		/* reloading is not needed because Fl::scheme() will do that for us */
+		Fl::scheme(scheme.c_str());
+		changed = true;
+	}
+
+	/*
+	 * The layouts are made for DEFAULT_FONT_SIZE, so a larger font would not fit in them:
+	 * the whole interface is scaled instead (text, widgets and windows alike), which also
+	 * reaches windows that are already open.
+	 */
+	const long sz = db.get_long("theme.font_size", 0);
+	if(sz >= 8 && sz <= 24) {
 		FL_NORMAL_SIZE = DEFAULT_FONT_SIZE;
 		float factor = (float)sz / DEFAULT_FONT_SIZE;
 		for(int i = 0; i < Fl::screen_count(); i++) {
 			if(Fl::screen_scale(i) != factor)
 				Fl::screen_scale(i, factor);
 		}
-		return true;
+		changed = true;
 	}
 
-	if(strcmp(type, "string") == 0) {
-		pugi::xml_attribute va = e.attribute("value");
-		if(!va) return false;
-		const char *v = va.value();
+	const std::string icons = db.get("theme.icons", "");
+	if(!icons.empty() && (win->component() & WIN_INIT_ICON_THEME))
+		changed |= icon_theme_load_once(icons.c_str());
 
-		if(strcmp(name, "Fltk/Scheme") == 0) {
-			/* reloading is not needed because Fl::scheme() will do that for us */
-			Fl::scheme(v);
-			return true;
-		}
-
-		if(strcmp(name, "Net/IconThemeName") == 0 && (win->component() & WIN_INIT_ICON_THEME))
-			return icon_theme_load_once(v);
-	}
-
-	return false;
+	return changed;
 }
 
 void Window::reload_settings(void) {
-	std::string file = Resource::find_config("ede-settings");
-	if(file.empty()) return;
-
-	pugi::xml_document doc;
-	if(!xml_load_file(doc, file.c_str())) return;
-
-	bool changed = false;
-	for(pugi::xml_node e : doc.child("ede-settings").children("setting"))
-		changed |= apply_setting(this, e);
-
-	if(changed) redraw();
+	Db db;
+	if(db.open_default() && apply_theme(this, db)) redraw();
 }
 
 /*
@@ -156,7 +139,7 @@ static std::vector<Window*> &windows(void) {
 	return *list;
 }
 
-/* a settings tool rewrote ede-settings.conf and called foreign_callback_call("ede-settings") */
+/* a settings tool changed the theme.* keys and called foreign_callback_call("ede-settings") */
 static void settings_changed_cb(Fl_Window *, void *) {
 	for(Window *w : windows())
 		w->reload_settings();

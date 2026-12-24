@@ -24,16 +24,11 @@ checks values with it, and `ede-db-build` fails if a default of `defaults.sql` h
 it. **A new key, or a new limit in the program that reads it, changes `keys.sql` in the same
 commit.** `bindings` and `greeter.db` are not covered.
 
-## Settings that are still in files
+## No settings in files
 
-Not in the database yet (checked 2026-12-24); `ede-db` does not see them.
-
-| File (in `~/.config/ede/`) | What | Written by | Read by |
-|---|---|---|---|
-| `ede-settings.conf` | theme, fonts, colours, icons of the windows | `ede-appearance` | every `edelib::Window` |
-| `ede-launch.conf` | preferred applications, last command | `ede-preferred-applications`, `ede-launch` | `ede-launch`, `ede-ide` |
-| `ede-idle.conf` | screen lock and power saving | `ede-screensaver-conf` | `ede-idle` |
-| `ede-keyboard.conf` | country flag of the panel, layout | `ede-keyboard-conf` | the keyboard applet |
-| `ede-files.conf` | view and window of the file manager | `ede-files` | `ede-files` |
-| `ede-ide.conf` | preferences of the IDE | `ede-ide` | `ede-ide` |
-
+Since 2026-12-24 every setting of EDE is in these databases; the old `.conf` files
+(`ede-settings`, `ede-launch`, `ede-idle`, `ede-keyboard`, `ede-files`, `ede-ide`) are neither
+read nor imported. Keys by program: `theme.*` (every window), `preferred.*` and `launcher.*`
+(`ede-launch`), `idle.*` (`ede-idle`, a script: it reads them with `ede-db get`),
+`panel.keyboard_flag`, `files.*`, `ide.*`. A new setting is a new key, never a new file. A
+build of `ede-ide` without `edelib` still uses `ede-ide.conf`.

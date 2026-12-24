@@ -18,7 +18,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-network-core` | NetworkManager client on D-Bus (static library `ede::nmclient`, new 2026-12-23) | ede-core |
 | `ede-menu-core` | reader of the XDG menu (static library `ede::menu`, new 2026-12-23) | ede-core |
 | `ede-bluetooth-core` | BlueZ client and pairing agent on D-Bus (static library `ede::bluez`, new 2026-12-23) | ede-core |
-| `ede-data` | edeneu icon themes, wallpapers, MIME types, `ede-settings.conf` | ede-core |
+| `ede-data` | edeneu icon themes, wallpapers, MIME types, themes | ede-core |
 | `ede-session` | sessions: `startede-compositor` (own compositor), `ede-session-autostart`, wayland-sessions entries; and, **frozen** (not maintained), for labwc `startede-labwc`, autostart, `rc.xml`, theme | ede-core (at run time: desktop, panel, notifications) |
 
 ## Programs

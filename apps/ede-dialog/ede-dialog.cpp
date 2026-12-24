@@ -165,7 +165,7 @@ int main(int argc, char **argv) {
 	}
 
 	/* 
-	 * Use a trick to load icon theme and colors from ede-settings.conf. edelib::Window will load them
+	 * Use a trick to load icon theme and colors from the theme.* keys. edelib::Window will load them
 	 * and fill static FLTK values; every further window will use those values, including our will use them
 	 *
 	 * TODO: this hack needs appropriate solution in edelib.

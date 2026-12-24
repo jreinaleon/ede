@@ -13,7 +13,7 @@ Where the compositor's configuration is, what the official labwc tool changes an
 | User settings | `~/.config/labwc/rc.xml` | labwc-tweaks, or by hand |
 | User variables (keyboard, cursor) | `~/.config/labwc/environment` | labwc-tweaks and `ede-keyboard-conf` (`edelib/LabwcSession.h`) |
 | Session environment (PATH, XDG_*, keyboard from `/etc/default/keyboard` if there is no other) | `ede-session`: `startede-labwc` | the package |
-| Colours, style and font of FLTK, icon theme | `~/.config/ede/ede-settings.conf` | `ede-appearance` (not labwc's) |
+| Colours, style and font of FLTK, icon theme | `theme.*` keys of `ede.db` | `ede-appearance` (not labwc's) |
 
 - labwc looks first in `~/.config/labwc` and then in `XDG_CONFIG_DIRS` (EDE adds `PREFIX/etc/xdg`). **By default it reads only the first `rc.xml` it finds.** `startede-labwc` starts it with **`--merge-config`** (since 2026-12-15): it reads the system file and then the user's, and the user's values win. Without that option any `~/.config/labwc/rc.xml` — also the one labwc-tweaks creates the first time, which only holds `<core></core>` — overrode the whole EDE configuration.
 - Placement of new windows: `cascade` (the first centred, the next ones shifted). With `automatic` (minimum overlap) dialogs came out at the top left with an empty desktop. In labwc 0.8.3 there is no way to centre only the dialogs.

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 06:24+0000\n"
+"POT-Creation-Date: 2026-12-24 07:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -58,7 +58,7 @@ msgstr ""
 msgid "SQL error"
 msgstr ""
 
-#: src/Db.cpp:138 src/Db.cpp:404 src/Db.cpp:437
+#: src/Db.cpp:138 src/Db.cpp:411 src/Db.cpp:444
 msgid "value too long"
 msgstr ""
 
@@ -82,55 +82,55 @@ msgstr ""
 msgid "cannot open the package database"
 msgstr ""
 
-#: src/Db.cpp:406
+#: src/Db.cpp:413
 msgid "control characters are not allowed"
 msgstr ""
 
-#: src/Db.cpp:409
+#: src/Db.cpp:416
 msgid "use 0 or 1"
 msgstr ""
 
-#: src/Db.cpp:413
+#: src/Db.cpp:420
 msgid "not a whole number"
 msgstr ""
 
-#: src/Db.cpp:413
+#: src/Db.cpp:420
 msgid "not a number"
 msgstr ""
 
-#: src/Db.cpp:415
+#: src/Db.cpp:422
 msgid "out of range"
 msgstr ""
 
-#: src/Db.cpp:425
+#: src/Db.cpp:432
 msgid "not one of the choices"
 msgstr ""
 
-#: src/Db.cpp:430
+#: src/Db.cpp:437
 msgid "use #rrggbb"
 msgstr ""
 
-#: src/Db.cpp:433
+#: src/Db.cpp:440
 msgid "use WIDTHxHEIGHT[@HZ] or preferred"
 msgstr ""
 
-#: src/Db.cpp:435
+#: src/Db.cpp:442
 msgid "use X,Y or auto"
 msgstr ""
 
-#: src/Db.cpp:439
+#: src/Db.cpp:446
 msgid "a name cannot have a slash"
 msgstr ""
 
-#: src/Db.cpp:442
+#: src/Db.cpp:449
 msgid "unknown type"
 msgstr ""
 
-#: src/Db.cpp:446 src/Db.cpp:453 src/Db.cpp:473 src/Db.cpp:482 src/Db.cpp:500
+#: src/Db.cpp:453 src/Db.cpp:460 src/Db.cpp:480 src/Db.cpp:489 src/Db.cpp:507
 msgid "not open"
 msgstr ""
 
-#: src/Db.cpp:475
+#: src/Db.cpp:482
 msgid "empty action: use unbind()"
 msgstr ""
 
@@ -338,406 +338,650 @@ msgid "cannot read the package database:"
 msgstr ""
 
 #: po/keys-descriptions.c:1
-msgid "Screen reader on"
+msgid "Background of the windows"
 msgstr ""
 
 #: po/keys-descriptions.c:2
-msgid "Calendar file (empty: the default one)"
+msgid "Background of text fields"
 msgstr ""
 
 #: po/keys-descriptions.c:3
-msgid "Clock of 12 or 24 hours (not set: the locale)"
+msgid "Text color of the windows"
 msgstr ""
 
 #: po/keys-descriptions.c:4
-msgid "Size of the mouse cursor"
+msgid "Widget style (none: the plain one)"
 msgstr ""
 
 #: po/keys-descriptions.c:5
-msgid "Theme of the mouse cursor"
+msgid "Font size of the programs"
 msgstr ""
 
 #: po/keys-descriptions.c:6
-msgid "Title bar of the active window"
+msgid "Icon theme"
 msgstr ""
 
 #: po/keys-descriptions.c:7
-msgid "Title text of the active window"
+msgid "Preferred terminal"
 msgstr ""
 
 #: po/keys-descriptions.c:8
-msgid "Width of the window border"
+msgid "Preferred web browser"
 msgstr ""
 
 #: po/keys-descriptions.c:9
-msgid "Font of the window titles"
+msgid "Preferred mail reader"
 msgstr ""
 
 #: po/keys-descriptions.c:10
-msgid "Title bar of the other windows"
+msgid "Preferred file manager"
 msgstr ""
 
 #: po/keys-descriptions.c:11
-msgid "Title text of the other windows"
+msgid "Last command of the Run dialog"
 msgstr ""
 
 #: po/keys-descriptions.c:12
-msgid "Height of the title bar"
+msgid "Minutes of inactivity before locking (0: never)"
 msgstr ""
 
 #: po/keys-descriptions.c:13
-msgid "Desktop background color (FLTK color number)"
+msgid "Minutes of inactivity before turning the screen off (0: never)"
 msgstr ""
 
 #: po/keys-descriptions.c:14
-msgid "Wallpaper file or name"
+msgid "Lock the screen before suspending"
 msgstr ""
 
 #: po/keys-descriptions.c:15
-msgid "Wallpaper: 0 centered, 1 stretched, 2 tiled"
+msgid "Country flag of the keyboard layout in the panel"
 msgstr ""
 
 #: po/keys-descriptions.c:16
-msgid "Show a wallpaper"
+msgid "File manager: hidden files"
 msgstr ""
 
 #: po/keys-descriptions.c:17
-msgid "Background of icon labels (FLTK color number)"
+msgid "File manager: folders first"
 msgstr ""
 
 #: po/keys-descriptions.c:18
-msgid "Font of icon labels, as face and size"
+msgid "File manager: sort ignoring case"
 msgstr ""
 
 #: po/keys-descriptions.c:19
-msgid "Text of icon labels (FLTK color number)"
+msgid "File manager: location bar"
 msgstr ""
 
 #: po/keys-descriptions.c:20
-msgid "Width of icon labels"
+msgid "File manager: folder tree"
 msgstr ""
 
 #: po/keys-descriptions.c:21
-msgid "Icon labels without background"
+msgid "File manager: icons instead of details"
 msgstr ""
 
 #: po/keys-descriptions.c:22
-msgid "Show icon labels"
+msgid "File manager: width of the window"
 msgstr ""
 
 #: po/keys-descriptions.c:23
-msgid "Open icons with one click"
+msgid "File manager: height of the window"
 msgstr ""
 
 #: po/keys-descriptions.c:24
-msgid "Horizontal position of a desktop icon"
+msgid "IDE: your name"
 msgstr ""
 
 #: po/keys-descriptions.c:25
-msgid "Vertical position of a desktop icon"
+msgid "IDE: your address"
 msgstr ""
 
 #: po/keys-descriptions.c:26
-msgid "Show the Home icon"
+msgid "IDE: terminal to run programs (empty: the preferred one)"
 msgstr ""
 
 #: po/keys-descriptions.c:27
-msgid "Show the Trash icon"
+msgid "IDE: full path in the title"
 msgstr ""
 
 #: po/keys-descriptions.c:28
-msgid "Bounce keys, in ms (0: off)"
+msgid "IDE: open the files of last time"
 msgstr ""
 
 #: po/keys-descriptions.c:29
-msgid "Keyboard layout (not set: the one of the system)"
+msgid "IDE: position of the tabs"
 msgstr ""
 
 #: po/keys-descriptions.c:30
-msgid "Move the pointer with the number pad"
+msgid "IDE: editor font"
 msgstr ""
 
 #: po/keys-descriptions.c:31
-msgid "Speed of the number pad pointer, pixels per second"
+msgid "IDE: editor font size"
 msgstr ""
 
 #: po/keys-descriptions.c:32
-msgid "Keyboard options of XKB"
+msgid "IDE: color scheme"
 msgstr ""
 
 #: po/keys-descriptions.c:33
-msgid "Delay before a key repeats, in ms"
+msgid "IDE: width of a tab"
 msgstr ""
 
 #: po/keys-descriptions.c:34
-msgid "Repetitions of a key per second"
+msgid "IDE: insert spaces instead of tabs"
 msgstr ""
 
 #: po/keys-descriptions.c:35
-msgid "Slow keys, in ms (0: off)"
+msgid "IDE: automatic indentation"
 msgstr ""
 
 #: po/keys-descriptions.c:36
-msgid "Sticky keys"
+msgid "IDE: highlight matching brackets"
 msgstr ""
 
 #: po/keys-descriptions.c:37
-msgid "Notice when Caps Lock or Num Lock changes"
+msgid "IDE: smart Home and End"
 msgstr ""
 
 #: po/keys-descriptions.c:38
-msgid "Variant of the keyboard layout"
+msgid "IDE: right margin"
 msgstr ""
 
 #: po/keys-descriptions.c:39
-msgid "Messages shown by the log viewer"
+msgid "IDE: column of the right margin"
 msgstr ""
 
 #: po/keys-descriptions.c:40
-msgid "Zoom of the screen magnifier"
+msgid "IDE: line numbers"
 msgstr ""
 
 #: po/keys-descriptions.c:41
-msgid "Zoom step of the screen magnifier"
+msgid "IDE: highlight the current line"
 msgstr ""
 
 #: po/keys-descriptions.c:42
-msgid "Numbers of the mail accounts, separated by commas"
+msgid "IDE: wrap long lines"
 msgstr ""
 
 #: po/keys-descriptions.c:43
-msgid "Minutes between checks for new mail (0: never)"
+msgid "IDE: syntax highlighting"
 msgstr ""
 
 #: po/keys-descriptions.c:44
-msgid "Messages fetched from each folder"
+msgid "IDE: toolbar"
 msgstr ""
 
-#: po/keys-descriptions.c:45 po/keys-descriptions.c:59
-msgid "Mail: your name"
+#: po/keys-descriptions.c:45
+msgid "IDE: status bar"
 msgstr ""
 
-#: po/keys-descriptions.c:46 po/keys-descriptions.c:60
-msgid "Mail: your address"
+#: po/keys-descriptions.c:46
+msgid "IDE: output panel"
 msgstr ""
 
-#: po/keys-descriptions.c:47 po/keys-descriptions.c:61
-msgid "Mail: how to sign in"
+#: po/keys-descriptions.c:47
+msgid "IDE: width of the window"
 msgstr ""
 
-#: po/keys-descriptions.c:48 po/keys-descriptions.c:62
-msgid "Mail: OAuth client ID"
+#: po/keys-descriptions.c:48
+msgid "IDE: height of the window"
 msgstr ""
 
-#: po/keys-descriptions.c:49 po/keys-descriptions.c:63
-msgid "Mail: OAuth client secret"
+#: po/keys-descriptions.c:49
+msgid "IDE: window maximized"
 msgstr ""
 
-#: po/keys-descriptions.c:50 po/keys-descriptions.c:64
-msgid "Mail: keep a copy of what is sent"
+#: po/keys-descriptions.c:50
+msgid "IDE: height of the output panel"
 msgstr ""
 
-#: po/keys-descriptions.c:51 po/keys-descriptions.c:65
-msgid "Mail: incoming server"
+#: po/keys-descriptions.c:51
+msgid "IDE: print font"
 msgstr ""
 
-#: po/keys-descriptions.c:52 po/keys-descriptions.c:66
-msgid "Mail: user of the incoming server"
+#: po/keys-descriptions.c:52
+msgid "IDE: print font size"
 msgstr ""
 
-#: po/keys-descriptions.c:53 po/keys-descriptions.c:67
-msgid "Mail: port of the incoming server"
+#: po/keys-descriptions.c:53
+msgid "IDE: print line numbers"
 msgstr ""
 
-#: po/keys-descriptions.c:54 po/keys-descriptions.c:68
-msgid "Mail: security of the incoming server"
+#: po/keys-descriptions.c:54
+msgid "IDE: print a header"
 msgstr ""
 
-#: po/keys-descriptions.c:55 po/keys-descriptions.c:69
-msgid "Mail: outgoing server"
+#: po/keys-descriptions.c:55
+msgid "IDE: wrap lines when printing"
 msgstr ""
 
-#: po/keys-descriptions.c:56 po/keys-descriptions.c:70
-msgid "Mail: user of the outgoing server"
+#: po/keys-descriptions.c:56
+msgid "IDE: search: match case"
 msgstr ""
 
-#: po/keys-descriptions.c:57 po/keys-descriptions.c:71
-msgid "Mail: port of the outgoing server"
+#: po/keys-descriptions.c:57
+msgid "IDE: search: whole words"
 msgstr ""
 
-#: po/keys-descriptions.c:58 po/keys-descriptions.c:72
-msgid "Mail: security of the outgoing server"
+#: po/keys-descriptions.c:58
+msgid "IDE: search: regular expression"
+msgstr ""
+
+#: po/keys-descriptions.c:59
+msgid "IDE: compile command of a language"
+msgstr ""
+
+#: po/keys-descriptions.c:60
+msgid "IDE: debug command of a language"
+msgstr ""
+
+#: po/keys-descriptions.c:61
+msgid "IDE: run command of a language"
+msgstr ""
+
+#: po/keys-descriptions.c:62
+msgid "Screen reader on"
+msgstr ""
+
+#: po/keys-descriptions.c:63
+msgid "Calendar file (empty: the default one)"
+msgstr ""
+
+#: po/keys-descriptions.c:64
+msgid "Clock of 12 or 24 hours (not set: the locale)"
+msgstr ""
+
+#: po/keys-descriptions.c:65
+msgid "Size of the mouse cursor"
+msgstr ""
+
+#: po/keys-descriptions.c:66
+msgid "Theme of the mouse cursor"
+msgstr ""
+
+#: po/keys-descriptions.c:67
+msgid "Title bar of the active window"
+msgstr ""
+
+#: po/keys-descriptions.c:68
+msgid "Title text of the active window"
+msgstr ""
+
+#: po/keys-descriptions.c:69
+msgid "Width of the window border"
+msgstr ""
+
+#: po/keys-descriptions.c:70
+msgid "Font of the window titles"
+msgstr ""
+
+#: po/keys-descriptions.c:71
+msgid "Title bar of the other windows"
+msgstr ""
+
+#: po/keys-descriptions.c:72
+msgid "Title text of the other windows"
 msgstr ""
 
 #: po/keys-descriptions.c:73
-msgid "Mount removable media when plugged in"
+msgid "Height of the title bar"
 msgstr ""
 
 #: po/keys-descriptions.c:74
-msgid "Music folder (empty: the default one)"
+msgid "Desktop background color (FLTK color number)"
 msgstr ""
 
 #: po/keys-descriptions.c:75
-msgid "Music server (empty: a private one)"
+msgid "Wallpaper file or name"
 msgstr ""
 
 #: po/keys-descriptions.c:76
-msgid "Resolution of a screen"
+msgid "Wallpaper: 0 centered, 1 stretched, 2 tiled"
 msgstr ""
 
 #: po/keys-descriptions.c:77
-msgid "Position of a screen"
+msgid "Show a wallpaper"
 msgstr ""
 
 #: po/keys-descriptions.c:78
-msgid "Scale of a screen"
+msgid "Background of icon labels (FLTK color number)"
 msgstr ""
 
 #: po/keys-descriptions.c:79
-msgid "Applets of the panel, in order, separated by commas"
+msgid "Font of icon labels, as face and size"
 msgstr ""
 
 #: po/keys-descriptions.c:80
-msgid "Hide the panel by itself"
+msgid "Text of icon labels (FLTK color number)"
 msgstr ""
 
 #: po/keys-descriptions.c:81
-msgid "Drop-down button for applets"
+msgid "Width of icon labels"
 msgstr ""
 
 #: po/keys-descriptions.c:82
-msgid "Button to slide the panel away"
+msgid "Icon labels without background"
 msgstr ""
 
 #: po/keys-descriptions.c:83
-msgid "Panel position: 0 top, 1 bottom"
+msgid "Show icon labels"
 msgstr ""
 
 #: po/keys-descriptions.c:84
-msgid "Panel width, in percent of the screen"
+msgid "Open icons with one click"
 msgstr ""
 
 #: po/keys-descriptions.c:85
-msgid "Volume of the player"
+msgid "Horizontal position of a desktop icon"
 msgstr ""
 
 #: po/keys-descriptions.c:86
-msgid "Mouse acceleration profile"
+msgid "Vertical position of a desktop icon"
 msgstr ""
 
 #: po/keys-descriptions.c:87
-msgid "Mouse speed"
+msgid "Show the Home icon"
 msgstr ""
 
 #: po/keys-descriptions.c:88
-msgid "Left-handed mouse"
+msgid "Show the Trash icon"
 msgstr ""
 
 #: po/keys-descriptions.c:89
-msgid "Natural scrolling with the mouse"
+msgid "Bounce keys, in ms (0: off)"
 msgstr ""
 
 #: po/keys-descriptions.c:90
-msgid "Refresh of the system monitor, in ms"
+msgid "Keyboard layout (not set: the one of the system)"
 msgstr ""
 
 #: po/keys-descriptions.c:91
-msgid "Touchpad acceleration profile"
+msgid "Move the pointer with the number pad"
 msgstr ""
 
 #: po/keys-descriptions.c:92
-msgid "Touchpad speed"
+msgid "Speed of the number pad pointer, pixels per second"
 msgstr ""
 
 #: po/keys-descriptions.c:93
-msgid "Ignore the touchpad while typing"
+msgid "Keyboard options of XKB"
 msgstr ""
 
 #: po/keys-descriptions.c:94
-msgid "Left-handed touchpad"
+msgid "Delay before a key repeats, in ms"
 msgstr ""
 
 #: po/keys-descriptions.c:95
-msgid "Natural scrolling with the touchpad"
+msgid "Repetitions of a key per second"
 msgstr ""
 
 #: po/keys-descriptions.c:96
-msgid "Tap to click"
+msgid "Slow keys, in ms (0: off)"
 msgstr ""
 
 #: po/keys-descriptions.c:97
-msgid "Hours between checks for updates (0: never)"
+msgid "Sticky keys"
 msgstr ""
 
 #: po/keys-descriptions.c:98
-msgid "Weather: forecast address"
+msgid "Notice when Caps Lock or Num Lock changes"
 msgstr ""
 
 #: po/keys-descriptions.c:99
-msgid "Weather: latitude of the place"
+msgid "Variant of the keyboard layout"
 msgstr ""
 
 #: po/keys-descriptions.c:100
-msgid "Weather: longitude of the place"
+msgid "Messages shown by the log viewer"
 msgstr ""
 
 #: po/keys-descriptions.c:101
-msgid "Weather: name of the place"
+msgid "Zoom of the screen magnifier"
 msgstr ""
 
 #: po/keys-descriptions.c:102
-msgid "Weather: minutes between updates"
+msgid "Zoom step of the screen magnifier"
 msgstr ""
 
 #: po/keys-descriptions.c:103
-msgid "Weather: place search address"
+msgid "Numbers of the mail accounts, separated by commas"
 msgstr ""
 
 #: po/keys-descriptions.c:104
-msgid "Weather: units (not set: the locale)"
+msgid "Minutes between checks for new mail (0: never)"
 msgstr ""
 
 #: po/keys-descriptions.c:105
+msgid "Messages fetched from each folder"
+msgstr ""
+
+#: po/keys-descriptions.c:106 po/keys-descriptions.c:120
+msgid "Mail: your name"
+msgstr ""
+
+#: po/keys-descriptions.c:107 po/keys-descriptions.c:121
+msgid "Mail: your address"
+msgstr ""
+
+#: po/keys-descriptions.c:108 po/keys-descriptions.c:122
+msgid "Mail: how to sign in"
+msgstr ""
+
+#: po/keys-descriptions.c:109 po/keys-descriptions.c:123
+msgid "Mail: OAuth client ID"
+msgstr ""
+
+#: po/keys-descriptions.c:110 po/keys-descriptions.c:124
+msgid "Mail: OAuth client secret"
+msgstr ""
+
+#: po/keys-descriptions.c:111 po/keys-descriptions.c:125
+msgid "Mail: keep a copy of what is sent"
+msgstr ""
+
+#: po/keys-descriptions.c:112 po/keys-descriptions.c:126
+msgid "Mail: incoming server"
+msgstr ""
+
+#: po/keys-descriptions.c:113 po/keys-descriptions.c:127
+msgid "Mail: user of the incoming server"
+msgstr ""
+
+#: po/keys-descriptions.c:114 po/keys-descriptions.c:128
+msgid "Mail: port of the incoming server"
+msgstr ""
+
+#: po/keys-descriptions.c:115 po/keys-descriptions.c:129
+msgid "Mail: security of the incoming server"
+msgstr ""
+
+#: po/keys-descriptions.c:116 po/keys-descriptions.c:130
+msgid "Mail: outgoing server"
+msgstr ""
+
+#: po/keys-descriptions.c:117 po/keys-descriptions.c:131
+msgid "Mail: user of the outgoing server"
+msgstr ""
+
+#: po/keys-descriptions.c:118 po/keys-descriptions.c:132
+msgid "Mail: port of the outgoing server"
+msgstr ""
+
+#: po/keys-descriptions.c:119 po/keys-descriptions.c:133
+msgid "Mail: security of the outgoing server"
+msgstr ""
+
+#: po/keys-descriptions.c:134
+msgid "Mount removable media when plugged in"
+msgstr ""
+
+#: po/keys-descriptions.c:135
+msgid "Music folder (empty: the default one)"
+msgstr ""
+
+#: po/keys-descriptions.c:136
+msgid "Music server (empty: a private one)"
+msgstr ""
+
+#: po/keys-descriptions.c:137
+msgid "Resolution of a screen"
+msgstr ""
+
+#: po/keys-descriptions.c:138
+msgid "Position of a screen"
+msgstr ""
+
+#: po/keys-descriptions.c:139
+msgid "Scale of a screen"
+msgstr ""
+
+#: po/keys-descriptions.c:140
+msgid "Applets of the panel, in order, separated by commas"
+msgstr ""
+
+#: po/keys-descriptions.c:141
+msgid "Hide the panel by itself"
+msgstr ""
+
+#: po/keys-descriptions.c:142
+msgid "Drop-down button for applets"
+msgstr ""
+
+#: po/keys-descriptions.c:143
+msgid "Button to slide the panel away"
+msgstr ""
+
+#: po/keys-descriptions.c:144
+msgid "Panel position: 0 top, 1 bottom"
+msgstr ""
+
+#: po/keys-descriptions.c:145
+msgid "Panel width, in percent of the screen"
+msgstr ""
+
+#: po/keys-descriptions.c:146
+msgid "Volume of the player"
+msgstr ""
+
+#: po/keys-descriptions.c:147
+msgid "Mouse acceleration profile"
+msgstr ""
+
+#: po/keys-descriptions.c:148
+msgid "Mouse speed"
+msgstr ""
+
+#: po/keys-descriptions.c:149
+msgid "Left-handed mouse"
+msgstr ""
+
+#: po/keys-descriptions.c:150
+msgid "Natural scrolling with the mouse"
+msgstr ""
+
+#: po/keys-descriptions.c:151
+msgid "Refresh of the system monitor, in ms"
+msgstr ""
+
+#: po/keys-descriptions.c:152
+msgid "Touchpad acceleration profile"
+msgstr ""
+
+#: po/keys-descriptions.c:153
+msgid "Touchpad speed"
+msgstr ""
+
+#: po/keys-descriptions.c:154
+msgid "Ignore the touchpad while typing"
+msgstr ""
+
+#: po/keys-descriptions.c:155
+msgid "Left-handed touchpad"
+msgstr ""
+
+#: po/keys-descriptions.c:156
+msgid "Natural scrolling with the touchpad"
+msgstr ""
+
+#: po/keys-descriptions.c:157
+msgid "Tap to click"
+msgstr ""
+
+#: po/keys-descriptions.c:158
+msgid "Hours between checks for updates (0: never)"
+msgstr ""
+
+#: po/keys-descriptions.c:159
+msgid "Weather: forecast address"
+msgstr ""
+
+#: po/keys-descriptions.c:160
+msgid "Weather: latitude of the place"
+msgstr ""
+
+#: po/keys-descriptions.c:161
+msgid "Weather: longitude of the place"
+msgstr ""
+
+#: po/keys-descriptions.c:162
+msgid "Weather: name of the place"
+msgstr ""
+
+#: po/keys-descriptions.c:163
+msgid "Weather: minutes between updates"
+msgstr ""
+
+#: po/keys-descriptions.c:164
+msgid "Weather: place search address"
+msgstr ""
+
+#: po/keys-descriptions.c:165
+msgid "Weather: units (not set: the locale)"
+msgstr ""
+
+#: po/keys-descriptions.c:166
 msgid "Web browser: download folder (empty: the default one)"
 msgstr ""
 
-#: po/keys-descriptions.c:106
+#: po/keys-descriptions.c:167
 msgid "Web browser: history entries kept"
 msgstr ""
 
-#: po/keys-descriptions.c:107
+#: po/keys-descriptions.c:168
 msgid "Web browser: first page"
 msgstr ""
 
-#: po/keys-descriptions.c:108
+#: po/keys-descriptions.c:169
 #, c-format
 msgid "Web browser: search address (%s: the words)"
 msgstr ""
 
-#: po/keys-descriptions.c:109
+#: po/keys-descriptions.c:170
 msgid "Web browser: page zoom, in percent"
 msgstr ""
 
-#: po/keys-descriptions.c:110
+#: po/keys-descriptions.c:171
 msgid "Double click time on the title bar, in ms"
 msgstr ""
 
-#: po/keys-descriptions.c:111
+#: po/keys-descriptions.c:172
 msgid "Where new windows open"
 msgstr ""
 
-#: po/keys-descriptions.c:112
+#: po/keys-descriptions.c:173
 msgid "Taskbar shows the windows of every workspace"
 msgstr ""
 
-#: po/keys-descriptions.c:113
+#: po/keys-descriptions.c:174
 msgid "Number of virtual desktops"
 msgstr ""
 
-#: po/keys-descriptions.c:114
+#: po/keys-descriptions.c:175
 msgid "Name of a virtual desktop"
 msgstr ""
 
-#: po/keys-descriptions.c:115
+#: po/keys-descriptions.c:176
 msgid "Time of the desktop change notice, in ms (0: none)"
 msgstr ""

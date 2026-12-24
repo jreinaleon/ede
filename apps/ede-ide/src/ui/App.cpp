@@ -5,6 +5,7 @@
 
 #include "Ask.h"
 #include "EdeIntegration.h"
+#include "Preferences.h"
 
 #include "EditorWindow.h"
 #include "Paths.h"
@@ -30,7 +31,7 @@ App &App::instance() {
 
 void App::init() {
     set_dialog_window([]() -> Fl_Window * { return App::instance().active_window(); });
-    ini_.load(config_file());
+    load_preferences(ini_);
     settings_.load(ini_);
     ede_terminal_ = ede_preferred_terminal();
     if (ede_terminal_ == "x-terminal-emulator")
@@ -48,7 +49,7 @@ void App::shutdown() {
 
 void App::save_settings() {
     settings_.save(ini_);
-    ini_.save(config_file());
+    store_preferences(ini_);
 }
 
 void App::reload_languages() {
@@ -181,7 +182,7 @@ void App::set_build_command(const LanguageDef *lang, const std::string &which,
         ini_.remove_key(group, which);  // back to the default
     else
         ini_.set(group, which, cmd);
-    ini_.save(config_file());
+    store_preferences(ini_);
 }
 
 void App::load_recent() {

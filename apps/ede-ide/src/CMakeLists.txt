@@ -14,6 +14,7 @@ target_compile_options(glimmer_core PRIVATE -Wall -Wextra)
 # User interface.
 add_library(glimmer_ui STATIC
   ui/App.cpp
+  ui/Preferences.cpp
   ui/Dialogs.cpp
   ui/EdeIntegration.cpp
   ui/EditorWindow.cpp

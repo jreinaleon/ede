@@ -63,3 +63,7 @@ msgstr "&Aceptar"
 #: settings/tools/ede-preferred-applications/ede-preferred-applications.cpp:114
 msgid "&Cancel"
 msgstr "&Cancelar"
+
+#, c-format
+msgid "Unable to save the settings:\n%s"
+msgstr "No se pueden guardar los ajustes:\n%s"

@@ -28,23 +28,20 @@
 #include <edelib/MessageBox.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/Ede.h>
-#include <edelib/Resource.h>
+#include <edelib/Db.h>
 #include <edelib/Run.h>
 
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(backlight_read)
 EDELIB_NS_USING(backlight_set)
 EDELIB_NS_USING(run_async)
-EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(window_center_on_screen)
 
 /*
- * ede-idle (swayidle) locks and turns off the screen with the settings of
- * ede-idle.conf, edited here. On computers with a backlight the dialog also sets the screen
+ * ede-idle (swayidle) locks and turns off the screen with the idle.* keys of
+ * the database, edited here. On computers with a backlight the dialog also sets the screen
  * brightness, at once while the slider moves (Cancel puts the old level back).
  */
-#define IDLE_CONFIG "ede-idle"
-
 static Fl_Spinner      *idle_lock;
 static Fl_Spinner      *idle_off;
 static Fl_Check_Button *idle_sleep;
@@ -71,12 +68,13 @@ static void idle_close_cb(Fl_Widget*, void*) {
 }
 
 static void idle_ok_cb(Fl_Widget*, void*) {
-	Resource r;
-	r.set("Idle", "lock_after", (int)idle_lock->value());
-	r.set("Idle", "screen_off_after", (int)idle_off->value());
-	r.set("Idle", "lock_before_sleep", idle_sleep->value() ? 1 : 0);
+	edelib::Db db;
+	bool ok = db.open_default(true) &&
+	          db.set("idle.lock_after", std::to_string((int)idle_lock->value())) &&
+	          db.set("idle.screen_off_after", std::to_string((int)idle_off->value())) &&
+	          db.set("idle.lock_before_sleep", idle_sleep->value() ? "1" : "0");
 
-	if(!r.save(IDLE_CONFIG))
+	if(!ok)
 		alert(_("Unable to save the idle settings"));
 	else
 		run_async("ede-idle --restart");
@@ -88,11 +86,11 @@ static int idle_dialog(int argc, char **argv) {
 	int lock_after = 10, off_after = 15;
 	bool before_sleep = true;
 
-	Resource r;
-	if(r.load(IDLE_CONFIG)) {
-		r.get("Idle", "lock_after", lock_after, lock_after);
-		r.get("Idle", "screen_off_after", off_after, off_after);
-		r.get("Idle", "lock_before_sleep", before_sleep, before_sleep);
+	edelib::Db db;
+	if(db.open_default()) {
+		lock_after = (int)db.get_long("idle.lock_after", lock_after);
+		off_after = (int)db.get_long("idle.screen_off_after", off_after);
+		before_sleep = db.get_long("idle.lock_before_sleep", before_sleep) != 0;
 	}
 
 	/* without a backlight (desktop computers) there is no brightness row */

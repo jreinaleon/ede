@@ -40,20 +40,17 @@
 #include <edelib/Window.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/Debug.h>
-#include <edelib/Resource.h>
+#include <edelib/Db.h>
 #include <edelib/MessageBox.h>
 #include <edelib/ForeignCallback.h>
 #include <edelib/LabwcSession.h>
 #include <edelib/CompositorSession.h>
 #include <edelib/SingleInstance.h>
 
-/* they should match names in the keyboard layout applet */
-#define CONFIG_NAME      "ede-keyboard"
 #define PANEL_APPLET_ID  "ede-keyboard"
 #define DEFAULT_LAYOUT   "us"
 
 EDELIB_NS_USING_AS(Window, AppWindow)
-EDELIB_NS_USING(Resource)
 EDELIB_NS_USING(alert)
 EDELIB_NS_USING(session_keyboard_layout)
 EDELIB_NS_USING(compositor_session)
@@ -126,18 +123,14 @@ static void ok_cb(Fl_Widget*, void*) {
 }
 
 static bool read_show_flag(void) {
-	bool v = true;
-	Resource r;
-	if(r.load(CONFIG_NAME))
-		r.get("Keyboard", "show_country_flag", v, true);
-	return v;
+	edelib::Db db;
+	return !db.open_default() || db.get_long("panel.keyboard_flag", 1) != 0;
 }
 
-static void save_config(const std::string &layout, bool flag) {
-	Resource r;
-	r.set("Keyboard", "show_country_flag", flag);
-	r.set("Keyboard", "layout", layout.c_str());
-	r.save(CONFIG_NAME);
+static void save_config(bool flag) {
+	edelib::Db db;
+	if(!db.open_default(true) || !db.set("panel.keyboard_flag", flag ? "1" : "0"))
+		E_WARNING(_("%s: Unable to save the settings: %s\n"), E_STRLOC, db.error().c_str());
 }
 
 static void apply_layout(const std::string &layout, const std::string &previous) {
@@ -235,7 +228,7 @@ int main(int argc, char **argv) {
 	int sel = layout_browser->value();
 	if(!dialog_canceled && sel > 0 && sel <= (int)layouts.size()) {
 		const std::string &chosen = layouts[sel - 1].name;
-		save_config(chosen, show_flag->value() != 0);
+		save_config(show_flag->value() != 0);
 		apply_layout(chosen, current);
 	}
 

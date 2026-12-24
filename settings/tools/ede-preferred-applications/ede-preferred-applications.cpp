@@ -14,7 +14,8 @@
 #include <edelib/Window.h>
 #include <edelib/Nls.h>
 #include <edelib/Ede.h>
-#include <edelib/Resource.h>
+#include <edelib/Db.h>
+#include <edelib/MessageBox.h>
 #include <edelib/Debug.h>
 #include <edelib/WindowUtils.h>
 
@@ -25,7 +26,8 @@
 #define EMPTY_STR(s) (s[0] == '\0' || (strlen(s) == 0))
 
 EDELIB_NS_USING_AS(Window, EdeWindow)
-EDELIB_NS_USING(Resource)
+EDELIB_NS_USING(Db)
+EDELIB_NS_USING(alert)
 EDELIB_NS_USING(window_center_on_screen)
 
 AppChoice *browser_choice,
@@ -33,29 +35,34 @@ AppChoice *browser_choice,
 		  *filemgr_choice,
 		  *term_choice;
 
-/* store separate item */
-static void check_and_store(AppChoice *c, const char *n, Resource &rc) {
+/* the key of the database for one kind of program */
+static std::string key_of(const char *n) {
+	return std::string("preferred.") + n;
+}
+
+/* store separate item; nothing selected: back to the default */
+static bool check_and_store(AppChoice *c, const char *n, Db &db) {
 	const char *val = c->selected();
-	if(val) rc.set("Preferred", n, val);
+	return val ? db.set(key_of(n), val) : db.unset(key_of(n));
 }
 
 /* load separate item */
-static void check_and_load(AppChoice *c, const char *n, Resource &rc) {
-	static char buf[128];
-	if(rc.get("Preferred", n, buf, sizeof(buf)) && !EMPTY_STR(buf)) {
-		c->add_if_user_program(buf);
-		c->select_by_cmd(buf);
+static void check_and_load(AppChoice *c, const char *n, const Db &db) {
+	const std::string val = db.get(key_of(n), "");
+	if(!val.empty()) {
+		c->add_if_user_program(val.c_str());
+		c->select_by_cmd(val.c_str());
 	}
 }
 
 static void load_settings(void) {
-	Resource rc;
-	if(!rc.load("ede-launch")) return;
+	Db db;
+	if(!db.open_default()) return;
 
-	check_and_load(browser_choice, "browser", rc);
-	check_and_load(mail_choice, "mail", rc);
-	check_and_load(filemgr_choice, "file_manager", rc);
-	check_and_load(term_choice, "terminal", rc);
+	check_and_load(browser_choice, "browser", db);
+	check_and_load(mail_choice, "mail", db);
+	check_and_load(filemgr_choice, "file_manager", db);
+	check_and_load(term_choice, "terminal", db);
 }
 
 static void close_cb(Fl_Widget *widget, void *ww) {
@@ -64,19 +71,17 @@ static void close_cb(Fl_Widget *widget, void *ww) {
 }
 
 static void ok_cb(Fl_Widget *widget, void *ww) {
-	Resource  rc;
-	/* 
-	 * if Resource does not have any items, it will refuse to save anything, keeping
-	 * previous content of conf file. This happens if all items are set to be None
-	 */
-	rc.set("Preferred", "dummy", 0);
+	Db db;
+	bool ok = db.open_default(true);
+	ok = ok && check_and_store(browser_choice, "browser", db);
+	ok = ok && check_and_store(mail_choice, "mail", db);
+	ok = ok && check_and_store(filemgr_choice, "file_manager", db);
+	ok = ok && check_and_store(term_choice, "terminal", db);
 
-	check_and_store(browser_choice, "browser", rc);
-	check_and_store(mail_choice, "mail", rc);
-	check_and_store(filemgr_choice, "file_manager", rc);
-	check_and_store(term_choice, "terminal", rc);
-
-	rc.save("ede-launch");
+	if(!ok) {
+		alert(_("Unable to save the settings:\n%s"), db.error().c_str());
+		return;
+	}
 	close_cb(widget, ww);
 }
 

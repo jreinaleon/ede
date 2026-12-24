@@ -1,6 +1,6 @@
 # ede-appearance
 
-Colours, FLTK style, font size and icon theme in ~/.config/ede/ede-settings.conf, and (with the EDE compositor) the window frames (the "Window frames" group: title bar colours and height, written to the database); the EDE programs that are open apply it at once.
+Colours, FLTK style, font size and icon theme in the `theme.*` keys of the database, and (with the EDE compositor) the window frames (the "Window frames" group: title bar colours and height, written to the database); the EDE programs that are open apply it at once.
 
 Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
 The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`

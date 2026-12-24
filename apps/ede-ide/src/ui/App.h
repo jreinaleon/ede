@@ -86,7 +86,7 @@ private:
     EditorWindow *active_ = nullptr;
     int untitled_ = 0;
 
-    std::string ede_terminal_;  // from ede-launch.conf, read once
+    std::string ede_terminal_;  // preferred.terminal, read once
     void rebuild_style_table();
     void apply_dialog_options();
     void load_recent();

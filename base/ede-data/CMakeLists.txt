@@ -7,12 +7,6 @@ if(NOT COMMAND ede_program)
 endif()
 
 # data (mirrors data/Jamfile)
-# ede-settings.conf: colors, fonts and icon theme of EDE programs (edelib Window)
-file(GLOB _conf CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.conf)
-if(_conf)
-  install(FILES ${_conf} DESTINATION ${EDE_CONFIG_DIR})
-endif()
-
 add_subdirectory(mime-types)
 add_subdirectory(icon-themes)
 add_subdirectory(wallpapers)

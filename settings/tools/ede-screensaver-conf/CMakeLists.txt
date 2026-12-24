@@ -6,7 +6,7 @@ if(NOT COMMAND ede_program)
   find_package(ede-core REQUIRED)
 endif()
 
-# ede-screensaver-conf: idle settings of the session (ede-idle.conf, used by ede-idle)
+# ede-screensaver-conf: idle settings of the session (idle.* keys, used by ede-idle)
 set(_src ede-screensaver-conf.cpp)
 ede_program(ede-screensaver-conf SOURCES ${_src})
 ede_translation_strings(${_src})
