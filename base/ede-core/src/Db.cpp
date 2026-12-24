@@ -20,6 +20,8 @@
 #include <edelib/Db.h>
 
 #include <sqlite3.h>
+#include <fnmatch.h>
+#include <charconv>
 #include <sys/stat.h>
 #include <errno.h>
 #include <stdlib.h>
@@ -330,6 +332,114 @@ std::vector<std::pair<std::string, std::string>> Db::list(std::string_view prefi
 		                 std::string(reinterpret_cast<const char*>(v), static_cast<size_t>(sqlite3_column_bytes(s.get(), 1))));
 	}
 	return out;
+}
+
+std::vector<Db::KeyRule> Db::key_rules() const {
+	std::vector<KeyRule> out;
+	if(!impl_->h || !impl_->has_package) return out;
+	// a package database without the table (made by hand) has no rules
+	Stmt s = impl_->prepare("SELECT name, type, min, max, choices, description FROM pkg.keys ORDER BY name");
+	if(!s) return out;
+	auto text = [&](int col) {
+		const unsigned char* t = sqlite3_column_text(s.get(), col);
+		return t ? std::string(reinterpret_cast<const char*>(t), static_cast<size_t>(sqlite3_column_bytes(s.get(), col))) : std::string();
+	};
+	auto number = [&](int col) -> std::optional<double> {
+		if(sqlite3_column_type(s.get(), col) == SQLITE_NULL) return std::nullopt;
+		return sqlite3_column_double(s.get(), col);
+	};
+	while(sqlite3_step(s.get()) == SQLITE_ROW)
+		out.push_back(KeyRule{text(0), text(1), number(2), number(3), text(4), text(5)});
+	return out;
+}
+
+std::optional<Db::KeyRule> Db::key_rule(std::string_view key) const {
+	std::vector<KeyRule> rules = key_rules();
+	for(const KeyRule& r : rules)
+		if(r.name == key) return r;
+	const std::string name(key);
+	for(const KeyRule& r : rules)
+		if(fnmatch(r.name.c_str(), name.c_str(), 0) == 0) return r;
+	return std::nullopt;
+}
+
+namespace {
+
+// digits with an optional sign and, if asked, one decimal point; independent of the locale
+bool number_of(std::string_view v, bool decimals, double& out) {
+	std::string_view digits = v;
+	if(!digits.empty() && digits[0] == '-') digits.remove_prefix(1);
+	if(digits.empty() || digits.front() == '.' || digits.back() == '.') return false;
+	int points = 0;
+	for(char c : digits) {
+		if(c == '.') points++;
+		else if(c < '0' || c > '9') return false;
+	}
+	if(points > (decimals ? 1 : 0)) return false;
+	auto r = std::from_chars(v.data(), v.data() + v.size(), out);
+	return r.ec == std::errc() && r.ptr == v.data() + v.size();
+}
+
+// WIDTHxHEIGHT[@HZ] with sep1 'x' and sep2 '@', or X,Y
+bool is_mode(std::string_view v) {
+	const size_t x = v.find('x'), at = v.find('@');
+	if(x == std::string_view::npos || (at != std::string_view::npos && at < x)) return false;
+	double n = 0;
+	auto part = [&](std::string_view p) { return number_of(p, false, n) && n >= 1; };
+	const size_t end = (at == std::string_view::npos) ? v.size() : at;
+	return part(v.substr(0, x)) && part(v.substr(x + 1, end - x - 1)) &&
+	       (at == std::string_view::npos || part(v.substr(at + 1)));
+}
+
+bool is_position(std::string_view v) {
+	const size_t comma = v.find(',');
+	double n = 0;
+	return comma != std::string_view::npos && number_of(v.substr(0, comma), false, n) &&
+	       number_of(v.substr(comma + 1), false, n);
+}
+
+}
+
+std::string Db::value_error(const KeyRule& rule, std::string_view value) {
+	if(value.size() > 1024) return _("value too long");
+	for(unsigned char c : value)
+		if(c < 0x20 || c == 0x7f) return _("control characters are not allowed");
+
+	if(rule.type == "bool")
+		return (value == "0" || value == "1") ? "" : _("use 0 or 1");
+	if(rule.type == "int" || rule.type == "real") {
+		double n = 0;
+		if(!number_of(value, rule.type == "real", n))
+			return rule.type == "int" ? _("not a whole number") : _("not a number");
+		if((rule.min && n < *rule.min) || (rule.max && n > *rule.max))
+			return _("out of range");
+		return "";
+	}
+	if(rule.type == "enum") {
+		std::string_view rest = rule.choices;
+		while(!rest.empty()) {
+			const size_t bar = rest.find('|');
+			if(rest.substr(0, bar) == value) return "";
+			rest.remove_prefix(bar == std::string_view::npos ? rest.size() : bar + 1);
+		}
+		return _("not one of the choices");
+	}
+	if(rule.type == "color") {
+		const bool ok = value.size() == 7 && value[0] == '#' &&
+		                value.find_first_not_of("0123456789abcdefABCDEF", 1) == std::string_view::npos;
+		return ok ? "" : _("use #rrggbb");
+	}
+	if(rule.type == "mode")
+		return (value == "preferred" || is_mode(value)) ? "" : _("use WIDTHxHEIGHT[@HZ] or preferred");
+	if(rule.type == "position")
+		return (value == "auto" || is_position(value)) ? "" : _("use X,Y or auto");
+	if(rule.type == "text" || rule.type == "name") {
+		if(rule.max && static_cast<double>(value.size()) > *rule.max) return _("value too long");
+		if(rule.type == "name" && (value.find_first_of("/\\") != std::string_view::npos || value == "." || value == ".."))
+			return _("a name cannot have a slash");
+		return "";
+	}
+	return _("unknown type");
 }
 
 bool Db::set(std::string_view key, std::string_view value) {

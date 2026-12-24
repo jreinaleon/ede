@@ -94,3 +94,37 @@ UT_FUNC(DbTest, "Test Db")
 	db.close();
 	clean();
 }
+
+UT_FUNC(DbKeyTest, "Test Db key rules")
+{
+	clean();
+	{
+		Db pkg;
+		UT_VERIFY(pkg.open("", PKG, true));
+		UT_VERIFY(pkg.exec_script("CREATE TABLE keys(name TEXT PRIMARY KEY, type TEXT, min REAL, max REAL,"
+		                          " choices TEXT NOT NULL DEFAULT '', description TEXT NOT NULL);"
+		                          "INSERT INTO keys VALUES ('a.n','int',1,10,'','number'),"
+		                          "('out.*.scale','real',1,4,'','scale'),('out.x.scale','int',1,2,'','exact');"));
+	}
+	Db db;
+	UT_VERIFY(db.open(PKG, "", false));
+	UT_VERIFY_EQUAL(db.key_rules().size(), 3u);
+	UT_VERIFY(!db.key_rule("missing").has_value());
+	UT_VERIFY(db.key_rule("out.x.scale")->type == "int");   // the exact name wins
+	UT_VERIFY(db.key_rule("out.eDP-1.scale")->type == "real");
+
+	auto ok = [](const char* type, const char* value, const char* choices = "") {
+		return Db::value_error(Db::KeyRule{"k", type, 1.0, 10.0, choices, ""}, value).empty();
+	};
+	UT_VERIFY(ok("int", "1") && ok("int", "10"));
+	UT_VERIFY(!ok("int", "0") && !ok("int", "11") && !ok("int", "1.5") && !ok("int", "2x") && !ok("int", ""));
+	UT_VERIFY(ok("real", "1.5") && !ok("real", "1e1") && !ok("real", "nan") && !ok("real", "1."));
+	UT_VERIFY(ok("bool", "0") && ok("bool", "1") && !ok("bool", "yes"));
+	UT_VERIFY(ok("enum", "b", "a|b") && !ok("enum", "c", "a|b") && !ok("enum", "", "a|b"));
+	UT_VERIFY(ok("color", "#A0b1c2") && !ok("color", "#12345") && !ok("color", "red"));
+	UT_VERIFY(ok("mode", "preferred") && ok("mode", "1920x1080@60") && ok("mode", "800x600") && !ok("mode", "800@x6"));
+	UT_VERIFY(ok("position", "auto") && ok("position", "-1280,0") && !ok("position", "1280"));
+	UT_VERIFY(ok("text", "abc") && !ok("text", "abcdefghijk") && !ok("text", "a\nb"));
+	UT_VERIFY(ok("name", "Adwaita") && !ok("name", "a/b") && !ok("name", ".."));
+	clean();
+}

@@ -27,8 +27,11 @@ if(XGETTEXT_EXECUTABLE)
   file(GLOB_RECURSE _pot_sources RELATIVE ${PROJECT_SOURCE_DIR} CONFIGURE_DEPENDS
     ${PROJECT_SOURCE_DIR}/edelib/*.h ${PROJECT_SOURCE_DIR}/edelib/*.c ${PROJECT_SOURCE_DIR}/edelib/*.cpp
     ${PROJECT_SOURCE_DIR}/src/*.h ${PROJECT_SOURCE_DIR}/src/*.c ${PROJECT_SOURCE_DIR}/src/*.cpp)
+  # the descriptions of data/keys.sql (the last column of each row) are translated too
   add_custom_target(update-pot
-    COMMAND ${XGETTEXT_EXECUTABLE} -k_ -kN_ ${_pot_sources} -o po/edelib.pot
+    COMMAND sh -c "sed -n \"s/^    ('.*, '\\(.*\\)')[,\\;]$/_(\\\"\\1\\\")\\;/p\" data/keys.sql > po/keys-descriptions.c"
+    COMMAND ${XGETTEXT_EXECUTABLE} -k_ -kN_ ${_pot_sources} tools/db/ede-db.cpp po/keys-descriptions.c -o po/edelib.pot
+    COMMAND ${CMAKE_COMMAND} -E rm po/keys-descriptions.c
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
     COMMENT "Creating translation template" VERBATIM)
 endif()

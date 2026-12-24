@@ -52,6 +52,22 @@ int main(int argc, char** argv)
 		fprintf(stderr, "%s: the result does not check out: %s\n", argv[0], db.error().c_str());
 		return 1;
 	}
+	// every default has a rule and follows it
+	if(!db.open(out, "", false)) {
+		fprintf(stderr, "%s: %s\n", argv[0], db.error().c_str());
+		return 1;
+	}
+	int bad = 0;
+	for(const auto& [key, value] : db.list()) {
+		auto rule = db.key_rule(key);
+		const std::string why = rule ? edelib::Db::value_error(*rule, value) : "no row in keys.sql";
+		if(!why.empty()) {
+			fprintf(stderr, "%s: %s=%s: %s\n", argv[0], key.c_str(), value.c_str(), why.c_str());
+			bad++;
+		}
+	}
+	if(bad)
+		return 1;
 	if(chmod(out, 0444) != 0) {
 		perror("chmod");
 		return 1;

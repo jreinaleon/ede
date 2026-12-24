@@ -207,3 +207,413 @@ msgstr "Mostrar:"
 #: base/ede-core/src/MessageBox.cpp
 msgid "Show hidden files"
 msgstr "Mostrar archivos ocultos"
+
+msgid "control characters are not allowed"
+msgstr "no se admiten caracteres de control"
+
+msgid "use 0 or 1"
+msgstr "usa 0 o 1"
+
+msgid "not a whole number"
+msgstr "no es un número entero"
+
+msgid "not a number"
+msgstr "no es un número"
+
+msgid "out of range"
+msgstr "fuera de rango"
+
+msgid "not one of the choices"
+msgstr "no es una de las opciones"
+
+msgid "use #rrggbb"
+msgstr "usa #rrggbb"
+
+msgid "use WIDTHxHEIGHT[@HZ] or preferred"
+msgstr "usa ANCHOxALTO[@HZ] o preferred"
+
+msgid "use X,Y or auto"
+msgstr "usa X,Y o auto"
+
+msgid "a name cannot have a slash"
+msgstr "un nombre no puede llevar barras"
+
+msgid "unknown type"
+msgstr "tipo desconocido"
+
+msgid ""
+"Usage: ede-db [options] command\n"
+"\n"
+"  list [PREFIX]    keys, values and what each one accepts (* marks your changes)\n"
+"  get KEY          the value of a key\n"
+"  info KEY         value, default, limits and meaning of a key\n"
+"  set KEY VALUE    change a key (the value is checked)\n"
+"  unset KEY        go back to the default\n"
+"\n"
+"  --force          set a key that EDE does not know\n"
+"  --user FILE      another user database (nothing is sent to the compositor)\n"
+"  --package FILE   another package database\n"
+msgstr ""
+"Uso: ede-db [opciones] orden\n"
+"\n"
+"  list [PREFIJO]   claves, valores y qué admite cada una (* marca tus cambios)\n"
+"  get CLAVE        el valor de una clave\n"
+"  info CLAVE       valor, valor por defecto, límites y significado\n"
+"  set CLAVE VALOR  cambia una clave (el valor se comprueba)\n"
+"  unset CLAVE      vuelve al valor por defecto\n"
+"\n"
+"  --force          guarda una clave que EDE no conoce\n"
+"  --user FICHERO   otra base de datos de usuario (no se envía nada al compositor)\n"
+"  --package FICHERO  otra base de datos del paquete\n"
+
+msgid "(not set)"
+msgstr "(sin valor)"
+
+msgid "unknown key"
+msgstr "clave desconocida"
+
+msgid "value:"
+msgstr "valor:"
+
+msgid "default:"
+msgstr "por defecto:"
+
+msgid "changed by you:"
+msgstr "cambiada por ti:"
+
+msgid "yes"
+msgstr "sí"
+
+msgid "no"
+msgstr "no"
+
+msgid "accepts:"
+msgstr "admite:"
+
+msgid "Saved. A program that is running reads it the next time it starts."
+msgstr "Guardado. Un programa que esté en marcha lo leerá la próxima vez que arranque."
+
+msgid "Saved and applied."
+msgstr "Guardado y aplicado."
+
+msgid "saved, but the compositor refused it:"
+msgstr "guardado, pero el compositor lo ha rechazado:"
+
+msgid "no answer"
+msgstr "sin respuesta"
+
+msgid "unknown key; --force sets it anyway"
+msgstr "clave desconocida; con --force se guarda igualmente"
+
+msgid "you have not changed that key"
+msgstr "no has cambiado esa clave"
+
+msgid "Removed; it has no default. It takes effect in the next session."
+msgstr "Quitada; no tiene valor por defecto. Se notará en la próxima sesión."
+
+msgid "cannot read the package database:"
+msgstr "no se puede leer la base de datos del paquete:"
+
+msgid "Screen reader on"
+msgstr "Lector de pantalla activado"
+
+msgid "Calendar file (empty: the default one)"
+msgstr "Fichero del calendario (vacío: el predeterminado)"
+
+msgid "Clock of 12 or 24 hours (not set: the locale)"
+msgstr "Reloj de 12 o 24 horas (sin valor: según el idioma)"
+
+msgid "Size of the mouse cursor"
+msgstr "Tamaño del cursor del ratón"
+
+msgid "Theme of the mouse cursor"
+msgstr "Tema del cursor del ratón"
+
+msgid "Title bar of the active window"
+msgstr "Barra de título de la ventana activa"
+
+msgid "Title text of the active window"
+msgstr "Texto del título de la ventana activa"
+
+msgid "Width of the window border"
+msgstr "Anchura del borde de las ventanas"
+
+msgid "Font of the window titles"
+msgstr "Letra de los títulos de ventana"
+
+msgid "Title bar of the other windows"
+msgstr "Barra de título de las demás ventanas"
+
+msgid "Title text of the other windows"
+msgstr "Texto del título de las demás ventanas"
+
+msgid "Height of the title bar"
+msgstr "Altura de la barra de título"
+
+msgid "Desktop background color (FLTK color number)"
+msgstr "Color de fondo del escritorio (número de color de FLTK)"
+
+msgid "Wallpaper file or name"
+msgstr "Fichero o nombre del fondo de escritorio"
+
+msgid "Wallpaper: 0 centered, 1 stretched, 2 tiled"
+msgstr "Fondo: 0 centrado, 1 estirado, 2 en mosaico"
+
+msgid "Show a wallpaper"
+msgstr "Mostrar fondo de escritorio"
+
+msgid "Background of icon labels (FLTK color number)"
+msgstr "Fondo de las etiquetas de los iconos (número de color de FLTK)"
+
+msgid "Font of icon labels, as face and size"
+msgstr "Letra de las etiquetas de los iconos (tipo y tamaño)"
+
+msgid "Text of icon labels (FLTK color number)"
+msgstr "Texto de las etiquetas de los iconos (número de color de FLTK)"
+
+msgid "Width of icon labels"
+msgstr "Anchura de las etiquetas de los iconos"
+
+msgid "Icon labels without background"
+msgstr "Etiquetas de los iconos sin fondo"
+
+msgid "Show icon labels"
+msgstr "Mostrar las etiquetas de los iconos"
+
+msgid "Open icons with one click"
+msgstr "Abrir los iconos con un clic"
+
+msgid "Horizontal position of a desktop icon"
+msgstr "Posición horizontal de un icono del escritorio"
+
+msgid "Vertical position of a desktop icon"
+msgstr "Posición vertical de un icono del escritorio"
+
+msgid "Show the Home icon"
+msgstr "Mostrar el icono de la carpeta personal"
+
+msgid "Show the Trash icon"
+msgstr "Mostrar el icono de la papelera"
+
+msgid "Bounce keys, in ms (0: off)"
+msgstr "Teclas de rebote, en ms (0: desactivado)"
+
+msgid "Keyboard layout (not set: the one of the system)"
+msgstr "Distribución del teclado (sin valor: la del sistema)"
+
+msgid "Move the pointer with the number pad"
+msgstr "Mover el puntero con el teclado numérico"
+
+msgid "Speed of the number pad pointer, pixels per second"
+msgstr "Velocidad del puntero con el teclado numérico, en píxeles por segundo"
+
+msgid "Keyboard options of XKB"
+msgstr "Opciones de teclado de XKB"
+
+msgid "Delay before a key repeats, in ms"
+msgstr "Espera antes de repetir una tecla, en ms"
+
+msgid "Repetitions of a key per second"
+msgstr "Repeticiones de una tecla por segundo"
+
+msgid "Slow keys, in ms (0: off)"
+msgstr "Teclas lentas, en ms (0: desactivado)"
+
+msgid "Sticky keys"
+msgstr "Teclas adhesivas"
+
+msgid "Notice when Caps Lock or Num Lock changes"
+msgstr "Aviso al cambiar Bloq Mayús o Bloq Num"
+
+msgid "Variant of the keyboard layout"
+msgstr "Variante de la distribución del teclado"
+
+msgid "Messages shown by the log viewer"
+msgstr "Mensajes que muestra el visor de registros"
+
+msgid "Zoom of the screen magnifier"
+msgstr "Aumento de la lupa de pantalla"
+
+msgid "Zoom step of the screen magnifier"
+msgstr "Paso de aumento de la lupa de pantalla"
+
+msgid "Numbers of the mail accounts, separated by commas"
+msgstr "Números de las cuentas de correo, separados por comas"
+
+msgid "Minutes between checks for new mail (0: never)"
+msgstr "Minutos entre comprobaciones de correo nuevo (0: nunca)"
+
+msgid "Messages fetched from each folder"
+msgstr "Mensajes que se descargan de cada carpeta"
+
+msgid "Mail: your name"
+msgstr "Correo: tu nombre"
+
+msgid "Mail: your address"
+msgstr "Correo: tu dirección"
+
+msgid "Mail: how to sign in"
+msgstr "Correo: forma de identificarse"
+
+msgid "Mail: OAuth client ID"
+msgstr "Correo: ID de cliente OAuth"
+
+msgid "Mail: OAuth client secret"
+msgstr "Correo: secreto de cliente OAuth"
+
+msgid "Mail: keep a copy of what is sent"
+msgstr "Correo: guardar copia de lo enviado"
+
+msgid "Mail: incoming server"
+msgstr "Correo: servidor de entrada"
+
+msgid "Mail: user of the incoming server"
+msgstr "Correo: usuario del servidor de entrada"
+
+msgid "Mail: port of the incoming server"
+msgstr "Correo: puerto del servidor de entrada"
+
+msgid "Mail: security of the incoming server"
+msgstr "Correo: seguridad del servidor de entrada"
+
+msgid "Mail: outgoing server"
+msgstr "Correo: servidor de salida"
+
+msgid "Mail: user of the outgoing server"
+msgstr "Correo: usuario del servidor de salida"
+
+msgid "Mail: port of the outgoing server"
+msgstr "Correo: puerto del servidor de salida"
+
+msgid "Mail: security of the outgoing server"
+msgstr "Correo: seguridad del servidor de salida"
+
+msgid "Mount removable media when plugged in"
+msgstr "Montar los medios extraíbles al conectarlos"
+
+msgid "Music folder (empty: the default one)"
+msgstr "Carpeta de música (vacío: la predeterminada)"
+
+msgid "Music server (empty: a private one)"
+msgstr "Servidor de música (vacío: uno propio)"
+
+msgid "Resolution of a screen"
+msgstr "Resolución de una pantalla"
+
+msgid "Position of a screen"
+msgstr "Posición de una pantalla"
+
+msgid "Scale of a screen"
+msgstr "Escala de una pantalla"
+
+msgid "Applets of the panel, in order, separated by commas"
+msgstr "Applets del panel, en orden, separados por comas"
+
+msgid "Hide the panel by itself"
+msgstr "Ocultar el panel automáticamente"
+
+msgid "Drop-down button for applets"
+msgstr "Botón desplegable para applets"
+
+msgid "Button to slide the panel away"
+msgstr "Botón para apartar el panel"
+
+msgid "Panel position: 0 top, 1 bottom"
+msgstr "Posición del panel: 0 arriba, 1 abajo"
+
+msgid "Panel width, in percent of the screen"
+msgstr "Anchura del panel, en tanto por ciento de la pantalla"
+
+msgid "Volume of the player"
+msgstr "Volumen del reproductor"
+
+msgid "Mouse acceleration profile"
+msgstr "Perfil de aceleración del ratón"
+
+msgid "Mouse speed"
+msgstr "Velocidad del ratón"
+
+msgid "Left-handed mouse"
+msgstr "Ratón para zurdos"
+
+msgid "Natural scrolling with the mouse"
+msgstr "Desplazamiento natural con el ratón"
+
+msgid "Refresh of the system monitor, in ms"
+msgstr "Refresco del monitor del sistema, en ms"
+
+msgid "Touchpad acceleration profile"
+msgstr "Perfil de aceleración del panel táctil"
+
+msgid "Touchpad speed"
+msgstr "Velocidad del panel táctil"
+
+msgid "Ignore the touchpad while typing"
+msgstr "Ignorar el panel táctil al escribir"
+
+msgid "Left-handed touchpad"
+msgstr "Panel táctil para zurdos"
+
+msgid "Natural scrolling with the touchpad"
+msgstr "Desplazamiento natural con el panel táctil"
+
+msgid "Tap to click"
+msgstr "Tocar para hacer clic"
+
+msgid "Hours between checks for updates (0: never)"
+msgstr "Horas entre búsquedas de actualizaciones (0: nunca)"
+
+msgid "Weather: forecast address"
+msgstr "Tiempo: dirección de la previsión"
+
+msgid "Weather: latitude of the place"
+msgstr "Tiempo: latitud del lugar"
+
+msgid "Weather: longitude of the place"
+msgstr "Tiempo: longitud del lugar"
+
+msgid "Weather: name of the place"
+msgstr "Tiempo: nombre del lugar"
+
+msgid "Weather: minutes between updates"
+msgstr "Tiempo: minutos entre actualizaciones"
+
+msgid "Weather: place search address"
+msgstr "Tiempo: dirección de búsqueda de lugares"
+
+msgid "Weather: units (not set: the locale)"
+msgstr "Tiempo: unidades (sin valor: según el idioma)"
+
+msgid "Web browser: download folder (empty: the default one)"
+msgstr "Navegador: carpeta de descargas (vacío: la predeterminada)"
+
+msgid "Web browser: history entries kept"
+msgstr "Navegador: entradas de historial que se guardan"
+
+msgid "Web browser: first page"
+msgstr "Navegador: página de inicio"
+
+#, c-format
+msgid "Web browser: search address (%s: the words)"
+msgstr "Navegador: dirección de búsqueda (%s: las palabras)"
+
+msgid "Web browser: page zoom, in percent"
+msgstr "Navegador: ampliación de página, en tanto por ciento"
+
+msgid "Double click time on the title bar, in ms"
+msgstr "Tiempo de doble clic en la barra de título, en ms"
+
+msgid "Where new windows open"
+msgstr "Dónde se abren las ventanas nuevas"
+
+msgid "Taskbar shows the windows of every workspace"
+msgstr "La barra de tareas muestra las ventanas de todos los escritorios"
+
+msgid "Number of virtual desktops"
+msgstr "Número de escritorios virtuales"
+
+msgid "Name of a virtual desktop"
+msgstr "Nombre de un escritorio virtual"
+
+msgid "Time of the desktop change notice, in ms (0: none)"
+msgstr "Duración del aviso de cambio de escritorio, en ms (0: sin aviso)"

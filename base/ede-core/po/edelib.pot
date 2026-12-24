@@ -8,172 +8,736 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2010-02-02 17:25+0100\n"
+"POT-Creation-Date: 2026-12-24 06:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/DateTime.cpp:60
-msgid "Sunday"
+#: src/Config.cpp:238
+#, c-format
+msgid "Unable to save to '%s'\n"
 msgstr ""
 
-#: src/DateTime.cpp:61
-msgid "Monday"
-msgstr ""
-
-#: src/DateTime.cpp:62
-msgid "Tuesday"
-msgstr ""
-
-#: src/DateTime.cpp:63
-msgid "Wednesday"
-msgstr ""
-
-#: src/DateTime.cpp:64
-msgid "Thursday"
-msgstr ""
-
-#: src/DateTime.cpp:65
-msgid "Friday"
-msgstr ""
-
-#: src/DateTime.cpp:66
-msgid "Saturday"
-msgstr ""
-
-#: src/DateTime.cpp:70
-msgid "January"
-msgstr ""
-
-#: src/DateTime.cpp:71
-msgid "February"
-msgstr ""
-
-#: src/DateTime.cpp:72
-msgid "March"
-msgstr ""
-
-#: src/DateTime.cpp:73
-msgid "April"
-msgstr ""
-
-#: src/DateTime.cpp:74
-msgid "May"
-msgstr ""
-
-#: src/DateTime.cpp:75
-msgid "June"
-msgstr ""
-
-#: src/DateTime.cpp:76
-msgid "July"
-msgstr ""
-
-#: src/DateTime.cpp:77
-msgid "August"
-msgstr ""
-
-#: src/DateTime.cpp:78
-msgid "September"
-msgstr ""
-
-#: src/DateTime.cpp:79
-msgid "October"
-msgstr ""
-
-#: src/DateTime.cpp:80
-msgid "November"
-msgstr ""
-
-#: src/DateTime.cpp:81
-msgid "December"
-msgstr ""
-
-#: src/IconChooser.cpp:92
-msgid "(unknown)"
-msgstr ""
-
-#: src/IconChooser.cpp:186
-msgid "Choose icon directory..."
-msgstr ""
-
-#: src/IconChooser.cpp:201
-msgid "Choose icon..."
-msgstr ""
-
-#: src/IconChooser.cpp:204
-msgid "&Browse..."
-msgstr ""
-
-#: src/IconChooser.cpp:220 src/FontChooser.cpp:395 src/MessageBox.cpp:425
-#: src/MessageBox.cpp:455
-msgid "&OK"
-msgstr ""
-
-#: src/IconChooser.cpp:222 src/FontChooser.cpp:398 src/MessageBox.cpp:424
-#: src/MessageBox.cpp:454
-msgid "&Cancel"
-msgstr ""
-
-#: src/FontChooser.cpp:374
-msgid "Font:"
-msgstr ""
-
-#: src/FontChooser.cpp:378
-msgid "Style:"
-msgstr ""
-
-#: src/FontChooser.cpp:382
-msgid "Size:"
-msgstr ""
-
-#: src/FontChooser.cpp:391
-msgid "Preview:"
-msgstr ""
-
-#: src/MessageBox.cpp:372 src/MessageBox.cpp:386
-msgid "&Close"
-msgstr ""
-
-#: src/MessageBox.cpp:403
-msgid "&No"
-msgstr ""
-
-#: src/MessageBox.cpp:404
-msgid "&Yes"
-msgstr ""
-
-#: src/Config.cpp:493
+#: src/Config.cpp:314
 msgid "Successful completion"
 msgstr ""
 
-#: src/Config.cpp:495
+#: src/Config.cpp:316
 msgid "Could not access config file"
 msgstr ""
 
-#: src/Config.cpp:497
+#: src/Config.cpp:318
 msgid "Malformed config file"
 msgstr ""
 
-#: src/Config.cpp:499
+#: src/Config.cpp:320
 msgid "Config file section not found"
 msgstr ""
 
-#: src/Config.cpp:501
+#: src/Config.cpp:322
 msgid "Key not found in section"
 msgstr ""
 
-#: src/Config.cpp:503
+#: src/Config.cpp:324
 msgid "Could not allocate memory"
 msgstr ""
 
-#: src/Config.cpp:505
+#: src/Config.cpp:326
 msgid "Invalid value associated with the key"
 msgstr ""
 
-#: src/Config.cpp:507
+#: src/Config.cpp:328
 msgid "Unknown error"
+msgstr ""
+
+#: src/Db.cpp:120
+msgid "SQL error"
+msgstr ""
+
+#: src/Db.cpp:138 src/Db.cpp:404 src/Db.cpp:437
+msgid "value too long"
+msgstr ""
+
+#: src/Db.cpp:174
+msgid "the database was opened read only"
+msgstr ""
+
+#: src/Db.cpp:197
+msgid "cannot create the directory of "
+msgstr ""
+
+#: src/Db.cpp:223
+msgid "empty database"
+msgstr ""
+
+#: src/Db.cpp:228 src/Db.cpp:241
+msgid "unsupported schema version in "
+msgstr ""
+
+#: src/Db.cpp:237
+msgid "cannot open the package database"
+msgstr ""
+
+#: src/Db.cpp:406
+msgid "control characters are not allowed"
+msgstr ""
+
+#: src/Db.cpp:409
+msgid "use 0 or 1"
+msgstr ""
+
+#: src/Db.cpp:413
+msgid "not a whole number"
+msgstr ""
+
+#: src/Db.cpp:413
+msgid "not a number"
+msgstr ""
+
+#: src/Db.cpp:415
+msgid "out of range"
+msgstr ""
+
+#: src/Db.cpp:425
+msgid "not one of the choices"
+msgstr ""
+
+#: src/Db.cpp:430
+msgid "use #rrggbb"
+msgstr ""
+
+#: src/Db.cpp:433
+msgid "use WIDTHxHEIGHT[@HZ] or preferred"
+msgstr ""
+
+#: src/Db.cpp:435
+msgid "use X,Y or auto"
+msgstr ""
+
+#: src/Db.cpp:439
+msgid "a name cannot have a slash"
+msgstr ""
+
+#: src/Db.cpp:442
+msgid "unknown type"
+msgstr ""
+
+#: src/Db.cpp:446 src/Db.cpp:453 src/Db.cpp:473 src/Db.cpp:482 src/Db.cpp:500
+msgid "not open"
+msgstr ""
+
+#: src/Db.cpp:475
+msgid "empty action: use unbind()"
+msgstr ""
+
+#: src/DirWatch.cpp:59
+msgid "Did you run DirWatch::init() ?"
+msgstr ""
+
+#: src/IconLoader.cpp:281
+msgid "Did you run IconLoader::init() first?"
+msgstr ""
+
+#: src/IconLoader.cpp:347
+msgid "Bad IconSizes value"
+msgstr ""
+
+#: src/IconTheme.cpp:247
+#, c-format
+msgid "%s: bad: %s\n"
+msgstr ""
+
+#: src/IconTheme.cpp:395
+msgid "Did you call load() before this function?"
+msgstr ""
+
+#: src/MessageBox.cpp:308
+msgid "&Close"
+msgstr ""
+
+#: src/MessageBox.cpp:309
+msgid "&No"
+msgstr ""
+
+#: src/MessageBox.cpp:310
+msgid "&Yes"
+msgstr ""
+
+#: src/MessageBox.cpp:311
+msgid "&OK"
+msgstr ""
+
+#: src/MessageBox.cpp:312
+msgid "&Cancel"
+msgstr ""
+
+#: src/MessageBox.cpp:314
+msgid "Add to Favorites"
+msgstr ""
+
+#: src/MessageBox.cpp:315
+msgid "All Files (*)"
+msgstr ""
+
+#: src/MessageBox.cpp:316
+msgid "Custom Filter"
+msgstr ""
+
+#: src/MessageBox.cpp:317
+msgid "Please choose an existing file!"
+msgstr ""
+
+#: src/MessageBox.cpp:318
+msgid "Favorites"
+msgstr ""
+
+#: src/MessageBox.cpp:319
+msgid "Filename:"
+msgstr ""
+
+#: src/MessageBox.cpp:320
+msgid "File Systems"
+msgstr ""
+
+#: src/MessageBox.cpp:321
+msgid "Manage Favorites"
+msgstr ""
+
+#: src/MessageBox.cpp:322
+msgid "New Directory?"
+msgstr ""
+
+#: src/MessageBox.cpp:323
+msgid "Create a new directory."
+msgstr ""
+
+#: src/MessageBox.cpp:324
+msgid "Preview"
+msgstr ""
+
+#: src/MessageBox.cpp:325
+msgid "Save"
+msgstr ""
+
+#: src/MessageBox.cpp:326
+msgid "Show:"
+msgstr ""
+
+#: src/MessageBox.cpp:327
+msgid "Show hidden files"
+msgstr ""
+
+#: src/Resource.cpp:96 src/Resource.cpp:217 src/Resource.cpp:271
+msgid "Unknown resource type"
+msgstr ""
+
+#: src/Run.cpp:268
+#, c-format
+msgid "%s: pipe() failed with '%s'\n"
+msgstr ""
+
+#: src/Run.cpp:275
+#, c-format
+msgid "%s: fork() failed with '%s'\n"
+msgstr ""
+
+#: src/SingleInstance.cpp:223
+#, c-format
+msgid ""
+"%s: no wlr-foreign-toplevel-management: the running instance is not raised\n"
+msgstr ""
+
+#: src/Xml.cpp:46
+#, c-format
+msgid "%s: %s: %s (offset %ld)\n"
+msgstr ""
+
+#: tools/db/ede-db.cpp:38
+msgid ""
+"Usage: ede-db [options] command\n"
+"\n"
+"  list [PREFIX]    keys, values and what each one accepts (* marks your "
+"changes)\n"
+"  get KEY          the value of a key\n"
+"  info KEY         value, default, limits and meaning of a key\n"
+"  set KEY VALUE    change a key (the value is checked)\n"
+"  unset KEY        go back to the default\n"
+"\n"
+"  --force          set a key that EDE does not know\n"
+"  --user FILE      another user database (nothing is sent to the "
+"compositor)\n"
+"  --package FILE   another package database\n"
+msgstr ""
+
+#: tools/db/ede-db.cpp:119 tools/db/ede-db.cpp:131
+msgid "(not set)"
+msgstr ""
+
+#: tools/db/ede-db.cpp:120 tools/db/ede-db.cpp:128
+msgid "unknown key"
+msgstr ""
+
+#: tools/db/ede-db.cpp:135
+msgid "value:"
+msgstr ""
+
+#: tools/db/ede-db.cpp:137
+msgid "default:"
+msgstr ""
+
+#: tools/db/ede-db.cpp:138
+msgid "changed by you:"
+msgstr ""
+
+#: tools/db/ede-db.cpp:138
+msgid "yes"
+msgstr ""
+
+#: tools/db/ede-db.cpp:138
+msgid "no"
+msgstr ""
+
+#: tools/db/ede-db.cpp:139
+msgid "accepts:"
+msgstr ""
+
+#: tools/db/ede-db.cpp:147
+msgid "Saved. A program that is running reads it the next time it starts."
+msgstr ""
+
+#: tools/db/ede-db.cpp:152
+msgid "Saved and applied."
+msgstr ""
+
+#: tools/db/ede-db.cpp:155
+msgid "saved, but the compositor refused it:"
+msgstr ""
+
+#: tools/db/ede-db.cpp:156
+msgid "no answer"
+msgstr ""
+
+#: tools/db/ede-db.cpp:168
+msgid "unknown key; --force sets it anyway"
+msgstr ""
+
+#: tools/db/ede-db.cpp:176
+msgid "you have not changed that key"
+msgstr ""
+
+#: tools/db/ede-db.cpp:182
+msgid "Removed; it has no default. It takes effect in the next session."
+msgstr ""
+
+#: tools/db/ede-db.cpp:220
+msgid "cannot read the package database:"
+msgstr ""
+
+#: po/keys-descriptions.c:1
+msgid "Screen reader on"
+msgstr ""
+
+#: po/keys-descriptions.c:2
+msgid "Calendar file (empty: the default one)"
+msgstr ""
+
+#: po/keys-descriptions.c:3
+msgid "Clock of 12 or 24 hours (not set: the locale)"
+msgstr ""
+
+#: po/keys-descriptions.c:4
+msgid "Size of the mouse cursor"
+msgstr ""
+
+#: po/keys-descriptions.c:5
+msgid "Theme of the mouse cursor"
+msgstr ""
+
+#: po/keys-descriptions.c:6
+msgid "Title bar of the active window"
+msgstr ""
+
+#: po/keys-descriptions.c:7
+msgid "Title text of the active window"
+msgstr ""
+
+#: po/keys-descriptions.c:8
+msgid "Width of the window border"
+msgstr ""
+
+#: po/keys-descriptions.c:9
+msgid "Font of the window titles"
+msgstr ""
+
+#: po/keys-descriptions.c:10
+msgid "Title bar of the other windows"
+msgstr ""
+
+#: po/keys-descriptions.c:11
+msgid "Title text of the other windows"
+msgstr ""
+
+#: po/keys-descriptions.c:12
+msgid "Height of the title bar"
+msgstr ""
+
+#: po/keys-descriptions.c:13
+msgid "Desktop background color (FLTK color number)"
+msgstr ""
+
+#: po/keys-descriptions.c:14
+msgid "Wallpaper file or name"
+msgstr ""
+
+#: po/keys-descriptions.c:15
+msgid "Wallpaper: 0 centered, 1 stretched, 2 tiled"
+msgstr ""
+
+#: po/keys-descriptions.c:16
+msgid "Show a wallpaper"
+msgstr ""
+
+#: po/keys-descriptions.c:17
+msgid "Background of icon labels (FLTK color number)"
+msgstr ""
+
+#: po/keys-descriptions.c:18
+msgid "Font of icon labels, as face and size"
+msgstr ""
+
+#: po/keys-descriptions.c:19
+msgid "Text of icon labels (FLTK color number)"
+msgstr ""
+
+#: po/keys-descriptions.c:20
+msgid "Width of icon labels"
+msgstr ""
+
+#: po/keys-descriptions.c:21
+msgid "Icon labels without background"
+msgstr ""
+
+#: po/keys-descriptions.c:22
+msgid "Show icon labels"
+msgstr ""
+
+#: po/keys-descriptions.c:23
+msgid "Open icons with one click"
+msgstr ""
+
+#: po/keys-descriptions.c:24
+msgid "Horizontal position of a desktop icon"
+msgstr ""
+
+#: po/keys-descriptions.c:25
+msgid "Vertical position of a desktop icon"
+msgstr ""
+
+#: po/keys-descriptions.c:26
+msgid "Show the Home icon"
+msgstr ""
+
+#: po/keys-descriptions.c:27
+msgid "Show the Trash icon"
+msgstr ""
+
+#: po/keys-descriptions.c:28
+msgid "Bounce keys, in ms (0: off)"
+msgstr ""
+
+#: po/keys-descriptions.c:29
+msgid "Keyboard layout (not set: the one of the system)"
+msgstr ""
+
+#: po/keys-descriptions.c:30
+msgid "Move the pointer with the number pad"
+msgstr ""
+
+#: po/keys-descriptions.c:31
+msgid "Speed of the number pad pointer, pixels per second"
+msgstr ""
+
+#: po/keys-descriptions.c:32
+msgid "Keyboard options of XKB"
+msgstr ""
+
+#: po/keys-descriptions.c:33
+msgid "Delay before a key repeats, in ms"
+msgstr ""
+
+#: po/keys-descriptions.c:34
+msgid "Repetitions of a key per second"
+msgstr ""
+
+#: po/keys-descriptions.c:35
+msgid "Slow keys, in ms (0: off)"
+msgstr ""
+
+#: po/keys-descriptions.c:36
+msgid "Sticky keys"
+msgstr ""
+
+#: po/keys-descriptions.c:37
+msgid "Notice when Caps Lock or Num Lock changes"
+msgstr ""
+
+#: po/keys-descriptions.c:38
+msgid "Variant of the keyboard layout"
+msgstr ""
+
+#: po/keys-descriptions.c:39
+msgid "Messages shown by the log viewer"
+msgstr ""
+
+#: po/keys-descriptions.c:40
+msgid "Zoom of the screen magnifier"
+msgstr ""
+
+#: po/keys-descriptions.c:41
+msgid "Zoom step of the screen magnifier"
+msgstr ""
+
+#: po/keys-descriptions.c:42
+msgid "Numbers of the mail accounts, separated by commas"
+msgstr ""
+
+#: po/keys-descriptions.c:43
+msgid "Minutes between checks for new mail (0: never)"
+msgstr ""
+
+#: po/keys-descriptions.c:44
+msgid "Messages fetched from each folder"
+msgstr ""
+
+#: po/keys-descriptions.c:45 po/keys-descriptions.c:59
+msgid "Mail: your name"
+msgstr ""
+
+#: po/keys-descriptions.c:46 po/keys-descriptions.c:60
+msgid "Mail: your address"
+msgstr ""
+
+#: po/keys-descriptions.c:47 po/keys-descriptions.c:61
+msgid "Mail: how to sign in"
+msgstr ""
+
+#: po/keys-descriptions.c:48 po/keys-descriptions.c:62
+msgid "Mail: OAuth client ID"
+msgstr ""
+
+#: po/keys-descriptions.c:49 po/keys-descriptions.c:63
+msgid "Mail: OAuth client secret"
+msgstr ""
+
+#: po/keys-descriptions.c:50 po/keys-descriptions.c:64
+msgid "Mail: keep a copy of what is sent"
+msgstr ""
+
+#: po/keys-descriptions.c:51 po/keys-descriptions.c:65
+msgid "Mail: incoming server"
+msgstr ""
+
+#: po/keys-descriptions.c:52 po/keys-descriptions.c:66
+msgid "Mail: user of the incoming server"
+msgstr ""
+
+#: po/keys-descriptions.c:53 po/keys-descriptions.c:67
+msgid "Mail: port of the incoming server"
+msgstr ""
+
+#: po/keys-descriptions.c:54 po/keys-descriptions.c:68
+msgid "Mail: security of the incoming server"
+msgstr ""
+
+#: po/keys-descriptions.c:55 po/keys-descriptions.c:69
+msgid "Mail: outgoing server"
+msgstr ""
+
+#: po/keys-descriptions.c:56 po/keys-descriptions.c:70
+msgid "Mail: user of the outgoing server"
+msgstr ""
+
+#: po/keys-descriptions.c:57 po/keys-descriptions.c:71
+msgid "Mail: port of the outgoing server"
+msgstr ""
+
+#: po/keys-descriptions.c:58 po/keys-descriptions.c:72
+msgid "Mail: security of the outgoing server"
+msgstr ""
+
+#: po/keys-descriptions.c:73
+msgid "Mount removable media when plugged in"
+msgstr ""
+
+#: po/keys-descriptions.c:74
+msgid "Music folder (empty: the default one)"
+msgstr ""
+
+#: po/keys-descriptions.c:75
+msgid "Music server (empty: a private one)"
+msgstr ""
+
+#: po/keys-descriptions.c:76
+msgid "Resolution of a screen"
+msgstr ""
+
+#: po/keys-descriptions.c:77
+msgid "Position of a screen"
+msgstr ""
+
+#: po/keys-descriptions.c:78
+msgid "Scale of a screen"
+msgstr ""
+
+#: po/keys-descriptions.c:79
+msgid "Applets of the panel, in order, separated by commas"
+msgstr ""
+
+#: po/keys-descriptions.c:80
+msgid "Hide the panel by itself"
+msgstr ""
+
+#: po/keys-descriptions.c:81
+msgid "Drop-down button for applets"
+msgstr ""
+
+#: po/keys-descriptions.c:82
+msgid "Button to slide the panel away"
+msgstr ""
+
+#: po/keys-descriptions.c:83
+msgid "Panel position: 0 top, 1 bottom"
+msgstr ""
+
+#: po/keys-descriptions.c:84
+msgid "Panel width, in percent of the screen"
+msgstr ""
+
+#: po/keys-descriptions.c:85
+msgid "Volume of the player"
+msgstr ""
+
+#: po/keys-descriptions.c:86
+msgid "Mouse acceleration profile"
+msgstr ""
+
+#: po/keys-descriptions.c:87
+msgid "Mouse speed"
+msgstr ""
+
+#: po/keys-descriptions.c:88
+msgid "Left-handed mouse"
+msgstr ""
+
+#: po/keys-descriptions.c:89
+msgid "Natural scrolling with the mouse"
+msgstr ""
+
+#: po/keys-descriptions.c:90
+msgid "Refresh of the system monitor, in ms"
+msgstr ""
+
+#: po/keys-descriptions.c:91
+msgid "Touchpad acceleration profile"
+msgstr ""
+
+#: po/keys-descriptions.c:92
+msgid "Touchpad speed"
+msgstr ""
+
+#: po/keys-descriptions.c:93
+msgid "Ignore the touchpad while typing"
+msgstr ""
+
+#: po/keys-descriptions.c:94
+msgid "Left-handed touchpad"
+msgstr ""
+
+#: po/keys-descriptions.c:95
+msgid "Natural scrolling with the touchpad"
+msgstr ""
+
+#: po/keys-descriptions.c:96
+msgid "Tap to click"
+msgstr ""
+
+#: po/keys-descriptions.c:97
+msgid "Hours between checks for updates (0: never)"
+msgstr ""
+
+#: po/keys-descriptions.c:98
+msgid "Weather: forecast address"
+msgstr ""
+
+#: po/keys-descriptions.c:99
+msgid "Weather: latitude of the place"
+msgstr ""
+
+#: po/keys-descriptions.c:100
+msgid "Weather: longitude of the place"
+msgstr ""
+
+#: po/keys-descriptions.c:101
+msgid "Weather: name of the place"
+msgstr ""
+
+#: po/keys-descriptions.c:102
+msgid "Weather: minutes between updates"
+msgstr ""
+
+#: po/keys-descriptions.c:103
+msgid "Weather: place search address"
+msgstr ""
+
+#: po/keys-descriptions.c:104
+msgid "Weather: units (not set: the locale)"
+msgstr ""
+
+#: po/keys-descriptions.c:105
+msgid "Web browser: download folder (empty: the default one)"
+msgstr ""
+
+#: po/keys-descriptions.c:106
+msgid "Web browser: history entries kept"
+msgstr ""
+
+#: po/keys-descriptions.c:107
+msgid "Web browser: first page"
+msgstr ""
+
+#: po/keys-descriptions.c:108
+#, c-format
+msgid "Web browser: search address (%s: the words)"
+msgstr ""
+
+#: po/keys-descriptions.c:109
+msgid "Web browser: page zoom, in percent"
+msgstr ""
+
+#: po/keys-descriptions.c:110
+msgid "Double click time on the title bar, in ms"
+msgstr ""
+
+#: po/keys-descriptions.c:111
+msgid "Where new windows open"
+msgstr ""
+
+#: po/keys-descriptions.c:112
+msgid "Taskbar shows the windows of every workspace"
+msgstr ""
+
+#: po/keys-descriptions.c:113
+msgid "Number of virtual desktops"
+msgstr ""
+
+#: po/keys-descriptions.c:114
+msgid "Name of a virtual desktop"
+msgstr ""
+
+#: po/keys-descriptions.c:115
+msgid "Time of the desktop change notice, in ms (0: none)"
 msgstr ""

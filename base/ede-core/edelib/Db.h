@@ -49,6 +49,18 @@ public:
 		std::string arg;
 	};
 
+	/** What the package database says about a key (table \c keys, data/keys.sql). */
+	struct KeyRule {
+		std::string name;    /**< the key, or a shell pattern for a family of keys */
+		std::string type;    /**< bool, int, real, enum, color, text, name, mode or position */
+		std::optional<double> min, max;
+		std::string choices; /**< for enum, separated by '|' */
+		std::string description;
+	};
+
+	/** Why \p value breaks \p rule; empty if it does not. */
+	static std::string value_error(const KeyRule& rule, std::string_view value);
+
 	Db();
 	~Db();
 	Db(Db&&) noexcept;
@@ -81,6 +93,11 @@ public:
 	long get_long(std::string_view key, long fallback) const;
 	/** All the (key, value) pairs whose key starts with \p prefix, sorted by key. */
 	std::vector<std::pair<std::string, std::string>> list(std::string_view prefix = {}) const;
+
+	/** The rules of all the known keys, sorted by name; empty without a package database. */
+	std::vector<KeyRule> key_rules() const;
+	/** The rule of \p key: the one with its name, else the first pattern that matches it. */
+	std::optional<KeyRule> key_rule(std::string_view key) const;
 
 	/** Change a value in the user's database (needs \p writable). */
 	bool set(std::string_view key, std::string_view value);
