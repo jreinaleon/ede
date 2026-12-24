@@ -14,6 +14,8 @@ cmake --build build && ctest --test-dir build --output-on-failure && cmake --ins
 ```
 The suite in Release **and** with ASan/UBSan (`ASAN_OPTIONS=detect_leaks=1`): 0 errors, 0 leaks.
 
+The build tree's RUNPATH puts the build folder before the install prefix, so that building over an older installed copy does not load the old `libedelib` (2026-12-24).
+
 ## CMake package ede-core (`cmake/ede-coreConfig.cmake.in`, `cmake/EdeCore.cmake`)
 - `find_package(ede-core REQUIRED)` gives `ede::edelib`, `ede::edelib_gui`, `ede::edelib_dbus` (sdbus-c++ plus the FLTK glue), `ede::fltk`, `ede::fltk_bare` (from `fltk-config`, first in the ede-core prefix). In a development series (odd minor) a component asks for no minimum version; `cmake/ede-coreConfigVersion.cmake.in` has the rule, which from a release series on is: same major version and not older than what is asked.
 - `EDE_*_DIR` directories, default RPATH to the `lib` of ede-core, a minimal `config.h` (`PACKAGE_VERSION` and `EDE_SERIES` of the component that is built, `PREFIX`…).

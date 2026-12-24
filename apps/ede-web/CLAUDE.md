@@ -13,7 +13,7 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 
 ## Build
 
-`tools/build.sh ede-web` from the root of `ede`; tests with `--tests`. Ubuntu 24.04 has no WPE: it has to be built from the sources of wpewebkit.org (`-DPORT=WPE -DENABLE_WPE_LEGACY_API=OFF`; about two hours on four cores). Keep `ENABLE_VIDEO` on (2.54.5 does not compile without it) and `ENABLE_SPELLCHECK=OFF` unless Enchant is installed.
+`tools/build.sh ede-web` from the root of `ede`; tests with `--tests`. Ubuntu 24.04 has no WPE: it has to be built from the sources of wpewebkit.org (`-DPORT=WPE -DENABLE_WPE_LEGACY_API=OFF`; about two hours on four cores). Keep `ENABLE_VIDEO` on (2.54.5 does not compile without it) and `ENABLE_SPELLCHECK=OFF` unless Enchant is installed. With `USE_GSTREAMER_GL=OFF`, 2.54.6 does not compile `VideoFrameGStreamer::getDMABuf()`: make its body return `nullptr` in that case. `/opt/...` installs of WPE need `LD_LIBRARY_PATH` to run `ede-web`.
 
 ## Specification
 
@@ -45,4 +45,4 @@ Tried on a headless sway (2026-12-23), all passed: pages with accents, typing, d
 - If anything in this file (state, pending) changes, update it in the same commit.
 
 ## Toolbar and icons (2026-12-23)
-Buttons use icons of the theme through `edelib/ToolBar.h` (`ToolBar`, `button_icon`); without the icon the text stays. Rebuild `ede-core` first. Compiled only up to the window source (no WPE engine here): not run.
+Buttons use icons of the theme through `edelib/ToolBar.h` (`ToolBar`, `button_icon`); without the icon the text stays. Rebuild `ede-core` first. Built with no warnings and run on 2026-12-24 (WPE 2.54.6 from source, headless sway): back, forward, reload and stop, home, bookmark, tooltips and the find bar work.

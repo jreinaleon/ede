@@ -81,7 +81,9 @@ if(FLTK_CONFIG)
   separate_arguments(FLTK_LDFLAGS_LIST UNIX_COMMAND "${_fl_ld}")
   # FLTK is linked with -L/-l flags: let the tests and examples find it in the build tree
   get_filename_component(_fl_prefix ${FLTK_CONFIG} DIRECTORY)
-  list(APPEND CMAKE_BUILD_RPATH ${_fl_prefix}/../lib)
+  # the build tree goes first: the same folder may hold an older libedelib already installed,
+  # and ede-db-build would load that one while ede-core is being built
+  list(APPEND CMAKE_BUILD_RPATH ${PROJECT_BINARY_DIR} ${_fl_prefix}/../lib)
 endif()
 
 # ---------------------------------------------------------------- generated files
