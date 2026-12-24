@@ -14,6 +14,7 @@ path = [
   "data/ede-ide.1",
   "data/ede-ide.desktop",
   "data/icons/**",
+  "data/toolbar/**",
   "data/scripts/**",
   "locale/**",
 ]
