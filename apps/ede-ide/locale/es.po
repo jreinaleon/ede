@@ -22,28 +22,33 @@ msgstr "Pulse Intro para cerrar."
 msgid "ede-ide %s\n"
 msgstr "ede-ide %s\n"
 
-#: apps/ede-ide/src/main.cpp
 #, c-format
 msgid ""
 "Usage: ede-ide [OPTION...] [FILE[:LINE[:COLUMN]] | +LINE FILE]...\n"
 "Code editor for EDE, inspired by Glimmer.\n"
 "\n"
-"  -n, --new-session  do not reopen the files of the last session\n"
-"  -s, --session FILE open a saved session\n"
-"      --version      show the version and exit\n"
-"  -h, --help         show this help and exit\n"
+"  -f, --file=FILE     open a file\n"
+"  -l, --line=LINE     go to a line in the file given with -f\n"
+"  -n, --none          do not reopen the files of the last session nor open\n"
+"                      the files given without -f (also --new-session)\n"
+"  -s, --session=FILE  open a saved session\n"
+"  -v, --version       show the version and exit\n"
+"  -h, -?, --help      show this help and exit\n"
 "\n"
 "FLTK options such as -geometry or -scheme are accepted too.\n"
 msgstr ""
-"Uso: ede-ide [OPCIÓN...] [FICHERO[:LÍNEA[:COLUMNA]] | +LÍNEA FICHERO]...\n"
-"Editor de código para EDE, inspirado en Glimmer.\n"
+"Uso: ede-ide [OPCIÓN...] [ARCHIVO[:LÍNEA[:COLUMNA]] | +LÍNEA ARCHIVO]...\n"
+"Editor de código de EDE, inspirado en Glimmer.\n"
 "\n"
-"  -n, --new-session  no reabrir los ficheros de la última sesión\n"
-"  -s, --session FICHERO abrir una sesión guardada\n"
-"      --version      mostrar la versión y salir\n"
-"  -h, --help         mostrar esta ayuda y salir\n"
+"  -f, --file=ARCHIVO     abrir un archivo\n"
+"  -l, --line=LÍNEA       ir a una línea del archivo dado con -f\n"
+"  -n, --none             no reabrir los archivos de la última sesión ni abrir\n"
+"                         los dados sin -f (también --new-session)\n"
+"  -s, --session=ARCHIVO  abrir una sesión guardada\n"
+"  -v, --version          mostrar la versión y salir\n"
+"  -h, -?, --help         mostrar esta ayuda y salir\n"
 "\n"
-"También se aceptan opciones de FLTK como -geometry o -scheme.\n"
+"También se aceptan las opciones de FLTK como -geometry o -scheme.\n"
 
 #: apps/ede-ide/src/main.cpp
 #, c-format
@@ -346,24 +351,12 @@ msgid "Redo (Ctrl+Shift+Z)"
 msgstr "Rehacer (Ctrl+Mayús+Z)"
 
 #: apps/ede-ide/src/ui/EditorWindow.cpp
-msgid "Cut"
-msgstr "Cortar"
-
-#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Cut (Ctrl+X)"
 msgstr "Cortar (Ctrl+X)"
 
 #: apps/ede-ide/src/ui/EditorWindow.cpp
-msgid "Copy"
-msgstr "Copiar"
-
-#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Copy (Ctrl+C)"
 msgstr "Copiar (Ctrl+C)"
-
-#: apps/ede-ide/src/ui/EditorWindow.cpp
-msgid "Paste"
-msgstr "Pegar"
 
 #: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Paste (Ctrl+V)"
@@ -374,16 +367,8 @@ msgid "Find (Ctrl+F)"
 msgstr "Buscar (Ctrl+F)"
 
 #: apps/ede-ide/src/ui/EditorWindow.cpp
-msgid "Repl"
-msgstr "Sust."
-
-#: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Replace (Ctrl+H)"
 msgstr "Sustituir (Ctrl+H)"
-
-#: apps/ede-ide/src/ui/EditorWindow.cpp
-msgid "Build"
-msgstr "Comp."
 
 #: apps/ede-ide/src/ui/EditorWindow.cpp
 msgid "Compile (F9)"
@@ -1280,3 +1265,16 @@ msgstr "    Página "
 #: apps/ede-ide/src/ui/Printer.cpp
 msgid " of "
 msgstr " de "
+
+
+msgid "Save As (Ctrl+Shift+S)"
+msgstr "Guardar como (Ctrl+Mayús+S)"
+
+msgid "Close (Ctrl+W)"
+msgstr "Cerrar (Ctrl+W)"
+
+msgid "Properties (Alt+Enter)"
+msgstr "Propiedades (Alt+Intro)"
+
+msgid "Debug"
+msgstr "Depurar"

@@ -20,8 +20,14 @@ as compilers print them. When no file is given, the files of the last
 session are opened again.
 .SH OPTIONS
 .TP
-.BR \-n ", " \-\-new\-session
-Do not reopen the files of the last session.
+.BR \-f ", " \-\-file " " \fIFILE\fR
+Open a file; it is the one shown when others are given too.
+.TP
+.BR \-l ", " \-\-line " " \fILINE\fR
+Go to line \fILINE\fR in the file given with \fB\-f\fR (without it, in the first file).
+.TP
+.BR \-n ", " \-\-none ", " \-\-new\-session
+Do not reopen the files of the last session, nor open the files given without \fB\-f\fR.
 .TP
 .BR \-s ", " \-\-session " " \fIFILE\fR
 Open a session saved with File > Session > Save Session As.
@@ -29,10 +35,10 @@ Open a session saved with File > Session > Save Session As.
 .BI + LINE
 Go to line \fILINE\fR in the next file.
 .TP
-.B \-\-version
+.BR \-v ", " \-\-version
 Show the version and exit.
 .TP
-.BR \-h ", " \-\-help
+.BR \-h ", " \-? ", " \-\-help
 Show a short help and exit.
 .PP
 The usual FLTK options, such as

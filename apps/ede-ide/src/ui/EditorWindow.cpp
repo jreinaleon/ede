@@ -27,6 +27,7 @@
 #include <FL/Fl_Menu_Bar.H>
 #include <FL/Fl_Menu_Button.H>
 #include <FL/Fl_Native_File_Chooser.H>
+#include <FL/Fl_SVG_Image.H>
 #include <FL/Fl_Tabs.H>
 #include <FL/Fl_Text_Buffer.H>
 #include <FL/fl_ask.H>
@@ -65,20 +66,100 @@ std::string menu_escape(const std::string &s) {
     return out;
 }
 
-// Tabs that close a tab with the middle mouse button.
+// An icon on a toolbar button: from the icon theme, else the one shipped with the IDE.
+void set_toolbar_icon(Fl_Button *b, const char *name) {
+    constexpr int kSize = 20;
+#if HAVE_EDELIB
+    if (edelib::button_icon(b, name, kSize))
+        return;
+#endif
+    const auto dirs = data_dirs("toolbar");
+    for (auto it = dirs.rbegin(); it != dirs.rend(); ++it) {
+        Fl_SVG_Image img((*it + "/" + name + ".svg").c_str());
+        if (img.fail())
+            continue;
+        img.resize(kSize, kSize);
+        b->bind_image(img.copy());
+        Fl_Image *grey = img.copy();
+        grey->inactive();
+        b->bind_deimage(grey);
+        return;
+    }
+    b->copy_label(b->tooltip());  // data not installed: at least say what it does
+    b->labelsize(9);
+    b->align(FL_ALIGN_CLIP);
+}
+
+// Tabs that close a tab with the middle mouse button and can be dragged to reorder them.
 class EditorTabs : public Fl_Tabs {
 public:
     using Fl_Tabs::Fl_Tabs;
     std::function<void(Fl_Widget *)> on_middle_click;
+    std::function<void()> on_reorder;
     int handle(int e) override {
-        if (e == FL_PUSH && Fl::event_button() == FL_MIDDLE_MOUSE) {
-            Fl_Widget *w = which(Fl::event_x(), Fl::event_y());
-            if (w && on_middle_click) {
-                on_middle_click(w);
+        if (e == FL_PUSH) {
+            dragged_ = nullptr;
+            moving_ = false;
+            if (Fl::event_button() == FL_MIDDLE_MOUSE) {
+                Fl_Widget *w = which(Fl::event_x(), Fl::event_y());
+                if (w && on_middle_click) {
+                    on_middle_click(w);
+                    return 1;
+                }
+            } else if (Fl::event_button() == FL_LEFT_MOUSE) {
+                dragged_ = which(Fl::event_x(), Fl::event_y());
+                over_ = dragged_;
+                push_x_ = Fl::event_x();
+                push_y_ = Fl::event_y();
+            }
+        } else if (e == FL_DRAG && dragged_) {
+            if (moving_ || std::abs(Fl::event_x() - push_x_) > 8) {
+                moving_ = true;
+                drag_to(Fl::event_x());
                 return 1;
             }
+        } else if (e == FL_RELEASE && moving_) {
+            Fl_Widget *w = dragged_;
+            dragged_ = nullptr;
+            moving_ = false;
+            push(nullptr);
+            if (value() != w) {
+                value(w);
+                set_changed();
+                do_callback(FL_REASON_CHANGED);
+            } else if (on_reorder) {
+                on_reorder();
+            }
+            redraw_tabs();
+            return 1;
         }
         return Fl_Tabs::handle(e);
+    }
+
+private:
+    Fl_Widget *dragged_ = nullptr;
+    Fl_Widget *over_ = nullptr;  // tab last passed, not to swap back and forth over it
+    bool moving_ = false;
+    int push_x_ = 0, push_y_ = 0;
+
+    void redraw_tabs() {
+        redraw();
+        if (window())
+            window()->redraw();
+    }
+    void drag_to(int x) {
+        // the pointer may leave the row of tabs vertically: the row of the push counts
+        Fl_Widget *o = which(x, push_y_);
+        if (o == over_ || !o)
+            return;
+        over_ = o;
+        if (o == dragged_)
+            return;
+        const int from = find(dragged_), to = find(o);
+        insert(*dragged_, to > from ? to + 1 : to);
+        redraw_tabs();
+        if (on_reorder)
+            on_reorder();
     }
 };
 
@@ -136,6 +217,7 @@ EditorWindow::EditorWindow(int w, int h) : Fl_Double_Window(w, h, "ede-ide") {
                 break;
             }
     };
+    tabs->on_reorder = [this] { update_window_menu(); };
     tabs_ = tabs;
     tabs_->callback(tabs_cb, this);
     tabs_->when(FL_WHEN_CHANGED);
@@ -211,42 +293,40 @@ void EditorWindow::build_toolbar() {
     toolbar_ = new Fl_Group(0, kMenuH, w(), kToolbarH);
     toolbar_->box(FL_FLAT_BOX);
     int x = 4;
-    auto button = [&](const char *icon, const char *label, const char *tip, std::function<void()> fn, int bw = 28) {
-        auto *b = new Fl_Button(x, kMenuH + 2, bw, kToolbarH - 4, label);
+    // The theme's icon, or the IDE's own when the theme has none: never a text button.
+    auto button = [&](const char *icon, const char *tip, std::function<void()> fn) {
+        auto *b = new Fl_Button(x, kMenuH + 2, kToolbarH - 4, kToolbarH - 4);
         b->box(FL_FLAT_BOX);
         b->down_box(FL_DOWN_BOX);
-        b->labelsize(label[0] == '@' ? 14 : 11);
-        b->labelcolor(fl_darker(FL_FOREGROUND_COLOR));
         b->tooltip(tip);
         b->clear_visible_focus();
         b->callback(menu_cb, add_action(std::move(fn)));
-#if HAVE_EDELIB
-        if (edelib::button_icon(b, icon))
-            b->label(nullptr);
-#else
-        static_cast<void>(icon);
-#endif
-        x += bw + 2;
+        set_toolbar_icon(b, icon);
+        x += b->w() + 2;
     };
     auto sep = [&] { x += 8; };
-    button("document-new", "@filenew", _("New (Ctrl+N)"), [this] { cmd_new(); });
-    button("document-open", "@fileopen", _("Open (Ctrl+O)"), [this] { cmd_open(); });
-    button("document-save", "@filesave", _("Save (Ctrl+S)"), [this] { cmd_save(current_page()); });
-    button("document-print", "@fileprint", _("Print (Ctrl+P)"), [this] { cmd_print(); });
+    button("document-new", _("New (Ctrl+N)"), [this] { cmd_new(); });
+    button("document-open", _("Open (Ctrl+O)"), [this] { cmd_open(); });
+    button("document-save", _("Save (Ctrl+S)"), [this] { cmd_save(current_page()); });
+    button("document-save-as", _("Save As (Ctrl+Shift+S)"), [this] { cmd_save_as(current_page()); });
+    button("window-close", _("Close (Ctrl+W)"), [this] { cmd_close(); });
+    button("document-print", _("Print (Ctrl+P)"), [this] { cmd_print(); });
     sep();
-    button("edit-undo", "@undo", _("Undo (Ctrl+Z)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_undo); });
-    button("edit-redo", "@redo", _("Redo (Ctrl+Shift+Z)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_redo); });
+    button("edit-undo", _("Undo (Ctrl+Z)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_undo); });
+    button("edit-redo", _("Redo (Ctrl+Shift+Z)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_redo); });
     sep();
-    button("edit-cut", _("Cut"), _("Cut (Ctrl+X)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_cut); }, 34);
-    button("edit-copy", _("Copy"), _("Copy (Ctrl+C)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_copy); }, 38);
-    button("edit-paste", _("Paste"), _("Paste (Ctrl+V)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_paste); }, 40);
+    button("edit-cut", _("Cut (Ctrl+X)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_cut); });
+    button("edit-copy", _("Copy (Ctrl+C)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_copy); });
+    button("edit-paste", _("Paste (Ctrl+V)"), [this] { cmd_editor_key(Fl_Text_Editor::kf_paste); });
+    button("document-properties", _("Properties (Alt+Enter)"), [this] { cmd_properties(); });
     sep();
-    button("edit-find", "@search", _("Find (Ctrl+F)"), [this] { cmd_find(false); });
-    button("edit-find-replace", _("Repl"), _("Replace (Ctrl+H)"), [this] { cmd_find(true); }, 36);
+    button("edit-find", _("Find (Ctrl+F)"), [this] { cmd_find(false); });
+    button("edit-find-replace", _("Replace (Ctrl+H)"), [this] { cmd_find(true); });
     sep();
-    button("run-build", _("Build"), _("Compile (F9)"), [this] { cmd_build("compile"); }, 40);
-    button("media-playback-start", "@>", _("Execute (F5)"), [this] { cmd_build("execute"); });
-    button("process-stop", "@square", _("Stop"), [this] { cmd_stop(); });
+    button("run-build", _("Compile (F9)"), [this] { cmd_build("compile"); });
+    button("debug-run", _("Debug"), [this] { cmd_build("debug"); });
+    button("media-playback-start", _("Execute (F5)"), [this] { cmd_build("execute"); });
+    button("process-stop", _("Stop"), [this] { cmd_stop(); });
     auto *filler = new Fl_Box(x, kMenuH, 1, kToolbarH);
     toolbar_->resizable(filler);
     toolbar_->end();

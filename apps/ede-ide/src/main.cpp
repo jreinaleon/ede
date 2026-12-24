@@ -32,10 +32,13 @@ void print_version() {
 void print_help() {
     std::printf(_("Usage: ede-ide [OPTION...] [FILE[:LINE[:COLUMN]] | +LINE FILE]...\n"
                 "Code editor for EDE, inspired by Glimmer.\n\n"
-                "  -n, --new-session  do not reopen the files of the last session\n"
-                "  -s, --session FILE open a saved session\n"
-                "      --version      show the version and exit\n"
-                "  -h, --help         show this help and exit\n\n"
+                "  -f, --file=FILE     open a file\n"
+                "  -l, --line=LINE     go to a line in the file given with -f\n"
+                "  -n, --none          do not reopen the files of the last session nor open\n"
+                "                      the files given without -f (also --new-session)\n"
+                "  -s, --session=FILE  open a saved session\n"
+                "  -v, --version       show the version and exit\n"
+                "  -h, -?, --help      show this help and exit\n\n"
                 "FLTK options such as -geometry or -scheme are accepted too.\n"));
 }
 
@@ -83,29 +86,54 @@ int main(int argc, char **argv) {
     textdomain("ede-ide");
 
     std::vector<FileArg> files;
-    bool new_session = false;
+    bool none = false;
     std::string session;
-    int pending_line = 0;
+    std::string named_file;  // -f
+    int named_line = 0;      // -l
+    int pending_line = 0;    // +LINE
 
     int i = 1;
+    // The value of "-x VALUE", "--long VALUE" or "--long=VALUE".
+    auto value_of = [&](const std::string &a, const char *s, const char *l, std::string &out) {
+        const std::string eq = std::string(l) + "=";
+        if (a.starts_with(eq)) {
+            out = a.substr(eq.size());
+            i++;
+            return true;
+        }
+        if ((a == s || a == l) && i + 1 < argc) {
+            out = argv[i + 1];
+            i += 2;
+            return true;
+        }
+        return false;
+    };
     while (i < argc) {
         std::string a = argv[i];
-        if (a == "--version") {
+        std::string v;
+        if (a == "-v" || a == "--version") {
             print_version();
             return 0;
         }
-        if (a == "-h" || a == "--help") {
+        if (a == "-h" || a == "-?" || a == "--help" || a == "--usage") {
             print_help();
             return 0;
         }
-        if (a == "-n" || a == "--new-session") {
-            new_session = true;
+        if (a == "-n" || a == "--none" || a == "--new-session") {
+            none = true;
             i++;
             continue;
         }
-        if ((a == "-s" || a == "--session") && i + 1 < argc) {
-            session = argv[i + 1];
-            i += 2;
+        if (value_of(a, "-s", "--session", v)) {
+            session = v;
+            continue;
+        }
+        if (value_of(a, "-f", "--file", v)) {
+            named_file = v;
+            continue;
+        }
+        if (value_of(a, "-l", "--line", v)) {
+            named_line = std::atoi(v.c_str());
             continue;
         }
         if (a == "--") {
@@ -119,14 +147,24 @@ int main(int argc, char **argv) {
             continue;
         }
         if (a.size() > 1 && a[0] == '-') {
-            // FLTK's own options (-geometry, -scheme...).
-            int used = Fl::arg(argc, argv, i);
-            if (used == 0) {
+            // FLTK's own options (-geometry, -scheme...) first: they share first letters.
+            if (Fl::arg(argc, argv, i) != 0)
+                continue;  // Fl::arg advanced i
+            // A value written together with its letter: -l12, -fFILE, -sFILE.
+            const std::string rest = a.substr(2);
+            if (a[1] == 'l' && !rest.empty() && rest.find_first_not_of("0123456789") == std::string::npos)
+                named_line = std::atoi(rest.c_str());
+            else if (a[1] == 'f' && !rest.empty())
+                named_file = rest;
+            else if (a[1] == 's' && !rest.empty())
+                session = rest;
+            else {
                 std::fprintf(stderr, _("ede-ide: unknown option %s\n"), a.c_str());
                 print_help();
                 return 2;
             }
-            continue;  // Fl::arg advanced i
+            i++;
+            continue;
         }
         FileArg f = parse_file_arg(a);
         if (pending_line > 0) {
@@ -135,6 +173,16 @@ int main(int argc, char **argv) {
         }
         files.push_back(f);
         i++;
+    }
+    if (none)
+        files.clear();
+    if (!named_file.empty()) {
+        FileArg f = parse_file_arg(named_file);
+        if (named_line > 0)
+            f.line = named_line;
+        files.push_back(f);  // last, so it is the one shown
+    } else if (named_line > 0 && !files.empty() && files.front().line == 0) {
+        files.front().line = named_line;
     }
 
     std::signal(SIGPIPE, SIG_IGN);
@@ -160,7 +208,7 @@ int main(int argc, char **argv) {
         win->load_session(session);
     for (const auto &f : files)
         win->open_file(f.path, f.line, f.column);
-    if (files.empty() && session.empty() && !new_session && app.settings().restore_session)
+    if (files.empty() && session.empty() && !none && app.settings().restore_session)
         win->load_session(app.last_session_file(), true);
     if (win->document_count() == 0)
         win->new_document();
