@@ -172,7 +172,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **6.48 Toolbars and icons on the buttons** [Jose]: rebuild `ede-core` first. In every changed program the icons are seen (also with a dark theme), buttons with text are not cut off, toolbar buttons do what the menu does and have a tooltip. `ede-web` was not built in the cloud.
 - [ ] **6.49 ede-files, links and moving** [Jose] (do this first): rebuild `ede-files`. Delete a folder that holds a link to another folder: the other folder keeps its files; delete the link alone. Move a folder with files (Cut, Paste): no questions, nothing lost; also move to a USB stick.
 - [ ] **6.53 Toolbars of the file manager and the image viewer** [Jose]: rebuild `ede-files` and `ede-image-view`. Cut, copy, paste and delete from the file manager toolbar; icons in Properties and "Open with"; in the viewer, crop and save from the toolbar. Delete with `..` selected does nothing.
-- [ ] **6.54 ede-terminal** [Jose]: build `ede-terminal` and `ede-launch`; opening a console program from the menu uses it. Type a long command and resize the window slowly: no repeated copies. Ctrl+C copies a selection and interrupts without one, Ctrl+V pastes. Drag tabs. Change font and colours in Edit > Preferences. Try `vim`, `top`, dead keys (accents) and AltGr.
+- [ ] **6.55 ede-terminal** [Jose]: build `ede-terminal` and `ede-launch`; opening a console program from the menu uses it. Type a long command and resize the window slowly: no repeated copies. Ctrl+C copies a selection and interrupts without one, Ctrl+V pastes. Drag tabs. Change font and colours in Edit > Preferences. Try `vim`, `top`, dead keys (accents) and AltGr.
 
 ## 7. Games
 
