@@ -53,6 +53,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [x] **2.12 Hider, double click, time message** [VM] (new on 2026-12-21): the fold button is shaded under the pointer; a double click on a layout in the keyboard dialog applies it; the message of "synchronise" in `ede-timedate` fits the screen, stays above the window and keeps the focus when the window behind is clicked (fixed on 2026-12-21, point 31).
 
 - [ ] **2.13 Submenus stay on screen** [VM] (new on 2026-12-24; rebuild ede-compositor and restart the session): start menu, Settings: the whole submenu is visible, moved up as needed. On a screen too short for it, it starts at the top and scrolls when the pointer reaches the lower edge.
+- [ ] **2.14 Lock with a menu open** [VM] (new on 2026-12-24; rebuild ede-compositor and restart the session): run `sleep 5; ede-screen-lock` in a terminal and open the start menu before it locks: the menu closes and typing the password unlocks.
 
 **Branch `claude/test-report-fixes` (Jose, 2026-12-21):** 2.2, 2.3, 2.11, 3.3 and 5.2 to 5.4 pass; 2.12 not run yet.
 

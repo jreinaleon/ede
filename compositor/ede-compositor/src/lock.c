@@ -51,12 +51,13 @@ static void give_keyboard(struct server *server)
 	if (server->seat->keyboard_state.focused_surface == surface) {
 		return;
 	}
+	// not notify_enter: a grab (the menu of a program) would keep the keyboard from the locker
 	struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(server->seat);
 	if (keyboard != nullptr) {
-		wlr_seat_keyboard_notify_enter(server->seat, surface, keyboard->keycodes,
+		wlr_seat_keyboard_enter(server->seat, surface, keyboard->keycodes,
 			keyboard->num_keycodes, &keyboard->modifiers);
 	} else {
-		wlr_seat_keyboard_notify_enter(server->seat, surface, nullptr, 0, nullptr);
+		wlr_seat_keyboard_enter(server->seat, surface, nullptr, 0, nullptr);
 	}
 }
 
@@ -160,6 +161,11 @@ static void lock_unlock(struct wl_listener *listener, void *)
 	if (server->focused != nullptr) {
 		view_focus(server->focused);
 	}
+	// a launcher that asked for the keyboard meanwhile gets it now
+	struct output *output;
+	wl_list_for_each(output, &server->outputs, link) {
+		layer_arrange(output);
+	}
 }
 
 // The locker went away. Without a previous unlock the session stays locked.
@@ -187,6 +193,10 @@ static void new_lock(struct wl_listener *listener, void *data)
 		return;
 	}
 	input_reset_cursor_mode(server);
+	// An open menu or a drag holds a grab that would keep the input: end it (menus close).
+	wlr_seat_pointer_end_grab(server->seat);
+	wlr_seat_keyboard_end_grab(server->seat);
+	wlr_seat_touch_end_grab(server->seat);
 	wlr_seat_pointer_clear_focus(server->seat);
 	wlr_seat_keyboard_clear_focus(server->seat);
 	server->lock = lock;

@@ -57,7 +57,8 @@ static void layer_give_keyboard(struct layer *layer)
 	struct wlr_seat *seat = server->seat;
 	struct wlr_surface *surface = layer->layer_surface->surface;
 	struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(seat);
-	if (keyboard == nullptr || seat->keyboard_state.focused_surface == surface) {
+	if (keyboard == nullptr || seat->keyboard_state.focused_surface == surface ||
+	    lock_active(server)) { // the session locker holds the keyboard
 		return;
 	}
 	struct wlr_surface *prev_surface = seat->keyboard_state.focused_surface;
