@@ -150,7 +150,8 @@ static std::vector<Applet> find_applets(void) {
 		if(get_info && destroy_info) {
 			AppletInfo *info = get_info();
 			found.push_back({entry.path().stem().string(),
-			                 (info->options & EDE_PANEL_APPLET_OPTION_ALIGN_RIGHT) != 0, false});
+			                 (info->options & EDE_PANEL_APPLET_OPTION_ALIGN_RIGHT) != 0, false,
+			                 (info->options & EDE_PANEL_APPLET_OPTION_RESIZABLE_H) != 0});
 			destroy_info(info);
 		}
 		dlclose(lib);

@@ -19,6 +19,7 @@ struct Applet {
 	std::string name;   /* file name without ".so" */
 	bool        right;  /* side of the panel */
 	bool        shown;
+	bool        stretches = false; /* takes the free space: the window list */
 };
 
 struct PanelApplets {
@@ -55,19 +56,25 @@ inline PanelApplets arrange_applets(std::string_view value, const std::vector<Ap
 		if(it == installed.end())
 			out.missing.push_back(name);
 		else
-			(it->right ? out.right : out.left).push_back({name, it->right, true});
+			(it->right ? out.right : out.left).push_back({name, it->right, true, it->stretches});
 	}
 	std::reverse(out.right.begin(), out.right.end());
 
-	/* the ones switched off: after the left side and before the right one, towards the middle */
+	/*
+	 * The ones switched off go towards the middle: before the right side and after the left
+	 * one, but never past what takes the free space, which would push them to the right end.
+	 */
 	std::vector<Applet> off_right;
 	for(const Applet &a : installed) {
 		if(std::find(names.begin(), names.end(), a.name) != names.end())
 			continue;
 		if(a.right)
 			off_right.push_back({a.name, true, false});
-		else
-			out.left.push_back({a.name, false, false});
+		else {
+			auto at = std::find_if(out.left.begin(), out.left.end(),
+			                       [](const Applet &l) { return l.stretches; });
+			out.left.insert(at, {a.name, false, false, a.stretches});
+		}
 	}
 	out.right.insert(out.right.begin(), off_right.begin(), off_right.end());
 	return out;

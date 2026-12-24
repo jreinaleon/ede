@@ -33,5 +33,14 @@ int main() {
 	/* what is saved reads back as the same value */
 	CHECK(join_applets(arrange_applets(join_applets(p), installed)) == join_applets(p));
 
+	/* a switched off one stays left of the window list, also once ticked and saved */
+	const std::vector<Applet> with_list = {
+		{"menu", false, false}, {"quick_launch", false, false}, {"taskbar", false, false, true}
+	};
+	PanelApplets q = arrange_applets("menu,taskbar", with_list);
+	CHECK(q.left.size() == 3 && q.left[1].name == "quick_launch" && !q.left[1].shown);
+	q.left[1].shown = true;
+	CHECK(join_applets(q) == "menu,quick_launch,taskbar");
+
 	return failures ? 1 : 0;
 }
