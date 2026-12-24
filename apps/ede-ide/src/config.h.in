@@ -8,6 +8,8 @@
 #define EDE_IDE_VERSION "@EDE_IDE_PROGRAM_VERSION@"
 #define EDE_IDE_SERIES "@EDE_IDE_SERIES@"
 #define HAVE_EDELIB @HAVE_EDELIB@
+// The terminal widget (ede-term-core), only with ede-core.
+#define HAVE_EDETERM @HAVE_EDETERM@
 
 #define EDE_IDE_DATA_DIR "@EDE_IDE_DATA_DIR@"
 #define EDE_IDE_SOURCE_DATA_DIR "@EDE_IDE_SOURCE_DATA_DIR@"

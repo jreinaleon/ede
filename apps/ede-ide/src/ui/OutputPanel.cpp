@@ -5,6 +5,11 @@
 #include "OutputPanel.h"
 
 #include "Paths.h"
+#include "ede-ide-config.h"
+
+#if HAVE_EDETERM
+#include <Terminal.h>
+#endif
 
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
@@ -54,6 +59,19 @@ OutputPanel::OutputPanel(int x, int y, int w, int h) : Fl_Group(x, y, w, h) {
     list_->textsize(12);
     list_->callback(list_cb, this);
     list_->when(FL_WHEN_RELEASE_ALWAYS);
+#if HAVE_EDETERM
+    term_ = new edeterm::Terminal(x, y + kHeader, w, h - kHeader);
+    term_->hide();
+    term_->on_exit = [this](int status) {
+        const std::string msg = status == 0 ? std::string(_("Finished successfully"))
+                              : status > 128 ? _("Stopped (signal ") + std::to_string(status - 128) + ")"
+                              : _("Finished with exit status ") + std::to_string(status);
+        term_->print("\r\n[" + msg + "]\r\n");
+        set_running(false);
+        if (on_terminal_exit)
+            on_terminal_exit(status);
+    };
+#endif
     resizable(list_);
     end();
 }
@@ -65,7 +83,52 @@ void OutputPanel::clear() {
     errors_ = warnings_ = 0;
 }
 
+bool OutputPanel::run_in_terminal(const std::string &command, const std::string &dir) {
+#if HAVE_EDETERM
+    list_->hide();
+    term_->show();
+    title_->copy_label(command.c_str());
+    redraw();
+    if (!term_->start({"/bin/sh", "-c", command}, dir))
+        return false;  // the terminal says why
+    set_running(true);
+    term_->take_focus();
+    return true;
+#else
+    static_cast<void>(command);
+    static_cast<void>(dir);
+    return false;
+#endif
+}
+
+bool OutputPanel::terminal_running() const {
+#if HAVE_EDETERM
+    return term_->running();
+#else
+    return false;
+#endif
+}
+
+void OutputPanel::stop_terminal() {
+#if HAVE_EDETERM
+    if (!term_->running())
+        return;
+    term_->stop();  // on_exit is not called for this
+    term_->print(std::string("\r\n[") + _("Stopped") + "]\r\n");
+    set_running(false);
+#endif
+}
+
+void OutputPanel::show_list() {
+#if HAVE_EDETERM
+    term_->hide();
+    list_->show();
+    redraw();
+#endif
+}
+
 void OutputPanel::begin_run(const std::string &title, const std::string &dir) {
+    show_list();
     clear();
     dir_ = dir;
     title_->copy_label(title.c_str());
@@ -188,6 +251,7 @@ bool OutputPanel::next_location(bool forward) {
     int n = list_->size();
     if (n == 0)
         return false;
+    show_list();
     int cur = list_->value();
     for (int k = 1; k <= n; k++) {
         int i = forward ? cur + k : cur - k;

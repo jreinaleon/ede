@@ -49,7 +49,7 @@ ede-docview: ede-core | ede-launch
 ede-greeter: ede-core | ede-compositor
 ede-polkit-agent: ede-core | 
 ede-help: ede-core | ede-launch
-ede-ide: ede-core ede-editor-core | 
+ede-ide: ede-core ede-editor-core ede-term-core | 
 epad: ede-core ede-editor-core | 
 ede-writer: ede-core ede-editor-core ede-office-core | 
 ede-sheet: ede-core ede-editor-core ede-office-core | 
