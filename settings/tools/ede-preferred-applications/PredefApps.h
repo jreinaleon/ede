@@ -45,6 +45,7 @@ static KnownApp app_filemanagers[] = {
 };
 
 static KnownApp app_terminals[] = {
+	{"EDE Terminal", "ede-terminal"},
 	{"Foot (Wayland)", "foot"},
 	{"X11 terminal", "xterm"},
 	{"Rxvt", "rxvt"},

@@ -11,6 +11,7 @@ enough; read `docs/` only if the task crosses components.
 
 - ede-core (edelib and CMake rules: find_package(ede-core))
 - ede-bug-tools
+- ede-terminal (the default terminal, at run time)
 
 ## Build
 
