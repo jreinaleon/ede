@@ -27,7 +27,7 @@ A user database with its own list of panel applets does not get the new ones: ti
 
 **2. Known gaps in the code**
 
-- `ede-web` was not built after the toolbar and RAII changes (no WPE in the cloud), and has never been built on Debian sid.
+- `ede-web` builds and was checked headless with WPE 2.54.6 built from source (2026-12-24); it has never been built on Debian sid.
 - Nothing added since 2026-12-21 has been built on Debian sid, except the desktop with FLTK 1.4.3 before the accessibility patches.
 - No sound has been heard (music, video, alarms, Orca); several programs never met real hardware (printer, scanner, camera, Wi-Fi, Bluetooth, backlight).
 - The compositor test `layers` failed on Ubuntu 24.04 with wlroots 0.20.2 built from source (not checked on Debian sid).
