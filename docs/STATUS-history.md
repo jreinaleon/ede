@@ -2,6 +2,8 @@
 
 Day-by-day record that was in `STATUS.md` until 2026-12-24, newest first. It is a record: the "next", "pending" and "restart point" lines in it are those of their day. The current restart point is in [`STATUS.md`](STATUS.md).
 
+**2026-12-24 (lock screen without keyboard, merged):** on `ede-sid` the idle lock showed the `swaylock` ring but no key reached it. Reproduced headless (`session` 6b): with a popup grab open (a panel menu), `wlr_seat_keyboard_notify_enter` goes to the grab, which ignores it. That a menu was open on the VM is an inference: the log does not record grabs. Fix in `lock.c` and `layer.c`; **rebuild `ede-compositor`**. `headless-foot` and `layers` fail in an Ubuntu 26.10 chroot with and without the change.
+
 **2026-12-24 (toolbars of ede-files and ede-image-view, merged):** both have a toolbar and button icons; **rebuild `ede-files` and `ede-image-view`**. Fixed with it: Delete on the `..` entry of `ede-files` deleted the contents of the parent folder. Headless sway on Ubuntu 24.04, also ASan/UBSan: **not on Debian sid nor the real screen** (test 6.53 of [`pending-tests.md`](pending-tests.md)).
 
 **2026-12-23 (panel drop-down, merged):** optional drop-down for the right side's applets beyond three from the clock (`panel.dropdown`), start menu against the left edge, and the panel's menu no longer takes the right click from volume, network, Bluetooth, removable devices and updates (a bug of the panel settings change). **Rebuild `ede-core`, `ede-panel`, every applet and `ede-panel-conf`.** Tried headless on `ede-compositor` (also ASan/UBSan): **not on Debian sid nor the real screen** (tests 3.18 and 3.19).

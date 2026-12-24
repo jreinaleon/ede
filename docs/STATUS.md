@@ -14,6 +14,7 @@ Updated at the end of each session (2026-12-24). This file holds **one** restart
 - 2026-12-24: **EDE has its own terminal**, `apps/ede-terminal`, on the reusable widget `base/ede-term-core` (libvterm: `libvterm-dev` to build), now the default of `preferred.terminal`. Build `ede-core`, `ede-terminal` and `ede-launch` (test 6.55).
 - 2026-12-24: `ede-db` (in `ede-core`) lists, checks and changes the keys of the configuration database; their types and limits are in `base/ede-core/data/keys.sql`. **No settings in `.conf` files any more**: theme, preferred programs, idle, keyboard flag, file manager and IDE are keys too; the old files are not imported. Rebuild everything to get it.
 - 2026-12-24: submenus and window menus stay on the screen (compositor; the Settings submenu of the start menu went off the bottom). Rebuild `ede-compositor` and restart the session (test 2.13).
+- 2026-12-24: locking the screen with a menu open no longer leaves the password field without keyboard (compositor). Same rebuild (test 2.14). If a locker is ever stuck: `pkill -USR1 swaylock` from another console or SSH.
 - **Almost none of the work of 2026-12-21 to 23 has been seen on the real screen.** It was tried headless in cloud sessions, mostly on Ubuntu 24.04. Each entry of the history says what was not tried.
 
 ### What is missing
