@@ -15,6 +15,9 @@
 class Fl_Box;
 class Fl_Button;
 class Fl_Hold_Browser;
+namespace edeterm {
+class Terminal;
+}
 
 namespace glimmer {
 
@@ -31,6 +34,12 @@ public:
     void add_message(const std::string &line, Fl_Color color);
     void clear();
 
+    // Run a shell command in the terminal of the panel, where it can read what is typed.
+    // False if this build has no terminal or none could be made.
+    bool run_in_terminal(const std::string &command, const std::string &dir);
+    bool terminal_running() const;
+    void stop_terminal();
+
     // Select the next or previous line with a location; returns false if
     // there is none.
     bool next_location(bool forward);
@@ -38,6 +47,7 @@ public:
     std::function<void(const OutputLocation &, const std::string &dir)> on_location;
     std::function<void()> on_stop;
     std::function<void()> on_close;
+    std::function<void(int status)> on_terminal_exit;
 
     void set_running(bool running);
     int count_errors() const { return errors_; }
@@ -48,6 +58,8 @@ private:
     Fl_Button *stop_;
     Fl_Button *close_;
     Fl_Hold_Browser *list_;
+    edeterm::Terminal *term_ = nullptr;  // in the place of the list while it is shown
+    void show_list();
     std::string pending_;
     std::string dir_;
     std::vector<OutputLocation> locations_;  // index stored in item data

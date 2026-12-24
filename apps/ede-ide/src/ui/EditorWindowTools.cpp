@@ -4,6 +4,7 @@
 // EditorWindow: Insert, Build and Scripts menus, external commands.
 
 #include "Tr.h"
+#include "ede-ide-config.h"
 #include "App.h"
 #include "Ask.h"
 #include "InsertText.h"
@@ -298,7 +299,7 @@ void EditorWindow::cmd_build(const std::string &which) {
         flash(_("Open a file first"), true);
         return;
     }
-    if (build_process_ && build_process_->running()) {
+    if ((build_process_ && build_process_->running()) || output_->terminal_running()) {
         flash(_("A command is already running; stop it first"), true);
         return;
     }
@@ -321,6 +322,15 @@ void EditorWindow::cmd_build(const std::string &which) {
     bool in_terminal = false;
     std::string cmd = expand_command(tmpl, d->path(), in_terminal);
     std::string dir = fs::path(d->path()).parent_path().string();
+#if HAVE_EDETERM
+    // In the bottom panel, unless a terminal of its own was asked for in Preferences.
+    if (in_terminal && app.settings().terminal.empty()) {
+        show_output(true);
+        if (output_->run_in_terminal(cmd, dir))
+            flash(_("Running: ") + cmd);
+        return;
+    }
+#endif
     if (in_terminal) {
         std::string targs;
         std::string term = app.terminal_command(targs);
@@ -356,7 +366,10 @@ void EditorWindow::cmd_build(const std::string &which) {
 }
 
 void EditorWindow::cmd_stop() {
-    if (build_process_ && build_process_->running()) {
+    if (output_->terminal_running()) {
+        output_->stop_terminal();
+        flash(_("Stopped"));
+    } else if (build_process_ && build_process_->running()) {
         build_process_->stop();
         flash(_("Stopping..."));
     } else if (tool_process_ && tool_process_->running()) {

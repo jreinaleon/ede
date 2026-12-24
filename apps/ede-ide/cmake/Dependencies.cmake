@@ -15,6 +15,13 @@ if(TARGET ede::fltk)
   add_library(glimmer_edelib INTERFACE)
   target_link_libraries(glimmer_edelib INTERFACE ede::edelib_gui)
   set(HAVE_EDELIB 1)
+
+  # The terminal of the bottom panel (%term% commands).
+  if(NOT TARGET ede::term)
+    find_package(ede-term-core REQUIRED)
+  endif()
+  target_link_libraries(glimmer_edelib INTERFACE ede::term)
+  set(HAVE_EDETERM 1)
   set(EDE_IDE_EDELIB_STATUS "ede-core ${EDE_CORE_VERSION}")
 else()
   message(STATUS "ede-core not found: building ede-ide with plain CMake (FLTK only, no edelib)")
@@ -42,6 +49,7 @@ else()
   target_link_libraries(glimmer_fltk INTERFACE ${_fltk_ldflags_list})
 
   set(HAVE_EDELIB 0)
+  set(HAVE_EDETERM 0)
   set(EDE_IDE_EDELIB_STATUS "no (plain CMake)")
 endif()
 

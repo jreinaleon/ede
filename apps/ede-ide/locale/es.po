@@ -93,16 +93,6 @@ msgid "Terminal:"
 msgstr "Terminal:"
 
 #: apps/ede-ide/src/ui/Dialogs.cpp
-msgid ""
-"Terminal for %term% build commands, e.g. foot.\n"
-"Empty: automatic (EDE's preferred terminal, then foot,\n"
-"alacritty, kitty, wezterm, konsole...)"
-msgstr ""
-"Terminal para las órdenes de compilación con %term%, p. ej. foot.\n"
-"Vacío: automático (el terminal preferido de EDE y después foot,\n"
-"alacritty, kitty, wezterm, konsole...)"
-
-#: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Tab position:"
 msgstr "Pestañas:"
 
@@ -301,22 +291,6 @@ msgstr "Depurar:"
 #: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Execute (F5):"
 msgstr "Ejecutar (F5):"
-
-#: apps/ede-ide/src/ui/Dialogs.cpp
-msgid ""
-"Commands run in the folder of the file, which is saved first.\n"
-"%f file name   %p full path   %d folder   %n name without extension\n"
-"%1 %2 %3 as in Glimmer (folder, file name, name without extension)\n"
-"Start a command with %term% to run it in a terminal window\n"
-"(set the terminal in Preferences). Other commands show their\n"
-"output in the output panel, where errors can be clicked."
-msgstr ""
-"Las órdenes se ejecutan en la carpeta del fichero, que se guarda antes.\n"
-"%f nombre del fichero   %p ruta completa   %d carpeta   %n nombre sin extensión\n"
-"%1 %2 %3 como en Glimmer (carpeta, fichero, nombre sin extensión)\n"
-"Empiece una orden con %term% para ejecutarla en un terminal\n"
-"(el terminal se elige en Preferencias). Las demás muestran su\n"
-"salida en el panel de salida, donde se puede pulsar en los errores."
 
 #: apps/ede-ide/src/ui/Dialogs.cpp
 msgid "Restore Defaults"
@@ -1278,3 +1252,15 @@ msgstr "Propiedades (Alt+Intro)"
 
 msgid "Debug"
 msgstr "Depurar"
+
+msgid "Stopped"
+msgstr "Detenido"
+
+msgid "External terminal for %term% build commands, e.g. foot.\nEmpty: the terminal of the bottom panel."
+msgstr "Terminal externa para las órdenes de compilación con %term%, p. ej. foot.\nVacío: el terminal del panel inferior."
+
+msgid "Terminal for %term% build commands, e.g. foot.\nEmpty: automatic."
+msgstr "Terminal para las órdenes de compilación con %term%, p. ej. foot.\nVacío: automática."
+
+msgid "Commands run in the folder of the file, which is saved first.\n%f file name   %p full path   %d folder   %n name without extension\n%1 %2 %3 as in Glimmer (folder, file name, name without extension)\nStart a command with %term% to run it in the terminal of the panel\n(or in the terminal set in Preferences). Other commands show their\noutput in the output panel, where errors can be clicked."
+msgstr "Las órdenes se ejecutan en la carpeta del archivo, que se guarda antes.\n%f nombre   %p ruta completa   %d carpeta   %n nombre sin extensión\n%1 %2 %3 como en Glimmer (carpeta, nombre, nombre sin extensión)\nEmpiece una orden con %term% para ejecutarla en el terminal del panel\n(o en la terminal puesta en Preferencias). Las demás muestran su salida\nen el panel de salida, donde se puede pulsar en los errores."

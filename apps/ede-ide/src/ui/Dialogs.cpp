@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "Tr.h"
+#include "ede-ide-config.h"
 #include "Dialogs.h"
 
 #include "App.h"
@@ -102,9 +103,13 @@ bool show_preferences_dialog() {
     email->value(s.email.c_str());
     auto *term = new Fl_Input(lx, top + 64, 300, 26, _("Terminal:"));
     term->value(s.terminal.c_str());
+#if HAVE_EDETERM
+    term->tooltip(_("External terminal for %term% build commands, e.g. foot.\n"
+                  "Empty: the terminal of the bottom panel."));
+#else
     term->tooltip(_("Terminal for %term% build commands, e.g. foot.\n"
-                  "Empty: automatic (EDE's preferred terminal, then foot,\n"
-                  "alacritty, kitty, wezterm, konsole...)"));
+                  "Empty: automatic."));
+#endif
     auto *tabpos = new Fl_Choice(lx, top + 96, 120, 26, _("Tab position:"));
     tabpos->add(_("Top"));
     tabpos->add(_("Bottom"));
@@ -320,8 +325,8 @@ void show_build_commands_dialog(const LanguageDef *lang) {
                             _("Commands run in the folder of the file, which is saved first.\n"
                             "%f file name   %p full path   %d folder   %n name without extension\n"
                             "%1 %2 %3 as in Glimmer (folder, file name, name without extension)\n"
-                            "Start a command with %term% to run it in a terminal window\n"
-                            "(set the terminal in Preferences). Other commands show their\n"
+                            "Start a command with %term% to run it in the terminal of the panel\n"
+                            "(or in the terminal set in Preferences). Other commands show their\n"
                             "output in the output panel, where errors can be clicked."));
     help->labelsize(12);
     help->align(FL_ALIGN_LEFT | FL_ALIGN_TOP | FL_ALIGN_INSIDE);

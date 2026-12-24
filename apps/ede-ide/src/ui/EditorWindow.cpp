@@ -258,6 +258,12 @@ EditorWindow::EditorWindow(int w, int h) : Fl_Double_Window(w, h, "ede-ide") {
         goto_output_location(loc.file, loc.line, loc.column, dir);
     };
     output_->on_stop = [this] { cmd_stop(); };
+    output_->on_terminal_exit = [this](int status) {
+        flash(status == 0 ? _("Finished") : _("Finished with errors"), status != 0);
+        if (EditorWidget *e = current_editor())
+            if (Fl::focus() && output_->contains(Fl::focus()))
+                e->take_focus();
+    };
     output_->on_close = [this] { show_output(false); };
 
     build_statusbar();
