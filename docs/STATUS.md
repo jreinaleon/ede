@@ -15,11 +15,13 @@ Updated at the end of each session (2026-12-24). This file holds **one** restart
 - 2026-12-24: `ede-db` (in `ede-core`) lists, checks and changes the keys of the configuration database; their types and limits are in `base/ede-core/data/keys.sql`. **No settings in `.conf` files any more**: theme, preferred programs, idle, keyboard flag, file manager and IDE are keys too; the old files are not imported. Rebuild everything to get it.
 - 2026-12-24: submenus and window menus stay on the screen (compositor; the Settings submenu of the start menu went off the bottom). Rebuild `ede-compositor` and restart the session (test 2.13).
 - 2026-12-24: locking the screen with a menu open no longer leaves the password field without keyboard (compositor). Same rebuild (test 2.14). If a locker is ever stuck: `pkill -USR1 swaylock` from another console or SSH.
+- 2026-12-24: the file manager and the image viewer have toolbars (and a delete bug with `..` is fixed, test 6.53).
+- 2026-12-24: the quick launch of the panel is listed before the window list, so it shows on the left (`ede-panel-conf`, test 3.20). If it was already on, press "Move up" once.
 - **Almost none of the work of 2026-12-21 to 23 has been seen on the real screen.** It was tried headless in cloud sessions, mostly on Ubuntu 24.04. Each entry of the history says what was not tried.
 
 ### What is missing
 
-**1. Real-screen tests (Jose), the main thing.** The list is [`pending-tests.md`](pending-tests.md), from 5.7 on; start with 6.49 (`ede-files`) and 3.13 to 3.19 (panel); 6.53 tries the toolbars of `ede-files` and `ede-image-view`. On `ede-sid`, first pull `main` in `~/ede-work-v2/ede`, then:
+**1. Real-screen tests (Jose), the main thing.** The list is [`pending-tests.md`](pending-tests.md), from 5.7 on; start with 6.49 (`ede-files`) and 3.13 to 3.20 (panel); 6.53 tries the toolbars of `ede-files` and `ede-image-view`. On `ede-sid`, first pull `main` in `~/ede-work-v2/ede`, then:
 
 1. `tools/build-all.sh --deps --prefix ~/ede-work-v2/install` (every component in `tools/repos.txt`, FLTK included, and the new packages);
 2. `tools/build.sh --prefix ~/ede-work-v2/install ede-compositor` (the compositor is in another list);
@@ -57,6 +59,7 @@ Many old `claude/*` branches remain on GitHub; whether all their content is in `
 
 - The tree on `ede-sid` (host `debian-ede`) is `~/ede-work-v2/ede`, the install prefix `~/ede-work-v2/install` and the builds `~/ede-work-v2/build`; `~/ede-work` is the old layout, do not use it for new work. A session runs inside the VM or reaches it with `ssh ede-sid`. Commit identity: `rules/workflow.md`; the VM has GitHub credentials.
 - **Headless test**: `WLR_BACKENDS=headless WLR_RENDERER=pixman ede-compositor/build/ede-compositor --test-protocols`; `vinput` (from `tools/cloud/vinput.c`, built with `wayland-scanner` to `~/ede-work/test/vinput`; FIFO + `1280 720`) sends mouse and keyboard; `grim` takes screenshots; environment `XDG_RUNTIME_DIR=/run/user/1000` (or a private directory), `WAYLAND_DISPLAY=wayland-0`, `LD_LIBRARY_PATH` and `XDG_DATA_DIRS` with the prefix, a disposable `XDG_CONFIG_HOME`, and for the start menu `XDG_CONFIG_DIRS=<prefix>/etc/xdg` and `XDG_MENU_PREFIX=ede-`. `ctest --test-dir ede-compositor/build` runs the suite. Outputs can be unplugged with `output-remove NAME` and `output-add` through the IPC (only with `--test-protocols`).
-- **Autologin (2026-12-20)**: `ede-sid` logs `jose` in on tty1 at boot and starts `startede-compositor` from `~/ede-work-v2/install` (set with `tools/autologin.sh --prefix ~/ede-work-v2/install`; undo with `tools/autologin.sh --remove`). Logging out of EDE leaves a shell on tty1; SSH and the other consoles are not affected.
+- **Session on `ede-sid` (2026-12-24)**: run by greetd, not by the tty1 autologin described next. Restart it with `sudo systemctl restart greetd`, which ends at the login screen (autologin applies only at boot).
+- **Autologin (2026-12-20, replaced by greetd on `ede-sid`)**: `ede-sid` logs `jose` in on tty1 at boot and starts `startede-compositor` from `~/ede-work-v2/install` (set with `tools/autologin.sh --prefix ~/ede-work-v2/install`; undo with `tools/autologin.sh --remove`). Logging out of EDE leaves a shell on tty1; SSH and the other consoles are not affected.
 - **Real screen**: the launch command, the ways out and the `polkitd` requirement are in the Tests section of `ede-compositor/CLAUDE.md`.
 - The compositor is the base of the desktop from now on; the labwc session (`ede-session`) stays as it was.

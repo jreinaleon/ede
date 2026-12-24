@@ -16,7 +16,7 @@ Collected on 2026-12-20 from `docs/STATUS.md`, the `CLAUDE.md` of each component
 
 ## 0. Before starting
 
-- The EDE session starts by itself on tty1 (autologin, `tools/autologin.sh`) from `~/ede-work-v2/install`. The commands below are typed in `foot` inside EDE.
+- The session of `ede-sid` is run by greetd: it logs in by itself at boot; `sudo systemctl restart greetd` ends it and leaves the login screen (2026-12-24). The commands below are typed in `foot` inside EDE.
 - `ede-sid` has **no web browser** (no `firefox`, no `x-www-browser`). Tests 1.5, 1.7, 6.3 and 6.4 need one: `sudo apt install firefox-esr`.
 - `swaylock`, `swayidle`, `wlopm`, `grim`, `polkitd` and `adwaita-icon-theme` are installed. There is **no polkit agent** and no `orca`.
 - Safeguard keys (exit, console switch): send them from the VirtualBox menu (Input > Keyboard) if they clash with the host.
@@ -78,6 +78,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **3.17 Virtual desktops** [Jose] (checked headless on `ede-compositor`): rebuild `ede-core`, `ede-compositor`, `ede-applet-pager`, `ede-panel-conf`, log out and in. In the panel settings choose 1, 2, 3 and 4 desktops and "Apply": the switcher follows, with 1 it is gone and the window list takes its room; windows of a removed desktop appear on the last one; the choice survives logging in again.
 - [ ] **3.18 Start menu and drop-down** [Jose] (checked headless on `ede-compositor`): rebuild `ede-core`, `ede-panel`, every applet and `ede-panel-conf`, log out and in. The start menu opens against the left edge. Tick the drop-down in the panel settings: three applets stay beside the clock and the keyboard layout, the others are in the column of the arrow; volume and brightness work from there; it closes by itself.
 - [ ] **3.19 Right click on applets** [Jose]: right click on volume, network, Bluetooth, removable devices and updates does the applet's action, not the panel's menu.
+- [ ] **3.20 Quick launch on the left** [Jose] (new on 2026-12-24): rebuild `ede-panel-conf`. In "Panel settings", "Left side", "Quick launch" is above "Window list"; if it was already ticked and sits below, press "Move up" once. After Apply the field is at the left, before the window buttons.
 
 ## 4. Desktop
 
@@ -117,6 +118,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **5.19 ede-display-conf** [Jose] ("Screens" in Settings; headless only so far, with screens that have no list of resolutions): the list shows the resolutions of the monitor; change one and keep it; change it again and wait 15 seconds, the old one comes back; scale 150 %; after logging in again the kept setting is there. With a second screen in VirtualBox: drag it to each side and unplug it.
 - [ ] **5.20 ede-printers** [Jose] (checked headless against a test server with a simulated printer; needs `cups` and `libcups2-dev`; be in the group `lpadmin`): "Printers" in Settings; a real printer appears under "Add a printer", add it and print the test page; options (paper, both sides, colour) and a print from the document viewer use them; pause, send a job, cancel it, resume; switch the printer off and see the notice; remove it. Say if a password is asked for and whether it is accepted.
 - [ ] **5.21 ede-users** [Jose] (checked headless; needs `accountsservice`): `tools/build.sh ede-users`, "Users" in Settings. Your account shows "(you)" and, if it is the only administrator, cannot be deleted, locked or made standard. Add a test user (the password window of polkit must appear), log out and in as that user; change its name and password, make it administrator and back, lock and unlock it, delete it with and without its home folder. Cancel the password window once: nothing changes and it says so.
+- [ ] **5.22 Settings in the database** [Jose] (new on 2026-12-24): rebuild everything. The old `.conf` files are not imported: set theme, preferred programs, idle and keyboard flag again; each is kept after logging in again. `ede-db` lists the keys and refuses a value of the wrong type or out of range.
 
 ## 6. Applications
 
