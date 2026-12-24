@@ -10,6 +10,7 @@ Updated at the end of each session (2026-12-24). This file holds **one** restart
 - The desktop is built with **FLTK 1.4.3 and EDE's patches** (`base/ede-fltk/patches/`); no FLTK 1.5 (Jose, 2026-12-23).
 - The application queue of 2026-12-23 (35 entries) is finished, Writer (`apps/ede-writer`) and the spreadsheet (`apps/ede-sheet`) included.
 - Last changes (2026-12-23): toolbars and button icons; manual memory replaced by RAII and the standard library; a data-loss fix in `ede-files` (delete and move through links); the "Panel" settings window (`ede-panel-conf`: applets, edge, width, automatic hiding), 1 to 4 virtual desktops, start menu flush left and an optional drop-down for applets.
+- 2026-12-24: `ede-ide` has icons on every toolbar button, Glimmer's command-line options and tabs that can be dragged (test 6.54); running programs in a terminal inside its bottom panel waits for `base/ede-term-core`.
 - 2026-12-24: `ede-db` (in `ede-core`) lists, checks and changes the keys of the configuration database; their types and limits are in `base/ede-core/data/keys.sql`. Rebuild `ede-core` to get it. Settings still in `.conf` files: `databases.md`.
 - **Almost none of the work of 2026-12-21 to 23 has been seen on the real screen.** It was tried headless in cloud sessions, mostly on Ubuntu 24.04. Each entry of the history says what was not tried.
 
