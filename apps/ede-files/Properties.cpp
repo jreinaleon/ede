@@ -28,6 +28,7 @@
 #include <FL/Fl_Tabs.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Return_Button.H>
+#include <edelib/ToolBar.h>
 #include <FL/Fl_Check_Button.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Shared_Image.H>
@@ -295,6 +296,8 @@ Properties::Properties(const char* file)  : edelib::Window(DIALOG_WIDTH, DIALOG_
 	// Ok & Cancel buttons
 	ok_but = new Fl_Return_Button(w()-200, h()-30, 90, 25, _("&Ok")); 
 	canc_but = new Fl_Button(w()-100, h()-30, 90, 25, _("&Cancel"));
+	edelib::button_icon(ok_but, "dialog-ok");
+	edelib::button_icon(canc_but, "dialog-cancel");
 	ok_but->callback(properties_ok_cb);
 	canc_but->callback(properties_cancel_cb);
 	end();

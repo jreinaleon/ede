@@ -890,3 +890,47 @@ msgstr ""
 "No se pudo mover\n"
 "\t%s\n"
 "%s"
+
+#: apps/ede-files/ede-files.cpp
+msgid "Go to the parent folder"
+msgstr "Ir a la carpeta superior"
+
+#: apps/ede-files/ede-files.cpp
+msgid "Go to the home folder"
+msgstr "Ir a la carpeta personal"
+
+#: apps/ede-files/ede-files.cpp
+msgid "Refresh"
+msgstr "Actualizar"
+
+#: apps/ede-files/ede-files.cpp
+msgid "Cut"
+msgstr "Cortar"
+
+#: apps/ede-files/ede-files.cpp
+msgid "Copy"
+msgstr "Copiar"
+
+#: apps/ede-files/ede-files.cpp
+msgid "Paste"
+msgstr "Pegar"
+
+#: apps/ede-files/ede-files.cpp
+msgid "Delete"
+msgstr "Borrar"
+
+#: apps/ede-files/ede-files.cpp
+msgid "Icon view"
+msgstr "Vista de iconos"
+
+#: apps/ede-files/ede-files.cpp
+msgid "Detailed list"
+msgstr "Lista detallada"
+
+#: apps/ede-files/ede-files.cpp
+msgid "Show or hide the directory tree"
+msgstr "Mostrar u ocultar el árbol de carpetas"
+
+#: apps/ede-files/ede-files.cpp
+msgid "Show or hide hidden files"
+msgstr "Mostrar u ocultar los archivos ocultos"

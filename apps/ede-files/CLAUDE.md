@@ -26,6 +26,8 @@ enough; read `docs/` only if the task crosses components.
 
 - **Links, move and data loss (2026-12-23):** what copy, move and delete work on is listed by `fsops.cpp` (no FLTK; test `tests/test_fsops.cpp`). Deleting and moving never follow a symbolic link: the link itself is removed or moved. Before, deleting a folder that held a link to a folder deleted what was in the target. A move on the same filesystem renames a folder in one piece (before, it asked to overwrite each file it had just moved, and "Overwrite" deleted it). The same filesystem is told by the device of the files, not by the mount table. A move to another filesystem removes a source only if it was copied. Copying still follows links (a link to a folder above it is not detected).
 
+- **Toolbar and button icons (2026-12-24):** `edelib/ToolBar.h` below the menu (parent folder, home, refresh; cut, copy, paste, delete; icon view, detailed list, directory tree, hidden files); icons on the buttons of Properties, "Open with" and the progress window. Fixed with it: Delete with `..` selected or focused deleted the contents of the parent folder (after asking); `..` is now never deleted, cut or copied. Headless sway, Ubuntu 24.04: parent folder, tree, hidden files and icon view from the toolbar, Delete on `..` does nothing, Spanish tooltips. Not tried: the dialogs' icons, cut, copy, paste and delete from the toolbar.
+
 ## Tests in the VM
 
 - ✅ Headless on `ede-sid` (2026-12-20): `ede-launch "<desktop>/new folder"` opens that folder in `ede-files` (screenshot); `--launch file_manager` alone and a preference that is not installed also start it; the start menu dump lists `ede-files.desktop` under Accessories; Papirus has `system-file-manager`.

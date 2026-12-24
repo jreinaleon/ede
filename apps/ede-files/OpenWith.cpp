@@ -28,6 +28,7 @@
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Return_Button.H>
+#include <edelib/ToolBar.h>
 #include <FL/Fl_Shared_Image.H>
 #include <FL/Fl_File_Chooser.H>
 
@@ -137,11 +138,14 @@ OpenWith::OpenWith()  : edelib::Window(DIALOG_WIDTH, DIALOG_HEIGHT, _("Choose pr
 	// Ok & Cancel buttons
 	but1 = new Fl_Return_Button(w()-200, 115, 90, 25, _("&Ok")); 
 	but2 = new Fl_Button(w()-100, 115, 90, 25, _("&Cancel"));
+	edelib::button_icon(but1, "dialog-ok");
+	edelib::button_icon(but2, "dialog-cancel");
 	but1->callback(openwith_ok_cb,inpt);
 	but2->callback(openwith_cancel_cb);
 
 	// Browse button
 	but3 = new Fl_Button(w()-90, 45, 80, 25, _("&Browse..."));
+	edelib::button_icon(but3, "document-open");
 	but3->callback(openwith_browse_cb,inpt);
 
 	// Always use this program...

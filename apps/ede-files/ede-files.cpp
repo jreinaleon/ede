@@ -37,6 +37,7 @@
 #include <edelib/Run.h>
 #include <string>
 #include <edelib/StrUtil.h>
+#include <edelib/ToolBar.h>
 #include <edelib/Window.h>
 
 #include "EDE_FileView.h" // our file view widget
@@ -91,6 +92,7 @@ bool notify_available;
 const int default_window_width = 600;
 const int default_window_height = 400;
 const int menubar_height = 30;
+const int bars_height = menubar_height + edelib::ToolBar::HEIGHT; // menu and toolbar
 const int location_bar_height = 40;
 const int statusbar_height = 24;
 const int statusbar_width = 400;
@@ -588,13 +590,13 @@ void locationbar_cb(Fl_Widget*, void*) {
 	showlocation = !showlocation;
 	if (showlocation) {
 		location_bar->show();
-		location_bar->resize(0, menubar_height, win->w(), location_bar_height);
-		tile->resize(0, menubar_height+location_bar_height, win->w(), win->h()-menubar_height-location_bar_height-statusbar_height);
+		location_bar->resize(0, bars_height, win->w(), location_bar_height);
+		tile->resize(0, bars_height+location_bar_height, win->w(), win->h()-bars_height-location_bar_height-statusbar_height);
 		win->init_sizes();
 		win->redraw();
 	} else {
-		location_bar->resize(0, menubar_height, win->w(), 0);
-		tile->resize(0, menubar_height, win->w(), win->h()-menubar_height-statusbar_height);
+		location_bar->resize(0, bars_height, win->w(), 0);
+		tile->resize(0, bars_height, win->w(), win->h()-bars_height-statusbar_height);
 		location_bar->hide();
 		win->init_sizes();
 		win->redraw();
@@ -985,6 +987,42 @@ void context_cb(Fl_Widget*, void*) {
 
 
 /*-----------------------------------------------------------------
+	Toolbar: the same actions as the menus
+-------------------------------------------------------------------*/
+
+void up_cb(Fl_Widget*, void*) { loaddir((current_dir + "..").c_str()); }
+void home_cb(Fl_Widget*, void*) { loaddir(edelib::dir_home().c_str()); }
+
+// the menu toggles its own check marks; from the toolbar they are set by hand
+void tree_button_cb(Fl_Widget*, void*) {
+	showtree_cb(nullptr, nullptr);
+	update_menu_item(_("Directory &tree"), showtree);
+}
+void hidden_button_cb(Fl_Widget*, void*) {
+	showhidden_cb(nullptr, nullptr);
+	update_menu_item(_("&Hidden files"), showhidden);
+}
+
+static void build_toolbar() {
+	auto* bar = new edelib::ToolBar(0, menubar_height, default_window_width);
+	bar->add("go-up", _("Go to the parent folder"), up_cb);
+	bar->add("go-home", _("Go to the home folder"), home_cb);
+	bar->add("view-refresh", _("Refresh"), refresh_cb);
+	bar->gap();
+	bar->add("edit-cut", _("Cut"), cut_cb);
+	bar->add("edit-copy", _("Copy"), copy_cb);
+	bar->add("edit-paste", _("Paste"), paste_cb);
+	bar->add("edit-delete", _("Delete"), delete_cb);
+	bar->gap();
+	bar->add("view-list-icons", _("Icon view"), iconsview_cb);
+	bar->add("view-list-details", _("Detailed list"), listview_cb);
+	bar->add("view-list-tree", _("Show or hide the directory tree"), tree_button_cb);
+	bar->add("view-hidden", _("Show or hide hidden files"), hidden_button_cb);
+	bar->finish();
+}
+
+
+/*-----------------------------------------------------------------
 	main()
 -------------------------------------------------------------------*/
 
@@ -1040,9 +1078,11 @@ FL_NORMAL_SIZE=12;
 		ede_translate_menu(main_menu_definition);
 		main_menu->menu(main_menu_definition);
 
-		location_bar = new Fl_Group(0, menubar_height, default_window_width, location_bar_height);
+		build_toolbar();
+
+		location_bar = new Fl_Group(0, bars_height, default_window_width, location_bar_height);
 		location_bar->begin();
-			location_input = new My_File_Input(70, menubar_height+2, default_window_width-200, location_bar_height-5, _("L&ocation:"));
+			location_input = new My_File_Input(70, bars_height+2, default_window_width-200, location_bar_height-5, _("L&ocation:"));
 			location_input->align(FL_ALIGN_LEFT);
 			location_input->callback(location_input_cb);
 			location_input->when(FL_WHEN_ENTER_KEY_CHANGED);
@@ -1050,13 +1090,13 @@ FL_NORMAL_SIZE=12;
 		location_bar->box(FL_UP_BOX);
 		location_bar->resizable(location_input);
 
-		tile = new Fl_Tile(0, menubar_height+location_bar_height, default_window_width, default_window_height-menubar_height-location_bar_height-statusbar_height);
+		tile = new Fl_Tile(0, bars_height+location_bar_height, default_window_width, default_window_height-bars_height-location_bar_height-statusbar_height);
 		tile->begin();
-			dirtree = new DirTree(0, menubar_height+location_bar_height, default_tree_width, default_window_height-menubar_height-location_bar_height-statusbar_height);
+			dirtree = new DirTree(0, bars_height+location_bar_height, default_tree_width, default_window_height-bars_height-location_bar_height-statusbar_height);
 			dirtree->when(FL_WHEN_ENTER_KEY_ALWAYS|FL_WHEN_RELEASE_ALWAYS);
 			dirtree->callback(tree_cb);
 
-			view = new FileView(150, menubar_height+location_bar_height, default_window_width-default_tree_width, default_window_height-menubar_height-location_bar_height-statusbar_height);
+			view = new FileView(150, bars_height+location_bar_height, default_window_width-default_tree_width, default_window_height-bars_height-location_bar_height-statusbar_height);
 			view->callback(open_cb);
 			// callbacks for file ops
 			view->rename_callback(do_rename);

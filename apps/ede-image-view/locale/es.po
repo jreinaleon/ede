@@ -225,3 +225,63 @@ msgid ""
 msgstr ""
 "No se encuentra el fichero:\n"
 "%s"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Open"
+msgstr "Abrir"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Previous picture"
+msgstr "Imagen anterior"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Next picture"
+msgstr "Imagen siguiente"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Zoom out"
+msgstr "Reducir"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Zoom in"
+msgstr "Ampliar"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Original size"
+msgstr "Tamaño original"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Zoom to fit the window"
+msgstr "Ajustar a la ventana"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Fullscreen"
+msgstr "Pantalla completa"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Rotate left"
+msgstr "Girar a la izquierda"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Rotate right"
+msgstr "Girar a la derecha"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Flip horizontally"
+msgstr "Voltear horizontalmente"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Flip vertically"
+msgstr "Voltear verticalmente"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Crop to selection"
+msgstr "Recortar la selección"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Undo"
+msgstr "Deshacer"
+
+#: apps/ede-image-view/ede-image-view.cpp
+msgid "Save as"
+msgstr "Guardar como"

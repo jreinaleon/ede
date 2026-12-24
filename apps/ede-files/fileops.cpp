@@ -35,6 +35,7 @@
 #include <edelib/StrUtil.h>
 #include <edelib/MimeType.h>
 #include <edelib/MessageBox.h>
+#include <edelib/ToolBar.h>
 #include <edelib/Handle.h>
 
 
@@ -139,7 +140,7 @@ void do_cut_copy(bool m_copy) {
 	}
 	if (nselected==0) { //nothing selected, use the focused item
 		const char* p = view->path(view->get_focus());
-		if (!p) return;
+		if (!p || std::string_view(p).ends_with("/..")) return;
 		buf.append("file://").append(p).append("\r\n");
 		nselected=1;
 	}
@@ -277,12 +278,13 @@ void do_delete() {
 	std::vector<std::string> files_list;
 
 	for (int i=1; i<=view->size(); i++)
-		if (view->selected(i)==1)
+		// never the ".." entry: it would delete the parent folder
+		if (view->selected(i)==1 && !std::string_view(view->path(i)).ends_with("/.."))
 			expand_dirs(view->path(i), files_list);
 
 	if (files_list.empty()) { //nothing selected, use the focused item
 		const char* focused = view->path(view->get_focus());
-		if (!focused) return;
+		if (!focused || std::string_view(focused).ends_with("/..")) return;
 		expand_dirs(focused, files_list);
 	}
 
@@ -446,7 +448,8 @@ static void paste_files(const std::string& to) {
 	Fl_Box* caption = new Fl_Box(20,20,310,25, _("Counting files in directories"));
 	caption->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
 	cut_copy_progress = new Fl_Progress(20,60,310,20);
-	Fl_Button* stop_button = new Fl_Button(145,100,60,40, _("&Stop"));
+	Fl_Button* stop_button = new Fl_Button(135,100,80,40, _("&Stop"));
+	edelib::button_icon(stop_button, "process-stop");
 	stop_button->callback(stop_copying_cb,caption);
 	progress_window->end();
 	progress_window->show();

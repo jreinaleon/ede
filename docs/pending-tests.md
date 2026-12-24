@@ -170,6 +170,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **6.44 ede-remote** [Jose] (checked headless with TigerVNC and FreeRDP's own server): install `libvncserver-dev` and `freerdp3-sdl`, `tools/build.sh ede-remote`. "Remote Desktop" in the Network menu; save an RDP and a VNC connection; connect to a Windows computer (or xrdp) and to a VNC server: keyboard with AltGr and accents, pointer, wheel, clipboard both ways, full screen (F8 leaves it in VNC), sound in RDP, a wrong password, a computer that is off.
 - [ ] **6.48 Toolbars and icons on the buttons** [Jose]: rebuild `ede-core` first. In every changed program the icons are seen (also with a dark theme), buttons with text are not cut off, toolbar buttons do what the menu does and have a tooltip. `ede-web` was not built in the cloud.
 - [ ] **6.49 ede-files, links and moving** [Jose] (do this first): rebuild `ede-files`. Delete a folder that holds a link to another folder: the other folder keeps its files; delete the link alone. Move a folder with files (Cut, Paste): no questions, nothing lost; also move to a USB stick.
+- [ ] **6.53 Toolbars of the file manager and the image viewer** [Jose]: rebuild `ede-files` and `ede-image-view`. Cut, copy, paste and delete from the file manager toolbar; icons in Properties and "Open with"; in the viewer, crop and save from the toolbar. Delete with `..` selected does nothing.
 
 ## 7. Games
 

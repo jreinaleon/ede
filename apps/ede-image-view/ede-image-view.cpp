@@ -46,6 +46,7 @@
 #include <FL/filename.H>
 #include <edelib/Ede.h>
 #include <edelib/ImageOps.h>
+#include <edelib/ToolBar.h>
 
 #define DEBUG 1
 
@@ -72,6 +73,8 @@ bool modified = false;                                 // pic differs from the f
 
 class ScrolledImage;
 ScrolledImage* s;
+edelib::ToolBar* bar;
+int bar_width; // what the buttons of the toolbar take
 
 int screen_x, screen_y, screen_w, screen_h;
 
@@ -85,6 +88,8 @@ void nextpic();
 void prevpic();
 void loadimage();
 void showimage();
+void fit_window(int width, int height);
+void place_picture(int top);
 void newdir();
 bool discard_edits();
 void rotate_left_cb(Fl_Widget*,void*);
@@ -126,8 +131,13 @@ void fullscreen_cb(Fl_Widget* b,void*) {
 	if (isfull) {
 		w->fullscreen_off(X,Y,W,H);
 		isfull=false;
+		bar->show();
+		place_picture(bar->h());
 	} else {
 		X=w->x(); Y=w->y(); W=w->w(); H=w->h();
+		// the picture alone on the whole screen
+		bar->hide();
+		place_picture(0);
 		w->fullscreen();
 		isfull=true;
 	}
@@ -138,8 +148,8 @@ void zoomin_cb(Fl_Widget* b,void*) {
 	autozoom=false; 
 	showimage(); 
 
-	if(shown && (shown->w() > w->w() || shown->h() > w->h()) && (w->w() < screen_w && w->h() < screen_h))
-		w->size(shown->w(), shown->h());
+	if(shown && (shown->w() > w->w() || shown->h() > w->h() - bar->h()) && (w->w() < screen_w && w->h() < screen_h))
+		fit_window(shown->w(), shown->h());
 }
 
 void zoomout_cb(Fl_Widget* b,void*) { 
@@ -147,9 +157,8 @@ void zoomout_cb(Fl_Widget* b,void*) {
 	autozoom=false; 
 	showimage(); 
 
-	// some minimal size
-	if(shown && w->w() > 10 && w->h() > 10)
-		w->size(shown->w(), shown->h());
+	if(shown)
+		fit_window(shown->w(), shown->h());
 }
 void zoomrestore_cb(Fl_Widget* b,void*) { zoomfactor = 1; autozoom=false; showimage(); }
 void zoomauto_cb(Fl_Widget *b,void*) { autozoom = !autozoom; showimage(); } 
@@ -189,9 +198,9 @@ public:
 		align(FL_ALIGN_INSIDE|FL_ALIGN_CENTER);
 		begin();
 	
-		b = new Fl_Box(w/2,h/2,0,0);
+		b = new Fl_Box(x+w/2,y+h/2,0,0);
 
-		mb = new Fl_Menu_Button (0,0,0,0);
+		mb = new Fl_Menu_Button (x,y,0,0); // inside, or the scroll would reach it
 		mb->type(Fl_Menu_Button::POPUP3);
 		mb->menu(0);
 		mb->box(FL_NO_BOX);
@@ -210,11 +219,12 @@ public:
 
 	// Resize the box containing image
 	void resizebox(int W, int H) {
+		scroll_to(0, 0); // the box is placed from the top left corner
 		int X=0,Y=0;
 		int aw = w()-scrollbar.w(); int ah=h()-hscrollbar.h();
 		if(aw>W) X=(aw-W)/2;
 		if(ah>H) Y=(ah-H)/2;
-		b->resize(X,Y,W,H);
+		b->resize(x()+X,y()+Y,W,H);
 	}
 	
 	void resize(int x,int y,int w,int h) {
@@ -296,6 +306,12 @@ public:
 };
 
 
+// The picture takes the window below "top" (the toolbar, or nothing in fullscreen)
+void place_picture(int top) {
+	s->resize(0, top, w->w(), w->h() - top);
+	w->init_sizes();
+}
+
 // Directory changed, get new directory from filename
 void newdir() {
 	// There must be at least one '/'
@@ -305,6 +321,13 @@ void newdir() {
 	nfiles=0;
 }
 
+
+// Size the window for a picture of that size, never narrower than the toolbar
+void fit_window(int width, int height) {
+	if (w->fullscreen_active()) return;
+	const int extra = bar->visible() ? bar->h() : 0;
+	w->size(std::max(bar_width, std::min(width, screen_w)), std::min(height + extra, screen_h));
+}
 
 // The window title: file, size, zoom and whether there are unsaved edits
 static void set_title() {
@@ -558,6 +581,32 @@ void prevnext(int direction) {
 void nextpic() { prevnext(1); }
 void prevpic() { prevnext(0); }
 
+// The toolbar has the actions of the right-click menu
+static void build_toolbar(int width) {
+	bar = new edelib::ToolBar(0, 0, width);
+	bar->add("document-open", _("Open"), open_cb);
+	bar->add("go-previous", _("Previous picture"), prev_cb);
+	bar->add("go-next", _("Next picture"), next_cb);
+	bar->gap();
+	bar->add("zoom-out", _("Zoom out"), zoomout_cb, nullptr, "-");
+	bar->add("zoom-in", _("Zoom in"), zoomin_cb, nullptr, "+");
+	bar->add("zoom-original", _("Original size"), zoomrestore_cb);
+	bar->add("zoom-fit-page", _("Zoom to fit the window"), zoomauto_cb);
+	bar->add("view-fullscreen", _("Fullscreen"), fullscreen_cb);
+	bar->gap();
+	bar->add("object-rotate-left", _("Rotate left"), rotate_left_cb);
+	bar->add("object-rotate-right", _("Rotate right"), rotate_right_cb);
+	bar->add("object-flip-horizontal", _("Flip horizontally"), flip_h_cb);
+	bar->add("object-flip-vertical", _("Flip vertically"), flip_v_cb);
+	bar->add("image-crop", _("Crop to selection"), crop_cb);
+	bar->gap();
+	bar->add("edit-undo", _("Undo"), undo_cb);
+	bar->add("document-save", _("Save"), save_cb);
+	bar->add("document-save-as", _("Save as"), saveas_cb);
+	bar_width = bar->take(0) + 4;
+	bar->finish();
+}
+
 int main (int argc, char **argv) {
 	EDE_APPLICATION("ede-image-view");
 
@@ -601,8 +650,11 @@ int main (int argc, char **argv) {
 	
 	// Main window
 
-	w = new Fl_Double_Window(400, 200, _("View picture"));
-	s = new ScrolledImage(0,0,400,200);
+	// built wider than the toolbar: FLTK resizes the buttons from the first geometry
+	const int initial_width = 800;
+	w = new Fl_Double_Window(initial_width, 200 + edelib::ToolBar::HEIGHT, _("View picture"));
+	build_toolbar(initial_width);
+	s = new ScrolledImage(0,bar->h(),initial_width,200);
 	s->color(33);
 	s->labelcolor(FL_WHITE);
 	ede_translate_menu(mainmenu);
@@ -611,6 +663,9 @@ int main (int argc, char **argv) {
 	w->resizable(s);
 	w->end();
 	w->align(FL_ALIGN_INSIDE|FL_ALIGN_CENTER);
+	w->size_range(bar_width, edelib::ToolBar::HEIGHT + 50);
+	w->init_sizes();
+	w->size(std::max(400, bar_width), w->h());
 
 
 	// Check that file exists and open
@@ -631,12 +686,8 @@ int main (int argc, char **argv) {
 	}
 
 	// Resize window to image size or screen
-	int W,H;
-	if (shown) { // skip if file not found
-		if (shown->w()>Fl::w()) W=Fl::w(); else W=shown->w();
-		if (shown->h()>Fl::h()) H=Fl::h(); else H=shown->h();
-		w->resize(0,0,W,H);
-	}
+	if (shown) // skip if file not found
+		fit_window(shown->w(), shown->h());
 	// Window manager should make sure that window is fully visible
 
 	w->show(argc,argv);
