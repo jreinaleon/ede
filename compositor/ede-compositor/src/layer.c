@@ -298,6 +298,32 @@ static void layer_popup_place(struct layer_popup *popup)
 	wlr_scene_node_set_position(&popup->holder->node, lx, ly);
 }
 
+// What the panels leave free of the output of the layer surface, in the surface's coordinates;
+// the whole output when all of it is taken.
+static struct wlr_box layer_free_area(const struct layer *layer)
+{
+	struct wlr_box box = layer->output->usable;
+	if (box.width <= 0 || box.height <= 0) {
+		wlr_output_layout_get_box(layer->server->output_layout, layer->output->wlr_output, &box);
+	}
+	int lx = 0;
+	int ly = 0;
+	wlr_scene_node_coords(&layer->scene->tree->node, &lx, &ly);
+	box.x -= lx;
+	box.y -= ly;
+	return box;
+}
+
+bool layer_popup_area(const struct wlr_layer_surface_v1 *layer_surface, struct wlr_box *box)
+{
+	const struct layer *layer = layer_surface->data;
+	if (layer == nullptr || layer->output == nullptr) {
+		return false;
+	}
+	*box = layer_free_area(layer);
+	return true;
+}
+
 static void layer_popup_commit(struct wl_listener *listener, void *)
 {
 	struct layer_popup *popup = wl_container_of(listener, popup, commit);
@@ -305,19 +331,9 @@ static void layer_popup_commit(struct wl_listener *listener, void *)
 		return;
 	}
 	if (popup->xdg_popup->base->initial_commit) {
-		// Keep the popup inside what the panels leave free of the output of its layer surface, so a
-		// menu of the panel opens above (or below) the panel and not over it (box in the layer
-		// surface's coordinates). Without a free area (all taken) the whole output is used.
-		struct wlr_box box = popup->layer->output->usable;
-		if (box.width <= 0 || box.height <= 0) {
-			wlr_output_layout_get_box(popup->layer->server->output_layout,
-				popup->layer->output->wlr_output, &box);
-		}
-		int lx = 0;
-		int ly = 0;
-		wlr_scene_node_coords(&popup->layer->scene->tree->node, &lx, &ly);
-		box.x -= lx;
-		box.y -= ly;
+		// Keep the popup inside what the panels leave free, so a menu of the panel opens above
+		// (or below) the panel and not over it.
+		struct wlr_box box = layer_free_area(popup->layer);
 		wlr_xdg_popup_unconstrain_from_box(popup->xdg_popup, &box);
 		wlr_xdg_surface_schedule_configure(popup->xdg_popup->base);
 	}

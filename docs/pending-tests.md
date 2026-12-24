@@ -52,6 +52,8 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [x] **2.11 Super opens the start menu with any focus** [VM] (new on 2026-12-21): with a window focused, press and release Super: the menu opens, arrows and Escape work, and the window gets the keyboard back. Super+L and Super+Tab do not open it.
 - [x] **2.12 Hider, double click, time message** [VM] (new on 2026-12-21): the fold button is shaded under the pointer; a double click on a layout in the keyboard dialog applies it; the message of "synchronise" in `ede-timedate` fits the screen, stays above the window and keeps the focus when the window behind is clicked (fixed on 2026-12-21, point 31).
 
+- [ ] **2.13 Submenus stay on screen** [VM] (new on 2026-12-24; rebuild ede-compositor and restart the session): start menu, Settings: the whole submenu is visible, moved up as needed. On a screen too short for it, it starts at the top and scrolls when the pointer reaches the lower edge.
+
 **Branch `claude/test-report-fixes` (Jose, 2026-12-21):** 2.2, 2.3, 2.11, 3.3 and 5.2 to 5.4 pass; 2.12 not run yet.
 
 ## 3. Panel and applets

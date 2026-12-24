@@ -353,6 +353,8 @@ void layer_output_gone(struct output *output); // the output is being destroyed
 // Gives the keyboard to the surface with this namespace until the menu it opens is closed.
 void layer_menu_keyboard(struct server *server, const char *name);
 void layer_cycle_keyboard(struct server *server);
+// The area for the popups of a layer surface, in its coordinates.
+bool layer_popup_area(const struct wlr_layer_surface_v1 *layer_surface, struct wlr_box *box);
 bool layer_click_focus(struct layer *layer); // gives the keyboard to a clicked layer surface
 
 // decor.c

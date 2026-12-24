@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Test client for wlr-layer-shell: puts a coloured bar on every output (and on each one
 // that appears), optionally with a popup, and prints what happens, one line per event:
-//   configured OUTPUT WxH | popup OUTPUT X Y WxH | closed OUTPUT | removed OUTPUT
+//   configured OUTPUT WxH | popup OUTPUT X Y WxH | submenu OUTPUT X Y WxH | closed OUTPUT | removed OUTPUT
 // usage: layer-client [--layer background|bottom|top|overlay] [--exclusive N] [--height H]
 //                     [--anchor top|bottom|full] [--color RRGGBB] [--popup]
+//                     [--submenu]
 #define _GNU_SOURCE
 #include <errno.h>
 #include <stdint.h>
@@ -30,6 +31,10 @@ struct panel {
 	struct xdg_surface *popup_xdg;
 	struct xdg_popup *popup;
 	bool popup_done;
+	// popup of the popup: a submenu
+	struct wl_surface *submenu_surface;
+	struct xdg_surface *submenu_xdg;
+	struct xdg_popup *submenu;
 	bool initial; // there when the client started
 };
 
@@ -48,6 +53,7 @@ static uint32_t opt_anchor = ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | ZWLR_LAYER_SURFA
 static uint32_t opt_color = 0xffff0000;
 static bool opt_popup;
 static bool opt_popup_all; // also on outputs that appear later (the caller removes them only after the popup shows)
+static bool opt_submenu;
 static bool started; // the first roundtrip is over: later outputs are hotplugged
 
 // A solid ARGB buffer.
@@ -78,6 +84,8 @@ static struct wl_buffer *make_buffer(int width, int height, uint32_t color)
 
 // ---- popup ----
 
+static void panel_make_submenu(struct panel *panel);
+
 static void popup_surface_configure(void *data, struct xdg_surface *xdg_surface, uint32_t serial)
 {
 	struct panel *panel = data;
@@ -85,9 +93,31 @@ static void popup_surface_configure(void *data, struct xdg_surface *xdg_surface,
 	struct wl_buffer *buffer = make_buffer(100, 40, 0xff00ff00);
 	wl_surface_attach(panel->popup_surface, buffer, 0, 0);
 	wl_surface_commit(panel->popup_surface);
+	if (opt_submenu && panel->submenu == nullptr) {
+		panel_make_submenu(panel);
+	}
 }
 
 static const struct xdg_surface_listener popup_surface_listener = {popup_surface_configure};
+
+static void submenu_surface_configure(void *data, struct xdg_surface *xdg_surface, uint32_t serial)
+{
+	struct panel *panel = data;
+	xdg_surface_ack_configure(xdg_surface, serial);
+	struct wl_buffer *buffer = make_buffer(100, 100, 0xff0000ff);
+	wl_surface_attach(panel->submenu_surface, buffer, 0, 0);
+	wl_surface_commit(panel->submenu_surface);
+}
+
+static const struct xdg_surface_listener submenu_surface_listener = {submenu_surface_configure};
+
+static void submenu_configure(void *data, struct xdg_popup *, int32_t x, int32_t y, int32_t w, int32_t h)
+{
+	struct panel *panel = data;
+	printf("submenu %s %d %d %dx%d\n", panel->name, x, y, w, h);
+}
+
+static void submenu_done(void *, struct xdg_popup *) {}
 
 static void popup_configure(void *data, struct xdg_popup *, int32_t x, int32_t y, int32_t w, int32_t h)
 {
@@ -105,6 +135,26 @@ static void popup_done(void *data, struct xdg_popup *)
 static void popup_repositioned(void *, struct xdg_popup *, uint32_t) {}
 
 static const struct xdg_popup_listener popup_listener = {popup_configure, popup_done, popup_repositioned};
+static const struct xdg_popup_listener submenu_listener = {submenu_configure, submenu_done, popup_repositioned};
+
+// Beside the popup, from its top edge down, taller than it: like the last entry of a menu.
+static void panel_make_submenu(struct panel *panel)
+{
+	panel->submenu_surface = wl_compositor_create_surface(compositor);
+	panel->submenu_xdg = xdg_wm_base_get_xdg_surface(wm_base, panel->submenu_surface);
+	xdg_surface_add_listener(panel->submenu_xdg, &submenu_surface_listener, panel);
+	struct xdg_positioner *positioner = xdg_wm_base_create_positioner(wm_base);
+	xdg_positioner_set_size(positioner, 100, 100);
+	xdg_positioner_set_anchor_rect(positioner, 0, 0, 100, 40);
+	xdg_positioner_set_anchor(positioner, XDG_POSITIONER_ANCHOR_TOP_RIGHT);
+	xdg_positioner_set_gravity(positioner, XDG_POSITIONER_GRAVITY_BOTTOM_RIGHT);
+	xdg_positioner_set_constraint_adjustment(positioner,
+		XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X | XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_Y);
+	panel->submenu = xdg_surface_get_popup(panel->submenu_xdg, panel->popup_xdg, positioner);
+	xdg_popup_add_listener(panel->submenu, &submenu_listener, panel);
+	xdg_positioner_destroy(positioner);
+	wl_surface_commit(panel->submenu_surface);
+}
 
 static void panel_make_popup(struct panel *panel)
 {
@@ -154,6 +204,11 @@ static void panel_destroy(struct panel *panel)
 			*p = panel->next;
 			break;
 		}
+	}
+	if (panel->submenu != nullptr) {
+		xdg_popup_destroy(panel->submenu);
+		xdg_surface_destroy(panel->submenu_xdg);
+		wl_surface_destroy(panel->submenu_surface);
 	}
 	if (panel->popup != nullptr) {
 		xdg_popup_destroy(panel->popup);
@@ -290,11 +345,14 @@ int main(int argc, char **argv)
 			i++;
 		} else if (strcmp(arg, "--popup") == 0) {
 			opt_popup = true;
+		} else if (strcmp(arg, "--submenu") == 0) {
+			opt_popup = true;
+			opt_submenu = true;
 		} else if (strcmp(arg, "--popup-all") == 0) {
 			opt_popup = true;
 			opt_popup_all = true;
 		} else {
-			fprintf(stderr, "usage: layer-client [--layer L] [--exclusive N] [--height H] [--anchor A] [--color RRGGBB] [--popup]\n");
+			fprintf(stderr, "usage: layer-client [--layer L] [--exclusive N] [--height H] [--anchor A] [--color RRGGBB] [--popup] [--submenu]\n");
 			return 2;
 		}
 	}

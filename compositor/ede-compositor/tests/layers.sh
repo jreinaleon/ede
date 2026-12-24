@@ -62,6 +62,14 @@ wait_for "$dir/bottom.log" "popup HEADLESS-2 10 -40 100x40" 50 || fail "the popu
 kill "$bpid" 2>/dev/null || true
 wait "$bpid" 2>/dev/null || true
 
+# The submenu of that popup, taller than it, would stick out below: it is kept in the same free
+# area (690 high; the popup is at 650, so 100 of submenu start at 590, 60 above the popup).
+"$panel" --anchor bottom --height 30 --exclusive 30 --submenu >"$dir/sub.log" 2>&1 &
+spid=$!
+wait_for "$dir/sub.log" "submenu HEADLESS-2 100 -60 100x100" 50 || fail "the submenu of a bottom panel is not inside the free area: $(grep submenu "$dir/sub.log" | tr "\n" ";")"
+kill "$spid" 2>/dev/null || true
+wait "$spid" 2>/dev/null || true
+
 # A size of 0 asked for an axis that is not anchored to both edges is a protocol error: the
 # client is disconnected and nobody gets the whole output (a panel as tall as the screen
 # after a console switch: FLTK asked for 0x0 while it had no screen). A size of 0 along an
