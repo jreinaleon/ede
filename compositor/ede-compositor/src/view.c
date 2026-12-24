@@ -15,6 +15,7 @@
 #include "server.h"
 
 struct popup {
+	struct server *server;
 	struct wlr_xdg_popup *xdg_popup;
 	struct wl_listener commit;
 	struct wl_listener destroy;
@@ -980,11 +981,39 @@ static void server_new_xdg_decoration(struct wl_listener *, void *data)
 	}
 }
 
+static struct wlr_scene_tree *popup_parent_tree(struct wlr_xdg_popup *xdg_popup)
+{
+	struct wlr_xdg_surface *parent = wlr_xdg_surface_try_from_wlr_surface(xdg_popup->parent);
+	return parent != nullptr ? parent->data : nullptr;
+}
+
 static void popup_commit(struct wl_listener *listener, void *)
 {
 	struct popup *popup = wl_container_of(listener, popup, commit);
-	if (popup->xdg_popup->base->initial_commit) {
-		wlr_xdg_surface_schedule_configure(popup->xdg_popup->base);
+	struct wlr_xdg_popup *xdg_popup = popup->xdg_popup;
+	if (xdg_popup->base->initial_commit) {
+		// A submenu of a menu of the panel (or a popup of a window) must stay inside what the
+		// panels leave free; a long submenu otherwise runs off the bottom of the screen. The
+		// box is in the coordinates of the parent's surface, as unconstrain_from_box wants.
+		struct wlr_scene_tree *parent_tree = xdg_popup->parent != nullptr
+			? popup_parent_tree(xdg_popup) : nullptr;
+		if (parent_tree != nullptr) {
+			int lx = 0;
+			int ly = 0;
+			wlr_scene_node_coords(&parent_tree->node, &lx, &ly);
+			struct wlr_output *wo = wlr_output_layout_output_at(popup->server->output_layout, lx, ly);
+			struct output *output = wo != nullptr ? wo->data : nullptr;
+			if (output != nullptr) {
+				struct wlr_box box = output->usable;
+				if (box.width <= 0 || box.height <= 0) {
+					wlr_output_layout_get_box(popup->server->output_layout, wo, &box);
+				}
+				box.x -= lx;
+				box.y -= ly;
+				wlr_xdg_popup_unconstrain_from_box(xdg_popup, &box);
+			}
+		}
+		wlr_xdg_surface_schedule_configure(xdg_popup->base);
 	}
 }
 
@@ -996,8 +1025,9 @@ static void popup_destroy(struct wl_listener *listener, void *)
 	free(popup);
 }
 
-static void server_new_xdg_popup(struct wl_listener *, void *data)
+static void server_new_xdg_popup(struct wl_listener *listener, void *data)
 {
+	struct server *server = wl_container_of(listener, server, new_xdg_popup);
 	struct wlr_xdg_popup *xdg_popup = data;
 
 	// A popup of a layer surface has no parent yet: the layer-shell request that gives it
@@ -1024,6 +1054,7 @@ static void server_new_xdg_popup(struct wl_listener *, void *data)
 		return;
 	}
 	xdg_popup->base->data = tree;
+	popup->server = server;
 	popup->xdg_popup = xdg_popup;
 	popup->commit.notify = popup_commit;
 	wl_signal_add(&xdg_popup->base->surface->events.commit, &popup->commit);
