@@ -123,16 +123,16 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **6.13 epad** [headless sway]: "Text Editor" in Accessories and `epad file.txt`; open, save, save as; closing with changes asks; Escape closes only the find bar; find, replace, go to line; drop a file; Spanish texts. In `ede-ide`, check that search and replace and highlighting still work (their code moved to `ede-editor-core`).
 - [ ] **6.2 ede-dialog** [Jose]: `ede-dialog --error "text"` shows the notice; launching from the menu something with no executable shows the error dialog (no crash, no `core`).
 - [ ] **6.3 ede-help** [Jose] (needs a browser): opens the help in the browser; with none it warns.
-- [ ] **6.4 "Debian Reference" entry** [Other thread]: with no browser it must show a notice box instead of doing nothing.
+- [ ] **6.4 "Debian Reference" entry** [Jose]: with no browser it must show a notice box instead of doing nothing.
 - [ ] **6.5 ede-calc** [Jose]: normal sums; 1/0 gives "Error".
 - [ ] **6.6 ede-image-view** [Jose]: opens PNG, JPG and SVG.
 - [ ] **6.7 ede-image-view, edits** [Jose]: right-click menu: rotate left, right and 180, flip both ways, undo; drag a rectangle and "Crop to selection"; Save of a PNG, and "Save as" of a JPG (becomes a PNG); the `*` in the title and the question when leaving with changes. (Checked headless: rotate, crop and Save; the Ctrl shortcuts and Save as were not.)
 - [ ] **6.8 ede-paint** [Jose]: Paint is in the start menu (Graphics). Every tool (pencil, brush, airbrush, eraser, fill, picker, magnifier, line, rectangle, ellipse, rounded rectangle) with both buttons, the three fill styles and the sizes; undo and redo; selection, crop, clear; Image menu (flip, rotate, invert, canvas size); open and save PNG and BMP; look of the tool icons. (Checked headless: the tools, zoom, selection, undo, rotate and Save of a PNG.)
-- [ ] **6.7 ede-tip** [Jose]: tips of the day.
-- [ ] **6.8 ede-about** [Jose]: opens (content still to be rewritten).
+- [ ] **6.50 ede-tip** [Jose]: tips of the day.
+- [ ] **6.51 ede-about** [Jose]: opens (content still to be rewritten).
 - [ ] **6.9 Run Program (ede-launch)** [Jose]: runs what is typed.
 - [ ] **6.10 Centred dialogs** [VM]: `ede-launch --launch browser` with no browser, and Log out in the start menu: both boxes open in the middle of the screen, and the information icon is level with the first lines of the text, not on the top edge.
-- [ ] **6.10 ede-notify-daemon** [Jose]: several notifications at once without overlapping; actions.
+- [ ] **6.52 ede-notify-daemon** [Jose]: several notifications at once without overlapping; actions.
 - [ ] **6.11 ede-bug-tools** [Jose]: `ede-bug-report` opens a GitHub issue; `ede-crasher` shows when a crash is provoked.
 - [ ] **6.12 ede-files** [Jose]: "File Manager" in Accessories of the start menu; double click on a folder of the desktop (also one with spaces, like "new folder") opens it in ede-files; starts with no errors; copy, move, delete, trash, drag and drop, "open with". None of these operations was ever tested.
 - [ ] **6.14 ede-calendar** [Jose] (checked headless: month, new event, saved): new, edit and delete an event, a repeating one (delete one day or all); double click on a day; arrows and Page Up/Down; import an `.ics` file; everything in Spanish.
@@ -168,8 +168,8 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **6.43 Weather applet** [Jose] (checked headless in the cloud with a fake `curl`, the real forecast not yet seen): install `curl`, `tools/build.sh ede-core ede-panel ede-applet-weather`, log out and in. Tick "Weather" in the panel settings (it is off by default). Click the icon by the clock, search your town, OK: the temperature shows within seconds. Click it: conditions and four days. Try "Change place" and Fahrenheit. With no network it says so and the panel does not freeze.
 - [ ] **6.45 ede-camera** [Jose] (checked headless with a made-up camera): install `ffmpeg`, `tools/build.sh ede-camera` (rebuild `ede-core` and `ede-screenshot` too). "Camera" in the Multimedia menu; the picture of the webcam is smooth and mirrored; take a photo (it is not mirrored), with the self-timer too; record a video with sound and play it (picture and voice together); close while recording; open the camera in another program first; unplug a USB camera and plug it again.
 - [ ] **6.44 ede-remote** [Jose] (checked headless with TigerVNC and FreeRDP's own server): install `libvncserver-dev` and `freerdp3-sdl`, `tools/build.sh ede-remote`. "Remote Desktop" in the Network menu; save an RDP and a VNC connection; connect to a Windows computer (or xrdp) and to a VNC server: keyboard with AltGr and accents, pointer, wheel, clipboard both ways, full screen (F8 leaves it in VNC), sound in RDP, a wrong password, a computer that is off.
-- [ ] 6.48 Toolbars and icons on the buttons (2026-12-23): rebuild `ede-core` first. In every changed program the icons are seen (also with a dark theme), buttons with text are not cut off, toolbar buttons do what the menu does and have a tooltip. `ede-web` was not built in the cloud.
-- [ ] 6.49 ede-files, links and moving (2026-12-23): rebuild `ede-files`. Delete a folder that holds a link to another folder: the other folder keeps its files; delete the link alone. Move a folder with files (Cut, Paste): no questions, nothing lost; also move to a USB stick.
+- [ ] **6.48 Toolbars and icons on the buttons** [Jose]: rebuild `ede-core` first. In every changed program the icons are seen (also with a dark theme), buttons with text are not cut off, toolbar buttons do what the menu does and have a tooltip. `ede-web` was not built in the cloud.
+- [ ] **6.49 ede-files, links and moving** [Jose] (do this first): rebuild `ede-files`. Delete a folder that holds a link to another folder: the other folder keeps its files; delete the link alone. Move a folder with files (Cut, Paste): no questions, nothing lost; also move to a USB stick.
 
 ## 7. Games
 
@@ -198,7 +198,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **9.7 Keyboard only** [Jose]: Ctrl+Alt+Tab to the panel and the desktop; Tab, arrows, Enter and the Menu key.
 - [ ] **9.8 Login screen** [Jose]: Tab through it, the "Accessibility" menu, zoom, and Orca speaking before logging in (needs greetd).
 
-## 10. Graphical login (branch `claude/graphical-login`)
+## 10. Graphical login
 
 greetd shows it on VT 7 at boot. Way out if it fails: Ctrl+Alt+F2, log in, `sudo systemctl disable --now greetd`.
 

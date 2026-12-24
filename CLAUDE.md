@@ -20,6 +20,7 @@ Each component is a repository of its own with its own `CLAUDE.md`. At the start
 Documents:
 - `docs/00-guidelines.md`: index of the common rules; `docs/rules/`: the rules by topic.
 - `docs/STATUS.md`: state and restart point.
+- `docs/STATUS-history.md`: day-by-day record of the changes; read only for the detail of one.
 - `docs/01-repositories.md`: list of repositories, dependencies, remaining couplings, CI.
 - `docs/02-application-catalog.md`: planned applications (KDE/GNOME → EDE), priorities and recoverable code of the original EDE.
 - `docs/pending-tests.md`: every test still to do on the real screen, by area, with checkboxes (2026-12-20).
