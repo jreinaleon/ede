@@ -1,0 +1,49 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 Jose Reina Leon
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Make the USB stick the developer live system started from keep its changes: a partition
+# labelled "persistence" in the free space after the image. Nothing that is there is erased.
+#
+# Usage: sudo ede-persist
+set -euo pipefail
+die() { echo "ede-persist: $*" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || die "run it with sudo"
+[ -z "$(blkid -L persistence || true)" ] || die "there is already a persistence partition; restart to use it"
+
+medium=$(findmnt -nro SOURCE /run/live/medium) || die "this is not a running live system"
+parent=$(lsblk -ndo PKNAME "$medium")
+disk=${parent:+/dev/$parent}
+disk=${disk:-$medium}
+[ "$(lsblk -ndo TYPE "$disk")" = disk ] || die "$disk is not a disk (started from a CD?)"
+[ "$(lsblk -ndo RO "$disk" | tr -d ' ')" = 0 ] || die "$disk cannot be written to"
+
+part() { lsblk -nrpo NAME "$disk" | grep -E "^${disk}p?3\$" || true; }
+table=$(sfdisk -d "$disk")
+if ! grep -qE "^${disk}p?3 " <<<"$table"; then
+  # the first whole MiB after the last partition of the image
+  end=$(sfdisk -d "$disk" | sed -n 's/.*start= *\([0-9]*\), size= *\([0-9]*\),.*/\1 \2/p' |
+    awk '{ e = $1 + $2; if (e > m) m = e } END { print m }')
+  start=$(((end + 2047) / 2048 * 2048))
+  free=$((($(blockdev --getsz "$disk") - start) / 2048))
+  [ "$free" -ge 1024 ] || die "only $free MiB free on $disk, at least 1024 are needed"
+  sfdisk -d "$disk" | sed -n '/start=/p'
+  echo "A new partition of $free MiB will be added to $disk ($(lsblk -ndo MODEL,SIZE "$disk"))."
+  read -rp "Go on? (yes/no): " sure
+  [ "$sure" = yes ] || die "nothing was changed"
+  echo "start=$start, type=83" | sfdisk --quiet --append --no-reread --force "$disk"
+  partx --add --nr 3 "$disk" 2>/dev/null || true
+  udevadm settle
+fi
+new=$(part)
+if [ -z "$new" ]; then
+  echo "The partition is made. Restart this system and run 'sudo ede-persist' once more."
+  exit 0
+fi
+[ -z "$(blkid -o value -s TYPE "$new" || true)" ] || die "$new already holds data; it is left as it is"
+mkfs.ext4 -q -L persistence "$new"
+dir=$(mktemp -d)
+mount "$new" "$dir"
+echo "/ union" > "$dir/persistence.conf"
+umount "$dir"
+rmdir "$dir"
+echo "Done. Restart: from then on, changes are kept on the stick."

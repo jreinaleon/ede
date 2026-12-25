@@ -32,3 +32,8 @@ live-build
 # testing the desktop without a screen
 wtype
 grim
+# ede-persist (a partition on the USB stick that keeps the changes)
+fdisk
+e2fsprogs
+# ede-claude-install checks the signing key
+gnupg

@@ -1,0 +1,23 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Jose Reina Leon
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Install Claude Code from Anthropic's apt repository, as its documentation says. Done on the
+# running system, not put into the image: the image is published and Claude Code is not ours
+# to hand out. No account or key is stored here; each person signs in with their own.
+set -eu
+key=/etc/apt/keyrings/claude-code.asc
+fingerprint=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+install -d -m 755 /etc/apt/keyrings
+curl -fsSL https://downloads.claude.ai/keys/claude-code.asc -o "$key"
+found=$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "fpr" { print $10 }')
+if [ "$found" != "$fingerprint" ]; then
+  rm -f "$key"
+  echo "ede-claude-install: the signing key is not the expected one" >&2
+  exit 1
+fi
+echo "deb [signed-by=$key] https://downloads.claude.ai/claude-code/apt/stable stable main" \
+  > /etc/apt/sources.list.d/claude-code.list
+# only this list: the Debian ones are large and are not needed for it
+apt-get update -q -o Dir::Etc::sourcelist=sources.list.d/claude-code.list \
+  -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0
+DEBIAN_FRONTEND=noninteractive apt-get install -y -q claude-code

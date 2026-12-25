@@ -6,3 +6,4 @@
 set -e
 systemctl disable ssh.service ssh.socket 2>/dev/null || true
 rm -f /etc/ssh/ssh_host_*
+systemctl enable ede-claude-install.service

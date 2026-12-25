@@ -45,7 +45,8 @@ VirtualBox.
     tools/live/build-iso.sh --deps --dev
 
 `ede-live-dev-amd64.iso`: the same system plus `tools/deps-build.txt`, `packages-dev.list`
-and a clone of the repository in `~/ede`. How to use it and how to keep changes is in the
+and a clone of the repository in `~/ede`. `ede-persist` makes the USB stick keep the
+changes and Claude Code is installed at the first start with a network. How to use it and how to keep changes is in the
 image, in `~/DEVELOPING.md` (`includes-dev/`, `hooks-dev/`).
 
 ## Publish it on GitHub

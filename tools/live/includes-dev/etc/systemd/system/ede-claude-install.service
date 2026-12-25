@@ -1,0 +1,14 @@
+[Unit]
+Description=Install Claude Code once there is a network
+ConditionPathExists=!/usr/bin/claude
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+ExecStart=/usr/local/sbin/ede-claude-install
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
