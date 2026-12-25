@@ -30,8 +30,8 @@
 
 // See: [2] Appendix A
 
-// FIXME: use favourite aplications to find xterm
-#define TERM "xterm"
+// FIXME: use the terminal of the preferred applications
+#define TERMINAL "ede-terminal"
 
 using namespace edelib;		// this drastically shortened the code...
 
@@ -178,6 +178,24 @@ std::list< mime_db_struct >::iterator find_type(const char *type)
 	return mime_db.end();
 }
 
+// A command that runs in a terminal. The file is an argument of the shell ("$1"), so that
+// its name is never read as part of the script.
+
+static std::string in_terminal(std::string script, bool page)
+{
+	for (auto at = script.find("'%s'"); at != std::string::npos; at = script.find("'%s'", at))
+		script.replace(at, 4, "\"$1\"");
+	if (page)
+		script += " | less";
+	std::string quoted;
+	for (char c : script) {
+		if (c == '"' || c == '\\')
+			quoted += '\\';
+		quoted += c;
+	}
+	return std::string(TERMINAL " -e sh -c \"") + quoted + "\" sh '%s'";
+}
+
 // Command for performing given action on files of given type
 
 const char *mailcap_opener(const char *type, MailcapAction action)
@@ -191,14 +209,9 @@ const char *mailcap_opener(const char *type, MailcapAction action)
 
 	if (action == MAILCAP_VIEW) {
 		const char *c = (*it).viewcmd.c_str();
-		if ((*it).copiousoutput) {
-			// copiousoutput and needsterminal are mutually exclusive [2]
-			// TODO: use enotepad? - when it supports stdin
-			command = std::string(TERM " -e \"") + c + "\" | less";
-		} else if ((*it).needsterminal) {
-			command = std::string(TERM " -e \"") + c + "\"";
-		} else
+		if (!(*it).copiousoutput && !(*it).needsterminal)
 			return c;
+		command = in_terminal((*it).viewcmd, (*it).copiousoutput);
 		return command.c_str();
 	}
 

@@ -18,6 +18,10 @@ Noted while working on other things, to be reviewed across the whole project (Jo
 - `ede-ide` uses `Fl_Native_File_Chooser` and the other tools `Fl_File_Chooser`: both show the
   FLTK dialog now; one way of asking for a file would do.
 
+## Texts
+
+- The tips of the day (`apps/ede-tip/tips/ede`) describe the old EDE ("press button with your user name") and are only in English (seen on 2026-12-25).
+
 ## Code
 
 - FLTK 1.4.3 crashes (`wl_keyboard_modifiers`, `seat->xkb_state` null) if the compositor sends modifiers before a keymap; seen in headless sway after a `wtype` virtual keyboard went away (2026-12-23). A null check in a patch of `base/ede-fltk` would cover it.
