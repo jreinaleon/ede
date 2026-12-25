@@ -16,6 +16,10 @@ function(ede_game_executable)
 
     add_executable(${ARG_NAME} ${ARG_SOURCES})
     target_link_libraries(${ARG_NAME} PRIVATE fltk::fltk fltk::images)
+    if(TARGET ede::edelib_gui)
+        target_sources(${ARG_NAME} PRIVATE ${PROJECT_SOURCE_DIR}/common/Rounded.cpp)
+        target_link_libraries(${ARG_NAME} PRIVATE ede::edelib_gui)
+    endif()
     # "--version" (common/Version.h) prints the version of the project
     target_include_directories(${ARG_NAME} PRIVATE ${PROJECT_SOURCE_DIR}/common)
     target_compile_definitions(${ARG_NAME} PRIVATE EDE_PROGRAM_VERSION="${PROJECT_VERSION}")

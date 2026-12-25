@@ -67,3 +67,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 ## Keyboard and screen readers (2026-12-23)
 
 - Ctrl+Alt+Tab gives the panel the keyboard; Tab moves between its controls and Enter or Space presses them (each applet's `CLAUDE.md`).
+
+## Rounded corners (2026-12-25)
+
+`Panel` inherits `edelib::RoundedPanel` (`theme.rounded_panel`) and `DropDown` `edelib::RoundedPopup` (`theme.rounded_popups`); an applet with a popup window inherits `RoundedPopup` too (clock, volume, brightness, weather).

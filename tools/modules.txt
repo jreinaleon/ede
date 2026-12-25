@@ -10,7 +10,7 @@
 # When a CMakeLists.txt or the "Depends on" of a CLAUDE.md changes, change this file too:
 # tools/check/modules.sh compares them.
 ede-fltk:  | 
-ede-games: ede-fltk | 
+ede-games: ede-fltk ede-core | 
 ede-core: ede-fltk | 
 ede-office-core: ede-core | 
 ede-editor-core: ede-core | 

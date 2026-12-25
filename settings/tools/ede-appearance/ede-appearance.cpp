@@ -139,7 +139,20 @@ public:
 };
 
 static DownChoice  *scheme_choice, *icon_choice, *theme_choice;
-static Fl_Check_Button *rounded_check;
+static Fl_Check_Button *frame_rounded_check;
+
+/* the parts that can have rounded corners (the window frames are the compositor's) */
+struct Rounding {
+	const char *key;    /* setting name */
+	const char *label;
+	Fl_Check_Button *button;
+};
+static Rounding roundings[] = {
+	{"theme.rounded",        N_("Rounded buttons and fields"), 0},
+	{"theme.rounded_menus",  N_("Rounded menus"), 0},
+	{"theme.rounded_popups", N_("Rounded popup windows"), 0},
+	{"theme.rounded_panel",  N_("Rounded panel bar"), 0},
+};
 static Fl_Spinner  *font_size;
 static std::vector<std::string> icon_themes;
 static std::vector<Theme> themes;
@@ -282,6 +295,7 @@ static bool save_frame_settings(void) {
 	}
 	ok = compositor_setting_set("decoration.title_height", std::to_string((int)title_height->value())) && ok;
 	ok = compositor_setting_set("cursor.size", std::to_string(cursor_size_value())) && ok;
+	ok = compositor_setting_set("decoration.rounded", frame_rounded_check->value() ? "1" : "0") && ok;
 	return ok;
 }
 
@@ -299,7 +313,8 @@ static bool save_settings(void) {
 	ok = ok && db.set("theme.scheme", sch == "base" ? std::string("none") : sch);
 	ok = ok && db.set("theme.font_size", std::to_string((int)font_size->value()));
 
-	ok = ok && db.set("theme.rounded", rounded_check->value() ? "1" : "0");
+	for(const Rounding &r : roundings)
+		ok = ok && db.set(r.key, r.button->value() ? "1" : "0");
 
 	int ic = icon_choice->value();
 	if(ic >= 0 && ic < (int)icon_themes.size())
@@ -483,7 +498,7 @@ static void defaults_cb(Fl_Widget *, void *) {
 	}
 	scheme_choice->value(scheme_index("base"));
 	font_size->value(DEFAULT_FONT_SIZE);
-	rounded_check->value(0);
+	for(Rounding &r : roundings) r.button->value(0);
 	for(size_t i = 0; i < icon_themes.size(); i++)
 		if(icon_themes[i] == "Papirus") icon_choice->value((int)i);
 
@@ -496,6 +511,7 @@ static void defaults_cb(Fl_Widget *, void *) {
 		}
 		title_height->value(24);
 		set_cursor_size(24);
+		frame_rounded_check->value(0);
 	}
 
 	for(const Theme &t : themes)
@@ -527,7 +543,7 @@ int main(int argc, char **argv) {
 	int width = frames ? 720 : 360;
 	if(frames) load_frame_colors();
 
-	win = new AppWindow(width, 330 + TOP, _("Appearance"));
+	win = new AppWindow(width, 405 + TOP, _("Appearance"));
 	win->begin();
 		theme_choice = new DownChoice(120, 8, 220, 25, _("Theme:"));
 		theme_choice->add(menu_text(_("Personalized")).c_str());
@@ -551,7 +567,7 @@ int main(int argc, char **argv) {
 			}
 		cg->end();
 
-		Fl_Group *wg = new Fl_Group(10, 170 + TOP, 340, 115, _("Widgets and icons"));
+		Fl_Group *wg = new Fl_Group(10, 170 + TOP, 340, 190, _("Widgets and icons"));
 		wg->box(FL_ENGRAVED_BOX);
 		wg->align(FL_ALIGN_TOP_LEFT);
 		wg->begin();
@@ -579,12 +595,16 @@ int main(int argc, char **argv) {
 			else if(icon_choice->value() < 0) icon_choice->value(0);
 			icon_choice->callback(changed_cb);
 
-			rounded_check = new Fl_Check_Button(120, 245 + TOP, 220, 25, _("Rounded corners"));
-			rounded_check->value(string_setting("theme.rounded", "0") == "1");
+			int row = 245 + TOP;
+			for(Rounding &r : roundings) {
+				r.button = new Fl_Check_Button(120, row, 220, 25, _(r.label));
+				r.button->value(string_setting(r.key, "0") == "1");
+				row += 25;
+			}
 		wg->end();
 
 		if(frames) {
-			Fl_Group *fg = new Fl_Group(370, 25 + TOP, 340, 260, _("Window frames"));
+			Fl_Group *fg = new Fl_Group(370, 25 + TOP, 340, 335, _("Window frames"));
 			fg->box(FL_ENGRAVED_BOX);
 			fg->align(FL_ALIGN_TOP_LEFT);
 			fg->begin();
@@ -607,18 +627,20 @@ int main(int argc, char **argv) {
 				cursor_sizes = edelib::cursor_theme_sizes(cursor_theme);
 				if(cursor_sizes.empty()) cursor_sizes = { 24, 30, 36, 48, 72, 96 };
 				set_cursor_size(atoi(compositor_setting("cursor.size", "24").c_str()));
+				frame_rounded_check = new Fl_Check_Button(480, 225 + TOP, 220, 25, _("Rounded corners"));
+				frame_rounded_check->value(compositor_setting("decoration.rounded", "0") == "1");
 				title_height->callback(changed_cb);
 				cursor_size->callback(changed_cb);
 			fg->end();
 		}
 
-		Fl_Button *dfl = new Fl_Button(10, 295 + TOP, 80, 25, _("&Defaults"));
+		Fl_Button *dfl = new Fl_Button(10, 370 + TOP, 80, 25, _("&Defaults"));
 		dfl->callback(defaults_cb);
-		Fl_Button *ok = new Fl_Button(width - 255, 295 + TOP, 75, 25, _("&OK"));
+		Fl_Button *ok = new Fl_Button(width - 255, 370 + TOP, 75, 25, _("&OK"));
 		ok->callback(ok_cb);
-		Fl_Button *ap = new Fl_Button(width - 175, 295 + TOP, 80, 25, _("&Apply"));
+		Fl_Button *ap = new Fl_Button(width - 175, 370 + TOP, 80, 25, _("&Apply"));
 		ap->callback(apply_cb);
-		Fl_Button *cancel = new Fl_Button(width - 90, 295 + TOP, 80, 25, _("&Cancel"));
+		Fl_Button *cancel = new Fl_Button(width - 90, 370 + TOP, 80, 25, _("&Cancel"));
 		cancel->callback(cancel_cb);
 	win->end();
 	win->callback(cancel_cb);

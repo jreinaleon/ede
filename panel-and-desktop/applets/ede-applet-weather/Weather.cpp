@@ -8,6 +8,7 @@
  * user chooses a place (ede-weather). Without curl the applet hides itself.
  */
 
+#include <edelib/Rounded.h>
 #include "Applet.h"
 #include "AppletHover.h"
 #include "Forecast.h"
@@ -112,7 +113,7 @@ public:
 };
 
 /* popup shown above the applet; the compositor closes it on a click outside */
-class WeatherPopup : public Fl_Double_Window {
+class WeatherPopup : public Fl_Double_Window, public edelib::RoundedPopup {
 public:
 	Weather *applet;
 	bool     reopen_blocked;

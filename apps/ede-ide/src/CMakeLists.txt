@@ -36,6 +36,11 @@ target_compile_options(glimmer_ui PRIVATE -Wall -Wextra)
 add_executable(ede-ide main.cpp)
 target_link_libraries(ede-ide PRIVATE glimmer_ui)
 target_compile_options(ede-ide PRIVATE -Wall -Wextra)
+# the "rounded corners" setting of EDE
+if(TARGET ede::edelib_gui)
+  target_link_libraries(ede-ide PRIVATE ede::edelib_gui)
+  target_compile_definitions(ede-ide PRIVATE EDE_ROUNDED)
+endif()
 
 install(TARGETS ede-ide RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 

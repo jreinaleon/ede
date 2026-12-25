@@ -103,12 +103,10 @@ static bool apply_theme(Window *win, const Db &db) {
 		changed = true;
 	}
 
-	const std::string rounded = db.get("theme.rounded", "");
-	if(!rounded.empty()) {
-		/* after Fl::scheme(), which sets the boxes it then takes over */
-		rounded_corners(rounded == "1");
+	/* after Fl::scheme(), which sets the boxes it then takes over */
+	rounded_from_db(db);
+	if(!db.get("theme.rounded", "").empty())
 		changed = true;
-	}
 
 	/*
 	 * The layouts are made for DEFAULT_FONT_SIZE, so a larger font would not fit in them:

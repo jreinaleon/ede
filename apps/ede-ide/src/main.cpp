@@ -22,6 +22,10 @@
 #include <string>
 #include <vector>
 
+#ifdef EDE_ROUNDED
+#include <edelib/Rounded.h>
+#endif
+
 namespace {
 
 void print_version() {
@@ -188,6 +192,9 @@ int main(int argc, char **argv) {
     std::signal(SIGPIPE, SIG_IGN);
     Fl::visual(FL_DOUBLE | FL_INDEX);
     Fl::get_system_colors();
+#ifdef EDE_ROUNDED
+    edelib::rounded_corners_from_settings();
+#endif
     Fl::use_high_res_GL(0);
 
     glimmer::App &app = glimmer::App::instance();

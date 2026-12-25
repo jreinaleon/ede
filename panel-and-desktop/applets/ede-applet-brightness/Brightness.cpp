@@ -7,6 +7,7 @@
  * slider. With no brightnessctl or no backlight device the applet hides itself.
  */
 
+#include <edelib/Rounded.h>
 #include "Applet.h"
 #include "AppletHover.h"
 
@@ -71,7 +72,7 @@ public:
 };
 
 /* popup shown above the applet; the compositor closes it on a click outside */
-class BrightnessPopup : public Fl_Double_Window {
+class BrightnessPopup : public Fl_Double_Window, public edelib::RoundedPopup {
 public:
 	Brightness       *applet;
 	BrightnessSlider *slider;

@@ -167,6 +167,10 @@ if(FLTK_CONFIG)
   target_include_directories(edelib_gui PRIVATE ${_gen})
   target_link_libraries(edelib_gui PRIVATE PkgConfig::WAYLAND_CLIENT)
 
+  # Rounded.cpp clears the corners of menus, popups and the panel
+  pkg_check_modules(CAIRO REQUIRED IMPORTED_TARGET cairo)
+  target_link_libraries(edelib_gui PRIVATE PkgConfig::CAIRO m)
+
   # header only (edelib/SdbusFltk.h): no library is built
   add_library(edelib_dbus INTERFACE)
   target_link_libraries(edelib_dbus INTERFACE edelib_gui $<BUILD_INTERFACE:PkgConfig::SDBUSCPP>)

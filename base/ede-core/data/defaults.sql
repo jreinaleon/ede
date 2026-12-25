@@ -29,6 +29,7 @@ INSERT INTO settings (key, value) VALUES
     ('cursor.size',             '24'),
     -- window frames drawn by the compositor and where windows open (colours are #rrggbb)
     ('decoration.title_height', '24'),
+    ('decoration.rounded',      '0'),
     ('decoration.border_width', '4'),
     ('decoration.font',         'sans:size=10'),
     ('decoration.active_bg',    '#2f5d8a'),
@@ -80,6 +81,9 @@ INSERT INTO settings (key, value) VALUES
     ('theme.background2',     '#efefef'),
     ('theme.icons',           'Papirus'),
     ('theme.rounded',         '0'),
+    ('theme.rounded_menus',   '0'),
+    ('theme.rounded_popups',  '0'),
+    ('theme.rounded_panel',   '0'),
     -- preferred applications (ede-preferred-applications, ede-launch); the x-* commands
     -- are the Debian alternatives
     ('terminal.font',         'monospace'),

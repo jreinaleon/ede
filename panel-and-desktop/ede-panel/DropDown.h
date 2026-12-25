@@ -4,6 +4,7 @@
 #ifndef EDE_PANEL_DROPDOWN_H
 #define EDE_PANEL_DROPDOWN_H
 
+#include <edelib/Rounded.h>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Double_Window.H>
 #include <vector>
@@ -14,7 +15,7 @@ class Panel;
  * The panel's drop-down: the applets that do not stay in the panel, in a column next to
  * the arrow button. It is a layer surface of its own; the applet widgets move into it.
  */
-class DropDown : public Fl_Double_Window {
+class DropDown : public Fl_Double_Window, public edelib::RoundedPopup {
 private:
 	Panel *panel;
 	int    idle_ticks;

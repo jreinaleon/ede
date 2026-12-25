@@ -362,6 +362,22 @@ msgid "Icon theme"
 msgstr ""
 
 #: po/keys-descriptions.c
+msgid "Rounded corners of the window frames"
+msgstr ""
+
+#: po/keys-descriptions.c
+msgid "Rounded corners of menus"
+msgstr ""
+
+#: po/keys-descriptions.c
+msgid "Rounded corners of popup windows"
+msgstr ""
+
+#: po/keys-descriptions.c
+msgid "Rounded corners of the panel"
+msgstr ""
+
+#: po/keys-descriptions.c
 msgid "Rounded corners of buttons and fields"
 msgstr ""
 

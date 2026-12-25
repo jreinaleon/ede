@@ -7,6 +7,9 @@
 #include "Tr.h"
 
 #include "Main.h"
+#ifdef EDE_ROUNDED
+# include <edelib/Rounded.h>
+#endif
 
 #ifndef EDE_PROGRAM_VERSION
 # define EDE_PROGRAM_VERSION "unknown"
@@ -25,6 +28,10 @@ int main(int ac,char **av) {
 	bindtextdomain("ede-calc", EDE_CALC_LOCALE_DIR);
 	bind_textdomain_codeset("ede-calc", "UTF-8");
 	textdomain("ede-calc");
+#endif
+
+#ifdef EDE_ROUNDED
+	edelib::rounded_corners_from_settings();
 #endif
 
   const auto calc = std::make_unique<SciCalc>();

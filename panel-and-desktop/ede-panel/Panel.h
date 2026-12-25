@@ -23,6 +23,7 @@
 #ifndef __PANEL_H__
 #define __PANEL_H__
 
+#include <edelib/Rounded.h>
 #include <edelib/Window.h>
 #include "AppletManager.h"
 
@@ -43,7 +44,7 @@ class DropButton;
 /* id of the foreign callback ede-panel-conf sends after it saves the settings */
 #define EDE_PANEL_CONFIG_CHANGED "ede-panel-config"
 
-class Panel : public PanelWindow {
+class Panel : public PanelWindow, public edelib::RoundedPanel {
 private:
 	Fl_Widget *clicked;
 	Hider     *hider;

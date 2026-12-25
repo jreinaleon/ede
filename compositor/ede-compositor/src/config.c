@@ -501,6 +501,11 @@ static const char *set_window(struct server *server, const struct ipc_command *c
 		reason = parse_range(value, 16, 64, &dc->title_height);
 	} else if (strcmp(key, "decoration.border_width") == 0) {
 		reason = parse_range(value, 1, 16, &dc->border_width);
+	} else if (strcmp(key, "decoration.rounded") == 0) {
+		if (strcmp(value, "0") != 0 && strcmp(value, "1") != 0) {
+			return "bad value, use 0 or 1";
+		}
+		dc->rounded = value[0] == '1';
 	} else if (strcmp(key, "decoration.font") == 0) {
 		reason = set_text_ok(value, sizeof(dc->font) - 1);
 		if (reason == nullptr && value[0] == '\0') {

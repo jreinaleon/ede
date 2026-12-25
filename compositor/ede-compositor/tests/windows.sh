@@ -94,6 +94,7 @@ ipc "bind F10 maximize-window"
 ipc "bind F11 close-window"
 python3 -I "$ipc" "$dir/ede-compositor-wayland-0.sock" send "set decoration.border_width 99" >/dev/null 2>&1 && fail "a border of 99 should be refused"
 python3 -I "$ipc" "$dir/ede-compositor-wayland-0.sock" send "set decoration.active_bg red" >/dev/null 2>&1 && fail "a colour that is not #rrggbb should be refused"
+python3 -I "$ipc" "$dir/ede-compositor-wayland-0.sock" send "set decoration.rounded yes" >/dev/null 2>&1 && fail "rounded takes only 0 or 1"
 python3 -I "$ipc" "$dir/ede-compositor-wayland-0.sock" send "set window.placement nowhere" >/dev/null 2>&1 && fail "a bad placement should be refused"
 ipc "set window.double_click_ms 500"
 
@@ -107,6 +108,25 @@ expect_pixel 2 100 "32 64 128" "left border"
 expect_pixel 100 100 "0 170 0" "client area"
 expect_pixel 100 326 "32 64 128" "bottom border"
 expect_pixel 406 100 "32 64 128" "right border"
+
+# ---- rounded corners: only the outer corners of the frame are cut ----
+corners="0,0 407,0 0,327 407,327" # the frame is 408x328 at 0,0
+ipc "set decoration.rounded 1"
+sleep 0.3
+for at in $corners; do
+	[ "$(pixel "${at%,*}" "${at#*,}")" != "32 64 128" ] || fail "rounded: the corner $at is still square"
+done
+expect_pixel 200 0 "32 64 128" "rounded: top edge"
+expect_pixel 2 100 "32 64 128" "rounded: left border"
+expect_pixel 200 327 "32 64 128" "rounded: bottom border"
+expect_pixel 2 321 "32 64 128" "rounded: left border above the corner"
+expect_pixel 4 323 "0 170 0" "rounded: the client keeps its corner"
+expect_pixel 403 323 "0 170 0" "rounded: the client keeps its other corner"
+ipc "set decoration.rounded 0"
+sleep 0.3
+for at in $corners; do
+	expect_pixel "${at%,*}" "${at#*,}" "32 64 128" "square again"
+done
 
 # ---- second window: cascade, the first becomes inactive ----
 start_window w2 --title "Second" --size 300x200 --color cc0000

@@ -71,6 +71,7 @@ struct decor_config {
 	uint32_t active_bg, active_fg, inactive_bg, inactive_fg; // 0xAARRGGBB
 	int double_click_ms;
 	enum placement placement;
+	bool rounded; // the outer corners of the frames
 };
 
 // What the pointer is over on a window frame.

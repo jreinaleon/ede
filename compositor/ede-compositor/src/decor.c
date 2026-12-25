@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Server-side window frames (xdg-decoration): a title bar with the title and the close,
 // maximize and minimize buttons, and borders to resize by. The title bar is one ARGB
-// buffer drawn with pixman and fcft; the other three sides are plain rectangles. What the
+// buffer drawn with pixman and fcft; the other three sides are plain rectangles. With
+// `decoration.rounded` the outer corners are cut: the top ones in the title bar buffer, the
+// bottom ones as two small buffers. The client's surface is not touched. What the
 // frame looks like (`decoration.*`) comes through the IPC; the values in `server.h` and
 // here are only safeguards. Hit testing is geometric, from the same numbers that draw it.
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -68,12 +71,17 @@ static struct decor_buffer *decor_buffer_create(int width, int height)
 	return self;
 }
 
+// The largest radius of a rounded corner, in logical pixels.
+#define DECOR_RADIUS 8
+
 struct decor {
 	struct wlr_scene_tree *tree;
 	struct wlr_scene_buffer *title;
+	struct wlr_scene_buffer *corner[2]; // bottom left and right, only when rounded
 	struct wlr_scene_rect *left, *right, *bottom;
 	// what the title bar was last drawn for
 	int drawn_width, drawn_height;
+	int border; // of the bottom corners, for their input
 	bool drawn_active, drawn_maximized, drawn_has_max, drawn_has_min;
 	char drawn_title[256];
 	float drawn_scale;
@@ -526,6 +534,103 @@ struct wlr_buffer *decor_label(struct server *server, const char *text, float sc
 	return &buffer->base;
 }
 
+// The radius of the bottom corners: 0 for square ones. A corner of the client's surface must
+// stay inside the curve, which a border of b pixels allows up to a radius of about 3.4 b.
+static int bottom_radius(const struct decor_config *config, struct decor_insets in)
+{
+	if (!config->rounded || in.bottom <= 0) {
+		return 0;
+	}
+	int radius = 3 * in.bottom;
+	return radius > DECOR_RADIUS ? DECOR_RADIUS : radius;
+}
+
+// How much of the pixel at (x, y) is inside a corner of radius r whose circle has its centre
+// at (cx, cy), from 0 to 1.
+static float coverage(int x, int y, float cx, float cy, float r)
+{
+	float dx = (float)x + 0.5f - cx;
+	float dy = (float)y + 0.5f - cy;
+	float inside = r + 0.5f - sqrtf(dx * dx + dy * dy);
+	return inside < 0.0f ? 0.0f : inside > 1.0f ? 1.0f : inside;
+}
+
+// Cuts the pixel (the buffers are premultiplied: every channel shrinks).
+static void cut(uint32_t *pixel, float keep)
+{
+	uint32_t out = 0;
+	for (int shift = 0; shift <= 24; shift += 8) {
+		out |= (uint32_t)((float)((*pixel >> shift) & 0xff) * keep + 0.5f) << shift;
+	}
+	*pixel = out;
+}
+
+// One of the four corners of a buffer of width x height pixels.
+static void round_corner(struct decor_buffer *buffer, int width, int height, int radius,
+	bool right, bool bottom)
+{
+	float cx = right ? (float)(width - radius) : (float)radius;
+	float cy = bottom ? (float)(height - radius) : (float)radius;
+	for (int j = 0; j < radius && j < height; j++) {
+		for (int i = 0; i < radius && i < width; i++) {
+			int x = right ? width - 1 - i : i;
+			int y = bottom ? height - 1 - j : j;
+			uint32_t *pixel = (uint32_t *)((char *)buffer->data + (size_t)y * buffer->stride) + x;
+			cut(pixel, coverage(x, y, cx, cy, (float)radius));
+		}
+	}
+}
+
+// The part of a corner buffer over the client's surface lets the pointer through to it.
+// `border` is the border width; the client area is above and inwards of it.
+static bool corner_accepts(struct wlr_scene_buffer *scene_buffer, double sx, double sy, bool right)
+{
+	const struct decor *decor = scene_buffer->node.data;
+	int size = scene_buffer->dst_width;
+	bool past_side = right ? sx >= size - decor->border : sx < decor->border;
+	return past_side || sy >= size - decor->border;
+}
+
+static bool left_corner_accepts(struct wlr_scene_buffer *buffer, double *sx, double *sy)
+{
+	return corner_accepts(buffer, *sx, *sy, false);
+}
+
+static bool right_corner_accepts(struct wlr_scene_buffer *buffer, double *sx, double *sy)
+{
+	return corner_accepts(buffer, *sx, *sy, true);
+}
+
+// A bottom corner: a square of `size` logical pixels of border colour, round on the outside and
+// clear where the client's surface is.
+static void draw_corner(struct wlr_scene_buffer *node, int size, int border, float scale,
+	uint32_t color, bool right)
+{
+	int pixels = scaled(size, scale);
+	int edge = scaled(border, scale);
+	struct decor_buffer *buffer = decor_buffer_create(pixels, pixels);
+	if (buffer == nullptr) {
+		wlr_log(WLR_ERROR, "cannot make a frame corner");
+		return;
+	}
+	// the circle's centre is at the top, inwards: the client's area stays clear, the rest of
+	// the square is frame as far as the curve
+	float cx = right ? 0.0f : (float)pixels;
+	for (int y = 0; y < pixels; y++) {
+		uint32_t *row = (uint32_t *)((char *)buffer->data + (size_t)y * buffer->stride);
+		for (int x = 0; x < pixels; x++) {
+			bool client = y < pixels - edge && (right ? x < pixels - edge : x >= edge);
+			if (!client) {
+				row[x] = color;
+				cut(&row[x], coverage(x, y, cx, 0.0f, (float)pixels));
+			}
+		}
+	}
+	wlr_scene_buffer_set_buffer(node, &buffer->base);
+	wlr_scene_buffer_set_dest_size(node, size, size);
+	wlr_buffer_drop(&buffer->base);
+}
+
 static void set_rect(struct wlr_scene_rect *rect, int x, int y, int w, int h, uint32_t argb)
 {
 	wlr_scene_node_set_position(&rect->node, x, y);
@@ -549,11 +654,20 @@ static struct decor *decor_create(struct toplevel *toplevel)
 	if (decor->tree != nullptr) {
 		decor->title = wlr_scene_buffer_create(decor->tree, nullptr);
 		const float none[4] = {};
+		for (int i = 0; i < 2; i++) {
+			decor->corner[i] = wlr_scene_buffer_create(decor->tree, nullptr);
+			if (decor->corner[i] != nullptr) {
+				decor->corner[i]->node.data = decor;
+				decor->corner[i]->point_accepts_input =
+					i == 0 ? left_corner_accepts : right_corner_accepts;
+			}
+		}
 		decor->left = wlr_scene_rect_create(decor->tree, 0, 0, none);
 		decor->right = wlr_scene_rect_create(decor->tree, 0, 0, none);
 		decor->bottom = wlr_scene_rect_create(decor->tree, 0, 0, none);
 	}
 	if (decor->tree == nullptr || decor->title == nullptr || decor->left == nullptr ||
+	    decor->corner[0] == nullptr || decor->corner[1] == nullptr ||
 	    decor->right == nullptr || decor->bottom == nullptr) {
 		if (decor->tree != nullptr) {
 			wlr_scene_node_destroy(&decor->tree->node);
@@ -606,9 +720,19 @@ void decor_update(struct toplevel *toplevel)
 	const struct decor_config *config = &server->decor;
 	bool active = toplevel->active;
 	uint32_t color = active ? config->active_bg : config->inactive_bg;
-	set_rect(decor->left, -in.left, 0, in.left, height + in.bottom, color);
-	set_rect(decor->right, width, 0, in.right, height + in.bottom, color);
-	set_rect(decor->bottom, 0, height, width, in.bottom, color);
+	// round corners take the ends of the three sides
+	int radius = toplevel->maximized ? 0 : bottom_radius(config, in);
+	int sides = height + in.bottom - radius;
+	int inner = radius > in.left ? radius - in.left : 0;
+	set_rect(decor->left, -in.left, 0, in.left, sides, color);
+	set_rect(decor->right, width, 0, in.right, sides, color);
+	set_rect(decor->bottom, inner, height, width - 2 * inner, in.bottom, color);
+	for (int i = 0; i < 2; i++) {
+		wlr_scene_node_set_position(&decor->corner[i]->node,
+			i == 0 ? -in.left : width + in.right - radius, height + in.bottom - radius);
+		wlr_scene_node_set_enabled(&decor->corner[i]->node, radius > 0);
+	}
+	decor->border = in.bottom;
 	wlr_scene_node_set_enabled(&decor->left->node, in.left > 0);
 	wlr_scene_node_set_enabled(&decor->right->node, in.right > 0);
 	wlr_scene_node_set_enabled(&decor->bottom->node, in.bottom > 0);
@@ -637,10 +761,21 @@ void decor_update(struct toplevel *toplevel)
 		return;
 	}
 	draw_title_bar(toplevel, buffer, total, in.top, scale, active, shown);
+	if (config->rounded && !toplevel->maximized) {
+		int top = in.top / 2 < DECOR_RADIUS ? in.top / 2 : DECOR_RADIUS;
+		for (int i = 0; i < 2; i++) {
+			round_corner(buffer, scaled(total, scale), scaled(in.top, scale),
+				scaled(top, scale), i == 1, false);
+		}
+	}
 	wlr_scene_buffer_set_buffer(decor->title, &buffer->base);
 	wlr_scene_buffer_set_dest_size(decor->title, total, in.top); // logical size: sharp at any scale
 	wlr_buffer_drop(&buffer->base);
 	wlr_scene_node_set_position(&decor->title->node, -in.left, -in.top);
+	if (radius > 0) {
+		draw_corner(decor->corner[0], radius, in.bottom, scale, color, false);
+		draw_corner(decor->corner[1], radius, in.bottom, scale, color, true);
+	}
 	decor->drawn_width = total;
 	decor->drawn_height = in.top;
 	decor->drawn_active = active;

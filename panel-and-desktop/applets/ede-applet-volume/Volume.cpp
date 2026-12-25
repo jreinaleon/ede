@@ -29,6 +29,7 @@
  * pipewire-pulse); with neither installed the applet hides itself.
  */
 
+#include <edelib/Rounded.h>
 #include "Applet.h"
 #include "AppletHover.h"
 
@@ -122,7 +123,7 @@ public:
 };
 
 /* popup shown above the applet; the compositor closes it on a click outside */
-class VolumePopup : public Fl_Double_Window {
+class VolumePopup : public Fl_Double_Window, public edelib::RoundedPopup {
 public:
 	Volume            *applet;
 	VolumeSlider      *slider;

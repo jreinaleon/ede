@@ -126,7 +126,8 @@ target_compile_options(ede-compositor PRIVATE
   ${ede_warnings} ${ede_hardening} ${ede_fortify} ${ede_sanitize} ${ede_analyzer})
 target_link_options(ede-compositor PRIVATE ${ede_link} ${ede_sanitize})
 target_link_libraries(ede-compositor PRIVATE PkgConfig::WLROOTS PkgConfig::WAYLAND_SERVER
-  PkgConfig::XKBCOMMON PkgConfig::PIXMAN PkgConfig::FCFT PkgConfig::LIBINPUT PkgConfig::SYSTEMD)
+  PkgConfig::XKBCOMMON PkgConfig::PIXMAN PkgConfig::FCFT PkgConfig::LIBINPUT PkgConfig::SYSTEMD
+  m) # sqrtf, for the round corners of the frames
 
 install(TARGETS ede-compositor RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 

@@ -10,6 +10,7 @@
 #ifndef EDE_CLOCK_CALENDARPOPUP_H
 #define EDE_CLOCK_CALENDARPOPUP_H
 
+#include <edelib/Rounded.h>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Double_Window.H>
@@ -18,7 +19,7 @@
 
 #include "MonthGrid.h"
 
-class CalendarPopup : public Fl_Double_Window {
+class CalendarPopup : public Fl_Double_Window, public edelib::RoundedPopup {
 private:
 	Fl_Box    *date_box;
 	Fl_Button *month_button;

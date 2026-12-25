@@ -1,6 +1,6 @@
 # ede-appearance
 
-Colours, FLTK style, font size, icon theme and rounded corners (`theme.rounded`, off by default; `edelib::rounded_corners()` in ede-core) in the `theme.*` keys of the database, and (with the EDE compositor) the window frames (the "Window frames" group: title bar colours and height, written to the database); the EDE programs that are open apply it at once.
+Colours, FLTK style, font size, icon theme and rounded corners (`theme.rounded`, `theme.rounded_menus`, `theme.rounded_popups`, `theme.rounded_panel`, off by default; `edelib/Rounded.h` in ede-core; the frames group has `decoration.rounded`) in the `theme.*` keys of the database, and (with the EDE compositor) the window frames (the "Window frames" group: title bar colours and height, written to the database); the EDE programs that are open apply it at once.
 
 Component of EDE Desktop 3.0 (native Wayland on the own compositor, patched FLTK 1.4, C++23).
 The common rules (guidelines, list of repositories, test order) are in the `jreinaleon/ede`
@@ -28,7 +28,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 
 ## Tests in the VM
 
-- ⬜ "Rounded corners": tick it and press Apply; buttons, fields and frames of this window and of the panel are rounded at once; untick it and they are square again.
+- ⬜ The four "rounded" boxes and the one of "Window frames": tick and press Apply; each part is rounded and, unticked, square again.
 - ✅ (8.1.7) "Window frames" group (own compositor only): change the colours and the height of the title bar; the open windows are redrawn at once.
 - ✅ Change colours, style, font and icon theme; it applies live.
 

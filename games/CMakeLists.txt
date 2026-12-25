@@ -27,6 +27,8 @@ option(EDE_GAMES_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 option(EDE_GAMES_SANITIZERS "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 
 find_package(FLTK 1.4 CONFIG REQUIRED)
+# optional: with ede-core the games follow the "rounded corners" setting
+find_package(ede-core QUIET)
 
 include(GNUInstallDirs)
 enable_testing()
