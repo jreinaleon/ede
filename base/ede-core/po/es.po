@@ -636,6 +636,10 @@ msgstr "Tamaño de letra de los programas"
 msgid "Icon theme"
 msgstr "Tema de iconos"
 
+#: po/keys-descriptions.c
+msgid "Rounded corners of buttons and fields"
+msgstr "Esquinas redondeadas en botones y campos"
+
 msgid "Preferred terminal"
 msgstr "Terminal preferida"
 

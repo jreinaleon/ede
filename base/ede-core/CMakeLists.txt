@@ -116,7 +116,7 @@ set(EDELIB_GUI_SOURCES
   src/ForeignCallback.cpp
   src/IconLoader.cpp
   src/ToolBar.cpp
-  src/MessageBox.cpp src/SingleInstance.cpp
+  src/MessageBox.cpp src/Rounded.cpp src/SingleInstance.cpp
   src/Window.cpp)
 
 function(edelib_common_settings tgt)

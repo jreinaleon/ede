@@ -79,6 +79,7 @@ INSERT INTO settings (key, value) VALUES
     ('theme.background',      '#dcdee3'),
     ('theme.background2',     '#efefef'),
     ('theme.icons',           'Papirus'),
+    ('theme.rounded',         '0'),
     -- preferred applications (ede-preferred-applications, ede-launch); the x-* commands
     -- are the Debian alternatives
     ('terminal.font',         'monospace'),

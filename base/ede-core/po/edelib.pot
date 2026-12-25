@@ -361,6 +361,10 @@ msgstr ""
 msgid "Icon theme"
 msgstr ""
 
+#: po/keys-descriptions.c
+msgid "Rounded corners of buttons and fields"
+msgstr ""
+
 #: po/keys-descriptions.c:7
 msgid "Preferred terminal"
 msgstr ""

@@ -6,6 +6,7 @@ Status: map of 2026-12-19. Themes are new; `ede-appearance` lists them and fills
 |---|---|---|---|
 | Themes (all of the below at once) | `base/ede-data/themes/<name>/theme.conf` | `ede-appearance` (`Theme.cpp`) | writes the settings below |
 | FLTK style (`base`, `plastic`, `gtk+`, `gleam`, `oxy`; the list comes from `Fl_Scheme::names()`) | inside FLTK (`base/ede-fltk` builds it) | `ede-core` `src/Window.cpp` (`Fl::scheme()`) | `Fltk/Scheme` in `ede-settings.conf` |
+| Rounded corners of the controls | | `ede-core` `src/Rounded.cpp` | `theme.rounded` in the database |
 | Widget colours | | `ede-core` `src/Window.cpp` | `Fltk/Background`, `Fltk/Background2`, `Fltk/Foreground` |
 | Font size | | `ede-core` `src/Window.cpp` | `Fltk/FontSize` |
 | Icon theme | `base/ede-data/icon-themes/` (`edeneu`, `edeneu-svg`); Papirus from the system | `ede-core` `IconTheme`, `IconLoader` | `Net/IconThemeName` |

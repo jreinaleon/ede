@@ -78,6 +78,10 @@ msgstr "Letra:"
 msgid "Icon theme:"
 msgstr "Tema de iconos:"
 
+#: settings/tools/ede-appearance/ede-appearance.cpp
+msgid "Rounded corners"
+msgstr "Esquinas redondeadas"
+
 #: settings/tools/ede-appearance/ede-appearance.cpp:620
 msgid "Window frames"
 msgstr "Marcos de ventana"

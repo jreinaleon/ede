@@ -37,6 +37,7 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Button.H>
+#include <FL/Fl_Check_Button.H>
 #include <FL/Fl_Choice.H>
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Scheme.H>
@@ -138,6 +139,7 @@ public:
 };
 
 static DownChoice  *scheme_choice, *icon_choice, *theme_choice;
+static Fl_Check_Button *rounded_check;
 static Fl_Spinner  *font_size;
 static std::vector<std::string> icon_themes;
 static std::vector<Theme> themes;
@@ -296,6 +298,8 @@ static bool save_settings(void) {
 	const std::string &sch = schemes[scheme_choice->value()];
 	ok = ok && db.set("theme.scheme", sch == "base" ? std::string("none") : sch);
 	ok = ok && db.set("theme.font_size", std::to_string((int)font_size->value()));
+
+	ok = ok && db.set("theme.rounded", rounded_check->value() ? "1" : "0");
 
 	int ic = icon_choice->value();
 	if(ic >= 0 && ic < (int)icon_themes.size())
@@ -479,6 +483,7 @@ static void defaults_cb(Fl_Widget *, void *) {
 	}
 	scheme_choice->value(scheme_index("base"));
 	font_size->value(DEFAULT_FONT_SIZE);
+	rounded_check->value(0);
 	for(size_t i = 0; i < icon_themes.size(); i++)
 		if(icon_themes[i] == "Papirus") icon_choice->value((int)i);
 
@@ -522,7 +527,7 @@ int main(int argc, char **argv) {
 	int width = frames ? 720 : 360;
 	if(frames) load_frame_colors();
 
-	win = new AppWindow(width, 300 + TOP, _("Appearance"));
+	win = new AppWindow(width, 330 + TOP, _("Appearance"));
 	win->begin();
 		theme_choice = new DownChoice(120, 8, 220, 25, _("Theme:"));
 		theme_choice->add(menu_text(_("Personalized")).c_str());
@@ -546,7 +551,7 @@ int main(int argc, char **argv) {
 			}
 		cg->end();
 
-		Fl_Group *wg = new Fl_Group(10, 170 + TOP, 340, 85, _("Widgets and icons"));
+		Fl_Group *wg = new Fl_Group(10, 170 + TOP, 340, 115, _("Widgets and icons"));
 		wg->box(FL_ENGRAVED_BOX);
 		wg->align(FL_ALIGN_TOP_LEFT);
 		wg->begin();
@@ -573,10 +578,13 @@ int main(int argc, char **argv) {
 			if(icon_themes.empty()) icon_choice->deactivate();
 			else if(icon_choice->value() < 0) icon_choice->value(0);
 			icon_choice->callback(changed_cb);
+
+			rounded_check = new Fl_Check_Button(120, 245 + TOP, 220, 25, _("Rounded corners"));
+			rounded_check->value(string_setting("theme.rounded", "0") == "1");
 		wg->end();
 
 		if(frames) {
-			Fl_Group *fg = new Fl_Group(370, 25 + TOP, 340, 230, _("Window frames"));
+			Fl_Group *fg = new Fl_Group(370, 25 + TOP, 340, 260, _("Window frames"));
 			fg->box(FL_ENGRAVED_BOX);
 			fg->align(FL_ALIGN_TOP_LEFT);
 			fg->begin();
@@ -604,13 +612,13 @@ int main(int argc, char **argv) {
 			fg->end();
 		}
 
-		Fl_Button *dfl = new Fl_Button(10, 265 + TOP, 80, 25, _("&Defaults"));
+		Fl_Button *dfl = new Fl_Button(10, 295 + TOP, 80, 25, _("&Defaults"));
 		dfl->callback(defaults_cb);
-		Fl_Button *ok = new Fl_Button(width - 255, 265 + TOP, 75, 25, _("&OK"));
+		Fl_Button *ok = new Fl_Button(width - 255, 295 + TOP, 75, 25, _("&OK"));
 		ok->callback(ok_cb);
-		Fl_Button *ap = new Fl_Button(width - 175, 265 + TOP, 80, 25, _("&Apply"));
+		Fl_Button *ap = new Fl_Button(width - 175, 295 + TOP, 80, 25, _("&Apply"));
 		ap->callback(apply_cb);
-		Fl_Button *cancel = new Fl_Button(width - 90, 265 + TOP, 80, 25, _("&Cancel"));
+		Fl_Button *cancel = new Fl_Button(width - 90, 295 + TOP, 80, 25, _("&Cancel"));
 		cancel->callback(cancel_cb);
 	win->end();
 	win->callback(cancel_cb);

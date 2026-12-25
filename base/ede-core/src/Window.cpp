@@ -36,6 +36,7 @@
 #include <edelib/Window.h>
 #include <edelib/WindowUtils.h>
 #include <edelib/MessageBox.h>
+#include <edelib/Rounded.h>
 #include <edelib/IconLoader.h>
 #include <edelib/IconTheme.h>
 #include <edelib/Debug.h>
@@ -99,6 +100,13 @@ static bool apply_theme(Window *win, const Db &db) {
 	if(!scheme.empty()) {
 		/* reloading is not needed because Fl::scheme() will do that for us */
 		Fl::scheme(scheme.c_str());
+		changed = true;
+	}
+
+	const std::string rounded = db.get("theme.rounded", "");
+	if(!rounded.empty()) {
+		/* after Fl::scheme(), which sets the boxes it then takes over */
+		rounded_corners(rounded == "1");
 		changed = true;
 	}
 

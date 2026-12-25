@@ -23,6 +23,8 @@
 #include <FL/Fl_Window.H>
 #include <edelib/Ede.h>
 #include <edelib/Debug.h>
+#include <edelib/Db.h>
+#include <edelib/Rounded.h>
 #include <locale.h>
 #include <stdlib.h>
 #include <string.h>
@@ -88,6 +90,13 @@ ApplicationBootstrap::ApplicationBootstrap(const char *name, const char *path, c
 void ApplicationBootstrap::init(const char *name, const char *path) {
 	nls_support_init(name, path);
 	translate_fltk_labels();
+
+	/* here too, for the programs that do not use edelib::Window */
+	{
+		Db db;
+		if(db.open_default() && db.get("theme.rounded", "") == "1")
+			rounded_corners(true);
+	}
 
 	/*
 	 * Dates in the user's language and calendar conventions (month and day names, first day of

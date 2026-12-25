@@ -25,6 +25,7 @@ INSERT INTO keys (name, type, min, max, choices, description) VALUES
     ('theme.scheme', 'text', NULL, NULL, '', 'Widget style (none: the plain one)'),
     ('theme.font_size', 'int', 8, 24, '', 'Font size of the programs'),
     ('theme.icons', 'name', NULL, NULL, '', 'Icon theme'),
+    ('theme.rounded', 'bool', NULL, NULL, '', 'Rounded corners of buttons and fields'),
     ('terminal.font', 'text', NULL, 127, '', 'Font of the terminal'),
     ('terminal.font_size', 'int', 6, 48, '', 'Size of the letters of the terminal'),
     ('terminal.scheme', 'name', NULL, NULL, '', 'Colour scheme of the terminal'),
