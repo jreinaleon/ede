@@ -19,6 +19,7 @@ Updated at the end of each session (2026-12-24). This file holds **one** restart
 - 2026-12-24: the quick launch of the panel is listed before the window list, so it shows on the left (`ede-panel-conf`, test 3.20). If it was already on, press "Move up" once.
 - 2026-12-25: the panel took seconds to appear where BlueZ is installed and there is no adapter; the Bluetooth applet no longer waits for it (measured headless with a stand-in BlueZ, not on `ede-sid`; test 3.21). Rebuild `ede-applet-bluetooth`.
 - 2026-12-25: rounded corners are options of "Appearance", off by default: buttons and fields, menus, popup windows, panel bar (`theme.rounded*`) and window frames (`decoration.rounded`, in the compositor). Rebuild everything with `tools/build-all.sh`, then `ede-compositor` (test 5.23).
+- 2026-12-25: automated run of what needs no screen (all `ctest` pass; `tools/smoke-test.sh` starts 78 programs with no crash; the `.deb` installs on a clean Ubuntu 26.10). Fixed: `ede-files` forgot "Open with" choices and hung on a mailcap entry, paths with spaces, the copy of a looping link; `run_sync()` with a killed program; `create_new()` for a directory entry; the X11 leftovers (xterm in the menu and in `ede-files`). Rebuild everything. The short list of what to try by hand is at the top of [`pending-tests.md`](pending-tests.md).
 - **Almost none of the work of 2026-12-21 to 23 has been seen on the real screen.** It was tried headless in cloud sessions, mostly on Ubuntu 24.04. Each entry of the history says what was not tried.
 
 ### What is missing
