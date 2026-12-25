@@ -40,9 +40,17 @@ the web browser with a local page, logging out, logging in again and the fail-sa
 worked. Not tried: a real computer, a stick, sound, network or Wi-Fi, BIOS with this image,
 VirtualBox.
 
+## Developer image
+
+    tools/live/build-iso.sh --deps --dev
+
+`ede-live-dev-amd64.iso`: the same system plus `tools/deps-build.txt`, `packages-dev.list`
+and a clone of the repository in `~/ede`. How to use it and how to keep changes is in the
+image, in `~/DEVELOPING.md` (`includes-dev/`, `hooks-dev/`).
+
 ## Publish it on GitHub
 
-On GitHub: Actions, "Live ISO", Run workflow. It builds the image with `ci-build.sh` in a
+On GitHub: Actions, "Live ISO", Run workflow, and choose `user` or `dev`. It builds the image with `ci-build.sh` in a
 Debian sid container and publishes it, public, as a pre-release with the QEMU scripts
 (`release-notes.md` is its text). Nothing runs it by itself.
 

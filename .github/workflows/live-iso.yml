@@ -4,12 +4,18 @@ name: Live ISO
 # with the QEMU scripts, as a public pre-release.
 on:
   workflow_dispatch:
+    inputs:
+      variant:
+        description: "Image: user, or dev (with everything to develop EDE)"
+        type: choice
+        options: [user, dev]
+        default: user
 
 permissions:
   contents: write
 
 concurrency:
-  group: live-iso
+  group: live-iso-${{ inputs.variant }}
 
 jobs:
   iso:
@@ -27,8 +33,10 @@ jobs:
           df -h /
 
       - name: Build the image
+        env:
+          VARIANT: ${{ inputs.variant }}
         run: |
-          docker run --rm --privileged -e EDE_LIVE_MIN_GB=12 \
+          docker run --rm --privileged -e EDE_LIVE_MIN_GB=12 -e EDE_LIVE_VARIANT="$VARIANT" \
             -v "$GITHUB_WORKSPACE:/src" -v "$RUNNER_TEMP/work:/work" \
             debian:sid /src/tools/live/ci-build.sh /work
 
@@ -43,10 +51,20 @@ jobs:
       - name: Publish the pre-release
         env:
           GH_TOKEN: ${{ github.token }}
+          VARIANT: ${{ inputs.variant }}
         run: |
-          tag="live-$(date -u +%Y-%m-%d)-$GITHUB_RUN_NUMBER"
+          name=ede-live notes=tools/live/release-notes.md title="EDE live image"
+          if [ "$VARIANT" = dev ]; then
+            name=ede-live-dev notes=tools/live/release-notes-dev.md title="EDE developer live image"
+          fi
+          tag="${name#ede-}-$(date -u +%Y-%m-%d)-$GITHUB_RUN_NUMBER"
+          iso="$RUNNER_TEMP/work/live/$name-amd64.iso"
+          # a release file must be under 2 GiB: a bigger image goes in parts
+          files=("$iso")
+          if [ "$(sudo stat -c %s "$iso")" -ge 2147483648 ]; then
+            split -b 1900M "$iso" "$RUNNER_TEMP/$name-amd64.iso.part-"
+            files=("$RUNNER_TEMP/$name-amd64.iso.part-"*)
+          fi
           gh release create "$tag" --target "$GITHUB_SHA" --prerelease \
-            --title "EDE live image ($tag, test)" --notes-file tools/live/release-notes.md \
-            "$RUNNER_TEMP/work/live/ede-live-amd64.iso" \
-            "$RUNNER_TEMP/work/live/ede-live-amd64.iso.sha256" \
-            tools/live/vm-setup.sh tools/live/vm-run.sh
+            --title "$title ($tag, test)" --notes-file "$notes" \
+            "${files[@]}" "$iso.sha256" tools/live/vm-setup.sh tools/live/vm-run.sh

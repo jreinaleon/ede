@@ -1,0 +1,34 @@
+# Extra Debian sid packages of the developer image (build-iso.sh --dev), on top of
+# packages.list and tools/deps-build.txt (one per line).
+
+# version control and GitHub
+git
+gh
+# debugging and checking
+gdb
+clang
+clang-tidy
+cppcheck
+valgrind
+strace
+shellcheck
+reuse
+# building faster
+ccache
+# editing and moving files
+nano
+vim-tiny
+less
+rsync
+curl
+wget
+jq
+man-db
+# remote access (installed but not running)
+openssh-client
+openssh-server
+# making the live images from inside
+live-build
+# testing the desktop without a screen
+wtype
+grim

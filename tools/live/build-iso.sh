@@ -5,13 +5,15 @@
 # tools/make-deb.sh (web browser included) and puts it on a Debian sid live system with
 # live-build. Run it as your user: it calls sudo where root is needed. See README.md.
 #
-# Usage: tools/live/build-iso.sh [--deps] [--deb FILE] [--work DIR] [--mirror URL]
+# Usage: tools/live/build-iso.sh [--dev] [--deps] [--deb FILE] [--work DIR] [--mirror URL]
+#   --dev         the developer image: also the build dependencies, the tools of
+#                 packages-dev.list and a clone of this repository (branch checked out)
 #   --deps        install what the build needs with apt first
 #   --deb FILE    use this ede_*.deb instead of building one
 #   --work DIR    where to build (default: build-live next to the repository)
 #   --mirror URL  Debian mirror (default: http://deb.debian.org/debian)
 #
-# Result: DIR/ede-live-amd64.iso and its .sha256. Needs about 20 GB free in DIR.
+# Result: DIR/ede-live-amd64.iso (ede-live-dev-amd64.iso with --dev) and its .sha256. Needs about 20 GB free in DIR.
 # Environment: EDE_LIVE_MIN_GB (free space asked for, default 20), EDE_LIVE_APPEND (more
 # kernel parameters).
 set -euo pipefail
@@ -22,14 +24,16 @@ work=$(dirname "$meta")/build-live
 mirror=http://deb.debian.org/debian
 deb=
 deps=0
+dev=0
 
 while [ $# -gt 0 ]; do
   case $1 in
+    --dev) dev=1 ;;
     --deps) deps=1 ;;
     --deb) deb=$(realpath "$2"); shift ;;
     --work) work=$(realpath -m "$2"); shift ;;
     --mirror) mirror=$2; shift ;;
-    -h|--help) sed -n '4,15p' "$0"; exit 0 ;;
+    -h|--help) sed -n '4,19p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
   esac
   shift
@@ -75,6 +79,12 @@ $SUDO rm -rf config auto
 
 append="boot=live components username=ede user-fullname=EDE hostname=ede-live"
 append+=" locales=es_ES.UTF-8 keyboard-layouts=es timezone=Europe/Madrid"
+name=ede-live
+if [ "$dev" = 1 ]; then
+  name=ede-live-dev
+  # changes are kept if a disk partition labelled "persistence" is found (README.md)
+  append+=" persistence"
+fi
 append+=" ${EDE_LIVE_APPEND:-}"
 
 $SUDO lb config noauto \
@@ -92,17 +102,27 @@ $SUDO lb config noauto \
 {
   echo ede
   grep -hvE '^\s*(#|$)' "$meta/tools/deps-runtime.txt" "$live/packages.list"
+  [ "$dev" = 0 ] || grep -hvE '^\s*(#|$)' "$meta/tools/deps-build.txt" "$live/packages-dev.list"
 } | $SUDO tee config/package-lists/ede.list.chroot >/dev/null
 $SUDO cp "$deb" config/packages.chroot/
 $SUDO mkdir -p config/includes.chroot_after_packages config/hooks/normal
 $SUDO cp -r --no-preserve=ownership "$live/includes/." config/includes.chroot_after_packages/
 $SUDO install -m 755 "$live"/hooks/*.hook.chroot config/hooks/normal/
+if [ "$dev" = 1 ]; then
+  $SUDO cp -r --no-preserve=ownership "$live/includes-dev/." config/includes.chroot_after_packages/
+  $SUDO install -m 755 "$live"/hooks-dev/*.hook.chroot config/hooks/normal/
+  # a clone, not a copy: nothing of this computer's git settings or credentials goes into
+  # the image. It becomes ~/ede of the live user.
+  skel=config/includes.chroot_after_packages/etc/skel
+  $SUDO git -c safe.directory='*' clone -q --single-branch --no-tags "file://$meta" "$skel/ede"
+  $SUDO git -c safe.directory='*' -C "$skel/ede" remote set-url origin https://github.com/jreinaleon/ede.git
+fi
 
 $SUDO lb build 2>&1 | tee "$work/build.log"
 
 iso=$(find "$tree" -maxdepth 1 -name '*.iso' | head -n 1)
 [ -n "$iso" ] || die "no ISO was made; see $work/build.log"
-$SUDO mv "$iso" "$work/ede-live-amd64.iso"
-$SUDO chown "$(id -u):$(id -g)" "$work/ede-live-amd64.iso"
-(cd "$work" && sha256sum ede-live-amd64.iso > ede-live-amd64.iso.sha256)
-echo ">>> $work/ede-live-amd64.iso"
+$SUDO mv "$iso" "$work/$name-amd64.iso"
+$SUDO chown "$(id -u):$(id -g)" "$work/$name-amd64.iso"
+(cd "$work" && sha256sum "$name-amd64.iso" > "$name-amd64.iso.sha256")
+echo ">>> $work/$name-amd64.iso"
