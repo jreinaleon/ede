@@ -1,0 +1,52 @@
+name: Live ISO
+
+# Only by hand: Actions > Live ISO > Run workflow. It builds the live image and publishes it,
+# with the QEMU scripts, as a public pre-release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-iso
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the version of each component is counted from the git history
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Build the image
+        run: |
+          docker run --rm --privileged -e EDE_LIVE_MIN_GB=12 \
+            -v "$GITHUB_WORKSPACE:/src" -v "$RUNNER_TEMP/work:/work" \
+            debian:sid /src/tools/live/ci-build.sh /work
+
+      - name: Keep the log if it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: ${{ runner.temp }}/work/live/build.log
+          if-no-files-found: ignore
+
+      - name: Publish the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="live-$(date -u +%Y-%m-%d)-$GITHUB_RUN_NUMBER"
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease \
+            --title "EDE live image ($tag, test)" --notes-file tools/live/release-notes.md \
+            "$RUNNER_TEMP/work/live/ede-live-amd64.iso" \
+            "$RUNNER_TEMP/work/live/ede-live-amd64.iso.sha256" \
+            tools/live/vm-setup.sh tools/live/vm-run.sh

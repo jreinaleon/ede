@@ -40,6 +40,12 @@ the web browser with a local page, logging out, logging in again and the fail-sa
 worked. Not tried: a real computer, a stick, sound, network or Wi-Fi, BIOS with this image,
 VirtualBox.
 
+## Publish it on GitHub
+
+On GitHub: Actions, "Live ISO", Run workflow. It builds the image with `ci-build.sh` in a
+Debian sid container and publishes it, public, as a pre-release with the QEMU scripts
+(`release-notes.md` is its text). Nothing runs it by itself.
+
 ## What is in it
 
 - The session starts by itself; after logging out, the login screen (user `ede`,

@@ -55,7 +55,8 @@ if [ -z "$deb" ]; then
   rm -f "$work"/deb/*.deb
   args=(--out "$work/deb")
   [ "$deps" = 0 ] || args+=(--deps)
-  "$meta/tools/make-deb.sh" "${args[@]}"
+  # tools/components.sh finds the tree from the current directory
+  (cd "$meta" && "$meta/tools/make-deb.sh" "${args[@]}")
   deb=$(find "$work/deb" -maxdepth 1 -name 'ede_*.deb' | head -n 1)
 fi
 [ -f "$deb" ] || die "no .deb"
