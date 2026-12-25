@@ -17,6 +17,7 @@ Updated at the end of each session (2026-12-24). This file holds **one** restart
 - 2026-12-24: locking the screen with a menu open no longer leaves the password field without keyboard (compositor). Same rebuild (test 2.14). If a locker is ever stuck: `pkill -USR1 swaylock` from another console or SSH.
 - 2026-12-24: the file manager and the image viewer have toolbars (and a delete bug with `..` is fixed, test 6.53).
 - 2026-12-24: the quick launch of the panel is listed before the window list, so it shows on the left (`ede-panel-conf`, test 3.20). If it was already on, press "Move up" once.
+- 2026-12-25: the panel took seconds to appear where BlueZ is installed and there is no adapter; the Bluetooth applet no longer waits for it (measured headless with a stand-in BlueZ, not on `ede-sid`; test 3.21). Rebuild `ede-applet-bluetooth`.
 - **Almost none of the work of 2026-12-21 to 23 has been seen on the real screen.** It was tried headless in cloud sessions, mostly on Ubuntu 24.04. Each entry of the history says what was not tried.
 
 ### What is missing
