@@ -65,7 +65,7 @@ setup)
 	# shellcheck disable=SC2046
 	apt_in "$root" $(grep -hvE '^\s*(#|$)' "$tree/tools/deps-build.txt" | grep -v libwpewebkit) \
 		ca-certificates curl xz-utils grim python3 python3-dbus python3-gi fonts-dejavu-core \
-		papirus-icon-theme adwaita-icon-theme shared-mime-info locales
+		papirus-icon-theme adwaita-icon-theme shared-mime-info locales gstreamer1.0-tools
 	grep -qx 'es_ES.UTF-8 UTF-8' "$root/etc/locale.gen" 2>/dev/null || echo 'es_ES.UTF-8 UTF-8' >>"$root/etc/locale.gen"
 	inside "$root" /usr/sbin/chroot "$root" locale-gen >/dev/null
 	;;

@@ -14,5 +14,7 @@
   - Limits: labwc 0.7.1 does not give the keyboard to an `on_demand` layer when it is clicked (0.8.3 does: test it in the VM); processes stop soon after each answer ends (run `start.sh` again).
 - **VM** (`ede-sid`): the real session; it is the test that counts for merging.
 
+- **Whole desktop in a cloud session** (compositor included): `tools/test/README.md`.
+
 ## Done
 It builds with no new warnings, the tests pass (also with sanitizers), the behaviour has been tested, the commit explains cause and test, the `CLAUDE.md` is up to date and the branch is on GitHub.

@@ -30,7 +30,7 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 - No icons of the sites, no private window, no saved passwords, no printing, no ad blocking, no spell checking.
 - Input methods (ibus, fcitx) are not connected; dead keys and compose work through FLTK.
 - No manual in EDE's help. Its own GitHub repository and CI workflow are not created.
-- Not tried on Debian sid or on a real screen: only on Ubuntu 24.04 with WPE 2.54.5 built from source, on a headless sway.
+- Not tried on Debian sid or on a real screen: only headless, with WPE built from source (the last time 2.54.6 on Ubuntu 26.10, on the own compositor).
 - Signing in to Google or Microsoft (ede-mail's OAuth) with this browser is not tried: providers may refuse browsers they do not know.
 
 ## Tests in the VM
@@ -38,6 +38,8 @@ The common rules are in the `jreinaleon/ede` repository, folder `docs/`.
 Tried on a headless sway (2026-12-23), all passed: pages with accents, typing, dead keys and the n with tilde (Spanish keymap), `<select>`, alert and confirm, file chooser, permission asked and denied, `window.open`, links and history back, context menu, download, tabs, search in the page, bookmarks, history window, zoom, full screen, preferences, an HTTPS site.
 
 - ⬜ On the own compositor with the real screen: cases 6.18 of `docs/pending-tests.md`.
+
+`tools/test/web.sh PREFIX` (from the root of `ede`) repeats on the own compositor: loading, scripts, typing in a form, links, a download, a bookmark, back, history and a video (2026-12-25, all passed; an HTTPS page too). The video is VP8 without sound. The WPE it needs is kept built in the branch `claude/wpe-binary` (`tools/test/wpe-restore.sh`).
 
 ## Rules
 

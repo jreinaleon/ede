@@ -25,10 +25,11 @@ Then log out and in. In this order:
 
 ## Checked automatically (2026-12-25, cloud, Ubuntu 26.10, headless)
 
-Not seen on a real screen. Built from `main` without `ede-web`.
+Not seen on a real screen. Built from `main`; the scripts are in [`tools/test/`](../tools/test/README.md).
 
 - Every automatic test of every component passes (`ctest`, the compositor's included).
-- `tools/smoke-test.sh`: 78 programs start on a headless `ede-compositor` in Spanish and none crashes (it does not check what they do).
+- `ede-web` on WPE 2.54.6: local pages load and run scripts, a form is typed in, links, a download, a bookmark, back and history work, a video plays, and `https://github.com/` opens (part of 6.18; no sound, no accents).
+- `tools/smoke-test.sh`: 79 programs start on a headless `ede-compositor` in Spanish and none crashes (it does not check what they do).
 - `ede-files`, driven with a virtual mouse and keyboard: deleting a folder with a link inside leaves the linked folder's files; deleting a link removes the link alone; Delete on `..` does nothing; a folder moved with Cut and Paste arrives whole (parts of 6.49 and 6.53).
 - `ede-db`: refuses a value of the wrong type and an unknown key; `unset` returns the default (part of 5.22).
 - 2.9: the `.deb` built by `tools/make-deb.sh` installs on a clean system and `startede-compositor` shows the desktop and the panel (no display manager tried).

@@ -19,7 +19,7 @@ Updated at the end of each session (2026-12-24). This file holds **one** restart
 - 2026-12-24: the quick launch of the panel is listed before the window list, so it shows on the left (`ede-panel-conf`, test 3.20). If it was already on, press "Move up" once.
 - 2026-12-25: the panel took seconds to appear where BlueZ is installed and there is no adapter; the Bluetooth applet no longer waits for it (measured headless with a stand-in BlueZ, not on `ede-sid`; test 3.21). Rebuild `ede-applet-bluetooth`.
 - 2026-12-25: rounded corners are options of "Appearance", off by default: buttons and fields, menus, popup windows, panel bar (`theme.rounded*`) and window frames (`decoration.rounded`, in the compositor). Rebuild everything with `tools/build-all.sh`, then `ede-compositor` (test 5.23).
-- 2026-12-25: automated run of what needs no screen (all `ctest` pass; `tools/smoke-test.sh` starts 78 programs with no crash; the `.deb` installs on a clean Ubuntu 26.10). Fixed: `ede-files` forgot "Open with" choices and hung on a mailcap entry, paths with spaces, the copy of a looping link; `run_sync()` with a killed program; `create_new()` for a directory entry; the X11 leftovers (xterm in the menu and in `ede-files`). Rebuild everything. The short list of what to try by hand is at the top of [`pending-tests.md`](pending-tests.md).
+- 2026-12-25: automated run of what needs no screen (all `ctest` pass; `tools/smoke-test.sh` starts 79 programs with no crash, `ede-web` included, built on WPE 2.54.6 and tried headless; the scripts are in `tools/test/`, the built WPE in the branch `claude/wpe-binary`; the `.deb` installs on a clean Ubuntu 26.10). Fixed: `ede-files` forgot "Open with" choices and hung on a mailcap entry, paths with spaces, the copy of a looping link; `run_sync()` with a killed program; `create_new()` for a directory entry; the X11 leftovers (xterm in the menu and in `ede-files`). Rebuild everything. The short list of what to try by hand is at the top of [`pending-tests.md`](pending-tests.md).
 - **Almost none of the work of 2026-12-21 to 23 has been seen on the real screen.** It was tried headless in cloud sessions, mostly on Ubuntu 24.04. Each entry of the history says what was not tried.
 
 ### What is missing
@@ -34,7 +34,7 @@ A user database with its own list of panel applets does not get the new ones: ti
 
 **2. Known gaps in the code**
 
-- `ede-web` builds and was checked headless with WPE 2.54.6 built from source (2026-12-24); it has never been built on Debian sid.
+- `ede-web` builds and was checked headless with WPE 2.54.6 built from source (2026-12-25); it has never been built on Debian sid.
 - Nothing added since 2026-12-21 has been built on Debian sid, except the desktop with FLTK 1.4.3 before the accessibility patches.
 - No sound has been heard (music, video, alarms, Orca); several programs never met real hardware (printer, scanner, camera, Wi-Fi, Bluetooth, backlight).
 - The compositor test `layers` failed on Ubuntu 24.04 with wlroots 0.20.2 built from source (not checked on Debian sid).

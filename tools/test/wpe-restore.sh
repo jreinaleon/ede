@@ -11,7 +11,8 @@ branch=claude/wpe-binary
 git -C "$here" fetch -q --depth 1 origin "$branch"
 rm -rf "$root/root/wpe-bin"
 mkdir -p "$root/root/wpe-bin"
-git -C "$here" archive FETCH_HEAD | tar -x -C "$root/root/wpe-bin"
+# from the top: in a folder, archive takes only that folder
+git -C "$here/../.." archive FETCH_HEAD | tar -x -C "$root/root/wpe-bin"
 "$here/env.sh" run "$root" /bin/bash -c '
 	set -e
 	cd /root/wpe-bin

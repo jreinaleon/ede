@@ -11,8 +11,8 @@ clean=${2:-/opt/clean}
 "$here/env.sh" run "$root" /bin/bash -c '
 	set -e
 	cd /src
+	# without the browser: the clean system would not have the WPE built by hand
 	grep -vx ede-web tools/repos.txt >/tmp/repos.deb
-	pkg-config --exists wpe-webkit-2.0 && cp tools/repos.txt /tmp/repos.deb
 	rm -rf /root/deb
 	EDE_REPOS_FILE=/tmp/repos.deb BUILD_DIR=/root/build-deb tools/make-deb.sh --no-namespace --src /root --out /root/deb'
 "$here/env.sh" clean "$clean"
