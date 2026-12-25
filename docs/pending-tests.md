@@ -7,6 +7,32 @@ Collected on 2026-12-20 from `docs/STATUS.md`, the `CLAUDE.md` of each component
 - **[Jose]**: can only be checked by looking at the screen with a real mouse and keyboard. Nobody has seen it yet.
 - **[Other thread]**: work in progress; test once it is merged.
 
+## Start here: short list (2026-12-25)
+
+One command builds everything first, on `ede-sid`:
+
+```
+cd ~/ede-work-v2/ede && git pull && tools/build-all.sh --deps --prefix ~/ede-work-v2/install && tools/build.sh --prefix ~/ede-work-v2/install ede-compositor
+```
+
+Then log out and in. In this order:
+
+1. **Can lose data:** 6.12 and 6.49 (`ede-files`, the USB stick and drag and drop), 6.33 (`ede-disks`, only on a stick you can erase), 6.24 (`ede-archive`, extracting onto existing files), 6.39 (`ede-notes`), 6.35 (`ede-passwords`), 5.21 (`ede-users`), 5.22 (settings kept after logging in again).
+2. **Can leave you outside the session:** 2.14 (lock with a menu open), 10.3 and 10.4 (login screen), 5.13 (screen lock settings), 5.19 (screens), 5.17 (left-handed).
+3. **Panel:** 3.13 to 3.21.
+4. **Look and keyboard:** 5.23 (rounded corners), 8.3 (Spanish keyboard), 9.3 to 9.8 (accessibility).
+5. **Needs hardware:** sound (6.15, 6.16, 6.40), printer (5.20), scanner (6.41), camera (6.45), Wi-Fi (11.3), Bluetooth (12), backlight (6.21), USB stick (6.19).
+
+## Checked automatically (2026-12-25, cloud, Ubuntu 26.10, headless)
+
+Not seen on a real screen. Built from `main` without `ede-web`.
+
+- Every automatic test of every component passes (`ctest`, the compositor's included).
+- `tools/smoke-test.sh`: 78 programs start on a headless `ede-compositor` in Spanish and none crashes (it does not check what they do).
+- `ede-files`, driven with a virtual mouse and keyboard: deleting a folder with a link inside leaves the linked folder's files; deleting a link removes the link alone; Delete on `..` does nothing; a folder moved with Cut and Paste arrives whole (parts of 6.49 and 6.53).
+- `ede-db`: refuses a value of the wrong type and an unknown key; `unset` returns the default (part of 5.22).
+- 2.9: the `.deb` built by `tools/make-deb.sh` installs on a clean system and `startede-compositor` shows the desktop and the panel (no display manager tried).
+
 ## How to report a failure
 
 1. Write in the thread the number of the test (for example "3.4 fails"), what was done and what was seen instead of the expected result.
