@@ -87,6 +87,7 @@ void DesktopFile::create_new(DesktopFileType t) {
 			break;
 		case DESK_FILE_TYPE_DIRECTORY:
 			val = "Directory";
+			break;
 		default:
 			E_ASSERT(0 && "Feeding me with invalid type value! Make sure type is application, link or directory");
 	}

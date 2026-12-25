@@ -569,12 +569,13 @@ static void paste_files(const std::string& to) {
 			if (::rename(src.c_str(), dest.c_str()) != 0)
 				edelib::alert(_("Couldn't move\n\t%s\n%s"), src.c_str(), strerror(errno));
 
-		} else if (operation == CUT && std::filesystem::is_symlink(src, ec)) {
-			// a moved link stays a link
+		} else if (!my_isdir(src) && std::filesystem::is_symlink(src, ec) &&
+		           (operation == CUT || std::filesystem::is_directory(src, ec))) {
+			// a moved link stays a link, and so does a copied one that leads back to its folder
 			std::filesystem::copy_symlink(src, dest, ec);
 			if (ec)
 				edelib::alert(_("Couldn't move\n\t%s\n%s"), src.c_str(), ec.message().c_str());
-			else
+			else if (operation == CUT)
 				unlink(src.c_str());
 
 		} else {

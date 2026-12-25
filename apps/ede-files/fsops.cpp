@@ -11,6 +11,16 @@
 
 namespace fs = std::filesystem;
 
+// True if the link points to a folder that holds it
+static bool leads_back(const std::string& link) {
+	std::error_code ec;
+	const fs::path target = fs::canonical(link, ec);
+	if (ec) return false;
+	const fs::path holder = fs::canonical(fs::absolute(link, ec).parent_path(), ec);
+	if (ec) return false;
+	return std::mismatch(target.begin(), target.end(), holder.begin(), holder.end()).first == target.end();
+}
+
 bool list_tree(const std::string& path, const Walk& walk, std::vector<std::string>& list) {
 	std::error_code ec;
 	// without the final '/', which would make the system follow a link
@@ -23,6 +33,11 @@ bool list_tree(const std::string& path, const Walk& walk, std::vector<std::strin
 	}
 
 	const bool directory = fs::is_directory(bare, ec);
+	// a link to one of the folders that hold it would be followed for ever: it stays a link
+	if (directory && fs::is_symlink(bare, ec) && leads_back(bare)) {
+		list.push_back(bare);
+		return true;
+	}
 	const std::string entry = directory && !bare.ends_with('/') ? bare + '/' : bare;
 	list.push_back(entry);
 	if (!directory || (walk.whole && walk.whole(entry))) return true;

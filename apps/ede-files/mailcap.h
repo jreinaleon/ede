@@ -13,6 +13,8 @@
 #ifndef mailcap_h
 #define mailcap_h
 
+#include <string>
+
 enum MailcapAction {
 	MAILCAP_VIEW   = 1,
 	MAILCAP_CREATE = 2,
@@ -28,6 +30,11 @@ enum MailcapAction {
 // be performed
 
 const char* mailcap_opener(const char* type, MailcapAction action=MAILCAP_VIEW);
+
+
+// The command of mailcap_opener() with the path put in it, quoted
+
+std::string mailcap_command(const std::string& opener, const std::string& path);
 
 
 // Returns a list of actions available for a given type

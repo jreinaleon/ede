@@ -21,6 +21,7 @@
 #include <string>
 #include <list>
 #include <edelib/Util.h>
+#include <edelib/Run.h>
 #include <edelib/StrUtil.h>
 
 #include <cstdio>
@@ -28,7 +29,6 @@
 #include <sstream>
 
 // See: [2] Appendix A
-#define MAILCAPS "/etc/mailcap:/usr/etc/mailcap:/usr/local/etc/mailcap"
 
 // FIXME: use favourite aplications to find xterm
 #define TERM "xterm"
@@ -57,9 +57,12 @@ bool files_read = false;
 std::string mailcap_sanitize(const std::string& cmd, const std::string& type)
 {
 	std::string s(cmd);
+	for (const char* quoted : {"'%s'", "\"%s\""})
+		for (auto at = s.find(quoted); at != std::string::npos; at = s.find(quoted, at))
+			s.replace(at, 4, "%s");
 
 	// no %s, file should be piped to stdin
-	unsigned int k = s.find("%s");
+	std::size_t k = s.find("%s");
 	if (k == std::string::npos) {
 		s = std::string("cat '%s' | ") + cmd;
 	} else {
@@ -98,103 +101,60 @@ std::string mailcap_sanitize(const std::string& cmd, const std::string& type)
 
 void read_files()
 {
-	std::list< std::string > locations;
+	// The user's own files only, and the first that exists: the system ones use shell
+	// syntax and "test=" fields, which are not supported here.
+	std::string mailcap = user_config_dir() + "/ede/mailcap";
+	if (access(mailcap.c_str(), F_OK) != 0)
+		mailcap = dir_home() + "/.mailcap";
 
-	// RFC compliant list of mailcap locations
-	stringtok(locations, std::string(MAILCAPS), ":");
-	// Add ~/.mailcap
-	locations.push_front(dir_home() + "/" ".mailcap");
-	// Add EDE specific configuration
-	if (user_config_dir() != "")
-		locations.push_front(user_config_dir() +
-				     "/" "ede"
-				     "/" "mailcap");
+	std::ifstream in(mailcap);
+	std::string line;
+	while (std::getline(in, line)) {
+		str_trim(line);
+		if (line.starts_with('#'))
+			continue;	//comment
+		if (line.size() < 2)
+			continue;	//empty line
 
-	// Test all these locations
-	const char *mailcap = NULL;
-	{
-		std::list< std::string >::iterator it = locations.begin(), it_end =
-		    locations.end();
-
-		for (; it != it_end; ++it) {
-			if (access((*it).c_str(), F_OK) == 0) {
-				mailcap = (*it).c_str();
-				break;
-			}
+		// Multiline
+		std::string next;
+		while (line.ends_with('\\') && std::getline(in, next)) {
+			line.pop_back();
+			line += str_trim(next);
 		}
+
+		// Parse line
+		std::istringstream fields(line);
+		std::string field;
+		std::getline(fields, field, ';');
+		mime_db_struct parsed;
+		parsed.type = str_trim(field);
+
+		// Command for viewing file
+		if (!std::getline(fields, field, ';'))
+			continue;	// no view cmd in line!?
+		parsed.viewcmd =
+		    mailcap_sanitize(str_trim(field), parsed.type);
+
+		// Other mailcap parameters...
+		parsed.copiousoutput = parsed.needsterminal =
+		    false;
+		while (std::getline(fields, field, ';')) {
+			str_trim(field);
+			if (field == "copiousoutput")
+				parsed.copiousoutput = true;
+			else if (field == "needsterminal")
+				parsed.needsterminal = true;
+			else if (field.starts_with("compose="))
+				parsed.createcmd = mailcap_sanitize(field.substr(8), parsed.type);
+			else if (field.starts_with("print="))
+				parsed.printcmd = mailcap_sanitize(field.substr(6), parsed.type);
+			else if (field.starts_with("edit="))
+				parsed.editcmd = mailcap_sanitize(field.substr(5), parsed.type);
+			// We ignore other parameters
+		}
+		mime_db.push_back(parsed);
 	}
-
-	fprintf(stderr, " ------ mailcap: %s\n", mailcap ? mailcap : "(none)");
-
-	// If mailcap was not found, create an empty one in the user's home
-	// directory. 
-	if (mailcap == NULL) {
-		fprintf(stderr,
-			" --- Missing mailcap. Creating a new mailcap\n");
-		using namespace std;
-		string tmpvar =
-		    (string) dir_home().c_str() + "/" +
-		    ".mailcap";
-		ofstream tmpfile;
-		tmpfile.open(tmpvar.c_str());
-		if (tmpfile.is_open()) {
-			mailcap = tmpvar.c_str();
-
-			// Read data into list
-			std::ifstream in(mailcap);
-			std::string line;
-			while (std::getline(in, line)) {
-				str_trim(line);
-				if (line.starts_with('#'))
-					continue;	//comment
-				if (line.size() < 2)
-					continue;	//empty line
-
-				// Multiline
-				std::string next;
-				while (line.ends_with('\\') && std::getline(in, next)) {
-					line.pop_back();
-					line += str_trim(next);
-				}
-
-				// Parse line
-				std::istringstream fields(line);
-				std::string field;
-				std::getline(fields, field, ';');
-				mime_db_struct parsed;
-				parsed.type = str_trim(field);
-
-				// Command for viewing file
-				if (!std::getline(fields, field, ';'))
-					continue;	// no view cmd in line!?
-				parsed.viewcmd =
-				    mailcap_sanitize(str_trim(field), parsed.type);
-
-				// Other mailcap parameters...
-				parsed.copiousoutput = parsed.needsterminal =
-				    false;
-				while (std::getline(fields, field, ';')) {
-					str_trim(field);
-					if (field == "copiousoutput")
-						parsed.copiousoutput = true;
-					else if (field == "needsterminal")
-						parsed.needsterminal = true;
-					else if (field.starts_with("compose="))
-						parsed.createcmd = mailcap_sanitize(field.substr(8), parsed.type);
-					else if (field.starts_with("print="))
-						parsed.printcmd = mailcap_sanitize(field.substr(6), parsed.type);
-					else if (field.starts_with("edit="))
-						parsed.editcmd = mailcap_sanitize(field.substr(5), parsed.type);
-					// We ignore other parameters
-				}
-				mime_db.push_back(parsed);
-			}
-		} else
-			files_read = false;
-
-		tmpfile.close();
-	}
-
 	files_read = true;
 }
 
@@ -211,7 +171,7 @@ std::list< mime_db_struct >::iterator find_type(const char *type)
 	it = mime_db.begin();
 	for (; it != it_end; ++it) {
 		std::string s((*it).type);
-		if (s[s.length() - 1] == '*'
+		if (s.ends_with('*')
 		    && strncmp(type, s.c_str(), s.length() - 1) == 0)
 			return it;
 	}
@@ -273,6 +233,25 @@ int mailcap_actions(const char *type)
 	return result;
 }
 
+// The command of mailcap_opener() for one file: each %s, quoted or not, becomes the path
+// as a single word
+
+std::string mailcap_command(const std::string& opener, const std::string& path)
+{
+	const std::string word = edelib::shell_quote(path.c_str());
+	std::string out = opener;
+	for (auto at = out.find("%s"); at != std::string::npos; at = out.find("%s", at)) {
+		std::size_t from = at, length = 2;
+		if (at > 0 && at + 2 < out.size() && out[at - 1] == out[at + 2] && (out[at - 1] == '\'' || out[at - 1] == '"')) {
+			from--;
+			length = 4;
+		}
+		out.replace(from, length, word);
+		at = from + word.size();
+	}
+	return out;
+}
+
 // Add a new opener for given type
 // NOTE: This will be written in EDE-specific location. If EDE-specific
 // mailcap file doesn't exist, it will be created and existing mimetypes
@@ -285,12 +264,13 @@ void mailcap_add_type(const char *type, const char *opener)
 	std::list< mime_db_struct >::iterator it = find_type(type);
 	if (it != mime_db.end()) {
 		(*it).viewcmd = opener;
-		(*it).viewcmd += " %s";
+		(*it).viewcmd += " '%s'";
+		(*it).copiousoutput = (*it).needsterminal = false;
 	} else {
 		mime_db_struct newtype;
 		newtype.type = type;
 		newtype.viewcmd = opener;
-		newtype.viewcmd += " %s";
+		newtype.viewcmd += " '%s'";
 		newtype.createcmd = "";
 		newtype.editcmd = "";
 		newtype.printcmd = "";
@@ -312,6 +292,10 @@ void mailcap_add_type(const char *type, const char *opener)
 			out << "; edit=" << entry.editcmd;
 		if (!entry.printcmd.empty())
 			out << "; print=" << entry.printcmd;
+		if (entry.needsterminal)
+			out << "; needsterminal";
+		if (entry.copiousoutput)
+			out << "; copiousoutput";
 		out << '\n';
 	}
 }

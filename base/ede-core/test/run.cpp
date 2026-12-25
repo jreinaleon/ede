@@ -50,6 +50,12 @@ UT_FUNC(RunAsync, "Test run_async()")
 	UT_VERIFY( run_async("./ede.conf") == RUN_NO_ACCESS );
 }
 
+UT_FUNC(RunSyncKilled, "Test run_sync() with a killed program")
+{
+	/* a program ended by a signal is not a success */
+	UT_VERIFY( run_sync("/bin/sh -c 'kill -TERM $$'") == 15 );
+}
+
 UT_FUNC(RunTestArgs, "Test run_sync with many arguments")
 {
 	/* 10 and 20 words: the argument array has to grow and still keep room for the final NULL */

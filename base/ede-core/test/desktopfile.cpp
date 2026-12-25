@@ -193,3 +193,10 @@ UT_FUNC(DesktopFileTestExec, "Test DesktopFile exec")
 
 	std::filesystem::remove("foo.desktop");
 }
+
+UT_FUNC(DesktopFileNewDirectory, "Test DesktopFile::create_new() for a directory")
+{
+	DesktopFile f;
+	f.create_new(DESK_FILE_TYPE_DIRECTORY);
+	UT_VERIFY( f.type() == DESK_FILE_TYPE_DIRECTORY );
+}

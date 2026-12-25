@@ -401,13 +401,11 @@ static int fork_child_sync(const char* cmd) {
 	if(waitpid(pid, &status, 0) == -1)
 		return RUN_WAITPID_FAILED;
 
-	if(!WIFEXITED(status))
-		ret = WEXITSTATUS(status);
-	else if(WIFSIGNALED(status))
-		ret = WTERMSIG(status);
-	else {
+	if(WIFEXITED(status)) {
 		int s = WEXITSTATUS(status);
 		ret = convert_from_errno(s, s);
+	} else if(WIFSIGNALED(status)) {
+		ret = WTERMSIG(status);
 	}
 
 	return ret;

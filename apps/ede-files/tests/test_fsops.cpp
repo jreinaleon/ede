@@ -74,6 +74,14 @@ int main() {
 	CHECK(!fs::is_symlink(root + "shortcut"));
 	CHECK(fs::exists(keep + "precious"));
 
+	// copying a folder that holds a link back to it ends, and takes the link as a link
+	const std::string loop = root + "loop/";
+	fs::create_directories(loop + "sub");
+	fs::create_directory_symlink(loop, loop + "sub/back");
+	list.clear();
+	CHECK(list_tree(loop, copy, list));
+	CHECK(list.size() == 3 && has(list, loop + "sub/back"));
+
 	CHECK(same_filesystem(root, keep));
 	CHECK(!same_filesystem("/proc/", keep));
 

@@ -33,6 +33,11 @@ enough; read `docs/` only if the task crosses components.
 - ✅ Headless on `ede-sid` (2026-12-20): `ede-launch "<desktop>/new folder"` opens that folder in `ede-files` (screenshot); `--launch file_manager` alone and a preference that is not installed also start it; the start menu dump lists `ede-files.desktop` under Accessories; Papirus has `system-file-manager`.
 - ⬜ Real screen: "File Manager" in Accessories with its icon; double click on a new folder of the desktop opens it.
 
+## "Open with" and mailcap (2026-12-25)
+
+- The programs are read from `~/.config/ede/mailcap`, else `~/.mailcap`; the system files are not read (shell syntax and `test=` are not supported). Until 2026-12-25 a file that existed was never read, so a choice was forgotten at the next start.
+- The path goes to the program as one word (`mailcap_command()`); `test_mailcap` and `test_fsops` cover this and the copy of a folder that holds a link back to it (kept as a link).
+
 ## Depends on
 
 - ede-core (`find_package(ede-core)`, `ede_program()`)

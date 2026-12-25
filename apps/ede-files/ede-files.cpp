@@ -471,14 +471,11 @@ void file_open(const char* path, MailcapAction action) {
 	}
 
 	// opener should contain %s; it comes from a file, so it is not used as a printf format
-	std::string o2 = opener ? opener : "";
-	for (auto at = o2.find("%s"); at != std::string::npos; at = o2.find("%s", at + strlen(path)))
-		o2.replace(at, 2, path);
-	fprintf (stderr, "run_sync: %s\n", o2.c_str());
+	const std::string command = opener ? mailcap_command(opener, path) : "";
 
 	if (action == MAILCAP_EXEC) {
 		// File is an executable - run it
-		edelib::run_async(path);
+		edelib::run_async("%s", edelib::shell_quote(path).c_str());
 	} else if (mime_resolver.type() == "application/x-executable") {
 		edelib::MessageBox mb;
 		mb.label(_("Warning"));
@@ -487,9 +484,9 @@ void file_open(const char* path, MailcapAction action) {
 		mb.add_button(_("&No"), edelib::MSGBOX_BUTTON_RETURN);
 		mb.add_button(_("&Yes"));
 		int k=mb.run();
-		if (k==1) k=edelib::run_async(path);
+		if (k==1) k=edelib::run_async("%s", edelib::shell_quote(path).c_str());
 	} else if (opener) {
-		edelib::run_async("%s", o2.c_str());
+		edelib::run_async("%s", command.c_str());
 	} else {
 		// Show "Open with..." dialog
 		ow->show(path, mime_resolver.type().c_str(), mime_resolver.type().c_str());

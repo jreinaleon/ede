@@ -37,8 +37,5 @@ Noted while working on other things, to be reviewed across the whole project (Jo
 
 ## Seen while moving to RAII and the standard library (2026-12-23), not changed
 
-- `ede-files` copying a folder that holds a link to one of its parents recurses until the path is too long.
-- `ede-files`: the mailcap files are read only when none of them exists (misplaced brace in `mailcap.cpp`).
 - `ede-files`: Properties shows the size of a directory entry where the file size is meant; sorting by the date column does nothing.
-- `edelib`: `DesktopFile::create_new` has no `break` for the `Directory` type; `fork_child_sync` in `Run` tests `WIFEXITED` the wrong way round.
 - Raw pointers left on purpose: the windows deleted at the end of `main`, FLTK's copied widgets (`Fl_Icon_Browser.cxx`, `Flu_Wrap_Group.cpp`), `ede-web`'s `engine_wpe.cpp` (not built in the cloud), the password handed to libvncclient.
