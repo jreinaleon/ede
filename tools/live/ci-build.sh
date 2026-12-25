@@ -19,7 +19,8 @@ apt-get update -qq
 apt-get install -y -qq $(grep -hvE '^\s*(#|$)' "$meta/tools/deps-build.txt") live-build ca-certificates curl sudo
 
 # the tree belongs to the user outside the container; the version numbers come from git
-git config --global --add safe.directory '*'
+# the whole system, not the user: make-deb.sh changes HOME while it builds
+git config --system --add safe.directory '*'
 # tools/components.sh finds the tree from the current directory
 cd "$meta"
 # there are no user namespaces in a container: straight into /opt/ede
