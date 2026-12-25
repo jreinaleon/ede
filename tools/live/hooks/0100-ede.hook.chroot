@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Jose Reina Leon
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Runs inside the image while it is built.
+set -e
+[ -x /opt/ede/bin/startede-compositor ]
+[ -x /opt/ede/bin/ede-greeter-session ]
+[ -x /opt/ede/bin/ede-web ]
+systemctl enable greetd.service NetworkManager.service
+systemctl set-default graphical.target

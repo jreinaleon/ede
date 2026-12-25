@@ -1,0 +1,12 @@
+# The EDE live system: the live user enters at once the first time; after logging out,
+# the EDE login screen (user "ede", password "live").
+[terminal]
+vt = 7
+
+[default_session]
+command = "/opt/ede/bin/ede-greeter-session"
+user = "_greetd"
+
+[initial_session]
+command = "/opt/ede/bin/startede-compositor"
+user = "ede"
