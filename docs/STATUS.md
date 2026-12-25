@@ -18,6 +18,7 @@ Updated at the end of each session (2026-12-24). This file holds **one** restart
 - 2026-12-24: the file manager and the image viewer have toolbars (and a delete bug with `..` is fixed, test 6.53).
 - 2026-12-24: the quick launch of the panel is listed before the window list, so it shows on the left (`ede-panel-conf`, test 3.20). If it was already on, press "Move up" once.
 - 2026-12-25: the panel took seconds to appear where BlueZ is installed and there is no adapter; the Bluetooth applet no longer waits for it (measured headless with a stand-in BlueZ, not on `ede-sid`; test 3.21). Rebuild `ede-applet-bluetooth`.
+- 2026-12-25: rounded corners are an option of "Appearance" (`theme.rounded`, off by default); window frames are not rounded. Rebuild everything (test 5.23).
 - **Almost none of the work of 2026-12-21 to 23 has been seen on the real screen.** It was tried headless in cloud sessions, mostly on Ubuntu 24.04. Each entry of the history says what was not tried.
 
 ### What is missing
