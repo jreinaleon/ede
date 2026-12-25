@@ -29,6 +29,17 @@ The result is `../build-live/ede-live-amd64.iso`, with its `.sha256`. It takes a
 of disk and downloads packages from the Debian mirror. Developers try it in VirtualBox,
 as they try everything else.
 
+The screen size chosen in the menu is where the machine starts; the window may then set
+another one, which can be changed in EDE's screen settings.
+
+## Tested
+
+2026-12-25, on a cloud machine with no screen and no hardware acceleration: the image was
+built and booted in QEMU (UEFI, as a USB stick) to the desktop in Spanish; the start menu,
+the web browser with a local page, logging out, logging in again and the fail-safe entry
+worked. Not tried: a real computer, a stick, sound, network or Wi-Fi, BIOS with this image,
+VirtualBox.
+
 ## What is in it
 
 - The session starts by itself; after logging out, the login screen (user `ede`,

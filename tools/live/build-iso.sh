@@ -84,7 +84,8 @@ $SUDO lb config noauto \
   --apt-recommends true --firmware-chroot false --firmware-binary false \
   --binary-images iso-hybrid --debian-installer none --memtest none \
   --iso-volume EDE_LIVE --iso-application "EDE Desktop live" \
-  --bootappend-live "$append"
+  --bootappend-live "$append" \
+  --bootappend-live-failsafe "$append memtest noapic noapm nodma nomce nosmp nosplash vga=788"
 
 # what EDE uses at run time is declared once, in tools/deps-runtime.txt
 {

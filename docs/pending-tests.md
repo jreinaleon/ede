@@ -34,6 +34,10 @@ Not seen on a real screen. Built from `main`; the scripts are in [`tools/test/`]
 - `ede-db`: refuses a value of the wrong type and an unknown key; `unset` returns the default (part of 5.22).
 - 2.9: the `.deb` built by `tools/make-deb.sh` installs on a clean system and `startede-compositor` shows the desktop and the panel (no display manager tried).
 
+## Live USB (2026-12-25)
+
+- [ ] **Live image** [Jose or testers]: build it with `tools/live/build-iso.sh --deps` (see [`tools/live/README.md`](../tools/live/README.md)) and boot it in VirtualBox and from a USB stick on a real computer: desktop in Spanish, sound, network and Wi-Fi, web browser with a real site, log out and in.
+
 ## How to report a failure
 
 1. Write in the thread the number of the test (for example "3.4 fails"), what was done and what was seen instead of the expected result.

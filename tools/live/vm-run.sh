@@ -60,7 +60,7 @@ fi
 cmd+=(-vga none -device "virtio-vga,xres=${screen%x*},yres=${screen#*x}")
 if [ "$window" = gtk ]; then
   # the keys of EDE (Super) reach the machine while the pointer is over its window
-  cmd+=(-display gtk,grab-on-hover=on)
+  cmd+=(-display gtk,grab-on-hover=on,zoom-to-fit=off)
 else
   cmd+=(-display sdl)
 fi
