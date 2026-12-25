@@ -79,6 +79,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **3.18 Start menu and drop-down** [Jose] (checked headless on `ede-compositor`): rebuild `ede-core`, `ede-panel`, every applet and `ede-panel-conf`, log out and in. The start menu opens against the left edge. Tick the drop-down in the panel settings: three applets stay beside the clock and the keyboard layout, the others are in the column of the arrow; volume and brightness work from there; it closes by itself.
 - [ ] **3.19 Right click on applets** [Jose]: right click on volume, network, Bluetooth, removable devices and updates does the applet's action, not the panel's menu.
 - [ ] **3.20 Quick launch on the left** [Jose] (new on 2026-12-24): rebuild `ede-panel-conf`. In "Panel settings", "Left side", "Quick launch" is above "Window list"; if it was already ticked and sits below, press "Move up" once. After Apply the field is at the left, before the window buttons.
+- [ ] **3.21 The panel appears at once** [VM] (new on 2026-12-25): rebuild `ede-applet-bluetooth` (and `ede-bluetooth-conf`), log out and in. The panel shows with the desktop, not a second or two later.
 
 ## 4. Desktop
 

@@ -144,6 +144,18 @@ Snapshot Client::read() {
 	Snapshot s;
 	Objects objects;
 	try {
+		/*
+		 * Asked first: a call to a BlueZ that is not running makes the bus try to start it,
+		 * and without an adapter it never starts, so the call only ends at its timeout and
+		 * the panel appears that much later. NameOwnerChanged says when it does start.
+		 */
+		bool owned = false;
+		sdbus::createProxy(bus_, sdbus::ServiceName{"org.freedesktop.DBus"},
+		                   sdbus::ObjectPath{"/org/freedesktop/DBus"})
+			->callMethod("NameHasOwner").onInterface("org.freedesktop.DBus")
+			.withTimeout(READ_TIMEOUT).withArguments(std::string(SERVICE)).storeResultsTo(owned);
+		if(!owned) return s;
+
 		proxy("/").callMethod("GetManagedObjects").onInterface("org.freedesktop.DBus.ObjectManager")
 			.withTimeout(READ_TIMEOUT).storeResultsTo(objects);
 	} catch(const sdbus::Error &) {

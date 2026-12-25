@@ -21,7 +21,7 @@ cmake --build build && cmake --install build
 
 ## Specification
 
-- `Client::read()` takes the whole state with one `GetManagedObjects`. Only one adapter is offered: the powered one, else the first. Actions are asynchronous; errors are BlueZ's (English).
+- `Client::read()` takes the whole state with one `GetManagedObjects`, only if `org.bluez` has an owner (2026-12-25): a call to a BlueZ that is not running asks the bus to start it, which without an adapter never ends and held the panel back until the timeout. EDE does not start BlueZ. Only one adapter is offered: the powered one, else the first. Actions are asynchronous; errors are BlueZ's (English).
 - `pair()` pairs, marks the device trusted (so it reconnects without asking) and tries to connect it (a failed connection is not reported).
 - `Agent` (capability `KeyboardDisplay`, default agent) turns the calls of BlueZ into `Question`s. It refuses calls that do not come from the owner of `org.bluez`, because anyone on the system bus can call it.
 - Names are safeguarded with `printable()`; a PIN has 1 to 16 characters, a passkey 1 to 6 digits.
