@@ -111,6 +111,11 @@ $SUDO install -m 755 "$live"/hooks/*.hook.chroot config/hooks/normal/
 if [ "$dev" = 1 ]; then
   $SUDO cp -r --no-preserve=ownership "$live/includes-dev/." config/includes.chroot_after_packages/
   $SUDO install -m 755 "$live"/hooks-dev/*.hook.chroot config/hooks/normal/
+  # pulled in only as recommendations of the build tools, and more than a gigabyte: the
+  # manual is built as HTML and nothing here needs TeX, Java or the LLVM headers
+  $SUDO mkdir -p config/archives
+  printf 'Package: texlive* openjdk-* default-jre* dblatex* llvm-*-dev\nPin: release *\nPin-Priority: -1\n' |
+    $SUDO tee config/archives/ede-dev.pref.chroot >/dev/null
   # a clone, not a copy: nothing of this computer's git settings or credentials goes into
   # the image. It becomes ~/ede of the live user.
   skel=config/includes.chroot_after_packages/etc/skel
