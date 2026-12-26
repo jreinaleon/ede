@@ -38,6 +38,8 @@ Not seen on a real screen. Built from `main`; the scripts are in [`tools/test/`]
 
 - [ ] **Live image** [Jose or testers]: build it with `tools/live/build-iso.sh --deps` (see [`tools/live/README.md`](../tools/live/README.md)) and boot it in VirtualBox and from a USB stick on a real computer: desktop in Spanish, sound, network and Wi-Fi, web browser with a real site, log out and in.
 
+- [ ] **Developer live on the 8 GB stick** [Jose]: write `ede-live-dev-amd64.iso` to it, boot, `sudo ede-persist`, restart; a file made then is there after another restart. With a network, `claude` installs itself and signs in; `tools/build.sh` builds a module.
+
 ## How to report a failure
 
 1. Write in the thread the number of the test (for example "3.4 fails"), what was done and what was seen instead of the expected result.
