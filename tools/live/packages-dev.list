@@ -13,6 +13,9 @@ valgrind
 strace
 shellcheck
 reuse
+# Rust (the accessibility library of FLTK, accesskit-c; cargo is in deps-build.txt)
+rust-clippy
+rustfmt
 # building faster
 ccache
 # editing and moving files
