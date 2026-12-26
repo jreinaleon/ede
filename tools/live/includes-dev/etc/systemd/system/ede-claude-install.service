@@ -6,7 +6,7 @@ After=network-online.target
 
 [Service]
 Type=exec
-ExecStart=/usr/local/sbin/ede-claude-install
+ExecStart=/usr/sbin/ede-claude-install
 Restart=on-failure
 RestartSec=30
 

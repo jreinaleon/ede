@@ -30,7 +30,9 @@ if ! grep -qE "^${disk}p?3 " <<<"$table"; then
   echo "A new partition of $free MiB will be added to $disk ($(lsblk -ndo MODEL,SIZE "$disk"))."
   read -rp "Go on? (yes/no): " sure
   [ "$sure" = yes ] || die "nothing was changed"
-  echo "start=$start, type=83" | sfdisk --quiet --append --no-reread --force "$disk"
+  # sfdisk also complains that the disk is in use, which is expected: we started from it
+  echo "start=$start, type=83" | sfdisk --quiet --append --no-reread --force "$disk" 2>/dev/null ||
+    die "the partition could not be added"
   partx --add --nr 3 "$disk" 2>/dev/null || true
   udevadm settle
 fi
