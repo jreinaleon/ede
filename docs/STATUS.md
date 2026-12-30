@@ -1,12 +1,12 @@
 # EDE Desktop 3.0 — State and restart point
 
-Updated at the end of each session (2026-12-24). This file holds **one** restart point; what each component does is in its own `CLAUDE.md`, and the day-by-day record, with what was tried for each change, is in [`STATUS-history.md`](STATUS-history.md) (look there only when you need the detail of one change). Everything here is in English (see `00-guidelines.md`, section 3).
+Updated at the end of each session (2026-12-30). This file holds **one** restart point; what each component does is in its own `CLAUDE.md`, and the day-by-day record, with what was tried for each change, is in [`STATUS-history.md`](STATUS-history.md) (look there only when you need the detail of one change). Everything here is in English (see `00-guidelines.md`, section 3).
 
-## RESTART POINT (2026-12-24)
+## RESTART POINT (2026-12-30)
 
 ### State
 
-- `main` has all the finished work. No work is half done and no branch is waiting to be merged.
+- `main` has all the finished work (checked on 2026-12-30). No work is half done and no branch is waiting to be merged.
 - The desktop is built with **FLTK 1.4.3 and EDE's patches** (`base/ede-fltk/patches/`); no FLTK 1.5 (Jose, 2026-12-23).
 - The application queue of 2026-12-23 (35 entries) is finished, Writer (`apps/ede-writer`) and the spreadsheet (`apps/ede-sheet`) included.
 - Last changes (2026-12-23): toolbars and button icons; manual memory replaced by RAII and the standard library; a data-loss fix in `ede-files` (delete and move through links); the "Panel" settings window (`ede-panel-conf`: applets, edge, width, automatic hiding), 1 to 4 virtual desktops, start menu flush left and an optional drop-down for applets.
@@ -20,12 +20,12 @@ Updated at the end of each session (2026-12-24). This file holds **one** restart
 - 2026-12-25: the panel took seconds to appear where BlueZ is installed and there is no adapter; the Bluetooth applet no longer waits for it (measured headless with a stand-in BlueZ, not on `ede-sid`; test 3.21). Rebuild `ede-applet-bluetooth`.
 - 2026-12-25: rounded corners are options of "Appearance", off by default: buttons and fields, menus, popup windows, panel bar (`theme.rounded*`) and window frames (`decoration.rounded`, in the compositor). Rebuild everything with `tools/build-all.sh`, then `ede-compositor` (test 5.23).
 - 2026-12-25: automated run of what needs no screen (all `ctest` pass; `tools/smoke-test.sh` starts 79 programs with no crash, `ede-web` included, built on WPE 2.54.6 and tried headless; the scripts are in `tools/test/`, the built WPE in the branch `claude/wpe-binary`; the `.deb` installs on a clean Ubuntu 26.10). Fixed: `ede-files` forgot "Open with" choices and hung on a mailcap entry, paths with spaces, the copy of a looping link; `run_sync()` with a killed program; `create_new()` for a directory entry; the X11 leftovers (xterm in the menu and in `ede-files`). Rebuild everything. The short list of what to try by hand is at the top of [`pending-tests.md`](pending-tests.md).
-- 2026-12-25: there is a **live CD/USB image** (`tools/live/`: `build-iso.sh` on Debian sid, plus `vm-setup.sh` and `vm-run.sh` to try it in QEMU). Built and booted in QEMU in the cloud; not tried on a real computer or in VirtualBox. The workflow "Live ISO" (run by hand) builds and publishes it as a pre-release (first one: 2026-12-26, not booted). There is also a developer variant (`--dev`: build tools, the repository, `ede-persist` to keep changes on the stick, Claude Code installed at the first start with a network); tried in QEMU, not yet built by the workflow.
-- **Almost none of the work of 2026-12-21 to 23 has been seen on the real screen.** It was tried headless in cloud sessions, mostly on Ubuntu 24.04. Each entry of the history says what was not tried.
+- 2026-12-25 and 26: there is a **live CD/USB image** (`tools/live/`: `build-iso.sh` on Debian sid, plus `vm-setup.sh` and `vm-run.sh` to try it in QEMU) and a developer variant (`--dev`: build tools, the repository, `ede-persist` to keep changes on the stick, Claude Code installed at the first start with a network). The workflow "Live ISO" (run by hand, by Jose) builds and publishes both as pre-releases: `live-2026-12-26-2` and `live-dev-2026-12-26-3`. Both variants were booted in QEMU when built in the cloud; **the published builds have not been booted**, and none was tried on a real computer or in VirtualBox.
+- **Almost none of the work since 2026-12-21 has been seen on the real screen.** It was tried headless in cloud sessions. Each entry of the history says what was not tried.
 
 ### What is missing
 
-**1. Real-screen tests (Jose), the main thing.** The list is [`pending-tests.md`](pending-tests.md), from 5.7 on; start with 6.49 (`ede-files`) and 3.13 to 3.20 (panel); 6.53 tries the toolbars of `ede-files` and `ede-image-view`. On `ede-sid`, first pull `main` in `~/ede-work-v2/ede`, then:
+**1. Real-screen tests (Jose), the main thing.** Start with the short list at the top of [`pending-tests.md`](pending-tests.md) (by risk), then the rest; the live images are its "Live USB" section. On `ede-sid`, first pull `main` in `~/ede-work-v2/ede`, then:
 
 1. `tools/build-all.sh --deps --prefix ~/ede-work-v2/install` (every component in `tools/repos.txt`, FLTK included, and the new packages);
 2. `tools/build.sh --prefix ~/ede-work-v2/install ede-compositor` (the compositor is in another list);
@@ -35,10 +35,9 @@ A user database with its own list of panel applets does not get the new ones: ti
 
 **2. Known gaps in the code**
 
-- `ede-web` builds and was checked headless with WPE 2.54.6 built from source (2026-12-25); it has never been built on Debian sid.
-- Nothing added since 2026-12-21 has been built on Debian sid, except the desktop with FLTK 1.4.3 before the accessibility patches.
+- `ede-web` was checked headless with WPE 2.54.6 built from source (2026-12-25); with Debian's WPE it has been built but never tried.
+- The whole desktop builds on Debian sid (the "Live ISO" workflow, 2026-12-26, FLTK and compositor included); the automatic tests were last run on Ubuntu 26.10 (2026-12-25, all pass), not on sid.
 - No sound has been heard (music, video, alarms, Orca); several programs never met real hardware (printer, scanner, camera, Wi-Fi, Bluetooth, backlight).
-- The compositor test `layers` failed on Ubuntu 24.04 with wlroots 0.20.2 built from source (not checked on Debian sid).
 - Accessibility limits: [`accessibility.md`](accessibility.md). Limits of each program: its `CLAUDE.md`, "Pending".
 
 **3. Work that needs no screen** (cloud sessions)
@@ -57,7 +56,7 @@ A user database with its own list of panel applets does not get the new ones: ti
 
 ### Branches
 
-Many old `claude/*` branches remain on GitHub; whether all their content is in `main` was not checked, and deleting them is Jose's. Do not delete `ede-core/master`, `ede-core/claude/C01-deps`, `ede-core/claude/C15-wayland` or `ede-core/claude/split-prep` (history of the monolithic `ede-core`).
+Many old `claude/*` branches remain on GitHub, and deleting them is Jose's. On 2026-12-30 every finished work was in `main`. The only ones with a commit of their own are `claude/submenu-fit` (replaced by the fix in `main`), `claude/fix-next-session-prompt`, `claude/next-session-prompt-2`, `claude/next-session-prompt-3` and `claude/menu-fltk14-audit` (old documents, superseded), and `claude/wpe-binary`, which **must be kept**: it stores the built WPE that `tools/test/wpe-restore.sh` uses. Do not delete `ede-core/master`, `ede-core/claude/C01-deps`, `ede-core/claude/C15-wayland` or `ede-core/claude/split-prep` (history of the monolithic `ede-core`).
 
 ### How to resume
 
