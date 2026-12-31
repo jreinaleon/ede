@@ -22,11 +22,14 @@ for locker in swaylock gtklock waylock; do
 		break
 	fi
 done
+# ede-swaylock is swaylock with translated words; it uses the PAM file of the swaylock package
+[ -e /etc/pam.d/swaylock ] && command -v ede-swaylock > /dev/null 2>&1 && lock_cmd="ede-swaylock"
 missing="swaylock"
 
 # a dark screen with the password ring always drawn, so that it is clear that typing unlocks
-[ "$lock_cmd" = swaylock ] &&
-	lock_cmd="swaylock --color 1f3b57 --indicator-idle-visible --show-failed-attempts --show-keyboard-layout"
+case $lock_cmd in *swaylock)
+	lock_cmd="$lock_cmd --color 1f3b57 --indicator-radius 65 --font-size 16 --indicator-idle-visible --show-failed-attempts --show-keyboard-layout" ;;
+esac
 
 if [ "x$lock_cmd" = "x" ]; then
 	ede-dialog --error "Unable to find any known locker. Please install $missing to enable screen lock in EDE"

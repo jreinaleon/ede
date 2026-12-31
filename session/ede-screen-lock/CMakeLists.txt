@@ -20,6 +20,10 @@ install(TARGETS ede-output-power RUNTIME DESTINATION ${EDE_BIN_DIR})
 # messages of ede-idle (xgettext -L Shell -kt)
 ede_translations(DOMAIN ede-idle DIR locale/idle)
 
+# swaylock with translated words (ede-screen-lock prefers it)
+ede_translations(DOMAIN ede-swaylock DIR locale/swaylock)
+add_subdirectory(swaylock)
+
 # ede-screen-lock and ede-idle: scripts installed as they are
 install(PROGRAMS ede-screen-lock ede-idle DESTINATION ${EDE_BIN_DIR})
 # default idle settings of the Wayland session (ede-idle)

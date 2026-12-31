@@ -1,5 +1,12 @@
 version = 1
 
+# the patch of swaylock keeps the licence of swaylock
+[[annotations]]
+path = ["swaylock/translate.patch"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2016-2019 Drew DeVault", "2026 Jose Reina Leon"]
+SPDX-License-Identifier = "MIT"
+
 [[annotations]]
 path = [
   ".github/workflows/ci.yml",
@@ -10,6 +17,8 @@ path = [
   "ede-idle",
   "ede-screen-lock",
   "ede-screen-lock.desktop",
+  "locale/*/es.po",
+  "swaylock/CMakeLists.txt",
   "protocols/wlr-output-power-management-unstable-v1.xml",
 ]
 precedence = "aggregate"

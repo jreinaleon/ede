@@ -1,0 +1,66 @@
+diff --git a/main.c b/main.c
+index 9e6401f..e931a59 100644
+--- a/main.c
++++ b/main.c
+@@ -3,6 +3,8 @@
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <getopt.h>
++#include <libintl.h>
++#include <locale.h>
+ #include <poll.h>
+ #include <signal.h>
+ #include <stdbool.h>
+@@ -1088,6 +1090,12 @@ void log_init(int argc, char **argv) {
+ }
+ 
+ int main(int argc, char **argv) {
++	setlocale(LC_CTYPE, "");
++	setlocale(LC_MESSAGES, "");
++	bindtextdomain("ede-swaylock", EDE_LOCALEDIR);
++	bind_textdomain_codeset("ede-swaylock", "UTF-8");
++	bind_textdomain_codeset("xkeyboard-config", "UTF-8");
++
+ 	log_init(argc, argv);
+ 	initialize_pw_backend(argc, argv);
+ 	srand(time(NULL));
+diff --git a/render.c b/render.c
+index 9d67241..a0afa79 100644
+--- a/render.c
++++ b/render.c
+@@ -1,3 +1,4 @@
++#include <libintl.h>
+ #include <math.h>
+ #include <stdlib.h>
+ #include <stdio.h>
+@@ -149,15 +150,15 @@ static bool render_frame(struct swaylock_surface *surface) {
+ 	if (draw_indicator) {
+ 		if (state->input_state == INPUT_STATE_CLEAR) {
+ 			// This message has highest priority
+-			text = "Cleared";
++			text = dgettext("ede-swaylock", "Cleared");
+ 		} else if (state->auth_state == AUTH_STATE_VALIDATING) {
+-			text = "Verifying";
++			text = dgettext("ede-swaylock", "Verifying");
+ 		} else if (state->auth_state == AUTH_STATE_INVALID) {
+-			text = "Wrong";
++			text = dgettext("ede-swaylock", "Wrong");
+ 		} else {
+ 			// Caps Lock has higher priority
+ 			if (state->xkb.caps_lock && state->args.show_caps_lock_text) {
+-				text = "Caps Lock";
++				text = dgettext("ede-swaylock", "Caps Lock");
+ 			} else if (state->args.show_failed_attempts &&
+ 					state->failed_attempts > 0) {
+ 				if (state->failed_attempts > 999) {
+@@ -181,7 +182,9 @@ static bool render_frame(struct swaylock_surface *surface) {
+ 						++curr_layout;
+ 					}
+ 					// will handle invalid index if none are active
+-					layout_text = xkb_keymap_layout_get_name(state->xkb.keymap, curr_layout);
++					const char *name = xkb_keymap_layout_get_name(state->xkb.keymap, curr_layout);
++					// xkeyboard-config translates the names of its layouts
++					layout_text = name ? dgettext("xkeyboard-config", name) : NULL;
+ 				}
+ 			}
+ 		}

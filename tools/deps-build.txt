@@ -24,6 +24,8 @@ libfontconfig1-dev
 libharfbuzz-dev
 libpango1.0-dev
 libcairo2-dev
+# ede-swaylock: the screen lock with translated words
+libpam0g-dev
 libjpeg-dev
 libvncserver-dev
 libpng-dev
