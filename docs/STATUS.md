@@ -24,6 +24,7 @@ Updated at the end of each session (2026-12-30). This file holds **one** restart
 - 2026-12-31: every file type opens with the EDE program by default (`ede-mimeapps.list` of `ede-launch`; `ede-files` and the desktop use it); default browser `ede-web`, mail `ede-mail`. Rebuild `ede-core`, `ede-launch`, `ede-files`, `ede-image-view`, `ede-player` (test 6.56).
 - **Almost none of the work since 2026-12-21 has been seen on the real screen.** It was tried headless in cloud sessions. Each entry of the history says what was not tried.
 - 2026-12-31: the screen lock speaks the user's language: `ede-swaylock` (swaylock with a translation patch, `session/ede-screen-lock/swaylock/`). Build `ede-screen-lock`; it needs `libpam0g-dev` (test 2.15).
+- 2026-12-31: passwords of keyrings (create, unlock) are asked by EDE's own window, `session/ede-keyring-prompt`, instead of GNOME's. Install `libgcr-4-dev`, build `ede-keyring-prompt` and `ede-session`, log out and in (test 6.57).
 
 ### What is missing
 
