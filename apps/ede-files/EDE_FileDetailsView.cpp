@@ -340,6 +340,17 @@ int FileDetailsView::handle(int e) {
 	}
 
 
+	// Where a drag would start: noted here, the rename code below may keep the push
+	static int dragx,dragy; // where the button went down
+	static int dragrow=0;   // the row under it, 0 none
+	if (e==FL_PUSH) {
+		dragx = Fl::event_x(); dragy = Fl::event_y();
+		int X, Y, W, H;
+		bbox(X, Y, W, H);
+		void* item = Fl::event_button()==1 && Fl::event_inside(X, Y, W, H) ? find_item(dragy) : 0;
+		dragrow = item ? lineno(item) : 0;
+	}
+
 	/* ------------------------------
 		Rename support
 	--------------------------------- */
@@ -422,18 +433,8 @@ int FileDetailsView::handle(int e) {
 			return 1;
 		}
 
-		static int dragx,dragy; // where the button went down
-		static int dragrow=0;   // the row under it, 0 none
-
 		// Don't unselect items on FL_PUSH cause that could be dragging
-		if (e==FL_PUSH && Fl::event_clicks()!=1) {
-			dragx = Fl::event_x(); dragy = Fl::event_y();
-			int X, Y, W, H;
-			bbox(X, Y, W, H);
-			void* item = Fl::event_button()==1 && Fl::event_inside(X, Y, W, H) ? find_item(dragy) : 0;
-			dragrow = item ? lineno(item) : 0;
-			return 1;
-		}
+		if (e==FL_PUSH && Fl::event_clicks()!=1) return 1;
 
 		if (e==FL_DRAG) {
 			// Sometimes drag is accidental
