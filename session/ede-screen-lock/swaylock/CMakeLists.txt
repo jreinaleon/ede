@@ -42,7 +42,8 @@ set_target_properties(ede-swaylock PROPERTIES C_STANDARD 11)
 target_compile_options(ede-swaylock PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-unused-result)
 target_compile_definitions(ede-swaylock PRIVATE _POSIX_C_SOURCE=200809L
   "EDE_LOCALEDIR=\"${CMAKE_INSTALL_PREFIX}/${EDE_DATA_DIR}/locale\"")
-target_include_directories(ede-swaylock PRIVATE ${_config} ${_src}/include ${SWAYLOCK_PAM_INCLUDE})
+# BEFORE: the standalone build has a config.h of ede-core on its include path
+target_include_directories(ede-swaylock BEFORE PRIVATE ${_config} ${_src}/include ${SWAYLOCK_PAM_INCLUDE})
 target_link_libraries(ede-swaylock PRIVATE PkgConfig::SWAYLOCK ${SWAYLOCK_PAM} m rt)
 pkg_get_variable(_protocols wayland-protocols pkgdatadir)
 ede_wayland_protocol(ede-swaylock ${_protocols}/staging/ext-session-lock/ext-session-lock-v1.xml)
