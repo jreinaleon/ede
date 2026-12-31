@@ -69,6 +69,9 @@ msgstr "No se han podido leer los ajustes"
 msgid "The settings could not be saved"
 msgstr "No se han podido guardar los ajustes"
 
+msgid "(not visible now)"
+msgstr "(no se ve ahora)"
+
 msgid "Move up"
 msgstr "Subir"
 

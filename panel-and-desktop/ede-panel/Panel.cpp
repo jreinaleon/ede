@@ -44,6 +44,8 @@
 #include <edelib/Resource.h>
 #include <edelib/Db.h>
 #include <edelib/ForeignCallback.h>
+#include <cstdlib>
+#include <fstream>
 #include <edelib/Run.h>
 #include <edelib/Util.h>
 #include <edelib/StrUtil.h>
@@ -156,6 +158,24 @@ Panel::~Panel() {
 	Fl::remove_timeout(autohide_cb, this);
 	edelib::foreign_callback_remove(menu_request_cb);
 	delete drop;
+}
+
+/*
+ * Which applets take no room, for the settings window to say so and move past them. A runtime
+ * file, written only when the list changes.
+ */
+static void publish_hidden(const std::vector<std::string> &names) {
+	static std::string written = "\n"; /* not a list: the first one is always written */
+	std::string list;
+	for(const std::string &name : names)
+		list += name + '\n';
+	const char *dir = getenv("XDG_RUNTIME_DIR");
+	if(list == written || !dir)
+		return;
+	std::ofstream out(std::string(dir) + "/ede-panel-hidden", std::ios::trunc);
+	out << list;
+	if(out.flush())
+		written = list;
 }
 
 void Panel::read_config(void) {
@@ -390,6 +410,8 @@ void Panel::do_layout(void) {
 		if(!is_left)
 			add(item);
 	}
+
+	publish_hidden(mgr.hidden());
 
 	int edge, from_right;
 	if(drop && drop->shown() && drop_position(edge, from_right))

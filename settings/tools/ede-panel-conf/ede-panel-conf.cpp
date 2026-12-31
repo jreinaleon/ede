@@ -11,8 +11,11 @@
 # include <config.h>
 #endif
 
+#include <algorithm>
+#include <cstdlib>
 #include <dlfcn.h>
 #include <filesystem>
+#include <fstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -166,11 +169,29 @@ static std::vector<Applet> &side(int i) {
 	return i ? applets.right : applets.left;
 }
 
+/* what the panel says it is not showing now; empty without a panel */
+static std::vector<std::string> hidden_applets(void) {
+	std::vector<std::string> names;
+	if(const char *dir = std::getenv("XDG_RUNTIME_DIR")) {
+		std::ifstream in(std::string(dir) + "/ede-panel-hidden");
+		for(std::string name; std::getline(in, name);)
+			names.push_back(name);
+	}
+	return names;
+}
+
 static void fill_list(int i, int selected) {
 	AppletList *l = lists[i];
 	l->clear();
-	for(const Applet &a : side(i))
-		l->add(title_of(a.name).c_str(), a.shown);
+	const std::vector<std::string> hidden = hidden_applets();
+	for(const Applet &a : side(i)) {
+		std::string title = title_of(a.name);
+		if(std::find(hidden.begin(), hidden.end(), a.name) != hidden.end()) {
+			title += " ";
+			title += _("(not visible now)");
+		}
+		l->add(title.c_str(), a.shown);
+	}
 	if(selected > 0)
 		l->pick(selected);
 }
@@ -183,13 +204,15 @@ static void read_ticks(void) {
 }
 
 static void move(int i, int step) {
-	int at = lists[i]->value(); /* from 1; 0: none */
-	int to = at + step;
-	if(at < 1 || to < 1 || to > (int)side(i).size())
+	int at = lists[i]->value() - 1; /* -1: none */
+	if(at < 0)
 		return;
 	read_ticks();
-	std::swap(side(i)[at - 1], side(i)[to - 1]);
-	fill_list(i, to);
+	int to = move_target(side(i), at, step, hidden_applets());
+	if(to == at)
+		return;
+	move_applet(side(i), at, to);
+	fill_list(i, to + 1);
 }
 
 static void earlier_cb(Fl_Widget *, void *i) { move((int)(fl_intptr_t)i, -1); }

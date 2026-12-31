@@ -56,6 +56,8 @@ public:
 	void clear(Panel *p);
 	/* appends the applet widgets, in the configured order */
 	void widgets(std::vector<Fl_Widget*> &out) const;
+	/* the names of the applets that have nothing to show now (no hardware, an empty tray) */
+	std::vector<std::string> hidden() const;
 
 	bool get_applet_options(Fl_Widget *o, unsigned long &opts);
 	unsigned int napplets(void) const { return applet_list.size(); }

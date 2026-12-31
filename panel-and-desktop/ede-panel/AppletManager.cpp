@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <FL/Fl_Group.H>
 
+#include <FL/Fl_Widget.H>
 #include "AppletManager.h"
 #include "Panel.h"
 
@@ -211,6 +212,15 @@ void AppletManager::clear(Panel *p) {
 		clear_applet(a.get());
 	}
 	applet_list.clear();
+}
+
+std::vector<std::string> AppletManager::hidden() const {
+	std::vector<std::string> names;
+	for(const auto &a : applet_list)
+		/* an empty tray is 1 wide */
+		if(a->awidget && (!a->awidget->visible() || a->awidget->w() <= 1))
+			names.push_back(a->name);
+	return names;
 }
 
 void AppletManager::widgets(std::vector<Fl_Widget*> &out) const {

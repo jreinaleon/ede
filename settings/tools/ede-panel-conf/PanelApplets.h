@@ -89,6 +89,35 @@ inline PanelApplets arrange_applets(std::string_view value, const std::vector<Ap
 	return out;
 }
 
+/*
+ * Where the line 'at' (from 0) goes when moved by 'step' (-1 or 1): past the applets that the
+ * panel does not show (switched off, or in 'hidden'), so that one press moves it on screen.
+ * One step if it is not shown itself, or if nothing shown is left that way; 'at' at an end.
+ */
+inline int move_target(const std::vector<Applet> &side, int at, int step,
+                       const std::vector<std::string> &hidden) {
+	const int size = (int)side.size();
+	const int next = at + step;
+	if(at < 0 || at >= size || next < 0 || next >= size)
+		return at;
+	auto seen = [&hidden](const Applet &a) {
+		return a.shown && std::find(hidden.begin(), hidden.end(), a.name) == hidden.end();
+	};
+	if(seen(side[at]))
+		for(int to = next; to >= 0 && to < size; to += step)
+			if(seen(side[to]))
+				return to;
+	return next;
+}
+
+/* takes the line 'from' to 'to'; those in between move up one place */
+inline void move_applet(std::vector<Applet> &side, int from, int to) {
+	if(from < to)
+		std::rotate(side.begin() + from, side.begin() + from + 1, side.begin() + to + 1);
+	else
+		std::rotate(side.begin() + to, side.begin() + from, side.begin() + from + 1);
+}
+
 /* the value to save */
 inline std::string join_applets(const PanelApplets &p) {
 	std::string value;

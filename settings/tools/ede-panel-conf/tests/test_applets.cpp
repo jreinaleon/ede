@@ -52,5 +52,18 @@ int main() {
 	r.left[1].shown = true;
 	CHECK(join_applets(r) == "start_menu,quick_launch,pager,taskbar");
 
+	/* "Move up" goes past what the panel does not show: switched off, or hidden by itself */
+	std::vector<Applet> s = {{"tray", true, true}, {"network", true, true},
+	                         {"brightness", true, true}, {"cpu", true, false}, {"volume", true, true}};
+	const std::vector<std::string> hidden = {"brightness"};
+	CHECK(move_target(s, 4, -1, hidden) == 1);
+	CHECK(move_target(s, 1, 1, hidden) == 4);
+	CHECK(move_target(s, 2, -1, hidden) == 1); /* a hidden one moves one place */
+	CHECK(move_target(s, 0, -1, hidden) == 0);
+	move_applet(s, 4, 1);
+	CHECK(s[1].name == "volume" && s[2].name == "network" && s[4].name == "cpu");
+	move_applet(s, 1, 4);
+	CHECK(s[1].name == "network" && s[4].name == "volume");
+
 	return failures ? 1 : 0;
 }
