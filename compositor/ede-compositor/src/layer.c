@@ -299,20 +299,39 @@ static void layer_popup_place(struct layer_popup *popup)
 	wlr_scene_node_set_position(&popup->holder->node, lx, ly);
 }
 
-// What the panels leave free of the output of the layer surface, in the surface's coordinates;
-// the whole output when all of it is taken.
-static struct wlr_box layer_free_area(const struct layer *layer)
+static struct wlr_box surface_coords(const struct layer *layer, struct wlr_box box)
 {
-	struct wlr_box box = layer->output->usable;
-	if (box.width <= 0 || box.height <= 0) {
-		wlr_output_layout_get_box(layer->server->output_layout, layer->output->wlr_output, &box);
-	}
 	int lx = 0;
 	int ly = 0;
 	wlr_scene_node_coords(&layer->scene->tree->node, &lx, &ly);
 	box.x -= lx;
 	box.y -= ly;
 	return box;
+}
+
+// The whole output of the layer surface, in the surface's coordinates.
+static struct wlr_box layer_output_area(const struct layer *layer)
+{
+	struct wlr_box box;
+	wlr_output_layout_get_box(layer->server->output_layout, layer->output->wlr_output, &box);
+	return surface_coords(layer, box);
+}
+
+// What the panels leave free of the output of the layer surface, in the surface's coordinates;
+// the whole output when all of it is taken.
+static struct wlr_box layer_free_area(const struct layer *layer)
+{
+	const struct wlr_box box = layer->output->usable;
+	if (box.width <= 0 || box.height <= 0) {
+		return layer_output_area(layer);
+	}
+	return surface_coords(layer, box);
+}
+
+static bool box_holds(const struct wlr_box *box, const struct wlr_box *inner)
+{
+	return inner->x >= box->x && inner->y >= box->y && inner->x + inner->width <= box->x + box->width &&
+		inner->y + inner->height <= box->y + box->height;
 }
 
 bool layer_popup_area(const struct wlr_layer_surface_v1 *layer_surface, struct wlr_box *box)
@@ -336,6 +355,14 @@ static void layer_popup_commit(struct wl_listener *listener, void *)
 		// (or below) the panel and not over it.
 		struct wlr_box box = layer_free_area(popup->layer);
 		wlr_xdg_popup_unconstrain_from_box(popup->xdg_popup, &box);
+		// A popup that does not fit there may use the whole output: a tooltip that can only
+		// flip still covers part of its panel, and would be left off the screen.
+		if (!box_holds(&box, &popup->xdg_popup->scheduled.geometry)) {
+			wlr_xdg_positioner_rules_get_geometry(&popup->xdg_popup->scheduled.rules,
+				&popup->xdg_popup->scheduled.geometry);
+			struct wlr_box whole = layer_output_area(popup->layer);
+			wlr_xdg_popup_unconstrain_from_box(popup->xdg_popup, &whole);
+		}
 		wlr_xdg_surface_schedule_configure(popup->xdg_popup->base);
 	}
 	layer_popup_place(popup);

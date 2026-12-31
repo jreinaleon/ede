@@ -100,6 +100,15 @@ PY
 # buffer is not a reason to configure): a handful of lines, not hundreds.
 [ "$(grep -c configured "$dir/panel.log")" -lt 20 ] || fail "the panel is configured over and over"
 
+# A tooltip of a bottom panel that may only flip (as FLTK 1.5 asks): flipped, it still covers part
+# of the panel, so it does not fit in the free area. It may then use the whole output, instead of
+# being left below the edge of the screen: flipped, it starts 40 above its anchor, at y = -20.
+"$panel" --anchor bottom --height 30 --exclusive 30 --tooltip >"$dir/tip.log" 2>&1 &
+tpid=$!
+wait_for "$dir/tip.log" "popup HEADLESS-2 10 -20 100x40" 50 || fail "the tooltip of a bottom panel is cut off: $(grep popup "$dir/tip.log" | tr "\n" ";")"
+kill "$tpid" 2>/dev/null || true
+wait "$tpid" 2>/dev/null || true
+
 # A window opens below the panel, on the output with the cursor (the first); foot gets a
 # server-side frame, so its client area starts 4 px in and 24 px down.
 foot sleep 20 >/dev/null 2>&1 &

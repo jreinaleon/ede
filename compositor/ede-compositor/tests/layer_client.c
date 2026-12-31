@@ -4,7 +4,7 @@
 //   configured OUTPUT WxH | popup OUTPUT X Y WxH | submenu OUTPUT X Y WxH | closed OUTPUT | removed OUTPUT
 // usage: layer-client [--layer background|bottom|top|overlay] [--exclusive N] [--height H]
 //                     [--anchor top|bottom|full] [--color RRGGBB] [--popup]
-//                     [--submenu] [--keyboard]   (keyboard: exclusive, like a launcher)
+//                     [--submenu] [--tooltip] [--keyboard]   (keyboard: exclusive, like a launcher)
 #define _GNU_SOURCE
 #include <errno.h>
 #include <stdint.h>
@@ -53,6 +53,7 @@ static uint32_t opt_anchor = ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP | ZWLR_LAYER_SURFA
 	ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT;
 static uint32_t opt_color = 0xffff0000;
 static bool opt_popup;
+static bool opt_flip; // the popup is like a tooltip: from inside the panel, it may only flip
 static bool opt_popup_all; // also on outputs that appear later (the caller removes them only after the popup shows)
 static bool opt_submenu;
 static bool started; // the first roundtrip is over: later outputs are hotplugged
@@ -164,12 +165,21 @@ static void panel_make_popup(struct panel *panel)
 	xdg_surface_add_listener(panel->popup_xdg, &popup_surface_listener, panel);
 	struct xdg_positioner *positioner = xdg_wm_base_create_positioner(wm_base);
 	xdg_positioner_set_size(positioner, 100, 40);
-	xdg_positioner_set_anchor_rect(positioner, 10, 0, 20, opt_height);
+	if (opt_flip) {
+		xdg_positioner_set_anchor_rect(positioner, 10, 20, 20, opt_height - 20);
+	} else {
+		xdg_positioner_set_anchor_rect(positioner, 10, 0, 20, opt_height);
+	}
 	xdg_positioner_set_anchor(positioner, XDG_POSITIONER_ANCHOR_BOTTOM_LEFT);
 	xdg_positioner_set_gravity(positioner, XDG_POSITIONER_GRAVITY_BOTTOM_RIGHT);
 	// Like FLTK menus: slide into the free area when it would stick out.
-	xdg_positioner_set_constraint_adjustment(positioner,
-		XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X | XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_Y);
+	if (opt_flip) {
+		xdg_positioner_set_constraint_adjustment(positioner,
+			XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X | XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_FLIP_Y);
+	} else {
+		xdg_positioner_set_constraint_adjustment(positioner,
+			XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_X | XDG_POSITIONER_CONSTRAINT_ADJUSTMENT_SLIDE_Y);
+	}
 	panel->popup = xdg_surface_get_popup(panel->popup_xdg, nullptr, positioner);
 	xdg_popup_add_listener(panel->popup, &popup_listener, panel);
 	zwlr_layer_surface_v1_get_popup(panel->layer_surface, panel->popup);
@@ -352,6 +362,9 @@ int main(int argc, char **argv)
 			opt_keyboard = true;
 		} else if (strcmp(arg, "--popup") == 0) {
 			opt_popup = true;
+		} else if (strcmp(arg, "--tooltip") == 0) {
+			opt_popup = true;
+			opt_flip = true;
 		} else if (strcmp(arg, "--submenu") == 0) {
 			opt_popup = true;
 			opt_submenu = true;
@@ -359,7 +372,7 @@ int main(int argc, char **argv)
 			opt_popup = true;
 			opt_popup_all = true;
 		} else {
-			fprintf(stderr, "usage: layer-client [--layer L] [--exclusive N] [--height H] [--anchor A] [--color RRGGBB] [--popup] [--submenu] [--keyboard]\n");
+			fprintf(stderr, "usage: layer-client [--layer L] [--exclusive N] [--height H] [--anchor A] [--color RRGGBB] [--popup] [--submenu] [--tooltip] [--keyboard]\n");
 			return 2;
 		}
 	}
