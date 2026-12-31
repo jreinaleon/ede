@@ -317,15 +317,38 @@ static struct wlr_box layer_output_area(const struct layer *layer)
 	return surface_coords(layer, box);
 }
 
+// A bar at the top or bottom edge (not a column, nor the whole screen) that reserves no room,
+// such as a narrow panel or one that hides, is still not to be covered by its own menus: `box`,
+// in the surface's coordinates, is cut at the bar.
+static void keep_off_bar(const struct layer *layer, struct wlr_box *box)
+{
+	const uint32_t anchor = layer->layer_surface->current.anchor;
+	const bool top = anchor & ZWLR_LAYER_SURFACE_V1_ANCHOR_TOP;
+	const bool bottom = anchor & ZWLR_LAYER_SURFACE_V1_ANCHOR_BOTTOM;
+	const bool left = anchor & ZWLR_LAYER_SURFACE_V1_ANCHOR_LEFT;
+	const bool right = anchor & ZWLR_LAYER_SURFACE_V1_ANCHOR_RIGHT;
+	const int height = (int)layer->layer_surface->current.actual_height;
+	if (top == bottom || left != right || height * 8 > layer_output_area(layer).height) {
+		return;
+	}
+	const int box_end = box->y + box->height;
+	if (bottom && box_end > 0) {
+		box->height = -box->y;
+	} else if (top && box->y < height) {
+		box->y = height;
+		box->height = box_end - height;
+	}
+}
+
 // What the panels leave free of the output of the layer surface, in the surface's coordinates;
 // the whole output when all of it is taken.
 static struct wlr_box layer_free_area(const struct layer *layer)
 {
-	const struct wlr_box box = layer->output->usable;
-	if (box.width <= 0 || box.height <= 0) {
-		return layer_output_area(layer);
-	}
-	return surface_coords(layer, box);
+	const struct wlr_box usable = layer->output->usable;
+	struct wlr_box box = usable.width <= 0 || usable.height <= 0 ?
+		layer_output_area(layer) : surface_coords(layer, usable);
+	keep_off_bar(layer, &box);
+	return box;
 }
 
 static bool box_holds(const struct wlr_box *box, const struct wlr_box *inner)

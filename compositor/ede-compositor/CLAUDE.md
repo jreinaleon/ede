@@ -106,3 +106,5 @@ Options: `EDE_WERROR`, `EDE_SANITIZE` (ASan + UBSan), `EDE_ANALYZER` (`gcc -fana
 - **Results of 8.1.7 (Jose, 2026-12-21):** items 1, 6, 8, 9, 11 and 12 pass, and the log out of 7; 2 (idle) and 3 (unlocking) passed later that day; open: the rest of 7, 13 and 15. Current list: `ede/docs/pending-tests.md`.
 
 - Keyboard on click (2026-12-21): a clicked `on_demand` layer gets the keyboard in any layer, the desktop too; not while an exclusive one has it.
+
+Popups of a bar at the top or bottom edge that reserves no room (a narrow or self-hiding panel) are kept off the bar (`keep_off_bar()` in `layer.c`, 2026-12-31).
