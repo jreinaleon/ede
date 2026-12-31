@@ -234,6 +234,8 @@ void StartMenu::popup(void) {
 
 	picked(m);
 	pressed_menu_button = 0;
+	/* picked() redraws only when something was chosen: without this the button stayed down */
+	redraw();
 
 #if (FL_MAJOR_VERSION >= 1) && (FL_MINOR_VERSION >= 3)
 	Fl::release_widget_pointer(mb);
