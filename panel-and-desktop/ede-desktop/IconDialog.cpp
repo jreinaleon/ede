@@ -217,6 +217,10 @@ static void raise_dialog_cb(void*) {
 
 #define BUFSIZE PATH_MAX
 
+bool icon_dialog_open(void) {
+	return win && win->shown();
+}
+
 void icon_dialog_icon_edit(Desktop *self, DesktopIcon *d) {
 	/*
 	 * One dialog at a time, as the other EDE dialogs: if it is open, bring it (and the icon

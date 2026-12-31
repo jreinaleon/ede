@@ -24,6 +24,7 @@
 # include <config.h>
 #endif
 
+#include <set>
 #include <vector>
 #include <filesystem>
 #include <string_view>
@@ -33,6 +34,7 @@
 #include <stdlib.h>
 
 #include <errno.h>
+#include <sys/inotify.h>
 #include <unistd.h>
 #include <stdio.h>
 #include <FL/fl_accessibility.H>
@@ -153,6 +155,23 @@ static void trash_poll_cb(void *d) {
 	Fl::repeat_timeout(2.0, trash_poll_cb, d);
 }
 
+/* the folder changed: wait for the changes to settle, and until no icon is in use */
+static void folder_sync_cb(void *d) {
+	Desktop *self = (Desktop*)d;
+	if(self->busy_with_icons())
+		Fl::repeat_timeout(1.0, folder_sync_cb, d);
+	else
+		self->sync_desktop_folder();
+}
+
+static void folder_changed_cb(FL_SOCKET fd, void *d) {
+	alignas(struct inotify_event) char events[4096];
+	while(read(fd, events, sizeof(events)) > 0)
+		;
+	Fl::remove_timeout(folder_sync_cb, d);
+	Fl::add_timeout(0.3, folder_sync_cb, d);
+}
+
 /* the name under which the position of an icon is saved */
 static std::string icon_pos_name(DesktopIcon *o) {
 	if(o->get_icon_type() == DESKTOP_ICON_TYPE_HOME)  return "::home";
@@ -214,6 +233,8 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 	 */
 	update_workarea();
 	read_config();
+	/* watched before it is read, so that nothing falls in between */
+	watch_desktop_folder();
 	read_desktop_folder(desktop_path());
 	update_special_icons();
 	layout_icons();
@@ -240,6 +261,11 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 }
 
 Desktop::~Desktop() {
+	Fl::remove_timeout(folder_sync_cb, this);
+	if(watch_fd >= 0) {
+		Fl::remove_fd(watch_fd);
+		close(watch_fd);
+	}
 	Fl::remove_timeout(trash_poll_cb, this);
 	E_DEBUG("Desktop::~Desktop()\n");
 }
@@ -298,6 +324,60 @@ void Desktop::update_workarea(void) {
 	E_DEBUG(E_STRLOC ": resizing to %i %i %i %i\n", X, Y, W, H);
 	/* resize() also takes care of the wallpaper and the icons */
 	resize(X, Y, W, H);
+}
+
+/* without it (no folder, no inotify watches left) the desktop shows what it found at start */
+void Desktop::watch_desktop_folder(void) {
+	watch_fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
+	if(watch_fd >= 0 &&
+	   inotify_add_watch(watch_fd, desktop_path(),
+	                     IN_CREATE | IN_DELETE | IN_MOVED_FROM | IN_MOVED_TO | IN_CLOSE_WRITE) < 0) {
+		close(watch_fd);
+		watch_fd = -1;
+	}
+
+	if(watch_fd >= 0)
+		Fl::add_fd(watch_fd, FL_READ, folder_changed_cb, this);
+	else
+		E_WARNING("Unable to watch '%s': %s\n", desktop_path(), strerror(errno));
+}
+
+bool Desktop::busy_with_icons(void) const {
+	return moving || renaming || Fl::grab() || Fl::modal() || icon_dialog_open();
+}
+
+void Desktop::sync_desktop_folder(void) {
+	std::error_code ec;
+	std::vector<DesktopIcon*> gone;
+	std::set<std::string> shown;
+
+	for(int i = 0; i < children(); i++) {
+		if(NOT_SELECTABLE(child(i))) continue;
+
+		DesktopIcon *o = (DesktopIcon*)child(i);
+		if(o->is_special()) continue;
+
+		if(!std::filesystem::exists(std::filesystem::symlink_status(o->get_path(), ec)))
+			gone.push_back(o);
+		else
+			shown.insert(std::filesystem::path(o->get_path()).filename().string());
+	}
+
+	for(DesktopIcon *o : gone)
+		remove_icon(o, false);
+
+	DesktopConfig pos;
+	pos.open_default();
+
+	for(const auto &entry : std::filesystem::directory_iterator(desktop_path(), ec)) {
+		std::string name = entry.path().filename().string();
+		if(shown.count(name)) continue;
+
+		DesktopIcon *o = read_desktop_file(entry.path().c_str(), name.c_str(), &pos);
+		if(o) add(o);
+	}
+
+	redraw();
 }
 
 void Desktop::read_config(void) {

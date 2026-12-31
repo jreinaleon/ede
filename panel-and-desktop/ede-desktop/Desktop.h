@@ -77,6 +77,10 @@ private:
 
 	/* so we can track selected icons; one or multiselection */
 	DesktopIconList  selectionbuf;
+
+	/* inotify on the desktop folder, -1 without it */
+	int watch_fd;
+	void watch_desktop_folder(void);
 public:
 	Desktop();
 	~Desktop();
@@ -90,6 +94,11 @@ public:
 	void         read_desktop_folder(const char *dpath = NULL);
 	DesktopIcon *read_desktop_file(const char *path, const char *base = 0, DesktopConfig *positions = 0);
 	
+	/* icons for what appeared in the folder since it was read, none for what is gone */
+	void sync_desktop_folder(void);
+	/* a menu, a dialog, a drag or a rename holds an icon: not the moment to remove any */
+	bool busy_with_icons(void) const;
+
 	void arrange_icons(void);
 	bool remove_icon(DesktopIcon *di, bool real_delete);
 	/* the Delete key: the selected icons go to the trash, asking once */
