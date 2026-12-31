@@ -54,6 +54,7 @@
 #include "filesystem.h" // filesystem support
 #include "ede_strverscmp.h" // local copy of strverscmp
 #include "mailcap.h" // handling mailcap file
+#include <edelib/MimeApps.h>
 
 
 
@@ -443,6 +444,15 @@ void loaddir(const char *path) {
 }
 
 
+// true if a program is the default for the type of the file (ede-mimeapps.list, mimeapps.list).
+// The file must be the one mime_resolver was set to.
+static bool has_default_app(const char *path) {
+	std::vector<std::string> types = {mime_resolver.type()};
+	if (mime_resolver.subclass_of("text/plain"))
+		types.push_back("text/plain");
+	return !edelib::mimeapps::find(types, path).argv.empty();
+}
+
 /*-----------------------------------------------------------------
 	file_open()
 -------------------------------------------------------------------*/
@@ -488,6 +498,8 @@ void file_open(const char* path, MailcapAction action) {
 		if (k==1) k=edelib::run_async("%s", edelib::shell_quote(path).c_str());
 	} else if (opener) {
 		edelib::run_async("%s", command.c_str());
+	} else if (action == MAILCAP_VIEW && has_default_app(path)) {
+		edelib::run_async("ede-launch %s", edelib::shell_quote(path).c_str());
 	} else {
 		// Show "Open with..." dialog
 		ow->show(path, mime_resolver.type().c_str(), mime_resolver.type().c_str());

@@ -63,6 +63,8 @@
 #include <regex>
 #include <edelib/Util.h>
 #include <edelib/Ede.h>
+#include <edelib/MimeApps.h>
+#include <edelib/MimeType.h>
 
 #include "icons/run.xpm"
 
@@ -288,7 +290,7 @@ static bool browser_delegates_back(const char *cmd) {
 
 /*
  * The preferred browser if it is installed, otherwise the first known one that is.
- * The default preference (x-www-browser) is missing on systems with no graphical browser.
+ * The default preference (ede-web) is only built where WPE WebKit is installed.
  */
 static bool find_browser(std::string &ret) {
 	const char *pref = setting_get("preferred.browser");
@@ -568,6 +570,52 @@ static bool open_folders(int start, int argc, char **argv) {
 	return start_child(cmd.c_str(), &args);
 }
 
+/* a path to a file that is not a program: what the desktop icons and the file manager open */
+static bool is_document(const char *path) {
+	struct stat st;
+	if(!strchr(path, '/') || stat(path, &st) != 0 || !S_ISREG(st.st_mode))
+		return false;
+	if(access(path, X_OK) != 0)
+		return true;
+
+	/* FAT and NTFS volumes mark every file as executable */
+	edelib::MimeType mime;
+	if(!mime.set(path))
+		return false;
+	return !mime.subclass_of("application/x-executable") && !mime.subclass_of("application/x-sharedlib") &&
+		   !mime.subclass_of("application/x-shellscript") && mime.type() != "application/x-pie-executable";
+}
+
+/* opens a document with the default program of its type (ede-mimeapps.list, mimeapps.list) */
+static bool open_document(const char *path) {
+	std::vector<std::string> types;
+	edelib::MimeType mime;
+	if(mime.set(path)) {
+		types.push_back(mime.type());
+		if(mime.subclass_of("text/plain"))
+			types.push_back("text/plain");
+	}
+
+	edelib::mimeapps::App app = edelib::mimeapps::find(types, path);
+	if(app.argv.empty()) {
+		message(_("No program is installed to open this kind of file:\n%s"), path);
+		return false;
+	}
+
+	if(app.terminal) {
+		std::string term;
+		if(!find_terminal(term)) {
+			message(_("No program is installed to open this kind of file:\n%s"), path);
+			return false;
+		}
+		std::vector<std::string> args = cmd_split(term);
+		args.push_back("-e");
+		app.argv.insert(app.argv.begin(), args.begin(), args.end());
+	}
+
+	return start_child(app.argv[0].c_str(), &app.argv);
+}
+
 static void join_args(int start, int argc, char **argv, const char *program, std::string &ret, bool is_mailto = false) {
 	std::string args;
 
@@ -744,6 +792,9 @@ int main(int argc, char** argv) {
 	/* check if we have .desktop file */
 	if(argv[ca] && std::string_view(argv[ca]).ends_with(".desktop"))
 		return RETURN_FROM_BOOL(start_desktop_file(argv[ca]));
+
+	if(!launch_type && argv[ca] && is_document(argv[ca]))
+		return RETURN_FROM_BOOL(open_document(argv[ca]));
 
 	/* make arguments and exec program */
 	std::string     args;

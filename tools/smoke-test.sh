@@ -14,7 +14,7 @@ shift 2
 
 # not programs with a window of their own (command line tools, helpers, the session itself)
 skip=" ede-compositor ede-compositor-apply ede-db ede-db-build ede-greeter-session ede-login-admin
-ede-output-power ede-screen-lock ede-session-autostart ede-tip-compiler edelib-catchsegv
+ede-output-power ede-screen-lock ede-swaylock ede-session-autostart ede-tip-compiler edelib-catchsegv
 edelib-convert-icontheme edelib-mk-indextheme edesheet-eval fltk-config startede-compositor
 startede-labwc "
 # these may end by themselves: no service to talk to, nothing to show, or they only start another
