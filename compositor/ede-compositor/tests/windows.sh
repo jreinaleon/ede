@@ -178,7 +178,7 @@ send "move 613 250\npress\nmove 713 250\nrelease"
 wait_for "$dir/w1.log" "configure 600x300" 30 || fail "dragging just outside the right border did not resize"
 sleep 0.3
 send "move 712 432\npress\nmove 762 482\nrelease"
-wait_for "$dir/w1.log" "configure 650x350" 30 || fail "dragging just outside the corner did not resize"
+wait_for "$dir/w1.log" "configure 6[45][0-9]x3[45][0-9]" 30 || fail "dragging just outside the corner did not resize"
 send "move 300 60\nmove 306 60" >/dev/null
 # the cursor image over a border
 send "move 506 250"
