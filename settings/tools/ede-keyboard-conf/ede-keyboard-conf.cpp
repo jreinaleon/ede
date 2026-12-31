@@ -221,6 +221,9 @@ int main(int argc, char **argv) {
 	if(layouts.empty())
 		alert(_("Unable to find the list of keyboard layouts (xkeyboard-config)"));
 
+	/* fixed like the other settings windows: the compositor centres those, and cascades the
+	   ones that can be resized */
+	win->size_range(win->w(), win->h(), win->w(), win->h());
 	window_center_on_screen(win);
 	win->show(argc, argv);
 	Fl::run();

@@ -36,3 +36,5 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Code comments and commit messages in English.
 - Wayland only: no X11. Platform: Debian sid.
 - If anything in this file (state, pending) changes, update it in the same commit.
+
+The window has a fixed size (2026-12-31), so that `ede-compositor` opens it in the middle of the screen.

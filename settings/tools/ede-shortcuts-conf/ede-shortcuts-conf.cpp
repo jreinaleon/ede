@@ -190,6 +190,9 @@ int main(int argc, char **argv) {
 	win->callback(close_cb);
 
 	fill_list();
+	/* fixed like the other settings windows: the compositor centres those, and cascades the
+	   ones that can be resized */
+	win->size_range(win->w(), win->h(), win->w(), win->h());
 	window_center_on_screen(win);
 	win->show(argc, argv);
 	return Fl::run();

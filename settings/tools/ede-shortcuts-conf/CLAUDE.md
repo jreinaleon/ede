@@ -35,3 +35,5 @@ cmake --build build && cmake --install build
 
 - Comments and commit messages in English. Wayland only. Platform: Debian sid.
 - Update this file in the same commit when the state or the pending list changes.
+
+The window has a fixed size (2026-12-31), so that `ede-compositor` opens it in the middle of the screen.
