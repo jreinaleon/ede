@@ -42,5 +42,15 @@ int main() {
 	q.left[1].shown = true;
 	CHECK(join_applets(q) == "menu,quick_launch,taskbar");
 
+	/* and the quick launch goes beside the menu button */
+	const std::vector<Applet> with_pager = {
+		{"pager", false, false}, {"quick_launch", false, false},
+		{"start_menu", false, false}, {"taskbar", false, false, true}
+	};
+	PanelApplets r = arrange_applets("start_menu,pager,taskbar", with_pager);
+	CHECK(r.left.size() == 4 && r.left[1].name == "quick_launch");
+	r.left[1].shown = true;
+	CHECK(join_applets(r) == "start_menu,quick_launch,pager,taskbar");
+
 	return failures ? 1 : 0;
 }

@@ -71,8 +71,17 @@ inline PanelApplets arrange_applets(std::string_view value, const std::vector<Ap
 		if(a.right)
 			off_right.push_back({a.name, true, false});
 		else {
-			auto at = std::find_if(out.left.begin(), out.left.end(),
-			                       [](const Applet &l) { return l.stretches; });
+			/* the quick launch goes beside the menu button (Jose) */
+			auto at = out.left.end();
+			if(a.name == "quick_launch") {
+				at = std::find_if(out.left.begin(), out.left.end(),
+				                  [](const Applet &l) { return l.name == "start_menu"; });
+				if(at != out.left.end())
+					++at;
+			}
+			if(at == out.left.end())
+				at = std::find_if(out.left.begin(), out.left.end(),
+				                  [](const Applet &l) { return l.stretches; });
 			out.left.insert(at, {a.name, false, false, a.stretches});
 		}
 	}
