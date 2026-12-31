@@ -451,6 +451,7 @@ void loaddir(const char *path) {
 // and the action parameter
 void file_open(const char* path, MailcapAction action) {
 
+	if (!path) return; // nothing focused
 	if (stat64(path,&stat_buffer)) return; // stat error
 	if (S_ISDIR(stat_buffer.st_mode)) {  // directories are handled internally
 		loaddir(path);
@@ -671,7 +672,9 @@ void fileexec_cb(Fl_Widget*w, void*) {
 	file_open(view->path(view->get_focus()), MAILCAP_EXEC);
 }
 void props_cb(Fl_Widget*, void*) { 
-	Properties p(view->path(view->get_focus()));
+	const char* path = view->path(view->get_focus());
+	if (!path) return; // nothing focused (chosen from the menu bar)
+	Properties p(path);
 	p.show();
 	Fl::run();
 }
@@ -962,7 +965,17 @@ Fl_Menu_Item context_menu_definition[] = {
 
 // Right click - show context menu
 void context_cb(Fl_Widget*, void*) {
-	char* path = (char*)view->path(view->get_focus());
+	const char* path = view->path(view->get_focus());
+
+	// Empty space below or between the files: there is no file to act on, only Paste
+	if (!path) {
+		for (Fl_Menu_Item *k = context_menu_definition; k->label(); k++) {
+			if (k->callback()==paste_cb) k->show(); else k->hide();
+		}
+		context_menu->popup();
+		context_menu->value(-1);
+		return;
+	}
 
 	mime_resolver.set(path);
 	int actions = mailcap_actions(mime_resolver.type().c_str());
@@ -970,6 +983,7 @@ void context_cb(Fl_Widget*, void*) {
 	// Update context menu to show only options relevant to this file type
 	Fl_Menu_Item *k = context_menu_definition;
 	while(k->label()!=0) {
+		k->show();
 		if (k->label()!=0 && strcmp(k->label(),_("&Open"))==0) {
 			if (actions&MAILCAP_EDIT) k->hide(); else k->show();
 		}
