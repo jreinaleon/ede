@@ -872,11 +872,12 @@ EDEBUG(DBG"FL_DND_RELEASE '%s'\n", Fl::event_text());
 			// Sometimes drag is accidental
 			if (abs(Fl::event_x()-dragx)<MIN_DISTANCE_FOR_DND && abs(Fl::event_y()-dragy)<MIN_DISTANCE_FOR_DND)
 				return 0;
-				// return 1 would call Fl::paste(*belowmouse(),0) (see fl_dnd_x.cxx around line 168).
-				// In our case that could be catastrophic
 
+			// On Wayland FLTK takes a 1 as "drop it" and then sends FL_PASTE to the
+			// widget below the pointer: this view, not the icon under it
 			dndrelease=true;
-			Fl::paste(*this,0);
+			Fl::belowmouse(this);
+			return 1;
 		}
 
 		if (e==FL_PASTE) {

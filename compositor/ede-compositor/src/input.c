@@ -406,6 +406,69 @@ static void seat_request_set_selection(struct wl_listener *listener, void *data)
 	wlr_seat_set_selection(server->seat, event->source, event->serial);
 }
 
+// ---- drag and drop ----
+
+// Without this a client's drag is silently ignored. Only the press the client really got
+// may start one.
+static void seat_request_start_drag(struct wl_listener *listener, void *data)
+{
+	struct server *server = wl_container_of(listener, server, request_start_drag);
+	const struct wlr_seat_request_start_drag_event *event = data;
+	if (wlr_seat_validate_pointer_grab_serial(server->seat, event->origin, event->serial)) {
+		wlr_seat_start_pointer_drag(server->seat, event->drag, event->serial);
+	} else if (event->drag->source != nullptr) {
+		wlr_data_source_destroy(event->drag->source);
+	}
+}
+
+// The icon is under the pointer: it must not take it from the window it is dropped on.
+static bool never_accepts_input(struct wlr_scene_buffer *, double *, double *)
+{
+	return false;
+}
+
+static void ignore_input(struct wlr_scene_tree *tree)
+{
+	struct wlr_scene_node *node = nullptr;
+	wl_list_for_each(node, &tree->children, link) {
+		if (node->type == WLR_SCENE_NODE_TREE) {
+			ignore_input(wlr_scene_tree_from_node(node));
+		} else if (node->type == WLR_SCENE_NODE_BUFFER) {
+			wlr_scene_buffer_from_node(node)->point_accepts_input = never_accepts_input;
+		}
+	}
+}
+
+static void drag_icon_follow(struct server *server)
+{
+	if (server->drag_tree != nullptr) {
+		wlr_scene_node_set_position(&server->drag_tree->node,
+			(int)server->cursor->x, (int)server->cursor->y);
+	}
+}
+
+static void seat_start_drag(struct wl_listener *listener, void *data)
+{
+	struct server *server = wl_container_of(listener, server, start_drag);
+	const struct wlr_drag *drag = data;
+	if (drag->icon == nullptr) {
+		return;
+	}
+	if (server->drag_tree == nullptr) {
+		server->drag_tree = wlr_scene_tree_create(&server->scene->tree);
+		if (server->drag_tree == nullptr) {
+			return; // the drag works, without its icon
+		}
+	}
+	wlr_scene_node_raise_to_top(&server->drag_tree->node);
+	drag_icon_follow(server);
+	// Destroyed by wlroots with the icon, at the end of the drag.
+	struct wlr_scene_tree *icon = wlr_scene_drag_icon_create(server->drag_tree, drag->icon);
+	if (icon != nullptr) {
+		ignore_input(icon);
+	}
+}
+
 // ---- cursor ----
 
 static void process_cursor_move(struct server *server)
@@ -474,6 +537,7 @@ static void process_cursor_motion(struct server *server, uint32_t time)
 {
 	magnifier_moved(server);
 	a11y_bus_pointer_moved(server);
+	drag_icon_follow(server);
 	if (server->cursor_mode == CURSOR_MOVE) {
 		process_cursor_move(server);
 		return;
@@ -763,6 +827,10 @@ bool input_init(struct server *server)
 	wl_signal_add(&server->seat->pointer_state.events.focus_change, &server->pointer_focus_change);
 	server->request_set_selection.notify = seat_request_set_selection;
 	wl_signal_add(&server->seat->events.request_set_selection, &server->request_set_selection);
+	server->request_start_drag.notify = seat_request_start_drag;
+	wl_signal_add(&server->seat->events.request_start_drag, &server->request_start_drag);
+	server->start_drag.notify = seat_start_drag;
+	wl_signal_add(&server->seat->events.start_drag, &server->start_drag);
 
 	if (virtual_keyboards != nullptr && virtual_pointers != nullptr) {
 		server->new_virtual_keyboard.notify = server_new_virtual_keyboard;
@@ -789,6 +857,8 @@ void input_finish(struct server *server)
 	wl_list_remove(&server->request_cursor.link);
 	wl_list_remove(&server->pointer_focus_change.link);
 	wl_list_remove(&server->request_set_selection.link);
+	wl_list_remove(&server->request_start_drag.link);
+	wl_list_remove(&server->start_drag.link);
 	if (server->test_protocols) {
 		wl_list_remove(&server->new_virtual_keyboard.link);
 		wl_list_remove(&server->new_virtual_pointer.link);

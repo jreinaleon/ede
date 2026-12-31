@@ -10,6 +10,7 @@
  */
 
 #include <string>
+#include <string_view>
 #include "EDE_FileView.h"
 
 #include <FL/Fl_Input.H>
@@ -339,6 +340,17 @@ int FileDetailsView::handle(int e) {
 	}
 
 
+	// Where a drag would start: noted here, the rename code below may keep the push
+	static int dragx,dragy; // where the button went down
+	static int dragrow=0;   // the row under it, 0 none
+	if (e==FL_PUSH) {
+		dragx = Fl::event_x(); dragy = Fl::event_y();
+		int X, Y, W, H;
+		bbox(X, Y, W, H);
+		void* item = Fl::event_button()==1 && Fl::event_inside(X, Y, W, H) ? find_item(dragy) : 0;
+		dragrow = item ? lineno(item) : 0;
+	}
+
 	/* ------------------------------
 		Rename support
 	--------------------------------- */
@@ -423,20 +435,31 @@ int FileDetailsView::handle(int e) {
 
 		// Don't unselect items on FL_PUSH cause that could be dragging
 		if (e==FL_PUSH && Fl::event_clicks()!=1) return 1;
-	
-		static int dragx,dragy; // to check min drag distance
+
 		if (e==FL_DRAG) {
+			// Sometimes drag is accidental
+			if (abs(Fl::event_x()-dragx)<=MIN_DISTANCE_FOR_DND && abs(Fl::event_y()-dragy)<=MIN_DISTANCE_FOR_DND)
+				return 1;
+
+			// dragging what is not selected drags that alone
+			if (dragrow && !selected(dragrow)) {
+				for (int i=1; i<=size(); i++)
+					if (selected(i)) select(i,0);
+				select(dragrow,1);
+			}
+
 			std::string selected_items;
 			for (int i=1; i<=size(); i++)
-				if (selected(i)==1) {
+				if (selected(i)==1 && !std::string_view((const char*)data(i)).ends_with("/..")) {
 					selected_items += "file://";
 					selected_items += (char*)data(i);
 					selected_items += "\r\n";
 				}
 EDEBUG(DBG "DnD buffer: '%s'\n", selected_items.c_str());
-			dragx = Fl::event_x(); dragy = Fl::event_y();
-			Fl::copy(selected_items.c_str(),selected_items.length(),0);
-			Fl::dnd();
+			if (dragrow && !selected_items.empty()) {
+				Fl::copy(selected_items.c_str(),selected_items.length(),0);
+				Fl::dnd();
+			}
 			return 1; // don't do the multiple selection thing from Fl_Browser
 		}
 
@@ -444,14 +467,15 @@ EDEBUG(DBG "DnD buffer: '%s'\n", selected_items.c_str());
 		if (e==FL_DND_RELEASE) {
 EDEBUG(DBG "FL_DND_RELEASE (%d,%d)\n", Fl::event_x(), Fl::event_y());
 
-			// Sometimes drag is accidental
-			if (abs(Fl::event_x()-dragx)>MIN_DISTANCE_FOR_DND || abs(Fl::event_y()-dragy)>MIN_DISTANCE_FOR_DND) {
-				dndrelease=true;
-				Fl::paste(*this,0);
-			}
-			return 0;
-			// return 1 would call Fl::paste(*belowmouse(),0) (see fl_dnd_x.cxx around line 168).
-			// In our case that could be catastrophic
+			// Dropped where it was picked up
+			if (abs(Fl::event_x()-dragx)<=MIN_DISTANCE_FOR_DND && abs(Fl::event_y()-dragy)<=MIN_DISTANCE_FOR_DND)
+				return 0;
+
+			// On Wayland FLTK takes a 1 as "drop it" and then sends FL_PASTE to the
+			// widget below the pointer
+			dndrelease=true;
+			Fl::belowmouse(this);
+			return 1;
 		}
 
 		if (e==FL_PASTE) {

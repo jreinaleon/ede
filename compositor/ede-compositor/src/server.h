@@ -206,6 +206,10 @@ struct server {
 	struct wl_listener request_cursor;
 	struct wl_listener pointer_focus_change;
 	struct wl_listener request_set_selection;
+	// drag and drop: the icon of the drag hangs from drag_tree, which follows the pointer
+	struct wl_listener request_start_drag;
+	struct wl_listener start_drag;
+	struct wlr_scene_tree *drag_tree; // nullptr until the first drag with an icon
 	// protocols.c: primary selection, cursor shape, xdg-activation
 	struct wl_listener request_set_primary_selection;
 	struct wl_listener cursor_shape_request;
