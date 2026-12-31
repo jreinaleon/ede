@@ -91,7 +91,8 @@ INSERT INTO settings (key, value) VALUES
     ('terminal.scheme',       'ede-dark'),
     ('terminal.scrollback',   '10000'),
     ('preferred.terminal',    'ede-terminal'),
-    ('preferred.browser',     'x-www-browser'),
+    ('preferred.browser',     'ede-web'),
+    ('preferred.mail',        'ede-mail'),
     ('preferred.file_manager','ede-files'),
     -- ede-idle: minutes before the lock and before the screen goes off (0: never)
     ('idle.lock_after',       '10'),

@@ -2,9 +2,10 @@
 Version=1.0
 Type=Application
 Encoding=UTF-8
-Exec=ede-image-view
+Exec=ede-image-view %f
 Icon=image-viewer
 Categories=Graphics;2DGraphics;
+MimeType=image/jpeg;image/png;image/gif;image/bmp;image/x-bmp;image/svg+xml;image/x-portable-bitmap;image/x-portable-graymap;image/x-portable-pixmap;image/x-portable-anymap;image/x-xbitmap;image/x-xpixmap;
 Name=Image Viewer
 Name[es]=Visor de imágenes
 Comment=View images and photographs

@@ -235,3 +235,6 @@ msgstr "%s: no se puede determinar el tipo de lanzamiento\n"
 #, c-format
 msgid "%s: Unable to find mail agent\n"
 msgstr "%s: no se encuentra ningún programa de correo\n"
+
+msgid "No program is installed to open this kind of file:\n%s"
+msgstr "No hay ningún programa instalado para abrir este tipo de archivo:\n%s"
