@@ -172,6 +172,13 @@ expect_pixel 50 50 "0 0 0" "nothing is left where the window was"
 # frame of the window: x 100..508; right border 504..508
 send "move 506 250\npress\nmove 606 250\nrelease"
 wait_for "$dir/w1.log" "configure 500x300" 30 || fail "dragging the right border did not resize"
+# the frame is grabbed up to 8 px outside it: its right side, then the bottom right corner
+# (the client is now at 104,124, 500x300: the frame ends at x 608 and y 428)
+send "move 613 250\npress\nmove 713 250\nrelease"
+wait_for "$dir/w1.log" "configure 600x300" 30 || fail "dragging just outside the right border did not resize"
+sleep 0.3
+send "move 712 432\npress\nmove 762 482\nrelease"
+wait_for "$dir/w1.log" "configure 650x350" 30 || fail "dragging just outside the corner did not resize"
 send "move 300 60\nmove 306 60" >/dev/null
 # the cursor image over a border
 send "move 506 250"
