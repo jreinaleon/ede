@@ -37,6 +37,7 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Create launcher: titles "Create launcher" and "Edit launcher", like the menu entries; default icon `application-x-executable` (the freedesktop standard, a gear with Papirus) and, if it is missing, `empty` of the EDE theme (a blank document, which looked like "no icon"); if there is none, the button says "Choose icon..." and it is saved anyway. Fixed size with `size_range(w, h, w, h)` and Enter in a field confirms (OK is an `Fl_Return_Button`).
 - **Files (2026-12-31):** besides folders and launchers, every other file of `~/Desktop` has an icon (of its type, `edelib::MimeType`), and opens with `ede-files --open FILE`, as a double click in the file manager. Hidden names (`.`) have no icon. Tried headless on `ede-sid`: a text file and an image get an icon, a hidden file and a broken link none, and a double click on the text file opens `epad`.
 - **The folder is watched (2026-12-31):** with inotify, what appears in or leaves `~/Desktop` from outside gets or loses its icon (before, only at the next start of the desktop). The changes are applied 0.3 s after the last one and wait while a menu, a dialog, the launcher dialog, a drag or a rename holds an icon. A launcher that changes its content is not read again.
+- **Not under the panel (2026-12-31):** `ede-panel` writes what it covers to `$XDG_RUNTIME_DIR/ede-panel-area` ("top bottom", in pixels; 0 when it hides by itself) and calls the foreign callback `ede-desktop-area`; icons are shown outside it. What is saved is where each icon was put (`wanted_x`/`wanted_y`), so it goes back when the panel leaves.
 - **Icons that do not overlap (8.1.7):** an icon takes its box and the label under it; `Desktop::place_free()` keeps the requested place if it is free and otherwise takes the nearest free cell of the grid (that of `arrange_icons()`). It applies to a new icon with no saved position and when dropping dragged icons. A saved position is respected as it is on loading. Tested headless on `ede-compositor` (8 new icons without overlapping; an icon dropped on another goes to the nearest free cell).
 
 ## Pending
@@ -45,7 +46,6 @@ With `$PREFIX` where the patched FLTK and ede-core are installed (in the VM `~/e
 - Maximise: solved by the own compositor (8.1.4), which respects `size_range(w, h, w, h)` (doc 06, point 2).
 - With a modal edelib dialog open (`ask`, `input`, `alert`: nested loop), SIGTERM does not close the desktop until the dialog is closed (the self-pipe is only served in the main loop).
 - Optional: move the chooser to edelib (replace `IconChooser`) if another component needs it.
-- fix_position(): do not cover the icons with the panel (panel area and label) and put them back in place when the area grows again.
 - Wallpaper on multi-monitor and HiDPI.
 
 ## How to test

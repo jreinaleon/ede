@@ -78,6 +78,11 @@ private:
 	/* so we can track selected icons; one or multiselection */
 	DesktopIconList  selectionbuf;
 
+	/* what the panel covers at the top and at the bottom of the screen */
+	int area_top = 0, area_bottom = 0;
+	/* 'Y' moved, if needed, so that an icon of this height and its label are not covered */
+	int uncovered_y(int Y, int icon_h) const;
+
 	/* inotify on the desktop folder, -1 without it */
 	int watch_fd;
 	void watch_desktop_folder(void);
@@ -123,6 +128,8 @@ public:
 	void place_free(DesktopIcon *icon, int X, int Y);
 	/* every icon to its saved place, inside the screen and never on top of another */
 	void layout_icons(void);
+	/* reads what the panel says it covers */
+	void read_panel_area(void);
 
 	DesktopIcon *below_mouse(int px, int py);
 	DesktopIcon *label_below_mouse(int px, int py);

@@ -178,6 +178,20 @@ static void publish_hidden(const std::vector<std::string> &names) {
 		written = list;
 }
 
+/*
+ * How much of the top and of the bottom of the screen the panel covers, for the desktop to
+ * keep its icons out from under it: the desktop's own surface ignores exclusive zones.
+ */
+static void publish_area(bool top, int height) {
+	const char *dir = getenv("XDG_RUNTIME_DIR");
+	if(!dir)
+		return;
+	std::ofstream out(std::string(dir) + "/ede-panel-area", std::ios::trunc);
+	out << (top ? height : 0) << ' ' << (top ? 0 : height) << '\n';
+	out.close();
+	edelib::foreign_callback_call("ede-desktop-area");
+}
+
 void Panel::read_config(void) {
 	/* the defaults are in the package database (ede-core/data/defaults.sql) */
 	edelib::Db db;
@@ -539,6 +553,8 @@ void Panel::update_size_and_pos(bool create) {
 			zone = DEFAULT_PANEL_H;
 	}
 	fl_wl_layer_window(this, FL_WL_LAYER_TOP, anchor, zone, FL_WL_KEYBOARD_ON_DEMAND, "ede-panel");
+	/* also a narrow panel, which reserves no room for windows, hides what is under it */
+	publish_area(vpos == PANEL_POSITION_TOP, autohide ? 0 : DEFAULT_PANEL_H);
 	/* a surface made again starts on the screen */
 	fl_wl_layer_set_margin(this, 0, 0, 0, 0);
 	concealed = false;

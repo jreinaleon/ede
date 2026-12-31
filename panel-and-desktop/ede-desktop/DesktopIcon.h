@@ -131,6 +131,9 @@ public:
 	void        set_path(const char *p) { path = p; }
 	const char *get_path(void) { return path.c_str(); }
 
+	/* where it was put; it is shown elsewhere while the panel covers that place (-1: unset) */
+	int wanted_x = -1, wanted_y = -1;
+
 	void fix_position(int X, int Y);
 	void drag(int x, int y, bool apply);
 	int  drag_icon_x(void);

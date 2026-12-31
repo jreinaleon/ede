@@ -24,6 +24,8 @@
 # include <config.h>
 #endif
 
+#include <cstdlib>
+#include <fstream>
 #include <set>
 #include <vector>
 #include <filesystem>
@@ -150,6 +152,13 @@ static void settings_changed_cb(Fl_Window *win, void *data) {
 	d->redraw();
 }
 
+static void area_changed_cb(Fl_Window *win, void *data) {
+	Desktop *d = (Desktop*)win;
+	d->read_panel_area();
+	d->layout_icons();
+	d->redraw();
+}
+
 /* other programs trash and empty too, so the trash icon is checked from time to time */
 static void trash_poll_cb(void *d) {
 	((Desktop*)d)->update_trash_image();
@@ -236,12 +245,14 @@ Desktop::Desktop() : EDE_DESKTOP_WINDOW(0, 0, 100, 100, EDE_DESKTOP_APP) {
 	read_config();
 	/* watched before it is read, so that nothing falls in between */
 	watch_desktop_folder();
+	read_panel_area();
 	read_desktop_folder(desktop_path());
 	update_special_icons();
 	layout_icons();
 	Fl::add_timeout(2.0, trash_poll_cb, this);
 
 	foreign_callback_add(this, EDE_DESKTOP_APP, settings_changed_cb);
+	foreign_callback_add(this, "ede-desktop-area", area_changed_cb);
 
 	/*
 	 * The button only holds the context menu, opened with dmenu->menu()->popup();
@@ -560,8 +571,10 @@ DesktopIcon *Desktop::read_desktop_file(const char *path, const char *base, Desk
 	/* a saved place is kept as it is; a new icon takes a free one */
 	bool saved = base && pos && pos->is_open() && pos->get(icon_pos_key(base, 'x')).has_value();
 	E_DEBUG("Setting icon '%s' (%i,%i)\n", base, X, Y);
-	if(saved) ret->position(X, Y);
-	else      place_free(ret, X, Y);
+	ret->wanted_x = X;
+	ret->wanted_y = Y;
+	if(saved) ret->position(X, uncovered_y(Y, ret->h()));
+	else      place_free(ret, X, uncovered_y(Y, ret->h()));
 	ret->set_path(path);
 	return ret;
 }
@@ -585,6 +598,27 @@ bool Desktop::spot_taken(const DesktopIcon *self, int X, int Y, int W, int H) {
 	return false;
 }
 
+void Desktop::read_panel_area(void) {
+	int top = 0, bottom = 0;
+	if(const char *dir = getenv("XDG_RUNTIME_DIR")) {
+		std::ifstream in(std::string(dir) + "/ede-panel-area");
+		if(!(in >> top >> bottom) || top < 0 || bottom < 0)
+			top = bottom = 0;
+	}
+	area_top = top;
+	area_bottom = bottom;
+}
+
+int Desktop::uncovered_y(int Y, int icon_h) const {
+	/* the label below takes half the icon's height more */
+	const int lowest = h() - area_bottom - icon_h - icon_h / 2;
+	if(area_bottom > 0 && Y > lowest)
+		Y = lowest;
+	if(area_top > 0 && Y < area_top)
+		Y = area_top + 10;
+	return Y;
+}
+
 void Desktop::place_free(DesktopIcon *icon, int X, int Y) {
 	const int W = icon->w();
 	const int H = icon->h() + icon->h() / 2;
@@ -598,9 +632,9 @@ void Desktop::place_free(DesktopIcon *icon, int X, int Y) {
 	int stepx = lw + (W / 2);
 	int stepy = H;
 	int x0 = (lw / 5) + 10;
-	int y0 = 10;
+	int y0 = 10 + area_top;
 	int cols = (w() - x0) / stepx;
-	int rows = (h() - y0) / stepy;
+	int rows = (h() - area_bottom - y0) / stepy;
 
 	long best = -1;
 	int bx = X, by = Y;
@@ -622,8 +656,8 @@ void Desktop::place_free(DesktopIcon *icon, int X, int Y) {
 void Desktop::arrange_icons(void) {
 	int lw = icon_opts ? icon_opts->label_maxwidth : 75;
 	int X = (lw / 5) + 10;
-	int Y = 10;
-	int H = h();
+	int Y = 10 + area_top;
+	int H = h() - area_bottom;
 	DesktopIcon *o;
 	
 	for(int i = 0; i < children(); i++) {
@@ -631,10 +665,12 @@ void Desktop::arrange_icons(void) {
 		
 		o = (DesktopIcon*)child(i);
 		o->position(X, Y);
+		o->wanted_x = X;
+		o->wanted_y = Y;
 		Y += o->h() + (o->h() / 2);
 		
 		if(Y + (o->h() / 2) > H) {
-			Y = 10;
+			Y = 10 + area_top;
 			X += lw + (o->w() / 2);
 		}
 	}
@@ -746,8 +782,11 @@ bool Desktop::save_icons_positions(void) {
 
 		o = (DesktopIcon*)child(i);
 		std::string name = icon_pos_name(o);
-		ok = pos.set(icon_pos_key(name.c_str(), 'x'), std::to_string(o->x())) && ok;
-		ok = pos.set(icon_pos_key(name.c_str(), 'y'), std::to_string(o->y())) && ok;
+		/* where it was put, not where the panel has pushed it for now */
+		const int x = o->wanted_x >= 0 ? o->wanted_x : o->x();
+		const int y = o->wanted_y >= 0 ? o->wanted_y : o->y();
+		ok = pos.set(icon_pos_key(name.c_str(), 'x'), std::to_string(x)) && ok;
+		ok = pos.set(icon_pos_key(name.c_str(), 'y'), std::to_string(y)) && ok;
 	}
 
 	return ok;
@@ -768,6 +807,8 @@ bool Desktop::create_folder(const char *name) {
 	if(ic) {
 		/* use mouse position so folder icon gets created where was clicked */
 		ic->position(last_px, last_py);
+		ic->wanted_x = last_px;
+		ic->wanted_y = last_py;
 		add(ic);
 		redraw();
 	}
@@ -792,10 +833,10 @@ void Desktop::layout_icons(void) {
 
 	for(DesktopIcon *o : icons) {
 		std::string name = icon_pos_name(o);
-		int X = (int)pos.get_long(icon_pos_key(name.c_str(), 'x'), o->x());
-		int Y = (int)pos.get_long(icon_pos_key(name.c_str(), 'y'), o->y());
+		int X = (int)pos.get_long(icon_pos_key(name.c_str(), 'x'), o->wanted_x >= 0 ? o->wanted_x : o->x());
+		int Y = (int)pos.get_long(icon_pos_key(name.c_str(), 'y'), o->wanted_y >= 0 ? o->wanted_y : o->y());
 		o->fix_position(X, Y);
-		place_free(o, o->x(), o->y());
+		place_free(o, o->x(), uncovered_y(o->y(), o->h()));
 		o->set_visible();
 	}
 }
@@ -980,8 +1021,11 @@ void Desktop::move_selection(int x, int y, bool apply) {
 	
 	if(apply) {
 		/* dropped on other icons: each one goes to the nearest free place */
-		for(DesktopIcon *moved : selectionbuf)
-			place_free(moved, moved->x(), moved->y());
+		for(DesktopIcon *moved : selectionbuf) {
+			place_free(moved, moved->x(), uncovered_y(moved->y(), moved->h()));
+			moved->wanted_x = moved->x();
+			moved->wanted_y = moved->y();
+		}
 		redraw();
 		save_icons_positions();
 	}

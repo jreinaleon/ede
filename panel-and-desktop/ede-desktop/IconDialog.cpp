@@ -154,8 +154,8 @@ static void ok_cb(Fl_Widget*, void *d) {
 	
 	int  X = 0, Y = 0;
 	if(curr_icon) {
-		X = curr_icon->x();
-		Y = curr_icon->y();
+		X = curr_icon->wanted_x >= 0 ? curr_icon->wanted_x : curr_icon->x();
+		Y = curr_icon->wanted_y >= 0 ? curr_icon->wanted_y : curr_icon->y();
 		/* try to remove icon from filesystem only when we can't overwrite old icon path */
 		self->remove_icon(curr_icon, old_desktop_path != path);
 	}
@@ -163,7 +163,11 @@ static void ok_cb(Fl_Widget*, void *d) {
 	if(df.save(path.c_str())) {
 		DesktopIcon *ic = self->read_desktop_file(path.c_str(), file.c_str());
 		if(ic) {
-			if(X > 0 || Y > 0) ic->position(X, Y);
+			if(X > 0 || Y > 0) {
+				ic->position(X, Y);
+				ic->wanted_x = X;
+				ic->wanted_y = Y;
+			}
 			self->add(ic);
 		}
 
