@@ -442,7 +442,7 @@ void Weather::toggle_popup(void) {
 	if(px + POPUP_W > window()->w()) px = window()->w() - POPUP_W;
 	if(px < 0) px = 0;
 
-	popup->position(px, y() - POPUP_H);
+	popup->position(px, applet_popup_y(this, POPUP_H));
 	popup->show();
 	update_popup();
 

@@ -153,7 +153,7 @@ void Clock::toggle_popup(void) {
 	if(px + popup->w() > window()->w()) px = window()->w() - popup->w();
 	if(px < 0) px = 0;
 
-	popup->position(px, y() - popup->h());
+	popup->position(px, applet_popup_y(this, popup->h()));
 	popup->show_today();
 	popup->show();
 }

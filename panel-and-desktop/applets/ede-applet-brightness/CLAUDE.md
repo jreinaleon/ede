@@ -7,6 +7,8 @@ The common rules (guidelines, list of repositories, test order) are in the `jrei
 repository, folder `docs/`. To work on this component this file and the code of this repo are
 enough; read `docs/` only if the task crosses components.
 
+- With the panel at the top the popup opens below it (`applet_popup_y()` of the panel SDK, 2026-12-31).
+
 ## Depends on
 
 - ede-core (edelib and CMake rules: find_package(ede-core))

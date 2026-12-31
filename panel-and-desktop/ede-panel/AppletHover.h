@@ -25,6 +25,7 @@
 
 #include <FL/Fl.H>
 #include <FL/Fl_Widget.H>
+#include <edelib/Db.h>
 
 /*
  * A clickable applet shades its background lightly while the pointer is over it, as on
@@ -48,6 +49,18 @@ inline int applet_hover_handle(Fl_Widget *w, int e) {
 	}
 
 	return 0;
+}
+
+/*
+ * Where an applet's popup goes, in the panel window's coordinates: above a bottom panel, below
+ * a top one. The compositor alone does not move it off a panel that reserves no room (a narrow
+ * one), and it would cover the panel.
+ */
+inline int applet_popup_y(const Fl_Widget *applet, int popup_h) {
+	edelib::Db db;
+	const bool top = db.open_default() && db.get_long("panel.position", 1) == 0;
+	/* 5: what is left of the panel under the applet */
+	return top ? applet->y() + applet->h() + 5 : applet->y() - popup_h;
 }
 
 #endif

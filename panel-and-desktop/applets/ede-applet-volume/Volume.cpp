@@ -463,7 +463,7 @@ void Volume::show_popup(void) {
 	 * moves the popup into the screen (below the applet when the panel is at the top).
 	 */
 	int px = x() + w() / 2 - POPUP_W / 2;
-	int py = y() - POPUP_H;
+	int py = applet_popup_y(this, POPUP_H);
 	if(px < 0) px = 0;
 
 	popup->position(px, py);
