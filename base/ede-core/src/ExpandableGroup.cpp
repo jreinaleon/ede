@@ -81,12 +81,17 @@ void ExpandableGroup::draw(void) {
 	if(d & FL_DAMAGE_ALL) {
 		draw_box(box() ? box() : FL_DOWN_BOX , x(), y(), w(), h(), color());
 		draw_clip(this, X, Y, W, H);
-	}
-
-	if(d & FL_DAMAGE_SCROLL) {
+	} else if(d & FL_DAMAGE_SCROLL) {
 		/* no filickering */
 		fl_scroll(X, Y, W - vscrollbar->w(), H, 0, sval_old - sval_curr, draw_clip, this);
 	}
+
+	/*
+	 * sval_old is what is on the screen: several scroll events can arrive between two
+	 * draws, and moving the pixels by the last step only left parts of the old labels.
+	 */
+	if(d & (FL_DAMAGE_ALL | FL_DAMAGE_SCROLL))
+		sval_old = sval_curr;
 
 	/* must update childs too */
 	if(d & FL_DAMAGE_CHILD) {
@@ -194,7 +199,6 @@ void ExpandableGroup::resize(int X, int Y, int W, int H) {
 
 void ExpandableGroup::scrolly(int ypos) {
 	sval = ypos;
-	sval_old = sval_curr;
 	sval_curr = ypos;
 	reposition_childs();
 	damage(FL_DAMAGE_SCROLL);
