@@ -71,6 +71,11 @@ static struct decor_buffer *decor_buffer_create(int width, int height)
 	return self;
 }
 
+// Resizing is also grabbed this far outside the frame: the border alone is too thin to hit.
+#define DECOR_GRAB 8
+// A corner reaches at least this far along both sides, counted from the edge of the frame.
+#define DECOR_CORNER 16
+
 // The largest radius of a rounded corner, in logical pixels.
 #define DECOR_RADIUS 8
 
@@ -79,6 +84,7 @@ struct decor {
 	struct wlr_scene_buffer *title;
 	struct wlr_scene_buffer *corner[2]; // bottom left and right, only when rounded
 	struct wlr_scene_rect *left, *right, *bottom;
+	struct wlr_scene_rect *grab[4]; // invisible, around the frame: top, bottom, left, right
 	// what the title bar was last drawn for
 	int drawn_width, drawn_height;
 	int border; // of the bottom corners, for their input
@@ -195,7 +201,11 @@ struct decor_hit decor_hit(const struct toplevel *toplevel, double lx, double ly
 	int fh = client.height + in.top + in.bottom;
 	int fx = (int)(lx - client.x) + in.left;
 	int fy = (int)(ly - client.y) + in.top;
-	if (lx < client.x - in.left || ly < client.y - in.top || fx < 0 || fy < 0 || fx >= fw || fy >= fh) {
+	int edge = toplevel->server->decor.border_width;
+	bool resizable = !toplevel->maximized && decor_can_resize(toplevel) && edge > 0;
+	int grab = resizable ? DECOR_GRAB : 0;
+	if (lx < client.x - in.left - grab || ly < client.y - in.top - grab || fx >= fw + grab ||
+	    fy >= fh + grab) {
 		return hit;
 	}
 	if (fy >= in.top && fx >= in.left && fx < in.left + client.width && fy < in.top + client.height) {
@@ -215,9 +225,8 @@ struct decor_hit decor_hit(const struct toplevel *toplevel, double lx, double ly
 		}
 	}
 	// Borders: a corner reaches along both sides.
-	int edge = toplevel->server->decor.border_width;
-	if (!toplevel->maximized && decor_can_resize(toplevel) && edge > 0) {
-		int corner = 3 * edge < 12 ? 12 : 3 * edge;
+	if (resizable) {
+		int corner = 3 * edge < DECOR_CORNER ? DECOR_CORNER : 3 * edge;
 		uint32_t edges = 0;
 		if (fx < edge) {
 			edges |= WLR_EDGE_LEFT;
@@ -665,10 +674,14 @@ static struct decor *decor_create(struct toplevel *toplevel)
 		decor->left = wlr_scene_rect_create(decor->tree, 0, 0, none);
 		decor->right = wlr_scene_rect_create(decor->tree, 0, 0, none);
 		decor->bottom = wlr_scene_rect_create(decor->tree, 0, 0, none);
+		for (int i = 0; i < 4; i++) {
+			decor->grab[i] = wlr_scene_rect_create(decor->tree, 0, 0, none);
+		}
 	}
 	if (decor->tree == nullptr || decor->title == nullptr || decor->left == nullptr ||
 	    decor->corner[0] == nullptr || decor->corner[1] == nullptr ||
-	    decor->right == nullptr || decor->bottom == nullptr) {
+	    decor->right == nullptr || decor->bottom == nullptr || decor->grab[0] == nullptr ||
+	    decor->grab[1] == nullptr || decor->grab[2] == nullptr || decor->grab[3] == nullptr) {
 		if (decor->tree != nullptr) {
 			wlr_scene_node_destroy(&decor->tree->node);
 		}
@@ -738,6 +751,16 @@ void decor_update(struct toplevel *toplevel)
 	wlr_scene_node_set_enabled(&decor->bottom->node, in.bottom > 0);
 
 	int total = width + in.left + in.right;
+	int tall = height + in.top + in.bottom;
+	const int grab = DECOR_GRAB;
+	set_rect(decor->grab[0], -in.left - grab, -in.top - grab, total + 2 * grab, grab, 0);
+	set_rect(decor->grab[1], -in.left - grab, height + in.bottom, total + 2 * grab, grab, 0);
+	set_rect(decor->grab[2], -in.left - grab, -in.top, grab, tall, 0);
+	set_rect(decor->grab[3], width + in.right, -in.top, grab, tall, 0);
+	for (int i = 0; i < 4; i++) {
+		wlr_scene_node_set_enabled(&decor->grab[i]->node,
+			!toplevel->maximized && decor_can_resize(toplevel));
+	}
 	struct wlr_box client = view_client_box(toplevel);
 	float scale = output_scale_at(server, client.x + client.width / 2.0, client.y + client.height / 2.0);
 	const char *title = toplevel->xdg_toplevel->title != nullptr ? toplevel->xdg_toplevel->title : "";
