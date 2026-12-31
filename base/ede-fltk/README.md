@@ -18,6 +18,7 @@ EDE does not build with an unpatched FLTK.
 | `0011-Wayland-count-latched-and-locked-modifiers-and-repor.patch` | `Fl::event_state()` only had the modifiers physically held, so with sticky keys Ctrl+C did nothing, and `FL_META` (the Super key) was never set. |
 | `0012-Fl_Return_Button-don-t-draw-the-return-arrow.patch` | "OK" and similar buttons showed their icon and, at the right, FLTK's return arrow. Enter works as before. |
 | `0013-Wayland-a-program-can-draw-the-drag-and-drop-icon.patch` | Dragged files showed nothing under the pointer. New `fl_wl_dnd_icon()` in `FL/wayland.H`; `ede-files` draws the icon and the name. |
+| `0014-Fl_Native_File_Chooser-keep-the-folder-when-the-pres.patch` | "Save as" for a new document (`epad` and others that set an empty name) listed the file systems instead of the folder, with OK inactive. |
 
 ## Upstream status
 
@@ -39,4 +40,5 @@ Keep this table up to date: a patch leaves `patches/` once FLTK ships it.
 | 0011 sticky keys and Super | fix (both branches) | `ede-1.4.3` | Not proposed; not checked against `master`. |
 | 0012 no return arrow | EDE's choice | `claude/ede-1.4.3-dnd-icon` | Not to be proposed. |
 | 0013 drag-and-drop icon | feature (1.5) | `claude/ede-1.4.3-dnd-icon` (on 1.4.3) | Not proposed. |
+| 0014 empty preset name | bug fix (1.4 and 1.5) | `claude/ede-1.4.3-dnd-icon` (on 1.4.3) | Not proposed yet. |
 | 0010 screen reader support | feature (1.5) | `ede-1.4.3` (on 1.4.3, not on `master`) | Not proposed. |
