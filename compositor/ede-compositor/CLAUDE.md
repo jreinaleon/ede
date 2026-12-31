@@ -63,7 +63,7 @@ Socket `$XDG_RUNTIME_DIR/ede-compositor-$WAYLAND_DISPLAY.sock`, mode 0600, same 
 
 ## Drag and drop (2026-12-31)
 
-Until then the compositor ignored `request_start_drag`, so no drag and drop worked in the whole desktop. Now the press the client really got starts one (`src/input.c`); the icon follows the pointer and takes no input (FLTK puts it right under the pointer). Pointer only, no touch drags. Tried headless on Debian sid with `ede-files` (move and copy onto a folder, in the list and icon views); no automated test.
+Until then the compositor ignored `request_start_drag`, so no drag and drop worked in the whole desktop. Now the press the client really got starts one (`src/input.c`); the icon follows the pointer and takes no input (FLTK puts it right under the pointer). Pointer only, no touch drags. While a drag lasts the pointer is the theme's `grabbing` cursor (FLTK programs give no drag icon). Tried headless on Debian sid with `ede-files` (move and copy onto a folder, in the list and icon views); no automated test.
 
 ## Accessibility (2026-12-23; headless only)
 

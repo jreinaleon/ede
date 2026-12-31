@@ -380,6 +380,13 @@ static void server_new_input(struct wl_listener *listener, void *data)
 
 // ---- seat ----
 
+// The pointer of the compositor; during a drag it says so, whatever is under it.
+static void set_cursor(struct server *server, const char *name)
+{
+	wlr_cursor_set_xcursor(server->cursor, server->cursor_mgr,
+		server->seat->drag != nullptr ? "grabbing" : name);
+}
+
 static void seat_request_cursor(struct wl_listener *listener, void *data)
 {
 	struct server *server = wl_container_of(listener, server, request_cursor);
@@ -395,7 +402,7 @@ static void seat_pointer_focus_change(struct wl_listener *listener, void *data)
 	struct server *server = wl_container_of(listener, server, pointer_focus_change);
 	const struct wlr_seat_pointer_focus_change_event *event = data;
 	if (event->new_surface == nullptr) {
-		wlr_cursor_set_xcursor(server->cursor, server->cursor_mgr, "default");
+		set_cursor(server, "default");
 	}
 }
 
@@ -447,10 +454,21 @@ static void drag_icon_follow(struct server *server)
 	}
 }
 
+static void seat_drag_destroy(struct wl_listener *listener, void *)
+{
+	struct server *server = wl_container_of(listener, server, drag_destroy);
+	wl_list_remove(&server->drag_destroy.link);
+	wl_list_init(&server->drag_destroy.link);
+	wlr_cursor_set_xcursor(server->cursor, server->cursor_mgr, "default");
+}
+
 static void seat_start_drag(struct wl_listener *listener, void *data)
 {
 	struct server *server = wl_container_of(listener, server, start_drag);
-	const struct wlr_drag *drag = data;
+	struct wlr_drag *drag = data;
+	wl_list_remove(&server->drag_destroy.link);
+	wl_signal_add(&drag->events.destroy, &server->drag_destroy);
+	set_cursor(server, "grabbing");
 	if (drag->icon == nullptr) {
 		return;
 	}
@@ -576,7 +594,7 @@ static void process_cursor_motion(struct server *server, uint32_t time)
 	server->cursor_part = DECOR_NONE;
 	server->cursor_edges = 0;
 	if (toplevel == nullptr) {
-		wlr_cursor_set_xcursor(server->cursor, server->cursor_mgr, "default");
+		set_cursor(server, "default");
 	}
 	if (surface != nullptr) {
 		wlr_seat_pointer_notify_enter(server->seat, surface, sx, sy);
@@ -829,6 +847,8 @@ bool input_init(struct server *server)
 	wl_signal_add(&server->seat->events.request_set_selection, &server->request_set_selection);
 	server->request_start_drag.notify = seat_request_start_drag;
 	wl_signal_add(&server->seat->events.request_start_drag, &server->request_start_drag);
+	server->drag_destroy.notify = seat_drag_destroy;
+	wl_list_init(&server->drag_destroy.link);
 	server->start_drag.notify = seat_start_drag;
 	wl_signal_add(&server->seat->events.start_drag, &server->start_drag);
 
@@ -859,6 +879,7 @@ void input_finish(struct server *server)
 	wl_list_remove(&server->request_set_selection.link);
 	wl_list_remove(&server->request_start_drag.link);
 	wl_list_remove(&server->start_drag.link);
+	wl_list_remove(&server->drag_destroy.link);
 	if (server->test_protocols) {
 		wl_list_remove(&server->new_virtual_keyboard.link);
 		wl_list_remove(&server->new_virtual_pointer.link);
