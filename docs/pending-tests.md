@@ -257,8 +257,8 @@ greetd shows it on VT 7 at boot. Way out if it fails: Ctrl+Alt+F2, log in, `sudo
 
 Install `network-manager`, rebuild `ede-core` (the panel's default list has the new applet), `ede-network-core`, `ede-network-conf` and `ede-applet-network`, and log in again. If `panel.applets` was saved by hand, add `network` to it.
 
-- [ ] **11.1 Wired** [Jose]: the icon and its tooltip; disconnect and connect from the menu.
-- [ ] **11.2 Connections** [Jose]: "Network connections..." opens the dialog; set a manual address on the wired connection, then back to automatic (watch for the password dialog of polkit).
+- [x] **11.1 Wired** [Jose]: the icon and its tooltip; disconnect and connect from the menu. Done by Jose on 2026-12-31 in the VM (second adapter; disconnect and connect in the NetworkManager journal).
+- [x] **11.2 Connections** [Jose]: "Network connections..." opens the dialog; set a manual address on the wired connection, then back to automatic (watch for the password dialog of polkit). Done by Jose on 2026-12-31 in the VM (manual address saved, then automatic again).
 - [ ] **11.3 Wi-Fi** [Jose, on a machine with a card]: new protected network, wrong password, forget, hidden network.
 - [ ] **11.4 VPN** [Jose, if there is one]: import the file, connect and disconnect.
 
