@@ -215,6 +215,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **6.49 ede-files, links and moving** [Jose] (do this first): rebuild `ede-files`. Delete a folder that holds a link to another folder: the other folder keeps its files; delete the link alone. Move a folder with files (Cut, Paste): no questions, nothing lost; also move to a USB stick. 2026-12-31: a right click on empty space closed the program (fixed the same day); retry from the move step. The four steps without a stick (delete with a link inside, delete a link, move a folder, move to another file system) passed in the VM the same day (Jose). Left: the real USB stick.
 - [ ] **6.53 Toolbars of the file manager and the image viewer** [Jose]: rebuild `ede-files` and `ede-image-view`. Cut, copy, paste and delete from the file manager toolbar; icons in Properties and "Open with"; in the viewer, crop and save from the toolbar. Delete with `..` selected does nothing.
 - [ ] **6.55 ede-terminal** [Jose]: build `ede-terminal` and `ede-launch`; opening a console program from the menu uses it. Type a long command and resize the window slowly: no repeated copies. Ctrl+C copies a selection and interrupts without one, Ctrl+V pastes. Drag tabs. Change font and colours in Edit > Preferences. Try `vim`, `top`, dead keys (accents) and AltGr.
+- [ ] **6.56 Default programs** [Jose] (2026-12-31; rebuild `ede-core`, `ede-launch`, `ede-files`, `ede-image-view`, `ede-player`): double click in `ede-files` and on the desktop on a text file, a picture, a PDF, a video, an audio file, a `.zip` and a `.md`: each opens in the EDE program, without the "Choose program" dialog. A web link opens in `ede-web`, a mail address in `ede-mail`.
 
 ## 7. Games
 
@@ -275,4 +276,3 @@ Install `bluez` and `libspa-0.2-bluetooth`, rebuild `ede-core` (the panel's defa
 
 - The CI of `ede` on GitHub after each merge.
 - Repeat test 8 of FLTK's `test/wayland_layer_shell` with patch 0005 on the VM (`base/ede-fltk/CLAUDE.md`).
-- [ ] **6.56 Default programs** [Jose] (2026-12-31; rebuild `ede-core`, `ede-launch`, `ede-files`, `ede-image-view`, `ede-player`): double click in `ede-files` and on the desktop on a text file, a picture, a PDF, a video, an audio file, a `.zip` and a `.md`: each opens in the EDE program, without the "Choose program" dialog. A web link opens in `ede-web`, a mail address in `ede-mail`.
