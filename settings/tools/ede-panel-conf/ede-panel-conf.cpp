@@ -188,7 +188,7 @@ static void fill_list(int i, int selected) {
 		std::string title = title_of(a.name);
 		if(std::find(hidden.begin(), hidden.end(), a.name) != hidden.end()) {
 			title += " ";
-			title += _("(not visible now)");
+			title += _("(hidden)");
 		}
 		l->add(title.c_str(), a.shown);
 	}
