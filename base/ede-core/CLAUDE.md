@@ -64,3 +64,7 @@ The build tree's RUNPATH puts the build folder before the install prefix, so tha
 - **File chooser (2026-12-21):** `EDE_APPLICATION` sets `Fl::OPTION_FNFC_USES_GTK` to false: `Fl_Native_File_Chooser` shows FLTK's dialog, not GTK's.
 
 - **Destroying a window (2026-12-23):** `~Window` no longer shuts `IconLoader` down (icons vanished from the whole program after a dialog was destroyed), and one foreign callback reloads the settings of every live window (before, a second window took the registration of the first and removed it when destroyed). Test `edelib-window` (skipped without a Wayland display; run it with `LD_LIBRARY_PATH` set to the build folder, or it may load an installed copy).
+
+## Scrolling (2026-12-31)
+
+`ExpandableGroup` (the icon view of `ede-files`) moves the pixels by the difference with what was last drawn, not with the last scroll step, and does not move them after a full redraw. Before, parts of old labels stayed below the last row. Tried headless on `ede-sid`.
