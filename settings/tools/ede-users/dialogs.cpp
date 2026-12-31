@@ -140,15 +140,7 @@ std::string literal(const std::string &text) {
 }
 
 bool confirm(const std::string &question, const std::string &action) {
-	Modal m(200, _("Please confirm"));
-	text_box(PAD, PAD, W - 2 * PAD, 200 - 3 * PAD - BUTTON_H, question);
-	auto *yes = new Fl_Button(W - 2 * BUTTON_W - 2 * PAD - 60, 200 - PAD - BUTTON_H, BUTTON_W + 60, BUTTON_H);
-	yes->copy_label(action.c_str());
-	yes->callback(Modal::accept_cb, &m);
-	auto *no = new Fl_Return_Button(W - BUTTON_W - PAD, 200 - PAD - BUTTON_H, BUTTON_W, BUTTON_H, _("Cancel"));
-	no->callback(Modal::cancel_cb, &m);
-	no->take_focus();
-	return m.run();
+	return edelib::confirm(_("Please confirm"), question.c_str(), action.c_str());
 }
 
 std::optional<NewUser> ask_new_user() {

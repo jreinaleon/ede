@@ -25,6 +25,8 @@
 #include <FL/Fl.H>
 #include <FL/fl_draw.H>
 #include <FL/fl_ask.H>
+#include <FL/Fl_Double_Window.H>
+#include <FL/Fl_Box.H>
 #include <FL/Fl_File_Chooser.H>
 #include <FL/Fl_Return_Button.H>
 #include <FL/Fl_Shared_Image.H>
@@ -442,6 +444,54 @@ int ask(const char *fmt, ...) {
 
 	/* first button is the right-most one; closing the window or Escape gives 0 */
 	return fl_choice("%s", fl_no, fl_yes, 0, wrap_text(internal_buf).c_str()) == 1 ? 1 : 0;
+}
+
+bool confirm(const char* title, const char* question, const char* action) {
+	const int pad = 15, button_h = 28, button_min = 100;
+	translate_fltk_labels();
+
+	std::string text = wrap_text(question);
+	/* "@" starts a symbol in a FLTK label: doubled, it is the character itself */
+	for(std::string::size_type at = 0; (at = text.find('@', at)) != std::string::npos; at += 2)
+		text.insert(at, 1, '@');
+
+	/* the window is as large as what it says and its two buttons, and no more */
+	fl_font(FL_HELVETICA, FL_NORMAL_SIZE);
+	int text_w = 0, text_h = 0, action_w = 0, cancel_w = 0, label_h = 0;
+	fl_measure(text.c_str(), text_w, text_h);
+	fl_measure(action, action_w, label_h);
+	fl_measure(fl_cancel, cancel_w, label_h);
+	text_w += 8; /* the margin FLTK keeps inside a label */
+	action_w = action_w + 30 > button_min ? action_w + 30 : button_min;
+	cancel_w = cancel_w + 30 > button_min ? cancel_w + 30 : button_min;
+
+	const int buttons_w = action_w + pad + cancel_w;
+	const int w = (text_w > buttons_w ? text_w : buttons_w) + 2 * pad;
+	const int h = text_h + button_h + 3 * pad;
+	bool accepted = false;
+
+	Fl_Double_Window window(w, h);
+	window.copy_label(title);
+	Fl_Box box(pad, pad, w - 2 * pad, text_h);
+	box.copy_label(text.c_str());
+	box.align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP);
+	Fl_Button yes(w - pad - cancel_w - pad - action_w, h - pad - button_h, action_w, button_h);
+	yes.copy_label(action);
+	yes.callback([](Fl_Widget* widget, void* result) {
+		*static_cast<bool*>(result) = true;
+		widget->window()->hide();
+	}, &accepted);
+	/* Enter, Escape and the close button all leave things as they are */
+	Fl_Return_Button no(w - pad - cancel_w, h - pad - button_h, cancel_w, button_h, fl_cancel);
+	no.callback([](Fl_Widget* widget, void*) { widget->window()->hide(); });
+	window.end();
+	window.size_range(w, h, w, h);
+	window.set_modal();
+	no.take_focus();
+	window.hotspot(&window);
+	window.show();
+	while(window.shown()) Fl::wait();
+	return accepted;
 }
 
 const char* input(const char *fmt, const char *deflt, ...) {

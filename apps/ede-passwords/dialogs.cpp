@@ -114,18 +114,7 @@ std::string literal(const std::string &text) {
 }
 
 bool confirm(const std::string &question, const std::string &action) {
-	const int w = 460, h = 180;
-	Modal m(w, h, _("Please confirm"));
-	auto *text = new Fl_Box(PAD, PAD, w - 2 * PAD, h - 3 * PAD - BUTTON_H);
-	text->copy_label(literal(question).c_str());
-	text->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP);
-	auto *yes = new Fl_Button(w - 2 * BUTTON_W - 2 * PAD - 40, h - PAD - BUTTON_H, BUTTON_W + 40, BUTTON_H);
-	yes->copy_label(action.c_str());
-	yes->callback(Modal::accept_cb, &m);
-	auto *no = new Fl_Return_Button(w - BUTTON_W - PAD, h - PAD - BUTTON_H, BUTTON_W, BUTTON_H, _("Cancel"));
-	no->callback(Modal::cancel_cb, &m);
-	no->take_focus();
-	return m.run();
+	return edelib::confirm(_("Please confirm"), question.c_str(), action.c_str());
 }
 
 std::optional<Entry> ask_entry(const char *title, const Entry &now, bool details, bool keep) {

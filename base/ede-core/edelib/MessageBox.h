@@ -208,6 +208,14 @@ EDELIB_API void alert(const char* fmt, ...);
 EDELIB_API int ask(const char* fmt, ...);
 
 /**
+ * Ask before doing something that cannot be taken back: the question, a button named after the
+ * action and Cancel, which Enter and Escape choose. The window is as large as its contents.
+ * True only if the action button was pressed.
+ * \related MessageBox
+ */
+EDELIB_API bool confirm(const char* title, const char* question, const char* action);
+
+/**
  * Display dialog with input field with 'OK' and 'Cancel' buttons.
  * If 'OK' is pressed (but input field is not empty), it will return
  * pointer to that data. Pointer is pointing to static memory and must
