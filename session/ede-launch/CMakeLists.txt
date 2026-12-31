@@ -18,5 +18,7 @@ install(PROGRAMS ede-browser DESTINATION ${EDE_BIN_DIR})
 # Default preferred applications, overridden by the user configuration
 
 install(FILES ede-launch.desktop DESTINATION ${EDE_APPLICATIONS_DIR})
+# the default program of each file type (XDG_CURRENT_DESKTOP=EDE)
+install(FILES ede-mimeapps.list DESTINATION ${EDE_APPLICATIONS_DIR})
 
 add_subdirectory(services)

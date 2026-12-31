@@ -275,3 +275,4 @@ Install `bluez` and `libspa-0.2-bluetooth`, rebuild `ede-core` (the panel's defa
 
 - The CI of `ede` on GitHub after each merge.
 - Repeat test 8 of FLTK's `test/wayland_layer_shell` with patch 0005 on the VM (`base/ede-fltk/CLAUDE.md`).
+- [ ] **6.56 Default programs** [Jose] (2026-12-31; rebuild `ede-core`, `ede-launch`, `ede-files`, `ede-image-view`, `ede-player`): double click in `ede-files` and on the desktop on a text file, a picture, a PDF, a video, an audio file, a `.zip` and a `.md`: each opens in the EDE program, without the "Choose program" dialog. A web link opens in `ede-web`, a mail address in `ede-mail`.
