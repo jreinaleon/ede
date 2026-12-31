@@ -21,6 +21,7 @@
 
 #include <edelib/Nls.h>
 #include <edelib/IconTheme.h>
+#include "DragIcon.h"
 #include <edelib/IconLoader.h>
 #include <string>
 #include <edelib/Debug.h>
@@ -458,6 +459,10 @@ int FileDetailsView::handle(int e) {
 EDEBUG(DBG "DnD buffer: '%s'\n", selected_items.c_str());
 			if (dragrow && !selected_items.empty()) {
 				Fl::copy(selected_items.c_str(),selected_items.length(),0);
+				int count = 0;
+				for (int i=1; i<=size(); i++)
+					if (selected(i)==1 && !std::string_view((const char*)data(i)).ends_with("/..")) count++;
+				drag_icon(get_icon(dragrow), (const char*)data(dragrow), count);
 				Fl::dnd();
 			}
 			return 1; // don't do the multiple selection thing from Fl_Browser

@@ -95,10 +95,7 @@ void MessageBox::place_button(Fl_Button* b, MessageBoxButtonType bt) {
 
 	if(W > 90) {
 		W += 10; // some spaces between label an button edges
-		if(bt == MSGBOX_BUTTON_RETURN)
-			W += 30; // increase again since Fl_Return_Button have that stupid marker
-		else
-			W += 10; // ordinary button
+		W += 10;
 		b_start -= W;
 	} else {
 		W = 90;

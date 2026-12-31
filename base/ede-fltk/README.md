@@ -16,6 +16,9 @@ EDE does not build with an unpatched FLTK.
 | `0006-Wayland-keep-the-windows-of-a-screen-that-is-removed.patch` | FLTK deleted every window that was on a screen when the compositor removed it, so an application exited when its only screen went away. wlroots 0.19 and later remove the outputs while the user is on another console, so every FLTK application disappeared after a console switch. The windows now stay and forget the screen (also freed from their lists: see the table below). Same idea as FLTK master's 6b9fb46b, plus the list clean-up it lacks. |
 | `0010-Accessibility-publish-the-widgets-to-screen-readers.patch` | FLTK published nothing to screen readers. With `FLTK_OPTION_ACCESSKIT` every FLTK program is read and driven through AT-SPI (AccessKit, `accesskit-c`): see `accessibility/README.md` of the patched tree. |
 | `0011-Wayland-count-latched-and-locked-modifiers-and-repor.patch` | `Fl::event_state()` only had the modifiers physically held, so with sticky keys Ctrl+C did nothing, and `FL_META` (the Super key) was never set. |
+| `0012-Fl_Return_Button-don-t-draw-the-return-arrow.patch` | "OK" and similar buttons showed their icon and, at the right, FLTK's return arrow. Enter works as before. |
+| `0013-Wayland-a-program-can-draw-the-drag-and-drop-icon.patch` | Dragged files showed nothing under the pointer. New `fl_wl_dnd_icon()` in `FL/wayland.H`; `ede-files` draws the icon and the name. |
+| `0014-Fl_Native_File_Chooser-keep-the-folder-when-the-pres.patch` | "Save as" for a new document (`epad` and others that set an empty name) listed the file systems instead of the folder, with OK inactive. |
 
 ## Upstream status
 
@@ -35,4 +38,7 @@ Keep this table up to date: a patch leaves `patches/` once FLTK ships it.
 | 0008 modal windows with xdg-dialog | feature (1.5) | none yet (the patch is against 1.4.3) | Not proposed yet. Optional at build time: needs wayland-protocols 1.36. |
 | 0009 standard cursors with cursor-shape | feature (1.5) | none yet (the patch is against 1.4.3) | Not proposed yet; check first what `master` does. Optional at build time. |
 | 0011 sticky keys and Super | fix (both branches) | `ede-1.4.3` | Not proposed; not checked against `master`. |
+| 0012 no return arrow | EDE's choice | `claude/ede-1.4.3-dnd-icon` | Not to be proposed. |
+| 0013 drag-and-drop icon | feature (1.5) | `claude/ede-1.4.3-dnd-icon` (on 1.4.3) | Not proposed. |
+| 0014 empty preset name | bug fix (1.4 and 1.5) | `claude/ede-1.4.3-dnd-icon` (on 1.4.3) | Not proposed yet. |
 | 0010 screen reader support | feature (1.5) | `ede-1.4.3` (on 1.4.3, not on `master`) | Not proposed. |

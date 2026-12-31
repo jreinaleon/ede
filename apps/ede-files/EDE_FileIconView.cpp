@@ -22,6 +22,7 @@
 #include <edelib/Nls.h>
 #include <string>
 #include <edelib/IconTheme.h>
+#include "DragIcon.h"
 #include <edelib/IconLoader.h>
 #include <edelib/Debug.h>
 
@@ -713,6 +714,10 @@ EDEBUG(DBG"- dnd.\n");
 					dragx=ex; dragy=ey; // to test the min. distance
 					Fl::belowmouse(this); // without this, we will never get FL_DND_RELEASE!!!
 					Fl::copy(selected_items.c_str(),selected_items.length(),0);
+					int count = 0;
+					for (int i=1; i<=children(); i++)
+						if (selected(i)==1) count++;
+					drag_icon(child(inside-1)->image(), path(inside), count);
 					Fl::dnd();
 				}
 				return 1;

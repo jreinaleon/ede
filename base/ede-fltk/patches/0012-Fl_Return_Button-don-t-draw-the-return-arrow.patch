@@ -1,0 +1,35 @@
+From 4fe2622828645c39edfe785730862ae77d41f5f9 Mon Sep 17 00:00:00 2001
+From: Jose Reina Leon <46574852+jreinaleon@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 16:26:09 +0000
+Subject: [PATCH 12/13] Fl_Return_Button: don't draw the return arrow
+
+A button with an icon showed a second one at its right. Enter works as before.
+---
+ src/Fl_Return_Button.cxx | 11 ++---------
+ 1 file changed, 2 insertions(+), 9 deletions(-)
+
+diff --git a/src/Fl_Return_Button.cxx b/src/Fl_Return_Button.cxx
+index 33f87e70a..8799fe660 100644
+--- a/src/Fl_Return_Button.cxx
++++ b/src/Fl_Return_Button.cxx
+@@ -37,15 +37,8 @@ int fl_return_arrow(int x, int y, int w, int h) {
+ }
+ 
+ void Fl_Return_Button::draw() {
+-  if (type() == FL_HIDDEN_BUTTON) return;
+-  Fl_Boxtype bt = value() ? (down_box()?down_box():fl_down(box())) : box();
+-  int dx = Fl::box_dx(bt);
+-  draw_box(bt, value() ? selection_color() : color());
+-  int W = h();
+-  if (w()/3 < W) W = w()/3;
+-  fl_return_arrow(x()+w()-(W+dx), y(), W, h());
+-  draw_label(x()+dx, y(), w()-(dx+W+dx), h());
+-  if (Fl::focus() == this) draw_focus();
++  // No arrow: it sat next to the icon that buttons such as "OK" already have.
++  Fl_Button::draw();
+ }
+ 
+ int Fl_Return_Button::handle(int event) {
+-- 
+2.43.0
+
