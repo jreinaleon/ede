@@ -50,7 +50,7 @@ A user database with its own list of panel applets does not get the new ones: ti
 
 - Register the OAuth client IDs for Google and Microsoft (`apps/ede-mail/CLAUDE.md`).
 - Show the EDE 1 `epad` code, the model for the look of `epad`.
-- Decide which layer-shell branch of `jreinaleon/fltk` to offer upstream after Manolo's review of 2026-12-29: `claude/layer-shell-own-registry` (his first proposal) or `claude/layer-shell-window-driver` (both); `claude/layer-shell-single-file` was sent on 2026-12-22.
+- Decide which layer-shell branch of `jreinaleon/fltk` to offer upstream after Manolo's review of 2026-12-29: `claude/layer-shell-own-registry` (his first proposal) or `claude/layer-shell-window-driver` (both); `claude/layer-shell-single-file` was sent on 2026-12-22. Both exist on the current FLTK `master` too (`…-master`; the window-driver one passed Jose's test on the VM on 2026-12-31). A fix for a FLTK `master` bug with fractional scaling is in `claude/fractional-scale-buffer-scale`, not reported.
 - Updating the local copies on his laptop: on hold until he asks.
 - Licences still open: `ede-data`, `ede-fltk`, `ede-themes`, `ede-files`.
 
