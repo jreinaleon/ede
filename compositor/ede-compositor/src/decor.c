@@ -753,11 +753,15 @@ void decor_update(struct toplevel *toplevel)
 	int total = width + in.left + in.right;
 	int tall = height + in.top + in.bottom;
 	const int grab = DECOR_GRAB;
-	set_rect(decor->grab[0], -in.left - grab, -in.top - grab, total + 2 * grab, grab, 0);
-	set_rect(decor->grab[1], -in.left - grab, height + in.bottom, total + 2 * grab, grab, 0);
-	set_rect(decor->grab[2], -in.left - grab, -in.top, grab, tall, 0);
-	set_rect(decor->grab[3], width + in.right, -in.top, grab, tall, 0);
+	const struct wlr_box around[4] = {
+		{-in.left - grab, -in.top - grab, total + 2 * grab, grab},
+		{-in.left - grab, height + in.bottom, total + 2 * grab, grab},
+		{-in.left - grab, -in.top, grab, tall},
+		{width + in.right, -in.top, grab, tall},
+	};
 	for (int i = 0; i < 4; i++) {
+		wlr_scene_node_set_position(&decor->grab[i]->node, around[i].x, around[i].y);
+		wlr_scene_rect_set_size(decor->grab[i], around[i].width, around[i].height);
 		wlr_scene_node_set_enabled(&decor->grab[i]->node,
 			!toplevel->maximized && decor_can_resize(toplevel));
 	}
