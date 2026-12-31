@@ -635,7 +635,24 @@ bool Panel::menu_wanted(void) {
 	return true;
 }
 
+/*
+ * Closes the popups of the applets (volume, calendar...). A click on the panel does not
+ * dismiss them by itself, and a menu or popup opened meanwhile would hang from them: FLTK
+ * places it on the last window shown.
+ */
+void Panel::close_popups(void) {
+	std::vector<Fl_Window*> open;
+	for(Fl_Window *w = Fl::first_window(); w; w = Fl::next_window(w))
+		if(w != this && w != drop)
+			open.push_back(w);
+	for(Fl_Window *w : open)
+		w->hide();
+	if(!open.empty())
+		Fl::first_window(this);
+}
+
 void Panel::show_menu(int X) {
+	close_popups();
 	Fl_Menu_Item items[] = {
 		{ _("Panel settings...") },
 		{ 0 }
@@ -675,6 +692,7 @@ int Panel::handle(int e) {
 		case FL_PUSH:
 			keyboard_used = false;
 			reveal();
+			close_popups();
 			/* a click elsewhere on the panel closes the drop-down */
 			if(drop && drop_button->visible() && !Fl::event_inside(drop_button))
 				close_drop();

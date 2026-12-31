@@ -69,6 +69,8 @@ private:
 	void do_layout(void);
 	bool drop_position(int &edge, int &right);
 	void close_drop(void);
+	/* the applets' popups, before another menu or popup opens */
+	void close_popups(void);
 	static void drop_cb(Fl_Widget *, void *data);
 	bool menu_wanted(void);
 	void show_menu(int X);
