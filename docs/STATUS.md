@@ -1,12 +1,12 @@
 # EDE Desktop 3.0 — State and restart point
 
-Updated at the end of each session (2026-12-30). This file holds **one** restart point; what each component does is in its own `CLAUDE.md`, and the day-by-day record, with what was tried for each change, is in [`STATUS-history.md`](STATUS-history.md) (look there only when you need the detail of one change). Everything here is in English (see `00-guidelines.md`, section 3).
+Updated at the end of each session (2026-12-31). This file holds **one** restart point; what each component does is in its own `CLAUDE.md`, and the day-by-day record, with what was tried for each change, is in [`STATUS-history.md`](STATUS-history.md) (look there only when you need the detail of one change). Everything here is in English (see `00-guidelines.md`, section 3).
 
-## RESTART POINT (2026-12-30)
+## RESTART POINT (2026-12-31)
 
 ### State
 
-- `main` has all the finished work (checked on 2026-12-30). No work is half done and no branch is waiting to be merged.
+- `main` has all the finished work (checked on 2026-12-31, CI green). No work is half done and no branch is waiting to be merged.
 - The desktop is built with **FLTK 1.4.3 and EDE's patches** (`base/ede-fltk/patches/`); no FLTK 1.5 (Jose, 2026-12-23).
 - The application queue of 2026-12-23 (35 entries) is finished, Writer (`apps/ede-writer`) and the spreadsheet (`apps/ede-sheet`) included.
 - Last changes (2026-12-23): toolbars and button icons; manual memory replaced by RAII and the standard library; a data-loss fix in `ede-files` (delete and move through links); the "Panel" settings window (`ede-panel-conf`: applets, edge, width, automatic hiding), 1 to 4 virtual desktops, start menu flush left and an optional drop-down for applets.
@@ -25,6 +25,9 @@ Updated at the end of each session (2026-12-30). This file holds **one** restart
 - **Almost none of the work since 2026-12-21 has been seen on the real screen.** It was tried headless in cloud sessions. Each entry of the history says what was not tried.
 - 2026-12-31: the screen lock speaks the user's language: `ede-swaylock` (swaylock with a translation patch, `session/ede-screen-lock/swaylock/`). Build `ede-screen-lock`; it needs `libpam0g-dev` (test 2.15).
 - 2026-12-31: passwords of keyrings (create, unlock) are asked by EDE's own window, `session/ede-keyring-prompt`, instead of GNOME's. Install `libgcr-4-dev`, build `ede-keyring-prompt` and `ede-session`, log out and in (test 6.57).
+- 2026-12-31: panel fixes (test 3.22): "Move up" in the panel settings goes past applets the panel does not show; desktop icons stay out from under a top panel; applet popups open below it and close before the panel's menu opens; the keyboard and shortcuts windows open centred; menus do not cover a narrow or self-hiding panel.
+- 2026-12-31: also confirmation dialogs sized to their contents, the start menu button redrawn when the menu closes, a wider area outside window frames to resize by, drag cursor and drag icon in `ede-files`, every file of the Desktop folder shown on the desktop, FLTK patches 0012 to 0014.
+- **Tests on `ede-sid` with Jose (2026-12-31):** 3.13, 3.14, 10.3 and 10.4 passed. Next: 3.15 (automatic hiding), step 1: "Panel settings", "Position", tick hiding, "Apply" and close. Pull `main` and build first: the fixes above came after the last build tested.
 
 ### What is missing
 

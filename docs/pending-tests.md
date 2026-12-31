@@ -19,7 +19,7 @@ Then log out and in. In this order:
 
 1. **Can lose data:** 6.12 and 6.49 (`ede-files`, the USB stick and drag and drop), 6.33 (`ede-disks`, only on a stick you can erase), 6.24 (`ede-archive`, extracting onto existing files), 6.39 (`ede-notes`), 6.35 (`ede-passwords`), 5.21 (`ede-users`), 5.22 (settings kept after logging in again).
 2. **Can leave you outside the session:** 2.14 (lock with a menu open), 10.3 and 10.4 (login screen), 5.13 (screen lock settings), 5.19 (screens), 5.17 (left-handed).
-3. **Panel:** 3.13 to 3.21.
+3. **Panel:** 3.15 to 3.22 (3.13 and 3.14 passed).
 4. **Look and keyboard:** 5.23 (rounded corners), 8.3 (Spanish keyboard), 9.3 to 9.8 (accessibility).
 5. **Needs hardware:** sound (6.15, 6.16, 6.40), printer (5.20), scanner (6.41), camera (6.45), Wi-Fi (11.3), Bluetooth (12), backlight (6.21), USB stick (6.19).
 
@@ -114,6 +114,7 @@ Passes the headless tests **[VM]**. Real screen (Jose, 2026-12-21): the ticked o
 - [ ] **3.19 Right click on applets** [Jose]: right click on volume, network, Bluetooth, removable devices and updates does the applet's action, not the panel's menu.
 - [ ] **3.20 Quick launch on the left** [Jose] (new on 2026-12-24): rebuild `ede-panel-conf`. In "Panel settings", "Left side", "Quick launch" is right below "Start menu" when off; a saved list keeps its order, use "Move up". After Apply the field is at the left, right after the menu button.
 - [ ] **3.21 The panel appears at once** [VM] (new on 2026-12-25): rebuild `ede-applet-bluetooth` (and `ede-bluetooth-conf`), log out and in. The panel shows with the desktop, not a second or two later.
+- [ ] **3.22 Panel fixes of 2026-12-31** [Jose] (checked headless only; pull, `tools/build-all.sh` and build `ede-compositor`, log out and in): with the panel at the top the desktop icons are all below it; with a narrow panel at the top the calendar and the volume popup open below it; with the volume popup open, a right click on the panel shows the settings menu at the pointer; the "Keyboard" and "Keyboard shortcuts" windows open in the middle of the screen; with a narrow or self-hiding panel the start menu does not cover it; in "Panel settings", "Move up" goes past an applet the panel does not show (brightness in a VM).
 
 ## 4. Desktop
 
@@ -252,7 +253,7 @@ greetd shows it on VT 7 at boot. Way out if it fails: Ctrl+Alt+F2, log in, `sudo
 - [x] **10.2 Log out** [Jose]: "Log out" returns to the login screen.
 - [x] **10.3 Buttons** [Jose]: Restart and Shut down. Passed (Jose, VM, 2026-12-31).
 - [ ] **10.6 Suspend** [Jose, on real hardware]: the computer sleeps and wakes. On `ede-sid` (VirtualBox, s2idle only) it never woke and the VM had to be reset (2026-12-21); the button stays.
-- [x] **10.4 Choices** [Jose]: another session, another keyboard layout, "Other..." user. Passed (Jose, VM, 2026-12-31).
+- [x] **10.4 Choices** [Jose]: another session, another keyboard layout, "Other..." user. Passed (Jose, VM, 2026-12-31). The layout chosen at login applies only to typing the password, by design.
 - [ ] **10.5 Login screen settings** [VM, window only]: "Login screen" in Settings asks for the password on Save; colour, picture, autologin and switching the graphical login off work after a reboot. Saving with the password passed on 2026-12-21; automatic login too; seeing the colour, the picture and switching it off applied is left.
 
 ## 11. Network (applet and connections dialog, 2026-12-23)
