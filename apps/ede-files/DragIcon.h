@@ -21,12 +21,13 @@ inline void drag_icon(Fl_Image *image, const char *path, int count) {
 	if (count > 1) label += " (+" + std::to_string(count - 1) + ")";
 
 	width = 128;
-	const int top = img ? img->h() + 2 : 0;
+	// a small icon sits under the pointer, in the middle of 32 px: the name stays clear of it
+	const int top = img ? (img->h() > 32 ? img->h() : 32) + 2 : 0;
 	height = top + 18;
 
 	fl_wl_dnd_icon(width, height, [](void *) {
-		const int at = img ? img->h() + 2 : 0;
-		if (img) img->draw((width - img->w()) / 2, 0);
+		const int at = img ? (img->h() > 32 ? img->h() : 32) + 2 : 0;
+		if (img) img->draw((width - img->w()) / 2, img->h() < 32 ? (32 - img->h()) / 2 : 0);
 
 		fl_font(FL_HELVETICA, 12);
 		int w = 0, h = 0;
