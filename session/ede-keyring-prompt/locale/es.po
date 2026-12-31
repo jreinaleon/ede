@@ -1,0 +1,29 @@
+# Spanish translation of ede-keyring-prompt.
+msgid ""
+msgstr ""
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Password required"
+msgstr "Se necesita una contraseña"
+
+msgid "The passwords do not match"
+msgstr "Las contraseñas no coinciden"
+
+msgid "Password:"
+msgstr "Contraseña:"
+
+msgid "Confirm:"
+msgstr "Repítala:"
+
+#, c-format
+msgid "ede-keyring-prompt: cannot be the password prompter (%s)\n"
+msgstr "ede-keyring-prompt: no puede ser quien pide las contraseñas (%s)\n"

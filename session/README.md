@@ -11,6 +11,7 @@ The services that make a session: start-up, launching programs, notifications, s
 | [`ede-autostart`](ede-autostart/) | XDG autostart (~/.config/autostart, /etc/xdg/autostart) |
 | [`ede-greeter`](ede-greeter/) | Graphical login for greetd (ede-greeter), its settings (ede-login-conf) and their root helper |
 | [`ede-polkit-agent`](ede-polkit-agent/) | Authentication agent: the password dialog of polkit |
+| [`ede-keyring-prompt`](ede-keyring-prompt/) | The password dialog of the keyrings (create, unlock), in place of GNOME's |
 | [`ede-shutdown`](ede-shutdown/) | Exit dialog: log out |
 | [`ede-screen-lock`](ede-screen-lock/) | Screen lock |
 | [`ede-removable-media`](ede-removable-media/) | Removable devices through udisks2: mounts and announces them; panel applet to open, unlock and eject |

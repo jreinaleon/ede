@@ -67,3 +67,5 @@ libpixman-1-dev
 libfcft-dev
 nlohmann-json3-dev
 libpolkit-agent-1-dev
+# ede-keyring-prompt: the D-Bus protocol of the password prompter
+libgcr-4-dev

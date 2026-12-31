@@ -28,7 +28,7 @@ prepend "$prefix/etc/xdg" XDG_CONFIG_DIRS
 
 logdir="${XDG_RUNTIME_DIR:-/tmp}"
 
-# services that D-Bus starts (the password window of gnome-keyring among them) need the display
+# services that D-Bus starts need the display
 if command -v dbus-update-activation-environment >/dev/null 2>&1; then
     dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP >/dev/null 2>&1
 fi
@@ -48,6 +48,12 @@ if ! pgrep -u "$(id -u)" -f 'polkit.*agent' >/dev/null 2>&1; then
             break
         fi
     done
+fi
+
+# the password dialog of the keyrings. It is started before anything that may ask for a password,
+# or D-Bus would start GNOME's instead
+if command -v ede-keyring-prompt >/dev/null 2>&1; then
+    ede-keyring-prompt >"$logdir/ede-keyring-prompt.log" 2>&1 &
 fi
 
 ede-desktop >"$logdir/ede-desktop.log" 2>&1 &

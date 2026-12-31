@@ -19,7 +19,7 @@ ede-network-core: ede-core |
 ede-bluetooth-core: ede-core | 
 ede-menu-core: ede-core | 
 ede-data: ede-core | 
-ede-session: ede-core | ede-polkit-agent ede-desktop ede-panel ede-notify-daemon ede-autostart
+ede-session: ede-core | ede-polkit-agent ede-keyring-prompt ede-desktop ede-panel ede-notify-daemon ede-autostart
 ede-about: ede-core | 
 ede-alarms: ede-core | 
 ede-appearance: ede-core | ede-data
@@ -48,6 +48,7 @@ ede-dialog: ede-core |
 ede-docview: ede-core | ede-launch
 ede-greeter: ede-core | ede-compositor
 ede-polkit-agent: ede-core | 
+ede-keyring-prompt: ede-core | 
 ede-help: ede-core | ede-launch
 ede-ide: ede-core ede-editor-core ede-term-core | 
 epad: ede-core ede-editor-core | 

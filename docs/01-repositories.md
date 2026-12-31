@@ -85,6 +85,7 @@ The restart point is in [`STATUS.md`](STATUS.md).
 | `ede-shortcuts-conf` | keyboard shortcuts of the EDE compositor (new in 8.1.7) |
 | `ede-greeter` | graphical login for greetd and its settings tool |
 | `ede-polkit-agent` | authentication agent of polkit (password dialog) |
+| `ede-keyring-prompt` | password dialog of the keyrings, instead of gcr-prompter (new 2026-12-31); libgcr-4 |
 | `ede-removable-media` | removable devices (udisks2): background program and panel applet |
 | `ede-updates` | software updates and installation (PackageKit): window, background check and panel applet (new 2026-12-23) |
 | `ede-shutdown` | log out, shut down, restart (logind) |

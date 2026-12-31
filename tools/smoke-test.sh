@@ -20,7 +20,7 @@ startede-labwc "
 # these may end by themselves: no service to talk to, nothing to show, or they only start another
 may_end=" ede-bug-report ede-crasher ede-launch ede-dialog ede-autostart ede-help ede-idle
 ede-polkit-agent ede-notify-daemon
-ede-removable-media "
+ede-removable-media ede-keyring-prompt "
 
 if [ $# -eq 0 ]; then
 	for p in "$prefix"/bin/*; do
