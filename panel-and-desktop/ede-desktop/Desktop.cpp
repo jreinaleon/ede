@@ -43,6 +43,7 @@
 #include <algorithm>
 #include <FL/fl_draw.H>
 #include <FL/platform.H>
+#include <edelib/MimeType.h>
 #include <edelib/Handle.h>
 #include <edelib/Debug.h>
 #include <edelib/Resource.h>
@@ -497,6 +498,10 @@ void Desktop::read_desktop_folder(const char *dpath) {
 DesktopIcon *Desktop::read_desktop_file(const char *path, const char *base, DesktopConfig *pos) {
 	std::error_code ec;
 	DesktopIcon *ret = NULL;
+
+	/* hidden files and folders have no icon */
+	if(base && base[0] == '.')
+		return ret;
 	
 	if(std::filesystem::is_directory(path, ec)) {
 		ret = new DesktopIcon(_("No Name"));
@@ -509,10 +514,20 @@ DesktopIcon *Desktop::read_desktop_file(const char *path, const char *base, Desk
 	} else {
 		/*
 		 * try to load it as plain .desktop file by looking only at extension
-		 * TODO: MimeType can be used here too
 		 */
-		if(!std::string_view(path).ends_with(EDE_DESKTOP_DESKTOP_EXT))
-			return ret;
+		if(!std::string_view(path).ends_with(EDE_DESKTOP_DESKTOP_EXT)) {
+			/* any other file, with the icon of its type; a broken link is not shown */
+			if(!std::filesystem::is_regular_file(path, ec))
+				return ret;
+
+			edelib::MimeType mime;
+			std::string icon = mime.set(path) ? mime.icon_name() : "";
+
+			ret = new DesktopIcon(_("No Name"));
+			ret->set_icon_type(DESKTOP_ICON_TYPE_FILE);
+			ret->set_image(icon.empty() ? "text-x-generic" : icon.c_str());
+			ret->copy_label(base);
+		} else {
 
 		DesktopFile df;
 		char        buf[PATH_MAX];
@@ -526,6 +541,7 @@ DesktopIcon *Desktop::read_desktop_file(const char *path, const char *base, Desk
 		if(df.name(buf, sizeof(buf))) ret->copy_label(buf);
 		ret->set_image(df.icon(buf, sizeof(buf)) ? buf : NULL);
 		if(df.comment(buf, sizeof(buf))) ret->set_tooltip(buf);
+		}
 	}
 
 	/* try to put random icon position in the middle of the desktop, so it is easier to notice */
@@ -685,7 +701,7 @@ bool Desktop::rename_icon(DesktopIcon *di, const char *name) {
 		}
 	} else {
 		if(strchr(name, '/') || strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
-			alert(_("The name '%s' is not valid for a folder"), name);
+			alert(_("The name '%s' is not valid"), name);
 			return false;
 		}
 

@@ -1069,11 +1069,24 @@ int main (int argc, char **argv) {
 	else {
 		if (strcmp(argv[unknown],"--help")==0) {
 			printf(_("ede-files - EDE File Manager\nPart of Equinox Desktop Environment (EDE).\nCopyright (c) 2000-2007 EDE Authors.\n\nThis program is licenced under terms of the\nGNU General Public Licence version 2 or newer.\nSee COPYING for details.\n\n"));
-			printf(_("Usage:\n\tede-files [OPTIONS] [PATH]\n\n"));
+			printf(_("Usage:\n\tede-files [OPTIONS] [PATH]\n\tede-files --open FILE\n\n"));
 			printf(_("Options:\n -ic[ons] icon theme\n%s\n"),Fl::help);
 			return 1;
 		}
 		current_dir = argv[unknown];
+	}
+
+	// "--open FILE": open one file as a double click would, with no file manager window
+	// (the desktop uses it for its file icons)
+	if (unknown+1 < argc && strcmp(argv[unknown],"--open")==0) {
+		struct stat st;
+		if (stat(argv[unknown+1], &st) == 0 && !S_ISDIR(st.st_mode)) {
+			ow = new OpenWith();
+			file_open(argv[unknown+1], MAILCAP_VIEW);
+			Fl::run(); // only as long as the "Open with" dialog is shown
+			return 0;
+		}
+		current_dir = argv[unknown+1];
 	}
 
 	edelib::DirWatch::init();

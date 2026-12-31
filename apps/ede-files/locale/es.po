@@ -547,10 +547,12 @@ msgstr ""
 msgid ""
 "Usage:\n"
 "\tede-files [OPTIONS] [PATH]\n"
+"\tede-files --open FILE\n"
 "\n"
 msgstr ""
 "Uso:\n"
 "\tede-files [OPCIONES] [RUTA]\n"
+"\tede-files --open FICHERO\n"
 "\n"
 
 #: apps/ede-files/ede-files.cpp:1047

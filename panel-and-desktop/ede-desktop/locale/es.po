@@ -71,8 +71,8 @@ msgstr "No se puede renombrar este icono. Compruebe que tiene permisos suficient
 
 #: panel-and-desktop/ede-desktop/Desktop.cpp:606
 #, c-format
-msgid "The name '%s' is not valid for a folder"
-msgstr "El nombre «%s» no es válido para una carpeta"
+msgid "The name '%s' is not valid"
+msgstr "El nombre «%s» no es válido"
 
 #: panel-and-desktop/ede-desktop/Desktop.cpp:616
 #, c-format

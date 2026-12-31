@@ -132,7 +132,7 @@ static void open_cb(Fl_Widget*, void* d) {
 	/* the trash folder may not exist yet */
 	if(o->get_icon_type() == DESKTOP_ICON_TYPE_TRASH)
 		trash_files_dir();
-	run_async("ede-launch %s", shell_quote(o->get_path()).c_str());
+	o->open_target();
 }
 
 static void edit_cb(Fl_Widget*, void* d) {
@@ -409,8 +409,10 @@ void DesktopIcon::draw(void) {
 
 void DesktopIcon::open_target(void) {
 	if(path.empty()) return;
-	/* quoted: a name with spaces ("new folder") was split into two arguments */
-	run_async("ede-launch %s", shell_quote(path.c_str()).c_str());
+	/* a file opens with the program of its type; ede-launch would try to run it.
+	 * Quoted: a name with spaces ("new folder") was split into two arguments */
+	run_async(icon_type == DESKTOP_ICON_TYPE_FILE ? "ede-files --open %s" : "ede-launch %s",
+	          shell_quote(path.c_str()).c_str());
 }
 
 void DesktopIcon::popup_menu(int X, int Y) {
