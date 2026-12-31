@@ -61,6 +61,10 @@ Socket `$XDG_RUNTIME_DIR/ede-compositor-$WAYLAND_DISPLAY.sock`, mode 0600, same 
 
 `tinywl` (wlroots 0.20.2, CC0) is the base. `dwl` (GPL-3) is only read for behaviour, never copied. From dwl: a consumed key does not forward its release, compositor shortcuts do not repeat (a held console-switch key brought the screen back), and focus passes on when a window unmaps.
 
+## Drag and drop (2026-12-31)
+
+Until then the compositor ignored `request_start_drag`, so no drag and drop worked in the whole desktop. Now the press the client really got starts one (`src/input.c`); the icon follows the pointer and takes no input (FLTK puts it right under the pointer). Pointer only, no touch drags. **Not tried yet**; no automated test.
+
 ## Accessibility (2026-12-23; headless only)
 
 - Keys (`src/a11y.c`, settings `keyboard.*`): `sticky_keys` (0|1: a modifier tapped alone applies to the next key, tapped twice stays until a third tap; Super tapped twice runs its own binding), `slow_keys_ms` and `bounce_keys_ms` (0-5000, 0 off; modifiers are never delayed or dropped), `mouse_keys` (0|1) with `mouse_keys_speed` (100-3000 px/s): with Num Lock off the number pad moves the pointer, 5 clicks, + double clicks, 0 holds, . releases, / * - choose the button; `toggle_notice` (0|1): a notice when Caps or Num Lock changes.
