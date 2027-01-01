@@ -25,6 +25,7 @@
 #include <FL/Fl_Button.H>
 #include <FL/Fl_Check_Browser.H>
 #include <FL/Fl_Check_Button.H>
+#include <FL/Fl_Spinner.H>
 #include <FL/Fl_Choice.H>
 #include <FL/fl_draw.H>
 #include <FL/Fl_Group.H>
@@ -130,6 +131,7 @@ static Fl_Choice *position, *desktops;
 static int desktops_in_force; /* what the compositor has, to send only a change */
 static Fl_Hor_Value_Slider *width;
 static Fl_Check_Button *autohide, *hider, *dropdown;
+static Fl_Spinner *hidden_size;
 
 static PanelApplets applets;
 static std::vector<Applet> installed;
@@ -220,10 +222,13 @@ static void later_cb(Fl_Widget *, void *i)   { move((int)(fl_intptr_t)i, +1); }
 
 static void autohide_cb(Fl_Widget *, void *) {
 	/* a panel that hides by itself needs no button to fold it */
-	if(autohide->value())
+	if(autohide->value()) {
 		hider->deactivate();
-	else
+		hidden_size->activate();
+	} else {
 		hider->activate();
+		hidden_size->deactivate();
+	}
 }
 
 /* shows the settings in force, or (defaults) those of the package */
@@ -246,6 +251,7 @@ static void load(bool defaults) {
 	long w = db.get_long("panel.width", 100);
 	width->value(w < 10 ? 10 : w > 100 ? 100 : w);
 	autohide->value(db.get_long("panel.autohide", 0) != 0);
+	hidden_size->value(std::clamp(db.get_long("panel.hidden_size", 4), 1L, 20L));
 	hider->value(db.get_long("panel.hider", 1) != 0);
 	dropdown->value(db.get_long("panel.dropdown", 0) != 0);
 	autohide_cb(nullptr, nullptr);
@@ -273,6 +279,7 @@ static bool apply(void) {
 	ok = save("panel.position", std::to_string(position->value())) && ok;
 	ok = save("panel.width", std::to_string((int)width->value())) && ok;
 	ok = save("panel.autohide", autohide->value() ? "1" : "0") && ok;
+	ok = save("panel.hidden_size", std::to_string((int)hidden_size->value())) && ok;
 	ok = save("panel.hider", hider->value() ? "1" : "0") && ok;
 	ok = save("panel.dropdown", dropdown->value() ? "1" : "0") && ok;
 	if(!ok) {
@@ -359,7 +366,10 @@ int main(int argc, char **argv) {
 				narrow->align(FL_ALIGN_INSIDE | FL_ALIGN_LEFT | FL_ALIGN_WRAP);
 				autohide = new Fl_Check_Button(20, 205, 460, 25, _("Hide the panel automatically"));
 				autohide->callback(autohide_cb);
-				hider = new Fl_Check_Button(20, 240, 460, 25, _("Button to fold the panel by hand"));
+				hidden_size = new Fl_Spinner(300, 235, 70, 28, _("Pixels left on the screen:"));
+				hidden_size->range(1, 20);
+				hidden_size->step(1);
+				hider = new Fl_Check_Button(20, 275, 460, 25, _("Button to fold the panel by hand"));
 			look->end();
 		tabs->end();
 

@@ -515,6 +515,10 @@ msgstr "Ocultar el panel automáticamente"
 msgid "Drop-down button for applets"
 msgstr "Botón desplegable para applets"
 
+msgid "Pixels of a hidden panel left on the screen"
+msgstr "Píxeles que quedan a la vista de un panel oculto"
+
+#: po/keys-descriptions.c
 msgid "Button to slide the panel away"
 msgstr "Botón para apartar el panel"
 

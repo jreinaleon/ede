@@ -114,6 +114,9 @@ msgstr "Un panel más estrecho se centra y las ventanas pueden tapar su borde de
 msgid "Hide the panel automatically"
 msgstr "Ocultar el panel automáticamente"
 
+msgid "Pixels left on the screen:"
+msgstr "Píxeles que quedan a la vista:"
+
 msgid "Button to fold the panel by hand"
 msgstr "Botón para plegar el panel a mano"
 

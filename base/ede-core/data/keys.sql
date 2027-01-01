@@ -170,6 +170,7 @@ INSERT INTO keys (name, type, min, max, choices, description) VALUES
     ('panel.applets', 'text', NULL, NULL, '', 'Applets of the panel, in order, separated by commas'),
     ('panel.autohide', 'bool', NULL, NULL, '', 'Hide the panel by itself'),
     ('panel.dropdown', 'bool', NULL, NULL, '', 'Drop-down button for applets'),
+    ('panel.hidden_size', 'int', 1, 20, '', 'Pixels of a hidden panel left on the screen'),
     ('panel.hider', 'bool', NULL, NULL, '', 'Button to slide the panel away'),
     ('panel.position', 'enum', NULL, NULL, '0|1', 'Panel position: 0 top, 1 bottom'),
     ('panel.width', 'int', 10, 100, '', 'Panel width, in percent of the screen'),

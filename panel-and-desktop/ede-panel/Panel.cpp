@@ -39,6 +39,7 @@
 #include <edelib/Debug.h>
 #include <edelib/edelib-global.h>
 #include <edelib/Debug.h>
+#include <algorithm>
 #include <list>
 #include <vector>
 #include <edelib/Resource.h>
@@ -63,8 +64,7 @@
 /* default panel height */
 #define DEFAULT_PANEL_H 35
 
-/* automatic hiding: what stays on the screen, and how long the panel must be left alone */
-#define HIDDEN_EDGE     4
+/* automatic hiding: how long the panel must be left alone */
 #define AUTOHIDE_TICK   0.25
 #define AUTOHIDE_TICKS  3
 
@@ -144,6 +144,7 @@ Panel::Panel() : PanelWindow(300, 30, "ede-panel") {
 	screen_x = screen_y = screen_w = screen_h = 0;
 	width_perc = 100;
 	autohide = concealed = keyboard_used = false;
+	hidden_size = 4;
 	idle_ticks = 0;
 
 	box(FL_UP_BOX); 
@@ -207,6 +208,8 @@ void Panel::read_config(void) {
 	width_perc = (int)tmp;
 
 	autohide = db.get_long("panel.autohide", 0) != 0;
+	/* some of it has to stay, and not as much as the panel itself */
+	hidden_size = (int)std::clamp(db.get_long("panel.hidden_size", 4), 1L, 20L);
 
 	/* small button on the right edge for panel sliding; first child, so rightmost */
 	if(!hider) {
@@ -583,7 +586,7 @@ bool Panel::in_use(void) const {
 
 void Panel::set_concealed(bool c) {
 	concealed = c;
-	const int off = c ? -(DEFAULT_PANEL_H - HIDDEN_EDGE) : 0;
+	const int off = c ? -(DEFAULT_PANEL_H - hidden_size) : 0;
 	const bool top = (vpos == PANEL_POSITION_TOP);
 	fl_wl_layer_set_margin(this, top ? off : 0, 0, top ? 0 : off, 0);
 	redraw();
@@ -593,7 +596,7 @@ void Panel::set_concealed(bool c) {
 void Panel::draw(void) {
 	PanelWindow::draw();
 	if(concealed)
-		fl_rectf(0, vpos == PANEL_POSITION_TOP ? h() - HIDDEN_EDGE : 0, w(), HIDDEN_EDGE, FL_SELECTION_COLOR);
+		fl_rectf(0, vpos == PANEL_POSITION_TOP ? h() - hidden_size : 0, w(), hidden_size, FL_SELECTION_COLOR);
 }
 
 void Panel::reveal(void) {

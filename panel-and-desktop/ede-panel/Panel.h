@@ -58,6 +58,7 @@ private:
 	bool       concealed;
 	bool       keyboard_used; /* a key reached the panel: stay while it has the keyboard */
 	int        idle_ticks;
+	int        hidden_size; /* pixels left on the screen while concealed */
 
 	AppletManager mgr;
 
