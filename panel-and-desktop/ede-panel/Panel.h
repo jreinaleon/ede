@@ -77,6 +77,7 @@ private:
 	bool in_use(void) const;
 	void set_concealed(bool c);
 	static void autohide_cb(void *data);
+	void draw(void);
 public:
 	Panel();
 	~Panel();

@@ -64,7 +64,7 @@
 #define DEFAULT_PANEL_H 35
 
 /* automatic hiding: what stays on the screen, and how long the panel must be left alone */
-#define HIDDEN_EDGE     2
+#define HIDDEN_EDGE     4
 #define AUTOHIDE_TICK   0.25
 #define AUTOHIDE_TICKS  3
 
@@ -586,6 +586,14 @@ void Panel::set_concealed(bool c) {
 	const int off = c ? -(DEFAULT_PANEL_H - HIDDEN_EDGE) : 0;
 	const bool top = (vpos == PANEL_POSITION_TOP);
 	fl_wl_layer_set_margin(this, top ? off : 0, 0, top ? 0 : off, 0);
+	redraw();
+}
+
+/* the strip a concealed panel leaves is painted to stand out from any wallpaper */
+void Panel::draw(void) {
+	PanelWindow::draw();
+	if(concealed)
+		fl_rectf(0, vpos == PANEL_POSITION_TOP ? h() - HIDDEN_EDGE : 0, w(), HIDDEN_EDGE, FL_SELECTION_COLOR);
 }
 
 void Panel::reveal(void) {
