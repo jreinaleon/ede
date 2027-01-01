@@ -26,6 +26,7 @@
 #include <FL/Fl_Check_Browser.H>
 #include <FL/Fl_Check_Button.H>
 #include <FL/Fl_Spinner.H>
+#include <FL/Fl_Color_Chooser.H>
 #include <FL/Fl_Choice.H>
 #include <FL/fl_draw.H>
 #include <FL/Fl_Group.H>
@@ -132,6 +133,8 @@ static int desktops_in_force; /* what the compositor has, to send only a change 
 static Fl_Hor_Value_Slider *width;
 static Fl_Check_Button *autohide, *hider, *dropdown;
 static Fl_Spinner *hidden_size;
+static Fl_Button *hidden_color;
+static uchar hidden_rgb[3];
 
 static PanelApplets applets;
 static std::vector<Applet> installed;
@@ -220,14 +223,26 @@ static void move(int i, int step) {
 static void earlier_cb(Fl_Widget *, void *i) { move((int)(fl_intptr_t)i, -1); }
 static void later_cb(Fl_Widget *, void *i)   { move((int)(fl_intptr_t)i, +1); }
 
+static void show_hidden_color(void) {
+	hidden_color->color(fl_rgb_color(hidden_rgb[0], hidden_rgb[1], hidden_rgb[2]));
+	hidden_color->redraw();
+}
+
+static void hidden_color_cb(Fl_Widget *, void *) {
+	if(fl_color_chooser(_("Choose color"), hidden_rgb[0], hidden_rgb[1], hidden_rgb[2]))
+		show_hidden_color();
+}
+
 static void autohide_cb(Fl_Widget *, void *) {
 	/* a panel that hides by itself needs no button to fold it */
 	if(autohide->value()) {
 		hider->deactivate();
 		hidden_size->activate();
+		hidden_color->activate();
 	} else {
 		hider->activate();
 		hidden_size->deactivate();
+		hidden_color->deactivate();
 	}
 }
 
@@ -252,6 +267,14 @@ static void load(bool defaults) {
 	width->value(w < 10 ? 10 : w > 100 ? 100 : w);
 	autohide->value(db.get_long("panel.autohide", 0) != 0);
 	hidden_size->value(std::clamp(db.get_long("panel.hidden_size", 4), 1L, 20L));
+	unsigned int r = 0, g = 0, b = 128;
+	const std::string color = db.get("panel.hidden_color", "#000080");
+	if(color.size() == 7)
+		sscanf(color.c_str(), "#%2x%2x%2x", &r, &g, &b);
+	hidden_rgb[0] = (uchar)r;
+	hidden_rgb[1] = (uchar)g;
+	hidden_rgb[2] = (uchar)b;
+	show_hidden_color();
 	hider->value(db.get_long("panel.hider", 1) != 0);
 	dropdown->value(db.get_long("panel.dropdown", 0) != 0);
 	autohide_cb(nullptr, nullptr);
@@ -280,6 +303,9 @@ static bool apply(void) {
 	ok = save("panel.width", std::to_string((int)width->value())) && ok;
 	ok = save("panel.autohide", autohide->value() ? "1" : "0") && ok;
 	ok = save("panel.hidden_size", std::to_string((int)hidden_size->value())) && ok;
+	char hex[8];
+	snprintf(hex, sizeof(hex), "#%02x%02x%02x", hidden_rgb[0], hidden_rgb[1], hidden_rgb[2]);
+	ok = save("panel.hidden_color", hex) && ok;
 	ok = save("panel.hider", hider->value() ? "1" : "0") && ok;
 	ok = save("panel.dropdown", dropdown->value() ? "1" : "0") && ok;
 	if(!ok) {
@@ -369,7 +395,10 @@ int main(int argc, char **argv) {
 				hidden_size = new Fl_Spinner(300, 235, 70, 28, _("Pixels left on the screen:"));
 				hidden_size->range(1, 20);
 				hidden_size->step(1);
-				hider = new Fl_Check_Button(20, 275, 460, 25, _("Button to fold the panel by hand"));
+				hidden_color = new Fl_Button(300, 270, 70, 28, _("Color of that line:"));
+				hidden_color->align(FL_ALIGN_LEFT);
+				hidden_color->callback(hidden_color_cb);
+				hider = new Fl_Check_Button(20, 310, 460, 25, _("Button to fold the panel by hand"));
 			look->end();
 		tabs->end();
 

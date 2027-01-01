@@ -870,6 +870,9 @@ msgid "Drop-down button for applets"
 msgstr ""
 
 #: po/keys-descriptions.c:143
+msgid "Color of what a hidden panel leaves on the screen"
+msgstr ""
+
 msgid "Pixels of a hidden panel left on the screen"
 msgstr ""
 

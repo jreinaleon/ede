@@ -104,6 +104,7 @@ INSERT INTO settings (key, value) VALUES
     ('panel.hider',           '1'),
     ('panel.autohide',        '0'),
     ('panel.hidden_size',     '4'),
+    ('panel.hidden_color',    '#000080'),
     ('panel.dropdown',        '0'),
     -- left side from the left, then the right side from the right edge (ede-panel-conf)
     ('panel.applets',         'start_menu,pager,taskbar,clock,keyboard_layout,battery_monitor,volume,brightness,network,bluetooth,clipboard,removable_media,updates,system_tray');

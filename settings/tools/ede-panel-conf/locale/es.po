@@ -117,6 +117,12 @@ msgstr "Ocultar el panel automáticamente"
 msgid "Pixels left on the screen:"
 msgstr "Píxeles que quedan a la vista:"
 
+msgid "Color of that line:"
+msgstr "Color de esa línea:"
+
+msgid "Choose color"
+msgstr "Elegir color"
+
 msgid "Button to fold the panel by hand"
 msgstr "Botón para plegar el panel a mano"
 

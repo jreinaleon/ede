@@ -515,6 +515,9 @@ msgstr "Ocultar el panel automáticamente"
 msgid "Drop-down button for applets"
 msgstr "Botón desplegable para applets"
 
+msgid "Color of what a hidden panel leaves on the screen"
+msgstr "Color de lo que deja a la vista un panel oculto"
+
 msgid "Pixels of a hidden panel left on the screen"
 msgstr "Píxeles que quedan a la vista de un panel oculto"
 

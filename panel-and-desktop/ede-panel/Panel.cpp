@@ -145,6 +145,7 @@ Panel::Panel() : PanelWindow(300, 30, "ede-panel") {
 	width_perc = 100;
 	autohide = concealed = keyboard_used = false;
 	hidden_size = 4;
+	hidden_color = FL_SELECTION_COLOR;
 	idle_ticks = 0;
 
 	box(FL_UP_BOX); 
@@ -210,6 +211,11 @@ void Panel::read_config(void) {
 	autohide = db.get_long("panel.autohide", 0) != 0;
 	/* some of it has to stay, and not as much as the panel itself */
 	hidden_size = (int)std::clamp(db.get_long("panel.hidden_size", 4), 1L, 20L);
+	hidden_color = FL_SELECTION_COLOR;
+	const std::string color = db.get("panel.hidden_color", "");
+	unsigned int r, g, b;
+	if(color.size() == 7 && sscanf(color.c_str(), "#%2x%2x%2x", &r, &g, &b) == 3)
+		hidden_color = fl_rgb_color(r, g, b);
 
 	/* small button on the right edge for panel sliding; first child, so rightmost */
 	if(!hider) {
@@ -592,11 +598,11 @@ void Panel::set_concealed(bool c) {
 	redraw();
 }
 
-/* the strip a concealed panel leaves is painted to stand out from any wallpaper */
+/* the strip a concealed panel leaves is painted in a colour of its own */
 void Panel::draw(void) {
 	PanelWindow::draw();
 	if(concealed)
-		fl_rectf(0, vpos == PANEL_POSITION_TOP ? h() - hidden_size : 0, w(), hidden_size, FL_SELECTION_COLOR);
+		fl_rectf(0, vpos == PANEL_POSITION_TOP ? h() - hidden_size : 0, w(), hidden_size, hidden_color);
 }
 
 void Panel::reveal(void) {
