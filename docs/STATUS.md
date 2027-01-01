@@ -27,6 +27,7 @@ Updated at the end of each session (2026-12-31). This file holds **one** restart
 - 2026-12-31: passwords of keyrings (create, unlock) are asked by EDE's own window, `session/ede-keyring-prompt`, instead of GNOME's. Install `libgcr-4-dev`, build `ede-keyring-prompt` and `ede-session`, log out and in (test 6.57).
 - 2026-12-31: panel fixes (test 3.22): "Move up" in the panel settings goes past applets the panel does not show; desktop icons stay out from under a top panel; applet popups open below it and close before the panel's menu opens; the keyboard and shortcuts windows open centred; menus do not cover a narrow or self-hiding panel.
 - 2026-12-31: also confirmation dialogs sized to their contents, the start menu button redrawn when the menu closes, a wider area outside window frames to resize by, drag cursor and drag icon in `ede-files`, every file of the Desktop folder shown on the desktop, FLTK patches 0012 to 0014.
+- 2027-01-01: the strip a self-hiding panel leaves has its own thickness and colour (`panel.hidden_size`, `panel.hidden_color`, in "Panel settings", "Position"; 4 px of dark blue by default); built and installed on `ede-sid`, test 3.15 goes on.
 - **Tests on `ede-sid` with Jose (2026-12-31):** 3.13, 3.14, 10.3 and 10.4 passed. Next: 3.15 (automatic hiding), step 1: "Panel settings", "Position", tick hiding, "Apply" and close. Pull `main` and build first: the fixes above came after the last build tested.
 
 ### What is missing
