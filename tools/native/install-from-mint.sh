@@ -76,7 +76,10 @@ inside_system() {
     runuser -u "$user" -- git clone --branch "$BRANCH" "$REPO" "$src"
   fi
   say "Kernel, firmware and the packages of EDE"
-  mkdir -p /etc/initramfs-tools/conf.d
+  # an initramfs for any PC: this one is made from another system, so what dracut or
+  # initramfs-tools would detect here is not to be trusted
+  mkdir -p /etc/dracut.conf.d /etc/initramfs-tools/conf.d
+  echo 'hostonly="no"' > /etc/dracut.conf.d/90-ede.conf
   echo 'RESUME=none' > /etc/initramfs-tools/conf.d/resume
   # the lists of the repository, without what only the live image needs
   # shellcheck disable=SC2046
