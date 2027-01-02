@@ -8,7 +8,7 @@
 # Usage: tools/native/x11-packages.sh
 set -euo pipefail
 
-pattern='^(libx(11|cb|ext|render|i6|i-|fixes|randr|cursor|inerama|composite|damage|tst|ss|t6|mu|aw|au|dmcp|shmfence|xf86|pm|ft|v1|vmc|res|font|kbfile)|libsm|libice[0-9-]|libx11|x11-|xorg|xserver|xwayland|xinit|xterm|xvfb|xauth|xtrans)'
+pattern='^(libx(11|cb|ext|render|i6|i-|fixes|randr|cursor|inerama|composite|damage|tst|ss|t6|mu|aw|au|dmcp|shmfence|xf86|pm|ft|v1|vmc|res|font|kbfile)|libsm(6|-)|libice(6|-)|libx11|x11-|xorg|xserver|xwayland|xinit|xterm|xvfb|xauth|xtrans)'
 mapfile -t x11 < <(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' | awk '$1 == "ii" { print $2 }' |
   grep -E "$pattern" | sort -u)
 
