@@ -259,7 +259,7 @@ done
 unset pass2
 echo "Nothing else is asked from now on. Log: $LOG"
 
-exec > >(tee -a "$LOG") 2>&1
+exec > >(trap '' INT; exec tee -a "$LOG") 2>&1
 
 # keep the computer awake while it works
 inhibit=
@@ -304,7 +304,10 @@ NEW=/dev/$p3
 for _ in 1 2 3 4 5; do [ -b "$NEW" ] && break; sleep 1; done
 [ -b "$NEW" ] || die "$NEW does not exist"
 findmnt -rn -S "$NEW" >/dev/null && die "$NEW is mounted; unmount it and run the script again"
-[ "$(blkid -p -s TYPE -o value "$NEW" || true)" = ext4 ] || mkfs.ext4 -q -F -L "$LABEL" "$NEW"
+# a partition just made is always formatted: the space may hold remains of older file systems
+if [ "$resume" = 0 ] || [ "$(blkid -p -s TYPE -o value "$NEW" || true)" != ext4 ]; then
+  mkfs.ext4 -q -F -L "$LABEL" "$NEW"
+fi
 mkdir -p "$TARGET"
 mount "$NEW" "$TARGET"
 uuid=$(blkid -p -s UUID -o value "$NEW")
