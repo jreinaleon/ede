@@ -44,6 +44,9 @@ Package: xwayland xserver-xorg* xserver-common xorg xinit xterm xvfb
 Pin: release *
 Pin-Priority: -1
 EOF
+  # only recommended by the tools of the manual, and more than a gigabyte (with X11 tools)
+  printf 'Package: texlive* openjdk-* default-jre* dblatex*\nPin: release *\nPin-Priority: -1\n' \
+    > /etc/apt/preferences.d/ede-no-tex-java
   apt-get update
   inside_apt full-upgrade
   inside_apt install git ca-certificates curl gnupg sudo locales
@@ -198,7 +201,8 @@ if [ -z "$p3" ] && [ "$count" = 2 ]; then
   free_start=$(((p2_end + 2047) / 2048 * 2048))                          # aligned to 1 MiB
   free_gb=$((($(sys "$disk" size) - 2048 - free_start) / 2097152))
   [ "$free_gb" -ge "$MIN_GB" ] || die "only $free_gb GiB free after $p2; $MIN_GB are needed"
-elif [ -n "$p3" ] && [ "$count" = 3 ] && grep -qx "PARTNAME=$LABEL" "/sys/class/block/$p3/uevent"; then
+elif [ -n "$p3" ] && [ "$count" = 3 ] &&
+  [ "$(blkid -p -s PART_ENTRY_NAME -o value "/dev/$p3" || true)" = "$LABEL" ]; then
   fs=$(blkid -p -s TYPE -o value "/dev/$p3" || true)
   fslabel=$(blkid -p -s LABEL -o value "/dev/$p3" || true)
   [ -z "$fs" ] || { [ "$fs" = ext4 ] && [ "$fslabel" = "$LABEL" ]; } ||
